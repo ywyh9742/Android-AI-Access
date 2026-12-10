@@ -1,34 +1,37 @@
 # SkyPilot
 
-SkyPilot is a DSH bundle plugin project exploring AI-assisted visual guidance for Sky: Children of the Light.
+SkyPilot is a DSH bundle that gives a vision-capable model a supervised Android screen bridge for AI-assisted guidance in Sky: Children of the Light.
 
-**Distribution format: a standard DSH plugin package (`.tgz`).** No Android application or Android project is part of this repository.
+**Distribution: standard DSH plugin bundle (`.tgz`). No companion APK is included.**
 
-## Status
+## Current capabilities
 
-The repository is being rebuilt around the DSH bundle format. The current package is a minimal plugin scaffold; it does not yet capture a phone screen, connect to a vision model, or control the game.
+- Detect ADB and authorized Android devices.
+- Connect to an already paired Android Wireless debugging endpoint.
+- Capture the Android display and attach the PNG to a DSH tool result.
+- Perform bounded taps and swipes after the owner explicitly unlocks touch input.
 
-## Build
+The plugin is a bridge and toolset, not a finished autonomous player. Reliable Sky navigation still needs game-specific visual state recognition, route planning, feedback control, and extensive testing.
 
-GitHub Actions runs **Build DSH plugin bundle** and publishes the generated `.tgz` as a workflow artifact.
+## Install
 
-To build locally:
+Download the `.tgz` file from a successful GitHub Actions run. If the artifact downloads as a ZIP, extract it first. Install the actual tarball:
 
-```bash
-cd dsh-plugin
-npm pack
+```sh
+dsh plugin --profile <your-profile> add ./dsh-skypilot-0.2.0.tgz
 ```
 
-To install a downloaded package:
+Restart DSH using the same profile.
 
-```bash
-dsh plugin --profile <your-profile> add ./dsh-skypilot-0.1.0.tgz
-```
+## Android connection
 
-Use the exact filename from the downloaded package, then restart DSH with the same profile.
+Enable Android Developer options and Wireless debugging. Pair ADB using the pairing-code port, then connect using the separate device port. The ADB executable must be available to the DSH process.
 
-## Technical boundary
+See [the plugin README](dsh-plugin/README.md) for the exact setup, environment variables, safety lock, and limitations.
 
-A DSH bundle runs inside the DSH/Node.js environment. It cannot independently request Android MediaProjection or Accessibility permissions, capture another app's screen, or inject Android gestures. Those capabilities require an already-authorized device bridge. The project will not pretend that a DSH-only package can bypass this platform boundary.
+## Safety and platform limits
 
-Any future game automation must also be checked against the game's current rules. Do not expose device-control endpoints without authentication.
+- Touch input is locked unless `SKYPILOT_ALLOW_INPUT=1` is explicitly set in the DSH process environment.
+- The bundle does not request Android Accessibility or MediaProjection permissions; it uses the user's ADB authorization.
+- Keep the game visible and the screen awake. Android power management and Wireless debugging can interrupt the bridge.
+- Check the game's current rules before enabling automation. Unapproved automation may put an account at risk.
