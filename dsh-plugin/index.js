@@ -375,6 +375,17 @@ export function apply(ctx) {
     message: { type: 'string' },
   }, ['active', 'iterations', 'maxIterations', 'intervalMs', 'message'])
 
+  async function stopObserverWorker() {
+    try {
+      const state = JSON.parse(await fs.readFile(watchStatePath, 'utf8'))
+      if (state.pid) {
+        try { process.kill(state.pid, 'SIGTERM') } catch {}
+        state.status = 'stopping'
+        await fs.writeFile(watchStatePath, JSON.stringify(state))
+      }
+    } catch {}
+  }
+
   async function autopilotLoop(state) {
     const prompt = [
       'You are controlling the Android device through SkyPilot autonomous mode.',
@@ -402,6 +413,7 @@ export function apply(ctx) {
       state.reason = error?.message || String(error)
     } finally {
       state.active = false
+      await stopObserverWorker()
       if (autopilot === state) {
         inputUnlocked = false
         autopilot = null
@@ -464,6 +476,7 @@ export function apply(ctx) {
         autopilot = null
       }
       inputUnlocked = false
+      await stopObserverWorker()
       return { active: false, inputLocked: true, message: 'Emergency stop accepted. No further autonomous cycles will be scheduled, and touch input is locked immediately. The current model response may finish, but SkyPilot tap/swipe calls are blocked.' }
     },
   })
