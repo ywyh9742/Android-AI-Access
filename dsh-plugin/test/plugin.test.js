@@ -136,7 +136,7 @@ test('connects only to a syntactically valid Wireless debugging endpoint', async
     { signal: new AbortController().signal },
   )
   assert.equal(result.ok, true)
-  assert.match(result.message, /connected to 192\\.168\\.1\\.20:37123/)
+  assert.equal(result.message, 'connected to 192.168.1.20:37123')
   mounted.dispose()
 })
 
