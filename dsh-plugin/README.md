@@ -1,47 +1,31 @@
 # SkyPilot — DSH bundle
 
-SkyPilot is distributed as a standard DSH bundle package. This directory is the package root.
+This directory is the root of the distributable DSH bundle.
 
-## Current status
+## Package contents
 
-This is the first installable bundle scaffold. It registers a small DSH plugin entry so the package can be installed and loaded, but it does not yet read Android screens, call a vision model, pair with a phone, or execute game controls.
+- `package.json` — npm metadata and DSH bundle declaration.
+- `cordis.patch.yml` — inserts the plugin into a DSH profile.
+- `index.js` — DSH plugin entry point.
 
-## Package layout
+## Build
 
-```text
-dsh-plugin/
-├── package.json
-├── index.js
-├── cordis.patch.yml
-└── README.md
-```
-
-The package declares `dsh.bundle.patch` in `package.json`; the patch inserts the plugin by its package name.
-
-## Build the distributable
-
-From this directory:
+Run from this directory:
 
 ```bash
 npm pack
 ```
 
-This creates `dsh-skypilot-0.1.0.tgz` (or the version declared in package.json).
-
-Install into a DSH profile:
+The resulting `.tgz` can be installed into a profile:
 
 ```bash
 dsh plugin --profile <your-profile> add ./dsh-skypilot-0.1.0.tgz
 ```
 
-Restart DSH using the same profile after installation.
+Restart DSH with the same profile after installation.
 
-## Planned implementation
+## Current implementation status
 
-- Explicit device pairing and revocable authentication.
-- Screen-frame transport from an authorized Android capture source.
-- Vision-model analysis using the user's configured model.
-- Strict action schema and coordinate/duration limits.
-- Feedback, pause, and stop controls.
+This is a minimal loadable-plugin scaffold, not an autonomous game controller. A DSH bundle alone cannot obtain Android screen-capture or Accessibility permissions. Screen observation and touch execution would require a separately authorized device-control bridge; this repository intentionally contains no Android application.
 
-Do not interpret the current scaffold as an autonomous gameplay plugin. Android screen capture and AccessibilityService permissions cannot be granted by a Node.js DSH plugin; an Android-side bridge or another supported control endpoint is required.
+Future features must be implemented against verified DSH APIs and must expose clear user-controlled pause and stop behavior.
