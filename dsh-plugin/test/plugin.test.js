@@ -106,7 +106,7 @@ test('exports a DSH plugin and registers the SkyPilot tools', async () => {
   assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
-  assert.deepEqual([...mounted.tools.keys()].sort(), ["skypilot_autopilot_start","skypilot_autopilot_status","skypilot_autopilot_stop","skypilot_capture_screen","skypilot_connect","skypilot_device_status","skypilot_input_lock","skypilot_input_unlock","skypilot_swipe","skypilot_tap","skypilot_watch_analyze","skypilot_watch_start","skypilot_watch_status","skypilot_watch_stop"])
+  assert.deepEqual([...mounted.tools.keys()].sort(), ["skypilot_autopilot_start","skypilot_autopilot_status","skypilot_autopilot_stop","skypilot_capture_screen","skypilot_full_diagnostic","skypilot_connect","skypilot_device_status","skypilot_input_lock","skypilot_input_unlock","skypilot_swipe","skypilot_tap","skypilot_watch_analyze","skypilot_watch_start","skypilot_watch_status","skypilot_watch_stop"])
   mounted.dispose()
   assert.equal(registrations.size, 0)
 })
