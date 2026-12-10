@@ -21,10 +21,17 @@ jobs:
           node-version: '22'
       - name: Validate package metadata
         working-directory: dsh-plugin
-        run: node -e "const p=require('./package.json'); if (!p.name || !p.version || !p.main) process.exit(1)"
+        run: |
+          node -e "const p=require('./package.json'); if (!p.name || !p.version || !p.main || !p.dsh?.bundle?.patch) process.exit(1)"
+          node --check index.js
+          node -e "const fs=require('node:fs'); const p=require('./package.json'); if (!fs.existsSync(p.dsh.bundle.patch)) process.exit(1)"
       - name: Pack plugin
         working-directory: dsh-plugin
         run: npm pack
+      - name: Verify tarball contents
+        working-directory: dsh-plugin
+        run: |
+          tar -tzf dsh-skypilot-0.2.0.tgz
       - name: Upload plugin package
         uses: actions/upload-artifact@v4
         with:
