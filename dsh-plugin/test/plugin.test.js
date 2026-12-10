@@ -158,6 +158,8 @@ test('full diagnostic reports actual DSH attachment media type and keeps input l
     signal: new AbortController().signal,
   }))
   assert.equal(result.mode, 'read-only')
+  assert.equal(result.version, '0.6.0')
+  for (const name of ['runtime_node', 'png_decoder', 'observer_worker_file', 'temporary_storage', 'touch_environment', 'device_selection']) assert.ok(result.checks.some(item => item.name === name), `missing diagnostic check: ${name}`)
   assert.equal(result.checks.find(item => item.name === 'adb_authorized_device').status, 'PASS')
   assert.equal(result.checks.find(item => item.name === 'adb_screenshot_capture').status, 'PASS')
   const attachment = result.checks.find(item => item.name === 'dsh_saveImages_normalization')
