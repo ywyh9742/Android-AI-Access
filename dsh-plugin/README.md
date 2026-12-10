@@ -1,16 +1,47 @@
-# SkyPilot DSH plugin — planned component
+# SkyPilot — DSH bundle
 
-This directory is a documented placeholder, not a functioning plugin.
+SkyPilot is distributed as a standard DSH bundle package. This directory is the package root.
 
-Before implementation, inspect the exact DSH/Cordis version and plugin API available in the target installation. Do not guess lifecycle hooks, tool registration APIs, model-call interfaces, or package metadata.
+## Current status
 
-Planned responsibilities:
+This is the first installable bundle scaffold. It registers a small DSH plugin entry so the package can be installed and loaded, but it does not yet read Android screens, call a vision model, pair with a phone, or execute game controls.
 
-- pair with an explicitly authorized Android companion;
-- receive selected frames over an authenticated transport;
-- pass frames and context to the configured vision model;
-- validate model output against a strict action schema;
-- send bounded actions to the companion and receive execution results;
-- provide pause/stop controls and session status.
+## Package layout
 
-Security requirements: no public unauthenticated listener; explicit pairing and revocable credentials; strict coordinate and duration bounds; visible pause/stop control; no raw frame storage by default.
+```text
+dsh-plugin/
+├── package.json
+├── index.js
+├── cordis.patch.yml
+└── README.md
+```
+
+The package declares `dsh.bundle.patch` in `package.json`; the patch inserts the plugin by its package name.
+
+## Build the distributable
+
+From this directory:
+
+```bash
+npm pack
+```
+
+This creates `dsh-skypilot-0.1.0.tgz` (or the version declared in package.json).
+
+Install into a DSH profile:
+
+```bash
+dsh plugin --profile <your-profile> add ./dsh-skypilot-0.1.0.tgz
+```
+
+Restart DSH using the same profile after installation.
+
+## Planned implementation
+
+- Explicit device pairing and revocable authentication.
+- Screen-frame transport from an authorized Android capture source.
+- Vision-model analysis using the user's configured model.
+- Strict action schema and coordinate/duration limits.
+- Feedback, pause, and stop controls.
+
+Do not interpret the current scaffold as an autonomous gameplay plugin. Android screen capture and AccessibilityService permissions cannot be granted by a Node.js DSH plugin; an Android-side bridge or another supported control endpoint is required.
