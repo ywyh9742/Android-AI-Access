@@ -1,4 +1,4 @@
-name: Build DSH plugin bundle
+name: Build and release DSH plugin
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
       - '.github/workflows/dsh-plugin.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   pack:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate package metadata
+      - name: Validate package and tool schemas
         working-directory: dsh-plugin
         run: |
           node -e "const p=require('./package.json'); if (!p.name || !p.version || !p.main || !p.dsh?.bundle?.patch) process.exit(1)"
@@ -32,10 +32,25 @@ jobs:
       - name: Verify tarball contents
         working-directory: dsh-plugin
         run: |
-          tar -tzf dsh-skypilot-0.2.0.tgz
-      - name: Upload plugin package
+          PACKAGE="$(node -p "require('./package.json').name")"
+          VERSION="$(node -p "require('./package.json').version")"
+          ARCHIVE="$PACKAGE-$VERSION.tgz"
+          tar -tzf "$ARCHIVE"
+          tar -xOf "$ARCHIVE" package/index.js | grep -F "parameters: objectOutput({})"
+      - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: SkyPilot-DSH-plugin
           path: dsh-plugin/*.tgz
           if-no-files-found: error
+          retention-days: 30
+      - name: Publish or refresh GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./dsh-plugin/package.json').version")"
+          TAG="v$VERSION"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "SkyPilot $TAG" --notes "Automated DSH plugin bundle. Build and tests passed for commit $GITHUB_SHA."
+          fi
+          gh release upload "$TAG" dsh-plugin/*.tgz --clobber
