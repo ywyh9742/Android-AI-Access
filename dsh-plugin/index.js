@@ -382,7 +382,7 @@ export function apply(ctx) {
 
   register({
     name: 'skypilot_tap',
-    description: 'Tap one pixel coordinate on the connected Android screen. Requires SKYPILOT_ALLOW_INPUT=1. Always inspect a fresh screenshot first and derive coordinates from that exact frame.',
+    description: 'Tap one pixel coordinate on the connected Android screen. Requires an explicit skypilot_input_unlock call or SKYPILOT_ALLOW_INPUT=1. Always inspect a fresh screenshot first and derive coordinates from that exact frame.',
     parameters: objectOutput({
       x: { type: 'integer', description: 'Horizontal pixel coordinate from the latest screenshot.' },
       y: { type: 'integer', description: 'Vertical pixel coordinate from the latest screenshot.' },
@@ -421,7 +421,7 @@ export function apply(ctx) {
       render: (_args, value) => [{ type: 'text', text: value.message }],
     },
     async execute(args, exec) {
-      assertInputEnabled()
+      assertInputEnabled(inputUnlocked)
       if (args.durationMs < 100 || args.durationMs > 5000) throw new Error('durationMs must be between 100 and 5000.')
       const device = await getDevice(exec.signal)
       const size = await screenSize(device.serial, exec.signal)
