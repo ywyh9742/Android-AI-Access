@@ -203,7 +203,7 @@ export function apply(ctx) {
   register({
     name: 'skypilot_capture_screen',
     description: 'Capture the connected Android device screen and attach the PNG as an image so a vision-capable model can inspect the actual frame. Read-only; does not send input.',
-    parameters: {},
+    parameters: objectOutput({}),
     output: {
       schema: objectOutput({
         serial: { type: 'string' },
