@@ -140,11 +140,13 @@ function assertCoordinate(value, limit, name) {
 }
 
 export const name = 'dsh-skypilot'
-export const inject = ['tools', 'attachments']
+export const inject = ['tools', 'attachments', 'agents']
 
 export function apply(ctx) {
   const disposers = []
   let inputUnlocked = process.env.SKYPILOT_ALLOW_INPUT === '1'
+  let autopilot = null
+  let autopilotSequence = 0
   const watchStatePath = path.join(os.tmpdir(), 'dsh-skypilot-watch.json')
   const workerPath = fileURLToPath(new URL('./watch-worker.js', import.meta.url))
   const register = tool => disposers.push(ctx.tools.register(tool))
@@ -361,6 +363,108 @@ export function apply(ctx) {
       state.status = 'stopping'
       await fs.writeFile(watchStatePath, JSON.stringify(state))
       return { ok: true, message: 'Stop signal sent. Buffered frames are retained for analysis.' }
+    },
+  })
+
+
+  const autopilotOutput = objectOutput({
+    active: { type: 'boolean' },
+    iterations: { type: 'integer' },
+    maxIterations: { type: 'integer' },
+    intervalMs: { type: 'integer' },
+    message: { type: 'string' },
+  }, ['active', 'iterations', 'maxIterations', 'intervalMs', 'message'])
+
+  async function autopilotLoop(state) {
+    const prompt = [
+      'You are controlling the Android device through SkyPilot autonomous mode.',
+      'At the start of each cycle, call skypilot_watch_status. If the observer is not running, call skypilot_watch_start.',
+      'Then call skypilot_watch_analyze with 3 recent frames. Inspect the actual images before deciding.',
+      'If the screen is unclear, the device is disconnected, a permission dialog appears, or the next action could purchase, delete, send, publish, change account/security settings, or otherwise cause an irreversible effect, do not act; explain and stop by calling skypilot_autopilot_stop.',
+      'Otherwise perform at most one small, reversible tap or swipe based only on the newest observed frame. After acting, analyze again before another action.',
+      'If no useful action is needed, report the current state and wait for the next cycle. Never guess coordinates.',
+    ].join(' ')
+    try {
+      while (state.active && state.iterations < state.maxIterations) {
+        await state.agent.whenIdle()
+        if (!state.active) break
+        state.iterations += 1
+        state.agent.followup({
+          content: [{ type: 'text', text: prompt + ` Cycle ${state.iterations} of ${state.maxIterations}. Continue only while autonomous mode remains active.` }],
+          source: { kind: 'user' },
+        })
+        await state.agent.whenIdle()
+        if (!state.active) break
+        await new Promise(resolve => setTimeout(resolve, state.intervalMs))
+      }
+      if (state.active && state.iterations >= state.maxIterations) state.reason = 'iteration-limit'
+    } catch (error) {
+      state.reason = error?.message || String(error)
+    } finally {
+      state.active = false
+      if (autopilot === state) {
+        inputUnlocked = false
+        autopilot = null
+      }
+    }
+  }
+
+  register({
+    name: 'skypilot_autopilot_start',
+    description: 'Start a bounded autonomous Android control loop on the current DSH agent. This explicitly unlocks touch input and repeatedly wakes the same AI agent to inspect fresh screenshots and take at most one reversible action per cycle. Stop with skypilot_autopilot_stop.',
+    parameters: objectOutput({
+      intervalMs: { type: 'integer', description: 'Pause between AI cycles, 3000–30000 ms. Default 6000.' },
+      maxIterations: { type: 'integer', description: 'Hard limit on AI cycles, 1–120. Default 20.' },
+    }),
+    output: { schema: autopilotOutput, render: (_args, value) => [{ type: 'text', text: value.message }] },
+    async execute(args) {
+      if (autopilot?.active) throw new Error('Autopilot is already running. Call skypilot_autopilot_status or skypilot_autopilot_stop.')
+      const agent = ctx.agents.currentInitiator()
+      if (!agent) throw new Error('Autopilot must be started by the active DSH agent; no initiating agent was found.')
+      const intervalMs = args.intervalMs ?? 6000
+      const maxIterations = args.maxIterations ?? 20
+      if (!Number.isInteger(intervalMs) || intervalMs < 3000 || intervalMs > 30000) throw new Error('intervalMs must be between 3000 and 30000.')
+      if (!Number.isInteger(maxIterations) || maxIterations < 1 || maxIterations > 120) throw new Error('maxIterations must be between 1 and 120.')
+      const state = { id: ++autopilotSequence, agent, active: true, iterations: 0, maxIterations, intervalMs, startedAt: new Date().toISOString() }
+      autopilot = state
+      inputUnlocked = true
+      void autopilotLoop(state)
+      return { active: true, iterations: 0, maxIterations, intervalMs, message: `Autopilot enabled. Touch input is unlocked. The same DSH agent will run up to ${maxIterations} vision/action cycles, with ${intervalMs} ms between cycles. Call skypilot_autopilot_stop at any time to stop and relock input.` }
+    },
+  })
+
+  register({
+    name: 'skypilot_autopilot_status',
+    description: 'Report whether autonomous Android control is active and how many AI cycles have been started.',
+    parameters: objectOutput({}),
+    output: { schema: autopilotOutput, render: (_args, value) => [{ type: 'text', text: value.message }] },
+    async execute() {
+      const state = autopilot
+      return {
+        active: Boolean(state?.active),
+        iterations: state?.iterations ?? 0,
+        maxIterations: state?.maxIterations ?? 0,
+        intervalMs: state?.intervalMs ?? 0,
+        message: state?.active
+          ? `Autopilot active: cycle ${state.iterations}/${state.maxIterations}; interval ${state.intervalMs} ms.`
+          : 'Autopilot is stopped and touch input is locked.',
+      }
+    },
+  })
+
+  register({
+    name: 'skypilot_autopilot_stop',
+    description: 'Emergency stop for SkyPilot autonomous control. Stops scheduling further AI cycles and immediately locks tap/swipe input.',
+    parameters: objectOutput({}),
+    output: { schema: objectOutput({ active: { type: 'boolean' }, inputLocked: { type: 'boolean' }, message: { type: 'string' } }, ['active', 'inputLocked', 'message']), render: (_args, value) => [{ type: 'text', text: value.message }] },
+    async execute() {
+      if (autopilot) {
+        autopilot.active = false
+        autopilot.reason = 'user-stop'
+        autopilot = null
+      }
+      inputUnlocked = false
+      return { active: false, inputLocked: true, message: 'Emergency stop accepted. No further autonomous cycles will be scheduled, and touch input is locked immediately. The current model response may finish, but SkyPilot tap/swipe calls are blocked.' }
     },
   })
 
