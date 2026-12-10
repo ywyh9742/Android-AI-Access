@@ -24,7 +24,7 @@ function createContext() {
       async saveImages(images) {
         return images.map(() => ({
           attachmentId: 'sha256:test-image',
-          mediaType: 'image/png',
+          mediaType: 'image/jpeg',
           bytes: 24,
           width: 1080,
           height: 2400,
@@ -150,14 +150,14 @@ test('connects only to a syntactically valid Wireless debugging endpoint', async
   mounted.dispose()
 })
 
-test('captures a PNG and returns a DSH image attachment reference', async () => {
+test('accepts DSH-normalized screenshot attachment media types', async () => {
   const mounted = await mount()
   const result = await mounted.tools.get('skypilot_capture_screen').execute({}, {
     signal: new AbortController().signal,
   })
 
   assert.equal(result.serial, '127.0.0.1:5555')
-  assert.equal(result.attachment.mediaType, 'image/png')
+  assert.equal(result.attachment.mediaType, 'image/jpeg')
   assert.equal(result.attachment.width, 1080)
   assert.equal(result.attachment.height, 2400)
 
