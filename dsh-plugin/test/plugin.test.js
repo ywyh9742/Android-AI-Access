@@ -93,7 +93,7 @@ after(async () => {
   if (tempDir) await rm(tempDir, { recursive: true, force: true })
 })
 
-test('exports a DSH plugin and registers the five SkyPilot tools', async () => {
+test('exports a DSH plugin and registers the SkyPilot tools', async () => {
   assert.equal(plugin.name, 'dsh-skypilot')
   assert.deepEqual(plugin.inject, ['tools', 'attachments'])
 
@@ -104,6 +104,12 @@ test('exports a DSH plugin and registers the five SkyPilot tools', async () => {
     'skypilot_device_status',
     'skypilot_swipe',
     'skypilot_tap',
+    'skypilot_watch_start',
+    'skypilot_watch_status',
+    'skypilot_watch_analyze',
+    'skypilot_watch_stop',
+    'skypilot_input_unlock',
+    'skypilot_input_lock',
   ])
   mounted.dispose()
   assert.equal(registrations.size, 0)
