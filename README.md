@@ -1,34 +1,40 @@
 # SkyPilot
 
-SkyPilot is an early-stage Android companion + DSH plugin project exploring AI-assisted visual guidance and accessibility controls for mobile games.
+SkyPilot is a DSH bundle plugin project for AI-assisted visual guidance in Sky: Children of the Light.
 
-> **Status: prototype.** The Android companion source is included. DSH integration and vision-based decision making are not implemented yet. Do not treat this as a finished autonomous gameplay tool.
+**Primary deliverable: a standard DSH plugin package (.tgz).** It is intended to be installed into a DSH profile with `dsh plugin add`, not installed as a standalone Android app.
+
+> **Development status:** the DSH bundle scaffold is being established. The current package can be installed as a bundle, but vision-model integration, Android screen access, device pairing, accessibility action transport, and autonomous route planning are not implemented yet.
 
 ## Repository layout
 
-- `android/` — Android companion app source (Kotlin).
-- `dsh-plugin/` — DSH integration plan; the executable plugin is not implemented yet.
-- `docs/` — architecture and security notes.
-- `.github/workflows/` — CI workflow for building the Android debug APK.
+- `dsh-plugin/` — standard DSH bundle package and packaging workflow.
+- `android/` — retained experimental Android companion source from the earlier prototype. It is not the primary deliverable and is not built or distributed by the default workflow.
+- `docs/` — architecture notes.
 
-## Intended runtime flow
+## Package
 
-1. The user keeps the game in the foreground.
-2. The Android companion requests MediaProjection permission and captures frames in a foreground service.
-3. A future authenticated connection sends selected frames to the DSH plugin.
-4. DSH invokes a configured vision model and receives a structured action proposal.
-5. The Android companion validates and executes user-authorized accessibility gestures, then reports the result.
+The GitHub Actions workflow **Build DSH plugin bundle** creates a `.tgz` artifact from `dsh-plugin/`. Download the artifact from the workflow run and install the package into a DSH profile:
 
-## Important limitations
+```bash
+dsh plugin --profile <your-profile> add ./dsh-skypilot-0.1.0.tgz
+```
 
-- Screen capture and AccessibilityService are separate Android capabilities and require explicit user authorization.
-- Android and manufacturer battery-management policies may stop background work.
-- The prototype does not yet connect to a vision model or DSH, and does not implement autonomous route planning.
-- Game automation may be restricted by the game's terms. Check current official rules before using automation in a live account.
-- Never expose an unauthenticated control endpoint to the public internet.
+Then restart DSH with the same profile. The exact file name may change with the package version.
 
-## Build the Android prototype
+## Planned capabilities
 
-Open `android/` in Android Studio with JDK 17 and Android SDK 35, or run the GitHub Actions workflow named **Build Android companion** to build a debug APK artifact.
+1. Connect a user-authorized Android device to DSH.
+2. Receive selected screen frames over an authenticated local/network transport.
+3. Send frames and context to the user's configured vision model.
+4. Validate proposed actions against strict bounds before forwarding them.
+5. Receive execution feedback and provide pause/stop controls.
 
-The APK has not yet been validated on physical devices. CI compilation and device testing are still required.
+## Important limitations and safety
+
+- Installing the DSH bundle alone does **not** grant Android screen-capture or Accessibility permissions.
+- Android requires explicit user authorization for MediaProjection and AccessibilityService; a separate local companion or supported device bridge is required.
+- The current bundle scaffold does not yet control the game.
+- Keep the game in the foreground for any future screen-capture workflow.
+- Game automation may be restricted by the game's current terms. Check official rules before using automation on a live account.
+- Never expose an unauthenticated device-control endpoint to the public internet.
