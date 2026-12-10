@@ -82,12 +82,6 @@ fi
   plugin = await import('../index.js')
 })
 
-afterEach(() => {
-  for (const name of registrations.keys()) registrations.delete(name)
-  if (plugin) {
-    // Each test mounts a fresh plugin; the returned disposer is exercised by the registration test.
-  }
-})
 
 after(async () => {
   if (originalAdb === undefined) delete process.env.SKYPILOT_ADB
