@@ -172,7 +172,7 @@ export function apply(ctx) {
     if (!Number.isInteger(state?.pid) || state.pid <= 1 || !state.directory) return false
     try {
       process.kill(state.pid, 0)
-      const commandLine = (await fs.readFile(`/proc/${state.pid}/cmdline`)).toString().split('\\0')
+      const commandLine = (await fs.readFile(`/proc/${state.pid}/cmdline`)).toString().split('\0')
       return commandLine.includes(workerPath) &&
         commandLine.includes(state.directory) &&
         commandLine.includes(watchStatePath)
@@ -482,7 +482,7 @@ export function apply(ctx) {
     }),
     output: { schema: autopilotOutput, render: (_args, value) => [{ type: 'text', text: value.message }] },
     async execute(args) {
-      if (autopilot?.active) throw new Error('Autopilot is already running. Call skypilot_autopilot_status or skypilot_autopilot_stop.')
+      if (autopilot) throw new Error('Autopilot is already active or stopping. Call skypilot_autopilot_status or wait for shutdown to finish.')
       const agent = ctx.agents.currentInitiator()
       if (!agent) throw new Error('Autopilot must be started by the active DSH agent; no initiating agent was found.')
       const intervalMs = args.intervalMs ?? 6000
