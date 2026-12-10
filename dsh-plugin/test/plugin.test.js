@@ -12,6 +12,7 @@ let originalPng
 let originalInput
 let pngPath
 let validPng
+let savedImageInputs = []
 const registrations = new Map()
 
 function createContext() {
@@ -25,13 +26,18 @@ function createContext() {
     },
     attachments: {
       async saveImages(images) {
-        return images.map(() => ({
-          attachmentId: 'sha256:test-image',
-          mediaType: 'image/png',
-          bytes: 24,
-          width: 1080,
-          height: 2400,
-        }))
+        savedImageInputs = images
+        return images.map(image => {
+          const data = Buffer.from(image.data)
+          const decoded = PNG.sync.read(data)
+          return {
+            attachmentId: 'sha256:test-image',
+            mediaType: image.mediaType,
+            bytes: data.length,
+            width: decoded.width,
+            height: decoded.height,
+          }
+        })
       },
     },
   }
@@ -156,10 +162,34 @@ test('converts screenshots to PNG-compatible attachments for DSH image output', 
   assert.equal(result.attachment.mediaType, 'image/png')
   assert.equal(result.attachment.width, 1080)
   assert.equal(result.attachment.height, 2400)
+  assert.equal(savedImageInputs[0].mediaType, 'image/png')
+  assert.equal(savedImageInputs[0].data[25], 2, 'stored source must be RGB PNG without alpha')
+  assert.ok(savedImageInputs[0].data.length <= 3.5 * 1024 * 1024)
 
   const rendered = mounted.tools.get('skypilot_capture_screen').output.render({}, result)
   assert.equal(rendered[0].type, 'image')
   assert.equal(rendered[0].attachment.attachmentId, 'sha256:test-image')
+  mounted.dispose()
+})
+
+test('downscales high-resolution screenshots while preserving PNG output limits', async () => {
+  const mounted = await mount()
+  const highResolution = PNG.sync.write({
+    width: 1440,
+    height: 3200,
+    data: Buffer.alloc(1440 * 3200 * 4, 255),
+  })
+  await writeFile(pngPath, highResolution)
+  const result = await mounted.tools.get('skypilot_capture_screen').execute({}, {
+    signal: new AbortController().signal,
+  })
+
+  assert.ok(result.attachment.width * result.attachment.height <= 3_800_000)
+  assert.ok(result.attachment.width < 1440 || result.attachment.height < 3200)
+  assert.equal(savedImageInputs[0].data[25], 2)
+  assert.ok(savedImageInputs[0].data.length <= 3.5 * 1024 * 1024)
+
+  await writeFile(pngPath, validPng)
   mounted.dispose()
 })
 
