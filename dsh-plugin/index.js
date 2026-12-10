@@ -202,14 +202,14 @@ export function apply(ctx) {
 
   register({
     name: 'skypilot_capture_screen',
-    description: 'Capture the connected Android device screen and attach the PNG as an image so a vision-capable model can inspect the actual frame. Read-only; does not send input.',
+    description: 'Capture the connected Android device screen and attach the image through DSH storage so a vision-capable model can inspect the actual frame. DSH may normalize the stored attachment format. Read-only; does not send input.',
     parameters: objectOutput({}),
     output: {
       schema: objectOutput({
         serial: { type: 'string' },
         attachment: objectOutput({
           attachmentId: { type: 'string' },
-          mediaType: { type: 'string', const: 'image/png' },
+          mediaType: { type: 'string' },
           bytes: { type: 'integer' },
           width: { type: 'integer' },
           height: { type: 'integer' },
@@ -247,7 +247,7 @@ export function apply(ctx) {
       return {
         serial: device.serial,
         attachment,
-        message: `Captured ${width}×${height} screen from ${device.serial}. The attached image is the current frame; inspect it before planning any action.`,
+        message: `Captured ${width}×${height} screen from ${device.serial}. The attached image is the current frame (DSH may normalize its stored format); inspect it before planning any action.`,
       }
     },
   })
