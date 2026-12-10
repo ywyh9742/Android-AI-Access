@@ -1,6 +1,6 @@
 {
   "name": "dsh-skypilot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Visual Android device bridge and AI-assisted Sky: Children of the Light guidance tools for DSH",
   "type": "module",
   "main": "index.js",
