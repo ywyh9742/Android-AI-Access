@@ -313,6 +313,22 @@ export function apply(ctx) {
     async execute(_args, exec) {
       const checks = []
       const add = (name, status, detail) => checks.push({ name, status, detail })
+      add('runtime_node', Number(process.versions.node.split('.')[0]) >= 18 ? 'PASS' : 'FAIL', { version: process.versions.node, platform: process.platform, arch: process.arch })
+      add('runtime_memory', Number.isFinite(os.totalmem()) && os.totalmem() > 0 ? 'PASS' : 'WARN', { totalBytes: os.totalmem(), freeBytes: os.freemem(), heapLimitBytes: Number(process.resourceUsage?.().maxRSS || 0) * 1024 })
+      add('png_decoder', typeof PNG.sync?.read === 'function' && typeof PNG.sync?.write === 'function' ? 'PASS' : 'FAIL', 'PNG decoder/encoder exports are available.')
+      try {
+        await fs.access(workerPath)
+        add('observer_worker_file', 'PASS', workerPath)
+      } catch (error) { add('observer_worker_file', 'FAIL', error.message) }
+      try {
+        const probe = path.join(os.tmpdir(), `skypilot-diagnostic-${process.pid}-${Date.now()}.tmp`)
+        await fs.writeFile(probe, 'ok', { flag: 'wx', mode: 0o600 })
+        const value = await fs.readFile(probe, 'utf8')
+        await fs.unlink(probe)
+        add('temporary_storage', value === 'ok' ? 'PASS' : 'FAIL', { directory: os.tmpdir(), roundTrip: value === 'ok' })
+      } catch (error) { add('temporary_storage', 'FAIL', error.message) }
+      add('touch_environment', process.env.SKYPILOT_ALLOW_INPUT === '1' ? 'WARN' : 'PASS', process.env.SKYPILOT_ALLOW_INPUT === '1' ? 'Environment variable pre-unlocks touch input; review this intentional configuration.' : 'Touch is not pre-unlocked by environment.')
+      add('device_selection', process.env.SKYPILOT_DEVICE_SERIAL ? 'PASS' : 'WARN', process.env.SKYPILOT_DEVICE_SERIAL ? 'A preferred device serial is configured.' : 'No preferred serial is configured; multiple online devices will be rejected safely.')
       let device
       try {
         const version = (await adb(['version'], { signal: exec.signal, timeoutMs: 6000 })).toString('utf8').trim().split(/\r?\n/)[0]
@@ -366,7 +382,7 @@ export function apply(ctx) {
       const failed = checks.filter(item => item.status === 'FAIL').length
       const warnings = checks.filter(item => item.status === 'WARN').length
       const summary = {
-        version: '0.5.0',
+        version: '0.6.0',
         mode: 'read-only',
         passed: checks.filter(item => item.status === 'PASS').length,
         failed,
@@ -423,6 +439,12 @@ export function apply(ctx) {
         mediaType: 'image/png',
         name: 'skypilot-screen.png',
       }])
+      if (!attachment || typeof attachment.mediaType !== 'string' || attachment.mediaType.toLowerCase() !== 'image/png') {
+        throw new Error(`DSH attachment storage returned an incompatible media type: ${attachment?.mediaType ?? 'missing'}; expected image/png.`)
+      }
+      if (!Number.isInteger(attachment.width) || !Number.isInteger(attachment.height) || attachment.width < 1 || attachment.height < 1) {
+        throw new Error('DSH attachment storage returned invalid image dimensions.')
+      }
       return {
         serial: device.serial,
         attachment,
@@ -526,6 +548,7 @@ export function apply(ctx) {
         if (data.length >= 24 && data.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') images.push({ data: new Uint8Array(attachmentPng(data)), mediaType: 'image/png', name })
       }
       if (!images.length) throw new Error('No valid PNG frames are available.')
+      if (images.length > count) throw new Error('Observer frame selection exceeded the requested limit.')
       const attachments = await ctx.attachments.saveImages(images)
       if (!Array.isArray(attachments) || attachments.length !== images.length) {
         throw new Error(`Attachment storage returned ${attachments?.length ?? 0} attachment(s) for ${images.length} frame(s).`)
