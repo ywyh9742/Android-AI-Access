@@ -315,7 +315,7 @@ export function apply(ctx) {
       const add = (name, status, detail) => checks.push({ name, status, detail })
       let device
       try {
-        const version = (await adb(['version'], { signal: exec.signal, timeoutMs: 6000 })).toString('utf8').trim().split(/\\r?\\n/)[0]
+        const version = (await adb(['version'], { signal: exec.signal, timeoutMs: 6000 })).toString('utf8').trim().split(/\r?\n/)[0]
         add('adb_binary', 'PASS', version)
       } catch (error) {
         add('adb_binary', 'FAIL', error.message)
