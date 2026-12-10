@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">SkyPilot</string>
+    <string name="accessibility_description">SkyPilot 使用无障碍服务执行用户明确发起的辅助手势，并检测服务授权状态。不会自动开启权限。</string>
+</resources>
