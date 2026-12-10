@@ -109,6 +109,16 @@ test('exports a DSH plugin and registers the five SkyPilot tools', async () => {
   assert.equal(registrations.size, 0)
 })
 
+test('declares explicit object JSON schemas for every registered tool', async () => {
+  const mounted = await mount()
+  for (const [name, definition] of mounted.tools) {
+    assert.equal(definition.parameters?.type, 'object', name + ' parameters must declare type object')
+    assert.equal(typeof definition.parameters.properties, 'object', name + ' parameters must declare properties')
+    assert.equal(definition.parameters.additionalProperties, false, name + ' must reject unknown arguments')
+  }
+  mounted.dispose()
+})
+
 test('reports the connected Android device through ADB', async () => {
   const mounted = await mount()
   const result = await mounted.tools.get('skypilot_device_status').execute({}, {
