@@ -14,6 +14,7 @@ const registrations = new Map()
 
 function createContext() {
   return {
+    agents: { currentInitiator() { return undefined } },
     tools: {
       register(definition) {
         registrations.set(definition.name, definition)
@@ -97,10 +98,10 @@ after(async () => {
 
 test('exports a DSH plugin and registers the SkyPilot tools', async () => {
   assert.equal(plugin.name, 'dsh-skypilot')
-  assert.deepEqual(plugin.inject, ['tools', 'attachments'])
+  assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
-  assert.deepEqual([...mounted.tools.keys()].sort(), ["skypilot_capture_screen","skypilot_connect","skypilot_device_status","skypilot_input_lock","skypilot_input_unlock","skypilot_swipe","skypilot_tap","skypilot_watch_analyze","skypilot_watch_start","skypilot_watch_status","skypilot_watch_stop"])
+  assert.deepEqual([...mounted.tools.keys()].sort(), ["skypilot_autopilot_start","skypilot_autopilot_status","skypilot_autopilot_stop","skypilot_capture_screen","skypilot_connect","skypilot_device_status","skypilot_input_lock","skypilot_input_unlock","skypilot_swipe","skypilot_tap","skypilot_watch_analyze","skypilot_watch_start","skypilot_watch_status","skypilot_watch_stop"])
   mounted.dispose()
   assert.equal(registrations.size, 0)
 })
