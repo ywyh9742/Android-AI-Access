@@ -303,6 +303,82 @@ export function apply(ctx) {
   })
 
   register({
+    name: 'skypilot_full_diagnostic',
+    description: 'Run a read-only engineering diagnostic across DSH attachment normalization, actual returned media metadata, ADB availability, device authorization, screenshot capture, PNG decoding and limits. Does not unlock touch or send device input. Reports unsupported routes explicitly.',
+    parameters: objectOutput({}),
+    output: {
+      schema: { type: 'string' },
+      render: (_args, value) => [{ type: 'text', text: value }],
+    },
+    async execute(_args, exec) {
+      const checks = []
+      const add = (name, status, detail) => checks.push({ name, status, detail })
+      let device
+      try {
+        const version = (await adb(['version'], { signal: exec.signal, timeoutMs: 6000 })).toString('utf8').trim().split(/\\r?\\n/)[0]
+        add('adb_binary', 'PASS', version)
+      } catch (error) {
+        add('adb_binary', 'FAIL', error.message)
+      }
+      try {
+        device = await getDevice(exec.signal)
+        add('adb_authorized_device', 'PASS', { serial: device.serial, model: device.model || null })
+      } catch (error) {
+        add('adb_authorized_device', 'FAIL', error.message)
+      }
+      if (device) {
+        try {
+          const raw = await adb(['-s', device.serial, 'exec-out', 'screencap', '-p'], { signal: exec.signal, timeoutMs: 15000, maxBytes: 24 * 1024 * 1024 })
+          if (raw.length < 24 || raw.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('ADB returned data without a valid PNG signature.')
+          const width = raw.readUInt32BE(16)
+          const height = raw.readUInt32BE(20)
+          if (!width || !height || width > 12000 || height > 12000 || width * height > 16 * 1024 * 1024) throw new Error('Screenshot dimensions exceed source safety limits.')
+          add('adb_screenshot_capture', 'PASS', { width, height, bytes: raw.length })
+          try {
+            const clean = attachmentPng(raw)
+            const [stored] = await ctx.attachments.saveImages([{
+              data: new Uint8Array(clean), mediaType: 'image/png', name: 'skypilot-diagnostic.png',
+            }])
+            if (!stored || typeof stored.mediaType !== 'string' || !stored.mediaType) throw new Error('saveImages returned no actual mediaType.')
+            const pngCompatible = stored.mediaType.toLowerCase() === 'image/png'
+            add('dsh_saveImages_normalization', pngCompatible ? 'PASS' : 'WARN', {
+              requestedMediaType: 'image/png',
+              actualMediaType: stored.mediaType,
+              bytes: stored.bytes,
+              width: stored.width,
+              height: stored.height,
+              pngToolImageCompatible: pngCompatible,
+            })
+          } catch (error) {
+            add('dsh_saveImages_normalization', 'FAIL', error.message)
+          }
+        } catch (error) {
+          add('adb_screenshot_capture', 'FAIL', error.message)
+        }
+      } else {
+        add('adb_screenshot_capture', 'SKIP', 'No authorized ADB device; screenshot route was not attempted.')
+        add('dsh_saveImages_normalization', 'SKIP', 'Requires a real screenshot input.')
+      }
+      add('dsha_entity_screen_api', 'UNAVAILABLE', 'No verified public DSH/DSHA entity-screen API is wired into this plugin build. No endpoint is guessed or called.')
+      add('mediaProjection_route', 'NOT_IMPLEMENTED', 'This plugin does not request Android MediaProjection permission; no permission or capture bypass is attempted.')
+      add('adb_policy_boundary', 'ENFORCED', 'If Android/DSHA returns POLICY_BLOCKED, this build reports it and does not attempt a bypass.')
+      add('touch_control', 'LOCKED', 'Diagnostic is read-only; it does not unlock touch input or invoke tap/swipe.')
+      const failed = checks.filter(item => item.status === 'FAIL').length
+      const warnings = checks.filter(item => item.status === 'WARN').length
+      const summary = {
+        version: '0.5.0',
+        mode: 'read-only',
+        passed: checks.filter(item => item.status === 'PASS').length,
+        failed,
+        warnings,
+        checks,
+        interpretation: failed ? 'One or more executable checks failed. Resolve the listed failure before relying on screen capture.' : warnings ? 'Core checks ran with warnings. Inspect actual media metadata and unsupported routes before use.' : 'All executable checks passed. This does not prove unattended gameplay or real-time video performance.'
+      }
+      return JSON.stringify(summary, null, 2)
+    },
+  })
+
+  register({
     name: 'skypilot_capture_screen',
     description: 'Capture the connected Android device screen and attach a bounded RGB PNG that remains PNG through DSH attachment normalization for image inspection. Read-only; does not send input.',
     parameters: objectOutput({}),
