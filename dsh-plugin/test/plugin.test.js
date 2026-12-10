@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict'
+import { after, afterEach, before, test } from 'node:test'
+import { mkdtemp, readFile, rm, writeFile, chmod } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+let tempDir
+let plugin
+let originalAdb
+let originalPng
+let originalInput
+let pngPath
+const registrations = new Map()
+
+function createContext() {
+  return {
+    tools: {
+      register(definition) {
+        registrations.set(definition.name, definition)
+        return () => registrations.delete(definition.name)
+      },
+    },
+    attachments: {
+      async saveImages(images) {
+        return images.map(() => ({
+          attachmentId: 'sha256:test-image',
+          mediaType: 'image/png',
+          bytes: 24,
+          width: 1080,
+          height: 2400,
+        }))
+      },
+    },
+  }
+}
+
+async function mount() {
+  registrations.clear()
+  const dispose = plugin.apply(createContext())
+  return {
+    tools: registrations,
+    dispose,
+  }
+}
+
+before(async () => {
+  tempDir = await mkdtemp(join(tmpdir(), 'skypilot-test-'))
+  originalAdb = process.env.SKYPILOT_ADB
+  originalPng = process.env.SKYPILOT_TEST_PNG
+  originalInput = process.env.SKYPILOT_ALLOW_INPUT
+
+  pngPath = join(tempDir, 'screen.png')
+  const png = Buffer.alloc(24)
+  Buffer.from('89504e470d0a1a0a', 'hex').copy(png, 0)
+  png.writeUInt32BE(1080, 16)
+  png.writeUInt32BE(2400, 20)
+  await writeFile(pngPath, png)
+
+  const adbPath = join(tempDir, 'adb')
+  const script = `#!/bin/sh
+if [ "$1" = "version" ]; then
+  echo "Android Debug Bridge version 1.0.41"
+elif [ "$1" = "devices" ]; then
+  printf "List of devices attached\\n127.0.0.1:5555 device model:Test_Phone\\n"
+elif [ "$1" = "connect" ]; then
+  echo "connected to $2"
+elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "wm" ]; then
+  echo "Physical size: 1080x2400"
+elif [ "$1" = "-s" ] && [ "$3" = "exec-out" ]; then
+  cat "$SKYPILOT_TEST_PNG"
+else
+  echo "Unexpected fake ADB command: $*" >&2
+  exit 2
+fi
+`
+  await writeFile(adbPath, script)
+  await chmod(adbPath, 0o755)
+  process.env.SKYPILOT_ADB = adbPath
+  process.env.SKYPILOT_TEST_PNG = pngPath
+  delete process.env.SKYPILOT_ALLOW_INPUT
+
+  plugin = await import('../index.js')
+})
+
+afterEach(() => {
+  for (const name of registrations.keys()) registrations.delete(name)
+  if (plugin) {
+    // Each test mounts a fresh plugin; the returned disposer is exercised by the registration test.
+  }
+})
+
+after(async () => {
+  if (originalAdb === undefined) delete process.env.SKYPILOT_ADB
+  else process.env.SKYPILOT_ADB = originalAdb
+  if (originalPng === undefined) delete process.env.SKYPILOT_TEST_PNG
+  else process.env.SKYPILOT_TEST_PNG = originalPng
+  if (originalInput === undefined) delete process.env.SKYPILOT_ALLOW_INPUT
+  else process.env.SKYPILOT_ALLOW_INPUT = originalInput
+  if (tempDir) await rm(tempDir, { recursive: true, force: true })
+})
+
+test('exports a DSH plugin and registers the five SkyPilot tools', async () => {
+  assert.equal(plugin.name, 'dsh-skypilot')
+  assert.deepEqual(plugin.inject, ['tools', 'attachments'])
+
+  const mounted = await mount()
+  assert.deepEqual([...mounted.tools.keys()].sort(), [
+    'skypilot_capture_screen',
+    'skypilot_connect',
+    'skypilot_device_status',
+    'skypilot_swipe',
+    'skypilot_tap',
+  ])
+  mounted.dispose()
+  assert.equal(registrations.size, 0)
+})
+
+test('reports the connected Android device through ADB', async () => {
+  const mounted = await mount()
+  const result = await mounted.tools.get('skypilot_device_status').execute({}, {
+    signal: new AbortController().signal,
+  })
+
+  assert.equal(result.adbAvailable, true)
+  assert.equal(result.devices[0].serial, '127.0.0.1:5555')
+  assert.equal(result.devices[0].state, 'device')
+  assert.equal(result.selectedSerial, '127.0.0.1:5555')
+  assert.equal(result.inputEnabled, false)
+  mounted.dispose()
+})
+
+test('connects only to a syntactically valid Wireless debugging endpoint', async () => {
+  const mounted = await mount()
+  const tool = mounted.tools.get('skypilot_connect')
+  await assert.rejects(
+    tool.execute({ endpoint: 'not-an-endpoint' }, { signal: new AbortController().signal }),
+    /Invalid endpoint/,
+  )
+
+  const result = await tool.execute(
+    { endpoint: '192.168.1.20:37123' },
+    { signal: new AbortController().signal },
+  )
+  assert.equal(result.ok, true)
+  assert.match(result.message, /connected to 192\\.168\\.1\\.20:37123/)
+  mounted.dispose()
+})
+
+test('captures a PNG and returns a DSH image attachment reference', async () => {
+  const mounted = await mount()
+  const result = await mounted.tools.get('skypilot_capture_screen').execute({}, {
+    signal: new AbortController().signal,
+  })
+
+  assert.equal(result.serial, '127.0.0.1:5555')
+  assert.equal(result.attachment.mediaType, 'image/png')
+  assert.equal(result.attachment.width, 1080)
+  assert.equal(result.attachment.height, 2400)
+
+  const rendered = mounted.tools.get('skypilot_capture_screen').output.render({}, result)
+  assert.equal(rendered[0].type, 'image')
+  assert.equal(rendered[0].attachment.attachmentId, 'sha256:test-image')
+  mounted.dispose()
+})
+
+test('keeps touch input locked unless explicitly enabled', async () => {
+  process.env.SKYPILOT_ALLOW_INPUT = '0'
+  const mounted = await mount()
+  await assert.rejects(
+    mounted.tools.get('skypilot_tap').execute(
+      { x: 10, y: 10 },
+      { signal: new AbortController().signal },
+    ),
+    /Touch control is locked/,
+  )
+  mounted.dispose()
+})
