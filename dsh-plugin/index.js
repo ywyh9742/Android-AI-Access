@@ -543,6 +543,9 @@ export function apply(ctx) {
   })
 
   return () => {
+    if (autopilot) autopilot.active = false
+    autopilot = null
+    inputUnlocked = false
     for (const dispose of disposers.reverse()) dispose()
   }
 }
