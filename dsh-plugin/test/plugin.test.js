@@ -152,6 +152,23 @@ test('connects only to a syntactically valid Wireless debugging endpoint', async
   mounted.dispose()
 })
 
+test('full diagnostic reports actual DSH attachment media type and keeps input locked', async () => {
+  const mounted = await mount()
+  const result = JSON.parse(await mounted.tools.get('skypilot_full_diagnostic').execute({}, {
+    signal: new AbortController().signal,
+  }))
+  assert.equal(result.mode, 'read-only')
+  assert.equal(result.checks.find(item => item.name === 'adb_authorized_device').status, 'PASS')
+  assert.equal(result.checks.find(item => item.name === 'adb_screenshot_capture').status, 'PASS')
+  const attachment = result.checks.find(item => item.name === 'dsh_saveImages_normalization')
+  assert.equal(attachment.status, 'PASS')
+  assert.equal(attachment.detail.actualMediaType, 'image/png')
+  assert.equal(attachment.detail.pngToolImageCompatible, true)
+  assert.equal(result.checks.find(item => item.name === 'touch_control').status, 'LOCKED')
+  assert.equal(process.env.SKYPILOT_ALLOW_INPUT, undefined)
+  mounted.dispose()
+})
+
 test('converts screenshots to PNG-compatible attachments for DSH image output', async () => {
   const mounted = await mount()
   const result = await mounted.tools.get('skypilot_capture_screen').execute({}, {
