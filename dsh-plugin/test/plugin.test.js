@@ -3,6 +3,7 @@ import { after, before, test } from 'node:test'
 import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { PNG } from 'pngjs'
 
 let tempDir
 let plugin
@@ -25,7 +26,7 @@ function createContext() {
       async saveImages(images) {
         return images.map(() => ({
           attachmentId: 'sha256:test-image',
-          mediaType: 'image/jpeg',
+          mediaType: 'image/png',
           bytes: 24,
           width: 1080,
           height: 2400,
@@ -51,10 +52,7 @@ before(async () => {
   originalInput = process.env.SKYPILOT_ALLOW_INPUT
 
   pngPath = join(tempDir, 'screen.png')
-  const png = Buffer.alloc(24)
-  Buffer.from('89504e470d0a1a0a', 'hex').copy(png, 0)
-  png.writeUInt32BE(1080, 16)
-  png.writeUInt32BE(2400, 20)
+  const png = PNG.sync.write({ width: 1080, height: 2400, data: Buffer.alloc(1080 * 2400 * 4, 255) })
   await writeFile(pngPath, png)
 
   const adbPath = join(tempDir, 'adb')
@@ -147,14 +145,14 @@ test('connects only to a syntactically valid Wireless debugging endpoint', async
   mounted.dispose()
 })
 
-test('accepts DSH-normalized screenshot attachment media types', async () => {
+test('converts screenshots to PNG-compatible attachments for DSH image output', async () => {
   const mounted = await mount()
   const result = await mounted.tools.get('skypilot_capture_screen').execute({}, {
     signal: new AbortController().signal,
   })
 
   assert.equal(result.serial, '127.0.0.1:5555')
-  assert.equal(result.attachment.mediaType, 'image/jpeg')
+  assert.equal(result.attachment.mediaType, 'image/png')
   assert.equal(result.attachment.width, 1080)
   assert.equal(result.attachment.height, 2400)
 
