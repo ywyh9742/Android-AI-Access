@@ -145,7 +145,7 @@ export function apply(ctx) {
   register({
     name: 'skypilot_device_status',
     description: 'Check whether ADB is available, list authorized Android devices, and report whether SkyPilot touch control is unlocked. Does not change the device.',
-    parameters: {},
+    parameters: objectOutput({}),
     output: {
       schema: statusOutput,
       render: (_args, value) => [{ type: 'text', text: JSON.stringify(value, null, 2) }],
@@ -182,9 +182,9 @@ export function apply(ctx) {
   register({
     name: 'skypilot_connect',
     description: 'Connect to an Android device that has already been paired through Android Wireless debugging. Supply the device connect host and port, not the separate pairing port. This changes only the ADB connection.',
-    parameters: {
-      endpoint: { type: 'string', required: true, description: 'Android Wireless debugging device endpoint, such as 127.0.0.1:37123 or 192.168.1.20:37123.' },
-    },
+    parameters: objectOutput({
+      endpoint: { type: 'string', description: 'Android Wireless debugging device endpoint, such as 127.0.0.1:37123 or 192.168.1.20:37123.' },
+    }, ['endpoint']),
     output: {
       schema: objectOutput({ ok: { type: 'boolean' }, message: { type: 'string' } }, ['ok', 'message']),
       render: (_args, value) => [{ type: 'text', text: value.message }],
@@ -255,10 +255,10 @@ export function apply(ctx) {
   register({
     name: 'skypilot_tap',
     description: 'Tap one pixel coordinate on the connected Android screen. Requires SKYPILOT_ALLOW_INPUT=1. Always inspect a fresh screenshot first and derive coordinates from that exact frame.',
-    parameters: {
-      x: { type: 'integer', required: true, description: 'Horizontal pixel coordinate from the latest screenshot.' },
-      y: { type: 'integer', required: true, description: 'Vertical pixel coordinate from the latest screenshot.' },
-    },
+    parameters: objectOutput({
+      x: { type: 'integer', description: 'Horizontal pixel coordinate from the latest screenshot.' },
+      y: { type: 'integer', description: 'Vertical pixel coordinate from the latest screenshot.' },
+    }, ['x', 'y']),
     output: {
       schema: actionOutput,
       render: (_args, value) => [{ type: 'text', text: value.message }],
@@ -281,13 +281,13 @@ export function apply(ctx) {
   register({
     name: 'skypilot_swipe',
     description: 'Perform one bounded Android swipe gesture. Requires SKYPILOT_ALLOW_INPUT=1. Always inspect a fresh screenshot first; keep gestures short and never guess coordinates.',
-    parameters: {
-      x1: { type: 'integer', required: true, description: 'Start horizontal pixel coordinate.' },
-      y1: { type: 'integer', required: true, description: 'Start vertical pixel coordinate.' },
-      x2: { type: 'integer', required: true, description: 'End horizontal pixel coordinate.' },
-      y2: { type: 'integer', required: true, description: 'End vertical pixel coordinate.' },
-      durationMs: { type: 'integer', required: true, description: 'Gesture duration, 100–5000 milliseconds.' },
-    },
+    parameters: objectOutput({
+      x1: { type: 'integer', description: 'Start horizontal pixel coordinate.' },
+      y1: { type: 'integer', description: 'Start vertical pixel coordinate.' },
+      x2: { type: 'integer', description: 'End horizontal pixel coordinate.' },
+      y2: { type: 'integer', description: 'End vertical pixel coordinate.' },
+      durationMs: { type: 'integer', description: 'Gesture duration, 100–5000 milliseconds.' },
+    }, ['x1', 'y1', 'x2', 'y2', 'durationMs']),
     output: {
       schema: actionOutput,
       render: (_args, value) => [{ type: 'text', text: value.message }],
