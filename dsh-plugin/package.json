@@ -1,6 +1,6 @@
 {
   "name": "dsh-skypilot",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Autonomous Android visual agent with PNG-compatible background observation and bounded AI touch control for DSH",
   "type": "module",
   "main": "index.js",

@@ -11,6 +11,7 @@ let originalAdb
 let originalPng
 let originalInput
 let pngPath
+let validPng
 const registrations = new Map()
 
 function createContext() {
@@ -52,8 +53,8 @@ before(async () => {
   originalInput = process.env.SKYPILOT_ALLOW_INPUT
 
   pngPath = join(tempDir, 'screen.png')
-  const png = PNG.sync.write({ width: 1080, height: 2400, data: Buffer.alloc(1080 * 2400 * 4, 255) })
-  await writeFile(pngPath, png)
+  validPng = PNG.sync.write({ width: 1080, height: 2400, data: Buffer.alloc(1080 * 2400 * 4, 255) })
+  await writeFile(pngPath, validPng)
 
   const adbPath = join(tempDir, 'adb')
   const script = `#!/bin/sh
@@ -185,6 +186,43 @@ test('runtime unlock enables touch and runtime lock disables it again', async ()
   await assert.rejects(
     mounted.tools.get('skypilot_tap').execute({ x: 10, y: 10 }, { signal }),
     /Touch control is locked/,
+  )
+  mounted.dispose()
+})
+
+test('rejects oversized screenshots before PNG decoding', async () => {
+  const mounted = await mount()
+  const oversized = Buffer.from(validPng)
+  oversized.writeUInt32BE(5000, 16)
+  oversized.writeUInt32BE(5000, 20)
+  await writeFile(pngPath, oversized)
+  await assert.rejects(
+    mounted.tools.get('skypilot_capture_screen').execute({}, {
+      signal: new AbortController().signal,
+    }),
+    /safe image limit/,
+  )
+  await writeFile(pngPath, validPng)
+  mounted.dispose()
+})
+
+test('validates swipe duration and screen coordinates before sending input', async () => {
+  const mounted = await mount()
+  const signal = new AbortController().signal
+  await mounted.tools.get('skypilot_input_unlock').execute({}, { signal })
+  await assert.rejects(
+    mounted.tools.get('skypilot_swipe').execute(
+      { x1: 10, y1: 10, x2: 20, y2: 20, durationMs: 50 },
+      { signal },
+    ),
+    /durationMs must be between 100 and 5000/,
+  )
+  await assert.rejects(
+    mounted.tools.get('skypilot_tap').execute(
+      { x: 1080, y: 10 },
+      { signal },
+    ),
+    /x must be an integer from 0 to 1079/,
   )
   mounted.dispose()
 })

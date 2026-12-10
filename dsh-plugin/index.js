@@ -64,7 +64,16 @@ async function adb(args, options = {}) {
 }
 
 function attachmentPng(data) {
-  const decoded = PNG.sync.read(Buffer.from(data))
+  const source = Buffer.from(data)
+  if (source.length < 24 || source.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
+    throw new Error('Screenshot is not a valid PNG stream.')
+  }
+  const width = source.readUInt32BE(16)
+  const height = source.readUInt32BE(20)
+  if (!width || !height || width > 12000 || height > 12000 || width * height > 16 * 1024 * 1024) {
+    throw new Error(`Screenshot dimensions exceed the safe image limit (${width}×${height}).`)
+  }
+  const decoded = PNG.sync.read(source)
   const rgba = Buffer.from(decoded.data)
   for (let offset = 3; offset < rgba.length; offset += 4) rgba[offset] = 255
   return PNG.sync.write({ width: decoded.width, height: decoded.height, data: rgba })
@@ -158,6 +167,19 @@ export function apply(ctx) {
   const watchStatePath = path.join(os.tmpdir(), 'dsh-skypilot-watch.json')
   const workerPath = fileURLToPath(new URL('./watch-worker.js', import.meta.url))
   const register = tool => disposers.push(ctx.tools.register(tool))
+
+  async function isObserverProcess(state) {
+    if (!Number.isInteger(state?.pid) || state.pid <= 1 || !state.directory) return false
+    try {
+      process.kill(state.pid, 0)
+      const commandLine = (await fs.readFile(`/proc/${state.pid}/cmdline`)).toString().split('\\0')
+      return commandLine.includes(workerPath) &&
+        commandLine.includes(state.directory) &&
+        commandLine.includes(watchStatePath)
+    } catch {
+      return false
+    }
+  }
 
   register({
     name: 'skypilot_device_status',
@@ -288,16 +310,30 @@ export function apply(ctx) {
       const device = await getDevice(exec.signal)
       let previous
       try { previous = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch {}
-      if (previous?.pid) {
-        try { process.kill(previous.pid, 0); throw new Error('A SkyPilot background observer is already running. Call skypilot_watch_status or skypilot_watch_stop first.') }
-        catch (error) { if (error.message.includes('already running')) throw error }
+      if (await isObserverProcess(previous)) {
+        throw new Error('A SkyPilot background observer is already running. Call skypilot_watch_status or skypilot_watch_stop first.')
       }
       const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'skypilot-watch-'))
-      const child = spawn(process.execPath, [workerPath, ADB, device.serial, String(intervalMs), String(bufferFrames), directory, watchStatePath], { detached: true, stdio: 'ignore', env: process.env })
-      const state = { pid: child.pid, serial: device.serial, directory, intervalMs, bufferFrames, startedAt: new Date().toISOString(), status: 'starting', frames: 0 }
-      child.once('error', error => { state.status = 'error'; state.error = error.message; fs.writeFile(watchStatePath, JSON.stringify(state)).catch(() => {}) })
-      child.unref()
+      let state = { serial: device.serial, directory, intervalMs, bufferFrames, startedAt: new Date().toISOString(), status: 'starting', frames: 0 }
       await fs.writeFile(watchStatePath, JSON.stringify(state))
+      const child = spawn(process.execPath, [workerPath, ADB, device.serial, String(intervalMs), String(bufferFrames), directory, watchStatePath], { detached: true, stdio: 'ignore', env: process.env })
+      try {
+        await new Promise((resolve, reject) => {
+          child.once('spawn', resolve)
+          child.once('error', reject)
+        })
+      } catch (error) {
+        state.status = 'error'
+        state.error = error.message
+        await fs.writeFile(watchStatePath, JSON.stringify(state))
+        throw new Error(`Could not start the background observer: ${error.message}`)
+      }
+      if (!Number.isInteger(child.pid)) throw new Error('Background observer started without a valid process ID.')
+      let latest = {}
+      try { latest = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch {}
+      state = { ...latest, serial: device.serial, directory, intervalMs, bufferFrames, pid: child.pid }
+      await fs.writeFile(watchStatePath, JSON.stringify(state))
+      child.unref()
       return { ok: true, pid: child.pid, serial: device.serial, intervalMs, bufferFrames, message: `Background screen observer started (PID ${child.pid}). Capturing ${device.serial} every ${intervalMs} ms; rolling buffer holds up to ${bufferFrames} frames. Call skypilot_watch_analyze to inspect recent frames.` }
     },
   })
@@ -313,8 +349,7 @@ export function apply(ctx) {
     async execute() {
       let state
       try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { return { running: false, status: 'stopped', frames: 0, message: 'No background observer session exists.' } }
-      let running = false
-      if (state.pid) { try { process.kill(state.pid, 0); running = true } catch {} }
+      const running = await isObserverProcess(state)
       let names = []
       try { names = (await fs.readdir(state.directory)).filter(name => name.endsWith('.png')).sort() } catch {}
       const latestFrame = names.at(-1) || ''
@@ -342,6 +377,7 @@ export function apply(ctx) {
       if (!Number.isInteger(count) || count < 1 || count > 12) throw new Error('count must be between 1 and 12.')
       let state
       try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { throw new Error('No observer session found. Call skypilot_watch_start first.') }
+      if (typeof state.directory !== 'string' || typeof state.serial !== 'string') throw new Error('Observer state is incomplete. Stop it and start a new observer session.')
       const names = (await fs.readdir(state.directory)).filter(name => name.endsWith('.png')).sort().slice(-count)
       if (!names.length) throw new Error('The observer has not captured a frame yet. Wait a moment and check skypilot_watch_status.')
       const images = []
@@ -351,7 +387,10 @@ export function apply(ctx) {
       }
       if (!images.length) throw new Error('No valid PNG frames are available.')
       const attachments = await ctx.attachments.saveImages(images)
-      const frames = attachments.map((attachment, index) => ({ attachment, capturedAt: images[index].name.replace(/^frame-/, '').replace(/-\\d+\\.png$/, '') }))
+      if (!Array.isArray(attachments) || attachments.length !== images.length) {
+        throw new Error(`Attachment storage returned ${attachments?.length ?? 0} attachment(s) for ${images.length} frame(s).`)
+      }
+      const frames = attachments.map((attachment, index) => ({ attachment, capturedAt: images[index].name.replace(/^frame-/, '').replace(/-\d+\.png$/, '') }))
       return { serial: state.serial, frames, message: `Attached ${frames.length} recent frames from ${state.serial} in chronological order. Interpret the sequence, identify the current screen state and changes, then choose a bounded next action. This is sampled screen observation, not a full-frame-rate video stream.` }
     },
   })
@@ -367,10 +406,15 @@ export function apply(ctx) {
     async execute() {
       let state
       try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { return { ok: true, message: 'No observer session is active.' } }
-      if (state.pid) { try { process.kill(state.pid, 'SIGTERM') } catch {} }
-      state.status = 'stopping'
+      const running = await isObserverProcess(state)
+      if (running) {
+        try { process.kill(state.pid, 'SIGTERM') } catch {}
+        state.status = 'stopping'
+      } else {
+        state.status = 'stopped'
+      }
       await fs.writeFile(watchStatePath, JSON.stringify(state))
-      return { ok: true, message: 'Stop signal sent. Buffered frames are retained for analysis.' }
+      return { ok: true, message: running ? 'Stop signal sent. Buffered frames are retained for analysis.' : 'No matching observer process is running; buffered frames are retained.' }
     },
   })
 
@@ -386,7 +430,7 @@ export function apply(ctx) {
   async function stopObserverWorker() {
     try {
       const state = JSON.parse(await fs.readFile(watchStatePath, 'utf8'))
-      if (state.pid) {
+      if (await isObserverProcess(state)) {
         try { process.kill(state.pid, 'SIGTERM') } catch {}
         state.status = 'stopping'
         await fs.writeFile(watchStatePath, JSON.stringify(state))
@@ -421,8 +465,8 @@ export function apply(ctx) {
       state.reason = error?.message || String(error)
     } finally {
       state.active = false
-      await stopObserverWorker()
       if (autopilot === state) {
+        await stopObserverWorker()
         inputUnlocked = false
         autopilot = null
       }
@@ -481,7 +525,6 @@ export function apply(ctx) {
       if (autopilot) {
         autopilot.active = false
         autopilot.reason = 'user-stop'
-        autopilot = null
       }
       inputUnlocked = false
       await stopObserverWorker()
@@ -523,6 +566,7 @@ export function apply(ctx) {
       if (!size) throw new Error('Could not read screen dimensions; refusing coordinate input.')
       assertCoordinate(args.x, size.width, 'x')
       assertCoordinate(args.y, size.height, 'y')
+      assertInputEnabled(inputUnlocked)
       await adb(['-s', device.serial, 'shell', 'input', 'tap', String(args.x), String(args.y)], {
         signal: exec.signal,
         timeoutMs: 8000,
@@ -555,6 +599,7 @@ export function apply(ctx) {
       assertCoordinate(args.x2, size.width, 'x2')
       assertCoordinate(args.y1, size.height, 'y1')
       assertCoordinate(args.y2, size.height, 'y2')
+      assertInputEnabled(inputUnlocked)
       await adb(['-s', device.serial, 'shell', 'input', 'swipe', String(args.x1), String(args.y1), String(args.x2), String(args.y2), String(args.durationMs)], {
         signal: exec.signal,
         timeoutMs: 9000,
@@ -567,6 +612,7 @@ export function apply(ctx) {
     if (autopilot) autopilot.active = false
     autopilot = null
     inputUnlocked = false
+    void stopObserverWorker()
     for (const dispose of disposers.reverse()) dispose()
   }
 }
