@@ -3,6 +3,7 @@ import { promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { PNG } from 'pngjs'
 
 const ADB = process.env.SKYPILOT_ADB || 'adb'
 const MAX_OUTPUT = 24 * 1024 * 1024
@@ -60,6 +61,13 @@ function run(command, args, options = {}) {
 
 async function adb(args, options = {}) {
   return run(ADB, args, options)
+}
+
+function attachmentPng(data) {
+  const decoded = PNG.sync.read(Buffer.from(data))
+  const rgba = Buffer.from(decoded.data)
+  for (let offset = 3; offset < rgba.length; offset += 4) rgba[offset] = 255
+  return PNG.sync.write({ width: decoded.width, height: decoded.height, data: rgba })
 }
 
 function parseDevices(text) {
@@ -249,7 +257,7 @@ export function apply(ctx) {
       const height = png.readUInt32BE(20)
       if (!width || !height || width > 12000 || height > 12000) throw new Error('Screenshot dimensions are invalid.')
       const [attachment] = await ctx.attachments.saveImages([{
-        data: new Uint8Array(png),
+        data: new Uint8Array(attachmentPng(png)),
         mediaType: 'image/png',
         name: 'skypilot-screen.png',
       }])
@@ -339,7 +347,7 @@ export function apply(ctx) {
       const images = []
       for (const name of names) {
         const data = await fs.readFile(path.join(state.directory, name))
-        if (data.length >= 24 && data.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') images.push({ data: new Uint8Array(data), mediaType: 'image/png', name })
+        if (data.length >= 24 && data.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') images.push({ data: new Uint8Array(attachmentPng(data)), mediaType: 'image/png', name })
       }
       if (!images.length) throw new Error('No valid PNG frames are available.')
       const attachments = await ctx.attachments.saveImages(images)
