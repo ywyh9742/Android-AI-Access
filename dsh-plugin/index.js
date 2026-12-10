@@ -214,6 +214,10 @@ export function apply(ctx) {
           width: { type: 'integer' },
           height: { type: 'integer' },
           name: { type: 'string' },
+          originalDimensions: objectOutput({
+            width: { type: 'integer' },
+            height: { type: 'integer' },
+          }, ['width', 'height']),
         }, ['attachmentId', 'mediaType', 'bytes', 'width', 'height']),
         message: { type: 'string' },
       }, ['serial', 'attachment', 'message']),
