@@ -1,7 +1,7 @@
 {
   "name": "dsh-skypilot",
-  "version": "0.1.0",
-  "description": "SkyPilot AI-assisted visual guidance bundle for DSH",
+  "version": "0.2.0",
+  "description": "Visual Android device bridge and AI-assisted Sky: Children of the Light guidance tools for DSH",
   "type": "module",
   "main": "index.js",
   "files": [
@@ -10,6 +10,9 @@
     "README.md"
   ],
   "license": "MIT",
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
