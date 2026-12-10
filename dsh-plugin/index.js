@@ -63,20 +63,83 @@ async function adb(args, options = {}) {
   return run(ADB, args, options)
 }
 
+const MAX_ATTACHMENT_PIXELS = 3_800_000
+const MAX_ATTACHMENT_DIMENSION = 8192
+const MAX_ATTACHMENT_BYTES = 3.5 * 1024 * 1024
+
+function encodeRgbPng(decoded, width, height) {
+  const source = decoded.data
+  const rgb = Buffer.allocUnsafe(width * height * 3)
+  const scaleX = decoded.width / width
+  const scaleY = decoded.height / height
+
+  for (let y = 0; y < height; y += 1) {
+    const sourceY = (y + 0.5) * scaleY - 0.5
+    const y0 = Math.max(0, Math.floor(sourceY))
+    const y1 = Math.min(decoded.height - 1, y0 + 1)
+    const fy = Math.max(0, sourceY - y0)
+    for (let x = 0; x < width; x += 1) {
+      const sourceX = (x + 0.5) * scaleX - 0.5
+      const x0 = Math.max(0, Math.floor(sourceX))
+      const x1 = Math.min(decoded.width - 1, x0 + 1)
+      const fx = Math.max(0, sourceX - x0)
+      const offsets = [
+        (y0 * decoded.width + x0) * 4,
+        (y0 * decoded.width + x1) * 4,
+        (y1 * decoded.width + x0) * 4,
+        (y1 * decoded.width + x1) * 4,
+      ]
+      const weights = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy]
+      const target = (y * width + x) * 3
+      for (let channel = 0; channel < 3; channel += 1) {
+        let value = 0
+        for (let sample = 0; sample < 4; sample += 1) {
+          const offset = offsets[sample]
+          value += source[offset + channel] * (source[offset + 3] / 255) * weights[sample]
+        }
+        rgb[target + channel] = Math.max(0, Math.min(255, Math.round(value)))
+      }
+    }
+  }
+
+  return PNG.sync.write(
+    { width, height, data: rgb },
+    { inputColorType: 2, colorType: 2, deflateLevel: 9 },
+  )
+}
+
 function attachmentPng(data) {
   const source = Buffer.from(data)
   if (source.length < 24 || source.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
     throw new Error('Screenshot is not a valid PNG stream.')
   }
-  const width = source.readUInt32BE(16)
-  const height = source.readUInt32BE(20)
-  if (!width || !height || width > 12000 || height > 12000 || width * height > 16 * 1024 * 1024) {
-    throw new Error(`Screenshot dimensions exceed the safe image limit (${width}×${height}).`)
+  const sourceWidth = source.readUInt32BE(16)
+  const sourceHeight = source.readUInt32BE(20)
+  if (!sourceWidth || !sourceHeight || sourceWidth > 12000 || sourceHeight > 12000 || sourceWidth * sourceHeight > 16 * 1024 * 1024) {
+    throw new Error(`Screenshot dimensions exceed the safe image limit (${sourceWidth}×${sourceHeight}).`)
   }
+
   const decoded = PNG.sync.read(source)
-  const rgba = Buffer.from(decoded.data)
-  for (let offset = 3; offset < rgba.length; offset += 4) rgba[offset] = 255
-  return PNG.sync.write({ width: decoded.width, height: decoded.height, data: rgba })
+  let scale = Math.min(
+    1,
+    Math.sqrt(MAX_ATTACHMENT_PIXELS / (decoded.width * decoded.height)),
+    MAX_ATTACHMENT_DIMENSION / Math.max(decoded.width, decoded.height),
+  )
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const width = Math.max(1, Math.floor(decoded.width * scale))
+    const height = Math.max(1, Math.floor(decoded.height * scale))
+    const png = encodeRgbPng(decoded, width, height)
+    if (png.length <= MAX_ATTACHMENT_BYTES && width * height <= MAX_ATTACHMENT_PIXELS
+      && Math.max(width, height) <= MAX_ATTACHMENT_DIMENSION) {
+      if (png[25] !== 2) throw new Error('Screenshot encoder did not produce an RGB PNG.')
+      return png
+    }
+    const byteScale = Math.sqrt(MAX_ATTACHMENT_BYTES / png.length) * 0.9
+    scale *= Math.min(0.85, byteScale)
+  }
+
+  throw new Error('Could not prepare a PNG screenshot within DSH attachment limits.')
 }
 
 function parseDevices(text) {
@@ -241,7 +304,7 @@ export function apply(ctx) {
 
   register({
     name: 'skypilot_capture_screen',
-    description: 'Capture the connected Android device screen and attach the image through DSH storage so a vision-capable model can inspect the actual frame. DSH may normalize the stored attachment format. Read-only; does not send input.',
+    description: 'Capture the connected Android device screen and attach a bounded RGB PNG that remains PNG through DSH attachment normalization for image inspection. Read-only; does not send input.',
     parameters: objectOutput({}),
     output: {
       schema: objectOutput({
@@ -275,18 +338,19 @@ export function apply(ctx) {
       if (png.length < 24 || png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') {
         throw new Error('The device did not return a valid PNG screenshot.')
       }
-      const width = png.readUInt32BE(16)
-      const height = png.readUInt32BE(20)
-      if (!width || !height || width > 12000 || height > 12000) throw new Error('Screenshot dimensions are invalid.')
+      const originalWidth = png.readUInt32BE(16)
+      const originalHeight = png.readUInt32BE(20)
+      if (!originalWidth || !originalHeight || originalWidth > 12000 || originalHeight > 12000) throw new Error('Screenshot dimensions are invalid.')
+      const cleanPng = attachmentPng(png)
       const [attachment] = await ctx.attachments.saveImages([{
-        data: new Uint8Array(attachmentPng(png)),
+        data: new Uint8Array(cleanPng),
         mediaType: 'image/png',
         name: 'skypilot-screen.png',
       }])
       return {
         serial: device.serial,
         attachment,
-        message: `Captured ${width}×${height} screen from ${device.serial}. The attached image is the current frame (DSH may normalize its stored format); inspect it before planning any action.`,
+        message: `Captured ${originalWidth}×${originalHeight} screen from ${device.serial}; attached a ${attachment.width}×${attachment.height} RGB PNG for inspection.`,
       }
     },
   })
