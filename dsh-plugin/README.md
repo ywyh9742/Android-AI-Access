@@ -1,51 +1,48 @@
-# SkyPilot — DSH bundle
+# SkyPilot — background Android visual agent tools for DSH
 
-SkyPilot adds a small, supervised Android screen-control toolset to DSH. It uses an already paired ADB connection; it does not install a companion APK.
+SkyPilot connects DSH to an Android device over an already-authorized ADB Wireless debugging connection. It does not install an APK.
 
-## Tools
+## Main workflow
 
-- `skypilot_device_status` — check ADB and authorized devices.
-- `skypilot_connect` — connect to an endpoint that has already been paired.
-- `skypilot_capture_screen` — capture a PNG and attach it to the tool result for vision-capable models.
-- `skypilot_tap` — tap a pixel coordinate.
-- `skypilot_swipe` — perform one bounded swipe.
+1. `skypilot_connect` — connect to the paired Android device endpoint.
+2. `skypilot_device_status` — verify the device is online.
+3. `skypilot_watch_start` — start a detached background screen observer.
+4. `skypilot_watch_analyze` — attach the newest sampled frames in chronological order for vision analysis.
+5. The vision model interprets the frames and may call `skypilot_tap` or `skypilot_swipe` based on the observed state.
+6. `skypilot_watch_status` — inspect capture health and buffered frame count.
+7. `skypilot_watch_stop` — stop capture; the last frames remain available for analysis.
+
+The observer defaults to one screenshot per second and a rolling buffer of 12 frames. The interval can be set from 500 to 5000 ms and the buffer from 3 to 30 frames. It runs as a detached Node child process, so it continues after the start tool returns. Capture is sampled PNG screenshots, not a native real-time video stream.
+
+## Touch control and safety
+
+Touch input starts locked unless `SKYPILOT_ALLOW_INPUT=1` is present in the DSH process environment. Alternatively, call `skypilot_input_unlock` after the user explicitly requests device control; this unlock lasts only for the current plugin process. Call `skypilot_input_lock` to lock it immediately. Tap and swipe coordinates are validated against current screen dimensions. Always analyze recent frames before acting, use short bounded gestures, and re-check the screen after each action.
+
+SkyPilot supplies observation and input tools to the DSH agent. It does **not** itself run a separate vision model in the background or guarantee unattended autonomous behavior: the DSH model must be invoked to analyze frames and decide actions. A continuous agent loop requires orchestration by the DSH agent/runtime.
 
 ## Android setup
 
-1. Enable Developer options and Wireless debugging on the Android device.
-2. In the Wireless debugging page, use **Pair device with pairing code**.
-3. Run `adb pair HOST:PAIR_PORT PAIRING_CODE` in the same environment where DSH can reach the ADB executable. The pairing port is not the connect port.
-4. Return to the Wireless debugging page and note the separate IP address and port shown for the device connection.
-5. In DSH, call `skypilot_connect` with that connection endpoint, then call `skypilot_device_status`.
+1. Enable Developer options and Wireless debugging on Android.
+2. Pair using `adb pair HOST:PAIR_PORT PAIRING_CODE` in the environment where DSH can reach ADB.
+3. Connect with `skypilot_connect` using the separate device connection endpoint (not the pairing port).
+4. Verify with `skypilot_device_status`.
 
-If DSH cannot find ADB, set `SKYPILOT_ADB` to the executable path. If multiple devices are connected, set `SKYPILOT_DEVICE_SERIAL` to the intended serial.
+Set `SKYPILOT_ADB` if ADB is not on PATH. Set `SKYPILOT_DEVICE_SERIAL` when multiple devices are connected.
 
-## Input lock
+## Limitations
 
-Screen capture is read-only. Touch input is locked by default. To deliberately unlock it, set `SKYPILOT_ALLOW_INPUT=1` in the DSH process environment and restart that profile. Remove the variable to lock input again.
+- Wireless debugging can disconnect; Android may suspend or restrict capture when the screen is locked.
+- ADB screenshot sampling is not full-motion video and may be too slow for fast game scenes.
+- This plugin does not request Accessibility or MediaProjection permissions.
+- Some games restrict automation; check their current rules. No ban-safety guarantee is made.
+- Do not use unattended control where an incorrect touch could cause purchases, deletion, account changes, or other irreversible actions.
 
-The tools validate coordinates against the current screen size and limit swipe duration to five seconds. They do not implement an autonomous movement loop. A vision-capable model must inspect a fresh screenshot before planning each action; text-only models cannot visually interpret the attached frame.
+## Install
 
-## Important limitations
-
-- This bundle does not request Android Accessibility or MediaProjection permissions. It relies on Android Wireless debugging / ADB authorization instead.
-- The Android device must be reachable from the machine running DSH. Same-phone localhost ADB may work when DSH and the ADB server share the Android network namespace; this must be tested on the target setup.
-- Some games render their world through GPU surfaces and expose little or no accessibility tree. SkyPilot therefore uses screenshots for visual interpretation.
-- Android may disconnect Wireless debugging, suspend the DSH process, or block input while the screen is locked.
-- Game automation may be restricted by the game's current terms and may risk account penalties. Check the current rules before enabling input; test only with an account you are prepared to lose.
-- This plugin cannot guarantee safe navigation, detect every hazard, or operate unattended.
-
-## Install and update
-
-The repository workflow runs tests, validates the packed tarball, and publishes or refreshes a versioned GitHub Release whenever plugin code or package metadata changes. The repository is private, so you must be signed in to an account with repository access to download its release asset.
-
-1. Open the repository's **Releases** page and download the newest `dsh-skypilot-<version>.tgz` asset.
-2. In the DSH terminal, install it into the intended profile:
+The GitHub Actions workflow tests, packs, and publishes a versioned `.tgz` release when plugin files change. Download the newest release asset and install it into the intended DSH profile:
 
 ```sh
 dsh plugin --profile <your-profile> add /absolute/path/to/dsh-skypilot-<version>.tgz
 ```
 
-3. Restart DSH using the same profile.
-
-To update, repeat those steps with the newer release asset. The `add` command updates the profile dependency to the supplied package. The build and release are automated; unattended in-app update checking is not enabled because this private repository requires GitHub authentication that DSH does not currently have. No GitHub token is embedded in the plugin.
+Restart that DSH profile after updating.
