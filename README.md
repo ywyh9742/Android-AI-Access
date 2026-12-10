@@ -13,15 +13,15 @@ SkyPilot is a DSH bundle that gives a vision-capable model a supervised Android 
 
 The plugin is a bridge and toolset, not a finished autonomous player. Reliable Sky navigation still needs game-specific visual state recognition, route planning, feedback control, and extensive testing.
 
-## Install
+## Install and update
 
-Download the `.tgz` file from a successful GitHub Actions run. If the artifact downloads as a ZIP, extract it first. Install the actual tarball:
+Every plugin change is tested and packed automatically. Successful builds publish or refresh a versioned GitHub Release containing the .tgz bundle. Because this repository is private, download the latest release asset while signed in to an account with access, then install it:
 
 ```sh
-dsh plugin --profile <your-profile> add ./dsh-skypilot-0.2.0.tgz
+dsh plugin --profile <your-profile> add /absolute/path/to/dsh-skypilot-<version>.tgz
 ```
 
-Restart DSH using the same profile.
+Restart DSH with the same profile after installation or update. To update later, download the newer release asset and repeat the command. Build and release are automated; unattended in-app updates are not enabled because they would require DSH to hold GitHub credentials. No access token is bundled.
 
 ## Android connection
 
