@@ -553,6 +553,8 @@ export function apply(ctx) {
       if (!Array.isArray(attachments) || attachments.length !== images.length) {
         throw new Error(`Attachment storage returned ${attachments?.length ?? 0} attachment(s) for ${images.length} frame(s).`)
       }
+      const incompatible = attachments.find(item => !item || typeof item.mediaType !== 'string' || item.mediaType.toLowerCase() !== 'image/png')
+      if (incompatible) throw new Error(`DSH attachment storage returned incompatible frame media type: ${incompatible?.mediaType ?? 'missing'}; expected image/png.`)
       const frames = attachments.map((attachment, index) => ({ attachment, capturedAt: images[index].name.replace(/^frame-/, '').replace(/-\d+\.png$/, '') }))
       return { serial: state.serial, frames, message: `Attached ${frames.length} recent frames from ${state.serial} in chronological order. Interpret the sequence, identify the current screen state and changes, then choose a bounded next action. This is sampled screen observation, not a full-frame-rate video stream.` }
     },
