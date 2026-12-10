@@ -1,4 +1,8 @@
 import { spawn } from 'node:child_process'
+import { promises as fs } from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const ADB = process.env.SKYPILOT_ADB || 'adb'
 const MAX_OUTPUT = 24 * 1024 * 1024
@@ -123,8 +127,8 @@ const actionOutput = objectOutput({
   message: { type: 'string' },
 }, ['ok', 'message'])
 
-function assertInputEnabled() {
-  if (process.env.SKYPILOT_ALLOW_INPUT !== '1') {
+function assertInputEnabled(unlocked) {
+  if (!unlocked) {
     throw new Error('Touch control is locked. Set SKYPILOT_ALLOW_INPUT=1 in the DSH environment only after you intentionally enable device control.')
   }
 }
@@ -140,6 +144,9 @@ export const inject = ['tools', 'attachments']
 
 export function apply(ctx) {
   const disposers = []
+  let inputUnlocked = process.env.SKYPILOT_ALLOW_INPUT === '1'
+  const watchStatePath = path.join(os.tmpdir(), 'dsh-skypilot-watch.json')
+  const workerPath = fileURLToPath(new URL('./watch-worker.js', import.meta.url))
   const register = tool => disposers.push(ctx.tools.register(tool))
 
   register({
@@ -163,7 +170,7 @@ export function apply(ctx) {
           adbVersion: version,
           devices,
           ...(selectedSerial ? { selectedSerial } : {}),
-          inputEnabled: process.env.SKYPILOT_ALLOW_INPUT === '1',
+          inputEnabled: inputUnlocked,
           message: online.length
             ? 'ADB is ready. Use skypilot_capture_screen to inspect the current display.'
             : 'ADB is installed, but no authorized device is online. Pair Android Wireless debugging first.',
@@ -253,6 +260,127 @@ export function apply(ctx) {
   })
 
   register({
+    name: 'skypilot_watch_start',
+    description: 'Start a detached background screen observer. It captures Android screenshots continuously, keeps a bounded rolling frame buffer, and survives the current tool call. Use skypilot_watch_analyze to send recent frames to the vision model.',
+    parameters: objectOutput({
+      intervalMs: { type: 'integer', description: 'Capture interval in milliseconds, 500–5000. Default 1000.' },
+      bufferFrames: { type: 'integer', description: 'Maximum rolling frame count, 3–30. Default 12.' },
+    }),
+    output: {
+      schema: objectOutput({ ok: { type: 'boolean' }, pid: { type: 'integer' }, serial: { type: 'string' }, intervalMs: { type: 'integer' }, bufferFrames: { type: 'integer' }, message: { type: 'string' } }, ['ok', 'pid', 'serial', 'intervalMs', 'bufferFrames', 'message']),
+      render: (_args, value) => [{ type: 'text', text: value.message }],
+    },
+    async execute(args, exec) {
+      const intervalMs = args.intervalMs ?? 1000
+      const bufferFrames = args.bufferFrames ?? 12
+      if (!Number.isInteger(intervalMs) || intervalMs < 500 || intervalMs > 5000) throw new Error('intervalMs must be between 500 and 5000.')
+      if (!Number.isInteger(bufferFrames) || bufferFrames < 3 || bufferFrames > 30) throw new Error('bufferFrames must be between 3 and 30.')
+      const device = await getDevice(exec.signal)
+      let previous
+      try { previous = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch {}
+      if (previous?.pid) {
+        try { process.kill(previous.pid, 0); throw new Error('A SkyPilot background observer is already running. Call skypilot_watch_status or skypilot_watch_stop first.') }
+        catch (error) { if (error.message.includes('already running')) throw error }
+      }
+      const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'skypilot-watch-'))
+      const child = spawn(process.execPath, [workerPath, ADB, device.serial, String(intervalMs), String(bufferFrames), directory, watchStatePath], { detached: true, stdio: 'ignore', env: process.env })
+      const state = { pid: child.pid, serial: device.serial, directory, intervalMs, bufferFrames, startedAt: new Date().toISOString(), status: 'starting', frames: 0 }
+      child.once('error', error => { state.status = 'error'; state.error = error.message; fs.writeFile(watchStatePath, JSON.stringify(state)).catch(() => {}) })
+      child.unref()
+      await fs.writeFile(watchStatePath, JSON.stringify(state))
+      return { ok: true, pid: child.pid, serial: device.serial, intervalMs, bufferFrames, message: `Background screen observer started (PID ${child.pid}). Capturing ${device.serial} every ${intervalMs} ms; rolling buffer holds up to ${bufferFrames} frames. Call skypilot_watch_analyze to inspect recent frames.` }
+    },
+  })
+
+  register({
+    name: 'skypilot_watch_status',
+    description: 'Inspect the detached background observer: running state, captured frame count, latest frame time, and recent capture error.',
+    parameters: objectOutput({}),
+    output: {
+      schema: objectOutput({ running: { type: 'boolean' }, status: { type: 'string' }, pid: { type: 'integer' }, serial: { type: 'string' }, frames: { type: 'integer' }, intervalMs: { type: 'integer' }, latestFrame: { type: 'string' }, error: { type: 'string' }, message: { type: 'string' } }, ['running', 'status', 'frames', 'message']),
+      render: (_args, value) => [{ type: 'text', text: value.message }],
+    },
+    async execute() {
+      let state
+      try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { return { running: false, status: 'stopped', frames: 0, message: 'No background observer session exists.' } }
+      let running = false
+      if (state.pid) { try { process.kill(state.pid, 0); running = true } catch {} }
+      let names = []
+      try { names = (await fs.readdir(state.directory)).filter(name => name.endsWith('.png')).sort() } catch {}
+      const latestFrame = names.at(-1) || ''
+      return { running, status: running ? (state.status || 'running') : (state.status === 'error' ? 'error' : 'stopped'), ...(state.pid ? { pid: state.pid } : {}), ...(state.serial ? { serial: state.serial } : {}), frames: names.length, ...(state.intervalMs ? { intervalMs: state.intervalMs } : {}), ...(latestFrame ? { latestFrame } : {}), ...(state.error ? { error: state.error } : {}), message: `Observer ${running ? 'running' : 'stopped'}; ${names.length} frame(s) buffered.${state.error ? ' Last error: ' + state.error : ''}` }
+    },
+  })
+
+  register({
+    name: 'skypilot_watch_analyze',
+    description: 'Attach the newest buffered screenshots in chronological order so the vision model can recognize screen contents and compare changes over time.',
+    parameters: objectOutput({ count: { type: 'integer', description: 'Number of newest frames to attach, 1–12. Default 6.' } }),
+    output: {
+      schema: objectOutput({
+        serial: { type: 'string' },
+        frames: { type: 'array', items: objectOutput({
+          attachment: objectOutput({ attachmentId: { type: 'string' }, mediaType: { type: 'string' }, bytes: { type: 'integer' }, width: { type: 'integer' }, height: { type: 'integer' }, name: { type: 'string' }, originalDimensions: objectOutput({ width: { type: 'integer' }, height: { type: 'integer' } }, ['width', 'height']) }, ['attachmentId', 'mediaType', 'bytes', 'width', 'height']),
+          capturedAt: { type: 'string' },
+        }) },
+        message: { type: 'string' },
+      }, ['serial', 'frames', 'message']),
+      render: (_args, value) => [...value.frames.map((frame, index) => ({ type: 'image', attachment: frame.attachment, caption: `Frame ${index + 1} — ${frame.capturedAt}` })), { type: 'text', text: value.message }],
+    },
+    async execute(args) {
+      const count = args.count ?? 6
+      if (!Number.isInteger(count) || count < 1 || count > 12) throw new Error('count must be between 1 and 12.')
+      let state
+      try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { throw new Error('No observer session found. Call skypilot_watch_start first.') }
+      const names = (await fs.readdir(state.directory)).filter(name => name.endsWith('.png')).sort().slice(-count)
+      if (!names.length) throw new Error('The observer has not captured a frame yet. Wait a moment and check skypilot_watch_status.')
+      const images = []
+      for (const name of names) {
+        const data = await fs.readFile(path.join(state.directory, name))
+        if (data.length >= 24 && data.subarray(0, 8).toString('hex') === '89504e470d0a1a0a') images.push({ data: new Uint8Array(data), mediaType: 'image/png', name })
+      }
+      if (!images.length) throw new Error('No valid PNG frames are available.')
+      const attachments = await ctx.attachments.saveImages(images)
+      const frames = attachments.map((attachment, index) => ({ attachment, capturedAt: images[index].name.replace(/^frame-/, '').replace(/-\\d+\\.png$/, '') }))
+      return { serial: state.serial, frames, message: `Attached ${frames.length} recent frames from ${state.serial} in chronological order. Interpret the sequence, identify the current screen state and changes, then choose a bounded next action. This is sampled screen observation, not a full-frame-rate video stream.` }
+    },
+  })
+
+  register({
+    name: 'skypilot_watch_stop',
+    description: 'Stop the detached background screen observer. Keeps its last buffered frames available for analysis until a new session starts.',
+    parameters: objectOutput({}),
+    output: {
+      schema: objectOutput({ ok: { type: 'boolean' }, message: { type: 'string' } }, ['ok', 'message']),
+      render: (_args, value) => [{ type: 'text', text: value.message }],
+    },
+    async execute() {
+      let state
+      try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { return { ok: true, message: 'No observer session is active.' } }
+      if (state.pid) { try { process.kill(state.pid, 'SIGTERM') } catch {} }
+      state.status = 'stopping'
+      await fs.writeFile(watchStatePath, JSON.stringify(state))
+      return { ok: true, message: 'Stop signal sent. Buffered frames are retained for analysis.' }
+    },
+  })
+
+  register({
+    name: 'skypilot_input_unlock',
+    description: 'Unlock touch input for this DSH plugin process after the user explicitly requests device control. The unlock is not persisted across plugin restarts.',
+    parameters: objectOutput({}),
+    output: { schema: objectOutput({ unlocked: { type: 'boolean' }, message: { type: 'string' } }, ['unlocked', 'message']), render: (_args, value) => [{ type: 'text', text: value.message }] },
+    async execute() { inputUnlocked = true; return { unlocked: true, message: 'Touch input unlocked for this DSH process. Use fresh analyzed frames and bounded coordinates; call skypilot_input_lock when finished.' } },
+  })
+
+  register({
+    name: 'skypilot_input_lock',
+    description: 'Immediately lock all SkyPilot touch input for this DSH plugin process.',
+    parameters: objectOutput({}),
+    output: { schema: objectOutput({ unlocked: { type: 'boolean' }, message: { type: 'string' } }, ['unlocked', 'message']), render: (_args, value) => [{ type: 'text', text: value.message }] },
+    async execute() { inputUnlocked = false; return { unlocked: false, message: 'Touch input is locked.' } },
+  })
+
+  register({
     name: 'skypilot_tap',
     description: 'Tap one pixel coordinate on the connected Android screen. Requires SKYPILOT_ALLOW_INPUT=1. Always inspect a fresh screenshot first and derive coordinates from that exact frame.',
     parameters: objectOutput({
@@ -264,7 +392,7 @@ export function apply(ctx) {
       render: (_args, value) => [{ type: 'text', text: value.message }],
     },
     async execute(args, exec) {
-      assertInputEnabled()
+      assertInputEnabled(inputUnlocked)
       const device = await getDevice(exec.signal)
       const size = await screenSize(device.serial, exec.signal)
       if (!size) throw new Error('Could not read screen dimensions; refusing coordinate input.')
