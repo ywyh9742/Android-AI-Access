@@ -1,0 +1,33 @@
+name: Build DSH plugin bundle
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'dsh-plugin/**'
+      - '.github/workflows/dsh-plugin.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate package metadata
+        working-directory: dsh-plugin
+        run: node -e "const p=require('./package.json'); if (!p.name || !p.version || !p.main) process.exit(1)"
+      - name: Pack plugin
+        working-directory: dsh-plugin
+        run: npm pack
+      - name: Upload plugin package
+        uses: actions/upload-artifact@v4
+        with:
+          name: SkyPilot-DSH-plugin
+          path: dsh-plugin/*.tgz
+          if-no-files-found: error
