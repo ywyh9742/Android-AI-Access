@@ -68,6 +68,8 @@ elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "wm" ]; then
   echo "Physical size: 1080x2400"
 elif [ "$1" = "-s" ] && [ "$3" = "exec-out" ]; then
   cat "$SKYPILOT_TEST_PNG"
+elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "input" ]; then
+  exit 0
 else
   echo "Unexpected fake ADB command: $*" >&2
   exit 2
@@ -169,6 +171,20 @@ test('keeps touch input locked unless explicitly enabled', async () => {
       { x: 10, y: 10 },
       { signal: new AbortController().signal },
     ),
+    /Touch control is locked/,
+  )
+  mounted.dispose()
+})
+
+test('runtime unlock enables touch and runtime lock disables it again', async () => {
+  const mounted = await mount()
+  const signal = new AbortController().signal
+  await mounted.tools.get('skypilot_input_unlock').execute({}, { signal })
+  const tapped = await mounted.tools.get('skypilot_tap').execute({ x: 10, y: 10 }, { signal })
+  assert.equal(tapped.ok, true)
+  await mounted.tools.get('skypilot_input_lock').execute({}, { signal })
+  await assert.rejects(
+    mounted.tools.get('skypilot_tap').execute({ x: 10, y: 10 }, { signal }),
     /Touch control is locked/,
   )
   mounted.dispose()
