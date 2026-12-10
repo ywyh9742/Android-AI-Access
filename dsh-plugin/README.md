@@ -2,7 +2,7 @@
 
 SkyPilot connects DSH to an Android device over an already-authorized ADB Wireless debugging connection. It does not install an APK.
 
-## Autonomous mode (0.4.2)
+## Autonomous mode (0.4.3)
 
 The current DSH root Agent can be driven through the public `ctx.agents.currentInitiator()` and `agent.followup()` APIs. `skypilot_autopilot_start` captures that exact live Agent, unlocks touch input, and schedules bounded follow-up turns. Each turn is instructed to inspect recent buffered frames, perform at most one small reversible action, and verify the result. The default is 20 cycles with a 6-second pause; limits are 1–120 cycles and 3–30 seconds. The loop stops and relocks touch input on a stop request, iteration limit, plugin error, or unload. Use `skypilot_autopilot_status` to inspect it and `skypilot_autopilot_stop` as an emergency stop.
 
@@ -18,7 +18,7 @@ This is a bounded agent loop, not a guarantee of unattended success: the selecte
 6. `skypilot_watch_status` — inspect capture health and buffered frame count.
 7. `skypilot_watch_stop` — stop capture; the last frames remain available for analysis.
 
-Screenshot attachments are re-encoded as clean RGBA PNG before entering DSH's image-output path. Decoding is capped at 16 megapixels to avoid excessive memory use. Observer process checks verify the actual worker command line before reporting or terminating a PID, preventing stale PID files from targeting an unrelated process. Plugin unload also stops its background observer. The observer defaults to one screenshot per second and a rolling buffer of 12 frames. The interval can be set from 500 to 5000 ms and the buffer from 3 to 30 frames. It runs as a detached Node child process, so it continues after the start tool returns. Capture is sampled PNG screenshots, not a native real-time video stream.
+Screenshot attachments are converted to clean RGB PNG (without an alpha channel) and bounded to 3.8 megapixels, 8192 pixels per side, and 3.5 MiB. This keeps the PNG eligible for DSH's pass-through normalization path instead of letting the attachment store convert opaque screenshots to JPEG or alpha screenshots to WebP, which conflicts with DSH tool image-output validation that requires PNG. Larger screenshots are proportionally downscaled with bilinear sampling before storage. Source decoding is capped at 16 megapixels to avoid excessive memory use. Observer process checks verify the actual worker command line before reporting or terminating a PID, preventing stale PID files from targeting an unrelated process. Plugin unload also stops its background observer. The observer defaults to one screenshot per second and a rolling buffer of 12 frames. The interval can be set from 500 to 5000 ms and the buffer from 3 to 30 frames. It runs as a detached Node child process, so it continues after the start tool returns. Capture is sampled PNG screenshots, not a native real-time video stream.
 
 ## Touch control and safety
 
