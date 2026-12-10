@@ -1,7 +1,7 @@
 {
   "name": "dsh-skypilot",
-  "version": "0.4.0",
-  "description": "Autonomous Android visual agent with background observation and bounded AI touch control for DSH",
+  "version": "0.4.1",
+  "description": "Autonomous Android visual agent with PNG-compatible background observation and bounded AI touch control for DSH",
   "type": "module",
   "main": "index.js",
   "files": [
@@ -21,5 +21,8 @@
   },
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
   }
 }
