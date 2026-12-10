@@ -2,13 +2,13 @@
 
 SkyPilot connects DSH to an Android device over an already-authorized ADB Wireless debugging connection. It does not install an APK.
 
-## Autonomous mode (0.4.3)
+## Autonomous mode (0.5.0)
 
 The current DSH root Agent can be driven through the public `ctx.agents.currentInitiator()` and `agent.followup()` APIs. `skypilot_autopilot_start` captures that exact live Agent, unlocks touch input, and schedules bounded follow-up turns. Each turn is instructed to inspect recent buffered frames, perform at most one small reversible action, and verify the result. The default is 20 cycles with a 6-second pause; limits are 1–120 cycles and 3–30 seconds. The loop stops and relocks touch input on a stop request, iteration limit, plugin error, or unload. Use `skypilot_autopilot_status` to inspect it and `skypilot_autopilot_stop` as an emergency stop.
 
 This is a bounded agent loop, not a guarantee of unattended success: the selected DSH model must support vision and have the SkyPilot tools available. The model decides whether to act. Keep the phone awake and ADB connected. Stop immediately if the UI enters an unexpected or sensitive state.
 
-## Main workflow
+## Full engineering diagnostic (0.5.0)\n\nRun `skypilot_full_diagnostic` before relying on screen capture. It checks ADB binary availability, authorized device state, actual screenshot capture, PNG validation and bounds, DSH `saveImages` normalization, and the actual returned attachment media type. It never assumes the requested MIME type is the stored MIME type. The report labels unsupported DSHA entity-screen and MediaProjection routes explicitly instead of guessing private endpoints or silently pretending they work. A `POLICY_BLOCKED` response is reported as a platform restriction and is never bypassed. The diagnostic is read-only and leaves touch locked. Passing simulated CI tests is not a substitute for this on-device diagnostic.\n\n## Main workflow
 
 1. `skypilot_connect` — connect to the paired Android device endpoint.
 2. `skypilot_device_status` — verify the device is online.
