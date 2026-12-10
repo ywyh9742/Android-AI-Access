@@ -35,12 +35,17 @@ The tools validate coordinates against the current screen size and limit swipe d
 - Game automation may be restricted by the game's current terms and may risk account penalties. Check the current rules before enabling input; test only with an account you are prepared to lose.
 - This plugin cannot guarantee safe navigation, detect every hazard, or operate unattended.
 
-## Install
+## Install and update
 
-Download the `.tgz` artifact from the repository's GitHub Actions run, extract the downloaded artifact ZIP if GitHub wraps it, then install the actual tarball:
+The repository workflow runs tests, validates the packed tarball, and publishes or refreshes a versioned GitHub Release whenever plugin code or package metadata changes. The repository is private, so you must be signed in to an account with repository access to download its release asset.
+
+1. Open the repository's **Releases** page and download the newest `dsh-skypilot-<version>.tgz` asset.
+2. In the DSH terminal, install it into the intended profile:
 
 ```sh
-dsh plugin --profile <your-profile> add ./dsh-skypilot-0.2.0.tgz
+dsh plugin --profile <your-profile> add /absolute/path/to/dsh-skypilot-<version>.tgz
 ```
 
-Restart DSH with the same profile after installation.
+3. Restart DSH using the same profile.
+
+To update, repeat those steps with the newer release asset. The `add` command updates the profile dependency to the supplied package. The build and release are automated; unattended in-app update checking is not enabled because this private repository requires GitHub authentication that DSH does not currently have. No GitHub token is embedded in the plugin.
