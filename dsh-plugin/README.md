@@ -52,3 +52,5 @@ dsh plugin --profile <your-profile> add /absolute/path/to/dsh-skypilot-<version>
 ```
 
 Restart that DSH profile after updating.
+
+Engineering check release: `0.6.0` adds host/runtime and temporary-storage checks, worker/dependency checks, memory telemetry, touch pre-unlock warnings, device-selection checks, and strict validation of actual attachment MIME metadata for single and rolling screenshots.
