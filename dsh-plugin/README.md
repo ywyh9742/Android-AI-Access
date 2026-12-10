@@ -2,13 +2,19 @@
 
 SkyPilot connects DSH to an Android device over an already-authorized ADB Wireless debugging connection. It does not install an APK.
 
+## Autonomous mode (0.4.0)
+
+The current DSH root Agent can be driven through the public `ctx.agents.currentInitiator()` and `agent.followup()` APIs. `skypilot_autopilot_start` captures that exact live Agent, unlocks touch input, and schedules bounded follow-up turns. Each turn is instructed to inspect recent buffered frames, perform at most one small reversible action, and verify the result. The default is 20 cycles with a 6-second pause; limits are 1–120 cycles and 3–30 seconds. The loop stops and relocks touch input on a stop request, iteration limit, plugin error, or unload. Use `skypilot_autopilot_status` to inspect it and `skypilot_autopilot_stop` as an emergency stop.
+
+This is a bounded agent loop, not a guarantee of unattended success: the selected DSH model must support vision and have the SkyPilot tools available. The model decides whether to act. Keep the phone awake and ADB connected. Stop immediately if the UI enters an unexpected or sensitive state.
+
 ## Main workflow
 
 1. `skypilot_connect` — connect to the paired Android device endpoint.
 2. `skypilot_device_status` — verify the device is online.
 3. `skypilot_watch_start` — start a detached background screen observer.
 4. `skypilot_watch_analyze` — attach the newest sampled frames in chronological order for vision analysis.
-5. The vision model interprets the frames and may call `skypilot_tap` or `skypilot_swipe` based on the observed state.
+5. For one-shot assistance, the vision model interprets frames and may call `skypilot_tap` or `skypilot_swipe`. For bounded autonomous operation, call `skypilot_autopilot_start`; inspect with `skypilot_autopilot_status` and stop with `skypilot_autopilot_stop`.
 6. `skypilot_watch_status` — inspect capture health and buffered frame count.
 7. `skypilot_watch_stop` — stop capture; the last frames remain available for analysis.
 
@@ -18,7 +24,7 @@ The observer defaults to one screenshot per second and a rolling buffer of 12 fr
 
 Touch input starts locked unless `SKYPILOT_ALLOW_INPUT=1` is present in the DSH process environment. Alternatively, call `skypilot_input_unlock` after the user explicitly requests device control; this unlock lasts only for the current plugin process. Call `skypilot_input_lock` to lock it immediately. Tap and swipe coordinates are validated against current screen dimensions. Always analyze recent frames before acting, use short bounded gestures, and re-check the screen after each action.
 
-SkyPilot supplies observation and input tools to the DSH agent. It does **not** itself run a separate vision model in the background or guarantee unattended autonomous behavior: the DSH model must be invoked to analyze frames and decide actions. A continuous agent loop requires orchestration by the DSH agent/runtime.
+SkyPilot does not run a separate model process. Autonomous mode repeatedly wakes the existing DSH Agent through its public Agent API; each turn is still executed by the configured DSH model and tool loop.
 
 ## Android setup
 
