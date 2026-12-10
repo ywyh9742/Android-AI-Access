@@ -1,5 +1,5 @@
-export const name = 'skypilot'
+export const name = 'dsh-skypilot'
 
-export function apply() {
-  console.info('[SkyPilot] DSH bundle loaded. Device bridge and vision control are not implemented yet.')
+export function apply(ctx) {
+  console.info('[SkyPilot] Plugin loaded.')
 }
