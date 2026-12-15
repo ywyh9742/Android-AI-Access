@@ -211,7 +211,7 @@ class NativeCapabilityBus(
         if (requiresApproval(live, invocation)) {
             if (approval == null ||
                 approval.generation != generation ||
-                clock() > approval.expiresAtEpochMs ||
+                clock() >= approval.expiresAtEpochMs ||
                 approval.fingerprint != fingerprint(invocation, generation) ||
                 !approval.consume()
             ) {
