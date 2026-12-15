@@ -229,27 +229,37 @@ class FaarControlCenterActivity : Activity() {
             catch (_: Exception) { openAppSettings() }
         }
         section("能力目录", "设备型号或 Android 版本不支持的能力会如实显示，不会伪装成已连接。")
-        states.forEach {
-            val available = it.capability.availability.toString()
-            dataRow(it.capability.title, available, available.contains("AVAILABLE", true) || available.contains("READY", true),
-                it.capability.description)
+        section("设备数据", "查看手机当前可读取的原生信息。")
+        dataRow("电池与充电", v["batteryPercent"]?.plus("%") ?: "暂不可用", true, "电量与充电状态")
+        dataRow("温度", thermal(v["thermalStatus"]), v["thermalStatus"] != null && v["thermalStatus"] != "unsupported", "设备温度状态")
+        dataRow("内存与存储", "可读取", true, "查看可用内存和应用存储空间")
+        dataRow("网络状态", v["networkTransport"] ?: "暂不可用", true, "当前网络连接类型")
+        section("权限管理", "选择需要使用的能力，按需开启。")
+        card("屏幕采集", "读取当前屏幕画面，用于 AI 识别和实时视频传输") {
+            if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
+            else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
+        }
+        card("无障碍交互", "允许 AI 在授权范围内点击、滑动和读取界面控件") {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        card("后台运行", "调整电池优化，减少屏幕服务在后台被系统停止") {
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+        }
+        card("通知", "管理 FAAR 屏幕服务运行时的通知") {
+            if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+            else openAppSettings()
         }
     }
 
     private fun aiPanel() {
-        section("AI 连接", "连接你正在使用的 AI 服务。FAAR 不绑定单一模型，也不会默认替你选择付费服务。")
-        if (!hasAi()) {
-            card("连接 AI 服务", "首次使用时配置 API 地址、模型和密钥；之后可随时在这里修改") {
-                startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
-            }
-            hint("尚未连接 AI。你可以先使用原生数据面板；拒绝或暂不配置 AI，不影响设备状态查看。")
-        } else {
-            statusRow("AI 服务配置", true, "检测到本机已有模型配置")
-            card("管理 AI 服务", "更换模型、API 地址或密钥，也可以添加其他服务商") {
-                startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
-            }
+        section("AI 接入", "连接你选择的模型服务，管理 API 地址、模型和密钥。")
+        card(if (hasAi()) "管理 AI 接入" else "配置 AI 服务", "从模型厂商获取 API Key，填写服务地址和模型；以后可随时修改或添加服务") {
+            startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
         }
-        section("AI 工具", "AI 只能使用你在原生面板和设置中启用的能力。")
+        card("AI 聊天", "使用已配置的模型进行对话") {
+            startActivity(Intent(this, AiChatActivity::class.java))
+        }
+        section("AI 工具", "使用模型对话或多 AI 协作。")
         card("多 AI 协作", "让多个模型分别分析并交叉检查结果") {
             startActivity(Intent(this, CollaborationActivity::class.java))
         }
@@ -261,7 +271,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun settingsPanel() {
-        section("权限与安全", "你可以随时回来查看状态、补充授权或撤销权限。")
+        section("权限管理", "选择需要使用的能力，查看状态并前往 Android 授权。")
         statusRow("Android 权限管理", false, "打开系统设置，管理 FAAR 的权限") { openAppSettings() }
         statusRow("无障碍服务", FaarAccessibilityService.active != null, "管理点击与滑动权限") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
@@ -277,18 +287,18 @@ class FaarControlCenterActivity : Activity() {
             "查看电池优化设置") {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
-        section("AI 与 Agent 权限", "分别控制 AI 是否可以读取屏幕、执行交互或调用语音。")
+        section("AI 操作权限", "分别管理 AI 的设备操作和语音输出。")
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。", "allow_paired_voice", prefs)
-        section("偏好设置", "不影响 Android 系统权限。")
+        section("显示设置", "调整 FAAR 的显示方式。")
         val immersive = prefs.getBoolean("immersive_console", true)
         statusRow("沉浸式全屏", immersive, "默认隐藏状态栏和导航栏；从边缘滑动可临时呼出") {
             prefs.edit().putBoolean("immersive_console", !immersive).apply()
             applyImmersiveMode()
             render()
         }
-        card("用户协议与权限说明", "重新查看 FAAR 会使用哪些权限以及用途") {
+        card("用户协议与隐私", "查看用户协议、隐私政策和免责声明") {
             startActivity(Intent(this, FaarLegalActivity::class.java))
         }
         card("反馈与问题报告", "描述问题，检查后通过系统分享") { feedbackDialog() }
@@ -344,7 +354,7 @@ class FaarControlCenterActivity : Activity() {
         top.addView(label(if (ready) "● 已连接" else "○ 未连接", 10f, if (ready) green else accent, true))
         row.addView(top)
         row.addView(label(detail, 10f, muted))
-        if (click != null) row.addView(label("点击查看或授权  →", 10f, accent, true))
+        if (click != null) row.addView(label("查看  →", 10f, accent, true))
         content.addView(row, itemParams())
     }
 
@@ -364,7 +374,7 @@ class FaarControlCenterActivity : Activity() {
         top.addView(label(value, 11f, if (ready) green else accent, true))
         row.addView(top)
         row.addView(label(detail, 10f, muted))
-        if (click != null) row.addView(label("点击前往授权  →", 10f, accent, true))
+        if (click != null) row.addView(label("打开  →", 10f, accent, true))
         content.addView(row, itemParams())
     }
 
