@@ -8,13 +8,11 @@
   "files": [
     "index.js",
     "faar-local-client.mjs",
+    "cordis.patch.yml",
     "README.md"
   ],
   "engines": {
     "node": ">=20"
-  },
-  "peerDependencies": {
-    "koishi": "^4.18.0"
   },
   "keywords": [
     "dsh",
@@ -26,5 +24,15 @@
   ],
   "scripts": {
     "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "latest",
+    "@deepseek-ai/dsh-tools": "latest",
+    "@deepseek-ai/schemastery": "latest"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   }
 }
