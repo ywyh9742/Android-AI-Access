@@ -52,6 +52,7 @@ export class FaarLocalClient extends EventEmitter {
     socket.on("data", chunk => this.#consumeCommands(chunk));
     socket.on("close", () => {
       if (this.commandSocket === socket) this.commandSocket = null;
+      this.commandBuffer = "";
       for (const [id, item] of this.pending) {
         clearTimeout(item.timer);
         item.reject(new Error("FAAR command bridge closed"));
@@ -138,6 +139,8 @@ export class FaarLocalClient extends EventEmitter {
     this.commandSocket?.destroy();
     this.videoSocket = null;
     this.commandSocket = null;
+    this.commandBuffer = "";
+    this.videoBuffer = Buffer.alloc(0);
     for (const [id, item] of this.pending) {
       clearTimeout(item.timer);
       item.reject(new Error("FAAR client closed"));
