@@ -15,7 +15,7 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 - Accessibility gestures require explicit Android Settings authorization.
 - Native Capability Center: a shared capability bus exposes live device-state inspection, app-launch requests, and Android Settings intents with permission-aware descriptors and explicit approval for control operations.
 - Device diagnostics currently report battery level/charging, thermal status, available memory/storage, network transport/validation, and display rotation.
-- Built-in AI voice preview uses Android TextToSpeech and the system's current audio route, including connected Bluetooth audio devices when Android routes output there. Voice-engine availability and language packs depend on the device.
+- Built-in AI voice output uses Android TextToSpeech and the system's current audio route, including connected Bluetooth audio devices when Android routes output there. The authenticated loopback command bridge supports `speak`, `stopSpeech`, and `voiceStatus`; remote Agent voice output is disabled by default and requires a separate explicit user opt-in in the Native Capability Center. Speech text is limited to 2,000 characters per request. Voice-engine availability and language packs depend on the device.
 - Adapter extensions are grouped by Android integration surfaces; adding a capability bundle does not require changing the bus or existing screen-control internals.
 - Permission requirements distinguish runtime grants, special system access, AccessibilityService enablement, and per-session consent; live permission state is authoritative.
 - No ADB, root, Shizuku, USB debugging, or developer-options dependency.
