@@ -6,18 +6,18 @@ FAAR connects DSH to an Android device through an already-authorized ADB Wireles
 
 ## First-stage workflow
 
-1. Use `skypilot_connect` to connect to the paired Android device endpoint.
-2. Use `skypilot_device_status` to confirm that the device is authorized and online.
-3. Use `skypilot_capture_screen` for a one-shot screenshot, or `skypilot_watch_start` and `skypilot_watch_analyze` for sampled frames.
+1. Use `faar_connect` to connect to the paired Android device endpoint.
+2. Use `faar_device_status` to confirm that the device is authorized and online.
+3. Use `faar_capture_screen` for a one-shot screenshot, or `faar_watch_start` and `faar_watch_analyze` for sampled frames.
 4. The configured DSH vision model interprets the actual screenshot and decides whether an action is appropriate.
-5. After explicit input unlock, use `skypilot_tap` or `skypilot_swipe` for a bounded action.
+5. After explicit input unlock, use `faar_tap` or `faar_swipe` for a bounded action.
 6. Capture a fresh screenshot and verify the resulting screen state before continuing.
 
 The observer defaults to one screenshot per second and a rolling buffer of 12 frames. The interval can be set from 500 to 5000 ms and the buffer from 3 to 30 frames. This is sampled screenshot observation, not a full-frame-rate video stream.
 
 ## Android control backends
 
-The existing `skypilot_autopilot_start` tool accepts `controlBackend`:
+The existing `faar_autopilot_start` tool accepts `controlBackend`:
 
 - `adb`: use FAAR's standalone ADB observer and touch tools.
 - `dsha`: delegate screen and touch operations to the existing `dsha-computer-use-android` tools.
@@ -31,11 +31,11 @@ The autonomous loop is an existing optional capability, not a requirement for th
 
 Screenshots are normalized to RGB PNG for DSH image output and bounded to 3.8 megapixels, 8192 pixels per side, and 3.5 MiB. Source decoding is capped at 16 megapixels. Oversized images are proportionally downscaled. The observer verifies its worker process before reporting or stopping it, and plugin unload requests the observer to stop.
 
-Run `skypilot_full_diagnostic` to perform read-only checks of the Node runtime, ADB availability, authorized device state, screenshot capture, PNG processing, DSH attachment normalization, temporary storage, and input-lock state. A passing simulated test is not a substitute for running this diagnostic in the actual DSH host with a real Android device.
+Run `faar_full_diagnostic` to perform read-only checks of the Node runtime, ADB availability, authorized device state, screenshot capture, PNG processing, DSH attachment normalization, temporary storage, and input-lock state. A passing simulated test is not a substitute for running this diagnostic in the actual DSH host with a real Android device.
 
 ## Touch safety
 
-Touch input starts locked unless `SKYPILOT_ALLOW_INPUT=1` is explicitly set in the DSH process environment. Alternatively, call `skypilot_input_unlock` only after the device owner has explicitly requested control. The runtime unlock lasts only for the current plugin process. Call `skypilot_input_lock` to lock input immediately.
+Touch input starts locked unless `FAAR_ALLOW_INPUT=1` is explicitly set in the DSH process environment. Alternatively, call `faar_input_unlock` only after the device owner has explicitly requested control. The runtime unlock lasts only for the current plugin process. Call `faar_input_lock` to lock input immediately.
 
 Tap and swipe coordinates are validated against the current screen dimensions. Always inspect a recent screenshot before acting, use short reversible gestures, and capture again after each action. Never guess coordinates. Do not use unattended control for purchases, deletion, sending messages, publishing, account/security changes, or other irreversible actions.
 
@@ -43,10 +43,10 @@ Tap and swipe coordinates are validated against the current screen dimensions. A
 
 1. Enable Developer options and Wireless debugging on Android.
 2. Pair ADB using `adb pair HOST:PAIR_PORT PAIRING_CODE` in the environment where DSH can reach ADB.
-3. Connect with `skypilot_connect` using the separate device connection endpoint, not the pairing port.
-4. Verify with `skypilot_device_status`.
+3. Connect with `faar_connect` using the separate device connection endpoint, not the pairing port.
+4. Verify with `faar_device_status`.
 
-Set `SKYPILOT_ADB` if ADB is not on `PATH`. Set `SKYPILOT_DEVICE_SERIAL` when multiple devices are connected. These names remain unchanged for compatibility.
+Set `FAAR_ADB` if ADB is not on `PATH`. Set `FAAR_DEVICE_SERIAL` when multiple devices are connected. These names remain unchanged for compatibility.
 
 ## Install
 
@@ -68,4 +68,4 @@ Restart that DSH profile after updating. No standalone APK is required.
 
 ## Naming compatibility
 
-The package and plugin are named `feiyu-android-agent-runtime` (FAAR). Existing tool IDs retain the `skypilot_*` prefix, and existing environment variables retain `SKYPILOT_*`, to avoid breaking existing integrations.
+The package and plugin are named `feiyu-android-agent-runtime` (FAAR). Existing tool IDs retain the `faar_*` prefix, and existing environment variables retain `FAAR_*`, to avoid breaking existing integrations.
