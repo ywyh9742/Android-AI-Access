@@ -12,7 +12,7 @@ The initial integration focuses on one reliable loop:
 2. Extract timestamped frames from the video and provide them to the DSH agent through its supported image path.
 3. Let the configured vision-capable model interpret the screen and choose an action.
 4. Execute a bounded tap or swipe only when input has been explicitly unlocked.
-5. Capture the screen again so the agent can verify what changed.
+5. Record a fresh video segment so the agent can verify what changed.
 
 Video-first standalone observation uses an already-authorized ADB connection and FFmpeg on the DSH host. DSH currently accepts image attachments rather than native video, so FAAR records MP4 and submits timestamped extracted frames; this is not zero-latency live video input. One-shot screenshots remain available as a fallback. FAAR can also delegate to the existing `dsha-computer-use-android` tools when they are installed and registered in the same DSH agent session. That optional route is an integration with an existing plugin; this repository does **not** claim to bundle or replace that plugin.
 
