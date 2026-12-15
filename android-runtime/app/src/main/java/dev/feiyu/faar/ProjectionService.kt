@@ -13,7 +13,9 @@ import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.os.IBinder\nimport android.os.Handler\nimport android.os.Looper
+import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
