@@ -16,6 +16,7 @@ import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ImageView
+import android.widget.EditText
 import android.widget.ScrollView
 import android.widget.TextView
 import java.io.DataInputStream
@@ -31,6 +32,8 @@ class MainActivity:Activity() {
  private lateinit var accessText:TextView
  private lateinit var previewImage:ImageView
  private lateinit var previewText:TextView
+ private lateinit var pairingTokenText:TextView
+ private lateinit var pairingTokenInput:EditText
  private val mainHandler=Handler(Looper.getMainLooper())
  private val previewExecutor=Executors.newSingleThreadExecutor()
  private val previewBusy=AtomicBoolean(false)
@@ -133,12 +136,36 @@ class MainActivity:Activity() {
    addView(label("本机连接与配对",18f,Color.WHITE,true))
    addView(label("视频：127.0.0.1:18765 · H.264\n画面帧：127.0.0.1:18767 · JPEG\n指令：127.0.0.1:18766 · JSON Lines",13f,muted))
    addView(label("配对密钥（仅本机显示）",12f,muted,true))
-   val token=PairingStore.token(this@MainActivity)
-   addView(label(token,13f,Color.rgb(173,208,255)).apply { typeface=Typeface.MONOSPACE; setTextIsSelectable(true) })
+   pairingTokenText=label(PairingStore.token(this@MainActivity),13f,Color.rgb(173,208,255)).apply {
+    typeface=Typeface.MONOSPACE
+    setTextIsSelectable(true)
+   }
+   addView(pairingTokenText)
    button("复制配对密钥",Color.rgb(54,73,105)) {
     val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("FAAR pairing token",token))
-    statusText.text="配对密钥已复制。不要分享给不可信设备。"
+    clipboard.setPrimaryClip(ClipData.newPlainText("FAAR pairing token",pairingTokenText.text))
+    statusText.text="配对密钥已复制。请在重装前保存好它。"
+   }
+   addView(label("迁移旧版本配对密钥",12f,muted,true))
+   pairingTokenInput=EditText(this@MainActivity).apply {
+    hint="粘贴旧版本的 48 位配对密钥"
+    singleLine=true
+    textSize=13f
+    setTextColor(Color.WHITE)
+    setHintTextColor(muted)
+    typeface=Typeface.MONOSPACE
+    setSelectAllOnFocus(true)
+   }
+   addView(pairingTokenInput,LinearLayout.LayoutParams(-1,-2))
+   button("导入并保留旧配对",Color.rgb(54,73,105)) {
+    val imported=pairingTokenInput.text.toString().trim()
+    if(PairingStore.importToken(this@MainActivity,imported)) {
+     pairingTokenText.text=imported.lowercase()
+     pairingTokenInput.text.clear()
+     statusText.text="旧配对密钥已导入，DSH 配置无需更换。"
+    } else {
+     statusText.text="导入失败：请确认密钥为完整的 48 位十六进制字符。"
+    }
    }
    addView(label("安全提示：两个端口只监听 127.0.0.1，不对局域网开放。每条指令都必须携带配对密钥。",12f,muted))
   }
