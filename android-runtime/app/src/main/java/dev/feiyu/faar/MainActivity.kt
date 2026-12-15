@@ -79,7 +79,7 @@ class MainActivity:Activity() {
  private val bg=Color.rgb(13,18,29); private val panel=Color.rgb(25,33,49)
  private val accent=Color.rgb(104,164,255); private val muted=Color.rgb(166,181,204)
  override fun onCreate(savedInstanceState:Bundle?) {
-  super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg
+  super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; applyDisplayPreferences()
   agreementAccepted=hasAcceptedAgreement()
   if(intent.getBooleanExtra("open_ai_center",false) && agreementAccepted) buildAiCenter()
   else if(intent.getBooleanExtra("open_developer",false) && agreementAccepted) buildDeveloperMode()
@@ -90,6 +90,7 @@ class MainActivity:Activity() {
   NativeCapabilityRuntime.initialize()
   NativeCapabilityRuntime.refresh()
   agreementAccepted=hasAcceptedAgreement()
+  applyDisplayPreferences()
   if(agreementAccepted && ::statusText.isInitialized) refreshStatus()
   if(agreementAccepted && ::previewImage.isInitialized && ::previewText.isInitialized) { previewActive=true; mainHandler.post(previewLoop) }
  }
@@ -120,6 +121,7 @@ class MainActivity:Activity() {
    insets
   }
   scroll.requestApplyInsets()
+  applyDisplayPreferences()
   return root
   return root
  }
@@ -261,12 +263,38 @@ class MainActivity:Activity() {
    addView(label("无需 Root、ADB、Shizuku 或开发者选项。屏幕捕获每次启动均需系统确认。",13f,muted))
    button("刷新状态",Color.rgb(54,73,105)) { refreshStatus() }
   }
-  setContentView(scroll); refreshStatus()
+  setContentView(scroll); applyDisplayPreferences(); refreshStatus()
  }
 
  private fun buildSettings() {
   newRoot()
   root.addView(label("设置",25f,Color.WHITE,true))
+  val displayPrefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+  card {
+   addView(label("显示与屏幕",18f,Color.WHITE,true))
+   val keepAwake=android.widget.Switch(this@MainActivity).apply {
+    text="保持屏幕常亮"
+    textSize=14f; setTextColor(Color.WHITE)
+    isChecked=displayPrefs.getBoolean("keep_screen_awake",false)
+    setOnCheckedChangeListener { _, checked ->
+     displayPrefs.edit().putBoolean("keep_screen_awake",checked).apply()
+     applyDisplayPreferences()
+    }
+   }
+   addView(keepAwake)
+   addView(label("仅在 FAAR 页面位于前台时生效，避免设备操作期间屏幕自动熄灭；会增加耗电。",12f,muted))
+   val immersive=android.widget.Switch(this@MainActivity).apply {
+    text="沉浸式全屏（收起状态栏与刘海区域）"
+    textSize=14f; setTextColor(Color.WHITE)
+    isChecked=displayPrefs.getBoolean("immersive_console",false)
+    setOnCheckedChangeListener { _, checked ->
+     displayPrefs.edit().putBoolean("immersive_console",checked).apply()
+     applyDisplayPreferences()
+    }
+   }
+   addView(immersive)
+   addView(label("开启后隐藏顶部状态栏与底部系统导航栏，边缘滑动可临时呼出；适合实时画面控制台。系统手势导航仍由 Android 接管。",12f,muted))
+  }
   card {
    addView(label("开发者模式",18f,Color.WHITE,true))
    val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
@@ -282,6 +310,26 @@ class MainActivity:Activity() {
    }
   }
   button("返回 FAAR 首页",accent) { buildDashboard() }
+ }
+ private fun applyDisplayPreferences() {
+  val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+  if(prefs.getBoolean("keep_screen_awake",false)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+  else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+  val immersive=prefs.getBoolean("immersive_console",false)
+  if(android.os.Build.VERSION.SDK_INT>=30) {
+   val controller=window.insetsController ?: return
+   controller.systemBarsBehavior=android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+   if(immersive) controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+   else controller.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+  } else {
+   @Suppress("DEPRECATION")
+   window.decorView.systemUiVisibility=if(immersive) (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) else 0
+  }
+  if(android.os.Build.VERSION.SDK_INT>=28) {
+   val attrs=window.attributes
+   attrs.layoutInDisplayCutoutMode=if(immersive) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+   window.attributes=attrs
+  }
  }
  private fun buildDeveloperMode() {
   newRoot()
