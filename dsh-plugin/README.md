@@ -5,6 +5,7 @@ A native DeepSeek Harness plugin that exposes FAAR Android screen status and Acc
 ## Tools exposed to the agent
 
 - `faar_status`: capture state, AccessibilityService state, H.264 socket state, and received-frame counters.
+- `faar_look`: fetch the newest frame decoded from the continuous H.264 stream and attach it as a durable image for an image-capable model.
 - `faar_tap`: tap physical screen coordinates through Android AccessibilityService.
 - `faar_swipe`: swipe physical screen coordinates through Android AccessibilityService.
 
@@ -25,9 +26,9 @@ Configuration fields:
 
 ## Video transport boundary
 
-The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and counts incoming frames. It emits each original frame on the DSH context as `faar/video-frame` with `{ ptsUs, flags, data }`, where `data` is a Node Buffer.
+The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and counts incoming frames. It emits each original frame on the DSH context as `faar/video-frame` with `{ ptsUs, flags, data }`, where `data` is a Node Buffer. The APK also decodes the same H.264 stream with Android MediaCodec and exposes the newest decoded JPEG frame on loopback TCP 18767. `faar_look` stores that frame through `ctx.attachments` and returns a native image content block to the model.
 
-**Important:** this transport is real H.264 video, not screenshots, but this package does not yet decode H.264 into model-readable image attachments or a native video content block. Therefore `faar_status` can confirm DSH is receiving video bytes, but it does not yet give the model visual perception of those frames. That decoder/attachment bridge is the next required integration step. The selected model route must support image input for frame-based perception; generic text-only models cannot inspect the video.
+**Important:** the continuous source remains H.264 video, not a screenshot sequence. `faar_look` samples the newest decoded frame from that stream because current model routes generally accept image blocks rather than a native live-video block. The selected model route must support image input; generic text-only models cannot inspect the frame.
 
 ## Build
 
