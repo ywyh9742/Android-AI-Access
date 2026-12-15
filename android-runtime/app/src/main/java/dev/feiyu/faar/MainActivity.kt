@@ -108,7 +108,20 @@ class MainActivity:Activity() {
  private fun newRoot():LinearLayout {
   val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(20),dp(18),dp(30)) }
-  scroll.addView(root); setContentView(scroll); return root
+  scroll.addView(root); setContentView(scroll)
+  scroll.setOnApplyWindowInsetsListener { view, insets ->
+   val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
+    insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+   } else {
+    @Suppress("DEPRECATION")
+    android.graphics.Insets.of(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom)
+   }
+   view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
+   insets
+  }
+  scroll.requestApplyInsets()
+  return root
+  return root
  }
  private fun buildAgreementGate() {
   agreementViewed=false
