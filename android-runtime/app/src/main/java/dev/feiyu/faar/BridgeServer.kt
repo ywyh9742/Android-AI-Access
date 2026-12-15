@@ -126,6 +126,7 @@ class BridgeServer private constructor(private val context: Context) {
                 .put("automationAllowed", automationAllowed())
                 .put("videoPort", 18765)
                 .put("commandPort", PORT)
+                .put("masterEnabled", masterEnabled())
                 .put("voiceAllowed", voiceAllowed())
                 .put("voiceReady", VoiceOutputEngine.isReady())
             "speak" -> {
@@ -177,11 +178,15 @@ class BridgeServer private constructor(private val context: Context) {
         }
     }
 
-    private fun voiceAllowed(): Boolean =
+    private fun masterEnabled(): Boolean =
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("runtime_master_enabled", false)
+
+    private fun voiceAllowed(): Boolean = masterEnabled() &&
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_voice", false)
 
-    private fun automationAllowed(): Boolean =
+    private fun automationAllowed(): Boolean = masterEnabled() &&
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_automation", false)
 
