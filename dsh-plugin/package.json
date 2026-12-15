@@ -1,7 +1,7 @@
 {
-  "name": "dsh-skypilot",
+  "name": "feiyu-operator",
   "version": "0.7.0",
-  "description": "Unified DSH Android gameplay automation using native DSH control tools or standalone ADB",
+  "description": "Unified Android device operation for DSH agents, including gameplay and general task automation",
   "type": "module",
   "main": "index.js",
   "files": [
