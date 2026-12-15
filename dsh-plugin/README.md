@@ -22,6 +22,7 @@ Configuration fields:
 - `token`: required FAAR pairing token
 - `videoPort`: default `18765`
 - `commandPort`: default `18766`
+- `framePort`: default `18767`
 - `commandTimeoutMs`: default `5000`
 
 ## Video transport boundary
