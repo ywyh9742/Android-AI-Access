@@ -1,0 +1,150 @@
+package dev.feiyu.faar
+
+import android.app.Activity
+import android.os.Bundle
+import android.graphics.Color
+import android.view.View
+import android.widget.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+class CollaborationActivity : Activity() {
+    private val bg = Color.rgb(13,18,29)
+    private val panel = Color.rgb(25,33,49)
+    private val accent = Color.rgb(104,164,255)
+    private val muted = Color.rgb(166,181,204)
+    private val worker = Executors.newFixedThreadPool(4)
+    private lateinit var root: LinearLayout
+    private lateinit var task: EditText
+    private lateinit var rounds: TextView
+    private lateinit var runButton: Button
+    private val checks = linkedMapOf<String, CheckBox>()
+    private val outputs = linkedMapOf<String, String>()
+
+    data class Provider(val id:String,val name:String,val base:String,val model:String,val key:String)
+
+    override fun onCreate(savedInstanceState:Bundle?) {
+        super.onCreate(savedInstanceState)
+        val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
+        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(36,36,36,48) }
+        scroll.addView(root); setContentView(scroll)
+        addText("多 AI 协作室",26f,Color.WHITE,true)
+        addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
+        addText("选择至少两个已配置模型",17f,Color.WHITE,true)
+        val prefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
+        val ids=listOf("deepseek","qwen","zhipu","moonshot","siliconflow","volcengine","openai","gemini","custom")
+        val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义服务")
+        ids.forEach { id ->
+            val base=prefs.getString(id+"_base","") ?: ""
+            val model=prefs.getString(id+"_model","") ?: ""
+            val key=AiProviderStore.get(this,id)
+            if(base.isNotBlank() && model.isNotBlank() && key.isNotBlank()) {
+                val cb=CheckBox(this).apply { text="${names[id] ?: id} · $model"; setTextColor(Color.WHITE); buttonTintList=android.content.res.ColorStateList.valueOf(accent) }
+                checks[id]=cb; root.addView(cb)
+            }
+        }
+        if(checks.isEmpty()) addText("还没有可用模型。请先到「AI 接入中心」填写 API 地址、模型 ID 和密钥并保存。",14f,Color.YELLOW)
+        addText("讨论主题 / 任务",17f,Color.WHITE,true)
+        task=EditText(this).apply {
+            hint="例如：设计一个低成本、可落地的开源工具方案"
+            setTextColor(Color.WHITE); setHintTextColor(muted)
+            setBackgroundColor(panel); minLines=4; gravity=android.view.Gravity.TOP
+            setPadding(20,16,20,16)
+        }
+        root.addView(task,LinearLayout.LayoutParams(-1,-2))
+        runButton=Button(this).apply {
+            text="开始多 AI 讨论"; isAllCaps=false
+            backgroundTintList=android.content.res.ColorStateList.valueOf(accent)
+            setTextColor(Color.WHITE); setOnClickListener { startDiscussion() }
+        }
+        root.addView(runButton,LinearLayout.LayoutParams(-1,-2))
+        rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。",13f,muted)
+        addButton("返回 FAAR",Color.rgb(54,73,105)) { finish() }
+    }
+
+    private fun startDiscussion() {
+        val prompt=task.text.toString().trim()
+        val selected=checks.filterValues { it.isChecked }.keys.toList()
+        if(prompt.isBlank()) { toast("请先填写讨论主题"); return }
+        if(selected.size<2) { toast("至少选择两个已配置模型"); return }
+        runButton.isEnabled=false
+        rounds.text="第一轮：各 AI 正在独立分析……"
+        outputs.clear()
+        selected.forEach { id ->
+            worker.execute {
+                val result=try { callModel(provider(id),"请独立分析以下任务，给出你的方案、依据、风险和不确定性。暂时不要假设其他 AI 的观点。\n\n任务：$prompt") }
+                    catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
+                synchronized(outputs) { outputs[id]=result }
+                runOnUiThread { rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" } }
+                if(outputs.size==selected.size) beginReview(selected,prompt)
+            }
+        }
+    }
+
+    private fun beginReview(selected:List<String>,prompt:String) {
+        val first=synchronized(outputs) { outputs.toMap() }
+        val usable=first.filterValues { !it.startsWith("调用失败：") }
+        if(usable.size<2) {
+            runOnUiThread { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first) }
+            return
+        }
+        runOnUiThread { rounds.text="第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n"+render(first) }
+        val reviews=java.util.concurrent.ConcurrentHashMap<String,String>()
+        selected.filter { usable.containsKey(it) }.forEach { id ->
+            worker.execute {
+                val others=usable.filterKeys { it!=id }.entries.joinToString("\n\n") { "【${providerName(it.key)}】\n${it.value}" }
+                val reviewPrompt="原任务：$prompt\n\n其他 AI 的独立观点：\n$others\n\n请逐条评估这些观点：指出你同意和反对的内容、发现的漏洞或新证据需求，然后给出修订后的最终建议。不要为了达成一致而强行同意；无法确定的地方明确标注。"
+                val result=try { callModel(provider(id),reviewPrompt) } catch(e:Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
+                reviews[id]=result
+                if(reviews.size==usable.size) {
+                    runOnUiThread {
+                        rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
+                        runButton.isEnabled=true
+                    }
+                }
+            }
+        }
+    }
+
+    private fun provider(id:String):Provider {
+        val p=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
+        return Provider(id,providerName(id),p.getString(id+"_base","") ?: "",p.getString(id+"_model","") ?: "",AiProviderStore.get(this,id))
+    }
+    private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
+
+    private fun callModel(p:Provider,prompt:String):String {
+        require(p.base.startsWith("https://") || p.base.startsWith("http://")) { "API 地址无效" }
+        val endpoint=p.base.trimEnd('/')+"/chat/completions"
+        val conn=(URL(endpoint).openConnection() as HttpURLConnection).apply {
+            requestMethod="POST"; connectTimeout=20000; readTimeout=90000; doOutput=true
+            setRequestProperty("Content-Type","application/json")
+            setRequestProperty("Authorization","Bearer ${p.key}")
+        }
+        val body=JSONObject().put("model",p.model).put("messages",JSONArray()
+            .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
+            .put(JSONObject().put("role","user").put("content",prompt)))
+        return try {
+            conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val code=conn.responseCode
+            val stream=if(code in 200..299) conn.inputStream else conn.errorStream
+            val text=stream.bufferedReader().use { it.readText() }
+            if(code !in 200..299) throw IllegalStateException("HTTP $code："+text.take(500))
+            JSONObject(text).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content","（模型未返回文本）")
+        } finally { conn.disconnect() }
+    }
+
+    private fun render(map:Map<String,String>)=map.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
+    private fun addText(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this).apply {
+        text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,android.graphics.Typeface.BOLD)
+        setPadding(0,10,0,10); root.addView(this)
+    }
+    private fun addButton(value:String,color:Int,action:()->Unit) {
+        val b=Button(this).apply { text=value; isAllCaps=false; setTextColor(Color.WHITE); backgroundTintList=android.content.res.ColorStateList.valueOf(color); setOnClickListener { action() } }
+        root.addView(b,LinearLayout.LayoutParams(-1,-2))
+    }
+    private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
+    override fun onDestroy() { worker.shutdownNow(); super.onDestroy() }
+}
