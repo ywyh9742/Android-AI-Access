@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
 
 const ADB = process.env.FAAR_ADB || 'adb'
+const FFMPEG = process.env.FAAR_FFMPEG || 'ffmpeg'
 const MAX_OUTPUT = 24 * 1024 * 1024
 
 function run(command, args, options = {}) {
@@ -449,6 +450,81 @@ export function apply(ctx) {
         serial: device.serial,
         attachment,
         message: `Captured ${originalWidth}×${originalHeight} screen from ${device.serial}; attached a ${attachment.width}×${attachment.height} RGB PNG for inspection.`,
+      }
+    },
+  })
+
+  register({
+    name: 'faar_video_analyze',
+    description: 'Record a short real Android screen video with ADB screenrecord, extract timestamped frames locally with FFmpeg, and attach those frames in chronological order for the DSH vision model. This is video-sourced temporal observation, not native MP4 model input or a zero-latency live stream.',
+    parameters: objectOutput({
+      durationSeconds: { type: 'integer', description: 'Video segment length, 2–10 seconds. Default 4.' },
+      fps: { type: 'integer', description: 'Frames sampled from the recorded video per second, 1–4. Default 2.' },
+      maxFrames: { type: 'integer', description: 'Maximum timestamped frames attached to the vision model, 2–12. Default 8.' },
+    }),
+    output: {
+      schema: objectOutput({
+        serial: { type: 'string' },
+        durationSeconds: { type: 'integer' },
+        fps: { type: 'integer' },
+        videoBytes: { type: 'integer' },
+        frames: { type: 'array', items: objectOutput({
+          attachment: objectOutput({ attachmentId: { type: 'string' }, mediaType: { type: 'string' }, bytes: { type: 'integer' }, width: { type: 'integer' }, height: { type: 'integer' }, name: { type: 'string' } }, ['attachmentId', 'mediaType', 'bytes', 'width', 'height']),
+          timestampSeconds: { type: 'number' },
+        }) },
+        message: { type: 'string' },
+      }, ['serial', 'durationSeconds', 'fps', 'videoBytes', 'frames', 'message']),
+      render: (_args, value) => [...value.frames.map((frame, index) => ({ type: 'image', attachment: frame.attachment, caption: `Video frame ${index + 1} at ${frame.timestampSeconds.toFixed(2)} s` })), { type: 'text', text: value.message }],
+    },
+    async execute(args, exec) {
+      const durationSeconds = args.durationSeconds ?? 4
+      const fps = args.fps ?? 2
+      const maxFrames = args.maxFrames ?? 8
+      if (!Number.isInteger(durationSeconds) || durationSeconds < 2 || durationSeconds > 10) throw new Error('durationSeconds must be between 2 and 10.')
+      if (!Number.isInteger(fps) || fps < 1 || fps > 4) throw new Error('fps must be between 1 and 4.')
+      if (!Number.isInteger(maxFrames) || maxFrames < 2 || maxFrames > 12) throw new Error('maxFrames must be between 2 and 12.')
+      if (fps * durationSeconds > maxFrames) throw new Error('fps × durationSeconds must not exceed maxFrames; lower fps or duration, or raise maxFrames.')
+      const device = await getDevice(exec.signal)
+      const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'faar-video-'))
+      const remotePath = `/sdcard/faar-${process.pid}-${Date.now()}.mp4`
+      const videoPath = path.join(directory, 'screen.mp4')
+      const framePattern = path.join(directory, 'frame-%03d.png')
+      try {
+        await adb(['-s', device.serial, 'shell', 'screenrecord', '--time-limit', String(durationSeconds), '--bit-rate', '4000000', remotePath], {
+          signal: exec.signal, timeoutMs: (durationSeconds + 20) * 1000, maxBytes: 1024 * 1024,
+        })
+        await adb(['-s', device.serial, 'pull', remotePath, videoPath], {
+          signal: exec.signal, timeoutMs: 15000, maxBytes: 1024 * 1024,
+        })
+        const stat = await fs.stat(videoPath)
+        if (!stat.isFile() || stat.size < 12 || stat.size > 64 * 1024 * 1024) throw new Error('Recorded MP4 is empty or exceeds the 64 MiB safety limit.')
+        const header = await fs.readFile(videoPath)
+        if (header.subarray(4, 8).toString('ascii') !== 'ftyp') throw new Error('Android screenrecord did not produce a valid MP4 container.')
+        await run(FFMPEG, [
+          '-hide_banner', '-loglevel', 'error', '-i', videoPath,
+          '-vf', `fps=${fps},scale=w='min(1280,iw)':h=-2`,
+          '-frames:v', String(maxFrames), '-vsync', '0', framePattern,
+        ], { signal: exec.signal, timeoutMs: 20000, maxBytes: 1024 * 1024 })
+        const names = (await fs.readdir(directory)).filter(name => /^frame-\d{3}\.png$/.test(name)).sort()
+        if (names.length < 2 || names.length > maxFrames) throw new Error(`FFmpeg extracted ${names.length} frame(s); expected 2–${maxFrames}.`)
+        const images = []
+        for (let i = 0; i < names.length; i += 1) {
+          const raw = await fs.readFile(path.join(directory, names[i]))
+          const clean = attachmentPng(raw)
+          images.push({ data: new Uint8Array(clean), mediaType: 'image/png', name: `faar-video-${String(i + 1).padStart(2, '0')}.png` })
+        }
+        const attachments = await ctx.attachments.saveImages(images)
+        if (!Array.isArray(attachments) || attachments.length !== images.length) throw new Error(`Attachment storage returned ${attachments?.length ?? 0} attachment(s) for ${images.length} video frame(s).`)
+        const incompatible = attachments.find(item => !item || typeof item.mediaType !== 'string' || item.mediaType.toLowerCase() !== 'image/png')
+        if (incompatible) throw new Error(`DSH attachment storage returned incompatible video-frame media type: ${incompatible?.mediaType ?? 'missing'}; expected image/png.`)
+        const frames = attachments.map((attachment, index) => ({ attachment, timestampSeconds: index / fps }))
+        return {
+          serial: device.serial, durationSeconds, fps, videoBytes: stat.size, frames,
+          message: `Recorded a ${durationSeconds}-second MP4 screen segment from ${device.serial} (${stat.size} bytes), then attached ${frames.length} timestamped frames at ${fps} fps in chronological order. The model is seeing frames extracted from an actual video, not a native video attachment. Use the sequence to infer motion and screen changes before choosing one bounded action.`,
+        }
+      } finally {
+        await adb(['-s', device.serial, 'shell', 'rm', '-f', remotePath], { timeoutMs: 5000, maxBytes: 65536 }).catch(() => {})
+        await fs.rm(directory, { recursive: true, force: true }).catch(() => {})
       }
     },
   })
