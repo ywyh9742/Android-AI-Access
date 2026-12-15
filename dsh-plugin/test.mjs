@@ -4,6 +4,8 @@ import net from "node:net";
 import { once } from "node:events";
 import { FaarLocalClient } from "./faar-local-client.mjs";
 
+const TEST_TOKEN = TEST_TOKEN;
+
 test("FAAR command client authenticates and correlates JSON-line responses", async () => {
   const server = net.createServer(socket => {
     let input = "";
@@ -13,13 +15,14 @@ test("FAAR command client authenticates and correlates JSON-line responses", asy
       const newline = input.indexOf("\n");
       if (newline < 0) return;
       const request = JSON.parse(input.slice(0, newline));
+      assert.equal(request.token, TEST_TOKEN);
       socket.write(JSON.stringify({ ok: true, requestId: request.requestId, video: true }) + "\n");
     });
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const port = server.address().port;
-  const client = new FaarLocalClient({ token: "0123456789abcdef0123456789abcdef0123456789abcdef", commandPort: port });
+  const client = new FaarLocalClient({ token: TEST_TOKEN, commandPort: port });
   try {
     client.connectCommands();
     await once(client, "commandConnect");
@@ -34,16 +37,23 @@ test("FAAR command client authenticates and correlates JSON-line responses", asy
 
 test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () => {
   const server = net.createServer(socket => {
-    const header = Buffer.alloc(16);
+    let auth = "";
+    socket.on("data", chunk => {
+      auth += chunk.toString("utf8");
+      const newline = auth.indexOf("\\n");
+      if (newline < 0) return;
+      assert.equal(auth.slice(0, newline), TEST_TOKEN);
+      const header = Buffer.alloc(16);
     header.writeBigInt64BE(123456n, 0);
     header.writeInt32BE(1, 8);
     header.writeInt32BE(4, 12);
     socket.write(Buffer.concat([header, Buffer.from([0, 0, 0, 1])]));
+    });
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const client = new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
+    token: TEST_TOKEN,
     videoPort: server.address().port
   });
   try {
@@ -61,7 +71,7 @@ test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () =
 
 test("FAAR client rejects non-loopback hosts", () => {
   assert.throws(() => new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
+    token: TEST_TOKEN,
     host: "0.0.0.0"
   }), /loopback/);
 });
@@ -69,17 +79,24 @@ test("FAAR client rejects non-loopback hosts", () => {
 test("FAAR latest-frame client reads timestamp and JPEG payload", async () => {
   const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
   const server = net.createServer(socket => {
-    const header = Buffer.alloc(12);
+    let auth = "";
+    socket.on("data", chunk => {
+      auth += chunk.toString("utf8");
+      const newline = auth.indexOf("\\n");
+      if (newline < 0) return;
+      assert.equal(auth.slice(0, newline), TEST_TOKEN);
+      const header = Buffer.alloc(12);
     header.writeBigInt64BE(1735689600000n, 0);
     header.writeInt32BE(jpeg.length, 8);
     // Deliberately split the header and payload to exercise TCP framing.
     socket.write(header.subarray(0, 5));
     setTimeout(() => socket.write(Buffer.concat([header.subarray(5), jpeg])), 5);
+    });
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const client = new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
+    token: TEST_TOKEN,
     framePort: server.address().port
   });
   try {
@@ -95,15 +112,22 @@ test("FAAR latest-frame client reads timestamp and JPEG payload", async () => {
 
 test("FAAR latest-frame client rejects an empty frame", async () => {
   const server = net.createServer(socket => {
-    const header = Buffer.alloc(12);
+    let auth = "";
+    socket.on("data", chunk => {
+      auth += chunk.toString("utf8");
+      const newline = auth.indexOf("\\n");
+      if (newline < 0) return;
+      assert.equal(auth.slice(0, newline), TEST_TOKEN);
+      const header = Buffer.alloc(12);
     header.writeBigInt64BE(0n, 0);
     header.writeInt32BE(0, 8);
     socket.end(header);
+    });
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const client = new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
+    token: TEST_TOKEN,
     framePort: server.address().port
   });
   try {
@@ -127,7 +151,7 @@ test("plugin registers model-callable status and touch tools", () => {
     on: (event, callback) => handlers.set(event, callback)
   };
   applyPlugin(ctx, {
-    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
+    token: TEST_TOKEN,
     videoPort: 18765,
     commandPort: 18766,
     commandTimeoutMs: 1000
