@@ -20,13 +20,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install plugin dependencies
+        working-directory: dsh-plugin
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Syntax checks
         working-directory: dsh-plugin
         run: |
           node --check index.js
           node --check faar-local-client.mjs
           node --check test.mjs
-      - name: Run transport tests
+      - name: Run transport and plugin tests
         working-directory: dsh-plugin
         run: npm test
       - name: Pack plugin
@@ -36,7 +39,8 @@ jobs:
         working-directory: dsh-plugin
         run: |
           tar -tzf dsh-faar-android-runtime-0.1.0.tgz
-          tar -xOf dsh-faar-android-runtime-0.1.0.tgz package/index.js | grep -F 'export function apply'
+          tar -xOf dsh-faar-android-runtime-0.1.0.tgz package/index.js | grep -F 'ctx.tools.register(defineTool'
+          tar -xOf dsh-faar-android-runtime-0.1.0.tgz package/cordis.patch.yml | grep -F 'dsh-faar-android-runtime'
       - uses: actions/upload-artifact@v4
         with:
           name: DSH-FAAR-Android-Runtime-plugin
