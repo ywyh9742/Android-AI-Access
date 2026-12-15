@@ -78,7 +78,7 @@ class CapabilityRegistry {
         require(!entries.containsKey(capability.id)) {
             "Capability already registered: ${capability.id}. Use replace() explicitly."
         }
-        entries[capability.id] = capability
+        entries[capability.id] = capability.immutableCopy()
         revision++
     }
 
@@ -88,7 +88,7 @@ class CapabilityRegistry {
         require(entries.containsKey(capability.id)) {
             "Cannot replace an unknown capability: ${capability.id}"
         }
-        entries[capability.id] = capability
+        entries[capability.id] = capability.immutableCopy()
         revision++
     }
 
