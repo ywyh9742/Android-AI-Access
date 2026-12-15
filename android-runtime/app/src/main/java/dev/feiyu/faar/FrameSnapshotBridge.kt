@@ -93,7 +93,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
                 if (input != null && data.size <= input.capacity()) {
                     input.clear()
                     input.put(data)
-                    d.queueInputBuffer(inputIndex, 0, data.size, ptsUs, flags and MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                    d.queueInputBuffer(inputIndex, 0, data.size, ptsUs, 0)
                 } else {
                     d.queueInputBuffer(inputIndex, 0, 0, ptsUs, 0)
                 }
