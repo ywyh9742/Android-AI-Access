@@ -14,6 +14,7 @@ object NativeCapabilityRuntime {
         return NativeCapabilityBus().also { bus ->
             bus.registerAdapter(AndroidInteractionAdapter())
             bus.registerAdapter(AndroidDeviceAdapter(context.applicationContext))
+            VoiceOutputEngine.initialize(context.applicationContext)
             instance = bus
         }
     }
