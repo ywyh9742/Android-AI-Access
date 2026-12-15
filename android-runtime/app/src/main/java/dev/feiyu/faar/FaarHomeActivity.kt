@@ -204,6 +204,22 @@ class FaarHomeActivity : Activity() {
   card("显示设置","进入 Android 显示设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))}
   card("声音设置","进入 Android 声音设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))}
   section("AI 语音输出","使用设备当前默认音频路由；可连接蓝牙耳机或音箱")
+  val voicePrefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  val pairedVoice=android.widget.Switch(this).apply {
+   text="允许已配对 Agent 远程调用语音输出"
+   textSize=12f; setTextColor(white); isChecked=voicePrefs.getBoolean("allow_paired_voice",false)
+   setOnCheckedChangeListener { button, checked ->
+    if(checked) android.app.AlertDialog.Builder(this@FaarHomeActivity)
+     .setTitle("允许 Agent 通过手机说话？")
+     .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
+     .setPositiveButton("允许") { _, _ -> voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() }
+     .setNegativeButton("取消") { _, _ -> button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }
+     .setOnCancelListener { button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }.show()
+    else voicePrefs.edit().putBoolean("allow_paired_voice",false).apply()
+   }
+  }
+  body.addView(pairedVoice,lp().apply{topMargin=dp(8)})
+  info("Agent 接口","配对桥接端口 18766 新增 speak、stopSpeech、voiceStatus。默认关闭，必须在此处主动授权。")
   val speech=android.widget.EditText(this).apply { hint="输入一段话，让 FAAR 说出来"; textSize=14f; setTextColor(white); setHintTextColor(muted); minLines=2; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
   body.addView(speech,lp().apply{topMargin=dp(8)})
   val controls=LinearLayout(this).apply{orientation=0}
