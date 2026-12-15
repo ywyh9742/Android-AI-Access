@@ -23,6 +23,8 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.ByteBuffer
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 class ProjectionService:Service() {
@@ -34,7 +36,11 @@ class ProjectionService:Service() {
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
  private var frameBridge:FrameSnapshotBridge?=null
- @Volatile private var client:Socket?=null
+ private class VideoPeer(val socket:Socket) {
+  val packets=ArrayBlockingQueue<ByteArray>(40)
+  fun close() { packets.clear(); try { socket.close() } catch (_:Exception) {} }
+ }
+ @Volatile private var videoPeer:VideoPeer?=null
  private val running=AtomicBoolean(false)
  private var width=720; private var height=1280; private var density=1
  override fun onCreate() {
@@ -84,8 +90,11 @@ class ProjectionService:Service() {
     while(running.get()) {
      val incoming=listener.accept()
      if (!authenticateVideoClient(incoming)) { try { incoming.close() } catch (_:Exception) {}; continue }
-     try { client?.close() } catch(_:Exception) {}
-     client=incoming
+     val next=VideoPeer(incoming)
+     val previous=videoPeer
+     videoPeer=next
+     previous?.close()
+     Thread({ writeVideo(next) },"FAAR-H264-Writer").start()
     }
    } catch(_:Exception) {
     if(running.get()) stopSelf()
@@ -110,6 +119,20 @@ class ProjectionService:Service() {
    valid
   } catch(_:Exception) { false }
  }
+ private fun writeVideo(peer:VideoPeer) {
+  try {
+   val output=peer.socket.getOutputStream()
+   while(running.get() && videoPeer===peer && !peer.socket.isClosed) {
+    val packet=peer.packets.poll(1,TimeUnit.SECONDS) ?: continue
+    output.write(packet)
+    output.flush()
+   }
+  } catch(_:Exception) {
+  } finally {
+   if(videoPeer===peer) videoPeer=null
+   peer.close()
+  }
+ }
  private fun drainEncoder() {
   val info=MediaCodec.BufferInfo()
   while(running.get()) {
@@ -122,13 +145,14 @@ class ProjectionService:Service() {
     if(buffer!=null && info.size>0) {
      buffer.position(info.offset); buffer.limit(info.offset+info.size); val bytes=ByteArray(info.size); buffer.get(bytes)
      frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
-     try {
-      val out=client?.getOutputStream()
-      if(out!=null) {
-       out.write(ByteBuffer.allocate(16).putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).array())
-       out.write(bytes); out.flush()
+     val peer=videoPeer
+     if(peer!=null) {
+      val packet=ByteBuffer.allocate(16+bytes.size).putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
+      if(!peer.packets.offer(packet)) {
+       if(videoPeer===peer) videoPeer=null
+       peer.close()
       }
-     } catch(_:Exception) { try { client?.close() } catch(_:Exception) {}; client=null }
+     }
     }
     c.releaseOutputBuffer(index,false)
    }
@@ -140,7 +164,7 @@ class ProjectionService:Service() {
  }
  override fun onDestroy() {
   isRunning=false; running.set(false); BridgeServer.stop(); frameBridge?.stop(); frameBridge=null
-  try { client?.close() } catch(_:Exception) {}; try { server?.close() } catch(_:Exception) {}
+  videoPeer?.close(); videoPeer=null; try { server?.close() } catch(_:Exception) {}
   try { display?.release() } catch(_:Exception) {}; try { projection?.stop() } catch(_:Exception) {}
   try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}
   super.onDestroy()
