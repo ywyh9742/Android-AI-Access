@@ -3,6 +3,7 @@
 Independent Android application for Feiyu Android Agent Runtime, with an on-device dashboard, screen capture, and authenticated local command bridge.
 
 ## Implemented
+- First-launch agreement gate: users must open the full user agreement, return to the gate, and explicitly accept the current agreement version before entering the dashboard.
 - Dashboard for capture and AccessibilityService status, start/stop controls, connection details, and pairing token.
 - User-approved MediaProjection capture with MediaCodec AVC/H.264 encoding.
 - Framed H.264 access units over loopback TCP `127.0.0.1:18765`.
@@ -13,7 +14,7 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 - No ADB, root, Shizuku, USB debugging, or developer-options dependency.
 
 ## Security and validation
-Both listeners bind to loopback only. MediaProjection consent is required for every capture session. Never share the pairing token or expose these ports through a proxy. Cloud CI compilation is not device validation: cross-process DSH/proot connectivity, decoding, Android vendor behavior, and end-to-end AI control remain to be verified on a device. Debug APK is for engineering testing, not Play Store distribution.
+The first-launch agreement is versioned (`1.0.0`) and its acceptance is stored locally; increment the version when the agreement materially changes so users are asked again. The agreement describes the developer/research audience, user authorization duties, AI automation risks, third-party components, privacy, and responsibility boundaries. Both listeners bind to loopback only. MediaProjection consent is required for every capture session. Never share the pairing token or expose these ports through a proxy. Cloud CI compilation is not device validation: cross-process DSH/proot connectivity, decoding, Android vendor behavior, and end-to-end AI control remain to be verified on a device. Debug APK is for engineering testing, not Play Store distribution.
 
 Build via `.github/workflows/faar-android-apk.yml`.
 
