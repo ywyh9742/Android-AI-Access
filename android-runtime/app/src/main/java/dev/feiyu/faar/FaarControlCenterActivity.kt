@@ -40,7 +40,7 @@ class FaarControlCenterActivity:Activity(){
  private fun overview(){
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE);val enabled=prefs.getBoolean("runtime_master_enabled",false)
   panel("设备运行总开关","关闭后，FAAR 拒绝已配对 Agent 的语音与自动化操作，并停止屏幕采集。不会替你修改 Android 系统权限。"){
-   addView(Switch(this).apply{text=if(enabled)"FAAR 运行能力已启用" else "FAAR 运行能力已关闭";textSize=13f;setTextColor(white);isChecked=enabled;setOnCheckedChangeListener{_,checked->prefs.edit().putBoolean("runtime_master_enabled",checked).apply();if(!checked){prefs.edit().putBoolean("allow_paired_automation",false).putBoolean("allow_paired_voice",false).apply();stopService(Intent(this@FaarControlCenterActivity,ProjectionService::class.java))};toast(if(checked)"运行能力已启用；各项权限仍需单独授权。" else "运行能力已关闭。");render()}})
+   addView(Switch(this@FaarControlCenterActivity).apply{text=if(enabled)"FAAR 运行能力已启用" else "FAAR 运行能力已关闭";textSize=13f;setTextColor(white);isChecked=enabled;setOnCheckedChangeListener{_,checked->prefs.edit().putBoolean("runtime_master_enabled",checked).apply();if(!checked){prefs.edit().putBoolean("allow_paired_automation",false).putBoolean("allow_paired_voice",false).apply();stopService(Intent(this@FaarControlCenterActivity,ProjectionService::class.java))};toast(if(checked)"运行能力已启用；各项权限仍需单独授权。" else "运行能力已关闭。");render()}})
   }
   status("屏幕采集",ProjectionService.isRunning);status("无障碍服务",FaarAccessibilityService.active!=null);status("本机桥接",BridgeServer.isRunning());status("AI 服务配置",hasAi())
   section("首次使用顺序","先理解授权，再逐项开启；不需要的能力可以一直关闭。")
@@ -101,7 +101,7 @@ class FaarControlCenterActivity:Activity(){
  }
  private fun consent(title:String,detail:String,key:String){
   panel(title,detail){
-   addView(Switch(this).apply{text="允许";textSize=13f;setTextColor(white);isChecked=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean(key,false);setOnCheckedChangeListener{button,checked->val p=getSharedPreferences("faar_settings",MODE_PRIVATE);if(checked&&!p.getBoolean("runtime_master_enabled",false)){button.isChecked=false;toast("请先开启运行总开关")}else if(checked)android.app.AlertDialog.Builder(this@FaarControlCenterActivity).setTitle("确认授权").setMessage(detail+"\n\n仅允许可信且已配对的 Agent 使用。").setPositiveButton("允许"){_,_->p.edit().putBoolean(key,true).apply()}.setNegativeButton("取消"){_,_->button.isChecked=false;p.edit().putBoolean(key,false).apply()}.setOnCancelListener{button.isChecked=false;p.edit().putBoolean(key,false).apply()}.show()else p.edit().putBoolean(key,false).apply()}})
+   addView(Switch(this@FaarControlCenterActivity).apply{text="允许";textSize=13f;setTextColor(white);isChecked=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean(key,false);setOnCheckedChangeListener{button,checked->val p=getSharedPreferences("faar_settings",MODE_PRIVATE);if(checked&&!p.getBoolean("runtime_master_enabled",false)){button.isChecked=false;toast("请先开启运行总开关")}else if(checked)android.app.AlertDialog.Builder(this@FaarControlCenterActivity).setTitle("确认授权").setMessage(detail+"\n\n仅允许可信且已配对的 Agent 使用。").setPositiveButton("允许"){_,_->p.edit().putBoolean(key,true).apply()}.setNegativeButton("取消"){_,_->button.isChecked=false;p.edit().putBoolean(key,false).apply()}.setOnCancelListener{button.isChecked=false;p.edit().putBoolean(key,false).apply()}.show()else p.edit().putBoolean(key,false).apply()}})
   }
  }
  private fun permission(title:String,detail:String,ready:Boolean,click:()->Unit){panel(title,detail){addView(txt(if(ready)"当前状态：已启用 / 可用" else "当前状态：尚未启用",11f,if(ready)Color.rgb(103,208,160)else accent,true));addView(action(if(ready)"查看或管理"else"前往授权",click))}}
