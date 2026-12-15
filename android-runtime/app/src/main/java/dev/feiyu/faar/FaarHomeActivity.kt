@@ -15,12 +15,17 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 class FaarHomeActivity : Activity() {
- private val bg=Color.rgb(9,15,28); private val surface=Color.rgb(19,29,48)
- private val blue=Color.rgb(99,167,255); private val white=Color.rgb(238,244,255); private val muted=Color.rgb(151,169,196)
+ private var bg=Color.rgb(5,7,12); private var surface=Color.rgb(18,22,30)
+ private var blue=Color.rgb(112,178,255); private var white=Color.rgb(222,229,239); private var muted=Color.rgb(139,151,169)
+ private var navColor=Color.rgb(10,13,19); private var heroStart=Color.rgb(20,38,61); private var heroEnd=Color.rgb(14,21,33)
+ private var selectedTheme="oled"
  private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState)
-  window.statusBarColor=bg; window.navigationBarColor=Color.rgb(14,23,39)
+  selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","oled") ?: "oled"
+  applyPalette()
+  window.statusBarColor=bg; window.navigationBarColor=navColor
+  if(android.os.Build.VERSION.SDK_INT>=26) window.decorView.systemUiVisibility=if(selectedTheme=="light") (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
   if(legal.getString("accepted_version","")!="1.0.0") {
    android.app.AlertDialog.Builder(this)
@@ -37,7 +42,7 @@ class FaarHomeActivity : Activity() {
   val scroll=ScrollView(this)
   body=LinearLayout(this).apply { orientation=1; setPadding(dp(20),dp(20),dp(20),dp(28)) }
   scroll.addView(body); shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(Color.rgb(14,23,39)); setPadding(dp(5),dp(7),dp(5),dp(7)) }
+  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(5),dp(7),dp(5),dp(7)) }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(62))); setContentView(shell)
   when(id) { "device"->device(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "总览","device" to "设备","ai" to "AI","plugins" to "扩展","settings" to "设置").forEach { (key,title)->
@@ -50,12 +55,12 @@ class FaarHomeActivity : Activity() {
    orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
    setPadding(dp(20),dp(22),dp(12),dp(22))
    background=android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-    intArrayOf(Color.rgb(19,48,83),Color.rgb(21,34,62),Color.rgb(18,27,48))).apply{cornerRadius=dp(24).toFloat()}
+    intArrayOf(heroStart,heroEnd,navColor)).apply{cornerRadius=dp(24).toFloat()}
   }
   val copy=LinearLayout(this).apply{orientation=1}
-  copy.addView(t("FEIYU  /  ANDROID RUNTIME",9f,Color.rgb(129,190,255),true))
+  copy.addView(t("FEIYU  /  ANDROID RUNTIME",9f,blue,true))
   copy.addView(t("让 AI 理解设备，\n也能安全地行动。",23f,white,true).apply{setPadding(0,dp(9),0,dp(8))})
-  copy.addView(t("屏幕感知 · 原生能力 · Agent 协作",11f,Color.rgb(190,210,235)))
+  copy.addView(t("屏幕感知 · 原生能力 · Agent 协作",11f,muted))
   hero.addView(copy,LinearLayout.LayoutParams(0,-2,1f))
   hero.addView(ImageView(this).apply{setImageResource(R.drawable.faar_hero_art);scaleType=ImageView.ScaleType.FIT_CENTER},LinearLayout.LayoutParams(dp(112),dp(112)))
   body.addView(hero,lp().apply{bottomMargin=dp(22)})
@@ -104,6 +109,10 @@ class FaarHomeActivity : Activity() {
  }
  private fun settings() {
   header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
+  section("外观与显示","三套低刺眼主题，随时切换；选择会立即保存。")
+  appearanceOption("OLED 黑","纯黑背景，适合 AMOLED 屏幕与夜间使用。","oled")
+  appearanceOption("深海蓝","低亮度蓝黑层次，保留 FAAR 的品牌氛围。","ocean")
+  appearanceOption("雾白浅色","柔和浅灰底色，避免纯白大面积照射。","light")
   section("系统与权限","Android 系统管理的授权")
   card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
   card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
@@ -116,10 +125,29 @@ class FaarHomeActivity : Activity() {
   card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者与研究人员。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
   info("版本","FAAR Android Runtime · 0.2.0")
  }
+ private fun appearanceOption(name:String,desc:String,key:String) {
+  val active=selectedTheme==key
+  val box=LinearLayout(this).apply { orientation=0; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15); isClickable=true; isFocusable=true; minimumHeight=dp(66); setOnClickListener {
+   getSharedPreferences("faar_settings",MODE_PRIVATE).edit().putString("appearance",key).apply()
+   selectedTheme=key; applyPalette(); show("settings")
+  } }
+  val labels=LinearLayout(this).apply { orientation=1 }
+  labels.addView(t(name,14f,white,true)); labels.addView(t(desc,11f,muted))
+  box.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
+  box.addView(t(if(active) "✓ 已选择" else "选择",11f,if(active) blue else muted,true))
+  body.addView(box,lp().apply { topMargin=dp(8) })
+ }
+ private fun applyPalette() {
+  when(selectedTheme) {
+   "light" -> { bg=Color.rgb(239,242,246); surface=Color.rgb(255,255,255); blue=Color.rgb(38,105,174); white=Color.rgb(35,45,58); muted=Color.rgb(104,116,132); navColor=Color.rgb(229,234,240); heroStart=Color.rgb(218,231,246); heroEnd=Color.rgb(235,240,247) }
+   "ocean" -> { bg=Color.rgb(8,14,23); surface=Color.rgb(19,29,43); blue=Color.rgb(112,178,255); white=Color.rgb(220,230,243); muted=Color.rgb(143,162,184); navColor=Color.rgb(12,20,31); heroStart=Color.rgb(20,42,67); heroEnd=Color.rgb(13,25,41) }
+   else -> { bg=Color.rgb(0,0,0); surface=Color.rgb(17,19,23); blue=Color.rgb(130,183,245); white=Color.rgb(218,224,233); muted=Color.rgb(137,145,157); navColor=Color.rgb(5,6,8); heroStart=Color.rgb(17,24,34); heroEnd=Color.rgb(8,11,16) }
+  }
+ }
  private fun brand(){
   val row=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
   val mark=TextView(this).apply{text="F";textSize=24f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD);background=rounded(Color.rgb(37,103,180),15)}
-  row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
+  mark.background=rounded(blue,15); row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
   val name=LinearLayout(this).apply{orientation=1;setPadding(dp(11),0,0,0)}
   name.addView(t("FAAR",21f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME",8f,muted,true))
   row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
@@ -138,7 +166,7 @@ class FaarHomeActivity : Activity() {
  private fun card(a:String,b:String,tag:String,click:()->Unit){
   val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=rounded(surface,18);isClickable=true;isFocusable=true;minimumHeight=dp(82);setOnClickListener{click()}}
   val glyph=when(tag){"DEVICE RUNTIME","OPEN CONSOLE","ANDROID PERMISSION"->"▣";"MODEL & AGENT","MODEL PROVIDERS","MULTI-AGENT"->"✳";"ECOSYSTEM","DSH CONNECTOR"->"◇";else->"⚙"}
-  box.addView(TextView(this).apply{text=glyph;textSize=21f;gravity=Gravity.CENTER;setTextColor(blue);background=rounded(Color.rgb(28,49,77),14)},LinearLayout.LayoutParams(dp(46),dp(46)))
+  box.addView(TextView(this).apply{text=glyph;textSize=21f;gravity=Gravity.CENTER;setTextColor(blue);background=rounded(navColor,14)},LinearLayout.LayoutParams(dp(46),dp(46)))
   val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(12),0,dp(5),0)}
   labels.addView(t(a,15f,white,true));labels.addView(t(b,11f,muted))
   box.addView(labels,LinearLayout.LayoutParams(0,-2,1f));box.addView(t("›",24f,Color.rgb(111,143,183),true))
