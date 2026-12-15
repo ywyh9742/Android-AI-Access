@@ -52,7 +52,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun legalAccepted(): Boolean =
-        getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "3.0.0"
+        getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "4.0.0"
 
     private fun applyImmersiveMode() {
         window.statusBarColor = Color.TRANSPARENT
