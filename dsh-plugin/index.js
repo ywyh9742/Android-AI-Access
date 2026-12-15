@@ -387,7 +387,7 @@ export function apply(ctx) {
       const failed = checks.filter(item => item.status === 'FAIL').length
       const warnings = checks.filter(item => item.status === 'WARN').length
       const summary = {
-        version: '0.7.0',
+        version: '0.8.0',
         mode: 'read-only',
         passed: checks.filter(item => item.status === 'PASS').length,
         failed,
