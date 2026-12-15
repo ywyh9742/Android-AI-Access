@@ -72,11 +72,20 @@ class ProjectionService:Service() {
   running.set(true); Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
  }
  private fun startVideoServer() {
+  val listener=ServerSocket()
+  listener.reuseAddress=true
+  listener.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"),PORT))
+  server=listener
   Thread({
    try {
-    val s=ServerSocket(); s.reuseAddress=true; s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"),PORT)); server=s
-    while(running.get()) { val incoming=s.accept(); try { client?.close() } catch(_:Exception) {}; client=incoming }
-   } catch(_:Exception) {}
+    while(running.get()) {
+     val incoming=listener.accept()
+     try { client?.close() } catch(_:Exception) {}
+     client=incoming
+    }
+   } catch(_:Exception) {
+    if(running.get()) stopSelf()
+   }
   },"FAAR-Video-Loopback").start()
  }
  private fun drainEncoder() {
