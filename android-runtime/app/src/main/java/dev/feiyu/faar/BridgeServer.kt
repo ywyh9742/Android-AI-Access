@@ -123,6 +123,7 @@ class BridgeServer private constructor(private val context: Context) {
             "status" -> JSONObject().put("ok", true)
                 .put("video", ProjectionService.isRunning)
                 .put("accessibility", FaarAccessibilityService.active != null)
+                .put("automationAllowed", automationAllowed())
                 .put("videoPort", 18765)
                 .put("commandPort", PORT)
             "tap" -> {
