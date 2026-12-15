@@ -58,7 +58,7 @@ class FaarHomeActivity : Activity() {
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
   shell.setOnApplyWindowInsetsListener { view, insets ->
    val bars = if (android.os.Build.VERSION.SDK_INT >= 30) {
-    insets.getInsets(android.view.WindowInsets.Type.systemBars())
+    insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
    } else {
     @Suppress("DEPRECATION")
     android.graphics.Insets.of(
