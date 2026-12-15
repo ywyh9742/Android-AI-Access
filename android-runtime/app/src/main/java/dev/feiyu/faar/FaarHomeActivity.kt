@@ -14,7 +14,8 @@ import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 
-// FAAR visual system: compact launchpad, focused workspaces, and native Android surfaces.\nclass FaarHomeActivity : Activity() {
+// FAAR visual system: compact launchpad, focused workspaces, and native Android surfaces.
+class FaarHomeActivity : Activity() {
  private var bg=Color.rgb(5,7,12); private var surface=Color.rgb(18,22,30)
  private var blue=Color.rgb(112,178,255); private var white=Color.rgb(222,229,239); private var muted=Color.rgb(139,151,169)
  private var navColor=Color.rgb(10,13,19); private var heroStart=Color.rgb(20,38,61); private var heroEnd=Color.rgb(14,21,33)
