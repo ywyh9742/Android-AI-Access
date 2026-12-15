@@ -72,6 +72,7 @@ test("plugin registers model-callable status and touch tools", () => {
   const tools = [];
   const handlers = new Map();
   const ctx = {
+    attachments: { saveImage: async () => ({ attachmentId: "sha256:test", mediaType: "image/jpeg", bytes: 10, width: 2, height: 2 }) },
     tools: { register: tool => tools.push(tool) },
     logger: { warn: () => {} },
     emit: () => {},
@@ -84,6 +85,6 @@ test("plugin registers model-callable status and touch tools", () => {
     commandTimeoutMs: 1000
   });
   assert.equal(pluginName, "dsh-faar-android-runtime");
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ["faar_status", "faar_swipe", "faar_tap"]);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ["faar_look", "faar_status", "faar_swipe", "faar_tap"]);
   handlers.get("dispose")?.();
 });
