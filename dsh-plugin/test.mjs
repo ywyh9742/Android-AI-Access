@@ -82,7 +82,7 @@ test("FAAR latest-frame client reads timestamp and JPEG payload", async () => {
     let auth = "";
     socket.on("data", chunk => {
       auth += chunk.toString("utf8");
-      const newline = auth.indexOf("\\n");
+      const newline = auth.indexOf("\n");
       if (newline < 0) return;
       assert.equal(auth.slice(0, newline), TEST_TOKEN);
       const header = Buffer.alloc(12);
@@ -115,7 +115,7 @@ test("FAAR latest-frame client rejects an empty frame", async () => {
     let auth = "";
     socket.on("data", chunk => {
       auth += chunk.toString("utf8");
-      const newline = auth.indexOf("\\n");
+      const newline = auth.indexOf("\n");
       if (newline < 0) return;
       assert.equal(auth.slice(0, newline), TEST_TOKEN);
       const header = Buffer.alloc(12);
