@@ -14,7 +14,7 @@ The initial integration focuses on one reliable loop:
 4. Execute a bounded tap or swipe only when input has been explicitly unlocked.
 5. Capture the screen again so the agent can verify what changed.
 
-Current standalone control uses an already-authorized ADB connection. FAAR can also delegate to the existing `dsha-computer-use-android` tools when they are installed and registered in the same DSH agent session. That optional route is an integration with an existing plugin; this repository does **not** claim to bundle or replace that plugin.
+Video-first standalone observation uses an already-authorized ADB connection and FFmpeg on the DSH host. DSH currently accepts image attachments rather than native video, so FAAR records MP4 and submits timestamped extracted frames; this is not zero-latency live video input. One-shot screenshots remain available as a fallback. FAAR can also delegate to the existing `dsha-computer-use-android` tools when they are installed and registered in the same DSH agent session. That optional route is an integration with an existing plugin; this repository does **not** claim to bundle or replace that plugin.
 
 ## What is included
 
@@ -25,7 +25,7 @@ Current standalone control uses an already-authorized ADB connection. FAAR can a
 - Explicit input lock/unlock controls; touch input is locked by default.
 - Read-only diagnostics for ADB, screenshot capture, PNG handling, and DSH attachment compatibility.
 
-The package does not include a separate Android APK, start a separate AI model, or require a cloud account. The model used is the one already configured in DSH.
+The video path requires FFmpeg on the DSH host (`FAAR_FFMPEG` can select its executable). The package does not include a separate Android APK, start a separate AI model, or require a cloud account. The model used is the one already configured in DSH.
 
 ## Install
 
@@ -53,13 +53,13 @@ The ADB executable must be available to the DSH process. Set `FAAR_ADB` if it is
 - Coordinates are checked against the current screen dimensions.
 - Prefer short, reversible actions and inspect a fresh screenshot after each action.
 - Do not automate purchases, deletion, messages, publishing, account/security changes, or other irreversible actions without direct human supervision.
-- FAAR uses the user's ADB authorization; it does not request Android Accessibility or MediaProjection permissions.
+- FAAR uses the user's ADB authorization and Android's `screenrecord`; it does not request Android Accessibility or MediaProjection permissions.
 - Wireless debugging may disconnect, and Android may restrict capture while the screen is locked.
 
 ## Compatibility note
 
-Existing tool identifiers and environment variables use the `faar_*` and `FAAR_*` prefixes. They are retained to avoid breaking existing DSH configurations; the product and package name is **Feiyu Android Agent Runtime (FAAR)**.
+All tool identifiers and environment variables use the `faar_*` and `FAAR_*` prefixes. The old SkyPilot identifiers are not retained as aliases; update saved DSH tool references and environment configuration. The product and package name is **Feiyu Android Agent Runtime (FAAR)**.
 
 ## Project status
 
-The plugin package and Android control path are under active integration. A successful build or simulated test does not prove that the complete screen-read/AI-control/feedback loop works on every device. Host-side DSH installation and real-device validation are still required.
+The plugin package and video-sourced Android control path are under active integration. A successful build or simulated test does not prove that the complete screen-read/AI-control/feedback loop works on every device. Host-side DSH installation and real-device validation are still required.
