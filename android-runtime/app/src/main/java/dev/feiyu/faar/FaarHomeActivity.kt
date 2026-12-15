@@ -53,6 +53,24 @@ class FaarHomeActivity : Activity() {
   scroll.addView(body); shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(8),dp(8),dp(8),dp(8)); elevation=dp(10).toFloat() }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(62))); setContentView(shell)
+  // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
+  // app shell (including its own bottom tab bar) inside the system-bar safe area.
+  shell.setOnApplyWindowInsetsListener { view, insets ->
+   val bars = if (android.os.Build.VERSION.SDK_INT >= 30) {
+    insets.getInsets(android.view.WindowInsets.Type.systemBars())
+   } else {
+    @Suppress("DEPRECATION")
+    android.graphics.Insets.of(
+     insets.systemWindowInsetLeft,
+     insets.systemWindowInsetTop,
+     insets.systemWindowInsetRight,
+     insets.systemWindowInsetBottom
+    )
+   }
+   view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+   insets
+  }
+  shell.requestApplyInsets()
   when(id) { "device"->device(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "总览","device" to "设备","ai" to "AI","plugins" to "扩展","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
