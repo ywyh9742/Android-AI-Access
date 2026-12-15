@@ -15,7 +15,7 @@ Tools are registered through the native DSH `ctx.tools.register(defineTool(...))
 
 The package includes a `dsh.bundle.patch` manifest pointing to `cordis.patch.yml`. Install it into the intended profile with the normal DSH plugin manager. The bundle patch inserts the plugin and its default ports.
 
-Before enabling it, replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install pairing token shown in the FAAR dashboard. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
+Before enabling it, replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install 48-character pairing token shown in the FAAR dashboard. The connector sends this token as a newline-terminated handshake before opening either video or JPEG data, and includes it in every command. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
 
 Configuration fields:
 
