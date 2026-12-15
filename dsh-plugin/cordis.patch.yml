@@ -1,0 +1,8 @@
+- insert:
+    - id: dsh-faar-android-runtime
+      name: dsh-faar-android-runtime
+      config:
+        token: ""
+        videoPort: 18765
+        commandPort: 18766
+        commandTimeoutMs: 5000
