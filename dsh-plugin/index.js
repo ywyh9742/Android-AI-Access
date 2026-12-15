@@ -318,6 +318,10 @@ export function apply(ctx) {
       add('runtime_memory', Number.isFinite(os.totalmem()) && os.totalmem() > 0 ? 'PASS' : 'WARN', { totalBytes: os.totalmem(), freeBytes: os.freemem(), heapLimitBytes: Number(process.resourceUsage?.().maxRSS || 0) * 1024 })
       add('png_decoder', typeof PNG.sync?.read === 'function' && typeof PNG.sync?.write === 'function' ? 'PASS' : 'FAIL', 'PNG decoder/encoder exports are available.')
       try {
+        const version = (await run(FFMPEG, ['-version'], { signal: exec.signal, timeoutMs: 5000, maxBytes: 65536 })).toString('utf8').split(/\r?\n/)[0]
+        add('ffmpeg_binary', 'PASS', version || 'FFmpeg available')
+      } catch (error) { add('ffmpeg_binary', 'WARN', error.message) }
+      try {
         await fs.access(workerPath)
         add('observer_worker_file', 'PASS', workerPath)
       } catch (error) { add('observer_worker_file', 'FAIL', error.message) }
@@ -692,16 +696,14 @@ export function apply(ctx) {
     ].join(' ')
     const adbPrompt = [
       'You are controlling the Android device through FAAR autonomous mode.',
-      'At the start of each cycle, call faar_watch_status. If the observer is not running, call faar_watch_start.',
-      'Then call faar_watch_analyze with 3 recent frames. Inspect the actual images before deciding.',
+      'At the start of each cycle, call faar_video_analyze with durationSeconds 4, fps 2, and maxFrames 8. This records a real MP4 screen segment and supplies timestamped frames extracted from that video. Inspect the complete sequence before deciding.',
       'If the screen is unclear, the device is disconnected, a permission dialog appears, or the next action could purchase, delete, send, publish, change account/security settings, or otherwise cause an irreversible effect, do not act; explain and stop by calling faar_autopilot_stop.',
-      'Before the first FAAR tap or swipe, call faar_input_unlock. Otherwise perform at most one small, reversible tap or swipe based only on the newest observed frame. After acting, analyze again before another action.',
+      'Before the first FAAR tap or swipe, call faar_input_unlock. Otherwise perform at most one small, reversible tap or swipe based only on the newest video-derived frame. After acting, record and analyze a new video segment before another action.',
       'If no useful action is needed, report the current state and wait for the next cycle. Never guess coordinates.',
     ].join(' ')
     const autoPrompt = [
-      'Choose exactly one control route for this session; never mix routes within a cycle.',
-      'If the existing mcp__dsha-android__android_screenshot, mcp__dsha-android__android_click, and mcp__dsha-android__android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with mcp__dsha-android__android_control, inspect each cycle with mcp__dsha-android__android_screenshot, optionally use mcp__dsha-android__android_get_state or mcp__dsha-android__android_node, take at most one reversible action, and finish the task on the final cycle with mcp__dsha-android__android_control. Do not call any faar_watch_* or faar_tap/faar_swipe tools in this route.',
-      'If the DSH Android tools are unavailable, use the FAAR ADB route: check/start the observer, analyze recent frames, unlock FAAR input before the first action, and use only FAAR tap/swipe tools.',
+      'Prefer the FAAR ADB video route: call faar_video_analyze for a 4-second MP4 segment at 2 fps, inspect the timestamped extracted frames, unlock FAAR input before the first action, and use only FAAR tap/swipe tools. This is video-sourced temporal observation, not native MP4 model input.',
+      'If FAAR video capture is unavailable because ADB or FFmpeg is missing, fall back to the existing DSH Android tools: begin the phone-control task on cycle 1 with mcp__dsha-android__android_control, inspect with mcp__dsha-android__android_screenshot, optionally use mcp__dsha-android__android_get_state or mcp__dsha-android__android_node, take at most one reversible action, and finish the task on the final cycle with mcp__dsha-android__android_control. Do not mix backends within a cycle.',
       'Control only the physical main display. Do not use dsh-tool-vscreen. Follow the selected route’s safety rules and never guess coordinates.',
       'If a route becomes unavailable after selection, stop and report the problem instead of switching control routes mid-session.',
     ].join(' ')
