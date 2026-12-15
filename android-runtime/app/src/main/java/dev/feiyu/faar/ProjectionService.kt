@@ -16,6 +16,8 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
+import android.os.Bundle
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.net.InetAddress
@@ -44,11 +46,31 @@ class ProjectionService:Service() {
  @Volatile private var codecConfigPackets:List<ByteArray> = emptyList()
  private val running=AtomicBoolean(false)
  private var width=720; private var height=1280; private var density=1
+ private var targetBitrate=2500000; private var targetFps=20
+ private var thermalManager:PowerManager?=null
+ private val thermalListener=PowerManager.OnThermalStatusChangedListener { status ->
+  val reduced=status>=PowerManager.THERMAL_STATUS_SEVERE
+  val bitrate=if(reduced) (targetBitrate*0.55f).toInt() else targetBitrate
+  try { codec?.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE,bitrate) }) } catch(_:Exception) {}
+ }
  override fun onCreate() {
   super.onCreate()
-  val m=resources.displayMetrics; density=m.densityDpi; val ratio=m.widthPixels.toFloat()/m.heightPixels.toFloat()
-  if(ratio>1f) { width=1280; height=(1280/ratio).toInt() } else { height=1280; width=(1280*ratio).toInt() }
-  width=(width/2)*2; height=(height/2)*2; createChannel()
+  val m=resources.displayMetrics; density=m.densityDpi
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  when(prefs.getString("video_profile","balanced")) {
+   "economy" -> { targetBitrate=1200000; targetFps=15 }
+   "quality" -> { targetBitrate=5000000; targetFps=30 }
+   else -> { targetBitrate=2500000; targetFps=20 }
+  }
+  val ratio=m.widthPixels.toFloat()/m.heightPixels.toFloat()
+  val maxLong=if(prefs.getString("video_profile","balanced")=="quality") 1920 else 1280
+  if(ratio>1f) { width=maxLong; height=(maxLong/ratio).toInt() } else { height=maxLong; width=(maxLong*ratio).toInt() }
+  width=(width/2)*2; height=(height/2)*2
+  if(Build.VERSION.SDK_INT>=29) {
+   thermalManager=getSystemService(POWER_SERVICE) as PowerManager
+   try { thermalManager?.addThermalStatusListener(thermalListener) } catch(_:Exception) {}
+  }
+  createChannel()
  }
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
   if(isRunning) return START_NOT_STICKY
@@ -73,7 +95,7 @@ class ProjectionService:Service() {
   frameBridge=FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-   setInteger(MediaFormat.KEY_BIT_RATE,2500000); setInteger(MediaFormat.KEY_FRAME_RATE,20); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
+   setInteger(MediaFormat.KEY_BIT_RATE,targetBitrate); setInteger(MediaFormat.KEY_FRAME_RATE,targetFps); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
   }
   codec=MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
    configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE); val surface=createInputSurface(); start()
@@ -166,6 +188,8 @@ class ProjectionService:Service() {
   manager.createNotificationChannel(NotificationChannel(CHANNEL,"FAAR 屏幕采集",NotificationManager.IMPORTANCE_LOW))
  }
  override fun onDestroy() {
+  if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
+  thermalManager=null
   isRunning=false; running.set(false); BridgeServer.stop(); frameBridge?.stop(); frameBridge=null
   videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}
   try { display?.release() } catch(_:Exception) {}; try { projection?.stop() } catch(_:Exception) {}
