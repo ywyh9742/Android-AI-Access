@@ -31,6 +31,17 @@ class CollaborationActivity : Activity() {
         val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
         root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(22,24,22,34) }
         scroll.addView(root); setContentView(scroll)
+        scroll.setOnApplyWindowInsetsListener { view, insets ->
+            val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
+                insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            } else {
+                @Suppress("DEPRECATION")
+                android.graphics.Insets.of(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom)
+            }
+            view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
+            insets
+        }
+        scroll.requestApplyInsets()
         addText("多 AI 协作室",26f,Color.WHITE,true)
         addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
         addText("选择至少两个已配置模型",17f,Color.WHITE,true)
