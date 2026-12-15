@@ -40,12 +40,18 @@ class BridgeServer private constructor(private val context: Context) {
 
     private fun startInternal() {
         if (!running.compareAndSet(false, true)) return
+        val listener = try {
+            ServerSocket().apply {
+                reuseAddress = true
+                bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), MAX_CLIENTS)
+            }
+        } catch (error: Exception) {
+            running.set(false)
+            throw error
+        }
+        server = listener
         Thread({
             try {
-                val listener = ServerSocket()
-                listener.reuseAddress = true
-                listener.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), MAX_CLIENTS)
-                server = listener
                 while (running.get()) {
                     val socket = listener.accept()
                     if (!clientSlots.tryAcquire()) {
@@ -58,7 +64,7 @@ class BridgeServer private constructor(private val context: Context) {
                     }, "FAAR-Command-Client").start()
                 }
             } catch (_: Exception) {
-                running.set(false)
+                if (running.get()) running.set(false)
             }
         }, "FAAR-Command-Bridge").start()
     }
