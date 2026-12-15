@@ -6,6 +6,7 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 - Dashboard for capture and AccessibilityService status, start/stop controls, connection details, and pairing token.
 - User-approved MediaProjection capture with MediaCodec AVC/H.264 encoding.
 - Framed H.264 access units over loopback TCP `127.0.0.1:18765`.
+- Android MediaCodec decodes the same H.264 stream and exposes the newest JPEG frame on `127.0.0.1:18767` for image-capable DSH tools.
 - Authenticated JSON-lines command bridge at `127.0.0.1:18766`, supporting `status`, `tap`, and `swipe`.
 - Per-install random pairing token shown in the dashboard.
 - Accessibility gestures require explicit Android Settings authorization.
