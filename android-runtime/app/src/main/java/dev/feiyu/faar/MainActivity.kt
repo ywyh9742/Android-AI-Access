@@ -151,7 +151,7 @@ class MainActivity:Activity() {
   card {
    addView(label("多 AI 协作室",18f,Color.WHITE,true))
    addView(label("让已配置的多个模型先独立回答，再阅读彼此观点、互相质疑并修订结论。",13f,muted))
-   button("进入多 AI 协作室",accent) { startActivity(Intent(this,CollaborationActivity::class.java)) }
+   button("进入多 AI 协作室",accent) { startActivity(Intent(this@MainActivity,CollaborationActivity::class.java)) }
   }
   card {
    addView(label("AI 接入中心",18f,Color.WHITE,true))
