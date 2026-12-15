@@ -1,0 +1,75 @@
+# FAAR Native Capability Bus
+
+## Product direction
+
+FAAR is an Android-native capability runtime, not another screen-clicking wrapper and not an LLM product. Its core value is to expose Android's real capabilities through one stable, permission-aware runtime contract that can be used by different AI models, DSH, local tools and third-party extensions.
+
+The differentiator is **capability composition across Android subsystems**. A caller should not need a different integration protocol for documents, app-to-app handoff, notifications, device state, accessibility, screen capture, vendor APIs or optional privileged extensions.
+
+## Architecture
+
+```text
+AI providers / DSH / local clients / third-party tools
+                         |
+                 Stable invocation API
+                         |
+                 Native Capability Bus
+       discovery | live inspection | permission state
+       approval binding | dispatch | result evidence
+                         |
+             Adapter contract / extension boundary
+          /              |               \
+ Android framework   Existing FAAR       Optional extensions
+ and system services screen control      Shizuku / vendor /
+ (SAF, Intent, etc.)  and accessibility   verified plugins
+          \              |               /
+                   Android device
+```
+
+### Adapter granularity
+
+Adapters are grouped around **integration surfaces and lifecycle boundaries**, not one adapter per Android method or one feature per screen:
+
+- **Framework adapter**: ordinary public Android APIs and system services.
+- **Content adapter**: ContentResolver, SAF, URI grants and provider-backed data.
+- **App handoff adapter**: Intent, deep links, chooser/share contracts and activity results.
+- **Interaction adapter**: existing accessibility and screen-capture runtime.
+- **Device context adapter**: sensor, battery, network and other device-state APIs.
+- **Privileged/vendor adapter**: optional Shizuku or manufacturer-specific extensions.
+- **Plugin adapter**: third-party capability bundles behind the same contract.
+
+An adapter may publish multiple related capabilities. The bus owns discovery, identity, dispatch policy and result shape; adapters own platform-specific API details. Adding an adapter must not require changing the bus or existing working screen-control code.
+
+## Runtime invariants
+
+1. **No implicit privilege escalation.** Root, ADB, Shizuku and vendor permissions are optional extension paths, never hidden prerequisites for the baseline runtime.
+2. **Live availability, not static assumptions.** Adapter inspection re-checks availability and permission/session state immediately before invocation.
+3. **Explicit ownership.** Duplicate adapter IDs and duplicate capability IDs are rejected; replacement must be explicit.
+4. **Approval is invocation-bound.** A receipt is bound to the exact capability, operation, target, input, outbound data and registry generation. It is single-use and becomes stale after registry changes.
+5. **Sensitive actions require approval.** Writes, control operations, high-risk reads and external data egress are gated.
+6. **Failures are typed.** Missing capability, missing permission, stale approval, platform denial and adapter failure are distinguishable.
+7. **Results do not overclaim.** An adapter reports what it observed; launching an app is not proof that the requested action inside that app succeeded.
+
+## Current implementation
+
+- `CapabilityHub.kt` contains the initial capability descriptors, registry, action preview and execution-report models.
+- `NativeCapabilityBus.kt` adds the generic adapter contract, adapter discovery, duplicate ownership checks, live inspection, permission gating, invocation-bound single-use approval and typed dispatch results.
+- Existing `ProjectionService`, `FaarAccessibilityService`, `BridgeServer` and DSH bridge code remain separate and are not rewritten by this foundation.
+
+The bus is currently an architectural foundation. It does **not** yet mean every Android subsystem has a concrete adapter, nor does a cloud build establish device-level verification.
+
+## Competitive positioning
+
+Projects such as Droidline demonstrate a strong unified automation protocol and no-ADB device connectivity. RPAuto demonstrates a shared controller for screen hosting, REST/MCP and video. Argus demonstrates the value of compiling intent into deterministic execution. FAAR should not copy those primitives independently.
+
+FAAR's target is the layer between them: a common runtime for heterogeneous Android capabilities, with adapter-level composition, truthful permission/lifecycle reporting, approval bound to the exact invocation, and verifiable result evidence.
+
+## Implementation sequence
+
+1. Stabilize the bus contract and test registry, discovery, permission, approval and failure invariants.
+2. Wrap existing screen/accessibility functionality as an adapter without changing its working internals.
+3. Add framework/content/app-handoff adapters as grouped integration surfaces rather than isolated one-off features.
+4. Add optional privileged/vendor adapters behind explicit trust and availability declarations.
+5. Publish the adapter contract and compatibility rules for external developers.
+
+No existing files, features, releases or tags are removed as part of this direction.
