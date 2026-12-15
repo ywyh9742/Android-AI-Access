@@ -37,6 +37,16 @@ class FaarHomeActivity : Activity() {
     .setCancelable(false).show()
   } else show(intent.getStringExtra("page") ?: "home")
  }
+ override fun onResume() {
+  super.onResume()
+  if (::body.isInitialized) {
+   selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
+   applyPalette()
+   window.statusBarColor=bg
+   window.navigationBarColor=navColor
+   show(page)
+  }
+ }
  private fun show(id:String) {
   page=id
   val shell=LinearLayout(this).apply { orientation=1; setBackgroundColor(bg) }
