@@ -1,0 +1,184 @@
+package dev.feiyu.faar
+
+import android.graphics.ImageFormat
+import android.graphics.Rect
+import android.graphics.YuvImage
+import android.media.Image
+import android.media.ImageReader
+import android.media.MediaCodec
+import android.media.MediaFormat
+import android.os.Handler
+import android.os.HandlerThread
+import java.io.ByteArrayOutputStream
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Decodes the same H.264 access units that FAAR streams, then exposes the
+ * newest decoded video frame as a bounded JPEG snapshot for image-capable DSH
+ * models. The primary H.264 stream remains the continuous video source.
+ */
+class FrameSnapshotBridge(private val width: Int, private val height: Int) {
+    companion object {
+        const val PORT = 18767
+        private const val MAX_JPEG_BYTES = 4 * 1024 * 1024
+    }
+
+    private val running = AtomicBoolean(false)
+    private val imageThread = HandlerThread("FAAR-Frame-Snapshot")
+    private var imageReader: ImageReader? = null
+    private var decoder: MediaCodec? = null
+    private var server: ServerSocket? = null
+    @Volatile private var latestJpeg: ByteArray? = null
+    @Volatile private var latestTimestampMs: Long = 0
+
+    fun start() {
+        if (!running.compareAndSet(false, true)) return
+        imageThread.start()
+        val handler = Handler(imageThread.looper)
+        imageReader = ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3).apply {
+            setOnImageAvailableListener({ reader ->
+                val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
+                if (image != null) {
+                    image.use {
+                        try {
+                            val nv21 = toNv21(it)
+                            val output = ByteArrayOutputStream()
+                            val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
+                                .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
+                            if (encoded && output.size() <= MAX_JPEG_BYTES) {
+                                latestJpeg = output.toByteArray()
+                                latestTimestampMs = System.currentTimeMillis()
+                            }
+                        } catch (_: Exception) { }
+                    }
+                }
+            }, handler)
+        }
+        Thread({ serveSnapshots() }, "FAAR-Frame-Snapshot-Server").start()
+    }
+
+    @Synchronized
+    fun configure(format: MediaFormat) {
+        if (!running.get() || decoder != null) return
+        try {
+            val decoderFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
+            for (key in listOf("csd-0", "csd-1", "csd-2")) {
+                if (format.containsKey(key)) {
+                    val source = format.getByteBuffer(key)?.duplicate()
+                    if (source != null) decoderFormat.setByteBuffer(key, source)
+                }
+            }
+            decoder = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
+                configure(decoderFormat, imageReader?.surface, null, 0)
+                start()
+            }
+        } catch (_: Throwable) {
+            try { decoder?.release() } catch (_: Exception) { }
+            decoder = null
+        }
+    }
+
+    fun offer(data: ByteArray, ptsUs: Long, flags: Int) {
+        val d = decoder ?: return
+        if (!running.get() || (flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) return
+        try {
+            val inputIndex = d.dequeueInputBuffer(0)
+            if (inputIndex >= 0) {
+                val input = d.getInputBuffer(inputIndex)
+                if (input != null && data.size <= input.capacity()) {
+                    input.clear()
+                    input.put(data)
+                    d.queueInputBuffer(inputIndex, 0, data.size, ptsUs, flags and MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                } else {
+                    d.queueInputBuffer(inputIndex, 0, 0, ptsUs, 0)
+                }
+            }
+            val info = MediaCodec.BufferInfo()
+            while (true) {
+                val outputIndex = d.dequeueOutputBuffer(info, 0)
+                if (outputIndex < 0) break
+                d.releaseOutputBuffer(outputIndex, true)
+            }
+        } catch (_: Exception) {
+            // Snapshot decoding is auxiliary; never interrupt the primary H.264 stream.
+        }
+    }
+
+    private fun serveSnapshots() {
+        try {
+            val s = ServerSocket()
+            s.reuseAddress = true
+            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT))
+            server = s
+            while (running.get()) {
+                val socket = s.accept()
+                Thread({ sendLatest(socket) }, "FAAR-Frame-Snapshot-Client").start()
+            }
+        } catch (_: Exception) { }
+    }
+
+    private fun sendLatest(socket: Socket) {
+        socket.use { client ->
+            try {
+                client.soTimeout = 2000
+                val frame = latestJpeg
+                val timestamp = if (frame == null) 0L else latestTimestampMs
+                val bytes = frame ?: ByteArray(0)
+                val header = ByteBuffer.allocate(12).putLong(timestamp).putInt(bytes.size).array()
+                val out = client.getOutputStream()
+                out.write(header)
+                if (bytes.isNotEmpty()) out.write(bytes)
+                out.flush()
+            } catch (_: Exception) { }
+        }
+    }
+
+    private fun toNv21(image: Image): ByteArray {
+        val w = image.width
+        val h = image.height
+        val out = ByteArray(w * h * 3 / 2)
+        val planes = image.planes
+        val yPlane = planes[0]
+        val yBuffer = yPlane.buffer
+        var offset = 0
+        for (row in 0 until h) {
+            val rowStart = row * yPlane.rowStride
+            for (col in 0 until w) {
+                out[offset++] = yBuffer.get(rowStart + col * yPlane.pixelStride)
+            }
+        }
+        val uPlane = planes[1]
+        val vPlane = planes[2]
+        val uBuffer = uPlane.buffer
+        val vBuffer = vPlane.buffer
+        val chromaWidth = w / 2
+        val chromaHeight = h / 2
+        for (row in 0 until chromaHeight) {
+            val uRow = row * uPlane.rowStride
+            val vRow = row * vPlane.rowStride
+            for (col in 0 until chromaWidth) {
+                out[offset++] = vBuffer.get(vRow + col * vPlane.pixelStride)
+                out[offset++] = uBuffer.get(uRow + col * uPlane.pixelStride)
+            }
+        }
+        return out
+    }
+
+    fun stop() {
+        if (!running.compareAndSet(true, false)) return
+        try { server?.close() } catch (_: Exception) { }
+        server = null
+        try { decoder?.stop() } catch (_: Exception) { }
+        try { decoder?.release() } catch (_: Exception) { }
+        decoder = null
+        try { imageReader?.close() } catch (_: Exception) { }
+        imageReader = null
+        try { imageThread.quitSafely() } catch (_: Exception) { }
+        latestJpeg = null
+    }
+}
