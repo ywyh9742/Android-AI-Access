@@ -746,11 +746,11 @@ export function apply(ctx) {
 
   register({
     name: 'faar_autopilot_start',
-    description: 'Start a bounded autonomous Android control loop on the current DSH agent. Prefers FAAR's video-derived ADB observation, with an optional DSH Android screenshot fallback. Repeatedly wakes the same AI agent for at most one reversible action per cycle. Stop with faar_autopilot_stop.',
+    description: 'Start a bounded autonomous Android control loop on the current DSH agent. Prefers FAAR video-derived ADB observation, with an optional DSH Android screenshot fallback. Repeatedly wakes the same AI agent for at most one reversible action per cycle. Stop with faar_autopilot_stop.',
     parameters: objectOutput({
       intervalMs: { type: 'integer', description: 'Pause between AI cycles, 3000–30000 ms. Default 6000.' },
       maxIterations: { type: 'integer', description: 'Hard limit on AI cycles, 1–120. Default 20.' },
-      controlBackend: { type: 'string', enum: ['auto', 'dsha', 'adb'], description: 'auto prefers FAAR's video-derived ADB route and falls back to existing dsha-computer-use-android tools if ADB or FFmpeg is unavailable; dsha uses the existing DSH Android screenshot tools only; adb uses FAAR's video-derived ADB backend. Default auto.' },
+      controlBackend: { type: 'string', enum: ['auto', 'dsha', 'adb'], description: 'auto prefers FAAR video-derived ADB route and falls back to existing dsha-computer-use-android tools if ADB or FFmpeg is unavailable; dsha uses the existing DSH Android screenshot tools only; adb uses FAAR video-derived ADB backend. Default auto.' },
     }),
     output: { schema: autopilotOutput, render: (_args, value) => [{ type: 'text', text: value.message }] },
     async execute(args) {
