@@ -13,7 +13,13 @@ FAAR connects DSH to an Android device through an already-authorized ADB Wireles
 5. After explicit input unlock, use `faar_tap` or `faar_swipe` for a bounded action.
 6. Record a fresh video segment and verify the resulting screen state before continuing.
 
-## Video-first observation\n\n`faar_video_analyze` records a real MP4 segment on the Android device using `adb shell screenrecord`, pulls it to the DSH host, extracts timestamped frames with FFmpeg, and submits those frames in chronological order through DSH's supported image-attachment path. Defaults are 4 seconds at 2 fps (8 frames); duration is limited to 2–10 seconds, sampling to 1–4 fps, and each request to at most 12 frames. The temporary MP4 and extracted files are removed after the frames are durably attached.\n\nThis is video-sourced temporal observation, not native MP4 model input: the current DSH attachment contract accepts images, not video. The model sees a sequence of frames from a real video segment and can infer motion between them. It is not a zero-latency live video stream. Native continuous video input must wait for DSH/provider video support.\n\nFFmpeg must be installed on the DSH host and available as `ffmpeg` on `PATH`; set `FAAR_FFMPEG` to an alternate executable path.
+## Video-first observation
+
+`faar_video_analyze` records a real MP4 segment on the Android device using `adb shell screenrecord`, pulls it to the DSH host, extracts timestamped frames with FFmpeg, and submits those frames in chronological order through DSH's supported image-attachment path. Defaults are 4 seconds at 2 fps (8 frames); duration is limited to 2–10 seconds, sampling to 1–4 fps, and each request to at most 12 frames. The temporary MP4 and extracted files are removed after the frames are durably attached.
+
+This is video-sourced temporal observation, not native MP4 model input: the current DSH attachment contract accepts images, not video. The model sees a sequence of frames from a real video segment and can infer motion between them. It is not a zero-latency live video stream. Native continuous video input must wait for DSH/provider video support.
+
+FFmpeg must be installed on the DSH host and available as `ffmpeg` on `PATH`; set `FAAR_FFMPEG` to an alternate executable path.
 
 ## Android control backends
 
