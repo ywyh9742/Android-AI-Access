@@ -2,14 +2,14 @@
 
 **A DSH plugin that gives an AI agent visual access to an Android device and a guarded way to control it.**
 
-FAAR is the Android screen-observation and device-control layer for DSH. It captures the device display, returns the screenshot to the active DSH agent for visual understanding, performs bounded touch actions when explicitly enabled, and lets the agent inspect the screen again to verify the result.
+FAAR is the Android screen-observation and device-control layer for DSH. It records short MP4 screen segments, extracts timestamped frames for the active DSH agent to understand motion and screen changes, performs bounded touch actions when explicitly enabled, and records again to verify the result.
 
 ## First-stage scope
 
 The initial integration focuses on one reliable loop:
 
-1. Capture the current Android screen.
-2. Provide the image to the DSH agent.
+1. Record a short MP4 segment of the Android screen.
+2. Extract timestamped frames from the video and provide them to the DSH agent through its supported image path.
 3. Let the configured vision-capable model interpret the screen and choose an action.
 4. Execute a bounded tap or swipe only when input has been explicitly unlocked.
 5. Capture the screen again so the agent can verify what changed.
@@ -19,13 +19,14 @@ Video-first standalone observation uses an already-authorized ADB connection and
 ## What is included
 
 - Android ADB device discovery and Wireless debugging connection.
-- Screen capture and PNG attachment for DSH visual analysis.
-- A background screenshot observer with a rolling frame buffer.
+- Short MP4 screen recording through Android `screenrecord`.
+- FFmpeg extraction of timestamped frames, attached as PNGs for DSH visual analysis.
+- One-shot screenshot capture and a background screenshot observer as fallback tools.
 - Bounded tap and swipe tools with screen-coordinate validation.
 - Explicit input lock/unlock controls; touch input is locked by default.
 - Read-only diagnostics for ADB, screenshot capture, PNG handling, and DSH attachment compatibility.
 
-The video path requires FFmpeg on the DSH host (`FAAR_FFMPEG` can select its executable). The package does not include a separate Android APK, start a separate AI model, or require a cloud account. The model used is the one already configured in DSH.
+The video path requires FFmpeg on the DSH host (`FAAR_FFMPEG` can select its executable). The package does not include a separate Android APK, start a separate AI model, or require a cloud account. The model used is the one already configured in DSH. The current DSH attachment contract accepts images rather than native video, so this is video-sourced temporal perception, not a zero-latency native video stream.
 
 ## Install
 
@@ -45,7 +46,7 @@ Restart that DSH profile after installation or update. Because this repository i
 3. Connect using the separate Wireless debugging device port with the FAAR connection tool.
 4. Confirm the device is authorized and online before capturing the screen.
 
-The ADB executable must be available to the DSH process. Set `FAAR_ADB` if it is not on `PATH`, and `FAAR_DEVICE_SERIAL` if more than one device is connected. These are the current FAAR environment-variable names; the former SkyPilot-prefixed names are not supported.
+The ADB executable and FFmpeg must be available to the DSH process. Set `FAAR_ADB` or `FAAR_FFMPEG` if either is not on `PATH`, and `FAAR_DEVICE_SERIAL` if more than one device is connected. These are the current FAAR environment-variable names; the former SkyPilot-prefixed names are not supported.
 
 ## Safety
 
