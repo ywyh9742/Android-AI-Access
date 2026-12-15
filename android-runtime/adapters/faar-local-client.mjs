@@ -1,60 +1,91 @@
 import net from "node:net";
 import { EventEmitter } from "node:events";
 
+const MAX_FRAME_BYTES = 16 * 1024 * 1024;
+const MAX_COMMAND_LINE = 8192;
+
 /**
- * Minimal Node adapter for FAAR's loopback H.264 and JSON-lines bridge.
- * Keep the token local; never expose these sockets through a public proxy.
+ * Node-side FAAR transport. Use from the DSH process on the same Android
+ * device: FAAR deliberately binds to 127.0.0.1 and is not a LAN service.
  */
 export class FaarLocalClient extends EventEmitter {
-  constructor({ token, host = "127.0.0.1", videoPort = 18765, commandPort = 18766 }) {
+  constructor({ token, host = "127.0.0.1", videoPort = 18765, commandPort = 18766, commandTimeoutMs = 5000 }) {
     super();
-    if (!token) throw new Error("FAAR pairing token is required");
+    if (typeof token !== "string" || token.length < 20) throw new Error("A valid FAAR pairing token is required");
+    if (host !== "127.0.0.1" && host !== "::1" && host !== "localhost") {
+      throw new Error("FAAR only supports loopback connections");
+    }
     this.token = token;
     this.host = host;
     this.videoPort = videoPort;
     this.commandPort = commandPort;
+    this.commandTimeoutMs = commandTimeoutMs;
     this.videoSocket = null;
     this.commandSocket = null;
     this.commandBuffer = "";
     this.videoBuffer = Buffer.alloc(0);
-    this.pending = [];
+    this.pending = new Map();
     this.nextId = 1;
   }
 
   connectVideo() {
-    if (this.videoSocket) return this.videoSocket;
+    if (this.videoSocket && !this.videoSocket.destroyed) return this.videoSocket;
     const socket = net.createConnection({ host: this.host, port: this.videoPort });
     this.videoSocket = socket;
     socket.on("data", chunk => this.#consumeVideo(chunk));
-    socket.on("close", () => { this.videoSocket = null; this.emit("videoClose"); });
-    socket.on("error", error => this.emit("error", error));
+    socket.on("close", () => {
+      if (this.videoSocket === socket) this.videoSocket = null;
+      this.videoBuffer = Buffer.alloc(0);
+      this.emit("videoClose");
+    });
+    socket.on("error", error => this.#reportError(error));
     socket.on("connect", () => this.emit("videoConnect"));
     return socket;
   }
 
   connectCommands() {
-    if (this.commandSocket) return this.commandSocket;
+    if (this.commandSocket && !this.commandSocket.destroyed) return this.commandSocket;
     const socket = net.createConnection({ host: this.host, port: this.commandPort });
     this.commandSocket = socket;
     socket.setEncoding("utf8");
     socket.on("data", chunk => this.#consumeCommands(chunk));
     socket.on("close", () => {
-      this.commandSocket = null;
-      for (const item of this.pending.splice(0)) item.reject(new Error("FAAR command bridge closed"));
+      if (this.commandSocket === socket) this.commandSocket = null;
+      for (const [id, item] of this.pending) {
+        clearTimeout(item.timer);
+        item.reject(new Error("FAAR command bridge closed"));
+        this.pending.delete(id);
+      }
+      this.emit("commandClose");
     });
-    socket.on("error", error => this.emit("error", error));
+    socket.on("error", error => this.#reportError(error));
     socket.on("connect", () => this.emit("commandConnect"));
     return socket;
   }
 
   command(action, fields = {}) {
-    if (!this.commandSocket || this.commandSocket.destroyed) {
+    if (!this.commandSocket || this.commandSocket.destroyed || !this.commandSocket.writable) {
       return Promise.reject(new Error("Connect to FAAR command bridge first"));
     }
     const id = this.nextId++;
+    const payload = JSON.stringify({ ...fields, token: this.token, action, requestId: id });
+    if (Buffer.byteLength(payload, "utf8") > MAX_COMMAND_LINE) {
+      return Promise.reject(new Error("FAAR command exceeds the protocol limit"));
+    }
     return new Promise((resolve, reject) => {
-      this.pending.push({ id, resolve, reject });
-      this.commandSocket.write(JSON.stringify({ token: this.token, action, ...fields, requestId: id }) + "\n");
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new Error(`FAAR command timed out: ${action}`));
+      }, this.commandTimeoutMs);
+      this.pending.set(id, { resolve, reject, timer });
+      this.commandSocket.write(payload + "\n", error => {
+        if (!error) return;
+        const item = this.pending.get(id);
+        if (!item) return;
+        clearTimeout(item.timer);
+        this.pending.delete(id);
+        reject(error);
+      });
     });
   }
 
@@ -69,34 +100,62 @@ export class FaarLocalClient extends EventEmitter {
     this.commandSocket?.destroy();
     this.videoSocket = null;
     this.commandSocket = null;
+    for (const [id, item] of this.pending) {
+      clearTimeout(item.timer);
+      item.reject(new Error("FAAR client closed"));
+      this.pending.delete(id);
+    }
+  }
+
+  #reportError(error) {
+    // EventEmitter's special "error" event throws when nobody subscribes.
+    if (this.listenerCount("error")) this.emit("error", error);
+    else this.emit("transportError", error);
   }
 
   #consumeCommands(chunk) {
     this.commandBuffer += chunk;
+    if (Buffer.byteLength(this.commandBuffer, "utf8") > MAX_COMMAND_LINE * 4) {
+      this.commandSocket?.destroy(new Error("FAAR response buffer limit exceeded"));
+      return;
+    }
     let index;
     while ((index = this.commandBuffer.indexOf("\n")) >= 0) {
       const line = this.commandBuffer.slice(0, index);
       this.commandBuffer = this.commandBuffer.slice(index + 1);
+      if (Buffer.byteLength(line, "utf8") > MAX_COMMAND_LINE) {
+        this.emit("protocolError", new Error("FAAR response line too large"));
+        continue;
+      }
       let response;
       try { response = JSON.parse(line); }
       catch (error) { this.emit("protocolError", error); continue; }
-      const requestId = response.requestId;
-      const pendingIndex = this.pending.findIndex(item => item.id === requestId);
-      if (pendingIndex >= 0) {
-        const [item] = this.pending.splice(pendingIndex, 1);
-        response.ok ? item.resolve(response) : item.reject(Object.assign(new Error(response.error || "FAAR command failed"), { response }));
+      const item = this.pending.get(response.requestId);
+      if (item) {
+        clearTimeout(item.timer);
+        this.pending.delete(response.requestId);
+        response.ok ? item.resolve(response) : item.reject(Object.assign(
+          new Error(response.error || "FAAR command failed"), { response }
+        ));
       }
       this.emit("command", response);
     }
   }
 
   #consumeVideo(chunk) {
-    this.videoBuffer = Buffer.concat([this.videoBuffer, chunk]);
+    if (this.videoBuffer.length + chunk.length > MAX_FRAME_BYTES + 16) {
+      this.emit("protocolError", new Error("FAAR video buffer limit exceeded"));
+      this.videoSocket?.destroy();
+      return;
+    }
+    this.videoBuffer = this.videoBuffer.length
+      ? Buffer.concat([this.videoBuffer, chunk])
+      : Buffer.from(chunk);
     while (this.videoBuffer.length >= 16) {
       const ptsUs = Number(this.videoBuffer.readBigInt64BE(0));
       const flags = this.videoBuffer.readInt32BE(8);
       const length = this.videoBuffer.readInt32BE(12);
-      if (length < 0 || length > 16 * 1024 * 1024) {
+      if (length < 0 || length > MAX_FRAME_BYTES) {
         this.emit("protocolError", new Error("Invalid FAAR video frame length"));
         this.videoSocket?.destroy();
         return;
