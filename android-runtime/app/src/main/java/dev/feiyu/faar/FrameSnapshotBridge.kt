@@ -35,6 +35,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
     private var server: ServerSocket? = null
     @Volatile private var latestJpeg: ByteArray? = null
     @Volatile private var latestTimestampMs: Long = 0
+    @Volatile private var lastEncodedAtMs: Long = 0
 
     fun start() {
         if (!running.compareAndSet(false, true)) return
@@ -45,16 +46,20 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
                 val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
                 if (image != null) {
                     image.use {
-                        try {
-                            val nv21 = toNv21(it)
-                            val output = ByteArrayOutputStream()
-                            val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
-                                .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
-                            if (encoded && output.size() <= MAX_JPEG_BYTES) {
-                                latestJpeg = output.toByteArray()
-                                latestTimestampMs = System.currentTimeMillis()
-                            }
-                        } catch (_: Exception) { }
+                        val now = System.currentTimeMillis()
+                        if (now - lastEncodedAtMs >= 200) {
+                            lastEncodedAtMs = now
+                            try {
+                                val nv21 = toNv21(it)
+                                val output = ByteArrayOutputStream()
+                                val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
+                                    .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
+                                if (encoded && output.size() <= MAX_JPEG_BYTES) {
+                                    latestJpeg = output.toByteArray()
+                                    latestTimestampMs = now
+                                }
+                            } catch (_: Exception) { }
+                        }
                     }
                 }
             }, handler)
