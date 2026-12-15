@@ -3,12 +3,13 @@ import { defineTool } from "@deepseek-ai/dsh-tools";
 import { FaarLocalClient } from "./faar-local-client.mjs";
 
 export const name = "dsh-faar-android-runtime";
-export const inject = ["tools"];
+export const inject = ["tools", "attachments"];
 
 export const Config = Schema.object({
   token: Schema.string().required(),
   videoPort: Schema.number().default(18765),
   commandPort: Schema.number().default(18766),
+  framePort: Schema.number().default(18767),
   commandTimeoutMs: Schema.number().default(5000)
 });
 
@@ -22,6 +23,7 @@ export function apply(ctx, config) {
     host: "127.0.0.1",
     videoPort: config.videoPort,
     commandPort: config.commandPort,
+    framePort: config.framePort,
     commandTimeoutMs: config.commandTimeoutMs
   });
 
@@ -92,6 +94,61 @@ export function apply(ctx, config) {
         framesReceived,
         lastFrameAt,
         lastPtsUs
+      };
+    }
+  }));
+
+
+  ctx.tools.register(defineTool({
+    name: "faar_look",
+    description: "Inspect the current Android screen. FAAR continuously captures and encodes the real screen as H.264 video; this tool returns the newest decoded frame from that live stream as an image so an image-capable model can visually inspect the current screen before deciding what to do.",
+    parameters: {},
+    output: {
+      schema: {
+        type: "object",
+        properties: {
+          capturedAt: { type: "number", required: true },
+          attachment: {
+            type: "object",
+            properties: {
+              attachmentId: { type: "string", required: true },
+              mediaType: { type: "string", required: true },
+              bytes: { type: "number", required: true },
+              width: { type: "number", required: true },
+              height: { type: "number", required: true },
+              name: { type: "string" }
+            },
+            additionalProperties: false,
+            required: ["attachmentId", "mediaType", "bytes", "width", "height"]
+          }
+        },
+        additionalProperties: false,
+        required: ["capturedAt", "attachment"]
+      },
+      render: (_args, value) => [
+        { type: "text", text: "Latest decoded frame from FAAR's live H.264 stream. Captured at " + new Date(value.capturedAt).toISOString() + " (" + value.attachment.width + "×" + value.attachment.height + ")." },
+        { type: "image", attachment: value.attachment }
+      ]
+    },
+    async execute(_args, exec) {
+      if (exec.signal.aborted) throw exec.signal.reason ?? new Error("FAAR frame request canceled");
+      const frame = await client.latestFrame();
+      if (exec.signal.aborted) throw exec.signal.reason ?? new Error("FAAR frame request canceled");
+      const saved = await ctx.attachments.saveImage({
+        data: frame.data,
+        mediaType: "image/jpeg",
+        name: "FAAR live screen frame"
+      });
+      return {
+        capturedAt: frame.timestampMs,
+        attachment: {
+          attachmentId: saved.attachmentId,
+          mediaType: saved.mediaType,
+          bytes: saved.bytes,
+          width: saved.width,
+          height: saved.height,
+          ...(saved.name ? { name: saved.name } : {})
+        }
       };
     }
   }));
