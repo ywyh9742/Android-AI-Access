@@ -66,6 +66,54 @@ test("FAAR client rejects non-loopback hosts", () => {
   }), /loopback/);
 });
 
+test("FAAR latest-frame client reads timestamp and JPEG payload", async () => {
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9]);
+  const server = net.createServer(socket => {
+    const header = Buffer.alloc(12);
+    header.writeBigInt64BE(1735689600000n, 0);
+    header.writeInt32BE(jpeg.length, 8);
+    // Deliberately split the header and payload to exercise TCP framing.
+    socket.write(header.subarray(0, 5));
+    setTimeout(() => socket.write(Buffer.concat([header.subarray(5), jpeg])), 5);
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const client = new FaarLocalClient({
+    token: "0123456789abcdef0123456789abcdef",
+    framePort: server.address().port
+  });
+  try {
+    const frame = await client.latestFrame();
+    assert.equal(frame.timestampMs, 1735689600000);
+    assert.equal(frame.mediaType, "image/jpeg");
+    assert.deepEqual(frame.data, jpeg);
+  } finally {
+    client.close();
+    server.close();
+  }
+});
+
+test("FAAR latest-frame client rejects an empty frame", async () => {
+  const server = net.createServer(socket => {
+    const header = Buffer.alloc(12);
+    header.writeBigInt64BE(0n, 0);
+    header.writeInt32BE(0, 8);
+    socket.end(header);
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const client = new FaarLocalClient({
+    token: "0123456789abcdef0123456789abcdef",
+    framePort: server.address().port
+  });
+  try {
+    await assert.rejects(client.latestFrame(), /no decoded frame/);
+  } finally {
+    client.close();
+    server.close();
+  }
+});
+
 import { apply as applyPlugin, name as pluginName } from "./index.js";
 
 test("plugin registers model-callable status and touch tools", () => {
