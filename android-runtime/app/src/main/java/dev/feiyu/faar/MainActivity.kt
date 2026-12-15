@@ -81,7 +81,10 @@ class MainActivity:Activity() {
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; applyDisplayPreferences()
   agreementAccepted=hasAcceptedAgreement()
-  if(intent.getBooleanExtra("open_ai_center",false) && agreementAccepted) buildAiCenter()
+  if(intent.getBooleanExtra("open_screen_capture",false) && agreementAccepted) {
+   buildDashboard()
+   requestScreenCapture()
+  } else if(intent.getBooleanExtra("open_ai_center",false) && agreementAccepted) buildAiCenter()
   else if(intent.getBooleanExtra("open_developer",false) && agreementAccepted) buildDeveloperMode()
   else if(agreementAccepted) buildDashboard() else buildAgreementGate()
  }
@@ -394,6 +397,13 @@ class MainActivity:Activity() {
   AiProvider("gemini","Google AI Studio / Gemini","国际服务","https://generativelanguage.googleapis.com/v1beta/openai/","gemini-2.5-flash","https://aistudio.google.com/apikey","OpenAI 兼容层","Google 服务在中国大陆可能无法直接访问。"),
   AiProvider("custom","自定义 OpenAI 兼容服务","自定义","https://your-endpoint.example/v1","","","OpenAI 兼容","可填写本地模型服务、企业网关或其他兼容端点。")
  )
+ private fun requestScreenCapture() {
+  if(!getSharedPreferences("faar_settings",Context.MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
+   statusTextOrToast("请先开启 FAAR 总开关"); finish(); return
+  }
+  val manager=getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+  startActivityForResult(manager.createScreenCaptureIntent(),requestCode)
+ }
  private fun buildAiCenter() {
   newRoot()
   root.addView(label("AI 接入中心",25f,Color.WHITE,true))
@@ -444,14 +454,14 @@ class MainActivity:Activity() {
      getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE).edit()
       .putString(p.id+"_base",endpoint).putString(p.id+"_model",modelId).apply()
      key.text.clear()
-     statusTextOrToast("配置已保存在本机。当前版本尚未向服务商发送请求。")
+     statusTextOrToast("配置已保存，可以在 AI 面板中开始聊天。")
     }
    }
   }
   card {
-   addView(label("开发者控制台",15f,Color.WHITE,true))
-   addView(label("点击下方按钮打开服务商官方控制台，创建 API Key。请勿把密钥发给他人。",12f,muted))
-   if(p.consoleUrl.isNotBlank()) buttonIn(this,"打开官方控制台",Color.rgb(54,73,105)) {
+   addView(label("API Key",15f,Color.WHITE,true))
+   addView(label("前往模型厂商获取 API Key，再返回这里填写。",12f,muted))
+   if(p.consoleUrl.isNotBlank()) buttonIn(this,"前往厂商获取 API Key",Color.rgb(54,73,105)) {
     try { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(p.consoleUrl))) }
     catch(_:Exception) { statusTextOrToast("无法打开浏览器") }
    }
@@ -497,7 +507,7 @@ class MainActivity:Activity() {
    val intent=Intent(this,ProjectionService::class.java).apply {
     putExtra(ProjectionService.EXTRA_RESULT_CODE,resultCode); putExtra(ProjectionService.EXTRA_RESULT_DATA,data)
    }
-   startForegroundService(intent); statusText.text="系统授权已收到，正在启动视频与控制服务…"
+   startForegroundService(intent); statusText.text="屏幕授权已开启，正在启动视频与控制服务…"; statusTextOrToast("屏幕采集已启动")
   }
  }
 }
