@@ -90,7 +90,7 @@ class MainActivity:Activity() {
   val b=Button(this).apply { text=title; isAllCaps=false; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
   root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
- private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this).apply {
+ private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this@MainActivity).apply {
   text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,Typeface.BOLD); setPadding(0,dp(4),0,dp(4))
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
