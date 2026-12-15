@@ -15,6 +15,7 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.ByteBuffer
+import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -29,6 +30,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
     }
 
     private val running = AtomicBoolean(false)
+    private val clientSlots = Semaphore(2)
     private val imageThread = HandlerThread("FAAR-Frame-Snapshot")
     private var imageReader: ImageReader? = null
     private var decoder: MediaCodec? = null
@@ -122,7 +124,14 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
             server = s
             while (running.get()) {
                 val socket = s.accept()
-                Thread({ sendLatest(socket) }, "FAAR-Frame-Snapshot-Client").start()
+                if (!clientSlots.tryAcquire()) {
+                    try { socket.close() } catch (_: Exception) { }
+                    continue
+                }
+                Thread({
+                    try { sendLatest(socket) }
+                    finally { clientSlots.release() }
+                }, "FAAR-Frame-Snapshot-Client").start()
             }
         } catch (_: Exception) { }
     }
