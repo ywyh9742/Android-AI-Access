@@ -1,0 +1,158 @@
+package dev.feiyu.faar
+
+import android.app.Activity
+import android.os.Bundle
+import android.graphics.Color
+import android.view.Gravity
+import android.widget.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+class AiChatActivity : Activity() {
+    private val bg = Color.rgb(7, 10, 16)
+    private val panel = Color.rgb(19, 27, 39)
+    private val accent = Color.rgb(112, 177, 245)
+    private val muted = Color.rgb(164, 179, 199)
+    private val worker = Executors.newSingleThreadExecutor()
+    private lateinit var messagesView: LinearLayout
+    private lateinit var input: EditText
+    private lateinit var send: Button
+    private lateinit var providerSelect: Spinner
+    private val history = JSONArray()
+    private val ids = mutableListOf<String>()
+    private val names = mapOf(
+        "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "zhipu" to "智谱 GLM",
+        "moonshot" to "Kimi", "siliconflow" to "硅基流动", "volcengine" to "火山引擎",
+        "openai" to "OpenAI", "gemini" to "Gemini", "custom" to "自定义模型"
+    )
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(20), dp(18), dp(14))
+            setBackgroundColor(bg)
+        }
+        root.addView(text("AI 聊天", 25f, Color.WHITE, true))
+        root.addView(text("选择已配置的模型，开始对话。", 12f, muted))
+        val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+        ids.addAll(names.keys.filter { id ->
+            (prefs.getString(id + "_base", "") ?: "").isNotBlank() &&
+                (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
+                AiProviderStore.get(this, id).isNotBlank()
+        })
+        providerSelect = Spinner(this)
+        providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { names[it] ?: it })
+        root.addView(providerSelect)
+        val scroll = ScrollView(this).apply { isFillViewport = true }
+        messagesView = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(3), dp(10), dp(3), dp(10))
+        }
+        scroll.addView(messagesView)
+        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        input = EditText(this).apply {
+            hint = "输入消息…"
+            setTextColor(Color.WHITE); setHintTextColor(muted)
+            setBackgroundColor(panel); minLines = 2; maxLines = 5
+            setPadding(dp(13), dp(10), dp(13), dp(10))
+        }
+        root.addView(input, LinearLayout.LayoutParams(-1, -2))
+        send = Button(this).apply {
+            text = "发送"; isAllCaps = false
+            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            setTextColor(Color.WHITE)
+            setOnClickListener { sendMessage() }
+        }
+        root.addView(send)
+        val configure = Button(this).apply {
+            text = "管理模型与 API"; isAllCaps = false
+            setOnClickListener {
+                startActivity(android.content.Intent(this@AiChatActivity, MainActivity::class.java).putExtra("open_ai_center", true))
+            }
+        }
+        root.addView(configure)
+        val back = Button(this).apply { text = "返回 AI 面板"; isAllCaps = false; setOnClickListener { finish() } }
+        root.addView(back)
+        if (ids.isEmpty()) addMessage("系统", "还没有可用模型。请先进入 AI 接入中心，选择模型厂商并填写 API Key、模型 ID 和 API 地址。")
+        else addMessage("FAAR", "已就绪。当前选择：${names[ids.first()] ?: ids.first()}。API 调用可能产生服务商费用。")
+        setContentView(root)
+    }
+
+    private fun sendMessage() {
+        val prompt = input.text.toString().trim()
+        if (prompt.isBlank()) return
+        if (ids.isEmpty()) { addMessage("FAAR", "请先配置一个模型。"); return }
+        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
+        val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+        val base = prefs.getString(id + "_base", "") ?: ""
+        val model = prefs.getString(id + "_model", "") ?: ""
+        val key = AiProviderStore.get(this, id)
+        addMessage("你", prompt)
+        history.put(JSONObject().put("role", "user").put("content", prompt))
+        input.text.clear()
+        send.isEnabled = false
+        addMessage("FAAR", "正在连接模型…")
+        worker.execute {
+            val answer = try { requestModel(base, model, key, history) }
+            catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
+            runOnUiThread {
+                val last = messagesView.getChildAt(messagesView.childCount - 1)
+                if (last is TextView && last.text.toString().startsWith("FAAR\n正在连接模型")) messagesView.removeView(last)
+                addMessage(names[id] ?: id, answer)
+                if (!answer.startsWith("请求失败：")) history.put(JSONObject().put("role", "assistant").put("content", answer))
+                send.isEnabled = true
+            }
+        }
+    }
+
+    private fun requestModel(base: String, model: String, key: String, messages: JSONArray): String {
+        val parsed = URL(base)
+        require(parsed.protocol == "https" || (parsed.protocol == "http" && parsed.host in setOf("localhost", "127.0.0.1"))) {
+            "远程模型服务请使用 HTTPS"
+        }
+        require(model.isNotBlank() && key.isNotBlank()) { "请检查 API 地址、模型 ID 和 API Key" }
+        val connection = (URL(base.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection).apply {
+            requestMethod = "POST"; connectTimeout = 20000; readTimeout = 90000; doOutput = true
+            setRequestProperty("Content-Type", "application/json")
+            setRequestProperty("Authorization", "Bearer $key")
+        }
+        return try {
+            val body = JSONObject().put("model", model).put("messages", JSONArray()
+                .put(JSONObject().put("role", "system").put("content", "你是 FAAR 中的 AI 助手。请用清晰、准确的中文回答；不确定时说明不确定。")))
+            for (i in 0 until messages.length()) body.getJSONArray("messages").put(messages.getJSONObject(i))
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val response = stream.bufferedReader().use { it.readText() }
+            if (code !in 200..299) throw IllegalStateException("HTTP $code：${response.take(400)}")
+            JSONObject(response).getJSONArray("choices").getJSONObject(0)
+                .getJSONObject("message").optString("content", "模型没有返回文本")
+        } finally { connection.disconnect() }
+    }
+
+    private fun addMessage(who: String, message: String) {
+        val item = text("$who\n$message", 13f, if (who == "你") Color.WHITE else muted)
+        item.setPadding(dp(13), dp(10), dp(13), dp(10))
+        item.background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(if (who == "你") Color.rgb(30, 48, 70) else panel)
+            cornerRadius = dp(13).toFloat()
+        }
+        val params = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) }
+        messagesView.addView(item, params)
+    }
+
+    private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
+        TextView(this).apply {
+            text = value; textSize = size; setTextColor(color)
+            if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD
+            setPadding(0, dp(5), 0, dp(5))
+        }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    override fun onDestroy() { worker.shutdownNow(); super.onDestroy() }
+}
