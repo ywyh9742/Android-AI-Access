@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.os.PowerManager
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.ImageView
@@ -195,7 +196,20 @@ class FaarHomeActivity : Activity() {
   section("外观与显示","两种外观模式：跟随系统或切换为深海蓝；选择会立即保存。")
   appearanceOption("跟随系统","系统开启深色模式时使用 OLED 黑；关闭时使用柔和浅色。","system")
   appearanceOption("深海蓝","手动切换为低亮度蓝黑主题，保留 FAAR 品牌氛围。","ocean")
-  section("系统与权限","Android 系统管理的授权")
+  section("显示与运行","针对长时间采集与控制场景")
+  preferenceSwitch("保持屏幕常亮","仅 FAAR 位于前台时保持亮屏；会增加耗电。","keep_screen_awake")
+  preferenceSwitch("沉浸式全屏","隐藏系统状态栏与导航栏；从屏幕边缘滑动可临时呼出。","immersive_console")
+  section("视频性能","按设备温度与网络条件选择合适的采集档位")
+  videoProfileOption("省电 · 低发热","720p / 15 FPS / 1.2 Mbps","economy")
+  videoProfileOption("均衡 · 推荐","720p / 20 FPS / 2.5 Mbps","balanced")
+  videoProfileOption("清晰 · 高负载","1080p / 30 FPS / 5 Mbps","quality")
+  info("动态降载","系统温度达到严重等级时，编码码率自动降低；温度恢复后回到所选档位。切换视频档位需重新启动屏幕采集。")
+  section("系统与权限","检查权限状态并打开 Android 对应设置")
+  val pm=getSystemService(POWER_SERVICE) as PowerManager
+  status("电池后台限制",if(android.os.Build.VERSION.SDK_INT>=23) pm.isIgnoringBatteryOptimizations(packageName) else true)
+  status("无障碍服务",FaarAccessibilityService.active!=null)
+  status("屏幕采集",ProjectionService.isRunning)
+  card("电池优化设置","为 FAAR 检查并调整后台电池限制","BATTERY"){openBatterySettings()}
   card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
   card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   card("通知设置","管理 FAAR 通知权限与通知渠道","NOTIFICATIONS"){if(android.os.Build.VERSION.SDK_INT>=26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName)) else openAppSettings()}
@@ -206,6 +220,48 @@ class FaarHomeActivity : Activity() {
   card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
   card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者与研究人员。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
   info("版本","FAAR Android Runtime · 0.2.1")
+ }
+ private fun preferenceSwitch(title:String,description:String,key:String) {
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  val box=LinearLayout(this).apply{orientation=1;setPadding(dp(14),dp(10),dp(14),dp(10));background=rounded(surface,15)}
+  box.addView(t(title,14f,white,true)); box.addView(t(description,11f,muted))
+  val toggle=android.widget.Switch(this).apply {
+   text=title; textSize=12f; setTextColor(white); isChecked=prefs.getBoolean(key,false)
+   setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean(key,checked).apply(); applyDisplayPreferences() }
+  }
+  box.addView(toggle); body.addView(box,lp().apply{topMargin=dp(8)})
+ }
+ private fun videoProfileOption(name:String,description:String,key:String) {
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  val active=(prefs.getString("video_profile","balanced") ?: "balanced")==key
+  val box=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12));background=rounded(surface,14);isClickable=true;setOnClickListener{prefs.edit().putString("video_profile",key).apply();show("settings")}}
+  val labels=LinearLayout(this).apply{orientation=1}
+  labels.addView(t(name,13f,white,true));labels.addView(t(description,11f,muted))
+  box.addView(labels,LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(active)"✓ 当前档位" else "选择",11f,if(active)blue else muted,true))
+  body.addView(box,lp().apply{topMargin=dp(7)})
+ }
+ private fun applyDisplayPreferences() {
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  if(prefs.getBoolean("keep_screen_awake",false)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+  val immersive=prefs.getBoolean("immersive_console",false)
+  if(android.os.Build.VERSION.SDK_INT>=30) {
+   window.insetsController?.let { controller ->
+    controller.systemBarsBehavior=android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    if(immersive) controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()) else controller.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+   }
+  } else {
+   @Suppress("DEPRECATION")
+   window.decorView.systemUiVisibility=if(immersive) (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) else 0
+  }
+  if(android.os.Build.VERSION.SDK_INT>=28) {
+   val attrs=window.attributes
+   @Suppress("DEPRECATION")
+   attrs.layoutInDisplayCutoutMode=if(immersive) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+   window.attributes=attrs
+  }
+ }
+ private fun openBatterySettings() {
+  try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch(_:Exception) { openAppSettings() }
  }
  private fun appearanceOption(name:String,desc:String,key:String) {
   val active=selectedTheme==key
@@ -218,6 +274,10 @@ class FaarHomeActivity : Activity() {
   box.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
   box.addView(t(if(active) "✓ 已选择" else "选择",11f,if(active) blue else muted,true))
   body.addView(box,lp().apply { topMargin=dp(8) })
+ }
+ override fun onResume() {
+  super.onResume()
+  if(::body.isInitialized) applyDisplayPreferences()
  }
  private fun applyWindowPalette() {
   window.statusBarColor=bg
