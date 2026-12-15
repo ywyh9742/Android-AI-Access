@@ -79,270 +79,98 @@ class FaarHomeActivity : Activity() {
   }
  }
  private fun overview() {
-  // Editorial hierarchy: runtime first, then AI and connectors, preferences last.
-  val top=LinearLayout(this).apply{orientation=1}
-  val brand=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
-  val brandText=LinearLayout(this).apply{orientation=1}
-  brandText.addView(t("FAAR",25f,white,true))
-  brandText.addView(t("ANDROID AGENT RUNTIME",9f,muted,true))
-  brand.addView(brandText,LinearLayout.LayoutParams(0,-2,1f))
-  brand.addView(t(if(BridgeServer.isRunning()) "● 运行中" else "○ 待启动",11f,if(BridgeServer.isRunning()) Color.rgb(91,196,148) else muted,true))
-  top.addView(brand)
-  top.addView(t("让 AI 接入 Android 原生设备能力。",12f,muted).apply{setPadding(0,dp(5),0,0)})
-  body.addView(top,lp().apply{bottomMargin=dp(25)})
-
-  section("设备运行","屏幕采集、实时画面与交互会话")
-  val primary=LinearLayout(this).apply {
-   orientation=1; setPadding(dp(17),dp(16),dp(17),dp(15))
-   background=rounded(surface,17)
+  // Guided setup: make the next useful action unmistakable.
+  val pm=getSystemService(POWER_SERVICE) as PowerManager
+  val batteryReady=android.os.Build.VERSION.SDK_INT<23 || pm.isIgnoringBatteryOptimizations(packageName)
+  val accessibilityReady=FaarAccessibilityService.active!=null
+  val captureReady=ProjectionService.isRunning
+  val bridgeReady=BridgeServer.isRunning()
+  val aiConfigured=getSharedPreferences("faar_ai",MODE_PRIVATE).getString("base_url","")?.isNotBlank()==true
+  val next=when {
+   !accessibilityReady -> 1
+   !batteryReady -> 2
+   !captureReady -> 3
+   !aiConfigured -> 4
+   else -> 5
   }
-  val state=ProjectionService.isRunning
-  primary.addView(t(if(state) "会话已启动" else "设备尚未接入",17f,white,true))
-  primary.addView(t(if(state) "屏幕画面正在采集。本机服务状态可在实时会话中查看。" else "启动屏幕采集后，已配对的 Agent 才能读取画面并调用授权的交互能力。",11f,muted).apply{setPadding(0,dp(5),0,dp(13))})
-  val action=android.widget.Button(this).apply {
-   text=if(state) "打开实时会话" else "进入设备运行"
-   isAllCaps=false; textSize=13f; setTextColor(Color.WHITE)
-   background=rounded(blue,11); setPadding(dp(12),dp(4),dp(12),dp(4))
-   setOnClickListener { if(state) startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java)) else show("device") }
-  }
-  primary.addView(action,LinearLayout.LayoutParams(-1,dp(44)))
-  body.addView(primary,lp())
 
-  section("工作区","按任务进入，不把设置和运行操作混在一起")
+  val brand=LinearLayout(this).apply{orientation=1}
+  val top=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
+  val name=LinearLayout(this).apply{orientation=1}
+  name.addView(t("FAAR",27f,white,true))
+  name.addView(t("FEIYU ANDROID AGENT RUNTIME",9f,muted,true))
+  top.addView(name,LinearLayout.LayoutParams(0,-2,1f))
+  top.addView(t(if(bridgeReady) "● ONLINE" else "○ STANDBY",10f,if(bridgeReady) Color.rgb(82,190,145) else muted,true))
+  brand.addView(top)
+  brand.addView(t("让 AI 安全地理解并操作 Android。",13f,muted).apply{setPadding(0,dp(8),0,0)})
+  body.addView(brand,lp().apply{bottomMargin=dp(25)})
+
+  val hero=LinearLayout(this).apply{orientation=1;setPadding(dp(18),dp(18),dp(18),dp(18));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,surface)).apply{cornerRadius=dp(20).toFloat();setStroke(dp(1),Color.argb(42,blue))}}
+  hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",19f,white,true))
+  hero.addView(t(when(next) {
+   1 -> "先启用无障碍服务，允许 FAAR 执行你明确授权的交互。"
+   2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
+   3 -> "启动屏幕采集，建立实时画面会话。"
+   4 -> "配置 AI 服务，让模型开始接入设备能力。"
+   else -> "核心环境已就绪。现在可以进入实时会话，或连接其他 Agent。"
+  },12f,muted).apply{setPadding(0,dp(6),0,dp(15))})
+  val primary=android.widget.Button(this).apply {
+   text=when(next){1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
+   isAllCaps=false;textSize=13f;setTextColor(Color.WHITE);background=rounded(blue,12);setPadding(dp(12),dp(4),dp(12),dp(4))
+   setOnClickListener{when(next){1->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));2->openBatterySettings();3->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java));4->show("ai");else->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java))}}
+  }
+  hero.addView(primary,LinearLayout.LayoutParams(-1,dp(46)))
+  body.addView(hero,lp())
+
+  section("初始化流程","按顺序完成。每一步都会显示当前状态。")
+  setupStep(1,"启用无障碍服务","允许 Agent 在授权后执行点击与滑动",accessibilityReady,"打开系统无障碍设置"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
+  setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
+  setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
+  setupStep(5,"连接 Agent / DSH","通过连接器把已配置的 Agent 接入 FAAR",bridgeReady,"查看连接器"){show("plugins")}
+
+  section("工作区","核心能力与偏好设置")
+  dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
   dashboardEntry("AI 服务","模型配置 · 多 AI 协作","ai")
   dashboardEntry("连接器","DSH · Agent 接入 · 扩展能力","plugins")
-  dashboardEntry("设备权限","无障碍 · 后台运行 · 系统授权","device")
-  dashboardEntry("偏好设置","外观 · 视频质量 · 显示选项","settings")
-
-  section("运行状态","")
-  val states=LinearLayout(this).apply{orientation=0}
-  states.addView(statusPill("屏幕采集",ProjectionService.isRunning),LinearLayout.LayoutParams(0,-2,1f).apply{rightMargin=dp(5)})
-  states.addView(statusPill("交互服务",FaarAccessibilityService.active!=null),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(3);rightMargin=dp(3)})
-  states.addView(statusPill("本机桥接",BridgeServer.isRunning()),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(5)})
-  body.addView(states,lp())
+  dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
+ }
+ private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
+  val item=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(12),dp(12),dp(12));background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(14).toFloat();setStroke(dp(1),if(ready) Color.argb(35,91,190,145) else Color.argb(24,blue))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  val marker=TextView(this).apply{text=if(ready) "✓" else number.toString();textSize=13f;gravity=Gravity.CENTER;setTextColor(if(ready) Color.rgb(91,190,145) else blue);typeface=Typeface.DEFAULT_BOLD;background=rounded(navColor,10)}
+  item.addView(marker,LinearLayout.LayoutParams(dp(34),dp(34)))
+  val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(12),0,dp(6),0)}
+  labels.addView(t(title,13f,white,true))
+  labels.addView(t(detail,10f,muted))
+  item.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
+  item.addView(t(if(ready) "已完成" else action,10f,if(ready) Color.rgb(91,190,145) else blue,true))
+  body.addView(item,lp().apply{topMargin=dp(7)})
  }
  private fun dashboardEntry(title:String,detail:String,target:String) {
   val item=LinearLayout(this).apply {
-   orientation=0; gravity=Gravity.CENTER_VERTICAL
-   setPadding(dp(14),dp(13),dp(12),dp(13))
-   background=rounded(surface,13); isClickable=true; isFocusable=true
-   setOnClickListener{show(target)}
+   orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(14),dp(12),dp(14))
+   background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(13).toFloat();setStroke(dp(1),Color.argb(22,white))}
+   isClickable=true;isFocusable=true;setOnClickListener{show(target)}
   }
   val labels=LinearLayout(this).apply{orientation=1}
-  labels.addView(t(title,14f,white,true))
-  labels.addView(t(detail,10f,muted))
+  labels.addView(t(title,14f,white,true));labels.addView(t(detail,10f,muted))
   item.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
-  item.addView(t("›",23f,muted))
+  item.addView(t("→",16f,muted,true))
   body.addView(item,lp().apply{bottomMargin=dp(7)})
  }
- private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
-  val tile=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,Color.rgb((Color.red(surface)*0.94).toInt(),(Color.green(surface)*0.96).toInt(),(Color.blue(surface)*0.98).toInt()))).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),if(selectedTheme=="ocean") Color.rgb(34,57,82) else Color.rgb(35,43,55))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
-  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,navColor)).apply{cornerRadius=dp(13).toFloat();setStroke(dp(1),0x3063A7FF.toInt())}},LinearLayout.LayoutParams(dp(42),dp(46)))
-  val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(8),0,0,0)}
-  labels.addView(t(title,14f,white,true))
-  labels.addView(t(subtitle,10f,muted))
-  tile.addView(labels)
-  tile.elevation=dp(3).toFloat()
-  return tile
- }
- private fun statusPill(label:String,ready:Boolean):LinearLayout {
-  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(14).toFloat();setStroke(dp(1),0x2363A7FF.toInt())};elevation=dp(3).toFloat()}
-  pill.addView(t(label,10f,muted,true))
-  pill.addView(t(if(ready) "● 正常" else "○ 未启用",10f,if(ready) Color.rgb(91,219,165) else muted,true))
-  return pill
- }
- private fun device() {
-  header("设备运行","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
-  status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机交互服务",BridgeServer.isRunning())
-  automationConsent()
-  card("打开实时会话","屏幕采集、画面预览、配对信息与交互状态","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
-  card("无障碍授权","在 Android 系统设置中启用 FAAR 交互服务","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
-  card("应用权限详情","查看 Android 管理的权限与特殊访问","SYSTEM SETTINGS"){openAppSettings()}
-  section("本机接口","仅供本机可信客户端使用")
-  info("视频流","127.0.0.1:18765 · H.264"); info("画面帧","127.0.0.1:18767 · JPEG"); info("控制指令","127.0.0.1:18766 · JSON Lines")
- }
- private fun automationConsent() {
-  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
-  val enabled=prefs.getBoolean("allow_paired_automation",false)
-  val panel=LinearLayout(this).apply {
-   orientation=1; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15)
-  }
-  panel.addView(t("配对客户端自动化授权",14f,white,true))
-  panel.addView(t("默认关闭。开启后，已通过配对密钥认证的 DSH 等本机客户端可以直接执行点击与滑动，不再逐次弹出确认。请只配对可信客户端。",11f,muted))
-  val toggle=android.widget.Switch(this).apply {
-   text="允许免逐次确认的自动控制"
-   textSize=13f; setTextColor(white); isChecked=enabled
-   setOnCheckedChangeListener { button, checked ->
-    if(checked) {
-     android.app.AlertDialog.Builder(this@FaarHomeActivity)
-      .setTitle("启用配对客户端自动控制？")
-      .setMessage("启用后，任何持有当前配对密钥的本机客户端都可以通过 FAAR 无障碍服务点击和滑动屏幕。请确保密钥未泄露，并在不需要时关闭。")
-      .setPositiveButton("启用") { _, _ -> prefs.edit().putBoolean("allow_paired_automation",true).apply() }
-      .setNegativeButton("暂不开启") { _, _ -> button.isChecked=false; prefs.edit().putBoolean("allow_paired_automation",false).apply() }
-      .setOnCancelListener { button.isChecked=false; prefs.edit().putBoolean("allow_paired_automation",false).apply() }
-      .show()
-    } else {
-     prefs.edit().putBoolean("allow_paired_automation",false).apply()
-    }
-   }
-  }
-  panel.addView(toggle)
-  body.addView(panel,lp().apply{topMargin=dp(10)})
- }
- private fun ai() {
-  header("AI 接入中心","MODEL & AGENT","模型是可替换的推理端；FAAR 核心负责 Android 原生设备能力。")
-  card("配置 AI 服务","管理 API 地址、模型 ID 与本机加密保存的密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
-  card("多 AI 协作室","多个模型独立分析、交叉质疑，再形成修订结论","MULTI-AGENT"){startActivity(Intent(this,CollaborationActivity::class.java))}
-  section("接入原则","模型服务与设备能力分离")
-  info("密钥保护","API Key 使用 Android Keystore 加密后保存在本机。")
-  info("网络边界","模型请求会直接发送至你配置的服务商；大陆可达性取决于服务商与网络。")
-  info("成本透明","多模型讨论会产生服务商 API 费用，FAAR 不提供免费推理额度。")
-  info("自定义服务","支持配置兼容接口与自建 Agent 网关。")
- }
- private fun plugins() {
-  header("插件与扩展","EXTENSION ECOSYSTEM","让不同 Agent 接入同一套原生能力，而不是把模型写进核心。")
-  card("FAAR for DSH","DSH 适配方向：把屏幕读取与设备运行能力提供给 DSH Agent。","DSH CONNECTOR"){dialog("FAAR for DSH","这是独立连接器方向。此处不代表插件已自动安装或已连接；实际状态以 DSH 端安装与握手结果为准。")}
-  section("扩展目录","明确区分规划中与已可用")
-  info("MCP 通用连接器","规划中 · 面向支持 MCP 的 Agent")
-  info("OpenClaw 适配器","规划中 · 独立适配层")
-  info("自定义 Agent 网关","规划中 · HTTP / WebSocket")
-  info("第三方能力适配器","规划中 · 声明权限、数据流与兼容版本")
-  section("安全规则","扩展不能绕过核心安全边界")
-  info("来源校验","目录来源、版本、签名与 SHA-256 校验。")
-  info("权限声明","安装前展示权限、用途、风险等级和数据去向。")
-  info("可撤销","支持停用、撤销授权与版本回退设计。")
- }
- private fun settings() {
-  header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
-  section("外观与显示","两种外观模式：跟随系统或切换为深海蓝；选择会立即保存。")
-  appearanceOption("跟随系统","系统开启深色模式时使用 OLED 黑；关闭时使用柔和浅色。","system")
-  appearanceOption("深海蓝","手动切换为低亮度蓝黑主题，保留 FAAR 品牌氛围。","ocean")
-  section("显示与运行","针对长时间采集与控制场景")
-  preferenceSwitch("保持屏幕常亮","仅 FAAR 位于前台时保持亮屏；会增加耗电。","keep_screen_awake")
-  preferenceSwitch("沉浸式全屏","隐藏系统状态栏与导航栏；从屏幕边缘滑动可临时呼出。","immersive_console")
-  section("视频性能","按设备温度与网络条件选择合适的采集档位")
-  videoProfileOption("省电 · 低发热","720p / 15 FPS / 1.2 Mbps","economy")
-  videoProfileOption("均衡 · 推荐","720p / 20 FPS / 2.5 Mbps","balanced")
-  videoProfileOption("清晰 · 高负载","1080p / 30 FPS / 5 Mbps","quality")
-  info("动态降载","系统温度达到严重等级时，编码码率自动降低；温度恢复后回到所选档位。切换视频档位需重新启动屏幕采集。")
-  section("系统与权限","检查权限状态并打开 Android 对应设置")
-  val pm=getSystemService(POWER_SERVICE) as PowerManager
-  status("电池后台限制",if(android.os.Build.VERSION.SDK_INT>=23) pm.isIgnoringBatteryOptimizations(packageName) else true)
-  status("无障碍服务",FaarAccessibilityService.active!=null)
-  status("屏幕采集",ProjectionService.isRunning)
-  card("电池优化设置","为 FAAR 检查并调整后台电池限制","BATTERY"){openBatterySettings()}
-  card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
-  card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
-  card("通知设置","管理 FAAR 通知权限与通知渠道","NOTIFICATIONS"){if(android.os.Build.VERSION.SDK_INT>=26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName)) else openAppSettings()}
-  section("开发者选项","默认保持简洁，按需展开")
-  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE); val enabled=prefs.getBoolean("developer_mode",false)
-  card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}
-  section("隐私与关于","重要信息始终容易找到")
-  card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
-  card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者与研究人员。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
-  info("版本","FAAR Android Runtime · 0.2.1")
- }
- private fun preferenceSwitch(title:String,description:String,key:String) {
-  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
-  val box=LinearLayout(this).apply{orientation=1;setPadding(dp(14),dp(10),dp(14),dp(10));background=rounded(surface,15)}
-  box.addView(t(title,14f,white,true)); box.addView(t(description,11f,muted))
-  val toggle=android.widget.Switch(this).apply {
-   text=title; textSize=12f; setTextColor(white); isChecked=prefs.getBoolean(key,false)
-   setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean(key,checked).apply(); applyDisplayPreferences() }
-  }
-  box.addView(toggle); body.addView(box,lp().apply{topMargin=dp(8)})
- }
- private fun videoProfileOption(name:String,description:String,key:String) {
-  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
-  val active=(prefs.getString("video_profile","balanced") ?: "balanced")==key
-  val box=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(12),dp(14),dp(12));background=rounded(surface,14);isClickable=true;setOnClickListener{prefs.edit().putString("video_profile",key).apply();show("settings")}}
-  val labels=LinearLayout(this).apply{orientation=1}
-  labels.addView(t(name,13f,white,true));labels.addView(t(description,11f,muted))
-  box.addView(labels,LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(active)"✓ 当前档位" else "选择",11f,if(active)blue else muted,true))
-  body.addView(box,lp().apply{topMargin=dp(7)})
- }
- private fun applyDisplayPreferences() {
-  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
-  if(prefs.getBoolean("keep_screen_awake",false)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-  val immersive=prefs.getBoolean("immersive_console",false)
-  if(android.os.Build.VERSION.SDK_INT>=30) {
-   window.insetsController?.let { controller ->
-    controller.systemBarsBehavior=android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-    if(immersive) controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars()) else controller.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
-   }
-  } else {
-   @Suppress("DEPRECATION")
-   window.decorView.systemUiVisibility=if(immersive) (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) else 0
-  }
-  if(android.os.Build.VERSION.SDK_INT>=28) {
-   val attrs=window.attributes
-   @Suppress("DEPRECATION")
-   attrs.layoutInDisplayCutoutMode=if(immersive) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
-   window.attributes=attrs
-  }
- }
- private fun openBatterySettings() {
-  try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch(_:Exception) { openAppSettings() }
- }
- private fun appearanceOption(name:String,desc:String,key:String) {
-  val active=selectedTheme==key
-  val box=LinearLayout(this).apply { orientation=0; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15); isClickable=true; isFocusable=true; minimumHeight=dp(66); setOnClickListener {
-   getSharedPreferences("faar_settings",MODE_PRIVATE).edit().putString("appearance",key).apply()
-   selectedTheme=key; applyPalette(); applyWindowPalette(); show("settings")
-  } }
-  val labels=LinearLayout(this).apply { orientation=1 }
-  labels.addView(t(name,14f,white,true)); labels.addView(t(desc,11f,muted))
-  box.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
-  box.addView(t(if(active) "✓ 已选择" else "选择",11f,if(active) blue else muted,true))
-  body.addView(box,lp().apply { topMargin=dp(8) })
- }
-
- private fun applyWindowPalette() {
-  window.statusBarColor=bg
-  window.navigationBarColor=navColor
-  val lightSystem=selectedTheme!="ocean" &&
-   (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO
-  window.decorView.systemUiVisibility=if(lightSystem)
-   (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
- }
- private fun applyPalette() {
-  val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
-  val useDark=if(selectedTheme=="ocean") true else systemDark
-  if(selectedTheme=="ocean") {
-   bg=Color.rgb(8,14,23); surface=Color.rgb(19,29,43); blue=Color.rgb(112,178,255); white=Color.rgb(220,230,243); muted=Color.rgb(143,162,184); navColor=Color.rgb(12,20,31); heroStart=Color.rgb(20,42,67); heroEnd=Color.rgb(13,25,41)
-  } else if(useDark) {
-   bg=Color.rgb(0,0,0); surface=Color.rgb(17,19,23); blue=Color.rgb(130,183,245); white=Color.rgb(218,224,233); muted=Color.rgb(137,145,157); navColor=Color.rgb(5,6,8); heroStart=Color.rgb(17,24,34); heroEnd=Color.rgb(8,11,16)
-  } else {
-   bg=Color.rgb(239,242,246); surface=Color.rgb(255,255,255); blue=Color.rgb(38,105,174); white=Color.rgb(35,45,58); muted=Color.rgb(104,116,132); navColor=Color.rgb(229,234,240); heroStart=Color.rgb(218,231,246); heroEnd=Color.rgb(235,240,247)
-  }
- }
- private fun brand(){
-  val row=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
-  val mark=TextView(this).apply{text="F";textSize=24f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD);background=rounded(Color.rgb(37,103,180),15)}
-  mark.background=rounded(blue,15); row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
-  val name=LinearLayout(this).apply{orientation=1;setPadding(dp(11),0,0,0)}
-  name.addView(t("FAAR",21f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME",8f,muted,true))
-  row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
-  body.addView(t("DEVICE AGENT PLATFORM",9f,blue,true))
-  body.addView(t("你的 Android Agent 工作台",25f,white,true).apply{setPadding(0,dp(4),0,dp(5))})
-  body.addView(t("把设备能力组织起来，让 AI 与 Android 以清晰、可控的方式协作。",12f,muted))
- }
- private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,9f,blue,true));body.addView(t(title,26f,white,true).apply{setPadding(0,dp(3),0,dp(2))});body.addView(t(desc,12f,muted))}
- private fun section(a:String,b:String){
-  val row=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
-  row.addView(t(a,16f,white,true),LinearLayout.LayoutParams(0,-2,1f))
-  row.addView(t("FAAR  /  WORKSPACE",8f,Color.rgb(91,119,155),true))
-  body.addView(row,lp().apply{topMargin=dp(20)})
-  body.addView(t(b,11f,muted).apply{setPadding(0,dp(2),0,dp(4))})
- }
  private fun card(a:String,b:String,tag:String,click:()->Unit){
-  val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),Color.argb(35,130,170,220))};isClickable=true;isFocusable=true;minimumHeight=dp(82);setOnClickListener{click()}}
-  val glyph=when(tag){"DEVICE RUNTIME","OPEN CONSOLE","ANDROID PERMISSION"->"▣";"MODEL & AGENT","MODEL PROVIDERS","MULTI-AGENT"->"✳";"ECOSYSTEM","DSH CONNECTOR"->"◇";else->"⚙"}
-  box.addView(TextView(this).apply{text=glyph;textSize=21f;gravity=Gravity.CENTER;setTextColor(blue);background=rounded(navColor,14)},LinearLayout.LayoutParams(dp(46),dp(46)))
-  val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(12),0,dp(5),0)}
-  labels.addView(t(a,15f,white,true));labels.addView(t(b,11f,muted))
-  box.addView(labels,LinearLayout.LayoutParams(0,-2,1f));box.addView(t("›",24f,Color.rgb(111,143,183),true))
-  body.addView(box,lp().apply{topMargin=dp(9)}); box.elevation=dp(2).toFloat()
+  val box=LinearLayout(this).apply{
+   orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
+   setPadding(dp(15),dp(15),dp(13),dp(15))
+   background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.argb(24,white))}
+   isClickable=true;isFocusable=true;minimumHeight=dp(76);setOnClickListener{click()}
+  }
+  val labels=LinearLayout(this).apply{orientation=1}
+  labels.addView(t(a,14f,white,true))
+  labels.addView(t(b,11f,muted))
+  box.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
+  box.addView(t("→",17f,muted,true))
+  body.addView(box,lp().apply{topMargin=dp(8)})
  }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=1;setPadding(dp(14),dp(11),dp(14),dp(11));background=rounded(surface,14)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(surface,13)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
