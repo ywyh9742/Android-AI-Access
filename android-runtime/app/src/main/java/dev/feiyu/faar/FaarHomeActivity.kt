@@ -18,14 +18,14 @@ class FaarHomeActivity : Activity() {
  private var bg=Color.rgb(5,7,12); private var surface=Color.rgb(18,22,30)
  private var blue=Color.rgb(112,178,255); private var white=Color.rgb(222,229,239); private var muted=Color.rgb(139,151,169)
  private var navColor=Color.rgb(10,13,19); private var heroStart=Color.rgb(20,38,61); private var heroEnd=Color.rgb(14,21,33)
- private var selectedTheme="oled"
+ private var selectedTheme="system"
  private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState)
-  selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","oled") ?: "oled"
+  selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
   applyPalette()
   window.statusBarColor=bg; window.navigationBarColor=navColor
-  if(android.os.Build.VERSION.SDK_INT>=26) window.decorView.systemUiVisibility=if(selectedTheme=="light") (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
+  if(android.os.Build.VERSION.SDK_INT>=26) window.decorView.systemUiVisibility=if(selectedTheme!="ocean" && (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO) (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
   if(legal.getString("accepted_version","")!="1.0.0") {
    android.app.AlertDialog.Builder(this)
@@ -110,9 +110,8 @@ class FaarHomeActivity : Activity() {
  private fun settings() {
   header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
   section("外观与显示","三套低刺眼主题，随时切换；选择会立即保存。")
-  appearanceOption("OLED 黑","纯黑背景，适合 AMOLED 屏幕与夜间使用。","oled")
-  appearanceOption("深海蓝","低亮度蓝黑层次，保留 FAAR 的品牌氛围。","ocean")
-  appearanceOption("雾白浅色","柔和浅灰底色，避免纯白大面积照射。","light")
+  appearanceOption("跟随系统","系统开启深色模式时使用 OLED 黑；关闭时使用柔和浅色。","system")
+  appearanceOption("深海蓝","手动切换为低亮度蓝黑主题，保留 FAAR 品牌氛围。","ocean")
   section("系统与权限","Android 系统管理的授权")
   card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
   card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
@@ -138,10 +137,14 @@ class FaarHomeActivity : Activity() {
   body.addView(box,lp().apply { topMargin=dp(8) })
  }
  private fun applyPalette() {
-  when(selectedTheme) {
-   "light" -> { bg=Color.rgb(239,242,246); surface=Color.rgb(255,255,255); blue=Color.rgb(38,105,174); white=Color.rgb(35,45,58); muted=Color.rgb(104,116,132); navColor=Color.rgb(229,234,240); heroStart=Color.rgb(218,231,246); heroEnd=Color.rgb(235,240,247) }
-   "ocean" -> { bg=Color.rgb(8,14,23); surface=Color.rgb(19,29,43); blue=Color.rgb(112,178,255); white=Color.rgb(220,230,243); muted=Color.rgb(143,162,184); navColor=Color.rgb(12,20,31); heroStart=Color.rgb(20,42,67); heroEnd=Color.rgb(13,25,41) }
-   else -> { bg=Color.rgb(0,0,0); surface=Color.rgb(17,19,23); blue=Color.rgb(130,183,245); white=Color.rgb(218,224,233); muted=Color.rgb(137,145,157); navColor=Color.rgb(5,6,8); heroStart=Color.rgb(17,24,34); heroEnd=Color.rgb(8,11,16) }
+  val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
+  val useDark=if(selectedTheme=="ocean") true else systemDark
+  if(selectedTheme=="ocean") {
+   bg=Color.rgb(8,14,23); surface=Color.rgb(19,29,43); blue=Color.rgb(112,178,255); white=Color.rgb(220,230,243); muted=Color.rgb(143,162,184); navColor=Color.rgb(12,20,31); heroStart=Color.rgb(20,42,67); heroEnd=Color.rgb(13,25,41)
+  } else if(useDark) {
+   bg=Color.rgb(0,0,0); surface=Color.rgb(17,19,23); blue=Color.rgb(130,183,245); white=Color.rgb(218,224,233); muted=Color.rgb(137,145,157); navColor=Color.rgb(5,6,8); heroStart=Color.rgb(17,24,34); heroEnd=Color.rgb(8,11,16)
+  } else {
+   bg=Color.rgb(239,242,246); surface=Color.rgb(255,255,255); blue=Color.rgb(38,105,174); white=Color.rgb(35,45,58); muted=Color.rgb(104,116,132); navColor=Color.rgb(229,234,240); heroStart=Color.rgb(218,231,246); heroEnd=Color.rgb(235,240,247)
   }
  }
  private fun brand(){
