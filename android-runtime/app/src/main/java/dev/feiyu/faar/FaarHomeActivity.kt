@@ -106,7 +106,7 @@ class FaarHomeActivity : Activity() {
    background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(
     if(selectedTheme=="ocean") Color.rgb(24,57,91) else if(bg==Color.BLACK) Color.rgb(25,39,59) else Color.rgb(221,235,251),
     heroStart,heroEnd,navColor
-   )).apply{cornerRadius=dp(24).toFloat();setStroke(dp(1),Color.argb(65,blue))}
+   )).apply{cornerRadius=dp(24).toFloat();setStroke(dp(1),0x4163A7FF.toInt())}
    elevation=dp(5).toFloat()
   }
   val heroCopy=LinearLayout(this).apply{orientation=1}
@@ -130,7 +130,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
   val tile=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,Color.rgb((Color.red(surface)*0.94).toInt(),(Color.green(surface)*0.96).toInt(),(Color.blue(surface)*0.98).toInt()))).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),if(selectedTheme=="ocean") Color.rgb(34,57,82) else Color.rgb(35,43,55))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
-  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,navColor)).apply{cornerRadius=dp(13).toFloat();setStroke(dp(1),Color.argb(48,blue))}},LinearLayout.LayoutParams(dp(42),dp(46)))
+  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,navColor)).apply{cornerRadius=dp(13).toFloat();setStroke(dp(1),0x3063A7FF.toInt())}},LinearLayout.LayoutParams(dp(42),dp(46)))
   val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(8),0,0,0)}
   labels.addView(t(title,14f,white,true))
   labels.addView(t(subtitle,10f,muted))
@@ -139,7 +139,7 @@ class FaarHomeActivity : Activity() {
   return tile
  }
  private fun statusPill(label:String,ready:Boolean):LinearLayout {
-  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.argb(35,blue))};elevation=dp(3).toFloat()}
+  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(14).toFloat();setStroke(dp(1),0x2363A7FF.toInt())};elevation=dp(3).toFloat()}
   pill.addView(t(label,10f,muted,true))
   pill.addView(t(if(ready) "● 正常" else "○ 未启用",10f,if(ready) Color.rgb(91,219,165) else muted,true))
   return pill
