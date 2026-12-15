@@ -66,7 +66,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
                 }
             }, handler)
         }
-        Thread({ serveSnapshots() }, "FAAR-Frame-Snapshot-Server").start()
+        startSnapshotServer()
     }
 
     @Synchronized
@@ -116,24 +116,28 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
         }
     }
 
-    private fun serveSnapshots() {
-        try {
-            val s = ServerSocket()
-            s.reuseAddress = true
-            s.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT))
-            server = s
-            while (running.get()) {
-                val socket = s.accept()
-                if (!clientSlots.tryAcquire()) {
-                    try { socket.close() } catch (_: Exception) { }
-                    continue
+    private fun startSnapshotServer() {
+        val listener = ServerSocket()
+        listener.reuseAddress = true
+        listener.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT))
+        server = listener
+        Thread({
+            try {
+                while (running.get()) {
+                    val socket = listener.accept()
+                    if (!clientSlots.tryAcquire()) {
+                        try { socket.close() } catch (_: Exception) { }
+                        continue
+                    }
+                    Thread({
+                        try { sendLatest(socket) }
+                        finally { clientSlots.release() }
+                    }, "FAAR-Frame-Snapshot-Client").start()
                 }
-                Thread({
-                    try { sendLatest(socket) }
-                    finally { clientSlots.release() }
-                }, "FAAR-Frame-Snapshot-Client").start()
+            } catch (_: Exception) {
+                // The service owns listener lifecycle; close() interrupts accept().
             }
-        } catch (_: Exception) { }
+        }, "FAAR-Frame-Snapshot-Server").start()
     }
 
     private fun sendLatest(socket: Socket) {
