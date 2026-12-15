@@ -624,7 +624,7 @@ export function apply(ctx) {
     ].join(' ')
     const autoPrompt = [
       'Choose exactly one control route for this session; never mix routes within a cycle.',
-      'If the existing mcp__dsha-android__android_screenshot, android_click, and android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with android_control, inspect each cycle with android_screenshot, optionally use mcp__dsha-android__android_get_state/mcp__dsha-android__android_node, take at most one reversible action, and finish the task on the final cycle. Do not call any skypilot_watch_* or skypilot_tap/skypilot_swipe tools in this route.',
+      'If the existing mcp__dsha-android__android_screenshot, mcp__dsha-android__android_click, and mcp__dsha-android__android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with mcp__dsha-android__android_control, inspect each cycle with mcp__dsha-android__android_screenshot, optionally use mcp__dsha-android__android_get_state or mcp__dsha-android__android_node, take at most one reversible action, and finish the task on the final cycle with mcp__dsha-android__android_control. Do not call any skypilot_watch_* or skypilot_tap/skypilot_swipe tools in this route.',
       'If the DSH Android tools are unavailable, use the SkyPilot ADB route: check/start the observer, analyze recent frames, unlock SkyPilot input before the first action, and use only SkyPilot tap/swipe tools.',
       'Control only the physical main display. Do not use dsh-tool-vscreen. Follow the selected route’s safety rules and never guess coordinates.',
       'If a route becomes unavailable after selection, stop and report the problem instead of switching control routes mid-session.',
