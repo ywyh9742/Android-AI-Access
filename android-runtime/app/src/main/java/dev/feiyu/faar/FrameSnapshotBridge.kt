@@ -41,32 +41,42 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
 
     fun start() {
         if (!running.compareAndSet(false, true)) return
-        imageThread.start()
-        val handler = Handler(imageThread.looper)
-        imageReader = ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3).apply {
-            setOnImageAvailableListener({ reader ->
-                val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
-                if (image != null) {
-                    image.use {
-                        val now = System.currentTimeMillis()
-                        if (now - lastEncodedAtMs >= 200) {
-                            lastEncodedAtMs = now
-                            try {
-                                val nv21 = toNv21(it)
-                                val output = ByteArrayOutputStream()
-                                val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
-                                    .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
-                                if (encoded && output.size() <= MAX_JPEG_BYTES) {
-                                    latestJpeg = output.toByteArray()
-                                    latestTimestampMs = now
-                                }
-                            } catch (_: Exception) { }
+        try {
+            imageThread.start()
+            val handler = Handler(imageThread.looper)
+            imageReader = ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3).apply {
+                setOnImageAvailableListener({ reader ->
+                    val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
+                    if (image != null) {
+                        image.use {
+                            val now = System.currentTimeMillis()
+                            if (now - lastEncodedAtMs >= 200) {
+                                lastEncodedAtMs = now
+                                try {
+                                    val nv21 = toNv21(it)
+                                    val output = ByteArrayOutputStream()
+                                    val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
+                                        .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
+                                    if (encoded && output.size() <= MAX_JPEG_BYTES) {
+                                        latestJpeg = output.toByteArray()
+                                        latestTimestampMs = now
+                                    }
+                                } catch (_: Exception) { }
+                            }
                         }
                     }
-                }
-            }, handler)
+                }, handler)
+            }
+            startSnapshotServer()
+        } catch (error: Exception) {
+            running.set(false)
+            try { server?.close() } catch (_: Exception) { }
+            server = null
+            try { imageReader?.close() } catch (_: Exception) { }
+            imageReader = null
+            try { imageThread.quitSafely() } catch (_: Exception) { }
+            throw error
         }
-        startSnapshotServer()
     }
 
     @Synchronized
