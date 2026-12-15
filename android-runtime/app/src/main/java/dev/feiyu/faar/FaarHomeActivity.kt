@@ -43,6 +43,7 @@ class FaarHomeActivity : Activity() {
    selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
    applyPalette()
    applyWindowPalette()
+   applyDisplayPreferences()
    show(page)
   }
  }
@@ -288,10 +289,7 @@ class FaarHomeActivity : Activity() {
   box.addView(t(if(active) "✓ 已选择" else "选择",11f,if(active) blue else muted,true))
   body.addView(box,lp().apply { topMargin=dp(8) })
  }
- override fun onResume() {
-  super.onResume()
-  if(::body.isInitialized) applyDisplayPreferences()
- }
+
  private fun applyWindowPalette() {
   window.statusBarColor=bg
   window.navigationBarColor=navColor
