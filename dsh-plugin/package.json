@@ -1,7 +1,7 @@
 {
-  "name": "feiyu-operator",
+  "name": "feiyu-android-agent-toolkit",
   "version": "0.7.0",
-  "description": "Unified Android device operation for DSH agents, including gameplay and general task automation",
+  "description": "Android device control, visual perception, and agent-driven task automation toolkit for DSH",
   "type": "module",
   "main": "index.js",
   "files": [
