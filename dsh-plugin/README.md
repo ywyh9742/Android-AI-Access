@@ -66,6 +66,6 @@ Restart that DSH profile after updating. No standalone APK is required.
 - The DSH-native backend requires the separate Android-control plugin to be installed in the same Agent session.
 - Build and simulated tests do not certify real-device behavior, background survival, or long-duration stability. Installation and end-to-end validation on the target DSH host are still required.
 
-## Naming compatibility
+## Naming
 
-The package and plugin are named `feiyu-android-agent-runtime` (FAAR). Existing tool IDs retain the `faar_*` prefix, and existing environment variables retain `FAAR_*`, to avoid breaking existing integrations.
+The package and plugin are named `feiyu-android-agent-runtime` (FAAR). All registered tool IDs use the `faar_*` prefix, and all plugin environment variables use the `FAAR_*` prefix. The old SkyPilot identifiers are not retained as aliases; update any saved DSH tool references and environment configuration.
