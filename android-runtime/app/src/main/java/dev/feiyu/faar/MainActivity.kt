@@ -90,7 +90,7 @@ class MainActivity:Activity() {
   NativeCapabilityRuntime.refresh()
   agreementAccepted=hasAcceptedAgreement()
   if(agreementAccepted && ::statusText.isInitialized) refreshStatus()
-  if(agreementAccepted) { previewActive=true; mainHandler.post(previewLoop) }
+  if(agreementAccepted && ::previewImage.isInitialized && ::previewText.isInitialized) { previewActive=true; mainHandler.post(previewLoop) }
  }
  override fun onPause() {
   previewActive=false
@@ -185,7 +185,7 @@ class MainActivity:Activity() {
     startActivityForResult(manager.createScreenCaptureIntent(),requestCode)
    }
    button("停止视频与控制桥",Color.rgb(75,91,116)) {
-    stopService(Intent(this@MainActivity,ProjectionService::class.java)); refreshStatus()
+    stopService(Intent(this@MainActivity,ProjectionService::class.java)); previewImage.setImageDrawable(null); previewText.text="屏幕视频已停止。"; refreshStatus()
    }
   }
   card {
@@ -240,7 +240,7 @@ class MainActivity:Activity() {
      statusText.text="导入失败：请确认密钥为完整的 48 位十六进制字符。"
     }
    }
-   addView(label("安全提示：两个端口只监听 127.0.0.1，不对局域网开放。每条指令都必须携带配对密钥。",12f,muted))
+   addView(label("安全提示：三个端口只监听 127.0.0.1，不对局域网开放。控制指令必须携带配对密钥。",12f,muted))
   }
   card {
    addView(label("运行说明",18f,Color.WHITE,true))
