@@ -35,6 +35,40 @@ test("FAAR command client authenticates and correlates JSON-line responses", asy
   }
 });
 
+test("FAAR client surfaces the explicit paired-automation consent gate", async () => {
+  const server = net.createServer(socket => {
+    let input = "";
+    socket.setEncoding("utf8");
+    socket.on("data", chunk => {
+      input += chunk;
+      const newline = input.indexOf("\n");
+      if (newline < 0) return;
+      const request = JSON.parse(input.slice(0, newline));
+      assert.equal(request.action, "tap");
+      socket.write(JSON.stringify({
+        ok: false,
+        error: "user_consent_required",
+        message: "Enable paired-client automation in FAAR device settings first.",
+        requestId: request.requestId
+      }) + "\n");
+    });
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const client = new FaarLocalClient({ token: TEST_TOKEN, commandPort: server.address().port });
+  try {
+    client.connectCommands();
+    await once(client, "commandConnect");
+    await assert.rejects(client.tap(10, 20), error => {
+      assert.equal(error.response.error, "user_consent_required");
+      return true;
+    });
+  } finally {
+    client.close();
+    server.close();
+  }
+});
+
 test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () => {
   const server = net.createServer(socket => {
     let auth = "";
