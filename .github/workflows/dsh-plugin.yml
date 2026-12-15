@@ -7,6 +7,10 @@ on:
     paths:
       - 'dsh-plugin/**'
       - '.github/workflows/dsh-plugin.yml'
+  pull_request:
+    paths:
+      - 'dsh-plugin/**'
+      - '.github/workflows/dsh-plugin.yml'
 
 permissions:
   contents: write
