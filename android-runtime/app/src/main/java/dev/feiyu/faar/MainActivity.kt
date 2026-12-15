@@ -48,6 +48,7 @@ class MainActivity:Activity() {
       socket.connect(InetSocketAddress("127.0.0.1",18767),1200)
       socket.soTimeout=1800
       socket.use {
+       it.getOutputStream().write((PairingStore.token(this@MainActivity)+"\\n").toByteArray(Charsets.UTF_8))
        val input=DataInputStream(it.getInputStream())
        val timestamp=input.readLong()
        val length=input.readInt()
@@ -240,7 +241,7 @@ class MainActivity:Activity() {
      statusText.text="导入失败：请确认密钥为完整的 48 位十六进制字符。"
     }
    }
-   addView(label("安全提示：三个端口只监听 127.0.0.1，不对局域网开放。控制指令必须携带配对密钥。",12f,muted))
+   addView(label("安全提示：三个端口只监听 127.0.0.1，视频、画面与控制接口均须通过配对密钥验证。",12f,muted))
   }
   card {
    addView(label("运行说明",18f,Color.WHITE,true))
@@ -302,8 +303,8 @@ class MainActivity:Activity() {
   root.addView(label(description,14f,muted))
   when(title) {
    "运行架构" -> root.addView(label("1. Android MediaProjection 在用户授权后采集屏幕。\n2. MediaCodec 将画面编码为 H.264 视频流。\n3. 本机帧桥提供最新解码帧预览，供需要单帧视觉输入的客户端读取。\n4. 无障碍服务执行经用户授权的点击、滑动等操作。\n5. 本机桥接层负责配对校验与指令分发。\n\n视频流与单帧预览是两种不同接口，不应把连续截图描述成视频。",14f,Color.WHITE))
-   "本机通信协议" -> root.addView(label("视频流：127.0.0.1:18765（H.264）\n帧快照：127.0.0.1:18767（JPEG）\n控制指令：127.0.0.1:18766（JSON Lines）\n\n服务仅应绑定回环地址。客户端必须携带配对密钥；不得将端口直接暴露到公网或不可信局域网。协议字段以仓库内接口实现为准。",14f,Color.WHITE))
-   "权限与安全" -> root.addView(label("屏幕采集需要 Android 每次会话授权；触控操作需要用户主动启用 FAAR 无障碍服务。配对密钥只用于本机可信客户端认证。插件应声明所需权限、用途和数据流向；默认最小权限，提供停用与撤销入口。",14f,Color.WHITE))
+   "本机通信协议" -> root.addView(label("视频流：127.0.0.1:18765（H.264）\n帧快照：127.0.0.1:18767（JPEG）\n控制指令：127.0.0.1:18766（JSON Lines）\n\n服务仅应绑定回环地址。视频流、帧快照与控制指令均须携带配对密钥；不得将端口直接暴露到公网或不可信局域网。协议字段以仓库内接口实现为准。",14f,Color.WHITE))
+   "权限与安全" -> root.addView(label("屏幕采集需要 Android 每次会话授权；触控操作需要用户主动启用 FAAR 无障碍服务。配对密钥用于本机视频流、帧快照与控制接口认证。插件应声明所需权限、用途和数据流向；默认最小权限，提供停用与撤销入口。",14f,Color.WHITE))
    "日志与故障排查" -> root.addView(label("建议按顺序确认：屏幕采集授权状态、ProjectionService 是否运行、无障碍服务是否启用、客户端地址与端口、配对密钥是否一致。日志不得输出 API Key、配对密钥、屏幕敏感内容或完整个人数据。",14f,Color.WHITE))
    "插件目录与状态" -> {
     root.addView(label("可用连接器",16f,accent,true))
