@@ -254,18 +254,18 @@ class MainActivity:Activity() {
   card {
    addView(label("中国大陆 · 优先",17f,Color.WHITE,true))
    aiProviders.filter { it.region=="中国大陆" }.forEach { p ->
-    button(p.name+"  ·  "+p.protocol,Color.rgb(54,73,105)) { buildProviderConfig(p) }
+    buttonIn(this,p.name+"  ·  "+p.protocol,Color.rgb(54,73,105)) { buildProviderConfig(p) }
    }
   }
   card {
    addView(label("国际服务 · 需自行确认网络可达",17f,Color.WHITE,true))
    aiProviders.filter { it.region=="国际服务" }.forEach { p ->
-    button(p.name,Color.rgb(54,73,105)) { buildProviderConfig(p) }
+    buttonIn(this,p.name,Color.rgb(54,73,105)) { buildProviderConfig(p) }
    }
   }
   card {
    addView(label("自定义与本地模型",17f,Color.WHITE,true))
-   button("自定义 OpenAI 兼容接口",Color.rgb(54,73,105)) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
+   buttonIn(this,"自定义 OpenAI 兼容接口",Color.rgb(54,73,105)) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
    addView(label("本地模型可通过同一 Wi-Fi 下的局域网地址或本机服务地址接入；具体可达性取决于模型服务的部署方式。",12f,muted))
   }
   button("返回 FAAR 首页",accent) { buildDashboard() }
@@ -275,8 +275,9 @@ class MainActivity:Activity() {
   root.addView(label(p.name,24f,Color.WHITE,true))
   root.addView(label(p.region+" · "+p.protocol,12f,accent,true))
   root.addView(label(p.note,13f,muted))
-  val base=EditText(this).apply { hint="API Base URL"; setText(p.baseUrl); textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true }
-  val model=EditText(this).apply { hint="模型 ID / 推理接入点 ID"; setText(p.model); textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true }
+  val prefs=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE)
+  val base=EditText(this).apply { hint="API Base URL"; setText(prefs.getString(p.id+"_base",p.baseUrl)); textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true }
+  val model=EditText(this).apply { hint="模型 ID / 推理接入点 ID"; setText(prefs.getString(p.id+"_model",p.model)); textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true }
   val key=EditText(this).apply { hint="API Key（仅保存在本机加密存储）"; textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true; inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
   val savedKey=AiProviderStore.get(this,p.id)
   if(savedKey.isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
@@ -284,7 +285,7 @@ class MainActivity:Activity() {
    addView(label("API Base URL",12f,muted,true)); addView(base,LinearLayout.LayoutParams(-1,-2))
    addView(label("模型 ID",12f,muted,true)); addView(model,LinearLayout.LayoutParams(-1,-2))
    addView(label("API Key",12f,muted,true)); addView(key,LinearLayout.LayoutParams(-1,-2))
-   button("保存配置",accent) {
+   buttonIn(this,"保存配置",accent) {
     val endpoint=base.text.toString().trim()
     val modelId=model.text.toString().trim()
     val secret=key.text.toString()
@@ -303,11 +304,11 @@ class MainActivity:Activity() {
   card {
    addView(label("开发者控制台",15f,Color.WHITE,true))
    addView(label("点击下方按钮打开服务商官方控制台，创建 API Key。请勿把密钥发给他人。",12f,muted))
-   if(p.consoleUrl.isNotBlank()) button("打开官方控制台",Color.rgb(54,73,105)) {
+   if(p.consoleUrl.isNotBlank()) buttonIn(this,"打开官方控制台",Color.rgb(54,73,105)) {
     try { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(p.consoleUrl))) }
     catch(_:Exception) { statusTextOrToast("无法打开浏览器") }
    }
-   button("删除本机保存的密钥",Color.rgb(75,91,116)) {
+   buttonIn(this,"删除本机保存的密钥",Color.rgb(75,91,116)) {
     AiProviderStore.remove(this@MainActivity,p.id)
     statusTextOrToast("已删除本机保存的密钥")
    }
@@ -329,6 +330,10 @@ class MainActivity:Activity() {
  private fun card(content:LinearLayout.()->Unit) {
   val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16)); setBackgroundColor(panel); content() }
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
+ }
+ private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
+  val b=Button(this).apply { text=title; isAllCaps=false; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
+  target.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
   val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
