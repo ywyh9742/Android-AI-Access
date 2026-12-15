@@ -5,7 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
 
-const ADB = process.env.SKYPILOT_ADB || 'adb'
+const ADB = process.env.FAAR_ADB || 'adb'
 const MAX_OUTPUT = 24 * 1024 * 1024
 
 function run(command, args, options = {}) {
@@ -157,14 +157,14 @@ function parseDevices(text) {
 async function getDevice(signal) {
   const raw = await adb(['devices', '-l'], { signal, timeoutMs: 8000 })
   const devices = parseDevices(raw.toString('utf8')).filter(device => device.state === 'device')
-  const preferred = process.env.SKYPILOT_DEVICE_SERIAL
+  const preferred = process.env.FAAR_DEVICE_SERIAL
   if (preferred) {
     const found = devices.find(device => device.serial === preferred)
-    if (!found) throw new Error(`Configured device "${preferred}" is not online. Run skypilot_device_status and check adb devices.`)
+    if (!found) throw new Error(`Configured device "${preferred}" is not online. Run faar_device_status and check adb devices.`)
     return found
   }
-  if (devices.length === 0) throw new Error('No authorized Android device is connected. Pair Android Wireless debugging with adb, then run skypilot_device_status.')
-  if (devices.length > 1) throw new Error('More than one Android device is connected. Set SKYPILOT_DEVICE_SERIAL to the intended device serial.')
+  if (devices.length === 0) throw new Error('No authorized Android device is connected. Pair Android Wireless debugging with adb, then run faar_device_status.')
+  if (devices.length > 1) throw new Error('More than one Android device is connected. Set FAAR_DEVICE_SERIAL to the intended device serial.')
   return devices[0]
 }
 
@@ -209,7 +209,7 @@ const actionOutput = objectOutput({
 
 function assertInputEnabled(unlocked) {
   if (!unlocked) {
-    throw new Error('Touch control is locked. Set SKYPILOT_ALLOW_INPUT=1 in the DSH environment only after you intentionally enable device control.')
+    throw new Error('Touch control is locked. Set FAAR_ALLOW_INPUT=1 in the DSH environment only after you intentionally enable device control.')
   }
 }
 
@@ -224,10 +224,10 @@ export const inject = ['tools', 'attachments', 'agents']
 
 export function apply(ctx) {
   const disposers = []
-  let inputUnlocked = process.env.SKYPILOT_ALLOW_INPUT === '1'
+  let inputUnlocked = process.env.FAAR_ALLOW_INPUT === '1'
   let autopilot = null
   let autopilotSequence = 0
-  const watchStatePath = path.join(os.tmpdir(), 'dsh-skypilot-watch.json')
+  const watchStatePath = path.join(os.tmpdir(), 'dsh-faar-watch.json')
   const workerPath = fileURLToPath(new URL('./watch-worker.js', import.meta.url))
   const register = tool => disposers.push(ctx.tools.register(tool))
 
@@ -245,8 +245,8 @@ export function apply(ctx) {
   }
 
   register({
-    name: 'skypilot_device_status',
-    description: 'Check whether ADB is available, list authorized Android devices, and report whether SkyPilot touch control is unlocked. Does not change the device.',
+    name: 'faar_device_status',
+    description: 'Check whether ADB is available, list authorized Android devices, and report whether FAAR touch control is unlocked. Does not change the device.',
     parameters: objectOutput({}),
     output: {
       schema: statusOutput,
@@ -259,7 +259,7 @@ export function apply(ctx) {
         version = (await adb(['version'], { signal: exec.signal, timeoutMs: 6000 })).toString('utf8').trim().split(/\r?\n/)[0] || 'ADB available'
         devices = parseDevices((await adb(['devices', '-l'], { signal: exec.signal, timeoutMs: 8000 })).toString('utf8'))
         const online = devices.filter(device => device.state === 'device')
-        const selectedSerial = process.env.SKYPILOT_DEVICE_SERIAL || (online.length === 1 ? online[0].serial : '')
+        const selectedSerial = process.env.FAAR_DEVICE_SERIAL || (online.length === 1 ? online[0].serial : '')
         return {
           adbAvailable: true,
           adbVersion: version,
@@ -267,14 +267,14 @@ export function apply(ctx) {
           ...(selectedSerial ? { selectedSerial } : {}),
           inputEnabled: inputUnlocked,
           message: online.length
-            ? 'ADB is ready. Use skypilot_capture_screen to inspect the current display.'
+            ? 'ADB is ready. Use faar_capture_screen to inspect the current display.'
             : 'ADB is installed, but no authorized device is online. Pair Android Wireless debugging first.',
         }
       } catch (error) {
         return {
           adbAvailable: false,
           devices,
-          inputEnabled: process.env.SKYPILOT_ALLOW_INPUT === '1',
+          inputEnabled: process.env.FAAR_ALLOW_INPUT === '1',
           message: error.message,
         }
       }
@@ -282,7 +282,7 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_connect',
+    name: 'faar_connect',
     description: 'Connect to an Android device that has already been paired through Android Wireless debugging. Supply the device connect host and port, not the separate pairing port. This changes only the ADB connection.',
     parameters: objectOutput({
       endpoint: { type: 'string', description: 'Android Wireless debugging device endpoint, such as 127.0.0.1:37123 or 192.168.1.20:37123.' },
@@ -303,7 +303,7 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_full_diagnostic',
+    name: 'faar_full_diagnostic',
     description: 'Run a read-only engineering diagnostic across DSH attachment normalization, actual returned media metadata, ADB availability, device authorization, screenshot capture, PNG decoding and limits. Does not unlock touch or send device input. Reports unsupported routes explicitly.',
     parameters: objectOutput({}),
     output: {
@@ -321,14 +321,14 @@ export function apply(ctx) {
         add('observer_worker_file', 'PASS', workerPath)
       } catch (error) { add('observer_worker_file', 'FAIL', error.message) }
       try {
-        const probe = path.join(os.tmpdir(), `skypilot-diagnostic-${process.pid}-${Date.now()}.tmp`)
+        const probe = path.join(os.tmpdir(), `faar-diagnostic-${process.pid}-${Date.now()}.tmp`)
         await fs.writeFile(probe, 'ok', { flag: 'wx', mode: 0o600 })
         const value = await fs.readFile(probe, 'utf8')
         await fs.unlink(probe)
         add('temporary_storage', value === 'ok' ? 'PASS' : 'FAIL', { directory: os.tmpdir(), roundTrip: value === 'ok' })
       } catch (error) { add('temporary_storage', 'FAIL', error.message) }
-      add('touch_environment', process.env.SKYPILOT_ALLOW_INPUT === '1' ? 'WARN' : 'PASS', process.env.SKYPILOT_ALLOW_INPUT === '1' ? 'Environment variable pre-unlocks touch input; review this intentional configuration.' : 'Touch is not pre-unlocked by environment.')
-      add('device_selection', process.env.SKYPILOT_DEVICE_SERIAL ? 'PASS' : 'WARN', process.env.SKYPILOT_DEVICE_SERIAL ? 'A preferred device serial is configured.' : 'No preferred serial is configured; multiple online devices will be rejected safely.')
+      add('touch_environment', process.env.FAAR_ALLOW_INPUT === '1' ? 'WARN' : 'PASS', process.env.FAAR_ALLOW_INPUT === '1' ? 'Environment variable pre-unlocks touch input; review this intentional configuration.' : 'Touch is not pre-unlocked by environment.')
+      add('device_selection', process.env.FAAR_DEVICE_SERIAL ? 'PASS' : 'WARN', process.env.FAAR_DEVICE_SERIAL ? 'A preferred device serial is configured.' : 'No preferred serial is configured; multiple online devices will be rejected safely.')
       let device
       try {
         const version = (await adb(['version'], { signal: exec.signal, timeoutMs: 6000 })).toString('utf8').trim().split(/\r?\n/)[0]
@@ -353,7 +353,7 @@ export function apply(ctx) {
           try {
             const clean = attachmentPng(raw)
             const [stored] = await ctx.attachments.saveImages([{
-              data: new Uint8Array(clean), mediaType: 'image/png', name: 'skypilot-diagnostic.png',
+              data: new Uint8Array(clean), mediaType: 'image/png', name: 'faar-diagnostic.png',
             }])
             if (!stored || typeof stored.mediaType !== 'string' || !stored.mediaType) throw new Error('saveImages returned no actual mediaType.')
             const pngCompatible = stored.mediaType.toLowerCase() === 'image/png'
@@ -395,7 +395,7 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_capture_screen',
+    name: 'faar_capture_screen',
     description: 'Capture the connected Android device screen and attach a bounded RGB PNG that remains PNG through DSH attachment normalization for image inspection. Read-only; does not send input.',
     parameters: objectOutput({}),
     output: {
@@ -437,7 +437,7 @@ export function apply(ctx) {
       const [attachment] = await ctx.attachments.saveImages([{
         data: new Uint8Array(cleanPng),
         mediaType: 'image/png',
-        name: 'skypilot-screen.png',
+        name: 'faar-screen.png',
       }])
       if (!attachment || typeof attachment.mediaType !== 'string' || attachment.mediaType.toLowerCase() !== 'image/png') {
         throw new Error(`DSH attachment storage returned an incompatible media type: ${attachment?.mediaType ?? 'missing'}; expected image/png.`)
@@ -454,8 +454,8 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_watch_start',
-    description: 'Start a detached background screen observer. It captures Android screenshots continuously, keeps a bounded rolling frame buffer, and survives the current tool call. Use skypilot_watch_analyze to send recent frames to the vision model.',
+    name: 'faar_watch_start',
+    description: 'Start a detached background screen observer. It captures Android screenshots continuously, keeps a bounded rolling frame buffer, and survives the current tool call. Use faar_watch_analyze to send recent frames to the vision model.',
     parameters: objectOutput({
       intervalMs: { type: 'integer', description: 'Capture interval in milliseconds, 500–5000. Default 1000.' },
       bufferFrames: { type: 'integer', description: 'Maximum rolling frame count, 3–30. Default 12.' },
@@ -473,9 +473,9 @@ export function apply(ctx) {
       let previous
       try { previous = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch {}
       if (await isObserverProcess(previous)) {
-        throw new Error('A SkyPilot background observer is already running. Call skypilot_watch_status or skypilot_watch_stop first.')
+        throw new Error('A FAAR background observer is already running. Call faar_watch_status or faar_watch_stop first.')
       }
-      const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'skypilot-watch-'))
+      const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'faar-watch-'))
       let state = { serial: device.serial, directory, intervalMs, bufferFrames, startedAt: new Date().toISOString(), status: 'starting', frames: 0 }
       await fs.writeFile(watchStatePath, JSON.stringify(state))
       const child = spawn(process.execPath, [workerPath, ADB, device.serial, String(intervalMs), String(bufferFrames), directory, watchStatePath], { detached: true, stdio: 'ignore', env: process.env })
@@ -496,12 +496,12 @@ export function apply(ctx) {
       state = { ...latest, serial: device.serial, directory, intervalMs, bufferFrames, pid: child.pid }
       await fs.writeFile(watchStatePath, JSON.stringify(state))
       child.unref()
-      return { ok: true, pid: child.pid, serial: device.serial, intervalMs, bufferFrames, message: `Background screen observer started (PID ${child.pid}). Capturing ${device.serial} every ${intervalMs} ms; rolling buffer holds up to ${bufferFrames} frames. Call skypilot_watch_analyze to inspect recent frames.` }
+      return { ok: true, pid: child.pid, serial: device.serial, intervalMs, bufferFrames, message: `Background screen observer started (PID ${child.pid}). Capturing ${device.serial} every ${intervalMs} ms; rolling buffer holds up to ${bufferFrames} frames. Call faar_watch_analyze to inspect recent frames.` }
     },
   })
 
   register({
-    name: 'skypilot_watch_status',
+    name: 'faar_watch_status',
     description: 'Inspect the detached background observer: running state, captured frame count, latest frame time, and recent capture error.',
     parameters: objectOutput({}),
     output: {
@@ -520,7 +520,7 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_watch_analyze',
+    name: 'faar_watch_analyze',
     description: 'Attach the newest buffered screenshots in chronological order so the vision model can recognize screen contents and compare changes over time.',
     parameters: objectOutput({ count: { type: 'integer', description: 'Number of newest frames to attach, 1–12. Default 6.' } }),
     output: {
@@ -538,10 +538,10 @@ export function apply(ctx) {
       const count = args.count ?? 6
       if (!Number.isInteger(count) || count < 1 || count > 12) throw new Error('count must be between 1 and 12.')
       let state
-      try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { throw new Error('No observer session found. Call skypilot_watch_start first.') }
+      try { state = JSON.parse(await fs.readFile(watchStatePath, 'utf8')) } catch { throw new Error('No observer session found. Call faar_watch_start first.') }
       if (typeof state.directory !== 'string' || typeof state.serial !== 'string') throw new Error('Observer state is incomplete. Stop it and start a new observer session.')
       const names = (await fs.readdir(state.directory)).filter(name => name.endsWith('.png')).sort().slice(-count)
-      if (!names.length) throw new Error('The observer has not captured a frame yet. Wait a moment and check skypilot_watch_status.')
+      if (!names.length) throw new Error('The observer has not captured a frame yet. Wait a moment and check faar_watch_status.')
       const images = []
       for (const name of names) {
         const data = await fs.readFile(path.join(state.directory, name))
@@ -561,7 +561,7 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_watch_stop',
+    name: 'faar_watch_stop',
     description: 'Stop the detached background screen observer. Keeps its last buffered frames available for analysis until a new session starts.',
     parameters: objectOutput({}),
     output: {
@@ -615,17 +615,17 @@ export function apply(ctx) {
       'On the final cycle, or immediately before stopping, call mcp__dsha-android__android_control using its registered schema to finish the phone-control task.',
     ].join(' ')
     const adbPrompt = [
-      'You are controlling the Android device through SkyPilot autonomous mode.',
-      'At the start of each cycle, call skypilot_watch_status. If the observer is not running, call skypilot_watch_start.',
-      'Then call skypilot_watch_analyze with 3 recent frames. Inspect the actual images before deciding.',
-      'If the screen is unclear, the device is disconnected, a permission dialog appears, or the next action could purchase, delete, send, publish, change account/security settings, or otherwise cause an irreversible effect, do not act; explain and stop by calling skypilot_autopilot_stop.',
-      'Before the first SkyPilot tap or swipe, call skypilot_input_unlock. Otherwise perform at most one small, reversible tap or swipe based only on the newest observed frame. After acting, analyze again before another action.',
+      'You are controlling the Android device through FAAR autonomous mode.',
+      'At the start of each cycle, call faar_watch_status. If the observer is not running, call faar_watch_start.',
+      'Then call faar_watch_analyze with 3 recent frames. Inspect the actual images before deciding.',
+      'If the screen is unclear, the device is disconnected, a permission dialog appears, or the next action could purchase, delete, send, publish, change account/security settings, or otherwise cause an irreversible effect, do not act; explain and stop by calling faar_autopilot_stop.',
+      'Before the first FAAR tap or swipe, call faar_input_unlock. Otherwise perform at most one small, reversible tap or swipe based only on the newest observed frame. After acting, analyze again before another action.',
       'If no useful action is needed, report the current state and wait for the next cycle. Never guess coordinates.',
     ].join(' ')
     const autoPrompt = [
       'Choose exactly one control route for this session; never mix routes within a cycle.',
-      'If the existing mcp__dsha-android__android_screenshot, mcp__dsha-android__android_click, and mcp__dsha-android__android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with mcp__dsha-android__android_control, inspect each cycle with mcp__dsha-android__android_screenshot, optionally use mcp__dsha-android__android_get_state or mcp__dsha-android__android_node, take at most one reversible action, and finish the task on the final cycle with mcp__dsha-android__android_control. Do not call any skypilot_watch_* or skypilot_tap/skypilot_swipe tools in this route.',
-      'If the DSH Android tools are unavailable, use the SkyPilot ADB route: check/start the observer, analyze recent frames, unlock SkyPilot input before the first action, and use only SkyPilot tap/swipe tools.',
+      'If the existing mcp__dsha-android__android_screenshot, mcp__dsha-android__android_click, and mcp__dsha-android__android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with mcp__dsha-android__android_control, inspect each cycle with mcp__dsha-android__android_screenshot, optionally use mcp__dsha-android__android_get_state or mcp__dsha-android__android_node, take at most one reversible action, and finish the task on the final cycle with mcp__dsha-android__android_control. Do not call any faar_watch_* or faar_tap/faar_swipe tools in this route.',
+      'If the DSH Android tools are unavailable, use the FAAR ADB route: check/start the observer, analyze recent frames, unlock FAAR input before the first action, and use only FAAR tap/swipe tools.',
       'Control only the physical main display. Do not use dsh-tool-vscreen. Follow the selected route’s safety rules and never guess coordinates.',
       'If a route becomes unavailable after selection, stop and report the problem instead of switching control routes mid-session.',
     ].join(' ')
@@ -652,7 +652,7 @@ export function apply(ctx) {
         try {
           await state.agent.whenIdle()
           state.agent.followup({
-            content: [{ type: 'text', text: 'The SkyPilot autonomous session has ended. If you began a DSHA phone-control task, call mcp__dsha-android__android_control with its registered schema to finish it. Do not perform any further game actions; only close any active control task and report completion.' }],
+            content: [{ type: 'text', text: 'The FAAR autonomous session has ended. If you began a DSHA phone-control task, call mcp__dsha-android__android_control with its registered schema to finish it. Do not perform any further game actions; only close any active control task and report completion.' }],
             source: { kind: 'user' },
           })
           await state.agent.whenIdle()
@@ -667,16 +667,16 @@ export function apply(ctx) {
   }
 
   register({
-    name: 'skypilot_autopilot_start',
-    description: 'Start a bounded autonomous Android control loop on the current DSH agent. Selects existing DSH Android computer-use tools, standalone SkyPilot ADB, or automatic preference. Repeatedly wakes the same AI agent for at most one reversible action per cycle. Stop with skypilot_autopilot_stop.',
+    name: 'faar_autopilot_start',
+    description: 'Start a bounded autonomous Android control loop on the current DSH agent. Selects existing DSH Android computer-use tools, standalone FAAR ADB, or automatic preference. Repeatedly wakes the same AI agent for at most one reversible action per cycle. Stop with faar_autopilot_stop.',
     parameters: objectOutput({
       intervalMs: { type: 'integer', description: 'Pause between AI cycles, 3000–30000 ms. Default 6000.' },
       maxIterations: { type: 'integer', description: 'Hard limit on AI cycles, 1–120. Default 20.' },
-      controlBackend: { type: 'string', enum: ['auto', 'dsha', 'adb'], description: 'auto prefers existing dsha-computer-use-android tools and falls back to SkyPilot ADB; dsha uses the existing DSH Android tools only; adb uses the standalone SkyPilot ADB backend. Default auto.' },
+      controlBackend: { type: 'string', enum: ['auto', 'dsha', 'adb'], description: 'auto prefers existing dsha-computer-use-android tools and falls back to FAAR ADB; dsha uses the existing DSH Android tools only; adb uses the standalone FAAR ADB backend. Default auto.' },
     }),
     output: { schema: autopilotOutput, render: (_args, value) => [{ type: 'text', text: value.message }] },
     async execute(args) {
-      if (autopilot) throw new Error('Autopilot is already active or stopping. Call skypilot_autopilot_status or wait for shutdown to finish.')
+      if (autopilot) throw new Error('Autopilot is already active or stopping. Call faar_autopilot_status or wait for shutdown to finish.')
       const agent = ctx.agents.currentInitiator()
       if (!agent) throw new Error('Autopilot must be started by the active DSH agent; no initiating agent was found.')
       const intervalMs = args.intervalMs ?? 6000
@@ -690,13 +690,13 @@ export function apply(ctx) {
       inputUnlocked = controlBackend === 'adb'
       void autopilotLoop(state)
       return { active: true, iterations: 0, maxIterations, intervalMs, controlBackend, message: controlBackend === 'dsha'
-        ? `Autopilot enabled with the existing DSH Android backend. SkyPilot ADB input remains locked. The same DSH agent will run up to ${maxIterations} cycles; stop with skypilot_autopilot_stop.`
-        : `Autopilot enabled with ${controlBackend} backend. ${controlBackend === 'adb' ? 'SkyPilot touch input is unlocked.' : 'Existing DSH Android tools are preferred when available.'} The same DSH agent will run up to ${maxIterations} cycles, with ${intervalMs} ms between cycles. Stop with skypilot_autopilot_stop.` }
+        ? `Autopilot enabled with the existing DSH Android backend. FAAR ADB input remains locked. The same DSH agent will run up to ${maxIterations} cycles; stop with faar_autopilot_stop.`
+        : `Autopilot enabled with ${controlBackend} backend. ${controlBackend === 'adb' ? 'FAAR touch input is unlocked.' : 'Existing DSH Android tools are preferred when available.'} The same DSH agent will run up to ${maxIterations} cycles, with ${intervalMs} ms between cycles. Stop with faar_autopilot_stop.` }
     },
   })
 
   register({
-    name: 'skypilot_autopilot_status',
+    name: 'faar_autopilot_status',
     description: 'Report whether autonomous Android control is active and how many AI cycles have been started.',
     parameters: objectOutput({}),
     output: { schema: autopilotOutput, render: (_args, value) => [{ type: 'text', text: value.message }] },
@@ -716,8 +716,8 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_autopilot_stop',
-    description: 'Stop SkyPilot autonomous scheduling and lock SkyPilot ADB tap/swipe input. When using the separate DSHA MCP backend, an already-running Agent turn may finish its current response; SkyPilot cannot revoke that other plugin’s tool permissions.',
+    name: 'faar_autopilot_stop',
+    description: 'Stop FAAR autonomous scheduling and lock FAAR ADB tap/swipe input. When using the separate DSHA MCP backend, an already-running Agent turn may finish its current response; FAAR cannot revoke that other plugin’s tool permissions.',
     parameters: objectOutput({}),
     output: { schema: objectOutput({ active: { type: 'boolean' }, inputLocked: { type: 'boolean' }, message: { type: 'string' } }, ['active', 'inputLocked', 'message']), render: (_args, value) => [{ type: 'text', text: value.message }] },
     async execute() {
@@ -729,31 +729,31 @@ export function apply(ctx) {
       inputUnlocked = false
       await stopObserverWorker()
       const message = backend === 'dsha' || backend === 'auto'
-        ? 'Stop accepted. No further autonomous cycles will be scheduled and SkyPilot ADB input is locked. The separate DSHA Android tools are not governed by SkyPilot’s input lock; an already-running Agent turn may finish before the session finalizer closes its phone-control task.'
-        : 'Stop accepted. No further autonomous cycles will be scheduled, and SkyPilot ADB tap/swipe input is locked immediately. The current model response may finish, but SkyPilot tap/swipe calls are blocked.'
+        ? 'Stop accepted. No further autonomous cycles will be scheduled and FAAR ADB input is locked. The separate DSHA Android tools are not governed by FAAR’s input lock; an already-running Agent turn may finish before the session finalizer closes its phone-control task.'
+        : 'Stop accepted. No further autonomous cycles will be scheduled, and FAAR ADB tap/swipe input is locked immediately. The current model response may finish, but FAAR tap/swipe calls are blocked.'
       return { active: false, inputLocked: true, message }
     },
   })
 
   register({
-    name: 'skypilot_input_unlock',
+    name: 'faar_input_unlock',
     description: 'Unlock touch input for this DSH plugin process after the user explicitly requests device control. The unlock is not persisted across plugin restarts.',
     parameters: objectOutput({}),
     output: { schema: objectOutput({ unlocked: { type: 'boolean' }, message: { type: 'string' } }, ['unlocked', 'message']), render: (_args, value) => [{ type: 'text', text: value.message }] },
-    async execute() { inputUnlocked = true; return { unlocked: true, message: 'Touch input unlocked for this DSH process. Use fresh analyzed frames and bounded coordinates; call skypilot_input_lock when finished.' } },
+    async execute() { inputUnlocked = true; return { unlocked: true, message: 'Touch input unlocked for this DSH process. Use fresh analyzed frames and bounded coordinates; call faar_input_lock when finished.' } },
   })
 
   register({
-    name: 'skypilot_input_lock',
-    description: 'Immediately lock all SkyPilot touch input for this DSH plugin process.',
+    name: 'faar_input_lock',
+    description: 'Immediately lock all FAAR touch input for this DSH plugin process.',
     parameters: objectOutput({}),
     output: { schema: objectOutput({ unlocked: { type: 'boolean' }, message: { type: 'string' } }, ['unlocked', 'message']), render: (_args, value) => [{ type: 'text', text: value.message }] },
     async execute() { inputUnlocked = false; return { unlocked: false, message: 'Touch input is locked.' } },
   })
 
   register({
-    name: 'skypilot_tap',
-    description: 'Tap one pixel coordinate on the connected Android screen. Requires an explicit skypilot_input_unlock call or SKYPILOT_ALLOW_INPUT=1. Always inspect a fresh screenshot first and derive coordinates from that exact frame.',
+    name: 'faar_tap',
+    description: 'Tap one pixel coordinate on the connected Android screen. Requires an explicit faar_input_unlock call or FAAR_ALLOW_INPUT=1. Always inspect a fresh screenshot first and derive coordinates from that exact frame.',
     parameters: objectOutput({
       x: { type: 'integer', description: 'Horizontal pixel coordinate from the latest screenshot.' },
       y: { type: 'integer', description: 'Vertical pixel coordinate from the latest screenshot.' },
@@ -779,8 +779,8 @@ export function apply(ctx) {
   })
 
   register({
-    name: 'skypilot_swipe',
-    description: 'Perform one bounded Android swipe gesture. Requires SKYPILOT_ALLOW_INPUT=1. Always inspect a fresh screenshot first; keep gestures short and never guess coordinates.',
+    name: 'faar_swipe',
+    description: 'Perform one bounded Android swipe gesture. Requires FAAR_ALLOW_INPUT=1. Always inspect a fresh screenshot first; keep gestures short and never guess coordinates.',
     parameters: objectOutput({
       x1: { type: 'integer', description: 'Start horizontal pixel coordinate.' },
       y1: { type: 'integer', description: 'Start vertical pixel coordinate.' },
