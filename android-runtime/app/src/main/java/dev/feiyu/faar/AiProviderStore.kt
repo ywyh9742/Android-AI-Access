@@ -44,18 +44,20 @@ object AiProviderStore {
         false
     }
 
-    fun get(context: Context, providerId: String): String = try {
-        val encoded = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
-            .getString(providerId, null) ?: return ""
-        val packed = Base64.decode(encoded, Base64.NO_WRAP)
-        if (packed.size <= 12) return ""
-        val iv = packed.copyOfRange(0, 12)
-        val encrypted = packed.copyOfRange(12, packed.size)
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, iv))
-        String(cipher.doFinal(encrypted), Charsets.UTF_8)
-    } catch (_: Exception) {
-        ""
+    fun get(context: Context, providerId: String): String {
+        return try {
+            val encoded = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+                .getString(providerId, null) ?: return ""
+            val packed = Base64.decode(encoded, Base64.NO_WRAP)
+            if (packed.size <= 12) return ""
+            val iv = packed.copyOfRange(0, 12)
+            val encrypted = packed.copyOfRange(12, packed.size)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, iv))
+            String(cipher.doFinal(encrypted), Charsets.UTF_8)
+        } catch (_: Exception) {
+            ""
+        }
     }
 
     fun remove(context: Context, providerId: String) {
