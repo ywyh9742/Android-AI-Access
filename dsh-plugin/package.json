@@ -1,5 +1,5 @@
 {
-  "name": "feiyu-android-agent-toolkit",
+  "name": "feiyu-android-agent-runtime",
   "version": "0.7.0",
   "description": "Android device control, visual perception, and agent-driven task automation toolkit for DSH",
   "type": "module",
