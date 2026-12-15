@@ -116,7 +116,11 @@ class CollaborationActivity : Activity() {
     private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
 
     private fun callModel(p:Provider,prompt:String):String {
-        require(p.base.startsWith("https://") || p.base.startsWith("http://")) { "API 地址无效" }
+        val parsedBase=try { URL(p.base) } catch (_:Exception) { throw IllegalArgumentException("API 地址无效") }
+        val secure=parsedBase.protocol=="https"
+        val localHttp=parsedBase.protocol=="http" && parsedBase.host in setOf("localhost","127.0.0.1")
+        require(secure || localHttp) { "远程 AI 服务必须使用 HTTPS；仅允许 localhost 使用 HTTP。" }
+        require(p.model.isNotBlank() && p.key.isNotBlank()) { "请先填写模型 ID 并保存 API Key。" }
         val endpoint=p.base.trimEnd('/')+"/chat/completions"
         val conn=(URL(endpoint).openConnection() as HttpURLConnection).apply {
             requestMethod="POST"; connectTimeout=20000; readTimeout=90000; doOutput=true
