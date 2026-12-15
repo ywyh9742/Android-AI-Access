@@ -102,7 +102,7 @@ after(async () => {
 })
 
 test('exports a DSH plugin and registers the SkyPilot tools', async () => {
-  assert.equal(plugin.name, 'dsh-skypilot')
+  assert.equal(plugin.name, 'feiyu-operator')
   assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
