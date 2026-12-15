@@ -286,7 +286,7 @@ class MainActivity:Activity() {
    val immersive=android.widget.Switch(this@MainActivity).apply {
     text="沉浸式全屏（收起状态栏与刘海区域）"
     textSize=14f; setTextColor(Color.WHITE)
-    isChecked=displayPrefs.getBoolean("immersive_console",false)
+    isChecked=displayPrefs.getBoolean("immersive_console",true)
     setOnCheckedChangeListener { _, checked ->
      displayPrefs.edit().putBoolean("immersive_console",checked).apply()
      applyDisplayPreferences()
@@ -315,7 +315,7 @@ class MainActivity:Activity() {
   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
   if(prefs.getBoolean("keep_screen_awake",false)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
   else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-  val immersive=prefs.getBoolean("immersive_console",false)
+  val immersive=prefs.getBoolean("immersive_console",true)
   if(android.os.Build.VERSION.SDK_INT>=30) {
    val controller=window.insetsController ?: return
    controller.systemBarsBehavior=android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
