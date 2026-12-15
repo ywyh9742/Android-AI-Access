@@ -589,8 +589,9 @@ export function apply(ctx) {
     iterations: { type: 'integer' },
     maxIterations: { type: 'integer' },
     intervalMs: { type: 'integer' },
+    controlBackend: { type: 'string', enum: ['auto', 'dsha', 'adb'] },
     message: { type: 'string' },
-  }, ['active', 'iterations', 'maxIterations', 'intervalMs', 'message'])
+  }, ['active', 'iterations', 'maxIterations', 'intervalMs', 'controlBackend', 'message'])
 
   async function stopObserverWorker() {
     try {
@@ -604,13 +605,28 @@ export function apply(ctx) {
   }
 
   async function autopilotLoop(state) {
-    const prompt = [
+    const dshaPrompt = [
+      'You are controlling the physical Android display through the existing DSH Android computer-use integration.',
+      'At the beginning of the session call mcp__dsha-android__android_control using its registered schema to begin a bounded phone-control task.',
+      'In each cycle call mcp__dsha-android__android_screenshot and inspect the returned image. Use mcp__dsha-android__android_get_state or android_node when semantic state is useful.',
+      'Perform at most one small, reversible action per cycle using mcp__dsha-android__android_click or mcp__dsha-android__android_swipe and their registered schemas. Do not use dsh-tool-vscreen: this workflow owns the physical main display.',
+      'If the screen is unclear, the device is disconnected, a permission dialog appears, or the next action could purchase, delete, send, publish, change account/security settings, or otherwise cause an irreversible effect, do not act; explain and stop.',
+      'Never guess coordinates. Use only coordinates grounded in the latest screenshot or semantic node data. After an action, take a fresh screenshot before deciding again.',
+      'When the session ends, call mcp__dsha-android__android_control using its registered schema to finish the phone-control task.',
+    ].join(' ')
+    const adbPrompt = [
       'You are controlling the Android device through SkyPilot autonomous mode.',
       'At the start of each cycle, call skypilot_watch_status. If the observer is not running, call skypilot_watch_start.',
       'Then call skypilot_watch_analyze with 3 recent frames. Inspect the actual images before deciding.',
       'If the screen is unclear, the device is disconnected, a permission dialog appears, or the next action could purchase, delete, send, publish, change account/security settings, or otherwise cause an irreversible effect, do not act; explain and stop by calling skypilot_autopilot_stop.',
       'Otherwise perform at most one small, reversible tap or swipe based only on the newest observed frame. After acting, analyze again before another action.',
       'If no useful action is needed, report the current state and wait for the next cycle. Never guess coordinates.',
+    ].join(' ')
+    const prompt = state.controlBackend === 'dsha' ? dshaPrompt : state.controlBackend === 'adb' ? adbPrompt : [
+      'Prefer the existing DSH Android computer-use tools when they are available: mcp__dsha-android__android_screenshot, android_get_state, android_node, android_click, and android_swipe.',
+      'Use the registered tool schemas; control only the physical main display and do not use dsh-tool-vscreen.',
+      'If those DSH Android tools are unavailable in this agent session, fall back to the SkyPilot ADB observer and controls described below.',
+      adbPrompt,
     ].join(' ')
     try {
       while (state.active && state.iterations < state.maxIterations) {
@@ -644,6 +660,7 @@ export function apply(ctx) {
     parameters: objectOutput({
       intervalMs: { type: 'integer', description: 'Pause between AI cycles, 3000–30000 ms. Default 6000.' },
       maxIterations: { type: 'integer', description: 'Hard limit on AI cycles, 1–120. Default 20.' },
+      controlBackend: { type: 'string', enum: ['auto', 'dsha', 'adb'], description: 'auto prefers existing dsha-computer-use-android tools and falls back to SkyPilot ADB; dsha uses the existing DSH Android tools only; adb uses the standalone SkyPilot ADB backend. Default auto.' },
     }),
     output: { schema: autopilotOutput, render: (_args, value) => [{ type: 'text', text: value.message }] },
     async execute(args) {
@@ -652,13 +669,17 @@ export function apply(ctx) {
       if (!agent) throw new Error('Autopilot must be started by the active DSH agent; no initiating agent was found.')
       const intervalMs = args.intervalMs ?? 6000
       const maxIterations = args.maxIterations ?? 20
+      const controlBackend = args.controlBackend ?? 'auto'
+      if (!['auto', 'dsha', 'adb'].includes(controlBackend)) throw new Error('controlBackend must be auto, dsha, or adb.')
       if (!Number.isInteger(intervalMs) || intervalMs < 3000 || intervalMs > 30000) throw new Error('intervalMs must be between 3000 and 30000.')
       if (!Number.isInteger(maxIterations) || maxIterations < 1 || maxIterations > 120) throw new Error('maxIterations must be between 1 and 120.')
-      const state = { id: ++autopilotSequence, agent, active: true, iterations: 0, maxIterations, intervalMs, startedAt: new Date().toISOString() }
+      const state = { id: ++autopilotSequence, agent, active: true, iterations: 0, maxIterations, intervalMs, controlBackend, startedAt: new Date().toISOString() }
       autopilot = state
-      inputUnlocked = true
+      inputUnlocked = controlBackend === 'dsha' ? false : true
       void autopilotLoop(state)
-      return { active: true, iterations: 0, maxIterations, intervalMs, message: `Autopilot enabled. Touch input is unlocked. The same DSH agent will run up to ${maxIterations} vision/action cycles, with ${intervalMs} ms between cycles. Call skypilot_autopilot_stop at any time to stop and relock input.` }
+      return { active: true, iterations: 0, maxIterations, intervalMs, controlBackend, message: controlBackend === 'dsha'
+        ? `Autopilot enabled with the existing DSH Android backend. SkyPilot ADB input remains locked. The same DSH agent will run up to ${maxIterations} cycles; stop with skypilot_autopilot_stop.`
+        : `Autopilot enabled with ${controlBackend} backend. ${controlBackend === 'adb' ? 'SkyPilot touch input is unlocked.' : 'Existing DSH Android tools are preferred when available.'} The same DSH agent will run up to ${maxIterations} cycles, with ${intervalMs} ms between cycles. Stop with skypilot_autopilot_stop.` }
     },
   })
 
@@ -674,8 +695,9 @@ export function apply(ctx) {
         iterations: state?.iterations ?? 0,
         maxIterations: state?.maxIterations ?? 0,
         intervalMs: state?.intervalMs ?? 0,
+        controlBackend: state?.controlBackend ?? 'auto',
         message: state?.active
-          ? `Autopilot active: cycle ${state.iterations}/${state.maxIterations}; interval ${state.intervalMs} ms.`
+          ? `Autopilot active: cycle ${state.iterations}/${state.maxIterations}; backend ${state.controlBackend}; interval ${state.intervalMs} ms.`
           : 'Autopilot is stopped and touch input is locked.',
       }
     },
