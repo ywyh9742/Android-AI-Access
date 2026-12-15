@@ -4,7 +4,7 @@ A native DeepSeek Harness plugin that exposes FAAR Android screen status and Acc
 
 ## Tools exposed to the agent
 
-- `faar_status`: capture state, AccessibilityService state, H.264 socket state, and received-frame counters.
+- `faar_status`: capture state, AccessibilityService state, paired-automation authorization, H.264 socket state, and received-frame counters.
 - `faar_look`: fetch the newest frame decoded from the continuous H.264 stream and attach it as a durable image for an image-capable model.
 - `faar_tap`: tap physical screen coordinates through Android AccessibilityService.
 - `faar_swipe`: swipe physical screen coordinates through Android AccessibilityService.
@@ -15,7 +15,7 @@ Tools are registered through the native DSH `ctx.tools.register(defineTool(...))
 
 The package includes a `dsh.bundle.patch` manifest pointing to `cordis.patch.yml`. Install it into the intended profile with the normal DSH plugin manager. The bundle patch inserts the plugin and its default ports.
 
-Before enabling it, replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install 48-character pairing token shown in the FAAR dashboard. The connector sends this token as a newline-terminated handshake before opening either video or JPEG data, and includes it in every command. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
+Before using gesture tools, enable **允许免逐次确认的自动控制** on FAAR > Device. It is off by default; without this explicit opt-in, `faar_tap` and `faar_swipe` are rejected with `user_consent_required`. This is a session-wide consent switch, not per-gesture approval. Replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install 48-character pairing token shown in the FAAR dashboard. The connector sends this token as a newline-terminated handshake before opening either video or JPEG data, and includes it in every command. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
 
 Configuration fields:
 
