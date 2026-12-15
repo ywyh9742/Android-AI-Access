@@ -53,10 +53,10 @@ async function mount() {
 }
 
 before(async () => {
-  tempDir = await mkdtemp(join(tmpdir(), 'skypilot-test-'))
-  originalAdb = process.env.SKYPILOT_ADB
-  originalPng = process.env.SKYPILOT_TEST_PNG
-  originalInput = process.env.SKYPILOT_ALLOW_INPUT
+  tempDir = await mkdtemp(join(tmpdir(), 'faar-test-'))
+  originalAdb = process.env.FAAR_ADB
+  originalPng = process.env.FAAR_TEST_PNG
+  originalInput = process.env.FAAR_ALLOW_INPUT
 
   pngPath = join(tempDir, 'screen.png')
   validPng = PNG.sync.write({ width: 1080, height: 2400, data: Buffer.alloc(1080 * 2400 * 4, 255) })
@@ -73,7 +73,7 @@ elif [ "$1" = "connect" ]; then
 elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "wm" ]; then
   echo "Physical size: 1080x2400"
 elif [ "$1" = "-s" ] && [ "$3" = "exec-out" ]; then
-  cat "$SKYPILOT_TEST_PNG"
+  cat "$FAAR_TEST_PNG"
 elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "input" ]; then
   exit 0
 else
@@ -83,21 +83,21 @@ fi
 `
   await writeFile(adbPath, script)
   await chmod(adbPath, 0o755)
-  process.env.SKYPILOT_ADB = adbPath
-  process.env.SKYPILOT_TEST_PNG = pngPath
-  delete process.env.SKYPILOT_ALLOW_INPUT
+  process.env.FAAR_ADB = adbPath
+  process.env.FAAR_TEST_PNG = pngPath
+  delete process.env.FAAR_ALLOW_INPUT
 
   plugin = await import('../index.js')
 })
 
 
 after(async () => {
-  if (originalAdb === undefined) delete process.env.SKYPILOT_ADB
-  else process.env.SKYPILOT_ADB = originalAdb
-  if (originalPng === undefined) delete process.env.SKYPILOT_TEST_PNG
-  else process.env.SKYPILOT_TEST_PNG = originalPng
-  if (originalInput === undefined) delete process.env.SKYPILOT_ALLOW_INPUT
-  else process.env.SKYPILOT_ALLOW_INPUT = originalInput
+  if (originalAdb === undefined) delete process.env.FAAR_ADB
+  else process.env.FAAR_ADB = originalAdb
+  if (originalPng === undefined) delete process.env.FAAR_TEST_PNG
+  else process.env.FAAR_TEST_PNG = originalPng
+  if (originalInput === undefined) delete process.env.FAAR_ALLOW_INPUT
+  else process.env.FAAR_ALLOW_INPUT = originalInput
   if (tempDir) await rm(tempDir, { recursive: true, force: true })
 })
 
@@ -106,7 +106,7 @@ test('exports a DSH plugin and registers the Android agent tools', async () => {
   assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
-  assert.deepEqual([...mounted.tools.keys()].sort(), ["skypilot_autopilot_start","skypilot_autopilot_status","skypilot_autopilot_stop","skypilot_capture_screen","skypilot_connect","skypilot_device_status","skypilot_full_diagnostic","skypilot_input_lock","skypilot_input_unlock","skypilot_swipe","skypilot_tap","skypilot_watch_analyze","skypilot_watch_start","skypilot_watch_status","skypilot_watch_stop"])
+  assert.deepEqual([...mounted.tools.keys()].sort(), ["faar_autopilot_start","faar_autopilot_status","faar_autopilot_stop","faar_capture_screen","faar_connect","faar_device_status","faar_full_diagnostic","faar_input_lock","faar_input_unlock","faar_swipe","faar_tap","faar_watch_analyze","faar_watch_start","faar_watch_status","faar_watch_stop"])
   mounted.dispose()
   assert.equal(registrations.size, 0)
 })
@@ -123,16 +123,16 @@ test('declares explicit object JSON schemas for every registered tool', async ()
 
 test('exposes selectable DSH-native, automatic, and standalone ADB autopilot backends', async () => {
   const mounted = await mount()
-  const schema = mounted.tools.get('skypilot_autopilot_start').parameters.properties.controlBackend
+  const schema = mounted.tools.get('faar_autopilot_start').parameters.properties.controlBackend
   assert.deepEqual(schema.enum, ['auto', 'dsha', 'adb'])
   assert.match(schema.description, /existing dsha-computer-use-android tools/)
-  assert.equal(mounted.tools.get('skypilot_autopilot_status').output.schema.properties.controlBackend.type, 'string')
+  assert.equal(mounted.tools.get('faar_autopilot_status').output.schema.properties.controlBackend.type, 'string')
   mounted.dispose()
 })
 
 test('reports the connected Android device through ADB', async () => {
   const mounted = await mount()
-  const result = await mounted.tools.get('skypilot_device_status').execute({}, {
+  const result = await mounted.tools.get('faar_device_status').execute({}, {
     signal: new AbortController().signal,
   })
 
@@ -146,7 +146,7 @@ test('reports the connected Android device through ADB', async () => {
 
 test('connects only to a syntactically valid Wireless debugging endpoint', async () => {
   const mounted = await mount()
-  const tool = mounted.tools.get('skypilot_connect')
+  const tool = mounted.tools.get('faar_connect')
   await assert.rejects(
     tool.execute({ endpoint: 'not-an-endpoint' }, { signal: new AbortController().signal }),
     /Invalid endpoint/,
@@ -163,7 +163,7 @@ test('connects only to a syntactically valid Wireless debugging endpoint', async
 
 test('full diagnostic reports actual DSH attachment media type and keeps input locked', async () => {
   const mounted = await mount()
-  const result = JSON.parse(await mounted.tools.get('skypilot_full_diagnostic').execute({}, {
+  const result = JSON.parse(await mounted.tools.get('faar_full_diagnostic').execute({}, {
     signal: new AbortController().signal,
   }))
   assert.equal(result.mode, 'read-only')
@@ -176,13 +176,13 @@ test('full diagnostic reports actual DSH attachment media type and keeps input l
   assert.equal(attachment.detail.actualMediaType, 'image/png')
   assert.equal(attachment.detail.pngToolImageCompatible, true)
   assert.equal(result.checks.find(item => item.name === 'touch_control').status, 'LOCKED')
-  assert.equal(process.env.SKYPILOT_ALLOW_INPUT, undefined)
+  assert.equal(process.env.FAAR_ALLOW_INPUT, undefined)
   mounted.dispose()
 })
 
 test('converts screenshots to PNG-compatible attachments for DSH image output', async () => {
   const mounted = await mount()
-  const result = await mounted.tools.get('skypilot_capture_screen').execute({}, {
+  const result = await mounted.tools.get('faar_capture_screen').execute({}, {
     signal: new AbortController().signal,
   })
 
@@ -194,7 +194,7 @@ test('converts screenshots to PNG-compatible attachments for DSH image output', 
   assert.equal(savedImageInputs[0].data[25], 2, 'stored source must be RGB PNG without alpha')
   assert.ok(savedImageInputs[0].data.length <= 3.5 * 1024 * 1024)
 
-  const rendered = mounted.tools.get('skypilot_capture_screen').output.render({}, result)
+  const rendered = mounted.tools.get('faar_capture_screen').output.render({}, result)
   assert.equal(rendered[0].type, 'image')
   assert.equal(rendered[0].attachment.attachmentId, 'sha256:test-image')
   mounted.dispose()
@@ -208,7 +208,7 @@ test('downscales high-resolution screenshots while preserving PNG output limits'
     data: Buffer.alloc(1440 * 3200 * 4, 255),
   })
   await writeFile(pngPath, highResolution)
-  const result = await mounted.tools.get('skypilot_capture_screen').execute({}, {
+  const result = await mounted.tools.get('faar_capture_screen').execute({}, {
     signal: new AbortController().signal,
   })
 
@@ -222,10 +222,10 @@ test('downscales high-resolution screenshots while preserving PNG output limits'
 })
 
 test('keeps touch input locked unless explicitly enabled', async () => {
-  process.env.SKYPILOT_ALLOW_INPUT = '0'
+  process.env.FAAR_ALLOW_INPUT = '0'
   const mounted = await mount()
   await assert.rejects(
-    mounted.tools.get('skypilot_tap').execute(
+    mounted.tools.get('faar_tap').execute(
       { x: 10, y: 10 },
       { signal: new AbortController().signal },
     ),
@@ -237,12 +237,12 @@ test('keeps touch input locked unless explicitly enabled', async () => {
 test('runtime unlock enables touch and runtime lock disables it again', async () => {
   const mounted = await mount()
   const signal = new AbortController().signal
-  await mounted.tools.get('skypilot_input_unlock').execute({}, { signal })
-  const tapped = await mounted.tools.get('skypilot_tap').execute({ x: 10, y: 10 }, { signal })
+  await mounted.tools.get('faar_input_unlock').execute({}, { signal })
+  const tapped = await mounted.tools.get('faar_tap').execute({ x: 10, y: 10 }, { signal })
   assert.equal(tapped.ok, true)
-  await mounted.tools.get('skypilot_input_lock').execute({}, { signal })
+  await mounted.tools.get('faar_input_lock').execute({}, { signal })
   await assert.rejects(
-    mounted.tools.get('skypilot_tap').execute({ x: 10, y: 10 }, { signal }),
+    mounted.tools.get('faar_tap').execute({ x: 10, y: 10 }, { signal }),
     /Touch control is locked/,
   )
   mounted.dispose()
@@ -255,7 +255,7 @@ test('rejects oversized screenshots before PNG decoding', async () => {
   oversized.writeUInt32BE(5000, 20)
   await writeFile(pngPath, oversized)
   await assert.rejects(
-    mounted.tools.get('skypilot_capture_screen').execute({}, {
+    mounted.tools.get('faar_capture_screen').execute({}, {
       signal: new AbortController().signal,
     }),
     /safe image limit/,
@@ -267,16 +267,16 @@ test('rejects oversized screenshots before PNG decoding', async () => {
 test('validates swipe duration and screen coordinates before sending input', async () => {
   const mounted = await mount()
   const signal = new AbortController().signal
-  await mounted.tools.get('skypilot_input_unlock').execute({}, { signal })
+  await mounted.tools.get('faar_input_unlock').execute({}, { signal })
   await assert.rejects(
-    mounted.tools.get('skypilot_swipe').execute(
+    mounted.tools.get('faar_swipe').execute(
       { x1: 10, y1: 10, x2: 20, y2: 20, durationMs: 50 },
       { signal },
     ),
     /durationMs must be between 100 and 5000/,
   )
   await assert.rejects(
-    mounted.tools.get('skypilot_tap').execute(
+    mounted.tools.get('faar_tap').execute(
       { x: 1080, y: 10 },
       { signal },
     ),
