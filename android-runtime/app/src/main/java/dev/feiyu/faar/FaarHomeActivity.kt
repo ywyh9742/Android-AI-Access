@@ -50,30 +50,57 @@ class FaarHomeActivity : Activity() {
   }
  }
  private fun overview() {
-  brand()
-  val hero=LinearLayout(this).apply {
-   orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
-   setPadding(dp(20),dp(22),dp(12),dp(22))
-   background=android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-    intArrayOf(heroStart,heroEnd,navColor)).apply{cornerRadius=dp(24).toFloat()}
+  // Keep the home screen as a launchpad: frequent actions first, details on their own pages.
+  val top=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
+  val mark=TextView(this).apply{text="F";textSize=22f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD);background=rounded(blue,13)}
+  top.addView(mark,LinearLayout.LayoutParams(dp(42),dp(42)))
+  val name=LinearLayout(this).apply{orientation=1;setPadding(dp(10),0,0,0)}
+  name.addView(t("FAAR",20f,white,true))
+  name.addView(t("ANDROID AGENT RUNTIME",8f,muted,true))
+  top.addView(name,LinearLayout.LayoutParams(0,-2,1f))
+  top.addView(t("●  "+if(BridgeServer.isRunning()) "在线" else "待机",10f,if(BridgeServer.isRunning()) Color.rgb(91,219,165) else muted,true))
+  body.addView(top,lp().apply{bottomMargin=dp(18)})
+
+  section("常用面板","")
+  val grid=LinearLayout(this).apply{orientation=1}
+  val row1=LinearLayout(this).apply{orientation=0}
+  row1.addView(quickTile("设备控制","屏幕 · 触控","▣"){show("device")},LinearLayout.LayoutParams(0,dp(94),1f).apply{rightMargin=dp(6)})
+  row1.addView(quickTile("AI 接入","模型 · 协作","✳"){show("ai")},LinearLayout.LayoutParams(0,dp(94),1f).apply{leftMargin=dp(6)})
+  val row2=LinearLayout(this).apply{orientation=0}
+  row2.addView(quickTile("插件扩展","DSH · MCP","◇"){show("plugins")},LinearLayout.LayoutParams(0,dp(94),1f).apply{rightMargin=dp(6)})
+  row2.addView(quickTile("控制台","实时画面 · 配对","⌘"){startActivity(Intent(this,MainActivity::class.java))},LinearLayout.LayoutParams(0,dp(94),1f).apply{leftMargin=dp(6)})
+  grid.addView(row1);grid.addView(row2,lp().apply{topMargin=dp(10)})
+  body.addView(grid,lp())
+
+  val hero=LinearLayout(this).apply{
+   orientation=1;setPadding(dp(17),dp(16),dp(17),dp(16))
+   background=android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,heroEnd,navColor)).apply{cornerRadius=dp(20).toFloat()}
   }
-  val copy=LinearLayout(this).apply{orientation=1}
-  copy.addView(t("FEIYU  /  ANDROID RUNTIME",9f,blue,true))
-  copy.addView(t("让 AI 理解设备，\n也能安全地行动。",23f,white,true).apply{setPadding(0,dp(9),0,dp(8))})
-  copy.addView(t("屏幕感知 · 原生能力 · Agent 协作",11f,muted))
-  hero.addView(copy,LinearLayout.LayoutParams(0,-2,1f))
-  hero.addView(ImageView(this).apply{setImageResource(R.drawable.faar_hero_art);scaleType=ImageView.ScaleType.FIT_CENTER},LinearLayout.LayoutParams(dp(112),dp(112)))
-  body.addView(hero,lp().apply{bottomMargin=dp(22)})
-  section("工作台","按任务分区，不再把所有功能堆在首页")
-  card("设备控制","屏幕采集、实时画面、触控授权与本机配对","DEVICE RUNTIME"){show("device")}
-  card("AI 接入中心","模型服务、自定义端点与多 AI 协作","MODEL & AGENT"){show("ai")}
-  card("插件与扩展","连接器状态、扩展方向与安全规则","ECOSYSTEM"){show("plugins")}
-  card("设置与安全","应用偏好、权限、隐私和开发者选项","PREFERENCES"){show("settings")}
-  section("运行状态","读取当前 Android 实际状态")
-  status("屏幕采集",ProjectionService.isRunning)
-  status("无障碍控制",FaarAccessibilityService.active!=null)
-  status("本机控制桥",BridgeServer.isRunning())
-  body.addView(t("所有采集与设备操作均需用户主动授权。",11f,muted))
+  hero.addView(t("DEVICE AGENT PLATFORM",9f,blue,true))
+  hero.addView(t("让 AI 安全地理解并操作 Android。",17f,white,true).apply{setPadding(0,dp(5),0,dp(2))})
+  body.addView(hero,lp().apply{topMargin=dp(18)})
+
+  section("运行状态","")
+  val states=LinearLayout(this).apply{orientation=0}
+  states.addView(statusPill("采集",ProjectionService.isRunning),LinearLayout.LayoutParams(0,-2,1f).apply{rightMargin=dp(5)})
+  states.addView(statusPill("无障碍",FaarAccessibilityService.active!=null),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(3);rightMargin=dp(3)})
+  states.addView(statusPill("桥接",BridgeServer.isRunning()),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(5)})
+  body.addView(states,lp().apply{topMargin=dp(8)})
+ }
+ private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
+  val tile=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=rounded(surface,17);isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue)},LinearLayout.LayoutParams(dp(34),dp(40)))
+  val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(8),0,0,0)}
+  labels.addView(t(title,14f,white,true))
+  labels.addView(t(subtitle,10f,muted))
+  tile.addView(labels)
+  return tile
+ }
+ private fun statusPill(label:String,ready:Boolean):LinearLayout {
+  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(9),dp(7),dp(9));background=rounded(surface,13)}
+  pill.addView(t(label,10f,muted,true))
+  pill.addView(t(if(ready) "● 正常" else "○ 未启用",10f,if(ready) Color.rgb(91,219,165) else muted,true))
+  return pill
  }
  private fun device() {
   header("设备控制","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
