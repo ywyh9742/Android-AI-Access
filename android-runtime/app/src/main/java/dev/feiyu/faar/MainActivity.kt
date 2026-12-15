@@ -149,6 +149,11 @@ class MainActivity:Activity() {
   root.addView(label("FAAR",30f,Color.WHITE,true))
   root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
   card {
+   addView(label("AI 接入中心",18f,Color.WHITE,true))
+   addView(label("管理模型 API 与 Agent 连接器。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
+   button("打开 AI 接入中心",accent) { buildAiCenter() }
+  }
+  card {
    addView(label("运行总览",18f,Color.WHITE,true))
    statusText=label("正在读取状态…",13f,muted); addView(statusText)
    videoText=label("",14f,Color.WHITE,true); addView(videoText)
@@ -225,6 +230,92 @@ class MainActivity:Activity() {
    button("刷新状态",Color.rgb(54,73,105)) { refreshStatus() }
   }
   setContentView(scroll); refreshStatus()
+ }
+
+ private data class AiProvider(val id:String,val name:String,val region:String,val baseUrl:String,val model:String,val consoleUrl:String,val protocol:String,val note:String)
+ private val aiProviders=listOf(
+  AiProvider("deepseek","DeepSeek","中国大陆","https://api.deepseek.com","deepseek-flash","https://platform.deepseek.com/api_keys","OpenAI 兼容","官方 API；模型名称和可用性以控制台为准。"),
+  AiProvider("qwen","阿里云百炼 / Qwen","中国大陆","https://dashscope.aliyuncs.com/compatible-mode/v1","qwen-plus","https://bailian.console.aliyun.com/","OpenAI 兼容","北京地域 API Key 与国际地域 Key 不通用。"),
+  AiProvider("zhipu","智谱 BigModel / GLM","中国大陆","https://open.bigmodel.cn/api/paas/v4","glm-4.5-flash","https://open.bigmodel.cn/","OpenAI 兼容","以智谱控制台当前开放的模型 ID 为准。"),
+  AiProvider("moonshot","月之暗面 / Kimi","中国大陆","https://api.moonshot.cn/v1","moonshot-v1-8k","https://platform.moonshot.cn/","OpenAI 兼容","大陆站与国际站账号、端点可能不同。"),
+  AiProvider("siliconflow","硅基流动 SiliconFlow","中国大陆","https://api.siliconflow.cn/v1","","https://cloud.siliconflow.cn/","OpenAI 兼容","模型 ID 从控制台模型广场复制。"),
+  AiProvider("volcengine","火山引擎方舟 / 豆包","中国大陆","https://ark.cn-beijing.volces.com/api/v3","","https://console.volcengine.com/ark","OpenAI 兼容","通常需要填写控制台创建的推理接入点 ID 作为模型名。"),
+  AiProvider("baidu","百度智能云千帆","中国大陆","","","https://qianfan.baidubce.com/","平台专用 / 兼容接口","不同模型和接口版本可能使用不同鉴权方式，暂需按控制台填写完整端点。"),
+  AiProvider("tencent","腾讯混元","中国大陆","","","https://console.cloud.tencent.com/hunyuan","平台专用 API","签名鉴权与 OpenAI 兼容接口并存，具体以产品控制台为准。"),
+  AiProvider("openai","OpenAI API","国际服务","https://api.openai.com/v1","gpt-4.1-mini","https://platform.openai.com/api-keys","OpenAI 兼容","需要服务所在地支持访问；不保证中国大陆网络可直连。"),
+  AiProvider("anthropic","Anthropic API / Claude","国际服务","https://api.anthropic.com/v1","","https://console.anthropic.com/","Anthropic Messages","使用独立协议，不能直接当作 OpenAI Chat Completions。"),
+  AiProvider("gemini","Google AI Studio / Gemini","国际服务","https://generativelanguage.googleapis.com/v1beta/openai/","gemini-2.5-flash","https://aistudio.google.com/apikey","OpenAI 兼容层","Google 服务在中国大陆可能无法直接访问。"),
+  AiProvider("custom","自定义 OpenAI 兼容服务","自定义","https://your-endpoint.example/v1","","","OpenAI 兼容","可填写本地模型服务、企业网关或其他兼容端点。")
+ )
+ private fun buildAiCenter() {
+  newRoot()
+  root.addView(label("AI 接入中心",25f,Color.WHITE,true))
+  root.addView(label("选择模型服务商，配置 API 接口。中国大陆平台优先列出；国际服务会明确标注网络限制。",13f,muted))
+  card {
+   addView(label("中国大陆 · 优先",17f,Color.WHITE,true))
+   aiProviders.filter { it.region=="中国大陆" }.forEach { p ->
+    button(p.name+"  ·  "+p.protocol,Color.rgb(54,73,105)) { buildProviderConfig(p) }
+   }
+  }
+  card {
+   addView(label("国际服务 · 需自行确认网络可达",17f,Color.WHITE,true))
+   aiProviders.filter { it.region=="国际服务" }.forEach { p ->
+    button(p.name,Color.rgb(54,73,105)) { buildProviderConfig(p) }
+   }
+  }
+  card {
+   addView(label("自定义与本地模型",17f,Color.WHITE,true))
+   button("自定义 OpenAI 兼容接口",Color.rgb(54,73,105)) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
+   addView(label("本地模型可通过同一 Wi-Fi 下的局域网地址或本机服务地址接入；具体可达性取决于模型服务的部署方式。",12f,muted))
+  }
+  button("返回 FAAR 首页",accent) { buildDashboard() }
+ }
+ private fun buildProviderConfig(p:AiProvider) {
+  newRoot()
+  root.addView(label(p.name,24f,Color.WHITE,true))
+  root.addView(label(p.region+" · "+p.protocol,12f,accent,true))
+  root.addView(label(p.note,13f,muted))
+  val base=EditText(this).apply { hint="API Base URL"; setText(p.baseUrl); textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true }
+  val model=EditText(this).apply { hint="模型 ID / 推理接入点 ID"; setText(p.model); textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true }
+  val key=EditText(this).apply { hint="API Key（仅保存在本机加密存储）"; textSize=14f; setTextColor(Color.WHITE); setHintTextColor(muted); singleLine=true; inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+  val savedKey=AiProviderStore.get(this,p.id)
+  if(savedKey.isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
+  card {
+   addView(label("API Base URL",12f,muted,true)); addView(base,LinearLayout.LayoutParams(-1,-2))
+   addView(label("模型 ID",12f,muted,true)); addView(model,LinearLayout.LayoutParams(-1,-2))
+   addView(label("API Key",12f,muted,true)); addView(key,LinearLayout.LayoutParams(-1,-2))
+   button("保存配置",accent) {
+    val endpoint=base.text.toString().trim()
+    val modelId=model.text.toString().trim()
+    val secret=key.text.toString()
+    if(p.id!="baidu" && p.id!="tencent" && endpoint.isBlank()) {
+     statusTextOrToast("请填写 API Base URL")
+    } else if(secret.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,secret)) {
+     statusTextOrToast("密钥加密保存失败，请检查系统安全存储")
+    } else {
+     getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE).edit()
+      .putString(p.id+"_base",endpoint).putString(p.id+"_model",modelId).apply()
+     key.text.clear()
+     statusTextOrToast("配置已保存在本机。当前版本尚未向服务商发送请求。")
+    }
+   }
+  }
+  card {
+   addView(label("开发者控制台",15f,Color.WHITE,true))
+   addView(label("点击下方按钮打开服务商官方控制台，创建 API Key。请勿把密钥发给他人。",12f,muted))
+   if(p.consoleUrl.isNotBlank()) button("打开官方控制台",Color.rgb(54,73,105)) {
+    try { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(p.consoleUrl))) }
+    catch(_:Exception) { statusTextOrToast("无法打开浏览器") }
+   }
+   button("删除本机保存的密钥",Color.rgb(75,91,116)) {
+    AiProviderStore.remove(this@MainActivity,p.id)
+    statusTextOrToast("已删除本机保存的密钥")
+   }
+  }
+  button("返回 AI 接入中心",accent) { buildAiCenter() }
+ }
+ private fun statusTextOrToast(message:String) {
+  android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show()
  }
  private fun refreshStatus() {
   val video=ProjectionService.isRunning; val access=FaarAccessibilityService.active!=null
