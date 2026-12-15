@@ -101,8 +101,8 @@ after(async () => {
   if (tempDir) await rm(tempDir, { recursive: true, force: true })
 })
 
-test('exports a DSH plugin and registers the SkyPilot tools', async () => {
-  assert.equal(plugin.name, 'feiyu-operator')
+test('exports a DSH plugin and registers the Android agent tools', async () => {
+  assert.equal(plugin.name, 'feiyu-android-agent-toolkit')
   assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
