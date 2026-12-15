@@ -652,7 +652,7 @@ export function apply(ctx) {
         try {
           await state.agent.whenIdle()
           state.agent.followup({
-            content: [{ type: 'text', text: 'The SkyPilot autonomous session has ended. Call mcp__dsha-android__android_control with its registered schema to finish the phone-control task. Do not perform any further game actions; only close the control task and report completion.' }],
+            content: [{ type: 'text', text: 'The SkyPilot autonomous session has ended. If you began a DSHA phone-control task, call mcp__dsha-android__android_control with its registered schema to finish it. Do not perform any further game actions; only close any active control task and report completion.' }],
             source: { kind: 'user' },
           })
           await state.agent.whenIdle()
