@@ -119,11 +119,9 @@ export function apply(ctx, config) {
               name: { type: "string" }
             },
             additionalProperties: false,
-            required: ["attachmentId", "mediaType", "bytes", "width", "height"]
           }
         },
         additionalProperties: false,
-        required: ["capturedAt", "attachment"]
       },
       render: (_args, value) => [
         { type: "text", text: "Latest decoded frame from FAAR's live H.264 stream. Captured at " + new Date(value.capturedAt).toISOString() + " (" + value.attachment.width + "×" + value.attachment.height + ")." },
