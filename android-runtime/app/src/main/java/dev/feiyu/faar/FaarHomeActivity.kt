@@ -42,11 +42,11 @@ class FaarHomeActivity : Activity() {
   val scroll=ScrollView(this)
   body=LinearLayout(this).apply { orientation=1; setPadding(dp(20),dp(20),dp(20),dp(28)) }
   scroll.addView(body); shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(5),dp(7),dp(5),dp(7)) }
+  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(8),dp(8),dp(8),dp(8)); elevation=dp(10).toFloat() }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(62))); setContentView(shell)
   when(id) { "device"->device(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "总览","device" to "设备","ai" to "AI","plugins" to "扩展","settings" to "设置").forEach { (key,title)->
-   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f))
+   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
  }
  private fun overview() {
@@ -88,8 +88,8 @@ class FaarHomeActivity : Activity() {
   body.addView(states,lp().apply{topMargin=dp(8)})
  }
  private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
-  val tile=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=rounded(surface,17);isClickable=true;isFocusable=true;setOnClickListener{click()}}
-  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue)},LinearLayout.LayoutParams(dp(34),dp(40)))
+  val tile=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,Color.rgb((Color.red(surface)*0.94).toInt(),(Color.green(surface)*0.96).toInt(),(Color.blue(surface)*0.98).toInt()))).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),if(selectedTheme=="ocean") Color.rgb(34,57,82) else Color.rgb(35,43,55))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=rounded(navColor,12)},LinearLayout.LayoutParams(dp(38),dp(42)))
   val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(8),0,0,0)}
   labels.addView(t(title,14f,white,true))
   labels.addView(t(subtitle,10f,muted))
@@ -97,7 +97,7 @@ class FaarHomeActivity : Activity() {
   return tile
  }
  private fun statusPill(label:String,ready:Boolean):LinearLayout {
-  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(9),dp(7),dp(9));background=rounded(surface,13)}
+  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=rounded(surface,13);elevation=dp(2).toFloat()}
   pill.addView(t(label,10f,muted,true))
   pill.addView(t(if(ready) "● 正常" else "○ 未启用",10f,if(ready) Color.rgb(91,219,165) else muted,true))
   return pill
@@ -185,7 +185,7 @@ class FaarHomeActivity : Activity() {
   body.addView(t("你的 Android Agent 工作台",25f,white,true).apply{setPadding(0,dp(4),0,dp(5))})
   body.addView(t("把设备能力组织起来，让 AI 与 Android 以清晰、可控的方式协作。",12f,muted))
  }
- private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,10f,blue,true));body.addView(t(title,27f,white,true));body.addView(t(desc,13f,muted))}
+ private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,9f,blue,true));body.addView(t(title,26f,white,true).apply{setPadding(0,dp(3),0,dp(2))});body.addView(t(desc,12f,muted))}
  private fun section(a:String,b:String){
   val row=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
   row.addView(t(a,16f,white,true),LinearLayout.LayoutParams(0,-2,1f))
@@ -194,13 +194,13 @@ class FaarHomeActivity : Activity() {
   body.addView(t(b,11f,muted).apply{setPadding(0,dp(2),0,dp(4))})
  }
  private fun card(a:String,b:String,tag:String,click:()->Unit){
-  val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=rounded(surface,18);isClickable=true;isFocusable=true;minimumHeight=dp(82);setOnClickListener{click()}}
+  val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),Color.argb(35,130,170,220))};isClickable=true;isFocusable=true;minimumHeight=dp(82);setOnClickListener{click()}}
   val glyph=when(tag){"DEVICE RUNTIME","OPEN CONSOLE","ANDROID PERMISSION"->"▣";"MODEL & AGENT","MODEL PROVIDERS","MULTI-AGENT"->"✳";"ECOSYSTEM","DSH CONNECTOR"->"◇";else->"⚙"}
   box.addView(TextView(this).apply{text=glyph;textSize=21f;gravity=Gravity.CENTER;setTextColor(blue);background=rounded(navColor,14)},LinearLayout.LayoutParams(dp(46),dp(46)))
   val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(12),0,dp(5),0)}
   labels.addView(t(a,15f,white,true));labels.addView(t(b,11f,muted))
   box.addView(labels,LinearLayout.LayoutParams(0,-2,1f));box.addView(t("›",24f,Color.rgb(111,143,183),true))
-  body.addView(box,lp().apply{topMargin=dp(9)})
+  body.addView(box,lp().apply{topMargin=dp(9)}); box.elevation=dp(2).toFloat()
  }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=1;setPadding(dp(14),dp(11),dp(14),dp(11));background=rounded(surface,14)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(surface,13)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
