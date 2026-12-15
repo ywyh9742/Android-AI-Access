@@ -1,83 +1,135 @@
-import { Schema } from "koishi";
+import Schema from "@deepseek-ai/schemastery";
+import { defineTool } from "@deepseek-ai/dsh-tools";
 import { FaarLocalClient } from "./faar-local-client.mjs";
 
 export const name = "dsh-faar-android-runtime";
-export const inject = [];
+export const inject = ["tools"];
+
 export const Config = Schema.object({
-  token: Schema.string().description("FAAR 面板显示的本机配对密钥").required(),
+  token: Schema.string().required(),
   videoPort: Schema.number().default(18765),
   commandPort: Schema.number().default(18766),
   commandTimeoutMs: Schema.number().default(5000)
 });
 
-export function apply(ctx, config = {}) {
-  const token = config.token?.trim();
-  if (!token) throw new Error("FAAR 配对密钥未配置");
+export function apply(ctx, config) {
+  if (!config.token || config.token.length < 20) {
+    throw new Error("FAAR pairing token is missing or invalid; set it in cordis.patch.yml");
+  }
 
   const client = new FaarLocalClient({
-    token,
+    token: config.token,
     host: "127.0.0.1",
-    videoPort: config.videoPort ?? 18765,
-    commandPort: config.commandPort ?? 18766,
-    commandTimeoutMs: config.commandTimeoutMs ?? 5000
+    videoPort: config.videoPort,
+    commandPort: config.commandPort,
+    commandTimeoutMs: config.commandTimeoutMs
   });
 
-  let connected = false;
-  let lastVideoAt = 0;
-  let frames = 0;
+  let framesReceived = 0;
+  let lastFrameAt = 0;
+  let lastPtsUs = 0;
+  let videoConnected = false;
 
-  client.on("videoConnect", () => {
-    connected = true;
-    ctx.logger("faar").info("FAAR H.264 视频连接已建立");
-  });
-  client.on("videoClose", () => {
-    connected = false;
-    ctx.logger("faar").warn("FAAR 视频连接已断开");
-  });
+  client.on("videoConnect", () => { videoConnected = true; });
+  client.on("videoClose", () => { videoConnected = false; });
   client.on("videoFrame", frame => {
-    frames += 1;
-    lastVideoAt = Date.now();
-    // Original H.264 access unit; downstream consumers must decode it.
+    framesReceived += 1;
+    lastFrameAt = Date.now();
+    lastPtsUs = frame.ptsUs;
+    // Preserve the original H.264 access unit for downstream video decoders.
     ctx.emit("faar/video-frame", frame);
   });
-  client.on("transportError", error => ctx.logger("faar").warn(error.message));
-  client.on("protocolError", error => ctx.logger("faar").warn("FAAR 协议错误：" + error.message));
+  client.on("transportError", error => ctx.logger.warn("[FAAR] " + error.message));
+  client.on("protocolError", error => ctx.logger.warn("[FAAR] protocol: " + error.message));
 
-  const service = {
-    client,
-    get videoConnected() { return connected; },
-    get framesReceived() { return frames; },
-    get lastVideoAt() { return lastVideoAt; },
-    status: () => client.status(),
-    tap: (x, y) => client.tap(x, y),
-    swipe: (x1, y1, x2, y2, durationMs) => client.swipe(x1, y1, x2, y2, durationMs),
-    connect: () => {
-      client.connectCommands();
-      client.connectVideo();
-    },
-    close: () => client.close()
+  const connect = () => {
+    if (!client.commandSocket || client.commandSocket.destroyed) client.connectCommands();
+    if (!client.videoSocket || client.videoSocket.destroyed) client.connectVideo();
   };
-
-  // Trusted local DSH extensions / model adapters use ctx.faar.
-  ctx.faar = service;
-  ctx.command("faar.status", "查看 FAAR 安卓运行状态")
-    .action(async () => {
-      try {
-        const status = await service.status();
-        return [
-          "屏幕采集：" + (status.video ? "运行中" : "未运行"),
-          "无障碍：" + (status.accessibility ? "已连接" : "未连接"),
-          "H.264 客户端：" + (connected ? "已连接" : "未连接"),
-          "已收视频帧：" + frames
-        ].join("\n");
-      } catch (error) {
-        return "FAAR 连接失败：" + error.message;
-      }
-    });
-
-  ctx.on("ready", () => {
-    service.connect();
-    ctx.logger("faar").info("FAAR DSH 适配器已启动；等待安卓端本机服务");
+  connect();
+  const reconnectTimer = setInterval(connect, 3000);
+  reconnectTimer.unref?.();
+  ctx.on("dispose", () => {
+    clearInterval(reconnectTimer);
+    client.close();
   });
-  ctx.on("dispose", () => service.close());
+
+  ctx.tools.register(defineTool({
+    name: "faar_status",
+    description: "Check whether FAAR on this same Android device is capturing the screen, whether Android Accessibility control is enabled, and whether the live H.264 stream is connected and delivering frames.",
+    parameters: {},
+    output: {
+      schema: {
+        type: "object",
+        properties: {
+          captureRunning: { type: "boolean", required: true },
+          accessibilityEnabled: { type: "boolean", required: true },
+          videoConnected: { type: "boolean", required: true },
+          framesReceived: { type: "number", required: true },
+          lastFrameAt: { type: "number", required: true },
+          lastPtsUs: { type: "number", required: true }
+        },
+        additionalProperties: false
+      },
+      render: (_args, value) => [{
+        type: "text",
+        text: [
+          "FAAR screen capture: " + (value.captureRunning ? "running" : "stopped"),
+          "Android Accessibility: " + (value.accessibilityEnabled ? "enabled" : "not connected"),
+          "H.264 stream: " + (value.videoConnected ? "connected" : "disconnected"),
+          "H.264 frames received by DSH: " + value.framesReceived,
+          "Last frame timestamp (unix ms): " + (value.lastFrameAt || "none"),
+          "Last video PTS (µs): " + value.lastPtsUs
+        ].join("\n")
+      }]
+    },
+    async execute() {
+      const status = await client.status();
+      return {
+        captureRunning: Boolean(status.video),
+        accessibilityEnabled: Boolean(status.accessibility),
+        videoConnected,
+        framesReceived,
+        lastFrameAt,
+        lastPtsUs
+      };
+    }
+  }));
+
+  ctx.tools.register(defineTool({
+    name: "faar_tap",
+    description: "Tap the Android screen at the specified physical pixel coordinates using FAAR AccessibilityService. Use only when a screen interaction is intended. A successful result confirms Android dispatched the gesture, not that the target app accepted it.",
+    parameters: {
+      x: { type: "number", required: true, description: "Horizontal screen coordinate in physical pixels from the left edge." },
+      y: { type: "number", required: true, description: "Vertical screen coordinate in physical pixels from the top edge." }
+    },
+    output: {
+      schema: { type: "string" },
+      render: (_args, value) => [{ type: "text", text: value }]
+    },
+    async execute(args) {
+      await client.tap(args.x, args.y);
+      return "FAAR tap gesture completed at (" + args.x + ", " + args.y + "). This does not verify the app's semantic response.";
+    }
+  }));
+
+  ctx.tools.register(defineTool({
+    name: "faar_swipe",
+    description: "Swipe on the Android screen using FAAR AccessibilityService. Use only when a screen interaction is intended.",
+    parameters: {
+      x1: { type: "number", required: true, description: "Start horizontal coordinate in physical pixels." },
+      y1: { type: "number", required: true, description: "Start vertical coordinate in physical pixels." },
+      x2: { type: "number", required: true, description: "End horizontal coordinate in physical pixels." },
+      y2: { type: "number", required: true, description: "End vertical coordinate in physical pixels." },
+      durationMs: { type: "number", description: "Gesture duration in milliseconds; Android clamps to 80–2000 ms." }
+    },
+    output: {
+      schema: { type: "string" },
+      render: (_args, value) => [{ type: "text", text: value }]
+    },
+    async execute(args) {
+      await client.swipe(args.x1, args.y1, args.x2, args.y2, args.durationMs ?? 350);
+      return "FAAR swipe gesture dispatched. The target app's semantic response is not verified.";
+    }
+  }));
 }
