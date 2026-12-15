@@ -65,3 +65,25 @@ test("FAAR client rejects non-loopback hosts", () => {
     host: "0.0.0.0"
   }), /loopback/);
 });
+
+import { apply as applyPlugin, name as pluginName } from "./index.js";
+
+test("plugin registers model-callable status and touch tools", () => {
+  const tools = [];
+  const handlers = new Map();
+  const ctx = {
+    tools: { register: tool => tools.push(tool) },
+    logger: { warn: () => {} },
+    emit: () => {},
+    on: (event, callback) => handlers.set(event, callback)
+  };
+  applyPlugin(ctx, {
+    token: "0123456789abcdef0123456789abcdef",
+    videoPort: 18765,
+    commandPort: 18766,
+    commandTimeoutMs: 1000
+  });
+  assert.equal(pluginName, "dsh-faar-android-runtime");
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ["faar_status", "faar_swipe", "faar_tap"]);
+  handlers.get("dispose")?.();
+});
