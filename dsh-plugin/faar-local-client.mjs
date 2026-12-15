@@ -9,7 +9,7 @@ const MAX_COMMAND_LINE = 8192;
  * device: FAAR deliberately binds to 127.0.0.1 and is not a LAN service.
  */
 export class FaarLocalClient extends EventEmitter {
-  constructor({ token, host = "127.0.0.1", videoPort = 18765, commandPort = 18766, commandTimeoutMs = 5000 }) {
+  constructor({ token, host = "127.0.0.1", videoPort = 18765, commandPort = 18766, framePort = 18767, commandTimeoutMs = 5000 }) {
     super();
     if (typeof token !== "string" || token.length < 20) throw new Error("A valid FAAR pairing token is required");
     if (host !== "127.0.0.1" && host !== "::1" && host !== "localhost") {
@@ -19,6 +19,7 @@ export class FaarLocalClient extends EventEmitter {
     this.host = host;
     this.videoPort = videoPort;
     this.commandPort = commandPort;
+    this.framePort = framePort;
     this.commandTimeoutMs = commandTimeoutMs;
     this.videoSocket = null;
     this.commandSocket = null;
@@ -97,7 +98,7 @@ export class FaarLocalClient extends EventEmitter {
 
   latestFrame({ timeoutMs = 2500 } = {}) {
     return new Promise((resolve, reject) => {
-      const socket = net.createConnection({ host: this.host, port: 18767 });
+      const socket = net.createConnection({ host: this.host, port: this.framePort });
       let buffer = Buffer.alloc(0);
       let expected = null;
       let timestampMs = 0;
