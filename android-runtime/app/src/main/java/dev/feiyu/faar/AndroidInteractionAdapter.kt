@@ -116,8 +116,11 @@ class AndroidInteractionAdapter : NativeCapabilityAdapter {
                 val x2 = invocation.input.floatValue("x2") ?: return invalid("swipe requires finite x1,y1,x2,y2.")
                 val y2 = invocation.input.floatValue("y2") ?: return invalid("swipe requires finite x1,y1,x2,y2.")
                 if (listOf(x1, y1, x2, y2).any { it < 0f }) return invalid("Coordinates must not be negative.")
-                val duration = invocation.input["durationMs"]?.toLongOrNull() ?: 350L
-                FaarAccessibilityService.performSwipe(x1, y1, x2, y2, duration.coerceIn(80L, 2000L))
+                val durationRaw = invocation.input["durationMs"]
+                val duration = if (durationRaw == null) 350L else
+                    durationRaw.toLongOrNull()?.takeIf { it in 80L..2000L }
+                        ?: return invalid("durationMs must be an integer between 80 and 2000.")
+                FaarAccessibilityService.performSwipe(x1, y1, x2, y2, duration)
             }
             else -> return invalid("Accessibility supports tap and swipe operations.")
         }
