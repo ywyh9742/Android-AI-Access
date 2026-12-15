@@ -17,7 +17,19 @@ class FaarHomeActivity : Activity() {
  private val bg=Color.rgb(9,15,28); private val surface=Color.rgb(19,29,48)
  private val blue=Color.rgb(99,167,255); private val white=Color.rgb(238,244,255); private val muted=Color.rgb(151,169,196)
  private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
- override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=Color.rgb(14,23,39); show(intent.getStringExtra("page") ?: "home") }
+ override fun onCreate(savedInstanceState:Bundle?) {
+  super.onCreate(savedInstanceState)
+  window.statusBarColor=bg; window.navigationBarColor=Color.rgb(14,23,39)
+  val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
+  if(legal.getString("accepted_version","")!="1.0.0") {
+   android.app.AlertDialog.Builder(this)
+    .setTitle("FAAR 使用协议与免责声明")
+    .setMessage("FAAR 是面向开发者与研究人员的专业工具。\n\n使用者须确保设备操作已获授权，并遵守所在地法律、设备所有者授权及第三方平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需由用户主动授权。向外部 AI 服务发送的内容将由对应服务商处理。第三方模型、插件与连接器由其提供方独立维护。不得用于侵犯隐私或未经授权控制设备。\n\n继续即表示你确认已阅读并理解上述使用边界。")
+    .setPositiveButton("我已阅读并同意") { _, _ -> legal.edit().putString("accepted_version","1.0.0").apply(); show(intent.getStringExtra("page") ?: "home") }
+    .setNegativeButton("不同意并退出") { _, _ -> finish() }
+    .setCancelable(false).show()
+  } else show(intent.getStringExtra("page") ?: "home")
+ }
  private fun show(id:String) {
   page=id
   val shell=LinearLayout(this).apply { orientation=1; setBackgroundColor(bg) }
