@@ -38,8 +38,10 @@ class BridgeServer private constructor(private val context:Context) {
    val writer=c.getOutputStream().bufferedWriter(Charsets.UTF_8)
    while(running.get()) {
     val line=try { reader.readLine() } catch(_:Exception) { null } ?: break
+    val request=try { JSONObject(line) } catch(_:Exception) { JSONObject() }
     val response=if(line.length>8192) JSONObject().put("ok",false).put("error","request_too_large")
-     else try { process(JSONObject(line)) } catch(t:Throwable) { JSONObject().put("ok",false).put("error",t.message ?: "invalid_request") }
+     else try { process(request) } catch(t:Throwable) { JSONObject().put("ok",false).put("error",t.message ?: "invalid_request") }
+    response.put("requestId",request.optInt("requestId",0))
     writer.write(response.toString()); writer.newLine(); writer.flush()
    }
   }
