@@ -126,6 +126,22 @@ class BridgeServer private constructor(private val context: Context) {
                 .put("automationAllowed", automationAllowed())
                 .put("videoPort", 18765)
                 .put("commandPort", PORT)
+                .put("voiceAllowed", voiceAllowed())
+                .put("voiceReady", VoiceOutputEngine.isReady())
+            "speak" -> {
+                if (!voiceAllowed()) return JSONObject().put("ok", false).put("error", "voice_consent_required")
+                val text = request.optString("text").trim()
+                if (text.isEmpty() || text.length > 2000) JSONObject().put("ok", false).put("error", "invalid_text")
+                else if (!VoiceOutputEngine.speak(text)) JSONObject().put("ok", false).put("error", "voice_engine_not_ready")
+                    .put("message", VoiceOutputEngine.error() ?: "Check the Android TTS engine and Chinese voice data.")
+                else JSONObject().put("ok", true).put("action", "speak").put("queued", true)
+            }
+            "stopSpeech" -> {
+                if (!voiceAllowed()) return JSONObject().put("ok", false).put("error", "voice_consent_required")
+                JSONObject().put("ok", VoiceOutputEngine.stop()).put("action", "stopSpeech")
+            }
+            "voiceStatus" -> JSONObject().put("ok", true).put("allowed", voiceAllowed())
+                .put("ready", VoiceOutputEngine.isReady()).put("error", VoiceOutputEngine.error())
             "tap" -> {
                 if (!automationAllowed()) {
                     return JSONObject().put("ok", false).put("error", "user_consent_required")
@@ -160,6 +176,10 @@ class BridgeServer private constructor(private val context: Context) {
             else -> JSONObject().put("ok", false).put("error", "unsupported_action")
         }
     }
+
+    private fun voiceAllowed(): Boolean =
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("allow_paired_voice", false)
 
     private fun automationAllowed(): Boolean =
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
