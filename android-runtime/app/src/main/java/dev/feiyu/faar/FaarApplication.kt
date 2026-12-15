@@ -16,6 +16,8 @@ import java.io.PrintWriter
 import java.io.StringWriter
 
 class FaarApplication : Application() {
+    private var crashDialogShown = false
+
     override fun onCreate() {
         super.onCreate()
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -44,9 +46,13 @@ class FaarApplication : Application() {
         }
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, state: Bundle?) {
-                if (activity is FaarControlCenterActivity) {
-                    activity.window.decorView.post {
-                        showPendingReport(activity)
+                activity.window.decorView.post {
+                    if (!crashDialogShown && !activity.isFinishing && !activity.isDestroyed) {
+                        val report = File(filesDir, CRASH_FILE)
+                        if (report.exists()) {
+                            crashDialogShown = true
+                            showPendingReport(activity)
+                        }
                     }
                 }
             }
