@@ -1,34 +1,34 @@
-# DSH FAAR Android Runtime connector
+# DSH FAAR Android Runtime
 
-Connects the DSH Node process to FAAR on the **same Android device**. FAAR binds only to loopback (127.0.0.1); this is not a LAN or remote connector.
+A native DeepSeek Harness plugin that exposes FAAR Android screen status and AccessibilityService gestures as model-callable tools. The connector runs in the DSH Node process on the **same Android device**. FAAR binds to loopback only (127.0.0.1); this is not a LAN or remote connector.
 
-## Configuration
+## Tools exposed to the agent
 
-Set the per-install pairing token shown in the FAAR dashboard:
+- `faar_status`: capture state, AccessibilityService state, H.264 socket state, and received-frame counters.
+- `faar_tap`: tap physical screen coordinates through Android AccessibilityService.
+- `faar_swipe`: swipe physical screen coordinates through Android AccessibilityService.
 
-- `token`: required
-- `videoPort`: optional, default `18765`
-- `commandPort`: optional, default `18766`
-- `commandTimeoutMs`: optional, default `5000`
+Tools are registered through the native DSH `ctx.tools.register(defineTool(...))` API. They are model-callable; control gestures should only be invoked when the agent has a grounded reason to interact. A successful Android gesture callback does not prove that the target app accepted the action.
 
-Install the packed package with the normal DSH plugin manager and enable it in the target profile. Never put the pairing token in repository files, public chat, or shared logs.
+## Install and configure
 
-## Runtime API
+The package includes a `dsh.bundle.patch` manifest pointing to `cordis.patch.yml`. Install it into the intended profile with the normal DSH plugin manager. The bundle patch inserts the plugin and its default ports.
 
-The plugin exposes `ctx.faar` to trusted local DSH extensions:
+Before enabling it, replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install pairing token shown in the FAAR dashboard. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
 
-- `ctx.faar.status()`
-- `ctx.faar.tap(x, y)`
-- `ctx.faar.swipe(x1, y1, x2, y2, durationMs)`
-- `ctx.faar.connect()` / `ctx.faar.close()`
-- `ctx.faar.videoConnected`, `ctx.faar.framesReceived`, `ctx.faar.lastVideoAt`
+Configuration fields:
 
-It emits `faar/video-frame` on the DSH context. Each event is `{ ptsUs, flags, data }`; `data` is the original H.264 access unit as a Node Buffer. Downstream model adapters must decode or forward H.264 to a compatible video input. This plugin does not turn frames into screenshots and does not claim that an AI model has received the video.
+- `token`: required FAAR pairing token
+- `videoPort`: default `18765`
+- `commandPort`: default `18766`
+- `commandTimeoutMs`: default `5000`
 
-The `faar.status` command reports Android capture, accessibility, socket, and received-frame status. Touch methods are exposed only to trusted local DSH extensions, not as public chat commands.
+## Video transport boundary
 
-## Scope
+The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and counts incoming frames. It emits each original frame on the DSH context as `faar/video-frame` with `{ ptsUs, flags, data }`, where `data` is a Node Buffer.
 
-This package establishes the local DSH transport and extension API. It does **not** automatically make every AI model accept video. The selected model adapter must support video input or an explicit real-time frame-ingestion pipeline. MediaProjection and AccessibilityService permissions remain user-controlled.
+**Important:** this transport is real H.264 video, not screenshots, but this package does not yet decode H.264 into model-readable image attachments or a native video content block. Therefore `faar_status` can confirm DSH is receiving video bytes, but it does not yet give the model visual perception of those frames. That decoder/attachment bridge is the next required integration step. The selected model route must support image input for frame-based perception; generic text-only models cannot inspect the video.
 
-The package also exports a Koishi `Config` schema for the pairing token and local ports.
+## Build
+
+GitHub Actions runs syntax checks, transport tests, DSH tool-registration tests, npm packaging, and artifact upload.
