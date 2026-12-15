@@ -608,7 +608,7 @@ export function apply(ctx) {
     const dshaPrompt = [
       'You are controlling the physical Android display through the existing DSH Android computer-use integration.',
       'On cycle 1 only, call mcp__dsha-android__android_control using its registered schema to begin a bounded phone-control task; do not repeat begin on later cycles.',
-      'In each cycle call mcp__dsha-android__android_screenshot and inspect the returned image. Use mcp__dsha-android__android_get_state or android_node when semantic state is useful.',
+      'In each cycle call mcp__dsha-android__android_screenshot and inspect the returned image. Use mcp__dsha-android__android_get_state or mcp__dsha-android__android_node when semantic state is useful.',
       'Perform at most one small, reversible action per cycle using mcp__dsha-android__android_click or mcp__dsha-android__android_swipe and their registered schemas. Do not use dsh-tool-vscreen: this workflow owns the physical main display.',
       'If the screen is unclear, the device is disconnected, a permission dialog appears, or the next action could purchase, delete, send, publish, change account/security settings, or otherwise cause an irreversible effect, do not act; explain and stop.',
       'Never guess coordinates. Use only coordinates grounded in the latest screenshot or semantic node data. After an action, take a fresh screenshot before deciding again.',
@@ -624,7 +624,7 @@ export function apply(ctx) {
     ].join(' ')
     const autoPrompt = [
       'Choose exactly one control route for this session; never mix routes within a cycle.',
-      'If the existing mcp__dsha-android__android_screenshot, android_click, and android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with android_control, inspect each cycle with android_screenshot, optionally use android_get_state/android_node, take at most one reversible action, and finish the task on the final cycle. Do not call any skypilot_watch_* or skypilot_tap/skypilot_swipe tools in this route.',
+      'If the existing mcp__dsha-android__android_screenshot, android_click, and android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with android_control, inspect each cycle with android_screenshot, optionally use mcp__dsha-android__android_get_state/mcp__dsha-android__android_node, take at most one reversible action, and finish the task on the final cycle. Do not call any skypilot_watch_* or skypilot_tap/skypilot_swipe tools in this route.',
       'If the DSH Android tools are unavailable, use the SkyPilot ADB route: check/start the observer, analyze recent frames, unlock SkyPilot input before the first action, and use only SkyPilot tap/swipe tools.',
       'Control only the physical main display. Do not use dsh-tool-vscreen. Follow the selected route’s safety rules and never guess coordinates.',
       'If a route becomes unavailable after selection, stop and report the problem instead of switching control routes mid-session.',
