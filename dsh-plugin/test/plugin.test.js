@@ -102,7 +102,7 @@ after(async () => {
 })
 
 test('exports a DSH plugin and registers the Android agent tools', async () => {
-  assert.equal(plugin.name, 'feiyu-android-agent-toolkit')
+  assert.equal(plugin.name, 'feiyu-android-agent-runtime')
   assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
