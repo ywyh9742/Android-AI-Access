@@ -55,7 +55,7 @@ class MainActivity:Activity() {
   }
   card {
    addView(label("本机连接与配对",18f,Color.WHITE,true))
-   addView(label("视频：127.0.0.1:18765 · H.264\n指令：127.0.0.1:18766 · JSON Lines",13f,muted))
+   addView(label("视频：127.0.0.1:18765 · H.264\n画面帧：127.0.0.1:18767 · JPEG\n指令：127.0.0.1:18766 · JSON Lines",13f,muted))
    addView(label("配对密钥（仅本机显示）",12f,muted,true))
    val token=PairingStore.token(this@MainActivity)
    addView(label(token,13f,Color.rgb(173,208,255)).apply { typeface=Typeface.MONOSPACE; setTextIsSelectable(true) })
