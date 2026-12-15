@@ -101,11 +101,23 @@ class FaarHomeActivity : Activity() {
   body.addView(grid,lp())
 
   val hero=LinearLayout(this).apply{
-   orientation=1;setPadding(dp(17),dp(16),dp(17),dp(16))
-   background=android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,heroEnd,navColor)).apply{cornerRadius=dp(20).toFloat()}
+   orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(18),dp(16),dp(10),dp(14))
+   background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(
+    if(selectedTheme=="ocean") Color.rgb(24,57,91) else if(bg==Color.BLACK) Color.rgb(25,39,59) else Color.rgb(221,235,251),
+    heroStart,heroEnd,navColor
+   )).apply{cornerRadius=dp(24).toFloat();setStroke(dp(1),Color.argb(65,blue))}
+   elevation=dp(5).toFloat()
   }
-  hero.addView(t("DEVICE AGENT PLATFORM",9f,blue,true))
-  hero.addView(t("让 AI 安全地理解并操作 Android。",17f,white,true).apply{setPadding(0,dp(5),0,dp(2))})
+  val heroCopy=LinearLayout(this).apply{orientation=1}
+  heroCopy.addView(t("FEIYU  /  DEVICE INTELLIGENCE",9f,blue,true))
+  heroCopy.addView(t("让 AI 真正理解\n并操作 Android。",18f,white,true).apply{setPadding(0,dp(7),0,dp(5))})
+  heroCopy.addView(t("A native runtime for intelligent agents.",10f,muted))
+  hero.addView(heroCopy,LinearLayout.LayoutParams(0,-2,1f))
+  hero.addView(ImageView(this).apply{
+   setImageResource(R.drawable.faar_hero_art)
+   scaleType=ImageView.ScaleType.FIT_CENTER
+   alpha=0.96f
+  },LinearLayout.LayoutParams(dp(112),dp(112)))
   body.addView(hero,lp().apply{topMargin=dp(18)})
 
   section("运行状态","")
@@ -117,15 +129,16 @@ class FaarHomeActivity : Activity() {
  }
  private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
   val tile=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,Color.rgb((Color.red(surface)*0.94).toInt(),(Color.green(surface)*0.96).toInt(),(Color.blue(surface)*0.98).toInt()))).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),if(selectedTheme=="ocean") Color.rgb(34,57,82) else Color.rgb(35,43,55))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
-  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=rounded(navColor,12)},LinearLayout.LayoutParams(dp(38),dp(42)))
+  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,navColor)).apply{cornerRadius=dp(13).toFloat();setStroke(dp(1),Color.argb(48,blue))}},LinearLayout.LayoutParams(dp(42),dp(46)))
   val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(8),0,0,0)}
   labels.addView(t(title,14f,white,true))
   labels.addView(t(subtitle,10f,muted))
   tile.addView(labels)
+  tile.elevation=dp(3).toFloat()
   return tile
  }
  private fun statusPill(label:String,ready:Boolean):LinearLayout {
-  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=rounded(surface,13);elevation=dp(2).toFloat()}
+  val pill=LinearLayout(this).apply{orientation=1;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.argb(35,blue))};elevation=dp(3).toFloat()}
   pill.addView(t(label,10f,muted,true))
   pill.addView(t(if(ready) "● 正常" else "○ 未启用",10f,if(ready) Color.rgb(91,219,165) else muted,true))
   return pill
