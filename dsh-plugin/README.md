@@ -1,27 +1,27 @@
-# Feiyu Android Agent Toolkit (FAAT)
+# Feiyu Android Agent Runtime (FAAR)
 
 **Android device control, visual perception, and agent-driven task automation for DSH.**
 
-Feiyu Android Agent Toolkit connects DSH to an Android device over an already-authorized ADB Wireless debugging connection. It does not install an APK.
+Feiyu Android Agent Runtime connects DSH to an Android device over an already-authorized ADB Wireless debugging connection. It does not install an APK.
 
 ## Autonomous mode (0.7.0)
 
-The current DSH root Agent can be driven through the public `ctx.agents.currentInitiator()` and `agent.followup()` APIs. `skypilot_autopilot_start` captures that exact live Agent and schedules bounded follow-up turns. The selected backend determines which Android control tools are used and whether Feiyu Android Agent Toolkit's own touch input is unlocked. Each turn is instructed to inspect recent buffered frames, perform at most one small reversible action, and verify the result. The default is 20 cycles with a 6-second pause; limits are 1–120 cycles and 3–30 seconds. The loop stops and relocks touch input on a stop request, iteration limit, plugin error, or unload. Use `skypilot_autopilot_status` to inspect it and `skypilot_autopilot_stop` as an emergency stop.
+The current DSH root Agent can be driven through the public `ctx.agents.currentInitiator()` and `agent.followup()` APIs. `skypilot_autopilot_start` captures that exact live Agent and schedules bounded follow-up turns. The selected backend determines which Android control tools are used and whether Feiyu Android Agent Runtime's own touch input is unlocked. Each turn is instructed to inspect recent buffered frames, perform at most one small reversible action, and verify the result. The default is 20 cycles with a 6-second pause; limits are 1–120 cycles and 3–30 seconds. The loop stops and relocks touch input on a stop request, iteration limit, plugin error, or unload. Use `skypilot_autopilot_status` to inspect it and `skypilot_autopilot_stop` as an emergency stop.
 
 ## Unified Android backend (0.7.0)
 
 `skypilot_autopilot_start` accepts `controlBackend`:
 
-- `auto` (default): prefer the already-installed `dsha-computer-use-android` MCP tools for the physical main display; fall back to Feiyu Android Agent Toolkit's own ADB observer and input tools only when those DSH tools are unavailable in the active Agent session.
-- `dsha`: use the existing DSH Android tools only. Feiyu Android Agent Toolkit's own ADB touch input remains locked.
-- `adb`: use the standalone Feiyu Android Agent Toolkit ADB implementation.
+- `auto` (default): prefer the already-installed `dsha-computer-use-android` MCP tools for the physical main display; fall back to Feiyu Android Agent Runtime's own ADB observer and input tools only when those DSH tools are unavailable in the active Agent session.
+- `dsha`: use the existing DSH Android tools only. Feiyu Android Agent Runtime's own ADB touch input remains locked.
+- `adb`: use the standalone Feiyu Android Agent Runtime ADB implementation.
 
 The DSH-native route asks the Agent to use the registered `mcp__dsha-android__android_screenshot`, `android_get_state`, `android_node`, `android_click`, and `android_swipe` tools with their live schemas. It deliberately does not use `dsh-tool-vscreen`, because the current game workflow is defined around the physical main display. No private DSHA HTTP endpoint is guessed or called by this integration. The DSH-native route depends on those tools being loaded into the same Agent session; it is not yet a merged package containing the Android-control plugin itself.
 
-The stop tool halts future Feiyu Android Agent Toolkit cycles and locks Feiyu Android Agent Toolkit's own ADB input. It cannot revoke a separate DSHA MCP tool call already running inside the current Agent turn. The DSH-native path therefore asks the Agent to close its phone-control task after the current turn becomes idle; do not treat this as a hard interrupt for an in-flight DSHA action.
+The stop tool halts future Feiyu Android Agent Runtime cycles and locks Feiyu Android Agent Runtime's own ADB input. It cannot revoke a separate DSHA MCP tool call already running inside the current Agent turn. The DSH-native path therefore asks the Agent to close its phone-control task after the current turn becomes idle; do not treat this as a hard interrupt for an in-flight DSHA action.
 
 
-This is a bounded agent loop, not a guarantee of unattended success: the selected DSH model must support vision and have the Feiyu Android Agent Toolkit tools available. The model decides whether to act. Keep the phone awake and ADB connected. Stop immediately if the UI enters an unexpected or sensitive state.
+This is a bounded agent loop, not a guarantee of unattended success: the selected DSH model must support vision and have the Feiyu Android Agent Runtime tools available. The model decides whether to act. Keep the phone awake and ADB connected. Stop immediately if the UI enters an unexpected or sensitive state.
 
 ## Full engineering diagnostic (0.7.0)\n\nRun `skypilot_full_diagnostic` before relying on screen capture. It checks ADB binary availability, authorized device state, actual screenshot capture, PNG validation and bounds, DSH `saveImages` normalization, and the actual returned attachment media type. It never assumes the requested MIME type is the stored MIME type. The report labels unsupported DSHA entity-screen and MediaProjection routes explicitly instead of guessing private endpoints or silently pretending they work. A `POLICY_BLOCKED` response is reported as a platform restriction and is never bypassed. The diagnostic is read-only and leaves touch locked. Passing simulated CI tests is not a substitute for this on-device diagnostic. This diagnostic does not certify Agent API semantics, Android background survival, game compatibility, or long-duration stability; those require host integration and real-device soak tests.\n\n## Expanded engineering checks (0.7.0)\n\nThe read-only `skypilot_full_diagnostic` now additionally checks the Node runtime/platform, PNG decoder and encoder availability, worker file presence, temporary-directory write/read/delete capability, memory telemetry, touch pre-unlock environment, and explicit device-selection configuration. Screenshot and rolling-frame attachment paths validate the actual returned MIME type and dimensions rather than trusting the requested input metadata. The diagnostic is deliberately non-destructive: it does not clear old cache directories, change Android permissions, kill unrelated processes, or unlock touch. Checks that depend on an actual device or DSH host are reported as skipped/unavailable when they cannot be verified.\n\n## Main workflow
 
@@ -39,7 +39,7 @@ Screenshot attachments are converted to clean RGB PNG (without an alpha channel)
 
 Touch input starts locked unless `SKYPILOT_ALLOW_INPUT=1` is present in the DSH process environment. Alternatively, call `skypilot_input_unlock` after the user explicitly requests device control; this unlock lasts only for the current plugin process. Call `skypilot_input_lock` to lock it immediately. Tap and swipe coordinates are validated against current screen dimensions. Always analyze recent frames before acting, use short bounded gestures, and re-check the screen after each action.
 
-Feiyu Android Agent Toolkit does not run a separate model process. Autonomous mode repeatedly wakes the existing DSH Agent through its public Agent API; each turn is still executed by the configured DSH model and tool loop.
+Feiyu Android Agent Runtime does not run a separate model process. Autonomous mode repeatedly wakes the existing DSH Agent through its public Agent API; each turn is still executed by the configured DSH model and tool loop.
 
 ## Android setup
 
@@ -63,7 +63,7 @@ Set `SKYPILOT_ADB` if ADB is not on PATH. Set `SKYPILOT_DEVICE_SERIAL` when mult
 The GitHub Actions workflow tests, packs, and publishes a versioned `.tgz` release when plugin files change. Download the newest release asset and install it into the intended DSH profile:
 
 ```sh
-dsh plugin --profile <your-profile> add /absolute/path/to/feiyu-android-agent-toolkit-<version>.tgz
+dsh plugin --profile <your-profile> add /absolute/path/to/feiyu-android-agent-runtime-<version>.tgz
 ```
 
 Restart that DSH profile after updating.
