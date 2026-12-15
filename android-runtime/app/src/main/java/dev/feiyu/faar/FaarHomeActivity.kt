@@ -74,59 +74,66 @@ class FaarHomeActivity : Activity() {
   }
   shell.requestApplyInsets()
   when(id) { "device"->device(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
-  listOf("home" to "总览","device" to "设备","ai" to "AI","plugins" to "扩展","settings" to "设置").forEach { (key,title)->
+  listOf("home" to "首页","device" to "运行","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
  }
  private fun overview() {
-  // Keep the home screen as a launchpad: frequent actions first, details on their own pages.
-  val top=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
-  val mark=TextView(this).apply{text="F";textSize=22f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD);background=rounded(blue,13)}
-  top.addView(mark,LinearLayout.LayoutParams(dp(42),dp(42)))
-  val name=LinearLayout(this).apply{orientation=1;setPadding(dp(10),0,0,0)}
-  name.addView(t("FAAR",20f,white,true))
-  name.addView(t("ANDROID AGENT RUNTIME",8f,muted,true))
-  top.addView(name,LinearLayout.LayoutParams(0,-2,1f))
-  top.addView(t("●  "+if(BridgeServer.isRunning()) "在线" else "待机",10f,if(BridgeServer.isRunning()) Color.rgb(91,219,165) else muted,true))
-  body.addView(top,lp().apply{bottomMargin=dp(18)})
+  // Editorial hierarchy: runtime first, then AI and connectors, preferences last.
+  val top=LinearLayout(this).apply{orientation=1}
+  val brand=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
+  val brandText=LinearLayout(this).apply{orientation=1}
+  brandText.addView(t("FAAR",25f,white,true))
+  brandText.addView(t("ANDROID AGENT RUNTIME",9f,muted,true))
+  brand.addView(brandText,LinearLayout.LayoutParams(0,-2,1f))
+  brand.addView(t(if(BridgeServer.isRunning()) "● 运行中" else "○ 待启动",11f,if(BridgeServer.isRunning()) Color.rgb(91,196,148) else muted,true))
+  top.addView(brand)
+  top.addView(t("让 AI 接入 Android 原生设备能力。",12f,muted).apply{setPadding(0,dp(5),0,0)})
+  body.addView(top,lp().apply{bottomMargin=dp(25)})
 
-  section("常用面板","")
-  val grid=LinearLayout(this).apply{orientation=1}
-  val row1=LinearLayout(this).apply{orientation=0}
-  row1.addView(quickTile("设备控制","屏幕 · 触控","▣"){show("device")},LinearLayout.LayoutParams(0,dp(94),1f).apply{rightMargin=dp(6)})
-  row1.addView(quickTile("AI 接入","模型 · 协作","✳"){show("ai")},LinearLayout.LayoutParams(0,dp(94),1f).apply{leftMargin=dp(6)})
-  val row2=LinearLayout(this).apply{orientation=0}
-  row2.addView(quickTile("插件扩展","DSH · MCP","◇"){show("plugins")},LinearLayout.LayoutParams(0,dp(94),1f).apply{rightMargin=dp(6)})
-  row2.addView(quickTile("控制台","实时画面 · 配对","⌘"){startActivity(Intent(this,MainActivity::class.java))},LinearLayout.LayoutParams(0,dp(94),1f).apply{leftMargin=dp(6)})
-  grid.addView(row1);grid.addView(row2,lp().apply{topMargin=dp(10)})
-  body.addView(grid,lp())
-
-  val hero=LinearLayout(this).apply{
-   orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(18),dp(16),dp(10),dp(14))
-   background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(
-    if(selectedTheme=="ocean") Color.rgb(24,57,91) else if(bg==Color.BLACK) Color.rgb(25,39,59) else Color.rgb(221,235,251),
-    heroStart,heroEnd,navColor
-   )).apply{cornerRadius=dp(24).toFloat();setStroke(dp(1),0x4163A7FF.toInt())}
-   elevation=dp(5).toFloat()
+  section("设备运行","屏幕采集、实时画面与交互会话")
+  val primary=LinearLayout(this).apply {
+   orientation=1; setPadding(dp(17),dp(16),dp(17),dp(15))
+   background=rounded(surface,17)
   }
-  val heroCopy=LinearLayout(this).apply{orientation=1}
-  heroCopy.addView(t("FEIYU  /  DEVICE INTELLIGENCE",9f,blue,true))
-  heroCopy.addView(t("让 AI 真正理解\n并操作 Android。",18f,white,true).apply{setPadding(0,dp(7),0,dp(5))})
-  heroCopy.addView(t("A native runtime for intelligent agents.",10f,muted))
-  hero.addView(heroCopy,LinearLayout.LayoutParams(0,-2,1f))
-  hero.addView(ImageView(this).apply{
-   setImageResource(R.drawable.faar_hero_art)
-   scaleType=ImageView.ScaleType.FIT_CENTER
-   alpha=0.96f
-  },LinearLayout.LayoutParams(dp(112),dp(112)))
-  body.addView(hero,lp().apply{topMargin=dp(18)})
+  val state=ProjectionService.isRunning
+  primary.addView(t(if(state) "会话已启动" else "设备尚未接入",17f,white,true))
+  primary.addView(t(if(state) "屏幕画面正在采集。本机服务状态可在实时会话中查看。" else "启动屏幕采集后，已配对的 Agent 才能读取画面并调用授权的交互能力。",11f,muted).apply{setPadding(0,dp(5),0,dp(13))})
+  val action=android.widget.Button(this).apply {
+   text=if(state) "打开实时会话" else "进入设备运行"
+   isAllCaps=false; textSize=13f; setTextColor(Color.WHITE)
+   background=rounded(blue,11); setPadding(dp(12),dp(4),dp(12),dp(4))
+   setOnClickListener { if(state) startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java)) else show("device") }
+  }
+  primary.addView(action,LinearLayout.LayoutParams(-1,dp(44)))
+  body.addView(primary,lp())
+
+  section("工作区","按任务进入，不把设置和运行操作混在一起")
+  dashboardEntry("AI 服务","模型配置 · 多 AI 协作","ai")
+  dashboardEntry("连接器","DSH · Agent 接入 · 扩展能力","plugins")
+  dashboardEntry("设备权限","无障碍 · 后台运行 · 系统授权","device")
+  dashboardEntry("偏好设置","外观 · 视频质量 · 显示选项","settings")
 
   section("运行状态","")
   val states=LinearLayout(this).apply{orientation=0}
-  states.addView(statusPill("采集",ProjectionService.isRunning),LinearLayout.LayoutParams(0,-2,1f).apply{rightMargin=dp(5)})
-  states.addView(statusPill("无障碍",FaarAccessibilityService.active!=null),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(3);rightMargin=dp(3)})
-  states.addView(statusPill("桥接",BridgeServer.isRunning()),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(5)})
-  body.addView(states,lp().apply{topMargin=dp(8)})
+  states.addView(statusPill("屏幕采集",ProjectionService.isRunning),LinearLayout.LayoutParams(0,-2,1f).apply{rightMargin=dp(5)})
+  states.addView(statusPill("交互服务",FaarAccessibilityService.active!=null),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(3);rightMargin=dp(3)})
+  states.addView(statusPill("本机桥接",BridgeServer.isRunning()),LinearLayout.LayoutParams(0,-2,1f).apply{leftMargin=dp(5)})
+  body.addView(states,lp())
+ }
+ private fun dashboardEntry(title:String,detail:String,target:String) {
+  val item=LinearLayout(this).apply {
+   orientation=0; gravity=Gravity.CENTER_VERTICAL
+   setPadding(dp(14),dp(13),dp(12),dp(13))
+   background=rounded(surface,13); isClickable=true; isFocusable=true
+   setOnClickListener{show(target)}
+  }
+  val labels=LinearLayout(this).apply{orientation=1}
+  labels.addView(t(title,14f,white,true))
+  labels.addView(t(detail,10f,muted))
+  item.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
+  item.addView(t("›",23f,muted))
+  body.addView(item,lp().apply{bottomMargin=dp(7)})
  }
  private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
   val tile=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,Color.rgb((Color.red(surface)*0.94).toInt(),(Color.green(surface)*0.96).toInt(),(Color.blue(surface)*0.98).toInt()))).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),if(selectedTheme=="ocean") Color.rgb(34,57,82) else Color.rgb(35,43,55))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
@@ -145,11 +152,11 @@ class FaarHomeActivity : Activity() {
   return pill
  }
  private fun device() {
-  header("设备控制","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
-  status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机控制桥",BridgeServer.isRunning())
+  header("设备运行","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
+  status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机交互服务",BridgeServer.isRunning())
   automationConsent()
-  card("打开设备控制台","完整屏幕视频、实时预览、配对密钥与控制操作","OPEN CONSOLE"){startActivity(Intent(this,MainActivity::class.java))}
-  card("无障碍授权","在 Android 系统设置中启用 FAAR Touch Control","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  card("打开实时会话","屏幕采集、画面预览、配对信息与交互状态","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
+  card("无障碍授权","在 Android 系统设置中启用 FAAR 交互服务","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   card("应用权限详情","查看 Android 管理的权限与特殊访问","SYSTEM SETTINGS"){openAppSettings()}
   section("本机接口","仅供本机可信客户端使用")
   info("视频流","127.0.0.1:18765 · H.264"); info("画面帧","127.0.0.1:18767 · JPEG"); info("控制指令","127.0.0.1:18766 · JSON Lines")
@@ -194,7 +201,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun plugins() {
   header("插件与扩展","EXTENSION ECOSYSTEM","让不同 Agent 接入同一套原生能力，而不是把模型写进核心。")
-  card("FAAR for DSH","DSH 适配方向：把屏幕读取与设备控制能力提供给 DSH Agent。","DSH CONNECTOR"){dialog("FAAR for DSH","这是独立连接器方向。此处不代表插件已自动安装或已连接；实际状态以 DSH 端安装与握手结果为准。")}
+  card("FAAR for DSH","DSH 适配方向：把屏幕读取与设备运行能力提供给 DSH Agent。","DSH CONNECTOR"){dialog("FAAR for DSH","这是独立连接器方向。此处不代表插件已自动安装或已连接；实际状态以 DSH 端安装与握手结果为准。")}
   section("扩展目录","明确区分规划中与已可用")
   info("MCP 通用连接器","规划中 · 面向支持 MCP 的 Agent")
   info("OpenClaw 适配器","规划中 · 独立适配层")
