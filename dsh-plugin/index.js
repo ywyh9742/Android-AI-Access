@@ -506,7 +506,7 @@ export function apply(ctx) {
         if (header.subarray(4, 8).toString('ascii') !== 'ftyp') throw new Error('Android screenrecord did not produce a valid MP4 container.')
         await run(FFMPEG, [
           '-hide_banner', '-loglevel', 'error', '-i', videoPath,
-          '-vf', `fps=${fps},scale=w='min(1280,iw)':h=-2`,
+          '-vf', `fps=${fps},scale=1280:1280:force_original_aspect_ratio=decrease`,
           '-frames:v', String(maxFrames), '-vsync', '0', framePattern,
         ], { signal: exec.signal, timeoutMs: 20000, maxBytes: 1024 * 1024 })
         const names = (await fs.readdir(directory)).filter(name => /^frame-\d{3}\.png$/.test(name)).sort()
