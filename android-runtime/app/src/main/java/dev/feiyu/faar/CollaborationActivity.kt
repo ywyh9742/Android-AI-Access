@@ -142,7 +142,7 @@ class CollaborationActivity : Activity() {
         setPadding(0,10,0,10); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
-        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(Color.WHITE); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(14).toFloat() }; setOnClickListener { action() } }
+        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(Color.WHITE); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
