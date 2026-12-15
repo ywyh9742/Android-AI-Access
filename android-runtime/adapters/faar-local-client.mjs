@@ -11,7 +11,7 @@ const MAX_COMMAND_LINE = 8192;
 export class FaarLocalClient extends EventEmitter {
   constructor({ token, host = "127.0.0.1", videoPort = 18765, commandPort = 18766, framePort = 18767, commandTimeoutMs = 5000 }) {
     super();
-    if (typeof token !== "string" || token.length < 20) throw new Error("A valid FAAR pairing token is required");
+    if (typeof token !== "string" || !/^[a-f0-9]{48}$/i.test(token)) throw new Error("A valid 48-character FAAR pairing token is required");
     if (host !== "127.0.0.1" && host !== "::1" && host !== "localhost") {
       throw new Error("FAAR only supports loopback connections");
     }
@@ -40,7 +40,7 @@ export class FaarLocalClient extends EventEmitter {
       this.emit("videoClose");
     });
     socket.on("error", error => this.#reportError(error));
-    socket.on("connect", () => this.emit("videoConnect"));
+    socket.on("connect", () => { socket.write(this.token + "\\n"); this.emit("videoConnect"); });
     return socket;
   }
 
@@ -110,6 +110,7 @@ export class FaarLocalClient extends EventEmitter {
         error ? reject(error) : resolve(value);
       };
       socket.setTimeout(timeoutMs, () => finish(new Error("FAAR frame snapshot timed out")));
+      socket.on("connect", () => socket.write(this.token + "\\n"));
       socket.on("error", error => finish(error));
       socket.on("data", chunk => {
         buffer = buffer.length ? Buffer.concat([buffer, chunk]) : Buffer.from(chunk);
