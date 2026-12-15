@@ -80,6 +80,8 @@ class MainActivity:Activity() {
  override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; agreementAccepted=hasAcceptedAgreement(); if(agreementAccepted) buildDashboard() else buildAgreementGate() }
  override fun onResume() {
   super.onResume()
+  NativeCapabilityRuntime.initialize()
+  NativeCapabilityRuntime.refresh()
   agreementAccepted=hasAcceptedAgreement()
   if(agreementAccepted && ::statusText.isInitialized) refreshStatus()
   if(agreementAccepted) { previewActive=true; mainHandler.post(previewLoop) }
