@@ -1,47 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp"
-    android:viewportWidth="108" android:viewportHeight="108">
-
-    <!-- Deep enamel medallion -->
-    <path android:fillColor="#071426"
-        android:pathData="M54,9A45,45 0,1 0,54 99A45,45 0,1 0,54 9Z"/>
-    <path android:fillColor="#102C49"
-        android:pathData="M54,14A40,40 0,1 0,54 94A40,40 0,1 0,54 14Z"/>
-    <path android:fillColor="#0B1C32"
-        android:pathData="M54,19A35,35 0,1 0,54 89A35,35 0,1 0,54 19Z"/>
-
-    <!-- Precision machined concentric rim -->
-    <path android:fillColor="#00000000" android:strokeColor="#8DCBFA"
-        android:strokeAlpha="0.72" android:strokeWidth="1.2"
-        android:pathData="M54,12A42,42 0,1 0,54 96A42,42 0,1 0,54 12Z"/>
-    <path android:fillColor="#00000000" android:strokeColor="#416F9B"
-        android:strokeAlpha="0.9" android:strokeWidth="0.8"
-        android:pathData="M54,21A33,33 0,1 0,54 87A33,33 0,1 0,54 21Z"/>
-
-    <!-- Orbit / signal path -->
-    <path android:fillColor="#00000000" android:strokeColor="#63C8FF"
-        android:strokeWidth="1.7" android:strokeLineCap="round"
-        android:pathData="M24,62C28,34 51,20 77,27C89,30 95,39 96,48"/>
-    <path android:fillColor="#00000000" android:strokeColor="#A8DFFF"
-        android:strokeAlpha="0.8" android:strokeWidth="1.1"
-        android:pathData="M17,55C21,76 38,89 57,90"/>
-
-    <!-- Faceted agent mark -->
-    <path android:fillColor="#DCEEFF"
-        android:pathData="M43,73L54,35L63,35L77,73L66,73L63,63L48,63L45,73Z"/>
-    <path android:fillColor="#6EBEFF"
-        android:pathData="M48,59L63,59L58,43L54,43Z"/>
-    <path android:fillColor="#163B5D"
-        android:pathData="M53,56L59,56L56,47Z"/>
-    <path android:fillColor="#A8DFFF"
-        android:pathData="M39,78L69,78L66,82L42,82Z"/>
-
-    <!-- Small luminous connection points -->
-    <path android:fillColor="#BCEBFF"
-        android:pathData="M22,33A3,3 0,1 0,22 39A3,3 0,1 0,22 33Z"/>
-    <path android:fillColor="#69CFFF"
-        android:pathData="M88,43A3.5,3.5 0,1 0,88 50A3.5,3.5 0,1 0,88 43Z"/>
-    <path android:fillColor="#7DD8FF"
-        android:pathData="M35,84A2,2 0,1 0,35 88A2,2 0,1 0,35 84Z"/>
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#DCEBFA"
+        android:pathData="M31,27H77V39H45V49H69V61H45V81H31Z" />
+    <path
+        android:fillColor="#6FADE8"
+        android:pathData="M45,49H69V61H45Z" />
+    <path
+        android:fillColor="#9FC8F0"
+        android:pathData="M45,69H62V81H45Z" />
 </vector>
