@@ -10,6 +10,7 @@ import android.media.MediaFormat
 import android.os.Handler
 import android.os.HandlerThread
 import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -23,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * newest decoded video frame as a bounded JPEG snapshot for image-capable DSH
  * models. The primary H.264 stream remains the continuous video source.
  */
-class FrameSnapshotBridge(private val width: Int, private val height: Int) {
+class FrameSnapshotBridge(private val width: Int, private val height: Int, private val pairingToken: String) {
     companion object {
         const val PORT = 18767
         private const val MAX_JPEG_BYTES = 4 * 1024 * 1024
@@ -154,6 +155,17 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
         socket.use { client ->
             try {
                 client.soTimeout = 2000
+                val auth = java.io.ByteArrayOutputStream()
+                val input = client.getInputStream()
+                while (auth.size() < 128) {
+                    val value = input.read()
+                    if (value < 0) return@use
+                    if (value == 10) break
+                    auth.write(value)
+                }
+                val supplied = auth.toString(Charsets.UTF_8.name()).removeSuffix("\r")
+                if (!MessageDigest.isEqual(supplied.toByteArray(Charsets.UTF_8), pairingToken.toByteArray(Charsets.UTF_8))) return@use
+                client.soTimeout = 0
                 val frame = latestJpeg
                 val fresh = frame != null && System.currentTimeMillis() - latestTimestampMs <= 5000
                 val timestamp = if (fresh) latestTimestampMs else 0L
