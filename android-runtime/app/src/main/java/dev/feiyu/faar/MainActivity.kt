@@ -77,7 +77,13 @@ class MainActivity:Activity() {
  private var agreementAccepted=false
  private val bg=Color.rgb(13,18,29); private val panel=Color.rgb(25,33,49)
  private val accent=Color.rgb(104,164,255); private val muted=Color.rgb(166,181,204)
- override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; agreementAccepted=hasAcceptedAgreement(); if(agreementAccepted) buildDashboard() else buildAgreementGate() }
+ override fun onCreate(savedInstanceState:Bundle?) {
+  super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg
+  agreementAccepted=hasAcceptedAgreement()
+  if(intent.getBooleanExtra("open_ai_center",false) && agreementAccepted) buildAiCenter()
+  else if(intent.getBooleanExtra("open_developer",false) && agreementAccepted) buildDeveloperMode()
+  else if(agreementAccepted) buildDashboard() else buildAgreementGate()
+ }
  override fun onResume() {
   super.onResume()
   NativeCapabilityRuntime.initialize()

@@ -1,0 +1,110 @@
+package dev.feiyu.faar
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Bundle
+import android.provider.Settings
+import android.view.Gravity
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+
+class FaarHomeActivity : Activity() {
+ private val bg=Color.rgb(9,15,28); private val surface=Color.rgb(19,29,48)
+ private val blue=Color.rgb(99,167,255); private val white=Color.rgb(238,244,255); private val muted=Color.rgb(151,169,196)
+ private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
+ override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=Color.rgb(14,23,39); show(intent.getStringExtra("page") ?: "home") }
+ private fun show(id:String) {
+  page=id
+  val shell=LinearLayout(this).apply { orientation=1; setBackgroundColor(bg) }
+  val scroll=ScrollView(this)
+  body=LinearLayout(this).apply { orientation=1; setPadding(dp(20),dp(20),dp(20),dp(28)) }
+  scroll.addView(body); shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(Color.rgb(14,23,39)); setPadding(dp(5),dp(7),dp(5),dp(7)) }
+  shell.addView(nav,LinearLayout.LayoutParams(-1,dp(62))); setContentView(shell)
+  when(id) { "device"->device(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
+  listOf("home" to "总览","device" to "设备","ai" to "AI","plugins" to "扩展","settings" to "设置").forEach { (key,title)->
+   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f))
+  }
+ }
+ private fun overview() {
+  brand()
+  val hero=LinearLayout(this).apply { orientation=1; setPadding(dp(20),dp(22),dp(20),dp(22)); background=rounded(Color.rgb(22,52,91),24) }
+  hero.addView(t("ANDROID AGENT RUNTIME",10f,blue,true))
+  hero.addView(t("让 AI 真正理解\n并操作 Android。",28f,white,true))
+  hero.addView(t("屏幕感知、设备交互与 Agent 接入，统一在本机完成。",13f,Color.rgb(193,211,237)))
+  body.addView(hero,lp().apply{bottomMargin=dp(18)})
+  section("工作台","按任务分区，不再把所有功能堆在首页")
+  card("设备控制","屏幕采集、实时画面、触控授权与本机配对","DEVICE RUNTIME"){show("device")}
+  card("AI 接入中心","模型服务、自定义端点与多 AI 协作","MODEL & AGENT"){show("ai")}
+  card("插件与扩展","连接器状态、扩展方向与安全规则","ECOSYSTEM"){show("plugins")}
+  card("设置与安全","应用偏好、权限、隐私和开发者选项","PREFERENCES"){show("settings")}
+  section("运行状态","读取当前 Android 实际状态")
+  status("屏幕采集",ProjectionService.isRunning)
+  status("无障碍控制",FaarAccessibilityService.active!=null)
+  status("本机控制桥",BridgeServer.isRunning())
+  body.addView(t("所有采集与设备操作均需用户主动授权。",11f,muted))
+ }
+ private fun device() {
+  header("设备控制","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
+  status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机控制桥",BridgeServer.isRunning())
+  card("打开设备控制台","完整屏幕视频、实时预览、配对密钥与控制操作","OPEN CONSOLE"){startActivity(Intent(this,MainActivity::class.java))}
+  card("无障碍授权","在 Android 系统设置中启用 FAAR Touch Control","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  card("应用权限详情","查看 Android 管理的权限与特殊访问","SYSTEM SETTINGS"){openAppSettings()}
+  section("本机接口","仅供本机可信客户端使用")
+  info("视频流","127.0.0.1:18765 · H.264"); info("画面帧","127.0.0.1:18767 · JPEG"); info("控制指令","127.0.0.1:18766 · JSON Lines")
+ }
+ private fun ai() {
+  header("AI 接入中心","MODEL & AGENT","模型是可替换的推理端；FAAR 核心负责 Android 原生设备能力。")
+  card("配置 AI 服务","管理 API 地址、模型 ID 与本机加密保存的密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
+  card("多 AI 协作室","多个模型独立分析、交叉质疑，再形成修订结论","MULTI-AGENT"){startActivity(Intent(this,CollaborationActivity::class.java))}
+  section("接入原则","模型服务与设备能力分离")
+  info("密钥保护","API Key 使用 Android Keystore 加密后保存在本机。")
+  info("网络边界","模型请求会直接发送至你配置的服务商；大陆可达性取决于服务商与网络。")
+  info("成本透明","多模型讨论会产生服务商 API 费用，FAAR 不提供免费推理额度。")
+  info("自定义服务","支持配置兼容接口与自建 Agent 网关。")
+ }
+ private fun plugins() {
+  header("插件与扩展","EXTENSION ECOSYSTEM","让不同 Agent 接入同一套原生能力，而不是把模型写进核心。")
+  card("FAAR for DSH","DSH 适配方向：把屏幕读取与设备控制能力提供给 DSH Agent。","DSH CONNECTOR"){dialog("FAAR for DSH","这是独立连接器方向。此处不代表插件已自动安装或已连接；实际状态以 DSH 端安装与握手结果为准。")}
+  section("扩展目录","明确区分规划中与已可用")
+  info("MCP 通用连接器","规划中 · 面向支持 MCP 的 Agent")
+  info("OpenClaw 适配器","规划中 · 独立适配层")
+  info("自定义 Agent 网关","规划中 · HTTP / WebSocket")
+  info("第三方能力适配器","规划中 · 声明权限、数据流与兼容版本")
+  section("安全规则","扩展不能绕过核心安全边界")
+  info("来源校验","目录来源、版本、签名与 SHA-256 校验。")
+  info("权限声明","安装前展示权限、用途、风险等级和数据去向。")
+  info("可撤销","支持停用、撤销授权与版本回退设计。")
+ }
+ private fun settings() {
+  header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
+  section("系统与权限","Android 系统管理的授权")
+  card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
+  card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  card("通知设置","管理 FAAR 通知权限与通知渠道","NOTIFICATIONS"){if(android.os.Build.VERSION.SDK_INT>=26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName)) else openAppSettings()}
+  section("开发者选项","默认保持简洁，按需展开")
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE); val enabled=prefs.getBoolean("developer_mode",false)
+  card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}
+  section("隐私与关于","重要信息始终容易找到")
+  card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
+  card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者与研究人员。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
+  info("版本","FAAR Android Runtime · 0.2.0")
+ }
+ private fun brand(){ body.addView(t("◈  FAAR",23f,white,true)); body.addView(t("FEIYU ANDROID AGENT RUNTIME",9f,muted,true)); body.addView(t("DEVICE AGENT PLATFORM",10f,blue,true)); body.addView(t("你的 Android Agent 工作台",27f,white,true)); body.addView(t("把设备能力组织起来，让 AI 与 Android 以清晰、可控的方式协作。",13f,muted)) }
+ private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,10f,blue,true));body.addView(t(title,27f,white,true));body.addView(t(desc,13f,muted))}
+ private fun section(a:String,b:String){body.addView(t(a,17f,white,true).apply{setPadding(0,dp(17),0,dp(3))});body.addView(t(b,11f,muted))}
+ private fun card(a:String,b:String,tag:String,click:()->Unit){val box=LinearLayout(this).apply{orientation=1;setPadding(dp(15),dp(14),dp(15),dp(14));background=rounded(surface,17);isClickable=true;isFocusable=true;setOnClickListener{click()}};box.addView(t(tag,9f,blue,true));box.addView(t(a,16f,white,true));box.addView(t(b,12f,muted));body.addView(box,lp().apply{topMargin=dp(9)})}
+ private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=1;setPadding(dp(14),dp(11),dp(14),dp(11));background=rounded(surface,14)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
+ private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(surface,13)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
+ private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(this).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
+ private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
+ private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(c);if(bold)setTypeface(typeface,Typeface.BOLD);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
+ private fun rounded(c:Int,r:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(r).toFloat()}
+ private fun lp()=LinearLayout.LayoutParams(-1,-2)
+ private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+}
