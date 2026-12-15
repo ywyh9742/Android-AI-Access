@@ -46,7 +46,7 @@ Tap and swipe coordinates are validated against the current screen dimensions. A
 3. Connect with `faar_connect` using the separate device connection endpoint, not the pairing port.
 4. Verify with `faar_device_status`.
 
-Set `FAAR_ADB` if ADB is not on `PATH`. Set `FAAR_DEVICE_SERIAL` when multiple devices are connected. These names remain unchanged for compatibility.
+Set `FAAR_ADB` if ADB is not on `PATH`. Set `FAAR_DEVICE_SERIAL` when multiple devices are connected. These are the current FAAR environment-variable names; the former SkyPilot-prefixed names are not supported.
 
 ## Install
 
