@@ -45,14 +45,126 @@ data class CapabilityRuntimeState(
 )
 
 /**
- * Implementations wrap one or more native Android APIs. discover() must be
- * cheap and side-effect free. inspect() must re-check live availability and
- * permission/session state immediately before dispatch.
+ * One adapter may publish many related capabilities. discover() must be cheap
+ * and side-effect free. inspect() re-checks live permission/session state.
  */
 interface NativeCapabilityAdapter {
     val info: CapabilityAdapterInfo
     fun discover(): List<AndroidCapability>
     fun inspect(capabilityId: String): AndroidCapability?
+    fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult
+}
+
+/** A receipt is bound to one exact invocation and can be consumed only once. */
+class CapabilityApproval internal constructor(
+    internal val fingerprint: String,
+    internal val generation: Long
+) {
+    private val consumed = AtomicBoolean(false)
+    internal fun consume(): Boolean = consumed.compareAndSet(false, true)
+}
+
+/**
+ * Shared capability runtime. It deliberately contains no one-off file/share/
+ * notification implementations: grouped adapters provide those behind this
+ * stable contract and can be added without changing the core.
+ */
+class NativeCapabilityBus(
+    private val clock: () -> Long = { System.currentTimeMillis() }
+) {
+    private val lock = ReentrantReadWriteLock()
+    private val adapters = LinkedHashMap<String, NativeCapabilityAdapter>()
+    private val owners = LinkedHashMap<String, String>()
+    private val states = LinkedHashMap<String, CapabilityRuntimeState>()
+    private var generation: Long = 0
+
+    fun registerAdapter(adapter: NativeCapabilityAdapter) = lock.write {
+        require(adapter.info.id.isNotBlank()) { "Adapter id must not be blank" }
+        require(!adapters.containsKey(adapter.info.id)) {
+            "Adapter already registered: ${adapter.info.id}"
+        }
+        val discovered = adapter.discover()
+        val ids = discovered.map { it.id }
+        require(ids.none { it.isBlank() }) { "Capability id must not be blank" }
+        require(ids.size == ids.toSet().size) {
+            "Adapter ${adapter.info.id} returned duplicate capability ids"
+        }
+        val conflicts = ids.filter { owners.containsKey(it) }
+        require(conflicts.isEmpty()) {
+            "Capabilities already owned by another adapter: ${conflicts.joinToString()}"
+        }
+
+        adapters[adapter.info.id] = adapter
+        discovered.forEach { capability ->
+            val live = adapter.inspect(capability.id) ?: capability.copy(
+                availability = CapabilityAvailability.UNAVAILABLE,
+                availabilityReason = "Adapter did not return live capability state."
+            )
+            require(live.id == capability.id) { "Adapter returned mismatched capability identity." }
+            owners[capability.id] = adapter.info.id
+            states[capability.id] = CapabilityRuntimeState(live, adapter.info, clock())
+        }
+        generation++
+    }
+
+    fun unregisterAdapter(adapterId: String): Boolean = lock.write {
+        if (adapters.remove(adapterId) == null) return@write false
+        val removed = owners.filterValues { it == adapterId }.keys.toList()
+        removed.forEach {
+            owners.remove(it)
+            states.remove(it)
+        }
+        generation++
+        true
+    }
+
+    /** Re-discover all adapters as one registry generation. */
+    fun refresh(): List<CapabilityRuntimeState> = lock.write {
+        val nextOwners = LinkedHashMap<String, String>()
+        val nextStates = LinkedHashMap<String, CapabilityRuntimeState>()
+        adapters.values.forEach { adapter ->
+            adapter.discover().forEach { capability ->
+                require(capability.id.isNotBlank()) { "Capability id must not be blank" }
+                require(!nextOwners.containsKey(capability.id)) {
+                    "Duplicate capability id discovered: ${capability.id}"
+                }
+                val live = adapter.inspect(capability.id) ?: capability.copy(
+                    availability = CapabilityAvailability.UNAVAILABLE,
+                    availabilityReason = "Adapter no longer exposes this capability."
+                )
+                require(live.id == capability.id) { "Adapter returned mismatched capability identity." }
+                nextOwners[capability.id] = adapter.info.id
+                nextStates[capability.id] = CapabilityRuntimeState(live, adapter.info, clock())
+            }
+        }
+        owners.clear()
+        owners.putAll(nextOwners)
+        states.clear()
+        states.putAll(nextStates)
+        generation++
+        states.values.toList()
+    }
+
+    fun snapshot(): List<CapabilityRuntimeState> = lock.read { states.values.toList() }
+
+    fun generation(): Long = lock.read { generation }
+
+    /**
+     * Call only after the host UI has displayed the exact invocation and the
+     * user has explicitly confirmed it.
+     */
+    fun approve(invocation: CapabilityInvocation): CapabilityApproval = lock.read {
+        val owner = owners[invocation.capabilityId]
+            ?: throw IllegalArgumentException("Unknown capability: ${invocation.capabilityId}")
+        val adapter = adapters[owner]
+            ?: throw IllegalStateException("Capability adapter is unavailable: $owner")
+        val live = adapter.inspect(invocation.capabilityId)
+            ?: throw IllegalStateException("Adapter no longer exposes this capability.")
+        val error = validationError(live, invocation)
+        require(error == null) { error?.second ?: "Invalid invocation" }
+        CapabilityApproval(fingerprint(invocation, generation), generation)
+    }
+
     fun invoke(
         invocation: CapabilityInvocation,
         approval: CapabilityApproval? = null
@@ -70,10 +182,10 @@ interface NativeCapabilityAdapter {
                 ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
             )
 
-        val validationError = validationError(live, invocation)
-        if (validationError != null) {
+        val error = validationError(live, invocation)
+        if (error != null) {
             return@read CapabilityInvocationResult(
-                ExecutionStatus.NOT_STARTED, validationError.second, errorCode = validationError.first
+                ExecutionStatus.NOT_STARTED, error.second, errorCode = error.first
             )
         }
 
@@ -114,15 +226,6 @@ interface NativeCapabilityAdapter {
         }
     }
 
-    private fun validateInvocation(
-        capability: AndroidCapability,
-        invocation: CapabilityInvocation
-    ) {
-        require(validationError(capability, invocation) == null) {
-            validationError(capability, invocation)?.second ?: "Invalid invocation"
-        }
-    }
-
     private fun validationError(
         capability: AndroidCapability,
         invocation: CapabilityInvocation
@@ -146,7 +249,7 @@ interface NativeCapabilityAdapter {
         invocation: CapabilityInvocation
     ): Boolean =
         capability.access != CapabilityAccess.READ ||
-            capability.risk >= RiskLevel.HIGH ||
+            capability.risk.ordinal >= RiskLevel.HIGH.ordinal ||
             invocation.dataEgress.isNotEmpty()
 
     private fun fingerprint(invocation: CapabilityInvocation, generation: Long): String {
