@@ -5,6 +5,8 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 ## Implemented
 - First-launch agreement gate: users must open the full user agreement, return to the gate, and explicitly accept the current agreement version before entering the dashboard.
 - Dashboard for capture and AccessibilityService status, start/stop controls, connection details, and pairing token.
+- Initial AI connection center catalog for DeepSeek, Alibaba Cloud Model Studio/Qwen, Zhipu BigModel, Moonshot/Kimi, SiliconFlow, Volcano Ark, Baidu Qianfan, Tencent Hunyuan, OpenAI, Anthropic, Gemini, and custom OpenAI-compatible endpoints.
+- Provider profiles include regional endpoint defaults, model ID fields, official console links, and locally encrypted API-key storage backed by Android Keystore.
 - User-approved MediaProjection capture with MediaCodec AVC/H.264 encoding.
 - Framed H.264 access units over loopback TCP `127.0.0.1:18765`.
 - Android MediaCodec decodes the same H.264 stream and exposes the newest JPEG frame on `127.0.0.1:18767` for image-capable DSH tools.
@@ -14,7 +16,7 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 - No ADB, root, Shizuku, USB debugging, or developer-options dependency.
 
 ## Security and validation
-The first-launch agreement is versioned (`1.0.0`) and its acceptance is stored locally; increment the version when the agreement materially changes so users are asked again. The agreement describes the developer/research audience, user authorization duties, AI automation risks, third-party components, privacy, and responsibility boundaries. Both listeners bind to loopback only. MediaProjection consent is required for every capture session. Never share the pairing token or expose these ports through a proxy. Cloud CI compilation is not device validation: cross-process DSH/proot connectivity, decoding, Android vendor behavior, and end-to-end AI control remain to be verified on a device. Debug APK is for engineering testing, not Play Store distribution.
+The first-launch agreement is versioned (`1.0.0`) and its acceptance is stored locally; increment the version when the agreement materially changes so users are asked again. The agreement describes the developer/research audience, user authorization duties, AI automation risks, third-party components, privacy, and responsibility boundaries. Both listeners bind to loopback only. MediaProjection consent is required for every capture session. Never share the pairing token or expose these ports through a proxy. The AI connection center currently stores provider settings and encrypted API keys locally; it does not yet execute model requests, download external Agent connectors, or install plugins into DSH. Baidu Qianfan and Tencent Hunyuan are marked as platform-specific because authentication and endpoint formats may vary by product/API version. China-mainland users should prefer mainland service endpoints; international providers may be unreachable without supported network access. Cloud CI compilation is not device validation: cross-process DSH/proot connectivity, decoding, Android vendor behavior, and end-to-end AI control remain to be verified on a device. Debug APK is for engineering testing, not Play Store distribution.
 
 Build via `.github/workflows/faar-android-apk.yml`.
 
