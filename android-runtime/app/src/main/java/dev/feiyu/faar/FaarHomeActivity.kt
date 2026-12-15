@@ -25,8 +25,7 @@ class FaarHomeActivity : Activity() {
   super.onCreate(savedInstanceState)
   selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
   applyPalette()
-  window.statusBarColor=bg; window.navigationBarColor=navColor
-  if(android.os.Build.VERSION.SDK_INT>=26) window.decorView.systemUiVisibility=if(selectedTheme!="ocean" && (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO) (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
+  applyWindowPalette()
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
   if(legal.getString("accepted_version","")!="1.0.0") {
    android.app.AlertDialog.Builder(this)
@@ -42,8 +41,7 @@ class FaarHomeActivity : Activity() {
   if (::body.isInitialized) {
    selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
    applyPalette()
-   window.statusBarColor=bg
-   window.navigationBarColor=navColor
+   applyWindowPalette()
    show(page)
   }
  }
@@ -195,13 +193,21 @@ class FaarHomeActivity : Activity() {
   val active=selectedTheme==key
   val box=LinearLayout(this).apply { orientation=0; gravity=Gravity.CENTER_VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15); isClickable=true; isFocusable=true; minimumHeight=dp(66); setOnClickListener {
    getSharedPreferences("faar_settings",MODE_PRIVATE).edit().putString("appearance",key).apply()
-   selectedTheme=key; applyPalette(); show("settings")
+   selectedTheme=key; applyPalette(); applyWindowPalette(); show("settings")
   } }
   val labels=LinearLayout(this).apply { orientation=1 }
   labels.addView(t(name,14f,white,true)); labels.addView(t(desc,11f,muted))
   box.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
   box.addView(t(if(active) "✓ 已选择" else "选择",11f,if(active) blue else muted,true))
   body.addView(box,lp().apply { topMargin=dp(8) })
+ }
+ private fun applyWindowPalette() {
+  window.statusBarColor=bg
+  window.navigationBarColor=navColor
+  val lightSystem=selectedTheme!="ocean" &&
+   (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO
+  window.decorView.systemUiVisibility=if(lightSystem)
+   (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
  }
  private fun applyPalette() {
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
