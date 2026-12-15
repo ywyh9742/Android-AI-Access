@@ -219,7 +219,7 @@ function assertCoordinate(value, limit, name) {
   }
 }
 
-export const name = 'dsh-skypilot'
+export const name = 'feiyu-operator'
 export const inject = ['tools', 'attachments', 'agents']
 
 export function apply(ctx) {
