@@ -23,5 +23,8 @@
     "h264",
     "accessibility",
     "faar"
-  ]
+  ],
+  "scripts": {
+    "test": "node --test test.mjs"
+  }
 }
