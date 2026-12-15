@@ -126,6 +126,10 @@ class BridgeServer private constructor(private val context: Context) {
                 .put("videoPort", 18765)
                 .put("commandPort", PORT)
             "tap" -> {
+                if (!automationAllowed()) {
+                    return JSONObject().put("ok", false).put("error", "user_consent_required")
+                        .put("message", "Enable paired-client automation in FAAR device settings first.")
+                }
                 val x = request.optDouble("x", Double.NaN).toFloat()
                 val y = request.optDouble("y", Double.NaN).toFloat()
                 if (!x.isFinite() || !y.isFinite() || x < 0 || y < 0) {
@@ -136,6 +140,10 @@ class BridgeServer private constructor(private val context: Context) {
                 }
             }
             "swipe" -> {
+                if (!automationAllowed()) {
+                    return JSONObject().put("ok", false).put("error", "user_consent_required")
+                        .put("message", "Enable paired-client automation in FAAR device settings first.")
+                }
                 val x1 = request.optDouble("x1", Double.NaN).toFloat()
                 val y1 = request.optDouble("y1", Double.NaN).toFloat()
                 val x2 = request.optDouble("x2", Double.NaN).toFloat()
@@ -151,6 +159,10 @@ class BridgeServer private constructor(private val context: Context) {
             else -> JSONObject().put("ok", false).put("error", "unsupported_action")
         }
     }
+
+    private fun automationAllowed(): Boolean =
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("allow_paired_automation", false)
 
     private fun stopInternal() {
         running.set(false)
