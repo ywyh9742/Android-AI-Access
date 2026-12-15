@@ -4,7 +4,7 @@ import net from "node:net";
 import { once } from "node:events";
 import { FaarLocalClient } from "./faar-local-client.mjs";
 
-const TEST_TOKEN = TEST_TOKEN;
+const TEST_TOKEN = "0123456789abcdef0123456789abcdef0123456789abcdef";
 
 test("FAAR command client authenticates and correlates JSON-line responses", async () => {
   const server = net.createServer(socket => {
@@ -40,7 +40,7 @@ test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () =
     let auth = "";
     socket.on("data", chunk => {
       auth += chunk.toString("utf8");
-      const newline = auth.indexOf("\\n");
+      const newline = auth.indexOf("\n");
       if (newline < 0) return;
       assert.equal(auth.slice(0, newline), TEST_TOKEN);
       const header = Buffer.alloc(16);
