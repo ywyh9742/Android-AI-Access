@@ -5,8 +5,23 @@
   "type": "module",
   "main": "index.js",
   "exports": "./index.js",
-  "files": ["index.js", "README.md"],
-  "engines": {"node": ">=20"},
-  "peerDependencies": {"koishi": "^4.18.0"},
-  "keywords": ["dsh", "android", "screen-stream", "h264", "accessibility", "faar"]
+  "files": [
+    "index.js",
+    "faar-local-client.mjs",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "koishi": "^4.18.0"
+  },
+  "keywords": [
+    "dsh",
+    "android",
+    "screen-stream",
+    "h264",
+    "accessibility",
+    "faar"
+  ]
 }
