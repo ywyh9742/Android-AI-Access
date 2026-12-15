@@ -149,6 +149,11 @@ class MainActivity:Activity() {
   root.addView(label("FAAR",30f,Color.WHITE,true))
   root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
   card {
+   addView(label("多 AI 协作室",18f,Color.WHITE,true))
+   addView(label("让已配置的多个模型先独立回答，再阅读彼此观点、互相质疑并修订结论。",13f,muted))
+   button("进入多 AI 协作室",accent) { startActivity(Intent(this,CollaborationActivity::class.java)) }
+  }
+  card {
    addView(label("AI 接入中心",18f,Color.WHITE,true))
    addView(label("管理模型 API 与 Agent 连接器。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
    button("打开 AI 接入中心",accent) { buildAiCenter() }
