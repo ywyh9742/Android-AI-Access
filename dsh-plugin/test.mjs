@@ -19,7 +19,7 @@ test("FAAR command client authenticates and correlates JSON-line responses", asy
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const port = server.address().port;
-  const client = new FaarLocalClient({ token: "0123456789abcdef0123456789abcdef", commandPort: port });
+  const client = new FaarLocalClient({ token: "0123456789abcdef0123456789abcdef0123456789abcdef", commandPort: port });
   try {
     client.connectCommands();
     await once(client, "commandConnect");
@@ -43,7 +43,7 @@ test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () =
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const client = new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef",
+    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
     videoPort: server.address().port
   });
   try {
@@ -61,7 +61,7 @@ test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () =
 
 test("FAAR client rejects non-loopback hosts", () => {
   assert.throws(() => new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef",
+    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
     host: "0.0.0.0"
   }), /loopback/);
 });
@@ -79,7 +79,7 @@ test("FAAR latest-frame client reads timestamp and JPEG payload", async () => {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const client = new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef",
+    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
     framePort: server.address().port
   });
   try {
@@ -103,7 +103,7 @@ test("FAAR latest-frame client rejects an empty frame", async () => {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const client = new FaarLocalClient({
-    token: "0123456789abcdef0123456789abcdef",
+    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
     framePort: server.address().port
   });
   try {
@@ -127,7 +127,7 @@ test("plugin registers model-callable status and touch tools", () => {
     on: (event, callback) => handlers.set(event, callback)
   };
   applyPlugin(ctx, {
-    token: "0123456789abcdef0123456789abcdef",
+    token: "0123456789abcdef0123456789abcdef0123456789abcdef",
     videoPort: 18765,
     commandPort: 18766,
     commandTimeoutMs: 1000
