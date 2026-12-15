@@ -1,7 +1,7 @@
 {
   "name": "dsh-skypilot",
-  "version": "0.6.0",
-  "description": "Comprehensive Android visual agent and read-only engineering diagnostics",
+  "version": "0.7.0",
+  "description": "Unified DSH Android gameplay automation using native DSH control tools or standalone ADB",
   "type": "module",
   "main": "index.js",
   "files": [
