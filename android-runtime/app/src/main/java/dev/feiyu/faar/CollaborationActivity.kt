@@ -29,7 +29,7 @@ class CollaborationActivity : Activity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
-        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(36,36,36,48) }
+        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(22,24,22,34) }
         scroll.addView(root); setContentView(scroll)
         addText("多 AI 协作室",26f,Color.WHITE,true)
         addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
@@ -142,7 +142,7 @@ class CollaborationActivity : Activity() {
         setPadding(0,10,0,10); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
-        val b=Button(this).apply { text=value; isAllCaps=false; setTextColor(Color.WHITE); backgroundTintList=android.content.res.ColorStateList.valueOf(color); setOnClickListener { action() } }
+        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(Color.WHITE); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(14).toFloat() }; setOnClickListener { action() } }
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
