@@ -16,3 +16,8 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 Both listeners bind to loopback only. MediaProjection consent is required for every capture session. Never share the pairing token or expose these ports through a proxy. Cloud CI compilation is not device validation: cross-process DSH/proot connectivity, decoding, Android vendor behavior, and end-to-end AI control remain to be verified on a device. Debug APK is for engineering testing, not Play Store distribution.
 
 Build via `.github/workflows/faar-android-apk.yml`.
+
+
+## Debug APK upgrades and pairing migration
+
+GitHub Actions preserves the debug signing key between builds so later APKs can be installed as in-place updates. The first CI build created before this signing-key cache may have a different signature. If Android refuses an update from that earlier build, copy the 48-character pairing token from the old dashboard before uninstalling it, install the new APK, then paste the old token into **迁移旧版本配对密钥** and import it. This keeps the DSH pairing configuration valid.
