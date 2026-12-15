@@ -622,12 +622,14 @@ export function apply(ctx) {
       'Before the first SkyPilot tap or swipe, call skypilot_input_unlock. Otherwise perform at most one small, reversible tap or swipe based only on the newest observed frame. After acting, analyze again before another action.',
       'If no useful action is needed, report the current state and wait for the next cycle. Never guess coordinates.',
     ].join(' ')
-    const prompt = state.controlBackend === 'dsha' ? dshaPrompt : state.controlBackend === 'adb' ? adbPrompt : [
-      'Prefer the existing DSH Android computer-use tools when they are available: mcp__dsha-android__android_screenshot, android_get_state, android_node, android_click, and android_swipe.',
-      'Use the registered tool schemas; control only the physical main display and do not use dsh-tool-vscreen.',
-      'If those DSH Android tools are unavailable in this agent session, fall back to the SkyPilot ADB observer and controls described below.',
-      adbPrompt,
+    const autoPrompt = [
+      'Choose exactly one control route for this session; never mix routes within a cycle.',
+      'If the existing mcp__dsha-android__android_screenshot, android_click, and android_swipe tools are available, use the DSH-native route: begin the phone-control task on cycle 1 with android_control, inspect each cycle with android_screenshot, optionally use android_get_state/android_node, take at most one reversible action, and finish the task on the final cycle. Do not call any skypilot_watch_* or skypilot_tap/skypilot_swipe tools in this route.',
+      'If the DSH Android tools are unavailable, use the SkyPilot ADB route: check/start the observer, analyze recent frames, unlock SkyPilot input before the first action, and use only SkyPilot tap/swipe tools.',
+      'Control only the physical main display. Do not use dsh-tool-vscreen. Follow the selected route’s safety rules and never guess coordinates.',
+      'If a route becomes unavailable after selection, stop and report the problem instead of switching control routes mid-session.',
     ].join(' ')
+    const prompt = state.controlBackend === 'dsha' ? dshaPrompt : state.controlBackend === 'adb' ? adbPrompt : autoPrompt
     try {
       while (state.active && state.iterations < state.maxIterations) {
         await state.agent.whenIdle()
@@ -646,7 +648,7 @@ export function apply(ctx) {
       state.reason = error?.message || String(error)
     } finally {
       state.active = false
-      if (state.controlBackend === 'dsha') {
+      if (state.controlBackend !== 'adb') {
         try {
           await state.agent.whenIdle()
           state.agent.followup({
