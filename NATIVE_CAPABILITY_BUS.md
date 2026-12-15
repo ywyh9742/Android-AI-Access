@@ -50,6 +50,15 @@ An adapter may publish multiple related capabilities. The bus owns discovery, id
 6. **Failures are typed.** Missing capability, missing permission, stale approval, platform denial and adapter failure are distinguishable.
 7. **Results do not overclaim.** An adapter reports what it observed; launching an app is not proof that the requested action inside that app succeeded.
 
+## First built-in adapter bundle
+
+`AndroidInteractionAdapter` is the first concrete adapter bundle registered by `NativeCapabilityRuntime`:
+
+- `android.accessibility.control`: wraps the existing tap/swipe gesture methods and reports the AccessibilityService's live enabled state.
+- `android.screen.capture.session.status`: reports whether the existing MediaProjection service is running. It deliberately does not claim to read frames or start a capture session.
+
+The adapter calls the existing service APIs and does not rewrite their implementation or local bridge protocol. Accessibility control is a CONTROL capability and therefore requires a fresh invocation-bound approval through the bus. Screen-session status is read-only.
+
 ## Current implementation
 
 - `CapabilityHub.kt` contains the initial capability descriptors, registry, action preview and execution-report models.
