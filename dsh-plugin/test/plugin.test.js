@@ -125,7 +125,7 @@ test('exposes selectable DSH-native, automatic, and standalone ADB autopilot bac
   const mounted = await mount()
   const schema = mounted.tools.get('skypilot_autopilot_start').parameters.properties.controlBackend
   assert.deepEqual(schema.enum, ['auto', 'dsha', 'adb'])
-  assert.match(schema.description, /existing dsh-computer-use-android tools/)
+  assert.match(schema.description, /existing dsha-computer-use-android tools/)
   assert.equal(mounted.tools.get('skypilot_autopilot_status').output.schema.properties.controlBackend.type, 'string')
   mounted.dispose()
 })
