@@ -189,7 +189,7 @@ class FaarHomeActivity : Activity() {
   section("隐私与关于","重要信息始终容易找到")
   card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
   card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者与研究人员。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
-  info("版本","FAAR Android Runtime · 0.2.0")
+  info("版本","FAAR Android Runtime · 0.2.1")
  }
  private fun appearanceOption(name:String,desc:String,key:String) {
   val active=selectedTheme==key
