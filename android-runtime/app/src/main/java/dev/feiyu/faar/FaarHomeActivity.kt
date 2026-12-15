@@ -363,7 +363,7 @@ class FaarHomeActivity : Activity() {
   val box=LinearLayout(this).apply{
    orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
    setPadding(dp(15),dp(15),dp(13),dp(15))
-   background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.argb(24,white))}
+   background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.argb(24,Color.red(white),Color.green(white),Color.blue(white)))}
    isClickable=true;isFocusable=true;minimumHeight=dp(76);setOnClickListener{click()}
   }
   val labels=LinearLayout(this).apply{orientation=1}
