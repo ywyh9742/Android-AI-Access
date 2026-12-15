@@ -15,6 +15,7 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 - Accessibility gestures require explicit Android Settings authorization.
 - Unified Native Capability Bus foundation: grouped adapters publish capabilities through one discovery, inspection, permission, approval, dispatch, and result contract.
 - Adapter extensions are grouped by Android integration surfaces; adding a capability bundle does not require changing the bus or existing screen-control internals.
+- Permission requirements distinguish runtime grants, special system access, AccessibilityService enablement, and per-session consent; live permission state is authoritative.
 - No ADB, root, Shizuku, USB debugging, or developer-options dependency.
 
 ## Security and validation
