@@ -38,12 +38,14 @@ jobs:
       - name: Verify package contents
         working-directory: dsh-plugin
         run: |
-          tar -tzf dsh-faar-android-runtime-0.1.0.tgz
-          tar -xOf dsh-faar-android-runtime-0.1.0.tgz package/index.js | grep -F 'ctx.tools.register(defineTool'
-          tar -xOf dsh-faar-android-runtime-0.1.0.tgz package/cordis.patch.yml | grep -F 'dsh-faar-android-runtime'
+          PACKAGE="$(find . -maxdepth 1 -name '*.tgz' -print -quit)"
+          test -n "$PACKAGE"
+          tar -tzf "$PACKAGE"
+          tar -xOf "$PACKAGE" package/index.js | grep -F 'ctx.tools.register(defineTool'
+          tar -xOf "$PACKAGE" package/cordis.patch.yml | grep -F 'dsh-faar-android-runtime'
       - uses: actions/upload-artifact@v4
         with:
           name: DSH-FAAR-Android-Runtime-plugin
-          path: dsh-plugin/dsh-faar-android-runtime-0.1.0.tgz
+          path: dsh-plugin/*.tgz
           if-no-files-found: error
           retention-days: 30
