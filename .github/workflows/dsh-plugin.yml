@@ -3,7 +3,11 @@ name: Build and release DSH plugin
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: ['**']
+    paths:
+      - 'dsh-plugin/**'
+      - '.github/workflows/dsh-plugin.yml'
+  pull_request:
     paths:
       - 'dsh-plugin/**'
       - '.github/workflows/dsh-plugin.yml'
@@ -47,6 +51,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Publish or refresh GitHub release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -121,6 +121,15 @@ test('declares explicit object JSON schemas for every registered tool', async ()
   mounted.dispose()
 })
 
+test('exposes selectable DSH-native, automatic, and standalone ADB autopilot backends', async () => {
+  const mounted = await mount()
+  const schema = mounted.tools.get('skypilot_autopilot_start').parameters.properties.controlBackend
+  assert.deepEqual(schema.enum, ['auto', 'dsha', 'adb'])
+  assert.match(schema.description, /existing dsha-computer-use-android tools/)
+  assert.equal(mounted.tools.get('skypilot_autopilot_status').output.schema.properties.controlBackend.type, 'string')
+  mounted.dispose()
+})
+
 test('reports the connected Android device through ADB', async () => {
   const mounted = await mount()
   const result = await mounted.tools.get('skypilot_device_status').execute({}, {
@@ -158,7 +167,7 @@ test('full diagnostic reports actual DSH attachment media type and keeps input l
     signal: new AbortController().signal,
   }))
   assert.equal(result.mode, 'read-only')
-  assert.equal(result.version, '0.6.0')
+  assert.equal(result.version, '0.7.0')
   for (const name of ['runtime_node', 'png_decoder', 'observer_worker_file', 'temporary_storage', 'touch_environment', 'device_selection']) assert.ok(result.checks.some(item => item.name === name), `missing diagnostic check: ${name}`)
   assert.equal(result.checks.find(item => item.name === 'adb_authorized_device').status, 'PASS')
   assert.equal(result.checks.find(item => item.name === 'adb_screenshot_capture').status, 'PASS')
