@@ -73,7 +73,7 @@ class MainActivity:Activity() {
   }
  }
  private val requestCode=4101
- private val agreementVersion="3.0.0"
+ private val agreementVersion="4.0.0"
  private var agreementViewed=false
  private var agreementAccepted=false
  private val bg=Color.rgb(13,18,29); private val panel=Color.rgb(25,33,49)
