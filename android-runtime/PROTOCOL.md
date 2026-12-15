@@ -1,15 +1,19 @@
-# FAAR local H.264 stream protocol (prototype)
+# FAAR local video and command protocol
 
-The Android app starts a loopback-only TCP listener at `127.0.0.1:18765` after the user grants MediaProjection permission. One client may connect at a time.
+Both TCP listeners bind only to `127.0.0.1` and start after the user grants MediaProjection permission. They are not exposed to Wi-Fi/LAN.
 
-Each encoded access unit is sent as:
-- 8-byte signed big-endian presentation timestamp in microseconds
-- 4-byte signed big-endian MediaCodec flags
-- 4-byte signed big-endian payload length
-- exactly `length` bytes of H.264 data
+## H.264 video — TCP 18765
+Each MediaCodec output buffer is framed by a 16-byte big-endian header: signed 64-bit presentation timestamp in microseconds, signed 32-bit MediaCodec flags, signed 32-bit payload length, then exactly that many H.264 bytes. Codec configuration/SPS/PPS buffers retain their original flags. This is raw H.264, not WebRTC or browser-ready video.
 
-Codec-configuration buffers are forwarded with their original MediaCodec flags. Consumers must parse the codec config/SPS/PPS and keyframe flags before decoding. This is a raw framed H.264 stream, not WebRTC and not a browser-ready stream.
+## Authenticated commands — TCP 18766
+Enable FAAR AccessibilityService in Android Settings and start screen capture. The dashboard displays a per-install random 192-bit pairing token. Send one UTF-8 JSON object per line; each request must include the token.
 
-The listener binds to loopback only; it is intentionally not exposed to the LAN. This keeps the first prototype local to the Android device and avoids silently opening a remote-control port. A future authenticated pairing/transport layer is required before LAN or internet access.
+```json
+{"token":"<pairing-token>","action":"status"}
+{"token":"<pairing-token>","action":"tap","x":540,"y":960}
+{"token":"<pairing-token>","action":"swipe","x1":500,"y1":1400,"x2":500,"y2":500,"durationMs":350}
+```
 
-Touch execution is exposed through Android AccessibilityService only after the user explicitly enables it in Android Settings. The current APK prototype does not yet expose a network command endpoint for touch; it is an Android-side execution primitive awaiting the authenticated adapter.
+Coordinates are physical screen pixels from top-left. Swipe duration is clamped to 80–2000 ms. A successful gesture response means Android's AccessibilityService completion callback fired; it does not prove the target app semantically accepted the action. Every command is authenticated. Do not share the token or expose loopback ports through a proxy.
+
+MediaProjection consent is required for each capture session. Touch commands require explicit user enablement of FAAR AccessibilityService.

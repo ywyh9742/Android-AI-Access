@@ -1,58 +1,107 @@
 package dev.feiyu.faar
-
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
 import android.media.projection.MediaProjectionManager
 import android.os.Bundle
 import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 
-class MainActivity : Activity() {
-    private lateinit var status: TextView
-    private val projectionRequest = 4101
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(32, 48, 32, 32)
-        }
-        status = TextView(this).apply {
-            textSize = 16f
-            text = "FAAR：本机屏幕视频运行环境\n视频流：127.0.0.1:18765（H.264，长度前缀帧协议）\n触控：通过系统无障碍服务授权"
-        }
-        layout.addView(status)
-        layout.addView(Button(this).apply {
-            text = "授权并开始屏幕视频"
-            setOnClickListener {
-                val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                startActivityForResult(manager.createScreenCaptureIntent(), projectionRequest)
-            }
-        })
-        layout.addView(Button(this).apply {
-            text = "开启触控无障碍授权"
-            setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
-        })
-        layout.addView(Button(this).apply {
-            text = "停止视频服务"
-            setOnClickListener { stopService(Intent(this@MainActivity, ProjectionService::class.java)); status.append("\n视频服务已停止") }
-        })
-        setContentView(layout)
-    }
-
-    @Deprecated("Legacy result callback is used to keep this app dependency-free")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == projectionRequest && resultCode == RESULT_OK && data != null) {
-            val intent = Intent(this, ProjectionService::class.java).apply {
-                putExtra(ProjectionService.EXTRA_RESULT_CODE, resultCode)
-                putExtra(ProjectionService.EXTRA_RESULT_DATA, data)
-            }
-            startForegroundService(intent)
-            status.append("\n屏幕授权已交给前台服务；本地视频服务启动中。")
-        }
-    }
+class MainActivity:Activity() {
+ private lateinit var root:LinearLayout
+ private lateinit var statusText:TextView
+ private lateinit var videoText:TextView
+ private lateinit var accessText:TextView
+ private val requestCode=4101
+ private val bg=Color.rgb(13,18,29); private val panel=Color.rgb(25,33,49)
+ private val accent=Color.rgb(104,164,255); private val muted=Color.rgb(166,181,204)
+ override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; buildDashboard() }
+ override fun onResume() { super.onResume(); if(::statusText.isInitialized) refreshStatus() }
+ private fun buildDashboard() {
+  val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
+  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(22),dp(20),dp(28)) }
+  scroll.addView(root)
+  root.addView(label("FAAR",30f,Color.WHITE,true))
+  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  card {
+   addView(label("运行总览",18f,Color.WHITE,true))
+   statusText=label("正在读取状态…",13f,muted); addView(statusText)
+   videoText=label("",14f,Color.WHITE,true); addView(videoText)
+   accessText=label("",14f,Color.WHITE,true); addView(accessText)
+  }
+  card {
+   addView(label("屏幕视频",18f,Color.WHITE,true))
+   addView(label("通过 Android 系统授权捕获真实屏幕，编码为 H.264 视频流。",13f,muted))
+   button("授权并启动视频",accent) {
+    val manager=getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+    startActivityForResult(manager.createScreenCaptureIntent(),requestCode)
+   }
+   button("停止视频与控制桥",Color.rgb(75,91,116)) {
+    stopService(Intent(this@MainActivity,ProjectionService::class.java)); refreshStatus()
+   }
+  }
+  card {
+   addView(label("触控控制",18f,Color.WHITE,true))
+   addView(label("启用无障碍后，配对的本机 AI/DSH 客户端可发送 tap 与 swipe 指令。",13f,muted))
+   button("打开无障碍授权设置",accent) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+  }
+  card {
+   addView(label("本机连接与配对",18f,Color.WHITE,true))
+   addView(label("视频：127.0.0.1:18765 · H.264\n指令：127.0.0.1:18766 · JSON Lines",13f,muted))
+   addView(label("配对密钥（仅本机显示）",12f,muted,true))
+   val token=PairingStore.token(this)
+   addView(label(token,13f,Color.rgb(173,208,255)).apply { typeface=Typeface.MONOSPACE; setTextIsSelectable(true) })
+   button("复制配对密钥",Color.rgb(54,73,105)) {
+    val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+    clipboard.setPrimaryClip(ClipData.newPlainText("FAAR pairing token",token))
+    statusText.text="配对密钥已复制。不要分享给不可信设备。"
+   }
+   addView(label("安全提示：两个端口只监听 127.0.0.1，不对局域网开放。每条指令都必须携带配对密钥。",12f,muted))
+  }
+  card {
+   addView(label("运行说明",18f,Color.WHITE,true))
+   addView(label("无需 Root、ADB、Shizuku 或开发者选项。屏幕捕获每次启动均需系统确认。",13f,muted))
+   button("刷新状态",Color.rgb(54,73,105)) { refreshStatus() }
+  }
+  setContentView(scroll); refreshStatus()
+ }
+ private fun refreshStatus() {
+  val video=ProjectionService.isRunning; val access=FaarAccessibilityService.active!=null
+  videoText.text=if(video) "● 视频采集：运行中" else "○ 视频采集：未启动"
+  videoText.setTextColor(if(video) Color.rgb(104,220,164) else muted)
+  accessText.text=if(access) "● 无障碍控制：已连接" else "○ 无障碍控制：未授权 / 未连接"
+  accessText.setTextColor(if(access) Color.rgb(104,220,164) else muted)
+  statusText.text=if(video) "视频端口 18765 · 指令端口 18766 · 控制桥 " + if(BridgeServer.isRunning()) "已监听" else "未监听"
+   else "尚未启动屏幕采集。开启后会同时启动本机指令桥。"
+ }
+ private fun card(content:LinearLayout.()->Unit) {
+  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16)); setBackgroundColor(panel); content() }
+  root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
+ }
+ private fun button(title:String,color:Int,action:()->Unit) {
+  val b=Button(this).apply { text=title; isAllCaps=false; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
+  root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
+ }
+ private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this).apply {
+  text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,Typeface.BOLD); setPadding(0,dp(4),0,dp(4))
+ }
+ private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+ @Deprecated("Legacy result callback retained for compatibility")
+ override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
+  super.onActivityResult(requestCode,resultCode,data)
+  if(requestCode==this.requestCode && resultCode==RESULT_OK && data!=null) {
+   val intent=Intent(this,ProjectionService::class.java).apply {
+    putExtra(ProjectionService.EXTRA_RESULT_CODE,resultCode); putExtra(ProjectionService.EXTRA_RESULT_DATA,data)
+   }
+   startForegroundService(intent); statusText.text="系统授权已收到，正在启动视频与控制服务…"
+  }
+ }
 }

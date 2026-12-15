@@ -1,21 +1,17 @@
 # FAAR Android Runtime
 
-Independent Android application prototype for Feiyu Android Agent Runtime.
+Independent Android application for Feiyu Android Agent Runtime, with an on-device dashboard, screen capture, and authenticated local command bridge.
 
-## Implemented in this source snapshot
-- User-approved Android MediaProjection capture.
-- Hardware AVC/H.264 encoder using a virtual display and MediaCodec surface.
-- Framed H.264 access units streamed over a loopback TCP socket on 127.0.0.1:18765.
-- AccessibilityService registration and gesture-dispatch primitive, gated by the user's explicit Android Settings authorization.
+## Implemented
+- Dashboard for capture and AccessibilityService status, start/stop controls, connection details, and pairing token.
+- User-approved MediaProjection capture with MediaCodec AVC/H.264 encoding.
+- Framed H.264 access units over loopback TCP `127.0.0.1:18765`.
+- Authenticated JSON-lines command bridge at `127.0.0.1:18766`, supporting `status`, `tap`, and `swipe`.
+- Per-install random pairing token shown in the dashboard.
+- Accessibility gestures require explicit Android Settings authorization.
 - No ADB, root, Shizuku, USB debugging, or developer-options dependency.
 
-## Important boundaries
-- This is a prototype, not a validated release APK.
-- The TCP protocol is documented in PROTOCOL.md. It is local-only and has no LAN exposure or remote command API yet.
-- Touch dispatch is currently an in-process Android primitive; the authenticated AI/DSH command bridge is not yet wired.
-- No device test has been performed. Cloud CI compilation is the next gate; Android-version/vendor behavior still needs later validation.
-- MediaProjection consent is required each capture session by Android design.
+## Security and validation
+Both listeners bind to loopback only. MediaProjection consent is required for every capture session. Never share the pairing token or expose these ports through a proxy. Cloud CI compilation is not device validation: cross-process DSH/proot connectivity, decoding, Android vendor behavior, and end-to-end AI control remain to be verified on a device. Debug APK is for engineering testing, not Play Store distribution.
 
-## Build
-GitHub Actions workflow: `.github/workflows/faar-android-apk.yml`.
-It builds `app-debug.apk` and uploads it as a workflow artifact. Debug APK is for engineering verification, not Play Store distribution.
+Build via `.github/workflows/faar-android-apk.yml`.
