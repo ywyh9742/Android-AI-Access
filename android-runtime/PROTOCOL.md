@@ -5,6 +5,9 @@ Both TCP listeners bind only to `127.0.0.1` and start after the user grants Medi
 ## H.264 video — TCP 18765
 Each MediaCodec output buffer is framed by a 16-byte big-endian header: signed 64-bit presentation timestamp in microseconds, signed 32-bit MediaCodec flags, signed 32-bit payload length, then exactly that many H.264 bytes. Codec configuration/SPS/PPS buffers retain their original flags. This is raw H.264, not WebRTC or browser-ready video.
 
+## Latest decoded video frame — TCP 18767
+The APK decodes the same continuous H.264 stream with Android MediaCodec and keeps only the newest JPEG frame in memory. A client opens a loopback TCP connection and receives a 12-byte big-endian header (8-byte capture timestamp in Unix milliseconds, 4-byte JPEG length) followed by the JPEG bytes. Length zero means no decoded frame is available yet. This is a sampled view of the live H.264 stream for image-capable models, not a replacement for the original video transport.
+
 ## Authenticated commands — TCP 18766
 Enable FAAR AccessibilityService in Android Settings and start screen capture. The dashboard displays a per-install random 192-bit pairing token. Send one UTF-8 JSON object per line; each request must include the token.
 
