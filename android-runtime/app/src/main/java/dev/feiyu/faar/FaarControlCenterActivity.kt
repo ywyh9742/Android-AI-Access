@@ -283,7 +283,7 @@ class FaarControlCenterActivity : Activity() {
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。", "allow_paired_voice", prefs)
         section("偏好设置", "不影响 Android 系统权限。")
         val immersive = prefs.getBoolean("immersive_console", true)
-        statusRow("沉浸式全屏", if (immersive) "已开启" else "已关闭", "默认隐藏状态栏和导航栏；从边缘滑动可临时呼出") {
+        statusRow("沉浸式全屏", immersive, "默认隐藏状态栏和导航栏；从边缘滑动可临时呼出") {
             prefs.edit().putBoolean("immersive_console", !immersive).apply()
             applyImmersiveMode()
             render()
