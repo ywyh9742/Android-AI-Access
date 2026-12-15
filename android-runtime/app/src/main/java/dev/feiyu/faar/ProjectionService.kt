@@ -42,6 +42,7 @@ class ProjectionService:Service() {
   width=(width/2)*2; height=(height/2)*2; createChannel()
  }
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
+  if(isRunning) return START_NOT_STICKY
   val n=Notification.Builder(this,CHANNEL).setContentTitle("FAAR 屏幕视频服务运行中")
    .setContentText("H.264 18765 · JPEG 帧 18767 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
   startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
