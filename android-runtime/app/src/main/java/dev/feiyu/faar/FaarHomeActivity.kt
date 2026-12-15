@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 
@@ -45,11 +46,19 @@ class FaarHomeActivity : Activity() {
  }
  private fun overview() {
   brand()
-  val hero=LinearLayout(this).apply { orientation=1; setPadding(dp(20),dp(22),dp(20),dp(22)); background=rounded(Color.rgb(22,52,91),24) }
-  hero.addView(t("ANDROID AGENT RUNTIME",10f,blue,true))
-  hero.addView(t("让 AI 真正理解\n并操作 Android。",28f,white,true))
-  hero.addView(t("屏幕感知、设备交互与 Agent 接入，统一在本机完成。",13f,Color.rgb(193,211,237)))
-  body.addView(hero,lp().apply{bottomMargin=dp(18)})
+  val hero=LinearLayout(this).apply {
+   orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER_VERTICAL
+   setPadding(dp(20),dp(22),dp(12),dp(22))
+   background=android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
+    intArrayOf(Color.rgb(19,48,83),Color.rgb(21,34,62),Color.rgb(18,27,48))).apply{cornerRadius=dp(24).toFloat()}
+  }
+  val copy=LinearLayout(this).apply{orientation=1}
+  copy.addView(t("FEIYU  /  ANDROID RUNTIME",9f,Color.rgb(129,190,255),true))
+  copy.addView(t("让 AI 理解设备，\n也能安全地行动。",23f,white,true).apply{setPadding(0,dp(9),0,dp(8))})
+  copy.addView(t("屏幕感知 · 原生能力 · Agent 协作",11f,Color.rgb(190,210,235)))
+  hero.addView(copy,LinearLayout.LayoutParams(0,-2,1f))
+  hero.addView(ImageView(this).apply{setImageResource(R.drawable.faar_hero_art);scaleType=ImageView.ScaleType.FIT_CENTER},LinearLayout.LayoutParams(dp(112),dp(112)))
+  body.addView(hero,lp().apply{bottomMargin=dp(22)})
   section("工作台","按任务分区，不再把所有功能堆在首页")
   card("设备控制","屏幕采集、实时画面、触控授权与本机配对","DEVICE RUNTIME"){show("device")}
   card("AI 接入中心","模型服务、自定义端点与多 AI 协作","MODEL & AGENT"){show("ai")}
@@ -107,10 +116,34 @@ class FaarHomeActivity : Activity() {
   card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者与研究人员。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
   info("版本","FAAR Android Runtime · 0.2.0")
  }
- private fun brand(){ body.addView(t("◈  FAAR",23f,white,true)); body.addView(t("FEIYU ANDROID AGENT RUNTIME",9f,muted,true)); body.addView(t("DEVICE AGENT PLATFORM",10f,blue,true)); body.addView(t("你的 Android Agent 工作台",27f,white,true)); body.addView(t("把设备能力组织起来，让 AI 与 Android 以清晰、可控的方式协作。",13f,muted)) }
+ private fun brand(){
+  val row=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
+  val mark=TextView(this).apply{text="F";textSize=24f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD);background=rounded(Color.rgb(37,103,180),15)}
+  row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
+  val name=LinearLayout(this).apply{orientation=1;setPadding(dp(11),0,0,0)}
+  name.addView(t("FAAR",21f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME",8f,muted,true))
+  row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
+  body.addView(t("DEVICE AGENT PLATFORM",9f,blue,true))
+  body.addView(t("你的 Android Agent 工作台",25f,white,true).apply{setPadding(0,dp(4),0,dp(5))})
+  body.addView(t("把设备能力组织起来，让 AI 与 Android 以清晰、可控的方式协作。",12f,muted))
+ }
  private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,10f,blue,true));body.addView(t(title,27f,white,true));body.addView(t(desc,13f,muted))}
- private fun section(a:String,b:String){body.addView(t(a,17f,white,true).apply{setPadding(0,dp(17),0,dp(3))});body.addView(t(b,11f,muted))}
- private fun card(a:String,b:String,tag:String,click:()->Unit){val box=LinearLayout(this).apply{orientation=1;setPadding(dp(15),dp(14),dp(15),dp(14));background=rounded(surface,17);isClickable=true;isFocusable=true;setOnClickListener{click()}};box.addView(t(tag,9f,blue,true));box.addView(t(a,16f,white,true));box.addView(t(b,12f,muted));body.addView(box,lp().apply{topMargin=dp(9)})}
+ private fun section(a:String,b:String){
+  val row=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL}
+  row.addView(t(a,16f,white,true),LinearLayout.LayoutParams(0,-2,1f))
+  row.addView(t("FAAR  /  WORKSPACE",8f,Color.rgb(91,119,155),true))
+  body.addView(row,lp().apply{topMargin=dp(20)})
+  body.addView(t(b,11f,muted).apply{setPadding(0,dp(2),0,dp(4))})
+ }
+ private fun card(a:String,b:String,tag:String,click:()->Unit){
+  val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=rounded(surface,18);isClickable=true;isFocusable=true;minimumHeight=dp(82);setOnClickListener{click()}}
+  val glyph=when(tag){"DEVICE RUNTIME","OPEN CONSOLE","ANDROID PERMISSION"->"▣";"MODEL & AGENT","MODEL PROVIDERS","MULTI-AGENT"->"✳";"ECOSYSTEM","DSH CONNECTOR"->"◇";else->"⚙"}
+  box.addView(TextView(this).apply{text=glyph;textSize=21f;gravity=Gravity.CENTER;setTextColor(blue);background=rounded(Color.rgb(28,49,77),14)},LinearLayout.LayoutParams(dp(46),dp(46)))
+  val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(12),0,dp(5),0)}
+  labels.addView(t(a,15f,white,true));labels.addView(t(b,11f,muted))
+  box.addView(labels,LinearLayout.LayoutParams(0,-2,1f));box.addView(t("›",24f,Color.rgb(111,143,183),true))
+  body.addView(box,lp().apply{topMargin=dp(9)})
+ }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=1;setPadding(dp(14),dp(11),dp(14),dp(11));background=rounded(surface,14)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(surface,13)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(this).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
