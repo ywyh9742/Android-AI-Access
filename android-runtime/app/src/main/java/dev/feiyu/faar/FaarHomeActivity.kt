@@ -85,7 +85,8 @@ class FaarHomeActivity : Activity() {
   val accessibilityReady=FaarAccessibilityService.active!=null
   val captureReady=ProjectionService.isRunning
   val bridgeReady=BridgeServer.isRunning()
-  val aiConfigured=getSharedPreferences("faar_ai",MODE_PRIVATE).getString("base_url","")?.isNotBlank()==true
+  val aiPrefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
+  val aiConfigured=listOf("deepseek","qwen","zhipu","moonshot","siliconflow","volcengine","openai","gemini","custom").any { id -> aiPrefs.getString(id+"_base","")?.isNotBlank()==true && aiPrefs.getString(id+"_model","")?.isNotBlank()==true && AiProviderStore.get(this,id).isNotBlank() }
   val next=when {
    !accessibilityReady -> 1
    !batteryReady -> 2
@@ -127,7 +128,7 @@ class FaarHomeActivity : Activity() {
   setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
   setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
   setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
-  setupStep(5,"连接 Agent / DSH","通过连接器把已配置的 Agent 接入 FAAR",bridgeReady,"查看连接器"){show("plugins")}
+  setupStep(5,"确认本机桥接服务","检查本机接口状态，再从 Agent 侧完成配对",bridgeReady,"查看运行状态"){show("device")}
 
   section("工作区","核心能力与偏好设置")
   dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
