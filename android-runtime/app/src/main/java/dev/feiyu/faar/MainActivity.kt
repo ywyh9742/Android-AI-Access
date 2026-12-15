@@ -154,6 +154,11 @@ class MainActivity:Activity() {
    button("打开 AI 接入中心",accent) { buildAiCenter() }
   }
   card {
+   addView(label("设置",18f,Color.WHITE,true))
+   addView(label("常规选项与开发者功能入口。",13f,muted))
+   button("打开设置",Color.rgb(54,73,105)) { buildSettings() }
+  }
+  card {
    addView(label("运行总览",18f,Color.WHITE,true))
    statusText=label("正在读取状态…",13f,muted); addView(statusText)
    videoText=label("",14f,Color.WHITE,true); addView(videoText)
@@ -232,6 +237,73 @@ class MainActivity:Activity() {
   setContentView(scroll); refreshStatus()
  }
 
+ private fun buildSettings() {
+  newRoot()
+  root.addView(label("设置",25f,Color.WHITE,true))
+  card {
+   addView(label("开发者模式",18f,Color.WHITE,true))
+   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+   val enabled=prefs.getBoolean("developer_mode",false)
+   addView(label(if(enabled) "当前：已开启" else "当前：关闭",13f,if(enabled) accent else muted))
+   addView(label("开启后显示协议说明、运行参数、连接器开发文档和扩展插件目录。普通使用界面不会被这些技术内容占据。",13f,muted))
+   buttonIn(this,if(enabled) "关闭开发者模式" else "开启开发者模式",accent) {
+    prefs.edit().putBoolean("developer_mode",!prefs.getBoolean("developer_mode",false)).apply()
+    buildSettings()
+   }
+   if(prefs.getBoolean("developer_mode",false)) {
+    buttonIn(this,"进入开发者中心",Color.rgb(54,73,105)) { buildDeveloperMode() }
+   }
+  }
+  button("返回 FAAR 首页",accent) { buildDashboard() }
+ }
+ private fun buildDeveloperMode() {
+  newRoot()
+  root.addView(label("开发者中心",25f,Color.WHITE,true))
+  root.addView(label("按主题分区。只展开你当前需要查看的内容，避免把所有技术细节堆在首页。",13f,muted))
+  card {
+   addView(label("运行与接口",17f,Color.WHITE,true))
+   developerEntry(this,"运行架构","屏幕采集、H.264 编码、帧预览、无障碍控制和本机桥接的工作关系。")
+   developerEntry(this,"本机通信协议","端口、JSON Lines 指令、配对密钥、视频流与帧快照接口。")
+   developerEntry(this,"权限与安全","MediaProjection、无障碍权限、回环地址限制、配对与风险边界。")
+   developerEntry(this,"日志与故障排查","运行状态、常见连接失败、权限检查和问题报告建议。")
+  }
+  card {
+   addView(label("连接器与插件",17f,Color.WHITE,true))
+   addView(label("FAAR 核心负责设备能力；连接器负责把不同 Agent 平台接入 FAAR。插件不等于模型 API 服务商。",13f,muted))
+   developerEntry(this,"插件目录与状态","查看当前可用、开发中和规划中的连接器。")
+   developerEntry(this,"连接器开发规范","插件清单、权限声明、版本兼容、签名校验和安装流程。")
+  }
+  card {
+   addView(label("扩展与诊断",17f,Color.WHITE,true))
+   developerEntry(this,"自定义端点与本地服务","接入本地模型、局域网服务和自建 Agent 网关。")
+   developerEntry(this,"调试与实验选项","实验功能的启用原则、日志脱敏和安全停止机制。")
+  }
+  button("返回设置",accent) { buildSettings() }
+ }
+ private fun developerEntry(target:LinearLayout,title:String,description:String) {
+  buttonIn(target,title+"  ›",Color.rgb(54,73,105)) { buildDeveloperDetail(title,description) }
+ }
+ private fun buildDeveloperDetail(title:String,description:String) {
+  newRoot()
+  root.addView(label(title,23f,Color.WHITE,true))
+  root.addView(label(description,14f,muted))
+  when(title) {
+   "运行架构" -> root.addView(label("1. Android MediaProjection 在用户授权后采集屏幕。\n2. MediaCodec 将画面编码为 H.264 视频流。\n3. 本机帧桥提供最新解码帧预览，供需要单帧视觉输入的客户端读取。\n4. 无障碍服务执行经用户授权的点击、滑动等操作。\n5. 本机桥接层负责配对校验与指令分发。\n\n视频流与单帧预览是两种不同接口，不应把连续截图描述成视频。",14f,Color.WHITE))
+   "本机通信协议" -> root.addView(label("视频流：127.0.0.1:18765（H.264）\n帧快照：127.0.0.1:18767（JPEG）\n控制指令：127.0.0.1:18766（JSON Lines）\n\n服务仅应绑定回环地址。客户端必须携带配对密钥；不得将端口直接暴露到公网或不可信局域网。协议字段以仓库内接口实现为准。",14f,Color.WHITE))
+   "权限与安全" -> root.addView(label("屏幕采集需要 Android 每次会话授权；触控操作需要用户主动启用 FAAR 无障碍服务。配对密钥只用于本机可信客户端认证。插件应声明所需权限、用途和数据流向；默认最小权限，提供停用与撤销入口。",14f,Color.WHITE))
+   "日志与故障排查" -> root.addView(label("建议按顺序确认：屏幕采集授权状态、ProjectionService 是否运行、无障碍服务是否启用、客户端地址与端口、配对密钥是否一致。日志不得输出 API Key、配对密钥、屏幕敏感内容或完整个人数据。",14f,Color.WHITE))
+   "插件目录与状态" -> {
+    root.addView(label("可用连接器",16f,accent,true))
+    root.addView(label("FAAR for DSH — 已有独立插件包\n用于把 FAAR 的屏幕读取与设备控制能力接入 DSH。",14f,Color.WHITE))
+    root.addView(label("其他连接器方向",16f,accent,true))
+    root.addView(label("MCP 通用客户端连接器 — 规划中\n为支持 MCP 的 Agent 提供统一工具接入。\n\nOpenClaw 连接器 — 规划中\n面向 OpenClaw Agent 的独立适配层。\n\nHome Assistant 连接器 — 规划中\n面向家庭自动化场景，需单独设计设备与实体权限。\n\nTasker / Automate 自动化桥 — 规划中\n用于与 Android 自动化工作流协作。\n\n自定义 Agent HTTP / WebSocket 连接器 — 规划中\n为自建 Agent 或企业网关提供标准接入方式。\n\n以上除 DSH 外均为扩展方向，当前尚未提供可下载插件，不会显示成已安装或可用。",14f,Color.WHITE))
+   }
+   "连接器开发规范" -> root.addView(label("每个连接器应独立打包，并提供：唯一 ID、名称、版本、目标 Agent、FAAR 协议版本、下载地址、SHA-256 / 签名、权限清单、数据流说明和兼容性声明。安装前校验来源与哈希；启用前展示权限；支持停用、更新与回滚。连接器不得直接读取其他插件的密钥。",14f,Color.WHITE))
+   "自定义端点与本地服务" -> root.addView(label("允许开发者配置本机或局域网 Agent 网关。默认不上传屏幕数据到 FAAR 项目服务器；数据实际去向由所连接的 Agent、模型服务和用户配置决定。使用局域网地址时，应明确网络边界并避免开放无认证端口。",14f,Color.WHITE))
+   "调试与实验选项" -> root.addView(label("实验功能应默认关闭，并标明实验状态、风险和兼容范围。提供一键停止采集与控制的入口。调试日志应脱敏；任何插件安装、权限授予和远程控制都必须由用户明确确认。",14f,Color.WHITE))
+  }
+  button("返回开发者中心",accent) { buildDeveloperMode() }
+ }
  private data class AiProvider(val id:String,val name:String,val region:String,val baseUrl:String,val model:String,val consoleUrl:String,val protocol:String,val note:String)
  private val aiProviders=listOf(
   AiProvider("deepseek","DeepSeek","中国大陆","https://api.deepseek.com","deepseek-flash","https://platform.deepseek.com/api_keys","OpenAI 兼容","官方 API；模型名称和可用性以控制台为准。"),
