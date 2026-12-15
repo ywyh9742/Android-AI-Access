@@ -72,14 +72,17 @@ class MainActivity:Activity() {
   }
  }
  private val requestCode=4101
+ private val agreementVersion="1.0.0"
+ private var agreementViewed=false
+ private var agreementAccepted=false
  private val bg=Color.rgb(13,18,29); private val panel=Color.rgb(25,33,49)
  private val accent=Color.rgb(104,164,255); private val muted=Color.rgb(166,181,204)
- override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; buildDashboard() }
+ override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; agreementAccepted=hasAcceptedAgreement(); if(agreementAccepted) buildDashboard() else buildAgreementGate() }
  override fun onResume() {
   super.onResume()
-  if(::statusText.isInitialized) refreshStatus()
-  previewActive=true
-  mainHandler.post(previewLoop)
+  agreementAccepted=hasAcceptedAgreement()
+  if(agreementAccepted && ::statusText.isInitialized) refreshStatus()
+  if(agreementAccepted) { previewActive=true; mainHandler.post(previewLoop) }
  }
  override fun onPause() {
   previewActive=false
@@ -91,6 +94,53 @@ class MainActivity:Activity() {
   mainHandler.removeCallbacks(previewLoop)
   previewExecutor.shutdownNow()
   super.onDestroy()
+ }
+ private fun hasAcceptedAgreement():Boolean = getSharedPreferences("faar_legal",Context.MODE_PRIVATE).getString("accepted_version","")==agreementVersion
+ private fun newRoot():LinearLayout {
+  val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
+  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(22),dp(20),dp(28)) }
+  scroll.addView(root); setContentView(scroll); return root
+ }
+ private fun buildAgreementGate() {
+  agreementViewed=false
+  newRoot()
+  root.addView(label("FAAR",30f,Color.WHITE,true))
+  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  card {
+   addView(label("欢迎使用 FAAR",21f,Color.WHITE,true))
+   addView(label("本软件是面向开发者、研究人员及具备相关技术能力使用者的专业工具，并非面向普通消费者设计。",14f,muted))
+   addView(label("首次使用前，请先打开并阅读用户协议。阅读后返回此页面，方可同意并进入软件。",14f,Color.WHITE))
+   button("查看用户协议",accent) { buildAgreementDocument() }
+   button("同意并继续",Color.rgb(54,73,105),enabled=false) { }
+   button("不同意并退出",Color.rgb(75,91,116)) { finish() }
+  }
+ }
+ private fun buildAgreementDocument() {
+  newRoot()
+  root.addView(label("用户协议与免责声明",23f,Color.WHITE,true))
+  root.addView(label("FAAR（Feiyu Android Agent Runtime）是面向开发者、研究人员及具备相关技术能力使用者的专业技术项目。它提供安卓设备屏幕感知、视频传输、设备操作及 AI 接入能力，不是面向普通消费者设计的日常应用。\\n\\n一、使用者责任\\n使用者应自行了解软件功能，并对自己的安装、配置、授权、部署及实际使用行为负责。使用者必须确保其行为符合所在地法律法规、设备所有者授权及相关平台规则。\\n\\n二、自动化与 AI 风险\\nAI 模型可能产生错误判断或不适当的操作指令。使用者应自行评估并监督自动化操作，对通过本软件发起的点击、滑动、输入及其他设备操作负责。请勿在未经监督的情况下将本软件用于可能造成重大损失或不可逆后果的场景。\\n\\n三、权限与隐私\\n屏幕采集及无障碍控制需要使用者主动授予 Android 系统权限。使用者应确保已取得必要授权，并妥善处理屏幕画面、个人信息、凭据及其他数据。配对密钥不得泄露给不可信对象。\\n\\n四、第三方组件\\nAI 模型、连接器、插件及外部服务可能由第三方独立提供和维护。使用者应自行核实来源、许可、权限及安全性。项目发布者不控制第三方组件的行为、服务可用性或其输出结果。\\n\\n五、软件现状与责任边界\\n本项目按现状提供，可能存在错误、中断或与特定设备、系统版本及第三方服务不兼容的情况。项目发布者不对使用者自行部署、修改、组合或超出项目控制范围的使用结果作出保证。适用法律不允许排除或限制的责任不受本条影响。\\n\\n六、禁止用途\\n不得利用本软件侵犯他人隐私、未经授权控制设备、规避安全措施、破坏服务或从事其他违法活动。\\n\\n继续使用即表示你确认已阅读并理解本协议。若不同意，请退出软件。",14f,Color.WHITE))
+  button("我已阅读，返回",accent) { agreementViewed=true; buildAgreementGateAfterReading() }
+  button("返回并退出",Color.rgb(75,91,116)) { finish() }
+ }
+ private fun buildAgreementGateAfterReading() {
+  newRoot()
+  root.addView(label("FAAR",30f,Color.WHITE,true))
+  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  card {
+   addView(label("用户协议",20f,Color.WHITE,true))
+   addView(label("已打开用户协议。请确认你已阅读并同意全部条款。",14f,muted))
+   button("再次查看用户协议",Color.rgb(54,73,105)) { buildAgreementDocument() }
+   button("同意并继续",accent) {
+    if(agreementViewed) {
+     getSharedPreferences("faar_legal",Context.MODE_PRIVATE).edit().putString("accepted_version",agreementVersion).apply()
+     agreementAccepted=true
+     buildDashboard()
+     previewActive=true
+     mainHandler.post(previewLoop)
+    }
+   }
+   button("不同意并退出",Color.rgb(75,91,116)) { finish() }
+  }
  }
  private fun buildDashboard() {
   val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
@@ -189,8 +239,8 @@ class MainActivity:Activity() {
   val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16)); setBackgroundColor(panel); content() }
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
  }
- private fun button(title:String,color:Int,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
+ private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
+  val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
   root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this@MainActivity).apply {
