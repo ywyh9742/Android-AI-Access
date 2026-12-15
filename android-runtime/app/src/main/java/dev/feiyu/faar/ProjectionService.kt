@@ -73,6 +73,7 @@ class ProjectionService:Service() {
   createChannel()
  }
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
+  if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) { stopSelf(); return START_NOT_STICKY }
   if(isRunning) return START_NOT_STICKY
   val n=Notification.Builder(this,CHANNEL).setContentTitle("FAAR 屏幕视频服务运行中")
    .setContentText("H.264 18765 · JPEG 帧 18767 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
