@@ -1,4 +1,4 @@
-name: Build and release DSH plugin
+name: Build and release Feiyu Operator plugin
 
 on:
   workflow_dispatch:
@@ -46,7 +46,7 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SkyPilot-DSH-plugin
+          name: Feiyu-Operator-DSH-plugin
           path: dsh-plugin/*.tgz
           if-no-files-found: error
           retention-days: 30
@@ -58,6 +58,6 @@ jobs:
           VERSION="$(node -p "require('./dsh-plugin/package.json').version")"
           TAG="v$VERSION"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "SkyPilot $TAG" --notes "Automated DSH plugin bundle. Build and tests passed for commit $GITHUB_SHA."
+            gh release create "$TAG" --title "Feiyu Operator $TAG" --notes "Automated DSH plugin bundle. Build and tests passed for commit $GITHUB_SHA."
           fi
           gh release upload "$TAG" dsh-plugin/*.tgz --clobber
