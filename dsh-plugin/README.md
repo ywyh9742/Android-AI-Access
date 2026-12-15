@@ -9,9 +9,9 @@ FAAR connects DSH to an Android device through an already-authorized ADB Wireles
 1. Use `faar_connect` to connect to the paired Android device endpoint.
 2. Use `faar_device_status` to confirm that the device is authorized and online.
 3. Use `faar_video_analyze` to record a short MP4 segment and extract timestamped frames from the actual video. `faar_capture_screen` remains available for a one-shot still image.
-4. The configured DSH vision model interprets the actual screenshot and decides whether an action is appropriate.
+4. The configured DSH vision model interprets the timestamped video-derived frames and decides whether an action is appropriate.
 5. After explicit input unlock, use `faar_tap` or `faar_swipe` for a bounded action.
-6. Capture a fresh screenshot and verify the resulting screen state before continuing.
+6. Record a fresh video segment and verify the resulting screen state before continuing.
 
 ## Video-first observation\n\n`faar_video_analyze` records a real MP4 segment on the Android device using `adb shell screenrecord`, pulls it to the DSH host, extracts timestamped frames with FFmpeg, and submits those frames in chronological order through DSH's supported image-attachment path. Defaults are 4 seconds at 2 fps (8 frames); duration is limited to 2–10 seconds, sampling to 1–4 fps, and each request to at most 12 frames. The temporary MP4 and extracted files are removed after the frames are durably attached.\n\nThis is video-sourced temporal observation, not native MP4 model input: the current DSH attachment contract accepts images, not video. The model sees a sequence of frames from a real video segment and can infer motion between them. It is not a zero-latency live video stream. Native continuous video input must wait for DSH/provider video support.\n\nFFmpeg must be installed on the DSH host and available as `ffmpeg` on `PATH`; set `FAAR_FFMPEG` to an alternate executable path.
 
@@ -19,9 +19,9 @@ FAAR connects DSH to an Android device through an already-authorized ADB Wireles
 
 The existing `faar_autopilot_start` tool accepts `controlBackend`:
 
-- `adb`: use FAAR's standalone ADB observer and touch tools.
+- `adb`: use FAAR's standalone ADB video-capture and touch tools.
 - `dsha`: delegate screen and touch operations to the existing `dsha-computer-use-android` tools.
-- `auto`: prefer those DSH Android tools when they are available in the active Agent session; otherwise use the standalone ADB route.
+- `auto`: prefer FAAR's video-derived ADB route; fall back to those DSH Android tools only when ADB or FFmpeg is unavailable.
 
 The DSH-native route depends on `dsha-computer-use-android` already being installed and its tools being registered in the same Agent session. FAAR does not bundle that separate plugin or call undocumented private endpoints.
 
@@ -29,9 +29,9 @@ The autonomous loop is an existing optional capability, not a requirement for th
 
 ## Screen image handling
 
-Screenshots are normalized to RGB PNG for DSH image output and bounded to 3.8 megapixels, 8192 pixels per side, and 3.5 MiB. Source decoding is capped at 16 megapixels. Oversized images are proportionally downscaled. The observer verifies its worker process before reporting or stopping it, and plugin unload requests the observer to stop.
+Video-derived frames and screenshots are normalized to RGB PNG for DSH image output and bounded to 3.8 megapixels, 8192 pixels per side, and 3.5 MiB. Source decoding is capped at 16 megapixels. Oversized images are proportionally downscaled. The observer verifies its worker process before reporting or stopping it, and plugin unload requests the observer to stop.
 
-Run `faar_full_diagnostic` to perform read-only checks of the Node runtime, ADB availability, authorized device state, screenshot capture, PNG processing, DSH attachment normalization, temporary storage, and input-lock state. A passing simulated test is not a substitute for running this diagnostic in the actual DSH host with a real Android device.
+Run `faar_full_diagnostic` to perform read-only checks of the Node runtime, ADB availability, FFmpeg availability, authorized device state, screenshot capture, PNG processing, DSH attachment normalization, temporary storage, and input-lock state. A passing simulated test is not a substitute for running this diagnostic in the actual DSH host with a real Android device.
 
 ## Touch safety
 
@@ -46,7 +46,7 @@ Tap and swipe coordinates are validated against the current screen dimensions. A
 3. Connect with `faar_connect` using the separate device connection endpoint, not the pairing port.
 4. Verify with `faar_device_status`.
 
-Set `FAAR_ADB` if ADB is not on `PATH`. Set `FAAR_DEVICE_SERIAL` when multiple devices are connected. These are the current FAAR environment-variable names; the former SkyPilot-prefixed names are not supported.
+Set `FAAR_ADB` if ADB is not on `PATH`. Set `FAAR_DEVICE_SERIAL` when multiple devices are connected. Set `FAAR_FFMPEG` if FFmpeg is not on `PATH`. These are the current FAAR environment-variable names; the former SkyPilot-prefixed names are not supported.
 
 ## Install
 
