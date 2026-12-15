@@ -1,7 +1,7 @@
 {
   "name": "feiyu-android-agent-runtime",
   "version": "0.7.0",
-  "description": "Android device control, visual perception, and agent-driven task automation toolkit for DSH",
+  "description": "DSH plugin for Android screen capture, AI visual perception, and guarded touch control",
   "type": "module",
   "main": "index.js",
   "files": [
