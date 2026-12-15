@@ -646,6 +646,16 @@ export function apply(ctx) {
       state.reason = error?.message || String(error)
     } finally {
       state.active = false
+      if (state.controlBackend === 'dsha') {
+        try {
+          await state.agent.whenIdle()
+          state.agent.followup({
+            content: [{ type: 'text', text: 'The SkyPilot autonomous session has ended. Call mcp__dsha-android__android_control with its registered schema to finish the phone-control task. Do not perform any further game actions; only close the control task and report completion.' }],
+            source: { kind: 'user' },
+          })
+          await state.agent.whenIdle()
+        } catch {}
+      }
       if (autopilot === state) {
         await stopObserverWorker()
         inputUnlocked = false
@@ -656,7 +666,7 @@ export function apply(ctx) {
 
   register({
     name: 'skypilot_autopilot_start',
-    description: 'Start a bounded autonomous Android control loop on the current DSH agent. This explicitly unlocks touch input and repeatedly wakes the same AI agent to inspect fresh screenshots and take at most one reversible action per cycle. Stop with skypilot_autopilot_stop.',
+    description: 'Start a bounded autonomous Android control loop on the current DSH agent. Selects existing DSH Android computer-use tools, standalone SkyPilot ADB, or automatic preference. Repeatedly wakes the same AI agent for at most one reversible action per cycle. Stop with skypilot_autopilot_stop.',
     parameters: objectOutput({
       intervalMs: { type: 'integer', description: 'Pause between AI cycles, 3000–30000 ms. Default 6000.' },
       maxIterations: { type: 'integer', description: 'Hard limit on AI cycles, 1–120. Default 20.' },
@@ -705,17 +715,21 @@ export function apply(ctx) {
 
   register({
     name: 'skypilot_autopilot_stop',
-    description: 'Emergency stop for SkyPilot autonomous control. Stops scheduling further AI cycles and immediately locks tap/swipe input.',
+    description: 'Stop SkyPilot autonomous scheduling and lock SkyPilot ADB tap/swipe input. When using the separate DSHA MCP backend, an already-running Agent turn may finish its current response; SkyPilot cannot revoke that other plugin’s tool permissions.',
     parameters: objectOutput({}),
     output: { schema: objectOutput({ active: { type: 'boolean' }, inputLocked: { type: 'boolean' }, message: { type: 'string' } }, ['active', 'inputLocked', 'message']), render: (_args, value) => [{ type: 'text', text: value.message }] },
     async execute() {
+      const backend = autopilot?.controlBackend ?? 'adb'
       if (autopilot) {
         autopilot.active = false
         autopilot.reason = 'user-stop'
       }
       inputUnlocked = false
       await stopObserverWorker()
-      return { active: false, inputLocked: true, message: 'Emergency stop accepted. No further autonomous cycles will be scheduled, and touch input is locked immediately. The current model response may finish, but SkyPilot tap/swipe calls are blocked.' }
+      const message = backend === 'dsha' || backend === 'auto'
+        ? 'Stop accepted. No further autonomous cycles will be scheduled and SkyPilot ADB input is locked. The separate DSHA Android tools are not governed by SkyPilot’s input lock; an already-running Agent turn may finish before the session finalizer closes its phone-control task.'
+        : 'Stop accepted. No further autonomous cycles will be scheduled, and SkyPilot ADB tap/swipe input is locked immediately. The current model response may finish, but SkyPilot tap/swipe calls are blocked.'
+      return { active: false, inputLocked: true, message }
     },
   })
 
