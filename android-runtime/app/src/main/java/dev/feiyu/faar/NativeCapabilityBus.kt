@@ -1,6 +1,7 @@
 package dev.feiyu.faar
 
 import java.security.MessageDigest
+import java.util.Collections
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
@@ -58,7 +59,8 @@ interface NativeCapabilityAdapter {
 /** A receipt is bound to one exact invocation and can be consumed only once. */
 class CapabilityApproval internal constructor(
     internal val fingerprint: String,
-    internal val generation: Long
+    internal val generation: Long,
+    internal val expiresAtEpochMs: Long
 ) {
     private val consumed = AtomicBoolean(false)
     internal fun consume(): Boolean = consumed.compareAndSet(false, true)
@@ -70,8 +72,14 @@ class CapabilityApproval internal constructor(
  * stable contract and can be added without changing the core.
  */
 class NativeCapabilityBus(
-    private val clock: () -> Long = { System.currentTimeMillis() }
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val approvalTtlMs: Long = 60_000L
 ) {
+    init {
+        require(approvalTtlMs in 1L..300_000L) {
+            "Approval lifetime must be between 1 ms and 5 minutes."
+        }
+    }
     private val lock = ReentrantReadWriteLock()
     private val adapters = LinkedHashMap<String, NativeCapabilityAdapter>()
     private val owners = LinkedHashMap<String, String>()
@@ -147,10 +155,12 @@ class NativeCapabilityBus(
         states.clear()
         states.putAll(nextStates)
         generation++
-        states.values.toList()
+        immutableStates(states.values)
     }
 
-    fun snapshot(): List<CapabilityRuntimeState> = lock.read { states.values.toList() }
+    fun snapshot(): List<CapabilityRuntimeState> = lock.read {
+        immutableStates(states.values)
+    }
 
     fun generation(): Long = lock.read { generation }
 
@@ -167,7 +177,11 @@ class NativeCapabilityBus(
             ?: throw IllegalStateException("Adapter no longer exposes this capability.")
         val error = validationError(live, invocation)
         require(error == null) { error?.second ?: "Invalid invocation" }
-        CapabilityApproval(fingerprint(invocation, generation), generation)
+        CapabilityApproval(
+            fingerprint(invocation, generation),
+            generation,
+            Math.addExact(clock(), approvalTtlMs)
+        )
     }
 
     fun invoke(
@@ -197,6 +211,7 @@ class NativeCapabilityBus(
         if (requiresApproval(live, invocation)) {
             if (approval == null ||
                 approval.generation != generation ||
+                clock() > approval.expiresAtEpochMs ||
                 approval.fingerprint != fingerprint(invocation, generation) ||
                 !approval.consume()
             ) {
@@ -290,3 +305,18 @@ class NativeCapabilityBus(
             .joinToString("") { "%02x".format(it) }
     }
 }
+
+
+private fun immutableStates(
+    values: Collection<CapabilityRuntimeState>
+): List<CapabilityRuntimeState> = Collections.unmodifiableList(
+    values.map { state ->
+        state.copy(
+            capability = state.capability.copy(
+                permissionRequirements = Collections.unmodifiableList(
+                    state.capability.permissionRequirements.map { it.copy() }
+                )
+            )
+        )
+    }
+)
