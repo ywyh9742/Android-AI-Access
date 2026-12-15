@@ -94,15 +94,20 @@ class NativeCapabilityBus(
             "Capabilities already owned by another adapter: ${conflicts.joinToString()}"
         }
 
-        adapters[adapter.info.id] = adapter
-        discovered.forEach { capability ->
+        // Inspect every capability before mutating the registry. A faulty adapter
+        // must not leave a half-registered set of capabilities behind.
+        val inspected = discovered.map { capability ->
             val live = adapter.inspect(capability.id) ?: capability.copy(
                 availability = CapabilityAvailability.UNAVAILABLE,
                 availabilityReason = "Adapter did not return live capability state."
             )
             require(live.id == capability.id) { "Adapter returned mismatched capability identity." }
-            owners[capability.id] = adapter.info.id
-            states[capability.id] = CapabilityRuntimeState(live, adapter.info, clock())
+            live
+        }
+        adapters[adapter.info.id] = adapter
+        inspected.forEach { live ->
+            owners[live.id] = adapter.info.id
+            states[live.id] = CapabilityRuntimeState(live, adapter.info, clock())
         }
         generation++
     }
@@ -253,18 +258,31 @@ class NativeCapabilityBus(
             invocation.dataEgress.isNotEmpty()
 
     private fun fingerprint(invocation: CapabilityInvocation, generation: Long): String {
+        // Length-prefix every field so user-controlled delimiters cannot create
+        // ambiguous encodings or make two different invocations share a receipt.
         val canonical = buildString {
-            append(generation).append('|')
-            append(invocation.capabilityId).append('|')
-            append(invocation.operation).append('|')
-            append(invocation.target.orEmpty()).append('|')
-            invocation.input.toSortedMap().forEach { (key, value) ->
-                append(key).append('=').append(value).append('|')
+            fun field(value: String) {
+                append(value.length).append(':').append(value)
             }
-            invocation.dataEgress.forEach { egress ->
-                append(egress.destination).append(':')
-                append(egress.dataCategories.sorted().joinToString(","))
-                append(':').append(egress.isExternal).append('|')
+            field(generation.toString())
+            field(invocation.capabilityId)
+            field(invocation.operation)
+            field(invocation.target.orEmpty())
+            val inputs = invocation.input.toSortedMap()
+            field(inputs.size.toString())
+            inputs.forEach { (key, value) ->
+                field(key)
+                field(value)
+            }
+            val egressItems = invocation.dataEgress.map { egress ->
+                Triple(egress.destination, egress.dataCategories.sorted(), egress.isExternal)
+            }.sortedBy { it.first + "|" + it.second.joinToString("|") + "|" + it.third }
+            field(egressItems.size.toString())
+            egressItems.forEach { (destination, categories, external) ->
+                field(destination)
+                field(categories.size.toString())
+                categories.forEach(::field)
+                field(external.toString())
             }
         }
         return MessageDigest.getInstance("SHA-256")
