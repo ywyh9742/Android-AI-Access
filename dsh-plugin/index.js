@@ -58,7 +58,7 @@ export function apply(ctx, config) {
 
   ctx.tools.register(defineTool({
     name: "faar_status",
-    description: "Check whether FAAR on this same Android device is capturing the screen, whether Android Accessibility control is enabled, and whether the live H.264 stream is connected and delivering frames.",
+    description: "Check FAAR capture, Accessibility, paired-client automation authorization, and live H.264 delivery on this Android device.",
     parameters: {},
     output: {
       schema: {
@@ -66,6 +66,7 @@ export function apply(ctx, config) {
         properties: {
           captureRunning: { type: "boolean", required: true },
           accessibilityEnabled: { type: "boolean", required: true },
+          automationAllowed: { type: "boolean", required: true },
           videoConnected: { type: "boolean", required: true },
           framesReceived: { type: "number", required: true },
           lastFrameAt: { type: "number", required: true },
@@ -78,6 +79,7 @@ export function apply(ctx, config) {
         text: [
           "FAAR screen capture: " + (value.captureRunning ? "running" : "stopped"),
           "Android Accessibility: " + (value.accessibilityEnabled ? "enabled" : "not connected"),
+          "Paired automation: " + (value.automationAllowed ? "enabled" : "disabled (enable in FAAR > Device)"),
           "H.264 stream: " + (value.videoConnected ? "connected" : "disconnected"),
           "H.264 frames received by DSH: " + value.framesReceived,
           "Last frame timestamp (unix ms): " + (value.lastFrameAt || "none"),
@@ -90,6 +92,7 @@ export function apply(ctx, config) {
       return {
         captureRunning: Boolean(status.video),
         accessibilityEnabled: Boolean(status.accessibility),
+        automationAllowed: Boolean(status.automationAllowed),
         videoConnected,
         framesReceived,
         lastFrameAt,
@@ -154,7 +157,7 @@ export function apply(ctx, config) {
 
   ctx.tools.register(defineTool({
     name: "faar_tap",
-    description: "Tap the Android screen at the specified physical pixel coordinates using FAAR AccessibilityService. Use only when a screen interaction is intended. A successful result confirms Android dispatched the gesture, not that the target app accepted it.",
+    description: "Tap the Android screen at physical pixel coordinates. Requires FAAR AccessibilityService and explicit paired-automation authorization in FAAR > Device; otherwise the request is rejected. A successful result confirms gesture dispatch, not the target app response.",
     parameters: {
       x: { type: "number", required: true, description: "Horizontal screen coordinate in physical pixels from the left edge." },
       y: { type: "number", required: true, description: "Vertical screen coordinate in physical pixels from the top edge." }
@@ -171,7 +174,7 @@ export function apply(ctx, config) {
 
   ctx.tools.register(defineTool({
     name: "faar_swipe",
-    description: "Swipe on the Android screen using FAAR AccessibilityService. Use only when a screen interaction is intended.",
+    description: "Swipe on the Android screen using FAAR AccessibilityService. Requires explicit paired-automation authorization in FAAR > Device; otherwise the request is rejected.",
     parameters: {
       x1: { type: "number", required: true, description: "Start horizontal coordinate in physical pixels." },
       y1: { type: "number", required: true, description: "Start vertical coordinate in physical pixels." },
