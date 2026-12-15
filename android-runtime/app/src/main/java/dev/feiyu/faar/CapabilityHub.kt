@@ -32,10 +32,12 @@ data class PermissionRequirement(
     val permissionId: String,
     val userFacingName: String,
     val explanation: String,
-    val granted: Boolean = false,
     val kind: PermissionKind = PermissionKind.RUNTIME,
-    val state: PermissionState = if (granted) PermissionState.GRANTED else PermissionState.UNKNOWN
-)
+    val state: PermissionState = PermissionState.UNKNOWN
+) {
+    val granted: Boolean
+        get() = state == PermissionState.GRANTED
+}
 
 data class DataEgress(
     val destination: String,
