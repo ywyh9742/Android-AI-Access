@@ -106,7 +106,7 @@ class MainActivity:Activity() {
  private fun hasAcceptedAgreement():Boolean = getSharedPreferences("faar_legal",Context.MODE_PRIVATE).getString("accepted_version","")==agreementVersion
  private fun newRoot():LinearLayout {
   val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
-  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(22),dp(20),dp(28)) }
+  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(20),dp(18),dp(30)) }
   scroll.addView(root); setContentView(scroll); return root
  }
  private fun buildAgreementGate() {
@@ -417,15 +417,15 @@ class MainActivity:Activity() {
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; setPadding(dp(12),dp(5),dp(12),dp(5)); setTextColor(Color.WHITE); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(13).toFloat() }; setOnClickListener { action() } }
   target.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; setTextColor(Color.WHITE); backgroundTintList=ColorStateList.valueOf(color); setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; textSize=14f; setPadding(dp(12),dp(5),dp(12),dp(5)); setTextColor(Color.WHITE); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(13).toFloat() }; setOnClickListener { action() } }
   root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this@MainActivity).apply {
-  text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,Typeface.BOLD); setPadding(0,dp(4),0,dp(4))
+  text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,Typeface.BOLD); setPadding(0,dp(5),0,dp(5)); letterSpacing=if(size<=12f) 0.015f else 0f
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  @Deprecated("Legacy result callback retained for compatibility")
