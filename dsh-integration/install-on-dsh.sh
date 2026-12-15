@@ -60,7 +60,12 @@ if [ ! -e "$SKILL_TARGET" ]; then
   cp -R "$TMP/SkyPilot/dsh-plugin/skills/game-autopilot" "$SKILL_TARGET"
 fi
 mkdir -p "$SKILL_TARGET/scripts"
-cp "$TMP/SkyPilot/dsh-plugin/scripts/say.mjs" "$SKILL_TARGET/scripts/say.mjs"
+if [ -e "$SKILL_TARGET/scripts/say.mjs" ]; then
+  cmp -s "$SKILL_TARGET/scripts/say.mjs" "$TMP/SkyPilot/dsh-plugin/scripts/say.mjs" || \\
+    fail "现有 say.mjs 与本版本不同；为保留原编辑内容，未覆盖。"
+else
+  cp "$TMP/SkyPilot/dsh-plugin/scripts/say.mjs" "$SKILL_TARGET/scripts/say.mjs"
+fi
 node --check "$SKILL_TARGET/scripts/say.mjs"
 
 printf '\n安装完成。原有 dsh-dafeiyu-evolve 与 dsha-computer-use-android 均保留。\n'
