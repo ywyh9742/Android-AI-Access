@@ -33,7 +33,7 @@ class FaarHomeActivity : Activity() {
   applyPalette()
   applyWindowPalette()
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
-  if(legal.getString("accepted_version","")!="2.0.0") {
+  if(legal.getString("accepted_version","")!="3.0.0") {
    android.app.AlertDialog.Builder(this)
     .setTitle("FAAR 使用协议与免责声明")
     .setMessage("FAAR 是面向普通用户的 Android AI 设备助手运行环境。\n\n使用者须确保设备操作已获授权，并遵守所在地法律、设备所有者授权及第三方平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需由用户主动授权。向外部 AI 服务发送的内容将由对应服务商处理。第三方模型、插件与连接器由其提供方独立维护。不得用于侵犯隐私或未经授权控制设备。\n\n继续即表示你确认已阅读并理解上述使用边界。")
@@ -360,7 +360,7 @@ class FaarHomeActivity : Activity() {
  private fun applyDisplayPreferences() {
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
   if(prefs.getBoolean("keep_screen_awake",false)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-  val immersive=prefs.getBoolean("immersive_console",false)
+  val immersive=prefs.getBoolean("immersive_console",true)
   if(android.os.Build.VERSION.SDK_INT>=30) {
    window.insetsController?.let { controller ->
     controller.systemBarsBehavior=android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
