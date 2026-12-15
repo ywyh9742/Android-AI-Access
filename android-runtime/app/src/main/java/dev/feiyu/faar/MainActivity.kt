@@ -149,7 +149,7 @@ class MainActivity:Activity() {
    addView(label("迁移旧版本配对密钥",12f,muted,true))
    pairingTokenInput=EditText(this@MainActivity).apply {
     hint="粘贴旧版本的 48 位配对密钥"
-    singleLine=true
+    isSingleLine=true
     textSize=13f
     setTextColor(Color.WHITE)
     setHintTextColor(muted)
