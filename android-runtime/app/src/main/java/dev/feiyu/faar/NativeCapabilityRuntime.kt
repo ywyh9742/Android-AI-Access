@@ -9,10 +9,11 @@ object NativeCapabilityRuntime {
     private var instance: NativeCapabilityBus? = null
 
     @Synchronized
-    fun initialize(): NativeCapabilityBus {
+    fun initialize(context: android.content.Context): NativeCapabilityBus {
         instance?.let { return it }
         return NativeCapabilityBus().also { bus ->
             bus.registerAdapter(AndroidInteractionAdapter())
+            bus.registerAdapter(AndroidDeviceAdapter(context.applicationContext))
             instance = bus
         }
     }
