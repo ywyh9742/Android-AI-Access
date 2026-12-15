@@ -106,11 +106,40 @@ class FaarHomeActivity : Activity() {
  private fun device() {
   header("设备控制","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
   status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机控制桥",BridgeServer.isRunning())
+  automationConsent()
   card("打开设备控制台","完整屏幕视频、实时预览、配对密钥与控制操作","OPEN CONSOLE"){startActivity(Intent(this,MainActivity::class.java))}
   card("无障碍授权","在 Android 系统设置中启用 FAAR Touch Control","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   card("应用权限详情","查看 Android 管理的权限与特殊访问","SYSTEM SETTINGS"){openAppSettings()}
   section("本机接口","仅供本机可信客户端使用")
   info("视频流","127.0.0.1:18765 · H.264"); info("画面帧","127.0.0.1:18767 · JPEG"); info("控制指令","127.0.0.1:18766 · JSON Lines")
+ }
+ private fun automationConsent() {
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  val enabled=prefs.getBoolean("allow_paired_automation",false)
+  val panel=LinearLayout(this).apply {
+   orientation=1; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15)
+  }
+  panel.addView(t("配对客户端自动化授权",14f,white,true))
+  panel.addView(t("默认关闭。开启后，已通过配对密钥认证的 DSH 等本机客户端可以直接执行点击与滑动，不再逐次弹出确认。请只配对可信客户端。",11f,muted))
+  val toggle=android.widget.Switch(this).apply {
+   text="允许免逐次确认的自动控制"
+   textSize=13f; setTextColor(white); isChecked=enabled
+   setOnCheckedChangeListener { button, checked ->
+    if(checked) {
+     android.app.AlertDialog.Builder(this@FaarHomeActivity)
+      .setTitle("启用配对客户端自动控制？")
+      .setMessage("启用后，任何持有当前配对密钥的本机客户端都可以通过 FAAR 无障碍服务点击和滑动屏幕。请确保密钥未泄露，并在不需要时关闭。")
+      .setPositiveButton("启用") { _, _ -> prefs.edit().putBoolean("allow_paired_automation",true).apply() }
+      .setNegativeButton("暂不开启") { _, _ -> button.isChecked=false; prefs.edit().putBoolean("allow_paired_automation",false).apply() }
+      .setOnCancelListener { button.isChecked=false; prefs.edit().putBoolean("allow_paired_automation",false).apply() }
+      .show()
+    } else {
+     prefs.edit().putBoolean("allow_paired_automation",false).apply()
+    }
+   }
+  }
+  panel.addView(toggle)
+  body.addView(panel,lp().apply{topMargin=dp(10)})
  }
  private fun ai() {
   header("AI 接入中心","MODEL & AGENT","模型是可替换的推理端；FAAR 核心负责 Android 原生设备能力。")
