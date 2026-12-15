@@ -30,3 +30,5 @@ The `faar.status` command reports Android capture, accessibility, socket, and re
 ## Scope
 
 This package establishes the local DSH transport and extension API. It does **not** automatically make every AI model accept video. The selected model adapter must support video input or an explicit real-time frame-ingestion pipeline. MediaProjection and AccessibilityService permissions remain user-controlled.
+
+The package also exports a Koishi `Config` schema for the pairing token and local ports.
