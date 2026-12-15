@@ -110,6 +110,7 @@ export function apply(ctx, config) {
           capturedAt: { type: "number", required: true },
           attachment: {
             type: "object",
+            required: true,
             properties: {
               attachmentId: { type: "string", required: true },
               mediaType: { type: "string", required: true },
