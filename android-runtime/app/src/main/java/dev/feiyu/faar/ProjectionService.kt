@@ -41,6 +41,7 @@ class ProjectionService:Service() {
   fun close() { packets.clear(); try { socket.close() } catch (_:Exception) {} }
  }
  @Volatile private var videoPeer:VideoPeer?=null
+ @Volatile private var codecConfigPackets:List<ByteArray> = emptyList()
  private val running=AtomicBoolean(false)
  private var width=720; private var height=1280; private var density=1
  override fun onCreate() {
@@ -93,6 +94,7 @@ class ProjectionService:Service() {
      val next=VideoPeer(incoming)
      val previous=videoPeer
      videoPeer=next
+     codecConfigPackets.forEach { next.packets.offer(it) }
      previous?.close()
      Thread({ writeVideo(next) },"FAAR-H264-Writer").start()
     }
@@ -145,9 +147,10 @@ class ProjectionService:Service() {
     if(buffer!=null && info.size>0) {
      buffer.position(info.offset); buffer.limit(info.offset+info.size); val bytes=ByteArray(info.size); buffer.get(bytes)
      frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
+     val packet=ByteBuffer.allocate(16+bytes.size).putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
+     if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) codecConfigPackets=codecConfigPackets+packet
      val peer=videoPeer
      if(peer!=null) {
-      val packet=ByteBuffer.allocate(16+bytes.size).putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
       if(!peer.packets.offer(packet)) {
        if(videoPeer===peer) videoPeer=null
        peer.close()
@@ -164,7 +167,7 @@ class ProjectionService:Service() {
  }
  override fun onDestroy() {
   isRunning=false; running.set(false); BridgeServer.stop(); frameBridge?.stop(); frameBridge=null
-  videoPeer?.close(); videoPeer=null; try { server?.close() } catch(_:Exception) {}
+  videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}
   try { display?.release() } catch(_:Exception) {}; try { projection?.stop() } catch(_:Exception) {}
   try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}
   super.onDestroy()
