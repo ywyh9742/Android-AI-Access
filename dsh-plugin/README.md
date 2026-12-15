@@ -69,3 +69,30 @@ dsh plugin --profile <your-profile> add /absolute/path/to/feiyu-android-agent-ru
 Restart that DSH profile after updating.
 
 Engineering release: `0.7.0` adds selectable DSH-native/ADB control backends for gameplay and general Android tasks, while retaining read-only diagnostics and standalone ADB control. Existing `skypilot_*` tool IDs and `SKYPILOT_*` environment variables remain unchanged for compatibility.
+
+## 大肥鱼游戏自动化模块（随包提供）
+
+本版本把游戏自动化技能和 simple-live 语音提交脚本一并放入 npm 安装包：
+
+- `skills/game-autopilot/SKILL.md`：实体主屏游戏观察与操作流程、风险禁区、直播采集兼容性验收和低 Token 工作方式。
+- `scripts/say.mjs`：向本机 `simple-live` 的 `/api/say` 提交不超过 80 字的解说。
+- `install-game-autopilot.sh`：将技能复制到 DSH 工作区。默认工作区为 `/root/Documents/deepseek-harness/default-workspace`，可通过 `DSH_WORKSPACE` 指定其他路径。目标目录已存在时脚本会停止，不覆盖、不删除已有内容。
+
+安装插件包后，在解压出的包目录运行：
+
+```sh
+sh install-game-autopilot.sh
+```
+
+随后在 DSH 会话中读取并遵循 `skills/game-autopilot/SKILL.md`。该技能只在用户明确要求后操作手机；首次只做短验收。
+
+## Android 原生控制组件的打包边界
+
+当前 `dsh-plugin` 已支持优先调用 DSH 会话中已有的 `mcp__dsha-android__*` 工具，并保留 ADB 后备路径。但本仓库本次尚未包含 `dsha-computer-use-android` 的完整源码，也没有把它变成同一个 npm 包内的原生 MCP server。原因是当前可读取的项目归档没有找到该组件源码目录；仅凭工具名称和接口盘点不能安全复原实现。
+
+因此，当前包会带上 FAAR 插件、游戏技能和语音脚本，但实体屏 DSHA 控制服务仍需由 DSH 环境原先提供。拿到 `dsha-computer-use-android` 的真实源码后，才能继续完成单包物理合并；在此之前不会伪称已合并，也不会用另一个插件冒充合并结果。
+
+## 首次真机验收
+
+CI 通过只说明包可构建、自动化测试通过，不代表 Redmi K80 已实测。首次验收应依次验证实体屏语义树、截图、一次可逆操作、结束控制任务，再验证抖音直播伴侣采集期间是否仍可读取画面。若采集冲突，立即停止坐标控制，不创建虚拟屏绕过。
+
