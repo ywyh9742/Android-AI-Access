@@ -57,19 +57,22 @@ class FaarControlCenterActivity : Activity() {
     private fun applyImmersiveMode() {
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        val immersive = getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("immersive_console", true)
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(true)
             window.insetsController?.let { controller ->
                 controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                if (immersive) controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                else controller.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
             }
         } else {
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility =
+            window.decorView.systemUiVisibility = if (immersive) (
                 android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
                 android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                 android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
                 android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            ) else 0
         }
         if (Build.VERSION.SDK_INT >= 28) {
             val attrs = window.attributes
@@ -156,25 +159,31 @@ class FaarControlCenterActivity : Activity() {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         val enabled = prefs.getBoolean("runtime_master_enabled", false)
         section("设备运行", "FAAR 的能力总开关")
-        card("运行总开关", if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用") {
-            val toggle = Switch(this).apply {
-                text = if (enabled) "FAAR 已启用" else "启用 FAAR"
-                textSize = 13f
-                setTextColor(white)
-                isChecked = enabled
-                setOnCheckedChangeListener { _, checked ->
-                    prefs.edit().putBoolean("runtime_master_enabled", checked).apply()
-                    if (!checked) {
-                        prefs.edit().putBoolean("allow_paired_automation", false)
-                            .putBoolean("allow_paired_voice", false).apply()
-                        stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
-                    }
-                    toast(if (checked) "FAAR 已启用。各项权限仍由你单独控制。" else "FAAR 已关闭。")
-                    render()
-                }
-            }
-            content.addView(toggle, LinearLayout.LayoutParams(-1, -2))
+        val masterCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(15), dp(13), dp(15), dp(13))
+            background = rounded(surfaceAlt, 16)
         }
+        masterCard.addView(label("运行总开关", 14f, white, true))
+        masterCard.addView(label(if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用", 11f, muted))
+        val masterToggle = Switch(this).apply {
+            text = if (enabled) "FAAR 已启用" else "启用 FAAR"
+            textSize = 13f
+            setTextColor(white)
+            isChecked = enabled
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("runtime_master_enabled", checked).apply()
+                if (!checked) {
+                    prefs.edit().putBoolean("allow_paired_automation", false)
+                        .putBoolean("allow_paired_voice", false).apply()
+                    stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
+                }
+                toast(if (checked) "FAAR 已启用。各项权限仍由你单独控制。" else "FAAR 已关闭。")
+                render()
+            }
+        }
+        masterCard.addView(masterToggle)
+        content.addView(masterCard, itemParams())
         section("当前状态", "只显示运行情况，不要求你按固定步骤操作")
         statusRow("原生设备数据", true, "电量、温度、内存、存储与网络")
         statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权") {
