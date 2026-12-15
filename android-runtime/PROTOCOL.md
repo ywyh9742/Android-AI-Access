@@ -1,6 +1,6 @@
 # FAAR local video and command protocol
 
-All three TCP listeners bind only to `127.0.0.1` and start after the user grants MediaProjection permission. They are not exposed to Wi-Fi/LAN. Every connection must first send the per-install 48-character pairing token followed by a newline. The server compares it in constant time and closes unauthenticated connections.
+All three TCP listeners bind only to `127.0.0.1` and start after the user grants MediaProjection permission. They are not exposed to Wi-Fi/LAN. The H.264 and JPEG listeners require the per-install 48-character pairing token followed by a newline before sending data; the command listener requires the token inside every JSON-lines request. Tokens are compared in constant time and unauthenticated video/frame connections are closed.
 
 ## H.264 video — TCP 18765
 After the authentication line, each MediaCodec output buffer is framed by a 16-byte big-endian header: signed 64-bit presentation timestamp in microseconds, signed 32-bit MediaCodec flags, signed 32-bit payload length, then exactly that many H.264 bytes. Codec configuration/SPS/PPS buffers retain their original flags. This is raw H.264, not WebRTC or browser-ready video.
