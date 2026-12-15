@@ -9,7 +9,7 @@ After the authentication line, each MediaCodec output buffer is framed by a 16-b
 The APK decodes the same continuous H.264 stream with Android MediaCodec and keeps only the newest JPEG frame in memory. After the authentication line, a client receives a 12-byte big-endian header (8-byte capture timestamp in Unix milliseconds, 4-byte JPEG length) followed by the JPEG bytes. Length zero means no decoded frame is available yet. This is a sampled view of the live H.264 stream for image-capable models, not a replacement for the original video transport.
 
 ## Authenticated commands — TCP 18766
-Enable FAAR AccessibilityService in Android Settings and start screen capture. The dashboard displays a per-install random 192-bit pairing token. Send one UTF-8 JSON object per line; each request must include the token.
+Enable FAAR AccessibilityService in Android Settings and start screen capture. The dashboard displays a per-install random 192-bit pairing token. Paired-client tap and swipe are disabled by default; explicitly enable **允许免逐次确认的自动控制** on FAAR > Device before a DSH client can execute gestures. The `status` response includes `automationAllowed`. If disabled, tap/swipe return `user_consent_required`. Send one UTF-8 JSON object per line; each request must include the token.
 
 ```json
 {"token":"<pairing-token>","action":"status"}
@@ -19,4 +19,4 @@ Enable FAAR AccessibilityService in Android Settings and start screen capture. T
 
 Coordinates are physical screen pixels from top-left. Swipe duration is clamped to 80–2000 ms. A successful gesture response means Android's AccessibilityService completion callback fired; it does not prove the target app semantically accepted the action. Every command is authenticated. The H.264 and JPEG listeners use the same token handshake. Do not share the token or expose loopback ports through a proxy.
 
-MediaProjection consent is required for each capture session. Touch commands require explicit user enablement of FAAR AccessibilityService.
+MediaProjection consent is required for each capture session. Touch commands require explicit user enablement of FAAR AccessibilityService and the separate FAAR paired-automation consent switch. This is a session-wide consent gate, not per-gesture approval.
