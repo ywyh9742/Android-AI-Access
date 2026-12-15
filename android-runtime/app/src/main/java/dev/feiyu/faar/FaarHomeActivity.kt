@@ -14,6 +14,9 @@ import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import android.speech.tts.TextToSpeech
+import android.media.AudioManager
+import java.util.Locale
 
 // FAAR visual system: compact launchpad, focused workspaces, and native Android surfaces.
 class FaarHomeActivity : Activity() {
@@ -21,6 +24,8 @@ class FaarHomeActivity : Activity() {
  private var blue=Color.rgb(112,178,255); private var white=Color.rgb(222,229,239); private var muted=Color.rgb(139,151,169)
  private var navColor=Color.rgb(10,13,19); private var heroStart=Color.rgb(20,38,61); private var heroEnd=Color.rgb(14,21,33)
  private var selectedTheme="system"
+ private var tts:TextToSpeech?=null
+ private var ttsReady=false
  private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState)
@@ -37,6 +42,7 @@ class FaarHomeActivity : Activity() {
     .setCancelable(false).show()
   } else show(intent.getStringExtra("page") ?: "home")
  }
+ override fun onDestroy() { tts?.stop(); tts?.shutdown(); tts=null; super.onDestroy() }
  override fun onResume() {
   super.onResume()
   if (::body.isInitialized) {
@@ -73,8 +79,8 @@ class FaarHomeActivity : Activity() {
    insets
   }
   shell.requestApplyInsets()
-  when(id) { "device"->device(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
-  listOf("home" to "首页","device" to "运行","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
+  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
+  listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
  }
@@ -132,6 +138,7 @@ class FaarHomeActivity : Activity() {
 
   section("工作区","核心能力与偏好设置")
   dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
+  dashboardEntry("原生能力中心","设备状态 · 应用启动 · 系统入口 · AI 语音","native")
   dashboardEntry("AI 服务","模型配置 · 多 AI 协作","ai")
   dashboardEntry("连接器","DSH · Agent 接入 · 扩展能力","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
@@ -174,6 +181,55 @@ class FaarHomeActivity : Activity() {
   pill.addView(t(label,10f,muted,true))
   pill.addView(t(if(ready) "● 正常" else "○ 未启用",10f,if(ready) Color.rgb(91,219,165) else muted,true))
   return pill
+ }
+
+ private fun nativeCenter() {
+  header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 为 Agent 提供统一的 Android 能力目录；每项能力都会报告权限、可用性与执行边界。")
+  val bus=NativeCapabilityRuntime.initialize(this)
+  val states=bus.refresh()
+  val device=states.firstOrNull { it.capability.id==AndroidDeviceAdapter.DEVICE_STATE }
+  val snapshot=if(device!=null) bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE,"snapshot")) else null
+  section("设备状态","只读信息，不会修改系统设置")
+  val values=snapshot?.output.orEmpty()
+  info("电量",values["batteryPercent"]?.let { "$it%" } ?: "暂不可用")
+  info("温度状态",values["thermalStatus"] ?: "暂不可用")
+  info("可用内存",values["memoryAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it/1073741824.0) } ?: "暂不可用")
+  info("可用存储",values["storageAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it/1073741824.0) } ?: "暂不可用")
+  info("网络",values["networkTransport"] ?: "暂不可用")
+  info("屏幕方向",when(values["displayRotation"]) { "0"->"竖屏 / 0°"; "1"->"横屏 / 90°"; "2"->"竖屏倒置 / 180°"; "3"->"横屏倒置 / 270°"; else->"未知" })
+  section("原生操作入口","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
+  card("应用与权限详情","打开 FAAR 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
+  card("Wi-Fi 设置","进入 Android Wi-Fi 设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))}
+  card("蓝牙设置","进入 Android 蓝牙设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}
+  card("显示设置","进入 Android 显示设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))}
+  card("声音设置","进入 Android 声音设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))}
+  section("AI 语音输出","使用设备当前默认音频路由；可连接蓝牙耳机或音箱")
+  val speech=android.widget.EditText(this).apply { hint="输入一段话，让 FAAR 说出来"; textSize=14f; setTextColor(white); setHintTextColor(muted); minLines=2; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
+  body.addView(speech,lp().apply{topMargin=dp(8)})
+  val controls=LinearLayout(this).apply{orientation=0}
+  val speak=android.widget.Button(this).apply { text="朗读"; isAllCaps=false; setOnClickListener {
+   val phrase=speech.text.toString().trim()
+   if(phrase.isBlank()) { dialog("还没有文字","先输入要朗读的内容。"); return@setOnClickListener }
+   if(tts==null) {
+    ttsReady=false
+    tts=TextToSpeech(this@FaarHomeActivity) { status ->
+     ttsReady=status==TextToSpeech.SUCCESS
+     if(ttsReady) { tts?.language=Locale.SIMPLIFIED_CHINESE; tts?.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"faar-preview") }
+     else dialog("语音引擎不可用","请在 Android 系统中安装或启用一个 TTS 语音引擎。")
+    }
+   } else if(ttsReady) tts?.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"faar-preview")
+   else dialog("语音引擎正在准备","请稍后再试一次。")
+  }}
+  val stop=android.widget.Button(this).apply { text="停止"; isAllCaps=false; setOnClickListener{tts?.stop()} }
+  controls.addView(speak,LinearLayout.LayoutParams(0,dp(46),1f).apply{rightMargin=dp(6)})
+  controls.addView(stop,LinearLayout.LayoutParams(0,dp(46),1f).apply{leftMargin=dp(6)})
+  body.addView(controls,lp().apply{topMargin=dp(8)})
+  info("外接设备","Android 默认音频路由会将语音送往当前扬声器、耳机或已连接的蓝牙音箱。当前版本不强制抢占通话/蓝牙路由。")
+  info("语音引擎","使用系统 TextToSpeech；声音与离线能力取决于设备安装的 TTS 引擎和语言包。")
+  section("能力边界","FAAR 不会假装拥有系统级权限")
+  info("可以直接读取","电量、热状态、内存、存储、网络传输类型与屏幕方向。")
+  info("需要用户参与","应用启动、系统设置跳转、蓝牙/音频设备连接及敏感权限授权。")
+  info("不承诺静默控制","普通 APK 不能任意切换飞行模式、移动数据、强制停止其他应用或绕过系统确认。")
  }
  private fun device() {
   header("设备运行","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
