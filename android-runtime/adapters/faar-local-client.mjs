@@ -95,6 +95,42 @@ export class FaarLocalClient extends EventEmitter {
     return this.command("swipe", { x1, y1, x2, y2, durationMs });
   }
 
+  latestFrame({ timeoutMs = 2500 } = {}) {
+    return new Promise((resolve, reject) => {
+      const socket = net.createConnection({ host: this.host, port: 18767 });
+      let buffer = Buffer.alloc(0);
+      let expected = null;
+      let timestampMs = 0;
+      let settled = false;
+      const finish = (error, value) => {
+        if (settled) return;
+        settled = true;
+        socket.destroy();
+        error ? reject(error) : resolve(value);
+      };
+      socket.setTimeout(timeoutMs, () => finish(new Error("FAAR frame snapshot timed out")));
+      socket.on("error", error => finish(error));
+      socket.on("data", chunk => {
+        buffer = buffer.length ? Buffer.concat([buffer, chunk]) : Buffer.from(chunk);
+        if (expected === null && buffer.length >= 12) {
+          timestampMs = Number(buffer.readBigInt64BE(0));
+          expected = buffer.readInt32BE(8);
+          if (expected < 1 || expected > 4 * 1024 * 1024) {
+            finish(new Error("FAAR has no decoded frame yet or returned an invalid JPEG size"));
+            return;
+          }
+        }
+        if (expected !== null && buffer.length >= 12 + expected) {
+          finish(null, {
+            timestampMs,
+            data: Buffer.from(buffer.subarray(12, 12 + expected)),
+            mediaType: "image/jpeg"
+          });
+        }
+      });
+    });
+  }
+
   close() {
     this.videoSocket?.destroy();
     this.commandSocket?.destroy();
