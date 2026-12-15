@@ -144,7 +144,7 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
-  val item=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(12),dp(12),dp(12));background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(14).toFloat();setStroke(dp(1),if(ready) Color.argb(35,91,190,145) else Color.argb(24,blue))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  val item=LinearLayout(this).apply{orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(12),dp(12),dp(12));background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(14).toFloat();setStroke(dp(1),if(ready) Color.argb(35,91,190,145) else Color.argb(24,Color.red(blue),Color.green(blue),Color.blue(blue)))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
   val marker=TextView(this).apply{text=if(ready) "✓" else number.toString();textSize=13f;gravity=Gravity.CENTER;setTextColor(if(ready) Color.rgb(91,190,145) else blue);typeface=Typeface.DEFAULT_BOLD;background=rounded(navColor,10)}
   item.addView(marker,LinearLayout.LayoutParams(dp(34),dp(34)))
   val labels=LinearLayout(this).apply{orientation=1;setPadding(dp(12),0,dp(6),0)}
@@ -157,7 +157,7 @@ class FaarHomeActivity : Activity() {
  private fun dashboardEntry(title:String,detail:String,target:String) {
   val item=LinearLayout(this).apply {
    orientation=0;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(14),dp(12),dp(14))
-   background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(13).toFloat();setStroke(dp(1),Color.argb(22,white))}
+   background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(13).toFloat();setStroke(dp(1),Color.argb(22,Color.red(white),Color.green(white),Color.blue(white)))}
    isClickable=true;isFocusable=true;setOnClickListener{show(target)}
   }
   val labels=LinearLayout(this).apply{orientation=1}
