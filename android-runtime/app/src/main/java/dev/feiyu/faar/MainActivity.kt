@@ -6,25 +6,89 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.BitmapFactory
 import android.graphics.Typeface
 import android.media.projection.MediaProjectionManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import java.io.DataInputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity:Activity() {
  private lateinit var root:LinearLayout
  private lateinit var statusText:TextView
  private lateinit var videoText:TextView
  private lateinit var accessText:TextView
+ private lateinit var previewImage:ImageView
+ private lateinit var previewText:TextView
+ private val mainHandler=Handler(Looper.getMainLooper())
+ private val previewExecutor=Executors.newSingleThreadExecutor()
+ private val previewBusy=AtomicBoolean(false)
+ @Volatile private var previewActive=false
+ private val previewLoop=object:Runnable {
+  override fun run() {
+   if(!previewActive) return
+   if(ProjectionService.isRunning && previewBusy.compareAndSet(false,true)) {
+    previewExecutor.execute {
+     try {
+      val socket=Socket()
+      socket.connect(InetSocketAddress("127.0.0.1",18767),1200)
+      socket.soTimeout=1800
+      socket.use {
+       val input=DataInputStream(it.getInputStream())
+       val timestamp=input.readLong()
+       val length=input.readInt()
+       if(timestamp>0 && length in 1..4*1024*1024) {
+        val bytes=ByteArray(length)
+        input.readFully(bytes)
+        val bitmap=BitmapFactory.decodeByteArray(bytes,0,bytes.size)
+        if(bitmap!=null && previewActive) mainHandler.post {
+         previewImage.setImageBitmap(bitmap)
+         previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
+        }
+       }
+      }
+     } catch(_:Exception) {
+      if(previewActive) mainHandler.post { previewText.text="等待首帧解码…" }
+     } finally { previewBusy.set(false) }
+    }
+   } else if(!ProjectionService.isRunning) {
+    previewText.text="启动屏幕视频后，这里会显示实时画面。"
+   }
+   mainHandler.postDelayed(this,1000)
+  }
+ }
  private val requestCode=4101
  private val bg=Color.rgb(13,18,29); private val panel=Color.rgb(25,33,49)
  private val accent=Color.rgb(104,164,255); private val muted=Color.rgb(166,181,204)
  override fun onCreate(savedInstanceState:Bundle?) { super.onCreate(savedInstanceState); window.statusBarColor=bg; window.navigationBarColor=bg; buildDashboard() }
- override fun onResume() { super.onResume(); if(::statusText.isInitialized) refreshStatus() }
+ override fun onResume() {
+  super.onResume()
+  if(::statusText.isInitialized) refreshStatus()
+  previewActive=true
+  mainHandler.post(previewLoop)
+ }
+ override fun onPause() {
+  previewActive=false
+  mainHandler.removeCallbacks(previewLoop)
+  super.onPause()
+ }
+ override fun onDestroy() {
+  previewActive=false
+  mainHandler.removeCallbacks(previewLoop)
+  previewExecutor.shutdownNow()
+  super.onDestroy()
+ }
  private fun buildDashboard() {
   val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(22),dp(20),dp(28)) }
@@ -47,6 +111,18 @@ class MainActivity:Activity() {
    button("停止视频与控制桥",Color.rgb(75,91,116)) {
     stopService(Intent(this@MainActivity,ProjectionService::class.java)); refreshStatus()
    }
+  }
+  card {
+   addView(label("实时画面预览",18f,Color.WHITE,true))
+   previewImage=ImageView(this@MainActivity).apply {
+    setBackgroundColor(Color.BLACK)
+    scaleType=ImageView.ScaleType.FIT_CENTER
+    adjustViewBounds=true
+    maxHeight=dp(420)
+   }
+   addView(previewImage,LinearLayout.LayoutParams(-1,dp(360)))
+   previewText=label("启动屏幕视频后，这里会显示实时画面。",12f,muted)
+   addView(previewText)
   }
   card {
    addView(label("触控控制",18f,Color.WHITE,true))
