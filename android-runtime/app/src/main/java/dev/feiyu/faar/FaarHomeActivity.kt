@@ -109,7 +109,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun settings() {
   header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
-  section("外观与显示","三套低刺眼主题，随时切换；选择会立即保存。")
+  section("外观与显示","两种外观模式：跟随系统或切换为深海蓝；选择会立即保存。")
   appearanceOption("跟随系统","系统开启深色模式时使用 OLED 黑；关闭时使用柔和浅色。","system")
   appearanceOption("深海蓝","手动切换为低亮度蓝黑主题，保留 FAAR 品牌氛围。","ocean")
   section("系统与权限","Android 系统管理的授权")
