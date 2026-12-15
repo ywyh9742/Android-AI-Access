@@ -1,15 +1,28 @@
 package dev.feiyu.faar
+
 import android.content.Context
 import java.security.SecureRandom
+
 object PairingStore {
- private const val PREFS="faar_pairing"
- private const val KEY="local_pairing_token"
- fun token(context:Context):String {
-  val p=context.getSharedPreferences(PREFS,Context.MODE_PRIVATE)
-  p.getString(KEY,null)?.let { if(it.isNotBlank()) return it }
-  val b=ByteArray(24); SecureRandom().nextBytes(b)
-  val value=b.joinToString("") { "%02x".format(it) }
-  p.edit().putString(KEY,value).apply()
-  return value
- }
+    private const val PREFS = "faar_pairing"
+    private const val KEY = "local_pairing_token"
+
+    fun token(context: Context): String {
+        val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        preferences.getString(KEY, null)?.let { if (it.isNotBlank()) return it }
+        val bytes = ByteArray(24)
+        SecureRandom().nextBytes(bytes)
+        val value = bytes.joinToString("") { "%02x".format(it) }
+        preferences.edit().putString(KEY, value).apply()
+        return value
+    }
+
+    /** Imports a previously exported 192-bit token when reinstalling the debug APK. */
+    fun importToken(context: Context, value: String): Boolean {
+        if (!value.matches(Regex("^[0-9a-fA-F]{48}$"))) return false
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY, value.lowercase())
+            .commit()
+    }
 }
