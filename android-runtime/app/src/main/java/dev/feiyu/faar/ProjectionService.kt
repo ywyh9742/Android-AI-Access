@@ -13,7 +13,7 @@ import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.os.IBinder
+import android.os.IBinder\nimport android.os.Handler\nimport android.os.Looper
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -48,7 +48,11 @@ class ProjectionService:Service() {
   if(data==null || code==0) { stopSelf(); return START_NOT_STICKY }
   try {
    val manager=getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-   projection=manager.getMediaProjection(code,data); startEncoder(); startVideoServer(); BridgeServer.start(this); isRunning=true
+   projection=manager.getMediaProjection(code,data)
+   projection?.registerCallback(object:MediaProjection.Callback() {
+    override fun onStop() { stopSelf() }
+   },Handler(Looper.getMainLooper()))
+   startEncoder(); startVideoServer(); BridgeServer.start(this); isRunning=true
   } catch(_:Throwable) { stopSelf() }
   return START_NOT_STICKY
  }
