@@ -219,7 +219,7 @@ function assertCoordinate(value, limit, name) {
   }
 }
 
-export const name = 'feiyu-operator'
+export const name = 'feiyu-android-agent-toolkit'
 export const inject = ['tools', 'attachments', 'agents']
 
 export function apply(ctx) {
