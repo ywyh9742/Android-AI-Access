@@ -43,7 +43,7 @@ class ProjectionService:Service() {
  }
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
   val n=Notification.Builder(this,CHANNEL).setContentTitle("FAAR 屏幕视频服务运行中")
-   .setContentText("H.264 18765 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
+   .setContentText("H.264 18765 · JPEG 帧 18767 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
   startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
   val code=intent?.getIntExtra(EXTRA_RESULT_CODE,0) ?: 0
   val data=if(Build.VERSION.SDK_INT>=33) intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
