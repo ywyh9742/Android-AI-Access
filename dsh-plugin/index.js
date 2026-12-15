@@ -1,7 +1,14 @@
+import { Schema } from "koishi";
 import { FaarLocalClient } from "./faar-local-client.mjs";
 
 export const name = "dsh-faar-android-runtime";
 export const inject = [];
+export const Config = Schema.object({
+  token: Schema.string().description("FAAR 面板显示的本机配对密钥").required(),
+  videoPort: Schema.number().default(18765),
+  commandPort: Schema.number().default(18766),
+  commandTimeoutMs: Schema.number().default(5000)
+});
 
 export function apply(ctx, config = {}) {
   const token = config.token?.trim();
