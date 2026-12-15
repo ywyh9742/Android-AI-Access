@@ -1,6 +1,6 @@
 # FAAR local video and command protocol
 
-Both TCP listeners bind only to `127.0.0.1` and start after the user grants MediaProjection permission. They are not exposed to Wi-Fi/LAN.
+All three TCP listeners bind only to `127.0.0.1` and start after the user grants MediaProjection permission. They are not exposed to Wi-Fi/LAN.
 
 ## H.264 video — TCP 18765
 Each MediaCodec output buffer is framed by a 16-byte big-endian header: signed 64-bit presentation timestamp in microseconds, signed 32-bit MediaCodec flags, signed 32-bit payload length, then exactly that many H.264 bytes. Codec configuration/SPS/PPS buffers retain their original flags. This is raw H.264, not WebRTC or browser-ready video.
