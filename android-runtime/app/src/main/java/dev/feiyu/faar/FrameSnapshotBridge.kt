@@ -127,8 +127,9 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int) {
             try {
                 client.soTimeout = 2000
                 val frame = latestJpeg
-                val timestamp = if (frame == null) 0L else latestTimestampMs
-                val bytes = frame ?: ByteArray(0)
+                val fresh = frame != null && System.currentTimeMillis() - latestTimestampMs <= 5000
+                val timestamp = if (fresh) latestTimestampMs else 0L
+                val bytes = if (fresh) frame!! else ByteArray(0)
                 val header = ByteBuffer.allocate(12).putLong(timestamp).putInt(bytes.size).array()
                 val out = client.getOutputStream()
                 out.write(header)
