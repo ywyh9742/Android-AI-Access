@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import net from "node:net";
+import { once } from "node:events";
+import { FaarLocalClient } from "./faar-local-client.mjs";
+
+test("FAAR command client authenticates and correlates JSON-line responses", async () => {
+  const server = net.createServer(socket => {
+    let input = "";
+    socket.setEncoding("utf8");
+    socket.on("data", chunk => {
+      input += chunk;
+      const newline = input.indexOf("\n");
+      if (newline < 0) return;
+      const request = JSON.parse(input.slice(0, newline));
+      socket.write(JSON.stringify({ ok: true, requestId: request.requestId, video: true }) + "\n");
+    });
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const port = server.address().port;
+  const client = new FaarLocalClient({ token: "0123456789abcdef0123456789abcdef", commandPort: port });
+  try {
+    client.connectCommands();
+    await once(client, "commandConnect");
+    const response = await client.status();
+    assert.equal(response.ok, true);
+    assert.equal(response.video, true);
+  } finally {
+    client.close();
+    server.close();
+  }
+});
+
+test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () => {
+  const server = net.createServer(socket => {
+    const header = Buffer.alloc(16);
+    header.writeBigInt64BE(123456n, 0);
+    header.writeInt32BE(1, 8);
+    header.writeInt32BE(4, 12);
+    socket.write(Buffer.concat([header, Buffer.from([0, 0, 0, 1])]));
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const client = new FaarLocalClient({
+    token: "0123456789abcdef0123456789abcdef",
+    videoPort: server.address().port
+  });
+  try {
+    const framePromise = once(client, "videoFrame");
+    client.connectVideo();
+    const [frame] = await framePromise;
+    assert.equal(frame.ptsUs, 123456);
+    assert.equal(frame.flags, 1);
+    assert.deepEqual([...frame.data], [0, 0, 0, 1]);
+  } finally {
+    client.close();
+    server.close();
+  }
+});
+
+test("FAAR client rejects non-loopback hosts", () => {
+  assert.throws(() => new FaarLocalClient({
+    token: "0123456789abcdef0123456789abcdef",
+    host: "0.0.0.0"
+  }), /loopback/);
+});
