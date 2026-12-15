@@ -16,6 +16,8 @@ import android.os.Build
 import android.os.IBinder
 import android.os.Handler
 import android.os.Looper
+import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -61,7 +63,7 @@ class ProjectionService:Service() {
   return START_NOT_STICKY
  }
  private fun startEncoder() {
-  frameBridge=FrameSnapshotBridge(width,height).also { it.start() }
+  frameBridge=FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
    setInteger(MediaFormat.KEY_BIT_RATE,2500000); setInteger(MediaFormat.KEY_FRAME_RATE,20); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
@@ -81,6 +83,7 @@ class ProjectionService:Service() {
    try {
     while(running.get()) {
      val incoming=listener.accept()
+     if (!authenticateVideoClient(incoming)) { try { incoming.close() } catch (_:Exception) {}; continue }
      try { client?.close() } catch(_:Exception) {}
      client=incoming
     }
@@ -88,6 +91,24 @@ class ProjectionService:Service() {
     if(running.get()) stopSelf()
    }
   },"FAAR-Video-Loopback").start()
+ }
+ private fun authenticateVideoClient(socket:Socket):Boolean {
+  return try {
+   socket.soTimeout=2000
+   val bytes=ByteArrayOutputStream()
+   val input=socket.getInputStream()
+   while(bytes.size()<128) {
+    val value=input.read()
+    if(value<0) return false
+    if(value==10) break
+    bytes.write(value)
+   }
+   val supplied=bytes.toString(Charsets.UTF_8.name()).removeSuffix("\\r")
+   val expected=PairingStore.token(this)
+   val valid=MessageDigest.isEqual(supplied.toByteArray(Charsets.UTF_8),expected.toByteArray(Charsets.UTF_8))
+   if(valid) socket.soTimeout=0
+   valid
+  } catch(_:Exception) { false }
  }
  private fun drainEncoder() {
   val info=MediaCodec.BufferInfo()
