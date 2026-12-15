@@ -31,6 +31,7 @@ class ProjectionService:Service() {
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
+ private var frameBridge:FrameSnapshotBridge?=null
  @Volatile private var client:Socket?=null
  private val running=AtomicBoolean(false)
  private var width=720; private var height=1280; private var density=1
@@ -59,6 +60,7 @@ class ProjectionService:Service() {
   return START_NOT_STICKY
  }
  private fun startEncoder() {
+  frameBridge=FrameSnapshotBridge(width,height).also { it.start() }
   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
    setInteger(MediaFormat.KEY_BIT_RATE,2500000); setInteger(MediaFormat.KEY_FRAME_RATE,20); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
@@ -82,10 +84,13 @@ class ProjectionService:Service() {
   while(running.get()) {
    val c=codec ?: break
    val index=try { c.dequeueOutputBuffer(info,10000) } catch(_:Exception) { break }
-   if(index>=0) {
+   if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+    frameBridge?.configure(c.outputFormat)
+   } else if(index>=0) {
     val buffer=c.getOutputBuffer(index)
     if(buffer!=null && info.size>0) {
      buffer.position(info.offset); buffer.limit(info.offset+info.size); val bytes=ByteArray(info.size); buffer.get(bytes)
+     frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
      try {
       val out=client?.getOutputStream()
       if(out!=null) {
@@ -103,7 +108,7 @@ class ProjectionService:Service() {
   manager.createNotificationChannel(NotificationChannel(CHANNEL,"FAAR 屏幕采集",NotificationManager.IMPORTANCE_LOW))
  }
  override fun onDestroy() {
-  isRunning=false; running.set(false); BridgeServer.stop()
+  isRunning=false; running.set(false); BridgeServer.stop(); frameBridge?.stop(); frameBridge=null
   try { client?.close() } catch(_:Exception) {}; try { server?.close() } catch(_:Exception) {}
   try { display?.release() } catch(_:Exception) {}; try { projection?.stop() } catch(_:Exception) {}
   try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}
