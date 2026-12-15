@@ -24,11 +24,17 @@ enum class RiskLevel { LOW, MODERATE, HIGH, CRITICAL }
 enum class Reversibility { REVERSIBLE, PARTIALLY_REVERSIBLE, IRREVERSIBLE, UNKNOWN }
 enum class ExecutionStatus { COMPLETED, PARTIAL, FAILED, UNVERIFIED, NOT_STARTED }
 
+enum class PermissionKind { RUNTIME, SPECIAL_ACCESS, ACCESSIBILITY_SERVICE, SESSION_CONSENT, OPTIONAL_PRIVILEGED }
+
+enum class PermissionState { GRANTED, NOT_GRANTED, UNKNOWN, EXPIRED, REVOKED }
+
 data class PermissionRequirement(
     val permissionId: String,
     val userFacingName: String,
     val explanation: String,
-    val granted: Boolean = false
+    val granted: Boolean = false,
+    val kind: PermissionKind = PermissionKind.RUNTIME,
+    val state: PermissionState = if (granted) PermissionState.GRANTED else PermissionState.UNKNOWN
 )
 
 data class DataEgress(
@@ -53,14 +59,38 @@ data class AndroidCapability(
     val supportedOutput: String? = null
 )
 
+data class CapabilityRegistrySnapshot(
+    val revision: Long,
+    val capabilities: List<AndroidCapability>
+)
+
 class CapabilityRegistry {
     private val entries = LinkedHashMap<String, AndroidCapability>()
+    private var revision: Long = 0
 
     @Synchronized
     fun register(capability: AndroidCapability) {
         require(capability.id.isNotBlank()) { "Capability id must not be blank" }
+        require(!entries.containsKey(capability.id)) {
+            "Capability already registered: ${capability.id}. Use replace() explicitly."
+        }
         entries[capability.id] = capability
+        revision++
     }
+
+    @Synchronized
+    fun replace(capability: AndroidCapability) {
+        require(capability.id.isNotBlank()) { "Capability id must not be blank" }
+        require(entries.containsKey(capability.id)) {
+            "Cannot replace an unknown capability: ${capability.id}"
+        }
+        entries[capability.id] = capability
+        revision++
+    }
+
+    @Synchronized
+    fun snapshot(): CapabilityRegistrySnapshot =
+        CapabilityRegistrySnapshot(revision, entries.values.toList())
 
     @Synchronized
     fun get(id: String): AndroidCapability? = entries[id]
@@ -136,9 +166,10 @@ class CapabilityRegistry {
                 risk = RiskLevel.HIGH,
                 reversibility = Reversibility.REVERSIBLE,
                 permissionRequirements = listOf(PermissionRequirement(
-                    "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE",
+                    "android.special_access.notification_listener",
                     "通知使用权",
-                    "允许 FAAR 读取符合系统规则的通知内容。"
+                    "需要用户在系统设置中单独启用通知访问；Manifest 服务绑定声明本身不代表已获授权。",
+                    kind = PermissionKind.SPECIAL_ACCESS
                 ))
             ))
             register(AndroidCapability(
@@ -163,7 +194,8 @@ class CapabilityRegistry {
                 permissionRequirements = listOf(PermissionRequirement(
                     "android.accessibility.enabled",
                     "无障碍服务",
-                    "需要用户在 Android 无障碍设置中主动启用 FAAR。"
+                    "需要用户在 Android 无障碍设置中主动启用 FAAR。",
+                    kind = PermissionKind.ACCESSIBILITY_SERVICE
                 ))
             ))
             register(AndroidCapability(
@@ -176,9 +208,10 @@ class CapabilityRegistry {
                 risk = RiskLevel.HIGH,
                 reversibility = Reversibility.REVERSIBLE,
                 permissionRequirements = listOf(PermissionRequirement(
-                    "android.permission.MEDIA_PROJECTION",
-                    "屏幕录制授权",
-                    "每次会话按 Android 系统流程请求用户授权。"
+                    "android.session.media_projection",
+                    "本次屏幕采集授权",
+                    "MediaProjection 是会话级授权；每次新采集会话都必须按 Android 系统流程重新请求用户同意。",
+                    kind = PermissionKind.SESSION_CONSENT
                 ))
             ))
         }
@@ -226,15 +259,31 @@ data class ActionPreview(
     val requestedBy: String,
     val steps: List<ActionStepPreview>,
     val requiresUserApproval: Boolean,
+    /** Prerequisites are satisfied; this is not itself a user-approval receipt. */
     val canExecute: Boolean,
-    val blockers: List<String>
+    val blockers: List<String>,
+    val registryRevision: Long = 0,
+    val readyForApproval: Boolean = canExecute
 )
 
 object ActionPreviewBuilder {
     fun build(plan: ActionPlan, registry: CapabilityRegistry): ActionPreview {
+        val snapshot = registry.snapshot()
+        val capabilities = snapshot.capabilities.associateBy { it.id }
         val blockers = mutableListOf<String>()
+        if (plan.id.isBlank()) blockers += "任务计划 ID 不能为空"
+        if (plan.title.isBlank()) blockers += "任务标题不能为空"
+        if (plan.requestedBy.isBlank()) blockers += "请求来源不能为空"
+        if (plan.steps.isEmpty()) blockers += "任务计划没有任何步骤"
+        if (plan.steps.any { it.id.isBlank() }) blockers += "步骤 ID 不能为空"
+        if (plan.steps.map { it.id }.size != plan.steps.map { it.id }.toSet().size) {
+            blockers += "任务计划包含重复步骤 ID"
+        }
+        if (plan.steps.any { it.capabilityId.isBlank() || it.action.isBlank() }) {
+            blockers += "步骤能力 ID 和操作名称不能为空"
+        }
         val previews = plan.steps.map { step ->
-            val capability = registry.get(step.capabilityId)
+            val capability = capabilities[step.capabilityId]
             if (capability == null) {
                 blockers += "步骤「${step.action}」引用了未注册能力：${step.capabilityId}"
                 return@map ActionStepPreview(
@@ -284,7 +333,9 @@ object ActionPreviewBuilder {
             steps = previews,
             requiresUserApproval = plan.userApprovalRequired,
             canExecute = previews.isNotEmpty() && blockers.isEmpty(),
-            blockers = blockers.distinct()
+            blockers = blockers.distinct(),
+            registryRevision = snapshot.revision,
+            readyForApproval = previews.isNotEmpty() && blockers.isEmpty()
         )
     }
 
@@ -310,11 +361,17 @@ data class ActionStepResult(
 data class ExecutionReport(
     val planId: String,
     val results: List<ActionStepResult>,
-    val finishedAtEpochMs: Long
+    val finishedAtEpochMs: Long,
+    val expectedStepIds: List<String> = emptyList()
 ) {
     val overallStatus: ExecutionStatus
         get() = when {
             results.isEmpty() -> ExecutionStatus.UNVERIFIED
+            results.map { it.stepId }.size != results.map { it.stepId }.toSet().size -> ExecutionStatus.UNVERIFIED
+            expectedStepIds.isNotEmpty() && (
+                expectedStepIds.size != expectedStepIds.toSet().size ||
+                    results.map { it.stepId }.toSet() != expectedStepIds.toSet()
+                ) -> ExecutionStatus.UNVERIFIED
             results.all { it.status == ExecutionStatus.COMPLETED } -> ExecutionStatus.COMPLETED
             results.any { it.status == ExecutionStatus.FAILED } -> ExecutionStatus.FAILED
             results.any { it.status == ExecutionStatus.PARTIAL } -> ExecutionStatus.PARTIAL
