@@ -45,7 +45,7 @@ Restart that DSH profile after installation or update. Because this repository i
 3. Connect using the separate Wireless debugging device port with the FAAR connection tool.
 4. Confirm the device is authorized and online before capturing the screen.
 
-The ADB executable must be available to the DSH process. Set `SKYPILOT_ADB` if it is not on `PATH`, and `SKYPILOT_DEVICE_SERIAL` if more than one device is connected. These legacy variable names are retained for compatibility.
+The ADB executable must be available to the DSH process. Set `FAAR_ADB` if it is not on `PATH`, and `FAAR_DEVICE_SERIAL` if more than one device is connected. These legacy variable names are retained for compatibility.
 
 ## Safety
 
@@ -58,7 +58,7 @@ The ADB executable must be available to the DSH process. Set `SKYPILOT_ADB` if i
 
 ## Compatibility note
 
-Existing tool identifiers and environment variables use the `skypilot_*` and `SKYPILOT_*` prefixes. They are retained to avoid breaking existing DSH configurations; the product and package name is **Feiyu Android Agent Runtime (FAAR)**.
+Existing tool identifiers and environment variables use the `faar_*` and `FAAR_*` prefixes. They are retained to avoid breaking existing DSH configurations; the product and package name is **Feiyu Android Agent Runtime (FAAR)**.
 
 ## Project status
 
