@@ -109,7 +109,7 @@ fi
     "const count = Number(args[args.indexOf('-frames:v') + 1])",
     "for (let i = 1; i <= count; i += 1) fs.copyFileSync(process.env.FAAR_TEST_PNG, pattern.replace('%03d', String(i).padStart(3, '0')))",
     '',
-  ].join('\\n')
+  ].join('\n')
   await writeFile(ffmpegPath, ffmpegScript)
   await chmod(ffmpegPath, 0o755)
   process.env.FAAR_FFMPEG = ffmpegPath
