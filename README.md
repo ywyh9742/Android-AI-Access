@@ -1,37 +1,65 @@
-# SkyPilot
+# Feiyu Android Agent Runtime (FAAR)
 
-SkyPilot is a DSH bundle that gives a vision-capable model a supervised Android screen bridge for AI-assisted guidance in Sky: Children of the Light.
+**A DSH plugin that gives an AI agent visual access to an Android device and a guarded way to control it.**
 
-**Distribution: standard DSH plugin bundle (`.tgz`). No companion APK is included.**
+FAAR is the Android screen-observation and device-control layer for DSH. It captures the device display, returns the screenshot to the active DSH agent for visual understanding, performs bounded touch actions when explicitly enabled, and lets the agent inspect the screen again to verify the result.
 
-## Current capabilities
+## First-stage scope
 
-- Detect ADB and authorized Android devices.
-- Connect to an already paired Android Wireless debugging endpoint.
-- Capture the Android display and attach the PNG to a DSH tool result.
-- Perform bounded taps and swipes after the owner explicitly unlocks touch input.
+The initial integration focuses on one reliable loop:
 
-The plugin is a bridge and toolset, not a finished autonomous player. Reliable Sky navigation still needs game-specific visual state recognition, route planning, feedback control, and extensive testing.
+1. Capture the current Android screen.
+2. Provide the image to the DSH agent.
+3. Let the configured vision-capable model interpret the screen and choose an action.
+4. Execute a bounded tap or swipe only when input has been explicitly unlocked.
+5. Capture the screen again so the agent can verify what changed.
 
-## Install and update
+Current standalone control uses an already-authorized ADB connection. FAAR can also delegate to the existing `dsha-computer-use-android` tools when they are installed and registered in the same DSH agent session. That optional route is an integration with an existing plugin; this repository does **not** claim to bundle or replace that plugin.
 
-Every plugin change is tested and packed automatically. Successful builds publish or refresh a versioned GitHub Release containing the .tgz bundle. Because this repository is private, download the latest release asset while signed in to an account with access, then install it:
+## What is included
+
+- Android ADB device discovery and Wireless debugging connection.
+- Screen capture and PNG attachment for DSH visual analysis.
+- A background screenshot observer with a rolling frame buffer.
+- Bounded tap and swipe tools with screen-coordinate validation.
+- Explicit input lock/unlock controls; touch input is locked by default.
+- Read-only diagnostics for ADB, screenshot capture, PNG handling, and DSH attachment compatibility.
+
+The package does not include a separate Android APK, start a separate AI model, or require a cloud account. The model used is the one already configured in DSH.
+
+## Install
+
+FAAR is distributed as a standard DSH plugin bundle (`.tgz`), not as an APK. Download the package asset from the repository's Releases page, then install it into the intended DSH profile:
 
 ```sh
-dsh plugin --profile <your-profile> add /absolute/path/to/dsh-skypilot-<version>.tgz
+dsh plugin --profile <your-profile> add /absolute/path/to/feiyu-android-agent-runtime-<version>.tgz
 ```
 
-Restart DSH with the same profile after installation or update. To update later, download the newer release asset and repeat the command. Build and release are automated; unattended in-app updates are not enabled because they would require DSH to hold GitHub credentials. No access token is bundled.
+Restart that DSH profile after installation or update. Because this repository is private, you must be signed in to an account that has repository access to obtain private release assets.
 
-## Android connection
+## Connect Android
 
-Enable Android Developer options and Wireless debugging. Pair ADB using the pairing-code port, then connect using the separate device port. The ADB executable must be available to the DSH process.
+1. Enable Developer options and Wireless debugging on Android.
+2. Pair ADB from the environment where DSH runs, using the pairing-code port:
+   `adb pair HOST:PAIR_PORT PAIRING_CODE`.
+3. Connect using the separate Wireless debugging device port with the FAAR connection tool.
+4. Confirm the device is authorized and online before capturing the screen.
 
-See [the plugin README](dsh-plugin/README.md) for the exact setup, environment variables, safety lock, and limitations.
+The ADB executable must be available to the DSH process. Set `SKYPILOT_ADB` if it is not on `PATH`, and `SKYPILOT_DEVICE_SERIAL` if more than one device is connected. These legacy variable names are retained for compatibility.
 
-## Safety and platform limits
+## Safety
 
-- Touch input is locked unless `SKYPILOT_ALLOW_INPUT=1` is explicitly set in the DSH process environment.
-- The bundle does not request Android Accessibility or MediaProjection permissions; it uses the user's ADB authorization.
-- Keep the game visible and the screen awake. Android power management and Wireless debugging can interrupt the bridge.
-- Check the game's current rules before enabling automation. Unapproved automation may put an account at risk.
+- Touch input is locked by default. Unlock it only when the device owner explicitly intends to allow control.
+- Coordinates are checked against the current screen dimensions.
+- Prefer short, reversible actions and inspect a fresh screenshot after each action.
+- Do not automate purchases, deletion, messages, publishing, account/security changes, or other irreversible actions without direct human supervision.
+- FAAR uses the user's ADB authorization; it does not request Android Accessibility or MediaProjection permissions.
+- Wireless debugging may disconnect, and Android may restrict capture while the screen is locked.
+
+## Compatibility note
+
+Existing tool identifiers and environment variables use the `skypilot_*` and `SKYPILOT_*` prefixes. They are retained to avoid breaking existing DSH configurations; the product and package name is **Feiyu Android Agent Runtime (FAAR)**.
+
+## Project status
+
+The plugin package and Android control path are under active integration. A successful build or simulated test does not prove that the complete screen-read/AI-control/feedback loop works on every device. Host-side DSH installation and real-device validation are still required.
