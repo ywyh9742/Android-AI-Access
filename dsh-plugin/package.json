@@ -8,7 +8,10 @@
     "index.js",
     "watch-worker.js",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "skills/game-autopilot/SKILL.md",
+    "scripts/say.mjs",
+    "install-game-autopilot.sh"
   ],
   "license": "MIT",
   "engines": {
