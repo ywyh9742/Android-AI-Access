@@ -10,7 +10,10 @@ let plugin
 let originalAdb
 let originalPng
 let originalInput
+let originalFfmpeg
+let originalMp4
 let pngPath
+let mp4Path
 let validPng
 let savedImageInputs = []
 const registrations = new Map()
@@ -57,6 +60,8 @@ before(async () => {
   originalAdb = process.env.FAAR_ADB
   originalPng = process.env.FAAR_TEST_PNG
   originalInput = process.env.FAAR_ALLOW_INPUT
+  originalFfmpeg = process.env.FAAR_FFMPEG
+  originalMp4 = process.env.FAAR_TEST_MP4
 
   pngPath = join(tempDir, 'screen.png')
   validPng = PNG.sync.write({ width: 1080, height: 2400, data: Buffer.alloc(1080 * 2400 * 4, 255) })
@@ -74,6 +79,12 @@ elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "wm" ]; then
   echo "Physical size: 1080x2400"
 elif [ "$1" = "-s" ] && [ "$3" = "exec-out" ]; then
   cat "$FAAR_TEST_PNG"
+elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "screenrecord" ]; then
+  exit 0
+elif [ "$1" = "-s" ] && [ "$3" = "pull" ]; then
+  cp "$FAAR_TEST_MP4" "$5"
+elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "rm" ]; then
+  exit 0
 elif [ "$1" = "-s" ] && [ "$3" = "shell" ] && [ "$4" = "input" ]; then
   exit 0
 else
@@ -85,6 +96,23 @@ fi
   await chmod(adbPath, 0o755)
   process.env.FAAR_ADB = adbPath
   process.env.FAAR_TEST_PNG = pngPath
+  mp4Path = join(tempDir, 'screen.mp4')
+  await writeFile(mp4Path, Buffer.concat([Buffer.alloc(4), Buffer.from('ftypisom'), Buffer.alloc(32)]))
+  process.env.FAAR_TEST_MP4 = mp4Path
+  const ffmpegPath = join(tempDir, 'ffmpeg')
+  const ffmpegScript = [
+    '#!/usr/bin/env node',
+    "const fs = require('node:fs')",
+    'const args = process.argv.slice(2)',
+    "if (args[0] === '-version') { process.stdout.write('ffmpeg test build\\n'); process.exit(0) }",
+    'const pattern = args[args.length - 1]',
+    "const count = Number(args[args.indexOf('-frames:v') + 1])",
+    "for (let i = 1; i <= count; i += 1) fs.copyFileSync(process.env.FAAR_TEST_PNG, pattern.replace('%03d', String(i).padStart(3, '0')))",
+    '',
+  ].join('\\n')
+  await writeFile(ffmpegPath, ffmpegScript)
+  await chmod(ffmpegPath, 0o755)
+  process.env.FAAR_FFMPEG = ffmpegPath
   delete process.env.FAAR_ALLOW_INPUT
 
   plugin = await import('../index.js')
@@ -98,6 +126,10 @@ after(async () => {
   else process.env.FAAR_TEST_PNG = originalPng
   if (originalInput === undefined) delete process.env.FAAR_ALLOW_INPUT
   else process.env.FAAR_ALLOW_INPUT = originalInput
+  if (originalFfmpeg === undefined) delete process.env.FAAR_FFMPEG
+  else process.env.FAAR_FFMPEG = originalFfmpeg
+  if (originalMp4 === undefined) delete process.env.FAAR_TEST_MP4
+  else process.env.FAAR_TEST_MP4 = originalMp4
   if (tempDir) await rm(tempDir, { recursive: true, force: true })
 })
 
@@ -106,7 +138,7 @@ test('exports a DSH plugin and registers the Android agent tools', async () => {
   assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
-  assert.deepEqual([...mounted.tools.keys()].sort(), ["faar_autopilot_start","faar_autopilot_status","faar_autopilot_stop","faar_capture_screen","faar_connect","faar_device_status","faar_full_diagnostic","faar_input_lock","faar_input_unlock","faar_swipe","faar_tap","faar_watch_analyze","faar_watch_start","faar_watch_status","faar_watch_stop"])
+  assert.deepEqual([...mounted.tools.keys()].sort(), ["faar_autopilot_start","faar_autopilot_status","faar_autopilot_stop","faar_capture_screen","faar_connect","faar_device_status","faar_full_diagnostic","faar_input_lock","faar_input_unlock","faar_swipe","faar_tap","faar_video_analyze","faar_watch_analyze","faar_watch_start","faar_watch_status","faar_watch_stop"])
   mounted.dispose()
   assert.equal(registrations.size, 0)
 })
@@ -177,6 +209,33 @@ test('full diagnostic reports actual DSH attachment media type and keeps input l
   assert.equal(attachment.detail.pngToolImageCompatible, true)
   assert.equal(result.checks.find(item => item.name === 'touch_control').status, 'LOCKED')
   assert.equal(process.env.FAAR_ALLOW_INPUT, undefined)
+  mounted.dispose()
+})
+
+test('records an MP4 screen segment and sends timestamped extracted frames to DSH vision', async () => {
+  const mounted = await mount()
+  const tool = mounted.tools.get('faar_video_analyze')
+  const result = await tool.execute({ durationSeconds: 3, fps: 2, maxFrames: 6 }, {
+    signal: new AbortController().signal,
+  })
+  assert.equal(result.serial, '127.0.0.1:5555')
+  assert.equal(result.durationSeconds, 3)
+  assert.equal(result.fps, 2)
+  assert.ok(result.videoBytes > 0)
+  assert.equal(result.frames.length, 6)
+  assert.deepEqual(result.frames.map(frame => frame.timestampSeconds), [0, 0.5, 1, 1.5, 2, 2.5])
+  assert.ok(savedImageInputs.every(item => item.mediaType === 'image/png'))
+  assert.equal(tool.output.render({}, result).filter(item => item.type === 'image').length, 6)
+  assert.match(result.message, /actual video/)
+  mounted.dispose()
+})
+
+test('rejects video sampling settings that exceed bounded frame limits', async () => {
+  const mounted = await mount()
+  const tool = mounted.tools.get('faar_video_analyze')
+  await assert.rejects(tool.execute({ durationSeconds: 10, fps: 4, maxFrames: 12 }, {
+    signal: new AbortController().signal,
+  }), /must not exceed maxFrames/)
   mounted.dispose()
 })
 
