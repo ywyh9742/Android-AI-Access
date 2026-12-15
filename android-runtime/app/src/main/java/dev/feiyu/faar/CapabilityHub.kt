@@ -1,5 +1,7 @@
 package dev.feiyu.faar
 
+import java.util.Collections
+
 /**
  * FAAR's permission-aware capability contract.
  *
@@ -92,17 +94,17 @@ class CapabilityRegistry {
 
     @Synchronized
     fun snapshot(): CapabilityRegistrySnapshot =
-        CapabilityRegistrySnapshot(revision, entries.values.toList())
+        CapabilityRegistrySnapshot(revision, immutableCapabilities(entries.values))
 
     @Synchronized
-    fun get(id: String): AndroidCapability? = entries[id]
+    fun get(id: String): AndroidCapability? = entries[id]?.immutableCopy()
 
     @Synchronized
-    fun all(): List<AndroidCapability> = entries.values.toList()
+    fun all(): List<AndroidCapability> = immutableCapabilities(entries.values)
 
     @Synchronized
     fun available(): List<AndroidCapability> =
-        entries.values.filter { it.availability == CapabilityAvailability.AVAILABLE }
+        immutableCapabilities(entries.values.filter { it.availability == CapabilityAvailability.AVAILABLE })
 
     companion object {
         /**
@@ -380,3 +382,16 @@ data class ExecutionReport(
             else -> ExecutionStatus.UNVERIFIED
         }
 }
+
+
+private fun AndroidCapability.immutableCopy(): AndroidCapability = copy(
+    permissionRequirements = Collections.unmodifiableList(
+        permissionRequirements.map { it.copy() }
+    )
+)
+
+private fun immutableCapabilities(
+    values: Collection<AndroidCapability>
+): List<AndroidCapability> = Collections.unmodifiableList(
+    values.map { it.immutableCopy() }
+)
