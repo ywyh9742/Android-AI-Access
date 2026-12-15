@@ -48,7 +48,7 @@ class MainActivity:Activity() {
       socket.connect(InetSocketAddress("127.0.0.1",18767),1200)
       socket.soTimeout=1800
       socket.use {
-       it.getOutputStream().write((PairingStore.token(this@MainActivity)+"\\n").toByteArray(Charsets.UTF_8))
+       it.getOutputStream().write((PairingStore.token(this@MainActivity)+"\n").toByteArray(Charsets.UTF_8))
        val input=DataInputStream(it.getInputStream())
        val timestamp=input.readLong()
        val length=input.readInt()
