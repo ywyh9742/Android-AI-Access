@@ -5,4 +5,5 @@
         token: ""
         videoPort: 18765
         commandPort: 18766
+        framePort: 18767
         commandTimeoutMs: 5000
