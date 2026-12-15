@@ -106,7 +106,7 @@ class FaarHomeActivity : Activity() {
   brand.addView(t("让 AI 安全地理解并操作 Android。",13f,muted).apply{setPadding(0,dp(8),0,0)})
   body.addView(brand,lp().apply{bottomMargin=dp(25)})
 
-  val hero=LinearLayout(this).apply{orientation=1;setPadding(dp(18),dp(18),dp(18),dp(18));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,surface)).apply{cornerRadius=dp(20).toFloat();setStroke(dp(1),Color.argb(42,blue))}}
+  val hero=LinearLayout(this).apply{orientation=1;setPadding(dp(18),dp(18),dp(18),dp(18));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,surface)).apply{cornerRadius=dp(20).toFloat();setStroke(dp(1),Color.argb(42,Color.red(blue),Color.green(blue),Color.blue(blue)))}}
   hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",19f,white,true))
   hero.addView(t(when(next) {
    1 -> "先启用无障碍服务，允许 FAAR 执行你明确授权的交互。"
