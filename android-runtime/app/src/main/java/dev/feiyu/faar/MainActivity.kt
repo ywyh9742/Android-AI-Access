@@ -87,7 +87,7 @@ class MainActivity:Activity() {
  }
  override fun onResume() {
   super.onResume()
-  NativeCapabilityRuntime.initialize()
+  NativeCapabilityRuntime.initialize(this)
   NativeCapabilityRuntime.refresh()
   agreementAccepted=hasAcceptedAgreement()
   applyDisplayPreferences()
