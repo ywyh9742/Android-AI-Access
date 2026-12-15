@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">FAAR Android Runtime</string>
+    <string name="accessibility_description">Allows an authorized AI client on this device to issue touch gestures through the local FAAR runtime.</string>
+</resources>
