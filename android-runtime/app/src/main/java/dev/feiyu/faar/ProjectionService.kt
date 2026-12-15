@@ -103,7 +103,7 @@ class ProjectionService:Service() {
     if(value==10) break
     bytes.write(value)
    }
-   val supplied=bytes.toString(Charsets.UTF_8.name()).removeSuffix("\\r")
+   val supplied=bytes.toString(Charsets.UTF_8.name()).removeSuffix("\r")
    val expected=PairingStore.token(this)
    val valid=MessageDigest.isEqual(supplied.toByteArray(Charsets.UTF_8),expected.toByteArray(Charsets.UTF_8))
    if(valid) socket.soTimeout=0
