@@ -22,7 +22,7 @@ class CollaborationActivity : Activity() {
     private lateinit var rounds: TextView
     private lateinit var runButton: Button
     private val checks = linkedMapOf<String, CheckBox>()
-    private val outputs = linkedMapOf<String, String>()
+    private val outputs = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     data class Provider(val id:String,val name:String,val base:String,val model:String,val key:String)
 
@@ -77,7 +77,7 @@ class CollaborationActivity : Activity() {
             worker.execute {
                 val result=try { callModel(provider(id),"请独立分析以下任务，给出你的方案、依据、风险和不确定性。暂时不要假设其他 AI 的观点。\n\n任务：$prompt") }
                     catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
-                synchronized(outputs) { outputs[id]=result }
+                outputs[id]=result
                 runOnUiThread { rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" } }
                 if(outputs.size==selected.size) beginReview(selected,prompt)
             }
@@ -85,7 +85,7 @@ class CollaborationActivity : Activity() {
     }
 
     private fun beginReview(selected:List<String>,prompt:String) {
-        val first=synchronized(outputs) { outputs.toMap() }
+        val first=outputs.toMap()
         val usable=first.filterValues { !it.startsWith("调用失败：") }
         if(usable.size<2) {
             runOnUiThread { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first) }
