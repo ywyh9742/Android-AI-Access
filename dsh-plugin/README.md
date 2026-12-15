@@ -8,12 +8,12 @@ FAAR connects DSH to an Android device through an already-authorized ADB Wireles
 
 1. Use `faar_connect` to connect to the paired Android device endpoint.
 2. Use `faar_device_status` to confirm that the device is authorized and online.
-3. Use `faar_capture_screen` for a one-shot screenshot, or `faar_watch_start` and `faar_watch_analyze` for sampled frames.
+3. Use `faar_video_analyze` to record a short MP4 segment and extract timestamped frames from the actual video. `faar_capture_screen` remains available for a one-shot still image.
 4. The configured DSH vision model interprets the actual screenshot and decides whether an action is appropriate.
 5. After explicit input unlock, use `faar_tap` or `faar_swipe` for a bounded action.
 6. Capture a fresh screenshot and verify the resulting screen state before continuing.
 
-The observer defaults to one screenshot per second and a rolling buffer of 12 frames. The interval can be set from 500 to 5000 ms and the buffer from 3 to 30 frames. This is sampled screenshot observation, not a full-frame-rate video stream.
+## Video-first observation\n\n`faar_video_analyze` records a real MP4 segment on the Android device using `adb shell screenrecord`, pulls it to the DSH host, extracts timestamped frames with FFmpeg, and submits those frames in chronological order through DSH's supported image-attachment path. Defaults are 4 seconds at 2 fps (8 frames); duration is limited to 2–10 seconds, sampling to 1–4 fps, and each request to at most 12 frames. The temporary MP4 and extracted files are removed after the frames are durably attached.\n\nThis is video-sourced temporal observation, not native MP4 model input: the current DSH attachment contract accepts images, not video. The model sees a sequence of frames from a real video segment and can infer motion between them. It is not a zero-latency live video stream. Native continuous video input must wait for DSH/provider video support.\n\nFFmpeg must be installed on the DSH host and available as `ffmpeg` on `PATH`; set `FAAR_FFMPEG` to an alternate executable path.
 
 ## Android control backends
 
@@ -61,7 +61,7 @@ Restart that DSH profile after updating. No standalone APK is required.
 ## Limitations and validation status
 
 - Wireless debugging can disconnect; Android may suspend or restrict capture when the screen is locked.
-- ADB screenshot sampling is not full-motion video and may be too slow for fast scenes.
+- Video is recorded in short MP4 segments, then sampled into timestamped images because DSH's current model attachment path does not accept native video. Very fast motion between sampled frames may be missed.
 - The configured DSH model must support image understanding.
 - The DSH-native backend requires the separate Android-control plugin to be installed in the same Agent session.
 - Build and simulated tests do not certify real-device behavior, background survival, or long-duration stability. Installation and end-to-end validation on the target DSH host are still required.
