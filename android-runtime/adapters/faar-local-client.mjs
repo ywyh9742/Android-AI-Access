@@ -40,7 +40,7 @@ export class FaarLocalClient extends EventEmitter {
       this.emit("videoClose");
     });
     socket.on("error", error => this.#reportError(error));
-    socket.on("connect", () => { socket.write(this.token + "\\n"); this.emit("videoConnect"); });
+    socket.on("connect", () => { socket.write(this.token + "\n"); this.emit("videoConnect"); });
     return socket;
   }
 
@@ -110,7 +110,7 @@ export class FaarLocalClient extends EventEmitter {
         error ? reject(error) : resolve(value);
       };
       socket.setTimeout(timeoutMs, () => finish(new Error("FAAR frame snapshot timed out")));
-      socket.on("connect", () => socket.write(this.token + "\\n"));
+      socket.on("connect", () => socket.write(this.token + "\n"));
       socket.on("error", error => finish(error));
       socket.on("data", chunk => {
         buffer = buffer.length ? Buffer.concat([buffer, chunk]) : Buffer.from(chunk);
