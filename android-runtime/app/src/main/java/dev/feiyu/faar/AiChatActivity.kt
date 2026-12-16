@@ -166,7 +166,7 @@ class AiChatActivity : Activity() {
             text = "+"
             textSize = 20f
             isAllCaps = false
-            contentDescription = "选择文本附件"
+            contentDescription = "选择文本、PDF 或图片附件"
             backgroundTintList = android.content.res.ColorStateList.valueOf(panel)
             setTextColor(accent)
             setOnClickListener { openFilePicker() }
@@ -323,7 +323,8 @@ class AiChatActivity : Activity() {
                 val totalChars = items.sumOf { it.text.length }
                 try { AuditLog.record(this, "用户", "本地文件导入", "STAGED", "files=${items.size}; bytes=${totalBytes}; chars=${totalChars}; not uploaded") } catch (_: Exception) { }
                 val preview = items.joinToString("\n\n") { item ->
-                    "${item.displayName} · ${item.mimeType} · ${item.byteCount} 字节\n${item.text.take(240)}${if (item.text.length > 240) "\n…（预览截断）" else ""}"
+                    val imageNote = item.imageBytes?.let { "\n图像内容已本机压缩：${it.size} 字节 JPEG" }.orEmpty()
+                    "${item.displayName} · ${item.mimeType} · ${item.byteCount} 字节\n${item.text.take(240)}${if (item.text.length > 240) "\n…（预览截断）" else ""}$imageNote"
                 }
                 addMessage("附件预览", "已在本机暂存 ${items.size} 个文件（合计 ${totalBytes} 字节、${totalChars} 字符）。完整内容仅在你确认后发送。\n\n${preview.take(2200)}")
             }
