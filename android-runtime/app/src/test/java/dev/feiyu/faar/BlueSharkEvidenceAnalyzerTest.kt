@@ -1,0 +1,47 @@
+package dev.feiyu.faar
+
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class BlueSharkEvidenceAnalyzerTest {
+    @Test
+    fun summarizesGattEventsAndOnlyDeviceTestedCommands() {
+        val json = """
+            {
+              "schemaVersion":1,
+              "session":{
+                "name":"lab session",
+                "device":{"name":"BLE gadget","manufacturer":"Demo","model":"X1","address":"AA:BB"},
+                "gatt":{"services":[{"uuid":"180F","characteristics":[{"uuid":"2A19"}]}]},
+                "events":[{"operation":"WRITE_REQUEST","source":"HCI_SNOOP","direction":"PHONE_TO_DEVICE"},{"operation":"NOTIFICATION","source":"LIVE_GATT","direction":"DEVICE_TO_PHONE"}],
+                "markers":[{"label":"power","timestampEpochMicros":100,"source":"MANUAL"}],
+                "commands":[
+                  {"name":"observed","stage":"OBSERVED","payloadHex":"AB"},
+                  {"name":"tested","stage":"DEVICE_TESTED","synthetic":false,"serviceUuid":"180F","characteristicUuid":"2A19","payloadHex":"0102","writeType":"WITH_RESPONSE"},
+                  {"name":"synthetic","stage":"DEVICE_TESTED","synthetic":true,"payloadHex":"FF"}
+                ],
+                "notifications":[],
+                "ciphers":[{"keyHex":"DEADBEEF"}]
+              }
+            }
+        """.trimIndent()
+        val result = BlueSharkEvidenceAnalyzer.summarize(json)
+        assertNotNull(result)
+        assertTrue(result!!.contains("GATT services: 1; characteristics: 1"))
+        assertTrue(result.contains("WRITE_REQUEST=1"))
+        assertTrue(result.contains("tested | 180F / 2A19 | payload=0102"))
+        assertFalse(result.contains("observed |"))
+        assertFalse(result.contains("synthetic |"))
+        assertFalse(result.contains("DEADBEEF"))
+        assertFalse(result.contains("AA:BB"))
+    }
+
+    @Test
+    fun rejectsUnknownSchemaAndMalformedJson() {
+        assertNull(BlueSharkEvidenceAnalyzer.summarize("{\\\"schemaVersion\\\":2,\\\"session\\\":{}}"))
+        assertNull(BlueSharkEvidenceAnalyzer.summarize("not-json"))
+    }
+}
