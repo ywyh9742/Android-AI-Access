@@ -40,11 +40,17 @@ object FileIntakeReader {
     fun readDocuments(context: Context, uris: List<Uri>, declaredMimeTypes: List<String?> = emptyList()): List<FileIntakeItem> {
         require(uris.isNotEmpty()) { "至少选择一个文件。" }
         require(uris.size <= MAX_BATCH_FILES) { "一次最多导入 $MAX_BATCH_FILES 个文件。" }
-        val items = uris.mapIndexed { index, uri -> readDocument(context, uri, declaredMimeTypes.getOrNull(index)) }
-        val totalBytes = items.sumOf { it.byteCount.toLong() }
-        val totalChars = items.sumOf { it.text.length }
-        require(totalBytes <= MAX_BATCH_BYTES) { "所选文件合计超过 16 MiB 上限。" }
-        require(totalChars <= MAX_BATCH_TEXT_CHARS) { "所选文件提取文本合计超过 20,000 字符上限，请分批导入。" }
+        val items = ArrayList<FileIntakeItem>(uris.size)
+        var totalBytes = 0L
+        var totalChars = 0
+        uris.forEachIndexed { index, uri ->
+            val item = readDocument(context, uri, declaredMimeTypes.getOrNull(index))
+            totalBytes += item.byteCount
+            totalChars += item.text.length
+            require(totalBytes <= MAX_BATCH_BYTES) { "所选文件合计超过 16 MiB 上限。" }
+            require(totalChars <= MAX_BATCH_TEXT_CHARS) { "所选文件提取文本合计超过 20,000 字符上限，请分批导入。" }
+            items += item
+        }
         return items
     }
 
