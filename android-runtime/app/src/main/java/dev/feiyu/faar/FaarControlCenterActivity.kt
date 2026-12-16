@@ -414,11 +414,17 @@ class FaarControlCenterActivity : Activity() {
                     android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
                         .setTitle("确认授权")
                         .setMessage(detail + "\n\n只对已配对且可信的 Agent 生效。")
-                        .setPositiveButton("允许") { _, _ -> prefs.edit().putBoolean(key, true).apply() }
+                        .setPositiveButton("允许") { _, _ ->
+                            prefs.edit().putBoolean(key, true).apply()
+                            if (key == "allow_paired_voice") VoiceOutputEngine.initialize(this@FaarControlCenterActivity)
+                        }
                         .setNegativeButton("取消") { _, _ -> button.isChecked = false }
                         .setOnCancelListener { button.isChecked = false }
                         .show()
-                } else prefs.edit().putBoolean(key, false).apply()
+                } else {
+                    prefs.edit().putBoolean(key, false).apply()
+                    if (key == "allow_paired_voice") VoiceOutputEngine.stop()
+                }
             }
         }
         row.addView(toggle)
