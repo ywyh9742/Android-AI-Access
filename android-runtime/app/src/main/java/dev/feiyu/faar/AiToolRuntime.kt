@@ -287,6 +287,7 @@ object AiToolRuntime {
             return failedAll("TASK_EXECUTION_FAILED", "任务执行器异常退出，未能确认完整执行结果。")
         }
 
+        try { AuditLog.record(context, "本机 AI", "AI 控制任务", taskResult.status.name, "task=${taskResult.taskId}; completed=${taskResult.completedSteps}/${taskResult.totalSteps}") } catch (_: Exception) { }
         val byStep = taskResult.stepResults.associateBy { it.stepId }
         return compiled.mapIndexed { index, item ->
             val step = byStep["step-${index + 1}"]
