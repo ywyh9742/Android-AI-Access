@@ -5,6 +5,10 @@ import android.graphics.Path
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import android.graphics.Rect
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -24,6 +28,45 @@ class FaarAccessibilityService:AccessibilityService() {
    if (!automationAllowed(service)) return false
    val metrics=service.resources.displayMetrics
    return x.isFinite() && y.isFinite() && x>=0f && y>=0f && x<metrics.widthPixels && y<metrics.heightPixels
+  }
+  fun snapshotUi(maxNodes:Int=60):JSONObject {
+   val service=active ?: return JSONObject().put("available",false).put("reason","ACCESSIBILITY_SERVICE_INACTIVE")
+   val prefs=service.getSharedPreferences("faar_settings",android.content.Context.MODE_PRIVATE)
+   if(!prefs.getBoolean("runtime_master_enabled",false)) return JSONObject().put("available",false).put("reason","FAAR_MASTER_SWITCH_DISABLED")
+   if(Looper.myLooper()==Looper.getMainLooper()) return JSONObject().put("available",false).put("reason","MAIN_THREAD_CALL_NOT_ALLOWED")
+   val result=java.util.concurrent.atomic.AtomicReference<JSONObject>()
+   val latch=CountDownLatch(1)
+   val posted=Handler(Looper.getMainLooper()).post {
+    try {
+     val root=service.rootInActiveWindow
+     if(root==null) result.set(JSONObject().put("available",false).put("reason","NO_ACTIVE_WINDOW"))
+     else {
+      val nodes=JSONArray()
+      val queue=java.util.ArrayDeque<Triple<AccessibilityNodeInfo,Int,Int>>()
+      queue.add(Triple(root,-1,0))
+      var visited=0
+      while(queue.isNotEmpty() && visited<maxNodes.coerceIn(1,80)) {
+       val entry=queue.removeFirst(); val node=entry.first; val index=visited++
+       val bounds=Rect(); node.getBoundsInScreen(bounds)
+       val editable=node.isEditable; val password=node.isPassword || (node.inputType and 0x80)!=0
+       val item=JSONObject().put("id",index).put("parentId",entry.second).put("depth",entry.third)
+        .put("className",node.className?.toString()?.take(100) ?: "")
+        .put("packageName",node.packageName?.toString()?.take(120) ?: "")
+        .put("bounds",JSONObject().put("left",bounds.left).put("top",bounds.top).put("right",bounds.right).put("bottom",bounds.bottom))
+        .put("clickable",node.isClickable).put("scrollable",node.isScrollable).put("enabled",node.isEnabled)
+        .put("editable",editable).put("password",password)
+       if(!editable && !password) item.put("text",node.text?.toString()?.take(160) ?: "").put("contentDescription",node.contentDescription?.toString()?.take(160) ?: "")
+       else item.put("text","[redacted]").put("contentDescription","[redacted]")
+       nodes.put(item)
+       if(entry.third<8) for(i in 0 until node.childCount) { val child=try { node.getChild(i) } catch(_:Exception) { null }; if(child!=null) queue.add(Triple(child,index,entry.third+1)) }
+      }
+      result.set(JSONObject().put("available",true).put("nodeCount",nodes.length()).put("truncated",queue.isNotEmpty()).put("nodes",nodes))
+     }
+    } catch(error:Exception) { result.set(JSONObject().put("available",false).put("reason",error.javaClass.simpleName)) }
+    finally { latch.countDown() }
+   }
+   if(!posted || !latch.await(2500,TimeUnit.MILLISECONDS)) return JSONObject().put("available",false).put("reason","UI_SNAPSHOT_TIMEOUT")
+   return result.get() ?: JSONObject().put("available",false).put("reason","UI_SNAPSHOT_UNAVAILABLE")
   }
   fun performTap(x:Float,y:Float,durationMs:Long=80)=if(insideScreen(x,y)) dispatch(Path().apply { moveTo(x,y) },durationMs) else false
   fun performSwipe(x1:Float,y1:Float,x2:Float,y2:Float,durationMs:Long)=if(insideScreen(x1,y1)&&insideScreen(x2,y2)) dispatch(Path().apply { moveTo(x1,y1); lineTo(x2,y2) },durationMs) else false
