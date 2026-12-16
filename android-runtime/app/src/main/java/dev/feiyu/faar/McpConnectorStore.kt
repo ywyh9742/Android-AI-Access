@@ -126,7 +126,13 @@ object McpConnectorStore {
     fun invocationDescription(context: Context, functionName: String, arguments: JSONObject): String {
         val (config, remoteName) = find(context, functionName)
             ?: return "MCP 工具不可用。"
-        return "连接器：${config.name}\n服务器：${McpHttpClient.validateEndpoint(config.endpoint).host}\n工具：$remoteName\n参数：${arguments.toString().take(1200)}\n\n该工具由外部服务器执行，可能读取数据或产生外部副作用。仅在你确认后才会发送请求。"
+        return buildString {
+            append("连接器：").append(config.name).append(10.toChar())
+            append("服务器：").append(McpHttpClient.validateEndpoint(config.endpoint).host).append(10.toChar())
+            append("工具：").append(remoteName).append(10.toChar())
+            append("参数：").append(arguments.toString().take(1200)).append(10.toChar()).append(10.toChar())
+            append("该工具由外部服务器执行，可能读取数据或产生外部副作用。仅在你确认后才会发送请求。")
+        }
     }
 
     private fun functionName(id: String, index: Int) = "faar_mcp_${id}_$index"
