@@ -221,15 +221,22 @@ class CollaborationActivity : Activity() {
         }
         require(p.model.isNotBlank() && p.key.isNotBlank()) { "请先填写模型 ID 并保存 API Key。" }
         val anthropic = p.id == "anthropic"
-        val endpoint=URL(p.base.trim().trimEnd('/') + if (anthropic) "/messages" else "/chat/completions")
+        val gemini = p.id == "gemini"
+        val endpoint = when {
+            anthropic -> URL(p.base.trim().trimEnd('/') + "/messages")
+            gemini -> GeminiApi.endpoint(p.base, p.model)
+            else -> URL(p.base.trim().trimEnd('/') + "/chat/completions")
+        }
         val conn=(endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod="POST"; connectTimeout=20000; readTimeout=90000; doOutput=true; instanceFollowRedirects=false
             setRequestProperty("Content-Type","application/json")
-            if (anthropic) {
-                setRequestProperty("x-api-key", p.key)
-                setRequestProperty("anthropic-version", "2023-06-01")
-            } else {
-                setRequestProperty("Authorization","Bearer ${p.key}")
+            when {
+                anthropic -> {
+                    setRequestProperty("x-api-key", p.key)
+                    setRequestProperty("anthropic-version", "2023-06-01")
+                }
+                gemini -> setRequestProperty("x-goog-api-key", p.key)
+                else -> setRequestProperty("Authorization","Bearer ${p.key}")
             }
         }
         activeConnections.add(conn)
@@ -238,14 +245,19 @@ class CollaborationActivity : Activity() {
             conn.disconnect()
             throw InterruptedException("Collaboration cancelled")
         }
-        val body = if (anthropic) {
-            JSONObject()
+        val body = when {
+            anthropic -> JSONObject()
                 .put("model", p.model)
                 .put("max_tokens", 1024)
                 .put("system", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。")
                 .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
-        } else {
-            JSONObject().put("model",p.model).put("max_tokens",1024).put("messages",JSONArray()
+            gemini -> JSONObject()
+                .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject()
+                    .put("text", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。")))
+                .put("contents", JSONArray().put(JSONObject().put("role", "user")
+                    .put("parts", GeminiApi.contentParts(prompt))))
+                .put("generationConfig", JSONObject().put("maxOutputTokens", 1024))
+            else -> JSONObject().put("model",p.model).put("max_tokens",1024).put("messages",JSONArray()
                 .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
                 .put(JSONObject().put("role","user").put("content",prompt)))
         }
@@ -257,7 +269,9 @@ class CollaborationActivity : Activity() {
             val response=readBounded(stream,MAX_RESPONSE_BYTES)
             if(code !in 200..299) throw IllegalStateException("HTTP $code："+response.take(500))
             val parsed = JSONObject(response)
-            if (anthropic) {
+            if (gemini) {
+                GeminiApi.text(GeminiApi.candidateContent(parsed))
+            } else if (anthropic) {
                 val blocks = parsed.optJSONArray("content") ?: JSONArray()
                 buildString {
                     for (index in 0 until blocks.length()) {
