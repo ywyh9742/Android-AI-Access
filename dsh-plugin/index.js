@@ -232,6 +232,60 @@ export function apply(ctx) {
   const watchStatePath = path.join(os.tmpdir(), 'dsh-faar-watch.json')
   const workerPath = fileURLToPath(new URL('./watch-worker.js', import.meta.url))
   const register = tool => disposers.push(ctx.tools.register(tool))
+  const gattSnapshotSchema = objectOutput({
+    device: objectOutput({
+      name: { type: 'string' }, address: { type: 'string' }, manufacturer: { type: 'string' },
+      model: { type: 'string' }, firmwareVersion: { type: 'string' },
+    }),
+    services: {
+      type: 'array',
+      items: objectOutput({
+        uuid: { type: 'string' },
+        characteristics: {
+          type: 'array',
+          items: objectOutput({
+            uuid: { type: 'string' },
+            properties: { type: 'array', items: { type: 'string', enum: ['read','write','writeWithoutResponse','notify','indicate','authenticatedSignedWrites','broadcast','extendedProperties'] } },
+            valueHex: { type: 'string' },
+            descriptors: { type: 'array', items: objectOutput({ uuid: { type: 'string' } }, ['uuid']) },
+          }, ['uuid']),
+        },
+      }, ['uuid','characteristics']),
+    },
+  }, ['services'])
+
+  register({
+    name: 'faar_bt_gatt_inventory',
+    description: 'Analyze an imported Bluetooth GATT inventory. Classifies advertised read/write/notify/indicate properties and custom UUIDs; does not connect to or modify a device.',
+    parameters: objectOutput({ snapshot: gattSnapshotSchema }, ['snapshot']),
+    output: textOutput,
+    async execute(args) { return JSON.stringify(normalizeGattSnapshot(args.snapshot), null, 2) },
+  })
+
+  register({
+    name: 'faar_bt_compare_gatt',
+    description: 'Compare two imported GATT inventories and report added, removed, or changed characteristics. Differences are evidence, not proof of hidden functionality.',
+    parameters: objectOutput({ before: gattSnapshotSchema, after: gattSnapshotSchema }, ['before','after']),
+    output: textOutput,
+    async execute(args) { return JSON.stringify(compareGattSnapshots(args.before, args.after), null, 2) },
+  })
+
+  register({
+    name: 'faar_bt_payload_diff',
+    description: 'Analyze 2–32 captured hexadecimal Bluetooth payloads and highlight differing byte offsets without guessing their meaning. Offline analysis only.',
+    parameters: objectOutput({ samples: { type: 'array', minItems: 2, maxItems: 32, items: { type: 'string' } } }, ['samples']),
+    output: textOutput,
+    async execute(args) { return JSON.stringify(analyzePayloadSamples(args.samples), null, 2) },
+  })
+
+  register({
+    name: 'faar_bt_observation_plan',
+    description: 'Create a conservative read/notify observation plan from an imported GATT inventory. Writable characteristics are flagged for manual review; no writes or device operations are performed.',
+    parameters: objectOutput({ snapshot: gattSnapshotSchema }, ['snapshot']),
+    output: textOutput,
+    async execute(args) { return JSON.stringify(proposeGattObservations(args.snapshot), null, 2) },
+  })
+
 
   async function isObserverProcess(state) {
     if (!Number.isInteger(state?.pid) || state.pid <= 1 || !state.directory) return false
