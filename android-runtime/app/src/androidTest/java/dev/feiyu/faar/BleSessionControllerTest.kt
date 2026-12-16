@@ -26,6 +26,25 @@ class BleSessionControllerTest {
     }
 
     @Test
+    fun pairedAgentSnapshotContainsLocalTriageButNeverRawAddress() {
+        BleSessionController.clear()
+        BleSessionController.setServices(
+            "Test device",
+            "AA:BB:CC:DD:EE:FF",
+            """[{"uuid":"180f","characteristics":[{"uuid":"2a19","properties":["READ","NOTIFY"]}]}]"""
+        )
+        BleSessionController.observationsJson =
+            """[{"uuid":"2a19","kind":"read","hex":"50","length":1}]"""
+
+        val snapshot = BleSessionController.snapshot(20)
+        assertEquals("Test device", snapshot.getString("deviceName"))
+        assertFalse(snapshot.has("deviceAddress"))
+        assertFalse(snapshot.has("address"))
+        assertEquals("FAAR BLE Protocol Triage", snapshot.getJSONObject("protocolAnalysis").getString("analyzer"))
+        assertEquals(1, snapshot.getJSONArray("observations").length())
+    }
+
+    @Test
     fun staleSessionCannotInvalidateNewerConnection() {
         BleSessionController.clear()
         BleSessionController.beginConnection("First", "00:00:00:00:00:01")
