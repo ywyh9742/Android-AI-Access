@@ -17,6 +17,15 @@ test('normalizes GATT inventory and keeps custom UUIDs unknown', () => {
   assert.equal(value.summary.customUuidCount, 1)
   assert.equal(value.services[0].characteristics[1].uuidClass, 'custom-128-bit')
 })
+test('accepts native Android uppercase GATT property labels', () => {
+  const value = normalizeGattSnapshot({ services: [{ uuid: '180f', characteristics: [
+    { uuid: '2a19', properties: ['READ', 'NOTIFY', 'WRITE_NO_RESPONSE'] }
+  ] }] })
+  const access = value.services[0].characteristics[0].access
+  assert.equal(access.readable, true)
+  assert.equal(access.observable, true)
+  assert.equal(access.writable, true)
+})
 test('rejects malformed UUIDs and unsupported properties', () => {
   assert.throws(() => normalizeGattSnapshot({ services: [{ uuid: 'bad', characteristics: [] }] }), /valid/)
   assert.throws(() => normalizeGattSnapshot({ services: [{ uuid: '180f', characteristics: [{ uuid: '2a19', properties: ['magic'] }] }] }), /unsupported/)
