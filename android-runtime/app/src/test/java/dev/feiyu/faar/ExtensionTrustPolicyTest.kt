@@ -122,7 +122,7 @@ class ExtensionTrustPolicyTest {
         assertEquals(ExtensionVerificationStatus.VERIFIED,
             buildMetadataPolicy.verify(
                 signedManifest(minApi = "1.5.0+manifest.1", maxApi = "1.5.0+manifest.9"), artifact
-            ))
+            ).status)
     }
 
     @Test
