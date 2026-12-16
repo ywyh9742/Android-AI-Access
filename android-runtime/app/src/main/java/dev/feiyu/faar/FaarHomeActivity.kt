@@ -288,6 +288,7 @@ class FaarHomeActivity : Activity() {
     }
     body.addView(pairedVoice,lp().apply{topMargin=dp(8)})
     info("Agent 接口","配对桥接端口 18766 新增 speak、stopSpeech、voiceStatus。默认关闭，必须在此处主动授权。")
+    info("本机 AI 接口","AI 对话可通过 NativeCapabilityBus 调用 android_speak / android_speak_stop；每次播报都单独确认。")
     val speech=android.widget.EditText(this).apply { hint="输入一段话，让 FAAR 说出来"; textSize=14f; setTextColor(white); setHintTextColor(muted); minLines=2; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
     body.addView(speech,lp().apply{topMargin=dp(8)})
     val controls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
