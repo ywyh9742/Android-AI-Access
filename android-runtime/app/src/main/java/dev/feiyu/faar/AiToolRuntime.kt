@@ -18,7 +18,7 @@ object AiToolRuntime {
             "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
             emptyObjectSchema())
         addOpenAiTool(tools, "bluetooth_get_session_snapshot",
-            "Read recent BLE services and observations that the user already collected in FAAR. This does not scan, connect or write to a device.",
+            "Read recent BLE services and observations already collected in FAAR, including bounded local protocol triage (standard UUID labels, access properties and unknown UUID counts). Local analysis runs before model interpretation. This does not scan, connect or write to a device.",
             objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
         addOpenAiTool(tools, "screen_get_session_status",
             "Check whether the user-authorized screen capture session is currently active. Does not start capture or read pixels.",
@@ -105,7 +105,7 @@ object AiToolRuntime {
                 }
                 "bluetooth_get_session_snapshot" -> {
                     val limit = arguments.optInt("maxObservations", 12).coerceIn(1, 20)
-                    if (!confirm("向 AI 提供蓝牙数据", "将向当前 AI 服务商发送已采集的 BLE 服务 UUID、特征属性，以及最近 $limit 条读取/通知样本（十六进制和有限 UTF-8 文本）。不会发送蓝牙 MAC 地址，也不会执行扫描、连接或写入。")) {
+                    if (!confirm("向 AI 提供蓝牙数据", "将向当前 AI 服务商发送已采集的 BLE 服务 UUID、特征属性、本机先行生成的协议初步分析，以及最近 $limit 条读取/通知样本（十六进制和有限 UTF-8 文本）。不会发送蓝牙 MAC 地址，也不会执行扫描、连接或写入。")) {
                         try { AuditLog.record(context, "本机 AI", "bluetooth_get_session_snapshot", "DENIED", "用户拒绝 BLE 数据外发") } catch (_: Exception) { }
                         resultJson("NOT_STARTED", "The user denied sharing BLE observations with the AI provider.", JSONObject(), "USER_DENIED")
                     } else {
