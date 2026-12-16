@@ -374,6 +374,10 @@ def _list_bluetooth_captures(_: dict[str, Any]) -> dict[str, Any]:
                         {"status": "COMPLETED", "items": items})
 
 
+def _redact_capture_addresses(value: str) -> str:
+    return re.sub(r"(?i)\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b", "[peer-address]", value)
+
+
 def _inspect_bluetooth_capture(args: dict[str, Any]) -> dict[str, Any]:
     capture = _safe_capture(args.get("capture_name"))
     view = args.get("view")
@@ -396,6 +400,7 @@ def _inspect_bluetooth_capture(args: dict[str, Any]) -> dict[str, Any]:
         return _text_result("rardex 离线解析超过 60 秒；未对蓝牙设备执行任何操作。",
                             {"status": "UNKNOWN_OUTCOME", "view": view}, is_error=True)
     output = (completed.stdout or completed.stderr or "(rardex 没有输出)").strip()
+    output = _redact_capture_addresses(output)
     if completed.returncode != 0:
         return _text_result("rardex 解析失败：" + output[-2500:],
                             {"status": "FAILED", "exitCode": completed.returncode}, is_error=True)
@@ -435,6 +440,7 @@ def _infer_bluetooth_protocol(args: dict[str, Any]) -> dict[str, Any]:
         return _text_result("帧已导出但 rardex analyze 超时。导出文件保留；请检查后再决定是否重试。",
                             {"status": "UNKNOWN_OUTCOME", "frameCount": frame_count, "exportFile": export_path.name}, is_error=True)
     detail = (analyzed.stdout or analyzed.stderr or "(rardex analyze 没有输出)").strip()
+    detail = _redact_capture_addresses(detail)
     if analyzed.returncode != 0:
         return _text_result("rardex 协议推断失败：" + detail[-2500:],
                             {"status": "FAILED", "frameCount": frame_count, "exportFile": export_path.name}, is_error=True)
