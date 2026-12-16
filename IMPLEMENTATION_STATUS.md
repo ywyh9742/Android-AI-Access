@@ -139,11 +139,12 @@ Reuse decisions:
 - Bluetooth remains an Android-native capability (BluetoothManager, BluetoothLeScanner, BluetoothGatt) and is registered under the native capability bus. It is not moved into a downloaded Android plugin.
 - The native BLE snapshot now includes a bounded local BleProtocolAnalyzer result: common SIG service/characteristic recognition, READ/WRITE/NOTIFY/INDICATE property interpretation, standard-profile hints, and explicit unknown/custom UUID counts. It never treats UUID matching as proof of semantics and never performs writes.
 - Added a passive ChimeraBLE JSONL import parser for discovery/GATT/read/notify events. It ignores active write, clone, spoof and MITM events. This parser is a compatibility path for exported evidence; ChimeraBLE itself is ESP32 firmware, not an Android APK library or installable Android plugin.
-- Ported the Bluetooth specialist-first tools into the current DSH plugin branch (rather than merging the stale stacked PR branch): faar_bt_toolchain_status, faar_bt_analyze_capture, faar_bt_gatt_inventory, faar_bt_compare_gatt, faar_bt_payload_diff, and faar_bt_observation_plan.
+- DSH plugin tools include faar_bt_toolchain_status, faar_bt_analyze_capture, faar_bt_gatt_inventory, faar_bt_compare_gatt, faar_bt_payload_diff, faar_bt_observation_plan, and faar_bt_native_snapshot.
 - HCI/btsnoop/pcap capture path: DSH detects local specialist tools, runs rardex first, then optional tshark. AI handoff is marked ready only after at least one rardex report succeeds. Missing rardex is reported; no LLM fallback pretends to have parsed the capture.
-- Native GATT path: deterministic inventory normalization, snapshot comparison and payload byte-diff run before the DSH agent interprets the result. Custom UUIDs remain unknown; writable attributes are marked manual-review-only.
-- Added Kotlin and Node tests for protocol recognition, ChimeraBLE JSONL import, property flags, bounded capture analysis, parser order and safe write handling.
-- Boundary still open: the DSH plugin does not yet pull the live Android BLE snapshot automatically over the FAAR loopback bridge. It accepts user-supplied capture paths or GATT JSON. The in-app AI path receives the native local protocol-analysis summary after the user's existing one-time BLE data-egress confirmation. A future bridge handoff can remove the manual export step; it must not introduce a second Bluetooth radio owner.
+- Native GATT path: FAAR's Android-native protocol analyzer runs first. A dedicated setting ("允许配对 Agent 读取蓝牙观察数据") gates an authenticated loopback action that exports only the user's existing GATT inventory and up to 20 recent read/notify observations. DSH normalizes and structures that result before returning it to the model. No Bluetooth radio action is exposed through this bridge.
+- The paired-agent BLE export gate requires the FAAR master switch, high-privilege mode and explicit opt-in. Disabling the master switch revokes it. Each bridge request is audit-logged; raw Bluetooth addresses are not included in the exported snapshot.
+- Added Kotlin and Node tests for protocol recognition, ChimeraBLE JSONL import, property flags, bounded capture analysis, parser order, safe write handling, and the authenticated native snapshot bridge.
+- Remaining boundary: native Android still owns all scan/connect/discover/read/notify operations through the user's BLE Explorer. DSH does not get a second radio owner and cannot initiate BLE actions. The in-app AI path has its separate per-request data-egress confirmation. This split avoids competing GATT sessions.
 - rardex and tshark are detected only; the plugin does not install them. No reverse-engineering tool is allowed to bypass pairing, encryption, vendor authentication or device authorization.
 
 
@@ -154,3 +155,8 @@ Reuse decisions:
 - OpenAI-compatible chat completions receive data-URI image_url content parts; Anthropic Messages receives base64 image blocks. Vision support still depends on the selected provider/model; non-vision endpoints may reject the request.
 - Added provider payload-builder tests and independent compressed-image batch bounds. Latest Android CI run 49886548831 is validating the new image path; do not treat it as passed until the run completes.
 - Local OCR failure no longer discards an otherwise valid image; the compressed image can still be sent after explicit consent.
+
+
+## Legal gate consistency fix (2026-12-17)
+
+- Aligned the control-center agreement gate with the current FaarLegalActivity agreement version 4.2.0. Previously, the legal page wrote 4.2.0 while the control center still checked 4.1.0, causing an unnecessary re-acceptance loop.
