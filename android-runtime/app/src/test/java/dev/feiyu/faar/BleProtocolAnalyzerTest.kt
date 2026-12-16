@@ -52,6 +52,7 @@ class BleProtocolAnalyzerTest {
         assertTrue(characteristic.getBoolean("notifiable"))
         assertFalse(characteristic.getBoolean("writable"))
         assertEquals(2, result.getJSONArray("observations").length())
+        assertEquals(100, result.getJSONArray("observations").getJSONObject(0).getJSONObject("decoded").getInt("value"))
     }
 
     @Test
