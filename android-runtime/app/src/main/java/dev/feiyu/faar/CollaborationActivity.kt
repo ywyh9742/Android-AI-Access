@@ -9,6 +9,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.io.ByteArrayOutputStream
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 
 class CollaborationActivity : Activity() {
@@ -23,6 +25,8 @@ class CollaborationActivity : Activity() {
         FaarAppearance.applyWindow(this, p)
     }
     private val worker = Executors.newFixedThreadPool(4)
+    private val activeConnections = ConcurrentHashMap.newKeySet<HttpURLConnection>()
+    @Volatile private var destroyed = false
     private lateinit var root: LinearLayout
     private lateinit var task: EditText
     private lateinit var rounds: TextView
@@ -53,8 +57,8 @@ class CollaborationActivity : Activity() {
         addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
         addText("选择至少两个已配置模型",17f,primary,true)
         val prefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
-        val ids=listOf("deepseek","qwen","zhipu","moonshot","siliconflow","volcengine","openai","gemini","custom")
-        val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义服务")
+        val ids=listOf("deepseek","qwen","baidu","zhipu","moonshot","siliconflow","volcengine","tencent","openai","anthropic","gemini","custom")
+        val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","baidu" to "百度千帆","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","anthropic" to "Claude","gemini" to "Gemini","custom" to "自定义服务")
         ids.forEach { id ->
             val base=prefs.getString(id+"_base","") ?: ""
             val model=prefs.getString(id+"_model","") ?: ""
@@ -96,20 +100,25 @@ class CollaborationActivity : Activity() {
                 val result=try { callModel(provider(id),"请独立分析以下任务，给出你的方案、依据、风险和不确定性。暂时不要假设其他 AI 的观点。\n\n任务：$prompt") }
                     catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
                 outputs[id]=result
-                runOnUiThread { rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" } }
-                if(outputs.size==selected.size) beginReview(selected,prompt)
+                runOnUiThread {
+                    if (!destroyed && !isFinishing && !isDestroyed) {
+                        rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
+                    }
+                }
+                if(outputs.size==selected.size && !destroyed) beginReview(selected,prompt)
             }
         }
     }
 
     private fun beginReview(selected:List<String>,prompt:String) {
+        if (destroyed || isFinishing || isDestroyed) return
         val first=outputs.toMap()
         val usable=first.filterValues { !it.startsWith("调用失败：") }
         if(usable.size<2) {
-            runOnUiThread { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first) }
+            runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first) } }
             return
         }
-        runOnUiThread { rounds.text="第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n"+render(first) }
+        runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) rounds.text="第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n"+render(first) }
         val reviews=java.util.concurrent.ConcurrentHashMap<String,String>()
         selected.filter { usable.containsKey(it) }.forEach { id ->
             worker.execute {
@@ -119,8 +128,10 @@ class CollaborationActivity : Activity() {
                 reviews[id]=result
                 if(reviews.size==usable.size) {
                     runOnUiThread {
-                        rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
-                        runButton.isEnabled=true
+                        if (!destroyed && !isFinishing && !isDestroyed) {
+                            rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
+                            runButton.isEnabled=true
+                        }
                     }
                 }
             }
@@ -131,20 +142,24 @@ class CollaborationActivity : Activity() {
         val p=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
         return Provider(id,providerName(id),p.getString(id+"_base","") ?: "",p.getString(id+"_model","") ?: "",AiProviderStore.get(this,id))
     }
-    private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
+    private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","baidu" to "百度千帆","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","anthropic" to "Claude","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
 
     private fun callModel(p:Provider,prompt:String):String {
-        val parsedBase=try { URL(p.base) } catch (_:Exception) { throw IllegalArgumentException("API 地址无效") }
+        val parsedBase=try { URL(p.base.trim()) } catch (_:Exception) { throw IllegalArgumentException("API 地址无效") }
         val secure=parsedBase.protocol=="https"
         val localHttp=parsedBase.protocol=="http" && parsedBase.host in setOf("localhost","127.0.0.1")
         require(secure || localHttp) { "远程 AI 服务必须使用 HTTPS；仅允许 localhost 使用 HTTP。" }
+        require(parsedBase.host.isNotBlank() && parsedBase.userInfo==null && parsedBase.query==null && parsedBase.ref==null) {
+            "API 地址只能填写基础地址，不能包含用户名、密码、查询参数或片段。"
+        }
         require(p.model.isNotBlank() && p.key.isNotBlank()) { "请先填写模型 ID 并保存 API Key。" }
-        val endpoint=p.base.trimEnd('/')+"/chat/completions"
-        val conn=(URL(endpoint).openConnection() as HttpURLConnection).apply {
-            requestMethod="POST"; connectTimeout=20000; readTimeout=90000; doOutput=true
+        val endpoint=URL(p.base.trim().trimEnd('/')+"/chat/completions")
+        val conn=(endpoint.openConnection() as HttpURLConnection).apply {
+            requestMethod="POST"; connectTimeout=20000; readTimeout=90000; doOutput=true; instanceFollowRedirects=false
             setRequestProperty("Content-Type","application/json")
             setRequestProperty("Authorization","Bearer ${p.key}")
         }
+        activeConnections.add(conn)
         val body=JSONObject().put("model",p.model).put("messages",JSONArray()
             .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
             .put(JSONObject().put("role","user").put("content",prompt)))
@@ -152,10 +167,26 @@ class CollaborationActivity : Activity() {
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code=conn.responseCode
             val stream=if(code in 200..299) conn.inputStream else conn.errorStream
-            val text=stream.bufferedReader().use { it.readText() }
-            if(code !in 200..299) throw IllegalStateException("HTTP $code："+text.take(500))
-            JSONObject(text).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content","（模型未返回文本）")
-        } finally { conn.disconnect() }
+                ?: throw IllegalStateException("服务商没有返回错误详情")
+            val response=readBounded(stream,1024*1024)
+            if(code !in 200..299) throw IllegalStateException("HTTP $code："+response.take(500))
+            JSONObject(response).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content","（模型未返回文本）")
+        } finally {
+            activeConnections.remove(conn)
+            conn.disconnect()
+        }
+    }
+
+    private fun readBounded(stream: java.io.InputStream, maxBytes: Int): String {
+        val output=ByteArrayOutputStream()
+        val buffer=ByteArray(8192)
+        while(true) {
+            val count=stream.read(buffer)
+            if(count<0) break
+            require(output.size()+count<=maxBytes) { "模型响应超过 1 MB，已停止读取" }
+            output.write(buffer,0,count)
+        }
+        return output.toString(Charsets.UTF_8.name())
     }
 
     private fun render(map:Map<String,String>)=map.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
@@ -168,5 +199,11 @@ class CollaborationActivity : Activity() {
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
-    override fun onDestroy() { worker.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() {
+        destroyed=true
+        activeConnections.toList().forEach { it.disconnect() }
+        activeConnections.clear()
+        worker.shutdownNow()
+        super.onDestroy()
+    }
 }
