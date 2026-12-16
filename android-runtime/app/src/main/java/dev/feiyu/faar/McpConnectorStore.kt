@@ -88,6 +88,7 @@ object McpConnectorStore {
         all(context).filter { it.enabled }.forEach { config ->
             val tools = try { JSONArray(prefs.getString("${config.id}_tools", "[]")) } catch (_: Exception) { JSONArray() }
             for (index in 0 until minOf(tools.length(), 50)) {
+                if (output.length() >= 40) return output
                 val tool = tools.optJSONObject(index) ?: continue
                 val functionName = tool.optString("functionName")
                 val schema = tool.optJSONObject("inputSchema") ?: continue
