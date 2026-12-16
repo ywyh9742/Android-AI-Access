@@ -1,7 +1,6 @@
 package dev.feiyu.faar
 
 import android.content.Context
-import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
 

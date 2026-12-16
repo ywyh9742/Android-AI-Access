@@ -103,3 +103,8 @@ This is an execution primitive, not yet a durable DAG scheduler, dry-run engine,
 ## AI data egress boundary
 
 A local read does not itself authorize transmission to a remote model. Device-state and BLE-session tool results are held until the user confirms the exact data categories/samples being shared with the configured AI provider. Denials return an empty result and are recorded in the local audit log. Screen-tree reads already use their own per-read confirmation and redact editable/password values.
+
+
+## Model context and data egress
+
+`AiRuntimeContext` sends only the product purpose, data policy and registered capability catalogue with permission/availability metadata. It does not embed device diagnostics, BLE samples, screen content or personal content. Device-state and BLE tools each show a separate confirmation before their results are returned to the model provider; screen-tree reads have their own per-read confirmation and redact editable/password fields. This boundary is covered by Android instrumentation tests so a future context expansion cannot silently reintroduce device/BLE payloads.

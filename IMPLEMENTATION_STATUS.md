@@ -7,6 +7,8 @@ This file separates working code from partial integrations and product proposals
 
 ## Implemented in the Android app
 
+**AI data-egress invariant:** the model context contains only the capability catalogue and permission/availability metadata. Device-state, BLE samples and screen-tree content are not included in the prompt context; the corresponding tool must obtain explicit per-invocation confirmation before releasing those data to the selected provider.
+
 | Area | Current verified scope | Boundary |
 |---|---|---|
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
@@ -17,7 +19,7 @@ This file separates working code from partial integrations and product proposals
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
 | Gestures | Tap/swipe through AccessibilityService with FAAR gates | In-app AI also requires per-operation confirmation and user-supplied exact coordinates |
 | Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | DSH plugin consumes the video/frame bridge; AI chat itself does not receive continuous video |
-| BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation | AI only analyzes collected samples; no AI-orchestrated scan/connect/read yet; no characteristic writes |
+| BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation | AI only analyzes collected samples after a separate explicit data-sharing confirmation; no AI-orchestrated scan/connect/read yet; no characteristic writes |
 | Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |
 | Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token | Not a LAN service; DSH paired gestures use explicit session-wide consent |
 | Audit | Bounded local records for model requests and paired bridge actions | Not yet full coverage for collaboration and all internal paths |
