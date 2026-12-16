@@ -103,6 +103,27 @@ test("FAAR video parser preserves timestamp, flags, and H.264 bytes", async () =
   }
 });
 
+
+test("FAAR command client bounds outstanding requests", async () => {
+  const server = net.createServer(() => {});
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const client = new FaarLocalClient({ token: TEST_TOKEN, commandPort: server.address().port });
+  try {
+    client.connectCommands();
+    await once(client, "commandConnect");
+    const pending = Array.from({ length: 32 }, (_, index) => client.command("status", { sequence: index }));
+    await assert.rejects(client.command("status"), /Too many pending FAAR commands/);
+    client.close();
+    const settled = await Promise.allSettled(pending);
+    assert.equal(settled.length, 32);
+    assert.ok(settled.every(item => item.status === "rejected"));
+  } finally {
+    client.close();
+    server.close();
+  }
+});
+
 test("FAAR client rejects non-loopback hosts", () => {
   assert.throws(() => new FaarLocalClient({
     token: TEST_TOKEN,
