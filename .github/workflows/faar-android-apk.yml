@@ -8,7 +8,7 @@ on:
       - ".github/workflows/faar-android-apk.yml"
 concurrency:
   group: faar-android-apk-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -139,7 +139,7 @@ jobs:
           fi
       - name: Run Android 16 emulator UI smoke tests
         id: smoke
-        timeout-minutes: 15
+        timeout-minutes: 12
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
