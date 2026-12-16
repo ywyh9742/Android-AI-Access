@@ -157,10 +157,7 @@ jobs:
           disable-linux-hw-accel: auto
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: |
-            bash android-runtime/ci/run-emulator-smoke.sh
-            printf 'android16_smoke=%s (exit=%s)\n' "$state" "$result" | tee -a "$RUNNER_TEMP/faar-ci-results.txt" >> "$GITHUB_STEP_SUMMARY"
-            exit "$result"
+          script: bash android-runtime/ci/run-emulator-smoke.sh
       - name: Record emulator setup timeout or skip
         if: always()
         run: |
