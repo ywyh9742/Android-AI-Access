@@ -30,6 +30,14 @@ object BleSessionController {
     @Synchronized
     fun updateConnectionState(value: Boolean) { connected = value }
 
+    /** Invalidates callbacks from a closed Activity while retaining the last user-collected snapshot. */
+    @Synchronized
+    fun endSession(expectedGeneration: Long) {
+        if (generation != expectedGeneration) return
+        connected = false
+        generation++
+    }
+
     @Synchronized
     fun clear() {
         deviceName = ""
