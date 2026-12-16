@@ -153,12 +153,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
-            set +e
-            timeout --signal=TERM --kill-after=30s 8m gradle --no-daemon --stacktrace -p android-runtime :app:connectedDebugAndroidTest
-            result=$?
-            if [ "$result" -eq 0 ]; then state="PASSED"; touch android-runtime/app/build/faar-smoke-passed
-            elif [ "$result" -eq 124 ] || [ "$result" -eq 137 ]; then state="TIMED_OUT"
-            else state="EXIT_$result"; fi
+            bash android-runtime/ci/run-emulator-smoke.sh
             printf 'android16_smoke=%s (exit=%s)\n' "$state" "$result" | tee -a "$RUNNER_TEMP/faar-ci-results.txt" >> "$GITHUB_STEP_SUMMARY"
             exit "$result"
       - name: Record emulator setup timeout or skip
@@ -178,7 +173,7 @@ jobs:
       # Emulator setup is best-effort; a runner/KVM failure must not withhold a valid APK
       # when unit tests, lint and the APK build have all succeeded. Smoke outcome stays in diagnostics.
       - name: Upload APK
-        if: steps.unit.outcome == 'success' && steps.lint.outcome == 'success' && steps.assemble.outcome == 'success'
+        if: always() && steps.unit.outcome == 'success' && steps.lint.outcome == 'success' && steps.assemble.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: FAAR-Android-Runtime-debug-apk
