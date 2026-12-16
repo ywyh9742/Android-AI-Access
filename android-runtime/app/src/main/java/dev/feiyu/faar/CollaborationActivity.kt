@@ -126,10 +126,10 @@ class CollaborationActivity : Activity() {
         mainHandler.postDelayed(firstTimeout, 120_000L)
         selected.forEach { id ->
             worker.execute {
-                val result=try { callModel(provider(id),"请独立分析以下任务，给出你的方案、依据、风险和不确定性。暂时不要假设其他 AI 的观点。\n\n任务：$prompt") }
+                val result=try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
                     catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
                 val accepted = outputs.putIfAbsent(id, result) == null
-                if (accepted) try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                if (accepted) {\n                    outputs[id] = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)\n                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }\n                }
                 if (accepted) runOnUiThread {
                     if (!destroyed && !isFinishing && !isDestroyed) {
                         rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
