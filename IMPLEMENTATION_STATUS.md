@@ -202,3 +202,10 @@ Reuse decisions:
 - Failed model calls remove the unsent user turn from model context and persist the corrected history; staged attachments remain transient and retain their existing 10-minute expiry.
 - Added Android instrumentation coverage for encrypted round-trip, plaintext absence, clear operation, size rejection and preservation of the previous checkpoint.
 - CI must complete unit tests, lint, APK assembly and Android 16 smoke before this change is treated as delivery-ready. No automatic retry/replay of native device actions is introduced.
+
+## BlueShark evidence interoperability (2026-12-17)
+
+- Verified BlueShark (`nphil/BlueShark`) repository license from its current LICENSE file: MIT, including commercial use and redistribution with required copyright/license notice. The app is a separate full Android product, not a reusable Android library; embedding its full app would create a second BLE radio/UI owner, so FAAR does not bundle or copy its app layer.
+- FAAR now recognizes BlueShark Evidence Bundle schema v1 JSON and runs a bounded deterministic local summary before any AI handoff: GATT UUID inventory, event operation/source/direction counts, user markers, and only non-synthetic `DEVICE_TESTED` command candidates. Unknown fields and unverified hypotheses remain non-actionable; cipher key material and raw Bluetooth address are excluded from the AI summary.
+- JSON import is capped at 2 MiB; the local report is capped at 16,000 characters. Generic JSON remains under the existing 12,000-character intake ceiling. This adds a documented interoperability path while retaining FAAR's native BLE session as the single radio owner.
+- Added JVM tests for schema recognition, deterministic inventory/count extraction, excluding observed/synthetic command records, address/key redaction, and malformed/unknown-schema rejection. Latest CI validation still required.
