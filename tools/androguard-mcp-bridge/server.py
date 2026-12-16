@@ -364,8 +364,18 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(413, {"error": "request body too large or empty"})
                 return
             request = json.loads(self.rfile.read(length))
+            if not isinstance(request, dict) or request.get("jsonrpc") != "2.0" or "id" not in request:
+                self._send(400, {"error": "invalid JSON-RPC request"})
+                return
             method = request.get("method")
             params = request.get("params") or {}
+            if not isinstance(params, dict):
+                self._send(400, {"error": "invalid MCP params"})
+                return
+            metadata = params.get("_meta") or {}
+            if metadata.get("io.modelcontextprotocol/protocolVersion") != PROTOCOL_VERSION:
+                self._send(400, {"error": "MCP protocol version metadata mismatch"})
+                return
             if self.headers.get("Mcp-Method") != method:
                 self._send(400, {"error": "Mcp-Method header mismatch"})
                 return
