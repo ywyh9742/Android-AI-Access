@@ -286,6 +286,10 @@ class CollaborationActivity : Activity() {
     }
 
     private fun restoreLastSession() {
+        if (!runButton.isEnabled) {
+            toast("当前协作仍在运行，请结束后再恢复其他检查点。")
+            return
+        }
         val saved = CollaborationSessionStore.load(this)
         if (saved == null) {
             toast("没有可恢复的本机协作记录。")
