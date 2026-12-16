@@ -258,7 +258,7 @@ class AiChatActivity : Activity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml", "text/x-java-source", "text/x-kotlin", "text/x-smali", "application/vnd.android.package-archive", "application/pdf", "image/jpeg", "image/png", "image/webp", "image/bmp"))
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml", "text/x-java-source", "text/x-kotlin", "text/x-smali", "application/vnd.android.package-archive", "application/x-ndjson", "application/pdf", "image/jpeg", "image/png", "image/webp", "image/bmp"))
         }
         try { startActivityForResult(picker, filePickerRequestCode) }
         catch (_: Exception) { Toast.makeText(this, "当前设备无法打开系统文件选择器。", Toast.LENGTH_LONG).show() }
