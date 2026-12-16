@@ -55,7 +55,7 @@ export function normalizeGattSnapshot(snapshot) {
   })
   const all = services.flatMap(s => s.characteristics)
   return {
-    device: Object.fromEntries(['name','address','manufacturer','model','firmwareVersion'].filter(k => typeof snapshot.device?.[k] === 'string').map(k => [k, snapshot.device[k].slice(0, 128)])),
+    device: Object.fromEntries(['name','manufacturer','model','firmwareVersion'].filter(k => typeof snapshot.device?.[k] === 'string').map(k => [k, snapshot.device[k].slice(0, 128)])),
     services,
     summary: {
       serviceCount: services.length, characteristicCount: all.length,
@@ -67,7 +67,7 @@ export function normalizeGattSnapshot(snapshot) {
     limitations: [
       'GATT properties describe access flags, not a characteristic business meaning.',
       'A writable characteristic is not proof that an arbitrary write is safe or accepted.',
-      'This inventory does not bypass pairing, encryption, authentication, permissions, or vendor authorization.',
+      'Raw Bluetooth addresses are omitted from the normalized AI-facing inventory. This inventory does not bypass pairing, encryption, authentication, permissions, or vendor authorization.',
     ],
   }
 }
