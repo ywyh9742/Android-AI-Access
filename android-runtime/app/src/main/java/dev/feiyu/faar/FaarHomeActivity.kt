@@ -36,7 +36,7 @@ class FaarHomeActivity : Activity() {
   if(legal.getString("accepted_version","")!="4.1.0") {
    android.app.AlertDialog.Builder(this)
     .setTitle("FAAR 使用协议与免责声明")
-    .setMessage("FAAR 是面向普通用户的 Android AI 设备助手运行环境。\n\n使用者须确保设备操作已获授权，并遵守所在地法律、设备所有者授权及第三方平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需由用户主动授权。向外部 AI 服务发送的内容将由对应服务商处理。第三方模型、插件与连接器由其提供方独立维护。不得用于侵犯隐私或未经授权控制设备。\n\n继续即表示你确认已阅读并理解上述使用边界。")
+    .setMessage("FAAR 是面向开发者、研究人员及具备相关技术能力使用者的 Android AI 设备能力运行环境。\n\n使用者须确保设备操作已获授权，并遵守所在地法律、设备所有者授权及第三方平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需由用户主动授权。向外部 AI 服务发送的内容将由对应服务商处理。第三方模型、插件与连接器由其提供方独立维护。不得用于侵犯隐私或未经授权控制设备。\n\n继续即表示你确认已阅读并理解上述使用边界。")
     .setPositiveButton("我已阅读并同意") { _, _ -> legal.edit().putString("accepted_version","4.1.0").apply(); show(intent.getStringExtra("page") ?: "home") }
     .setNegativeButton("不同意并退出") { _, _ -> finish() }
     .setCancelable(false).show()
@@ -407,7 +407,7 @@ class FaarHomeActivity : Activity() {
   card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}
   section("隐私与关于","重要信息始终容易找到")
   card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
-  card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者与研究人员。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
+  card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者、研究人员及具备相关技术能力使用者。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
   info("版本","FAAR Android Runtime · 0.2.1")
  }
  private fun preferenceSwitch(title:String,description:String,key:String) {
