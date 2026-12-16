@@ -237,6 +237,17 @@ test("plugin registers model-callable status and touch tools", () => {
     commandTimeoutMs: 1000
   });
   assert.equal(pluginName, "dsh-faar-android-runtime");
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ["faar_look", "faar_status", "faar_swipe", "faar_tap"]);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), [
+    "faar_bt_analyze_capture",
+    "faar_bt_compare_gatt",
+    "faar_bt_gatt_inventory",
+    "faar_bt_observation_plan",
+    "faar_bt_payload_diff",
+    "faar_bt_toolchain_status",
+    "faar_look",
+    "faar_status",
+    "faar_swipe",
+    "faar_tap"
+  ]);
   handlers.get("dispose")?.();
 });
