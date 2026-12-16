@@ -383,6 +383,9 @@ class AiChatActivity : Activity() {
     }
 
     private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean): JSONObject {
+        if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
+            throw InterruptedException("AI request cancelled")
+        }
         val connection = (endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = 15_000
@@ -398,6 +401,11 @@ class AiChatActivity : Activity() {
             }
         }
         activeConnection = connection
+        if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
+            activeConnection = null
+            connection.disconnect()
+            throw InterruptedException("AI request cancelled")
+        }
         return try {
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
