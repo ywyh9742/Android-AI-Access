@@ -15,6 +15,7 @@ import java.io.ByteArrayOutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.UUID
 
 class CollaborationActivity : Activity() {
     companion object {
@@ -434,6 +435,7 @@ class CollaborationActivity : Activity() {
     }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
     override fun onDestroy() {
+        persistSession()
         destroyed=true
         firstRoundTimeout?.let(mainHandler::removeCallbacks)
         reviewTimeout?.let(mainHandler::removeCallbacks)
