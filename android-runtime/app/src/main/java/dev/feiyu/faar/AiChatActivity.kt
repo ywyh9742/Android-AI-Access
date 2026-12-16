@@ -155,7 +155,7 @@ class AiChatActivity : Activity() {
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(46)).apply { leftMargin = dp(4) })
         composerShell.addView(composer)
-        composerShell.addView(text("AI 输出可能有误；设备控制仍需真实连接与单独授权。", 10f, muted))
+        composerShell.addView(text("请求会发送设备状态与主动采集的 BLE 样本给所选模型；不会自动发送屏幕画面、文件、通知或剪贴板。", 10f, muted))
         root.addView(composerShell)
 
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
