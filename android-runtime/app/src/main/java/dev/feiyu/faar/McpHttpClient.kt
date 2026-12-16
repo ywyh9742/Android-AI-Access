@@ -117,14 +117,14 @@ object McpHttpClient {
             .put("id", id)
             .put("method", method)
             .put("params", params)
-        val response = post(endpoint, token, method, name, body)
+        val response = parseResponse(post(endpoint, token, method, name, body), id)
         val error = response.optJSONObject("error")
         if (error != null) throw IllegalStateException("MCP $method 失败：${error.optString("message", "server error").let { if (token.isBlank()) it else it.replace(token, "[redacted]") }.take(300)}")
         require(response.opt("id")?.toString() == id.toString()) { "MCP 响应 ID 与请求不匹配。" }
         return response
     }
 
-    private fun post(endpoint: URL, token: String, method: String, name: String?, body: JSONObject): JSONObject {
+    private fun post(endpoint: URL, token: String, method: String, name: String?, body: JSONObject): String {
         val connection = endpoint.openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
@@ -155,13 +155,13 @@ object McpHttpClient {
             if (status !in 200..299) {
                 throw IllegalStateException("MCP HTTP $status")
             }
-            return parseResponse(raw)
+            return raw
         } finally {
             connection.disconnect()
         }
     }
 
-    private fun parseResponse(raw: String): JSONObject {
+    private fun parseResponse(raw: String, expectedId: Int): JSONObject {
         if (raw.isBlank()) throw IllegalStateException("MCP 请求没有返回 JSON-RPC 响应。")
         val trimmed = raw.trim()
         if (trimmed.startsWith("{")) return JSONObject(trimmed)
@@ -171,7 +171,10 @@ object McpHttpClient {
             .filter { it.isNotBlank() && it != "[DONE]" }
             .toList()
         for (candidate in data.asReversed()) {
-            try { return JSONObject(candidate) } catch (_: Exception) { }
+            try {
+                val parsed = JSONObject(candidate)
+                if (parsed.opt("id")?.toString() == expectedId.toString()) return parsed
+            } catch (_: Exception) { }
         }
         throw IllegalStateException("MCP 返回了无法识别的 JSON/SSE 响应。")
     }
