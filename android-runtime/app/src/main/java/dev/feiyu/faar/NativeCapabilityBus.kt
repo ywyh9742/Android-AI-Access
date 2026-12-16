@@ -3,9 +3,11 @@ package dev.feiyu.faar
 import java.security.MessageDigest
 import java.util.Collections
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.locks.ReentrantReadWriteLock
 import kotlin.concurrent.read
 import kotlin.concurrent.write
+import kotlin.concurrent.withLock
 
 /**
  * A single runtime boundary for Android framework, system-service, accessibility,
@@ -82,6 +84,7 @@ class NativeCapabilityBus(
     }
     private val lock = ReentrantReadWriteLock()
     private val adapters = LinkedHashMap<String, NativeCapabilityAdapter>()
+    private val executionLocks = LinkedHashMap<String, ReentrantLock>()
     private val owners = LinkedHashMap<String, String>()
     private val states = LinkedHashMap<String, CapabilityRuntimeState>()
     private var generation: Long = 0
@@ -113,6 +116,7 @@ class NativeCapabilityBus(
             live
         }
         adapters[adapter.info.id] = adapter
+        executionLocks[adapter.info.id] = ReentrantLock()
         inspected.forEach { live ->
             owners[live.id] = adapter.info.id
             states[live.id] = CapabilityRuntimeState(live, adapter.info, clock())
@@ -122,6 +126,7 @@ class NativeCapabilityBus(
 
     fun unregisterAdapter(adapterId: String): Boolean = lock.write {
         if (adapters.remove(adapterId) == null) return@write false
+        executionLocks.remove(adapterId)
         val removed = owners.filterValues { it == adapterId }.keys.toList()
         removed.forEach {
             owners.remove(it)
@@ -168,106 +173,128 @@ class NativeCapabilityBus(
      * Call only after the host UI has displayed the exact invocation and the
      * user has explicitly confirmed it.
      */
-    fun approve(invocation: CapabilityInvocation): CapabilityApproval = lock.read {
-        val owner = owners[invocation.capabilityId]
-            ?: throw IllegalArgumentException("Unknown capability: ${invocation.capabilityId}")
-        val adapter = adapters[owner]
-            ?: throw IllegalStateException("Capability adapter is unavailable: $owner")
-        val live = adapter.inspect(invocation.capabilityId)
-            ?: throw IllegalStateException("Adapter no longer exposes this capability.")
-        require(live.id == invocation.capabilityId) {
-            "Adapter returned mismatched capability identity."
+    fun approve(invocation: CapabilityInvocation): CapabilityApproval {
+        val safeInvocation = immutableInvocation(invocation)
+        return lock.read {
+            val owner = owners[safeInvocation.capabilityId]
+                ?: throw IllegalArgumentException("Unknown capability: ${safeInvocation.capabilityId}")
+            val adapter = adapters[owner]
+                ?: throw IllegalStateException("Capability adapter is unavailable: $owner")
+            val live = adapter.inspect(safeInvocation.capabilityId)
+                ?: throw IllegalStateException("Adapter no longer exposes this capability.")
+            require(live.id == safeInvocation.capabilityId) {
+                "Adapter returned mismatched capability identity."
+            }
+            val error = validationError(live, safeInvocation)
+            require(error == null) { error?.second ?: "Invalid invocation" }
+            CapabilityApproval(
+                fingerprint(safeInvocation, generation),
+                generation,
+                Math.addExact(clock(), approvalTtlMs)
+            )
         }
-        val error = validationError(live, invocation)
-        require(error == null) { error?.second ?: "Invalid invocation" }
-        CapabilityApproval(
-            fingerprint(invocation, generation),
-            generation,
-            Math.addExact(clock(), approvalTtlMs)
-        )
     }
 
     fun invoke(
         invocation: CapabilityInvocation,
         approval: CapabilityApproval? = null
-    ): CapabilityInvocationResult = lock.read {
-        val owner = owners[invocation.capabilityId]
-            ?: return@read CapabilityInvocationResult(
-                ExecutionStatus.FAILED, "Capability is not registered.", errorCode = "CAPABILITY_NOT_FOUND"
-            )
-        val adapter = adapters[owner]
-            ?: return@read CapabilityInvocationResult(
-                ExecutionStatus.FAILED, "Capability adapter is unavailable.", errorCode = "ADAPTER_NOT_FOUND"
-            )
-        val live = try {
-            adapter.inspect(invocation.capabilityId)
-        } catch (error: SecurityException) {
-            return@read CapabilityInvocationResult(
-                ExecutionStatus.FAILED,
-                "Android denied capability inspection: ${error.message ?: "permission restriction"}.",
-                errorCode = "PLATFORM_SECURITY_EXCEPTION"
-            )
-        } catch (error: Exception) {
-            return@read CapabilityInvocationResult(
-                ExecutionStatus.FAILED,
-                error.message ?: "Capability inspection failed.",
-                errorCode = "CAPABILITY_INSPECTION_FAILED"
-            )
-        } ?: return@read CapabilityInvocationResult(
-            ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
-        )
-        if (live.id != invocation.capabilityId) {
-            return@read CapabilityInvocationResult(
-                ExecutionStatus.FAILED,
-                "Adapter returned a mismatched capability identity; execution was blocked.",
-                errorCode = "CAPABILITY_IDENTITY_MISMATCH"
-            )
-        }
-
-        val error = validationError(live, invocation)
-        if (error != null) {
-            return@read CapabilityInvocationResult(
-                ExecutionStatus.NOT_STARTED, error.second, errorCode = error.first
-            )
-        }
-
-        if (requiresApproval(live, invocation)) {
-            if (approval == null ||
-                approval.generation != generation ||
-                clock() >= approval.expiresAtEpochMs ||
-                approval.fingerprint != fingerprint(invocation, generation) ||
-                !approval.consume()
-            ) {
-                return@read CapabilityInvocationResult(
-                    ExecutionStatus.NOT_STARTED,
-                    "This exact operation requires a fresh user approval.",
-                    errorCode = "APPROVAL_REQUIRED"
+    ): CapabilityInvocationResult {
+        val safeInvocation = immutableInvocation(invocation)
+        return lock.read {
+            val owner = owners[safeInvocation.capabilityId]
+                ?: return@read CapabilityInvocationResult(
+                    ExecutionStatus.FAILED, "Capability is not registered.", errorCode = "CAPABILITY_NOT_FOUND"
                 )
+            val adapter = adapters[owner]
+                ?: return@read CapabilityInvocationResult(
+                    ExecutionStatus.FAILED, "Capability adapter is unavailable.", errorCode = "ADAPTER_NOT_FOUND"
+                )
+            val executionLock = executionLocks[owner]
+                ?: return@read CapabilityInvocationResult(
+                    ExecutionStatus.FAILED, "Capability execution lock is unavailable.", errorCode = "ADAPTER_NOT_FOUND"
+                )
+
+            executionLock.withLock {
+                val live = try {
+                    adapter.inspect(safeInvocation.capabilityId)
+                } catch (error: SecurityException) {
+                    return@withLock CapabilityInvocationResult(
+                        ExecutionStatus.FAILED,
+                        "Android denied capability inspection: ${error.message ?: "permission restriction"}.",
+                        errorCode = "PLATFORM_SECURITY_EXCEPTION"
+                    )
+                } catch (error: Exception) {
+                    return@withLock CapabilityInvocationResult(
+                        ExecutionStatus.FAILED,
+                        error.message ?: "Capability inspection failed.",
+                        errorCode = "CAPABILITY_INSPECTION_FAILED"
+                    )
+                } ?: return@withLock CapabilityInvocationResult(
+                    ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
+                )
+
+                if (live.id != safeInvocation.capabilityId) {
+                    return@withLock CapabilityInvocationResult(
+                        ExecutionStatus.FAILED,
+                        "Adapter returned a mismatched capability identity; execution was blocked.",
+                        errorCode = "CAPABILITY_IDENTITY_MISMATCH"
+                    )
+                }
+
+                val error = validationError(live, safeInvocation)
+                if (error != null) {
+                    return@withLock CapabilityInvocationResult(
+                        ExecutionStatus.NOT_STARTED, error.second, errorCode = error.first
+                    )
+                }
+
+                if (requiresApproval(live, safeInvocation)) {
+                    if (approval == null ||
+                        approval.generation != generation ||
+                        clock() >= approval.expiresAtEpochMs ||
+                        approval.fingerprint != fingerprint(safeInvocation, generation) ||
+                        !approval.consume()
+                    ) {
+                        return@withLock CapabilityInvocationResult(
+                            ExecutionStatus.NOT_STARTED,
+                            "This exact operation requires a fresh user approval.",
+                            errorCode = "APPROVAL_REQUIRED"
+                        )
+                    }
+                }
+
+                try {
+                    adapter.invoke(safeInvocation)
+                } catch (error: SecurityException) {
+                    CapabilityInvocationResult(
+                        ExecutionStatus.FAILED,
+                        "Android denied the operation: ${error.message ?: "permission or policy restriction"}.",
+                        errorCode = "PLATFORM_SECURITY_EXCEPTION"
+                    )
+                } catch (error: IllegalArgumentException) {
+                    CapabilityInvocationResult(
+                        ExecutionStatus.FAILED,
+                        error.message ?: "Invalid capability invocation.",
+                        errorCode = "INVALID_INVOCATION"
+                    )
+                } catch (error: Exception) {
+                    CapabilityInvocationResult(
+                        ExecutionStatus.FAILED,
+                        error.message ?: "Adapter execution failed.",
+                        errorCode = "ADAPTER_FAILURE"
+                    )
+                }
             }
         }
-
-        try {
-            adapter.invoke(invocation)
-        } catch (error: SecurityException) {
-            CapabilityInvocationResult(
-                ExecutionStatus.FAILED,
-                "Android denied the operation: ${error.message ?: "permission or policy restriction"}.",
-                errorCode = "PLATFORM_SECURITY_EXCEPTION"
-            )
-        } catch (error: IllegalArgumentException) {
-            CapabilityInvocationResult(
-                ExecutionStatus.FAILED,
-                error.message ?: "Invalid capability invocation.",
-                errorCode = "INVALID_INVOCATION"
-            )
-        } catch (error: Exception) {
-            CapabilityInvocationResult(
-                ExecutionStatus.FAILED,
-                error.message ?: "Adapter execution failed.",
-                errorCode = "ADAPTER_FAILURE"
-            )
-        }
     }
+
+    private fun immutableInvocation(invocation: CapabilityInvocation): CapabilityInvocation =
+        invocation.copy(
+            input = Collections.unmodifiableMap(LinkedHashMap(invocation.input)),
+            dataEgress = Collections.unmodifiableList(invocation.dataEgress.map { egress ->
+                egress.copy(dataCategories = Collections.unmodifiableList(egress.dataCategories.toList()))
+            })
+        )
 
     private fun validationError(
         capability: AndroidCapability,
