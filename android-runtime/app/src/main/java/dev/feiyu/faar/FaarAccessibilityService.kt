@@ -80,7 +80,12 @@ class FaarAccessibilityService:AccessibilityService() {
         try { node.recycle() } catch (_: Exception) { }
        }
       }
-      result.set(JSONObject().put("available",true).put("nodeCount",nodes.length()).put("truncated",truncated || queue.isNotEmpty()).put("nodes",nodes))
+      val pendingNodes=queue.isNotEmpty()
+      while(queue.isNotEmpty()) {
+       @Suppress("DEPRECATION")
+       try { queue.removeFirst().first.recycle() } catch (_:Exception) { }
+      }
+      result.set(JSONObject().put("available",true).put("nodeCount",nodes.length()).put("truncated",truncated || pendingNodes).put("nodes",nodes))
      }
     } catch(error:Exception) {
      while(queue.isNotEmpty()) {
