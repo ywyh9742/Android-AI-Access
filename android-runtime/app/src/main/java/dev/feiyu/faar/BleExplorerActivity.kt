@@ -50,7 +50,8 @@ class BleExplorerActivity : Activity() {
     private var gatt: BluetoothGatt? = null
     private val devices = LinkedHashMap<String, BluetoothDevice>()
     private val rows = mutableListOf<String>()
-    private var scanning = false\n    private var activeScanner: BluetoothLeScanner? = null
+    private var scanning = false
+    private var activeScanner: BluetoothLeScanner? = null
 
     private fun hasBluetoothPermissions(): Boolean = if (Build.VERSION.SDK_INT >= 31) {
         checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
