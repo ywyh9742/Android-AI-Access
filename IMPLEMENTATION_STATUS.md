@@ -153,10 +153,21 @@ Reuse decisions:
 - Image attachments are still decoded locally first. FAAR performs bounded local OCR, then produces a JPEG vision payload (max 1536 px longest edge, 1 MiB per image, 3 MiB compressed-image aggregate) before any network request.
 - The existing one-message egress confirmation now states that compressed image content and OCR text will be sent to the selected provider. No image bytes are placed in conversation history; only the text/OCR attachment summary is retained. Staged image bytes retain the existing 10-minute in-memory TTL and are cleared after successful send.
 - OpenAI-compatible chat completions receive data-URI image_url content parts; Anthropic Messages receives base64 image blocks. Vision support still depends on the selected provider/model; non-vision endpoints may reject the request.
-- Added provider payload-builder tests and independent compressed-image batch bounds. Latest Android CI run 49886548831 is validating the new image path; do not treat it as passed until the run completes.
+- Added provider payload-builder tests and independent compressed-image batch bounds. Earlier image-path CI attempts were superseded/cancelled while later work landed; final Android validation remains pending.
 - Local OCR failure no longer discards an otherwise valid image; the compressed image can still be sent after explicit consent.
 
 
 ## Legal gate consistency fix (2026-12-17)
 
 - Aligned the control-center agreement gate with the current FaarLegalActivity agreement version 4.2.0. Previously, the legal page wrote 4.2.0 while the control center still checked 4.1.0, causing an unnecessary re-acceptance loop.
+
+
+## Native Gemini parity + model-authored control DAG (2026-12-17)
+
+- Added native Google Gemini generateContent support to the in-app AI chat and multi-AI collaboration flow: provider-specific endpoint, x-goog-api-key authentication, systemInstruction/contents payloads, candidate text parsing, inlineData images, and functionDeclarations/functionResponse round-trips.
+- Gemini function schemas are normalized to the API's uppercase schema types and a conservative supported-key subset. Unsupported tool schemas fall back to ordinary text chat when the endpoint explicitly rejects function calling.
+- Added a bounded android_execute_dag tool for model-authored control plans (1–6 steps). Every step has a unique ID, fixed allowlisted Android action, exact arguments and optional dependsOn IDs. FAAR rejects unknown fields/actions, duplicate operations, missing dependencies and cycles before dispatch.
+- The whole dependency graph is previewed, every operation is individually approved, and the existing CapabilityPlanEngine executes topological waves. A failed prerequisite blocks only its dependants; independent branches continue. Existing simple Android tool batches retain their sequential dependency behavior.
+- Added Gemini helper unit tests. Existing CapabilityPlanEngine tests cover independent-branch continuation, prerequisite ordering, cycle rejection, unknown dependencies and whole-plan preflight.
+- The authenticated FAAR command bridge now starts independently of screen projection, so paired DSH agents can access explicitly authorized native capabilities without requiring screen recording. Screen video remains a separate user-authorized session.
+- A follow-up Android build/test run is required after the Gemini, DAG and BLE bridge changes; no APK is claimed from the cancelled intermediate runs.
