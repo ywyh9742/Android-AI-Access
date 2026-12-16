@@ -22,19 +22,21 @@ import android.widget.TextView
 import android.widget.Toast
 
 class FaarControlCenterActivity : Activity() {
-    private val bg = Color.rgb(7, 10, 16)
-    private val surface = Color.rgb(19, 27, 39)
-    private val surfaceAlt = Color.rgb(25, 36, 51)
-    private val accent = Color.rgb(112, 177, 245)
-    private val white = Color.rgb(231, 237, 246)
-    private val muted = Color.rgb(145, 161, 183)
-    private val green = Color.rgb(104, 211, 164)
+    private var bg = Color.BLACK
+    private var surface = Color.rgb(17, 17, 17)
+    private var surfaceAlt = Color.rgb(25, 25, 25)
+    private var accent = Color.rgb(112, 177, 245)
+    private var white = Color.WHITE
+    private var muted = Color.rgb(170, 170, 170)
+    private var green = Color.rgb(35, 170, 112)
+    private var appearance = "system"
     private lateinit var content: LinearLayout
     private lateinit var shell: LinearLayout
     private var page = "home"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyAppearance()
         applyImmersiveMode()
         if (!legalAccepted()) {
             startActivity(Intent(this, FaarLegalActivity::class.java))
@@ -47,16 +49,52 @@ class FaarControlCenterActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        applyAppearance()
         applyImmersiveMode()
         if (::content.isInitialized && legalAccepted()) render()
     }
 
     private fun legalAccepted(): Boolean =
-        getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "4.0.0"
+        getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "4.1.0"
+
+    private fun applyAppearance() {
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+        appearance = prefs.getString("appearance", "system") ?: "system"
+        val systemNight = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val dark = when (appearance) {
+            "dark" -> true
+            "light" -> false
+            else -> systemNight
+        }
+        if (dark) {
+            bg = Color.BLACK
+            surface = Color.rgb(17, 17, 17)
+            surfaceAlt = Color.rgb(25, 25, 25)
+            accent = Color.rgb(130, 183, 245)
+            white = Color.WHITE
+            muted = Color.rgb(170, 170, 170)
+            green = Color.rgb(91, 210, 155)
+        } else {
+            bg = Color.WHITE
+            surface = Color.rgb(248, 248, 248)
+            surfaceAlt = Color.rgb(240, 240, 240)
+            accent = Color.rgb(28, 94, 160)
+            white = Color.BLACK
+            muted = Color.rgb(82, 82, 82)
+            green = Color.rgb(20, 130, 82)
+        }
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = if (dark) 0 else (
+            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+            android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        )
+    }
 
     private fun applyImmersiveMode() {
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
+        window.statusBarColor = bg
+        window.navigationBarColor = bg
         val immersive = getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("immersive_console", true)
         if (Build.VERSION.SDK_INT >= 30) {
             window.setDecorFitsSystemWindows(true)
@@ -291,6 +329,10 @@ class FaarControlCenterActivity : Activity() {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。", "allow_paired_voice", prefs)
+        section("外观", "白天纯白，夜间纯黑；可跟随系统或手动指定。")
+        appearanceOption("跟随系统", "system")
+        appearanceOption("纯黑 · 夜间", "dark")
+        appearanceOption("纯白 · 日间", "light")
         section("显示设置", "调整 FAAR 的显示方式。")
         val immersive = prefs.getBoolean("immersive_console", true)
         statusRow("沉浸式全屏", immersive, "默认隐藏状态栏和导航栏；从边缘滑动可临时呼出") {
@@ -303,6 +345,26 @@ class FaarControlCenterActivity : Activity() {
         }
         card("反馈与问题报告", "描述问题，检查后通过系统分享") { feedbackDialog() }
         card("应用信息", "查看版本、权限和系统应用设置") { openAppSettings() }
+    }
+
+    private fun appearanceOption(title: String, value: String) {
+        val selected = appearance == value
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            background = rounded(surface, 13)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                getSharedPreferences("faar_settings", MODE_PRIVATE).edit().putString("appearance", value).apply()
+                applyAppearance()
+                render()
+            }
+        }
+        row.addView(label(title, 13f, white, selected), LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(label(if (selected) "✓ 当前" else "选择", 11f, if (selected) accent else muted, true))
+        content.addView(row, itemParams())
     }
 
     private fun consentRow(title: String, detail: String, key: String, prefs: android.content.SharedPreferences) {
