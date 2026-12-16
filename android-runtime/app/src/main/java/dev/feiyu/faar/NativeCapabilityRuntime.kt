@@ -22,5 +22,8 @@ object NativeCapabilityRuntime {
     fun bus(): NativeCapabilityBus =
         instance ?: throw IllegalStateException("NativeCapabilityRuntime has not been initialized.")
 
+    /** Shared deterministic task orchestrator layered above the stable bus contract. */
+    fun taskEngine(): CapabilityTaskEngine = CapabilityTaskEngine(bus())
+
     fun refresh(): List<CapabilityRuntimeState> = bus().refresh()
 }
