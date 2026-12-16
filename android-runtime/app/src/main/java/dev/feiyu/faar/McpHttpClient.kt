@@ -126,9 +126,11 @@ object McpHttpClient {
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Accept", "application/json, text/event-stream")
-            connection.setRequestProperty("MCP-Protocol-Version", PROTOCOL_VERSION)
             if (token.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer $token")
-            if (!sessionId.isNullOrBlank()) connection.setRequestProperty("Mcp-Session-Id", sessionId)
+            if (!sessionId.isNullOrBlank()) {
+                connection.setRequestProperty("MCP-Protocol-Version", PROTOCOL_VERSION)
+                connection.setRequestProperty("Mcp-Session-Id", sessionId)
+            }
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
