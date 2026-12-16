@@ -154,7 +154,7 @@ object McpConnectorStore {
             append("服务器：").append(McpHttpClient.validateEndpoint(config.endpoint).host).append(10.toChar())
             append("工具：").append(remoteName).append(10.toChar())
             append("参数：").append(arguments.toString().take(1200)).append(10.toChar()).append(10.toChar())
-            append("该工具由外部服务器执行，可能读取数据或产生外部副作用。仅在你确认后才会发送请求。")
+            append("该工具由外部服务器执行，可能读取数据或产生外部副作用；返回结果会交给当前 AI 模型。仅在你确认后才会发送请求。")
         }
     }
 
