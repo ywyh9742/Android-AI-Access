@@ -18,13 +18,14 @@ class CapabilityTaskEngineTest {
         availability = CapabilityAvailability.AVAILABLE
     )
 
-    private class Adapter(private val capability: AndroidCapability) : NativeCapabilityAdapter {
+    private class Adapter(private val capability: AndroidCapability, private val delayMs: Long = 0L) : NativeCapabilityAdapter {
         var calls = 0
         override val info = CapabilityAdapterInfo("task.test.adapter", "Task test adapter", "1")
         override fun discover() = listOf(capability)
         override fun inspect(capabilityId: String) = if (capabilityId == capability.id) capability else null
         override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
             calls++
+            if (delayMs > 0L) Thread.sleep(delayMs)
             return CapabilityInvocationResult(
                 ExecutionStatus.COMPLETED, "dispatched",
                 output = mapOf("value" to "ok"),
@@ -103,6 +104,42 @@ class CapabilityTaskEngineTest {
         assertEquals(0, adapter.calls)
     }
 
+
+
+    @Test
+    fun timesOutAStepRecordsItAndDoesNotDispatchLaterSteps() {
+        val adapter = Adapter(readCapability(), delayMs = 250L)
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val recorded = mutableListOf<CapabilityTaskStepResult>()
+        val task = CapabilityTask("timeout", listOf(
+            CapabilityTaskStep("slow", CapabilityInvocation("test.read", "read"), timeoutMs = 20L),
+            CapabilityTaskStep("later", CapabilityInvocation("test.read", "read"), timeoutMs = 500L)
+        ), timeoutMs = 1_000L)
+
+        val result = CapabilityTaskEngine(bus).execute(
+            task,
+            approvalProvider = { null },
+            onStepResult = { recorded += it }
+        )
+
+        assertEquals(CapabilityTaskStatus.TIMED_OUT, result.status)
+        assertEquals(1, result.stepResults.size)
+        assertEquals("slow", result.stepResults.single().stepId)
+        assertEquals("STEP_TIMEOUT", result.stepResults.single().errorCode)
+        assertEquals(1, adapter.calls)
+        assertEquals(result.stepResults, recorded)
+    }
+
+    @Test
+    fun rejectsStepTimeoutOutsideSafeBounds() {
+        val adapter = Adapter(readCapability())
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val task = CapabilityTask("invalid-timeout", listOf(
+            CapabilityTaskStep("step", CapabilityInvocation("test.read", "read"), timeoutMs = 0L)
+        ))
+        assertEquals(CapabilityTaskStatus.INVALID, CapabilityTaskEngine(bus).execute(task, approvalProvider = { null }).status)
+        assertEquals(0, adapter.calls)
+    }
 
     @Test
     fun snapshotsMutableTaskPlanBeforeApprovalAndExecution() {
