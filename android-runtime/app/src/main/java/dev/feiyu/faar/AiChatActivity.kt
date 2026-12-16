@@ -11,6 +11,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 class AiChatActivity : Activity() {
     private var bg = Color.BLACK
@@ -24,6 +25,7 @@ class AiChatActivity : Activity() {
         FaarAppearance.applyWindow(this, p)
     }
     private val worker = Executors.newSingleThreadExecutor()
+    private val sending = AtomicBoolean(false)
     private lateinit var messagesView: LinearLayout
     private lateinit var messageScroll: ScrollView
     private lateinit var input: EditText
@@ -188,8 +190,12 @@ class AiChatActivity : Activity() {
 
     private fun sendMessage() {
         val prompt = input.text.toString().trim()
-        if (prompt.isBlank()) return
-        if (ids.isEmpty()) { addMessage("FAAR", "请先配置一个模型。"); return }
+        if (prompt.isBlank() || !sending.compareAndSet(false, true)) return
+        if (ids.isEmpty()) {
+            addMessage("FAAR", "请先配置一个模型。")
+            sending.set(false)
+            return
+        }
         val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         val base = prefs.getString(id + "_base", "") ?: ""
@@ -204,8 +210,10 @@ class AiChatActivity : Activity() {
         worker.execute {
             val answer = try { requestModel(id, base, model, key, requestHistory) }
             catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
-            AuditLog.record(this, names[id] ?: id, "模型对话", if (answer.startsWith("请求失败：")) "失败" else "完成",
-                "模型：$model")
+            try {
+                AuditLog.record(this, names[id] ?: id, "模型对话", if (answer.startsWith("请求失败：")) "失败" else "完成",
+                    "模型：$model")
+            } catch (_: Exception) { }
             runOnUiThread {
                 if (isFinishing || isDestroyed) {
                     sending.set(false)
