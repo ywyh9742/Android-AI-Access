@@ -1,58 +1,51 @@
 # Feiyu-Android-Agent-Runtime (FAAR)
 
-FAAR is an Android-native runtime for AI agents. It exposes permission-aware device capabilities through a local runtime and a paired-agent bridge.
+FAAR is an Android-native runtime for AI agents. It exposes a bounded set of permission-aware device capabilities through an on-device app and a paired local DSH bridge.
 
 ## Project structure
 
-- `android-runtime/` — Android application, native capability registry, MediaProjection capture, accessibility gesture service, BLE inspection, and local bridge.
-- `dsh-plugin/` — DSH connector for the paired local bridge, including status, live-frame inspection, tap, and swipe tools.
-- `FAAR_SYSTEM_MAP.md` — system architecture and component boundaries.
-- `NATIVE_CAPABILITY_BUS.md` — capability registration, inspection, approval, and invocation contract.
-- `PRODUCT_VISION.md` — product direction and constraints.
+- `android-runtime/` — Android application, native capability bus, MediaProjection capture, accessibility service, BLE explorer and local bridge.
+- `dsh-plugin/` — DSH connector for the paired local bridge: status, live-frame inspection, tap and swipe.
+- `FAAR_SYSTEM_MAP.md` — system architecture and UI ownership boundaries.
+- `NATIVE_CAPABILITY_BUS.md` — capability registration, live inspection, approval and invocation contract.
+- `PRODUCT_VISION.md` — product direction and proposed differentiators.
 
-## Current implementation boundary
+## Implemented runtime boundary
 
-The current AI chat sends a live, permission-aware runtime context to a configured model. It supports OpenAI-compatible Chat Completions endpoints and Anthropic Messages API; Tencent Hunyuan requires a user-supplied OpenAI-compatible endpoint. It does **not** yet provide general model tool-calling or arbitrary natural-language device execution. DSH exposes a separate set of explicit bridge tools for status, frame inspection, tap, and swipe.
+The Android AI chat supports OpenAI-compatible Chat Completions tool calling and Anthropic Messages tool calling when the configured endpoint implements those protocols. Unsupported tool endpoints fall back to ordinary chat. This is a **fixed allowlist of FAAR tools**, not arbitrary code execution or a general-purpose natural-language action engine.
 
-BLE exploration is currently read-oriented: scan, connect, inspect GATT services and characteristics, read readable characteristics, and observe notifications. It does not automatically write vendor commands, bypass pairing, or defeat encryption.
+Currently exposed model tools:
+- Read device diagnostics and the active screen-capture session state.
+- Read BLE session data that the user has already collected in the BLE explorer.
+- Read a bounded accessibility UI-tree snapshot after per-read confirmation, with editable and password fields redacted.
+- Request app launch or supported Android Settings pages when the relevant FAAR gates are enabled; each operation requires confirmation.
+- Request tap/swipe only when the user supplied the exact coordinates in the current conversation; each operation requires confirmation and the Android accessibility gates.
 
-Android mobile intake is designed around Android document selection, system sharing, app selection, and device discovery—not desktop-style drag and drop. Only flows implemented in the application should be treated as available; capability descriptors alone do not imply a working UI or adapter.
+The DSH plugin separately exposes authenticated live H.264 status/frame inspection and paired tap/swipe. Paired automation is disabled by default and must be explicitly enabled in FAAR. DSH gestures are gated by this session-wide consent; unlike in-app AI tools, they do not show a confirmation dialog for every individual gesture.
 
-## Build Android APK
+## BLE and native capability status
 
-Requirements: JDK 17, Android SDK platform 36, and Gradle 8.11.1.
+BLE discovery, connection, GATT enumeration, characteristic reads and notification subscriptions are currently initiated by the user in the BLE Explorer UI. The AI can analyze the resulting bounded UUID/property/sample snapshot, but **cannot yet initiate BLE scanning, connection, reads or subscriptions itself**. No GATT characteristic writes or vendor commands are implemented.
 
-```sh
-gradle --no-daemon -p android-runtime :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-```
+The native capability bus currently registers device-state, accessibility/screen-session and BLE-session adapters. Document-provider selection, Android share receive/send, notification access, generic app-intent dispatch, sensor adapters, and third-party plugin loading remain incomplete. Capability descriptors or roadmap documents do not imply an operational adapter or UI flow.
 
-The debug APK is generated at:
+Android mobile intake should use system file selection and Android Share Intent rather than desktop-style drag and drop. These intake paths must not be advertised as implemented until their permission, preview and data-egress confirmation flows are present.
 
-`android-runtime/app/build/outputs/apk/debug/app-debug.apk`
+## Build and validation
 
-GitHub Actions runs unit tests, Android lint, an Android 16 emulator smoke test for the AI chat UI, and uploads a debug APK artifact for commits to `feature/faar-android-runtime-apk`. Emulator success does not replace physical-device testing for MediaProjection, BLE hardware, OEM power management, audio routing, or accessibility behavior.
+The Android workflow runs JVM unit tests, Android lint, an Android 16 emulator UI smoke test and uploads a debug APK. Emulator success does not replace physical-device testing for MediaProjection, BLE hardware, OEM power management, audio routing, cross-process DSH/proot connectivity or end-to-end control.
 
-## Test DSH connector
-
-Requirements: Node.js 22.
-
-```sh
-cd dsh-plugin
-npm install --ignore-scripts --no-audit --no-fund
-npm test
-npm pack
-```
-
-The generated `.tgz` is the DSH connector package. It requires a separately installed and paired FAAR Android application.
+The DSH plugin workflow runs Node transport/plugin tests, packages the plugin and uploads a `.tgz` artifact. It requires a separately installed and paired FAAR Android app.
 
 ## Security and operating limits
 
-- The local bridge binds to loopback; it is not intended as a LAN service.
+- Local bridge listeners bind to loopback; they are not intended as LAN services.
 - Pairing uses a per-installation random token. Keep it private.
-- Screen capture requires the Android system's explicit MediaProjection consent.
-- Device gestures require the user to enable the relevant accessibility service and paired automation setting.
-- AI model API keys are encrypted with Android Keystore-backed AES-GCM storage.
+- Screen capture requires Android's explicit MediaProjection consent.
+- Accessibility gestures require the Android AccessibilityService and the relevant FAAR authorization gates.
+- AI model API keys are stored locally using Android Keystore-backed encryption.
 - Remote model endpoints must use HTTPS; redirects are rejected to avoid forwarding credentials to another origin.
-- AI-generated interpretations are not proof of device protocol behavior. Unknown adapters must be reviewed and validated before being trusted.
+- FAAR does not bypass Android permissions, device pairing, encryption, application sandboxing or manufacturer restrictions.
+- AI-generated protocol interpretations are hypotheses until independently verified.
 
-FAAR does not bypass Android permissions, device pairing, encryption, application sandboxing, or manufacturer restrictions.
+FAAR is currently an engineering/debug build, not a Play Store release.
