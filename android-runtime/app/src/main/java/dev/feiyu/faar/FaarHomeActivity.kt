@@ -33,11 +33,11 @@ class FaarHomeActivity : Activity() {
   applyPalette()
   applyWindowPalette()
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
-  if(legal.getString("accepted_version","")!="3.0.0") {
+  if(legal.getString("accepted_version","")!="4.1.0") {
    android.app.AlertDialog.Builder(this)
     .setTitle("FAAR 使用协议与免责声明")
     .setMessage("FAAR 是面向普通用户的 Android AI 设备助手运行环境。\n\n使用者须确保设备操作已获授权，并遵守所在地法律、设备所有者授权及第三方平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需由用户主动授权。向外部 AI 服务发送的内容将由对应服务商处理。第三方模型、插件与连接器由其提供方独立维护。不得用于侵犯隐私或未经授权控制设备。\n\n继续即表示你确认已阅读并理解上述使用边界。")
-    .setPositiveButton("我已阅读并同意") { _, _ -> legal.edit().putString("accepted_version","3.0.0").apply(); show(intent.getStringExtra("page") ?: "home") }
+    .setPositiveButton("我已阅读并同意") { _, _ -> legal.edit().putString("accepted_version","4.1.0").apply(); show(intent.getStringExtra("page") ?: "home") }
     .setNegativeButton("不同意并退出") { _, _ -> finish() }
     .setCancelable(false).show()
   } else show(intent.getStringExtra("page") ?: "home")
@@ -381,9 +381,10 @@ class FaarHomeActivity : Activity() {
  }
  private fun settings() {
   header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
-  section("外观与显示","两种外观模式：跟随系统或切换为深海蓝；选择会立即保存。")
-  appearanceOption("跟随系统","系统开启深色模式时使用 OLED 黑；关闭时使用柔和浅色。","system")
-  appearanceOption("深海蓝","手动切换为低亮度蓝黑主题，保留 FAAR 品牌氛围。","ocean")
+  section("外观与显示","白天纯白、夜间纯黑；可跟随系统或手动指定。")
+  appearanceOption("跟随系统","自动随 Android 日间与夜间模式切换。","system")
+  appearanceOption("纯黑 · 夜间","使用纯黑背景。","dark")
+  appearanceOption("纯白 · 日间","使用纯白背景。","light")
   section("显示与运行","针对长时间采集与控制场景")
   preferenceSwitch("保持屏幕常亮","仅 FAAR 位于前台时保持亮屏；会增加耗电。","keep_screen_awake")
   preferenceSwitch("沉浸式全屏","隐藏系统状态栏与导航栏；从屏幕边缘滑动可临时呼出。","immersive_console")
@@ -467,20 +468,17 @@ class FaarHomeActivity : Activity() {
  private fun applyWindowPalette() {
   window.statusBarColor=bg
   window.navigationBarColor=navColor
-  val lightSystem=selectedTheme!="ocean" &&
-   (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_NO
-  window.decorView.systemUiVisibility=if(lightSystem)
-   (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) else 0
+  val dark=bg==Color.BLACK
+  @Suppress("DEPRECATION")
+  window.decorView.systemUiVisibility=if(dark) 0 else (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
  }
  private fun applyPalette() {
   val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
-  val useDark=if(selectedTheme=="ocean") true else systemDark
-  if(selectedTheme=="ocean") {
-   bg=Color.rgb(8,14,23); surface=Color.rgb(19,29,43); blue=Color.rgb(112,178,255); white=Color.rgb(220,230,243); muted=Color.rgb(143,162,184); navColor=Color.rgb(12,20,31); heroStart=Color.rgb(20,42,67); heroEnd=Color.rgb(13,25,41)
-  } else if(useDark) {
-   bg=Color.rgb(0,0,0); surface=Color.rgb(17,19,23); blue=Color.rgb(130,183,245); white=Color.rgb(218,224,233); muted=Color.rgb(137,145,157); navColor=Color.rgb(5,6,8); heroStart=Color.rgb(17,24,34); heroEnd=Color.rgb(8,11,16)
+  val dark=when(selectedTheme) { "dark" -> true; "light" -> false; else -> systemDark }
+  if(dark) {
+   bg=Color.BLACK; surface=Color.rgb(18,18,18); blue=Color.rgb(130,183,245); white=Color.WHITE; muted=Color.rgb(180,180,180); navColor=Color.rgb(10,10,10); heroStart=Color.rgb(20,20,20); heroEnd=Color.BLACK
   } else {
-   bg=Color.rgb(239,242,246); surface=Color.rgb(255,255,255); blue=Color.rgb(38,105,174); white=Color.rgb(35,45,58); muted=Color.rgb(104,116,132); navColor=Color.rgb(229,234,240); heroStart=Color.rgb(218,231,246); heroEnd=Color.rgb(235,240,247)
+   bg=Color.WHITE; surface=Color.rgb(245,245,245); blue=Color.rgb(28,94,160); white=Color.BLACK; muted=Color.rgb(82,82,82); navColor=Color.rgb(248,248,248); heroStart=Color.rgb(240,240,240); heroEnd=Color.WHITE
   }
  }
  private fun brand(){
