@@ -30,10 +30,14 @@ data class ExtensionVerificationResult(
 
 class ExtensionTrustPolicy(
     private val runtimeApiVersion: String,
-    private val trustedSigners: Map<String, PublicKey>,
-    private val supportedCapabilityIds: Set<String>,
+    trustedSigners: Map<String, PublicKey>,
+    supportedCapabilityIds: Set<String>,
     private val maxArtifactBytes: Int = 25 * 1024 * 1024
 ) {
+    // Defensive copies prevent callers from changing the trust roots or
+    // capability allowlist after policy construction.
+    private val trustedSigners = trustedSigners.toMap()
+    private val supportedCapabilityIds = supportedCapabilityIds.toSet()
     init {
         require(isSemVer(runtimeApiVersion)) { "Runtime API version must be semantic version." }
         require(maxArtifactBytes in 1..100 * 1024 * 1024) { "Artifact size limit is invalid." }

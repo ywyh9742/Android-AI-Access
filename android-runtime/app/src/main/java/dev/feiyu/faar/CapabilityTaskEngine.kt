@@ -68,24 +68,27 @@ class CapabilityTaskEngine(
         approvalProvider: (CapabilityInvocation) -> CapabilityApproval?,
         verifier: (CapabilityTaskStep, CapabilityInvocationResult) -> Boolean = { _, _ -> false }
     ): CapabilityTaskResult {
-        val invalid = validate(task)
+        // Snapshot caller-owned collections before validation and execution.
+        // A mutable plan must not be able to change after the user approves it.
+        val stableTask = snapshot(task)
+        val invalid = validate(stableTask)
         if (invalid != null) {
-            return result(task, CapabilityTaskStatus.INVALID, emptyList(), invalid)
+            return result(stableTask, CapabilityTaskStatus.INVALID, emptyList(), invalid)
         }
 
         val deadline = try {
-            Math.addExact(clock(), task.timeoutMs)
+            Math.addExact(clock(), stableTask.timeoutMs)
         } catch (_: ArithmeticException) {
-            return result(task, CapabilityTaskStatus.INVALID, emptyList(), "Task deadline overflowed.")
+            return result(stableTask, CapabilityTaskStatus.INVALID, emptyList(), "Task deadline overflowed.")
         }
-        val results = ArrayList<CapabilityTaskStepResult>(task.steps.size)
+        val results = ArrayList<CapabilityTaskStepResult>(stableTask.steps.size)
 
-        for (step in task.steps) {
+        for (step in stableTask.steps) {
             if (cancellation.isCancelled()) {
-                return result(task, CapabilityTaskStatus.CANCELLED, results, "Task cancelled before the next step.")
+                return result(stableTask, CapabilityTaskStatus.CANCELLED, results, "Task cancelled before the next step.")
             }
             if (clock() >= deadline) {
-                return result(task, CapabilityTaskStatus.TIMED_OUT, results, "Task deadline reached before the next step.")
+                return result(stableTask, CapabilityTaskStatus.TIMED_OUT, results, "Task deadline reached before the next step.")
             }
 
             var invocationResult = bus.invoke(step.invocation)
@@ -96,7 +99,7 @@ class CapabilityTaskEngine(
                         step.id, ExecutionStatus.NOT_STARTED,
                         "The required approval was not granted.", "APPROVAL_REQUIRED"
                     )
-                    return result(task, terminalStatus(results), results, "Task stopped because approval was not granted.")
+                    return result(stableTask, terminalStatus(results), results, "Task stopped because approval was not granted.")
                 }
                 if (cancellation.isCancelled()) {
                     return result(task, CapabilityTaskStatus.CANCELLED, results, "Task cancelled before approved execution.")
@@ -125,7 +128,7 @@ class CapabilityTaskEngine(
                     verified
                 )
                 if (!verified) {
-                    return result(task, CapabilityTaskStatus.PARTIAL, results, "Task stopped because an outcome was not verified.")
+                    return result(stableTask, CapabilityTaskStatus.PARTIAL, results, "Task stopped because an outcome was not verified.")
                 }
             } else {
                 results += CapabilityTaskStepResult(
@@ -135,8 +138,20 @@ class CapabilityTaskEngine(
             }
         }
 
-        return result(task, CapabilityTaskStatus.COMPLETED, results, "All task steps completed.")
+        return result(stableTask, CapabilityTaskStatus.COMPLETED, results, "All task steps completed.")
     }
+
+    private fun snapshot(task: CapabilityTask): CapabilityTask = task.copy(
+        steps = task.steps.map { step ->
+            val invocation = step.invocation.copy(
+                input = step.invocation.input.toMap(),
+                dataEgress = step.invocation.dataEgress.map { egress ->
+                    egress.copy(dataCategories = egress.dataCategories.toList())
+                }
+            )
+            step.copy(invocation = invocation)
+        }
+    )
 
     private fun validate(task: CapabilityTask): String? {
         if (task.id.isBlank() || task.id.length > 80) return "Task id must contain 1 to 80 characters."

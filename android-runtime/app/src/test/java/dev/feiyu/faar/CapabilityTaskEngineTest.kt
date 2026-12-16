@@ -97,6 +97,29 @@ class CapabilityTaskEngineTest {
         assertEquals(0, adapter.calls)
     }
 
+
+    @Test
+    fun snapshotsMutableTaskPlanBeforeApprovalAndExecution() {
+        val controlled = readCapability().copy(access = CapabilityAccess.CONTROL)
+        val adapter = Adapter(controlled)
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val input = mutableMapOf("value" to "approved-value")
+        val steps = mutableListOf(
+            CapabilityTaskStep("step-1", CapabilityInvocation("test.read", "control", input = input))
+        )
+        val task = CapabilityTask("mutable", steps)
+        val result = CapabilityTaskEngine(bus).execute(task, approvalProvider = { invocation ->
+            input["value"] = "mutated-after-plan"
+            steps.clear()
+            bus.approve(invocation)
+        })
+
+        assertEquals(CapabilityTaskStatus.COMPLETED, result.status)
+        assertEquals(1, result.totalSteps)
+        assertEquals(1, result.completedSteps)
+        assertEquals(1, adapter.calls)
+    }
+
     @Test
     fun doesNotRetryAnOperationWhenApprovalIsMissing() {
         val controlled = readCapability().copy(access = CapabilityAccess.CONTROL)

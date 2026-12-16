@@ -36,7 +36,7 @@ The DSH plugin is packaged separately from the Android APK. The APK does not cur
 
 ## Implemented orchestration foundation (2026-12-16)
 
-- `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, a hard task deadline (maximum 5 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
+- `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
 - The process-wide `NativeCapabilityRuntime.taskEngine()` exposes the engine to future in-app planners without changing adapter implementations.
 - JVM tests cover ordered execution, unverified outcomes, cancellation, duplicate IDs, oversized plans and missing approval.
 - This is an orchestration primitive, not yet a user-facing task planner or a model-generated multi-step workflow UI. No AI-generated plan is auto-executed by this change.
