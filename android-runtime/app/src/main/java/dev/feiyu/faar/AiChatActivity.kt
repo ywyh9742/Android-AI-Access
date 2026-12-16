@@ -12,10 +12,16 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 class AiChatActivity : Activity() {
-    private val bg = Color.rgb(7, 10, 16)
-    private val panel = Color.rgb(19, 27, 39)
-    private val accent = Color.rgb(112, 177, 245)
-    private val muted = Color.rgb(164, 179, 199)
+    private var bg = Color.BLACK
+    private var panel = Color.rgb(18, 18, 18)
+    private var accent = Color.rgb(130, 183, 245)
+    private var muted = Color.rgb(180, 180, 180)
+    private var primary = primary
+    private fun applyPalette() {
+        val p = FaarAppearance.resolve(this)
+        bg = p.background; panel = p.surface; accent = p.accent; muted = p.muted; primary = p.text
+        FaarAppearance.applyWindow(this, p)
+    }
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var messagesView: LinearLayout
     private lateinit var input: EditText
@@ -31,12 +37,13 @@ class AiChatActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyPalette()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(18), dp(20), dp(18), dp(14))
             setBackgroundColor(bg)
         }
-        root.addView(text("AI 聊天", 25f, Color.WHITE, true))
+        root.addView(text("AI 聊天", 25f, primary, true))
         root.addView(text("选择已配置的模型，开始对话。", 12f, muted))
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         ids.addAll(names.keys.filter { id ->
@@ -57,7 +64,7 @@ class AiChatActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         input = EditText(this).apply {
             hint = "输入消息…"
-            setTextColor(Color.WHITE); setHintTextColor(muted)
+            setTextColor(primary); setHintTextColor(muted)
             setBackgroundColor(panel); minLines = 2; maxLines = 5
             setPadding(dp(13), dp(10), dp(13), dp(10))
         }
@@ -65,7 +72,7 @@ class AiChatActivity : Activity() {
         send = Button(this).apply {
             text = "发送"; isAllCaps = false
             backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
-            setTextColor(Color.WHITE)
+            setTextColor(primary)
             setOnClickListener { sendMessage() }
         }
         root.addView(send)
@@ -138,7 +145,7 @@ class AiChatActivity : Activity() {
     }
 
     private fun addMessage(who: String, message: String) {
-        val item = text("$who\n$message", 13f, if (who == "你") Color.WHITE else muted)
+        val item = text("$who\n$message", 13f, if (who == "你") primary else muted)
         item.setPadding(dp(13), dp(10), dp(13), dp(10))
         item.background = android.graphics.drawable.GradientDrawable().apply {
             setColor(if (who == "你") Color.rgb(30, 48, 70) else panel)
