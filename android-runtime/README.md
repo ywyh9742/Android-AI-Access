@@ -61,3 +61,16 @@ The following are planned, not operational in this build:
 - Full audit coverage for collaboration, plugin and all internal execution paths.
 
 Do not infer support from capability categories or roadmap descriptions. Each item needs an adapter, permission lifecycle, UI entry point, tests and documented failure behavior before being marked implemented.
+
+## Direct model APIs and standalone operation
+
+- The Android app calls model providers directly. DeepSeek is preconfigured with `https://api.deepseek.com` and model `deepseek-flash`; it uses the OpenAI-compatible Chat Completions protocol. No DSH runtime, plugin package, or DSH-side model configuration is required for in-app chat or the multi-AI collaboration room. The DSH bridge remains optional for separate external-agent workflows.
+- The same provider registry supports Qwen, GLM, Kimi, SiliconFlow, Volcano Ark, Tencent-compatible endpoints, OpenAI, Anthropic Messages, Gemini generateContent, and custom OpenAI-compatible/local endpoints. API credentials remain encrypted on-device with Android Keystore.
+- Hosted inference is not universally free. DeepSeek's hosted API is metered and billed by token usage; a zero-inference-fee option requires running a commercially licensed open-weight model locally or on infrastructure you control, which still has hardware/electricity/hosting costs. Do not describe API access as free just because the model weights have an open license.
+
+## BLE reverse-engineering companion
+
+- FAAR's BLE Explorer now offers an explicit handoff to [BlueShark](https://github.com/nphil/BlueShark), a separate Android BLE capture/reverse-engineering companion under the MIT license. The current project does not bundle or copy BlueShark's application code; it checks for package `dev.nphil.blueshark`, offers the upstream project when absent, and stops FAAR's current scan/GATT session before launching the companion to avoid competing radio owners.
+- BlueShark supports GATT exploration, vendor-app traffic capture, HCI/btsnoop parsing, packet/ATT dissection, user markers, command evidence stages and JSON Evidence Bundle export. Shizuku is optional for privileged snoop capture; availability depends on the Android OEM/build and the user's setup. BlueShark explicitly does not crack proprietary encryption, extract keys, bypass authentication or prove command semantics.
+- Export the BlueShark Evidence Bundle JSON and share/open it with FAAR. FAAR processes schema v1 locally before any model call: advertisement/RSSI, GATT UUIDs/properties, connection facts, event counts, markers, protocol hypotheses, notification specs and tested-command evidence are extracted deterministically. MAC/peer addresses, cipher keys, vendor package identity and build fingerprint are not sent in this summary. Only non-synthetic `DEVICE_TESTED` commands are shown as human-review candidates; FAAR never automatically replays them.
+- BlueShark is a separate app and has its own permissions, release/signing and privacy surface. Verify the upstream release and license before installing. MIT permits commercial use subject to retaining the license/copyright notice when redistributing its software; FAAR's current integration is an optional launcher plus an independently implemented JSON schema reader, not a redistribution of its APK or source.
