@@ -465,6 +465,39 @@ class MainActivity:Activity() {
     }
    }
   }
+   if(p.protocol=="OpenAI 兼容" || p.id=="custom") {
+    card {
+     addView(label("模型发现",15f,primary,true))
+     addView(label("从服务商的 /models 接口读取可用模型 ID，不会保存或显示 API Key。仅支持 OpenAI 兼容接口。",12f,muted))
+     buttonIn(this,"测试连接并获取模型列表",Color.rgb(54,73,105)) {
+      val endpoint=base.text.toString().trim()
+      val secret=key.text.toString().ifBlank { savedKey }
+      if(endpoint.isBlank()) {
+       statusTextOrToast("请先填写 API Base URL")
+      } else {
+       statusTextOrToast("正在连接模型服务…")
+       Thread({
+        try {
+         val models=ProviderModelCatalog.fetch(endpoint,secret)
+         runOnUiThread {
+          if(!isFinishing && !isDestroyed) {
+           if(models.isEmpty()) statusTextOrToast("连接成功，但服务没有返回可用模型 ID。")
+           else android.app.AlertDialog.Builder(this@MainActivity)
+            .setTitle("可用模型 · ${models.size}")
+            .setItems(models.toTypedArray()) { _, selected -> model.setText(models[selected]) }
+            .setNegativeButton("关闭",null).show()
+          }
+         }
+        } catch(error:Exception) {
+         runOnUiThread {
+          if(!isFinishing && !isDestroyed) statusTextOrToast(error.message ?: "模型服务连接失败")
+         }
+        }
+       },"FAAR-Model-Catalog").start()
+      }
+     }
+    }
+   }
   card {
    addView(label("API Key",15f,primary,true))
    addView(label("前往模型厂商获取 API Key，再返回这里填写。",12f,muted))
