@@ -127,6 +127,8 @@ Reuse decisions:
 ## BLE session controller extraction (2026-12-17)
 
 - Extracted the process-scoped BLE session state from `BleExplorerActivity` into `BleSessionController`.
+- BLE callbacks are bound to the generation that created their connection; callbacks from replaced or invalidated sessions are ignored. Terminal GATT failures, operation deadlines and Activity teardown invalidate the generation while retaining the last collected snapshot for AI analysis.
+- Instrumentation tests cover stale-session invalidation and ensure an old Activity/session cannot invalidate a newer connection.
 - The explorer and `BluetoothCapabilityAdapter` now share the same controller entry point; session generation increments when a new device connection begins or the session is cleared.
 - The capability bus still exposes only a privacy-filtered snapshot of user-collected GATT metadata and observations. Raw Bluetooth addresses remain local.
 - Important boundary: scanning, connection, service discovery, reads and notifications are still initiated/owned by the BLE explorer UI. This extraction does not yet make radio operations AI-dispatchable, and the Nordic BLE library dependency is not yet wired into the active GATT lifecycle.
