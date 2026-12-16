@@ -25,7 +25,9 @@ object AiRuntimeContext {
                 .put("screenCaptureActive", ProjectionService.isRunning)
                 .put("accessibilityServiceActive", FaarAccessibilityService.active != null)
                 .put("pairedAgentMasterEnabled", app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-                    .getBoolean("runtime_master_enabled", false)))
+                    .getBoolean("runtime_master_enabled", false))
+                .put("highPrivilegeModeEnabled", app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                    .getBoolean("high_privilege_mode", false)))
         try {
             val bus = NativeCapabilityRuntime.initialize(app)
             val states = bus.refresh()
