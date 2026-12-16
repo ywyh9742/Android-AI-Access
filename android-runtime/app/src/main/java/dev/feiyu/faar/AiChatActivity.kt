@@ -98,9 +98,11 @@ class AiChatActivity : Activity() {
 
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         ids.addAll(names.keys.filter { id ->
-            (prefs.getString(id + "_base", "") ?: "").isNotBlank() &&
-                (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
-                AiProviderStore.get(this, id).isNotBlank()
+            (prefs.getString(id + "_base", "") ?: "").let { base ->
+                base.isNotBlank() &&
+                    (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
+                    (AiProviderStore.get(this, id).isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(id, base))
+            }
         })
         val modelCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -166,7 +168,7 @@ class AiChatActivity : Activity() {
             text = "+"
             textSize = 20f
             isAllCaps = false
-            contentDescription = "选择文本、PDF 或图片附件"
+            contentDescription = "选择文本、APK、PDF 或图片附件"
             backgroundTintList = android.content.res.ColorStateList.valueOf(panel)
             setTextColor(accent)
             setOnClickListener { openFilePicker() }
@@ -235,9 +237,11 @@ class AiChatActivity : Activity() {
         ids.clear()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         ids.addAll(names.keys.filter { id ->
-            (prefs.getString(id + "_base", "") ?: "").isNotBlank() &&
-                (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
-                AiProviderStore.get(this, id).isNotBlank()
+            (prefs.getString(id + "_base", "") ?: "").let { base ->
+                base.isNotBlank() &&
+                    (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
+                    (AiProviderStore.get(this, id).isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(id, base))
+            }
         })
         providerSelect.adapter = ArrayAdapter(
             this,
@@ -254,7 +258,7 @@ class AiChatActivity : Activity() {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
             putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml", "application/pdf", "image/jpeg", "image/png", "image/webp", "image/bmp"))
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml", "text/x-java-source", "text/x-kotlin", "text/x-smali", "application/vnd.android.package-archive", "application/pdf", "image/jpeg", "image/png", "image/webp", "image/bmp"))
         }
         try { startActivityForResult(picker, filePickerRequestCode) }
         catch (_: Exception) { Toast.makeText(this, "当前设备无法打开系统文件选择器。", Toast.LENGTH_LONG).show() }
@@ -320,7 +324,7 @@ class AiChatActivity : Activity() {
         }
         attachButton.isEnabled = false
         send.isEnabled = false
-        progressMessage = addMessage("FAAR", "正在本机解析 ${uris.size} 个文件（文本 / PDF / 图片 OCR）…")
+        progressMessage = addMessage("FAAR", "正在本机解析 ${uris.size} 个文件（文本 / APK 静态分析 / PDF / 图片 OCR）…")
         worker.execute {
             val result = try { FileIntakeReader.readDocuments(this, uris, mimeTypes) to null }
                 catch (error: Exception) { null to (error.message ?: "文件读取失败") }
@@ -457,7 +461,7 @@ class AiChatActivity : Activity() {
         require(parsed.host.isNotBlank() && parsed.userInfo == null && parsed.query == null && parsed.ref == null) {
             "API 地址格式不正确，请只填写服务基础地址，不要把密钥放进 URL"
         }
-        require(model.isNotBlank() && key.isNotBlank()) { "请检查模型 ID 和 API Key" }
+        require(model.isNotBlank() && (key.isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(providerId, base))) { "请检查模型 ID 和 API Key；仅本机 localhost 自定义兼容服务可留空密钥。" }
         val anthropic = providerId == "anthropic"
         val gemini = providerId == "gemini" && !base.trim().trimEnd('/').endsWith("/openai")
         val endpoint = when {
@@ -810,7 +814,7 @@ class AiChatActivity : Activity() {
                     setRequestProperty("anthropic-version", "2023-06-01")
                 }
                 gemini -> setRequestProperty("x-goog-api-key", key)
-                else -> setRequestProperty("Authorization", "Bearer $key")
+                else -> if (key.isNotBlank()) setRequestProperty("Authorization", "Bearer $key")
             }
         }
         activeConnection = connection
