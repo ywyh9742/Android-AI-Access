@@ -140,7 +140,7 @@ Reuse decisions:
 - The native BLE snapshot now includes a bounded local BleProtocolAnalyzer result: common SIG service/characteristic recognition, READ/WRITE/NOTIFY/INDICATE property interpretation, standard-profile hints, and explicit unknown/custom UUID counts. It never treats UUID matching as proof of semantics and never performs writes.
 - Added a passive ChimeraBLE JSONL import parser for discovery/GATT/read/notify events. It ignores active write, clone, spoof and MITM events. This parser is a compatibility path for exported evidence; ChimeraBLE itself is ESP32 firmware, not an Android APK library or installable Android plugin.
 - DSH plugin tools include faar_bt_toolchain_status, faar_bt_analyze_capture, faar_bt_gatt_inventory, faar_bt_compare_gatt, faar_bt_payload_diff, faar_bt_observation_plan, and faar_bt_native_snapshot.
-- HCI/btsnoop/pcap capture path: DSH detects local specialist tools, runs rardex first, then optional tshark. AI handoff is marked ready only after at least one rardex report succeeds. Missing rardex is reported; no LLM fallback pretends to have parsed the capture.
+- Android HCI btsnoop capture path: DSH detects local specialist tools, runs rardex first, then optional tshark. AI handoff is marked ready only after at least one rardex report succeeds. Missing rardex is reported; no LLM fallback pretends to have parsed the capture.
 - Native GATT path: FAAR's Android-native protocol analyzer runs first. A dedicated setting ("允许配对 Agent 读取蓝牙观察数据") gates an authenticated loopback action that exports only the user's existing GATT inventory and up to 20 recent read/notify observations. DSH normalizes and structures that result before returning it to the model. No Bluetooth radio action is exposed through this bridge.
 - The paired-agent BLE export gate requires the FAAR master switch, high-privilege mode and explicit opt-in. Disabling the master switch revokes it. Each bridge request is audit-logged; raw Bluetooth addresses are not included in the exported snapshot.
 - Added Kotlin and Node tests for protocol recognition, ChimeraBLE JSONL import, property flags, bounded capture analysis, parser order, safe write handling, and the authenticated native snapshot bridge.
@@ -171,3 +171,6 @@ Reuse decisions:
 - Added Gemini helper unit tests. Existing CapabilityPlanEngine tests cover independent-branch continuation, prerequisite ordering, cycle rejection, unknown dependencies and whole-plan preflight.
 - The authenticated FAAR command bridge now starts independently of screen projection, so paired DSH agents can access explicitly authorized native capabilities without requiring screen recording. Screen video remains a separate user-authorized session.
 - A follow-up Android build/test run is required after the Gemini, DAG and BLE bridge changes; no APK is claimed from the cancelled intermediate runs.
+
+
+- Reverse-engineering report output redacts raw Bluetooth MAC addresses before any AI handoff. Capture inputs are limited to rardex-supported btsnoop/log/snoop formats; generic pcap/pcapng files are rejected rather than being falsely treated as parsed.
