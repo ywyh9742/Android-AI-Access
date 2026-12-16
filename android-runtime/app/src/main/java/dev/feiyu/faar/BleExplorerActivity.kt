@@ -257,39 +257,50 @@ class BleExplorerActivity : Activity() {
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
             if (g !== gatt) return
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                runOnUiThread { addLine("GATT 服务发现失败：$status") }
+                runOnUiThread { if (g === gatt) addLine("GATT 服务发现失败：$status") }
                 return
             }
-            val serviceArray = JSONArray()
-            g.services.forEach { service ->
-                val chars = JSONArray()
-                service.characteristics.forEach { ch ->
-                    chars.put(JSONObject().put("uuid", ch.uuid.toString()).put("properties", propertyNames(ch.properties)))
-                }
-                serviceArray.put(JSONObject().put("uuid", service.uuid.toString()).put("type", if (service.type == 0) "primary" else "secondary").put("characteristics", chars))
-            }
-            val discoveredName = try { g.device.name ?: "BLE device" } catch (_: SecurityException) { "BLE device" }
-            val discoveredAddress = try { g.device.address } catch (_: SecurityException) { "" }
-            BleSessionStore.setServices(discoveredName, discoveredAddress, serviceArray.toString())
-            runOnUiThread {
-                addLine("已发现 ${g.services.size} 个服务。选择特征可读取或订阅通知。")
-                g.services.forEach { service ->
-                    addLine("服务  ${service.uuid}")
+            try {
+                val services = g.services
+                val serviceArray = JSONArray()
+                services.forEach { service ->
+                    val chars = JSONArray()
                     service.characteristics.forEach { ch ->
-                        val props = propertyNames(ch.properties).joinToString(", ")
-                        addButton("${ch.uuid}  [$props]") {
-                            if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_READ) != 0) {
-                                try {
-                                    if (!g.readCharacteristic(ch)) addLine("读取请求未能排队，请稍后重试。")
-                                    else addLine("已发送读取请求，等待设备响应…")
-                                } catch (e: SecurityException) { addLine("读取权限不足：${e.message}") }
-                            } else addLine("该特征未声明 READ 属性。")
-                            if ((ch.properties and (BluetoothGattCharacteristic.PROPERTY_NOTIFY or BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0) {
-                                addButton("订阅通知：${ch.uuid}") { subscribe(g, ch) }
+                        chars.put(JSONObject().put("uuid", ch.uuid.toString()).put("properties", propertyNames(ch.properties)))
+                    }
+                    serviceArray.put(JSONObject().put("uuid", service.uuid.toString()).put("type", if (service.type == 0) "primary" else "secondary").put("characteristics", chars))
+                }
+                val discoveredName = try { g.device.name ?: "BLE device" } catch (_: SecurityException) { "BLE device" }
+                val discoveredAddress = try { g.device.address } catch (_: SecurityException) { "" }
+                BleSessionStore.setServices(discoveredName, discoveredAddress, serviceArray.toString())
+                runOnUiThread {
+                    if (g !== gatt || isFinishing || isDestroyed) return@runOnUiThread
+                    addLine("已发现 ${services.size} 个服务。选择特征可读取或订阅通知。")
+                    services.forEach { service ->
+                        addLine("服务  ${service.uuid}")
+                        service.characteristics.forEach { ch ->
+                            val props = propertyNames(ch.properties).joinToString(", ")
+                            addButton("${ch.uuid}  [$props]") {
+                                if (g !== gatt) {
+                                    addLine("设备连接已变化，请重新选择特征。")
+                                    return@addButton
+                                }
+                                if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_READ) != 0) {
+                                    try {
+                                        if (!g.readCharacteristic(ch)) addLine("读取请求未能排队，请稍后重试。")
+                                        else addLine("已发送读取请求，等待设备响应…")
+                                    } catch (e: Exception) { addLine("读取请求失败：${e.message}") }
+                                } else addLine("该特征未声明 READ 属性。")
+                                if ((ch.properties and (BluetoothGattCharacteristic.PROPERTY_NOTIFY or BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0) {
+                                    addButton("订阅通知：${ch.uuid}") { subscribe(g, ch) }
+                                }
                             }
                         }
                     }
                 }
+            } catch (error: Exception) {
+                BleSessionStore.setConnected(false)
+                runOnUiThread { if (g === gatt) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
             }
         }
 
