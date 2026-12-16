@@ -490,8 +490,8 @@ class MainActivity:Activity() {
   statusText.text=buildString {
    append("本机指令桥 18766 · ")
    append(if(BridgeServer.isRunning()) "已监听" else "未监听")
-   if(video) append("\\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
-   else append("\\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+   if(video) append("\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
+   else append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
