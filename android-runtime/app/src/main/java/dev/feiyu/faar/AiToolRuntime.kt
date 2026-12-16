@@ -3,6 +3,9 @@ package dev.feiyu.faar
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.util.UUID
+
+data class AiPendingToolCall(val id: String, val name: String, val arguments: JSONObject)
 
 /**
  * Only exposes fixed, registered FAAR capabilities to model tool-calling.
@@ -208,6 +211,180 @@ object AiToolRuntime {
             }
         } catch (error: Exception) {
             resultJson("FAILED", error.message ?: "Tool execution failed.", JSONObject(), "TOOL_EXECUTION_FAILED")
+        }
+    }
+
+
+    /**
+     * Executes a model-emitted batch of control calls as a reviewed sequential
+     * task. The whole plan is previewed, then every exact invocation is
+     * approved separately; the first denial/failure stops all later steps.
+     */
+    fun executeControlPlan(
+        context: Context,
+        actions: List<AiPendingToolCall>,
+        confirmPlan: (String, String) -> Boolean,
+        confirmStep: (String, String) -> Boolean
+    ): Map<String, JSONObject> {
+        if (actions.isEmpty()) return emptyMap()
+        fun failedAll(code: String, summary: String): Map<String, JSONObject> =
+            actions.associate { it.id to resultJson("NOT_STARTED", summary, JSONObject(), code) }
+
+        if (actions.size > 6 || actions.any { it.id.isBlank() } ||
+            actions.map { it.id }.toSet().size != actions.size) {
+            return failedAll("INVALID_PLAN", "计划包含无效或重复的工具调用标识，未执行任何操作。")
+        }
+        if (actions.any { it.name in setOf("android_app_launch", "android_settings_open") } &&
+            !canControlIntents(context)) {
+            return failedAll("PERMISSION_REQUIRED", "应用与系统设置控制权限未全部开启，计划未执行。")
+        }
+        if (actions.any { it.name in setOf("android_tap", "android_swipe") } &&
+            !canControlGestures(context)) {
+            return failedAll("PERMISSION_REQUIRED", "无障碍服务、总开关、高权限模式或手势授权未开启，计划未执行。")
+        }
+
+        val compiled = mutableListOf<CompiledControlAction>()
+        actions.forEach { action ->
+            val item = compileControlAction(context, action)
+                ?: return failedAll("INVALID_PLAN", "计划包含无效或未知的控制参数，整组计划已取消。")
+            compiled += item
+        }
+
+        val planSummary = buildString {
+            append("将按以下顺序执行 ").append(compiled.size).append(" 项操作：\n\n")
+            compiled.forEachIndexed { index, item ->
+                append(index + 1).append(". ").append(item.title).append("\n")
+                append(item.detail).append("\n\n")
+            }
+            append("计划按顺序执行；每一步仍会单独确认。任一步未完成，后续步骤都会停止。")
+        }
+        if (!confirmPlan("审核 AI 操作计划", planSummary)) {
+            return failedAll("USER_DENIED", "用户拒绝了整组操作计划，未执行任何步骤。")
+        }
+
+        val bus = try { NativeCapabilityRuntime.initialize(context.applicationContext) }
+        catch (_: Exception) {
+            return failedAll("RUNTIME_UNAVAILABLE", "原生能力运行时当前不可用，未执行任何步骤。")
+        }
+        val task = CapabilityTask(
+            id = "ai-plan-${UUID.randomUUID()}",
+            steps = compiled.mapIndexed { index, item ->
+                CapabilityTaskStep("step-${index + 1}", item.invocation)
+            },
+            timeoutMs = 300_000L
+        )
+        val compiledByInvocation = compiled.associateBy { it.invocation }
+        val taskResult = try {
+            NativeCapabilityRuntime.taskEngine().execute(
+                task,
+                approvalProvider = { invocation ->
+                    val item = compiledByInvocation[invocation]
+                    if (item == null || !confirmStep(item.title, item.detail)) null
+                    else bus.approve(invocation)
+                }
+            )
+        } catch (_: Exception) {
+            return failedAll("TASK_EXECUTION_FAILED", "任务执行器异常退出，未能确认完整执行结果。")
+        }
+
+        val byStep = taskResult.stepResults.associateBy { it.stepId }
+        return compiled.mapIndexed { index, item ->
+            val step = byStep["step-${index + 1}"]
+            val result = if (step == null) {
+                resultJson("NOT_STARTED", "前一步未完成，任务已停止；此步骤没有执行。", JSONObject(), "TASK_STOPPED")
+            } else {
+                resultJson(step.status.name, step.summary, JSONObject(step.output), step.errorCode)
+                    .put("evidence", JSONArray(step.evidence))
+            }
+            result.put("taskId", taskResult.taskId)
+                .put("taskStatus", taskResult.status.name)
+                .put("stepIndex", index + 1)
+                .put("stepCount", compiled.size)
+                .put("taskSummary", taskResult.summary)
+            item.callId to result
+        }.toMap()
+    }
+
+    private data class CompiledControlAction(
+        val callId: String,
+        val invocation: CapabilityInvocation,
+        val title: String,
+        val detail: String
+    )
+
+    private fun compileControlAction(
+        context: Context,
+        action: AiPendingToolCall
+    ): CompiledControlAction? {
+        val args = action.arguments
+        fun hasOnly(vararg allowed: String): Boolean {
+            val iterator = args.keys()
+            while (iterator.hasNext()) if (iterator.next() !in allowed) return false
+            return true
+        }
+        return when (action.name) {
+            "android_app_launch" -> {
+                if (!canControlIntents(context) || !hasOnly("packageName")) return null
+                val packageName = args.optString("packageName", "").trim()
+                if (packageName.length !in 3..255 ||
+                    !packageName.matches(Regex("[A-Za-z0-9_]+(?:\\.[A-Za-z0-9_]+)+"))) return null
+                CompiledControlAction(
+                    action.id,
+                    CapabilityInvocation(AndroidDeviceAdapter.APP_LAUNCH, "launch", target = packageName),
+                    "启动指定应用",
+                    "目标应用包名：$packageName"
+                )
+            }
+            "android_settings_open" -> {
+                if (!canControlIntents(context) || !hasOnly("page")) return null
+                val page = args.optString("page", "").trim()
+                val label = when (page) {
+                    "app" -> "FAAR 应用详情"
+                    "wifi" -> "Wi-Fi 设置"
+                    "bluetooth" -> "蓝牙设置"
+                    "display" -> "显示设置"
+                    "sound" -> "声音设置"
+                    else -> return null
+                }
+                CompiledControlAction(
+                    action.id,
+                    CapabilityInvocation(AndroidDeviceAdapter.SETTINGS_INTENT, "open", input = mapOf("page" to page)),
+                    "打开系统设置",
+                    "目标页面：$label"
+                )
+            }
+            "android_tap" -> {
+                if (!canControlGestures(context) || !hasOnly("x", "y")) return null
+                val x = numberArgument(args, "x") ?: return null
+                val y = numberArgument(args, "y") ?: return null
+                CompiledControlAction(
+                    action.id,
+                    CapabilityInvocation(AndroidInteractionAdapter.ACCESSIBILITY_CONTROL, "tap",
+                        input = mapOf("x" to x.toString(), "y" to y.toString())),
+                    "点击屏幕",
+                    "操作坐标：($x, $y)"
+                )
+            }
+            "android_swipe" -> {
+                if (!canControlGestures(context) || !hasOnly("x1", "y1", "x2", "y2", "durationMs")) return null
+                val x1 = numberArgument(args, "x1") ?: return null
+                val y1 = numberArgument(args, "y1") ?: return null
+                val x2 = numberArgument(args, "x2") ?: return null
+                val y2 = numberArgument(args, "y2") ?: return null
+                val duration = durationArgument(args) ?: return null
+                CompiledControlAction(
+                    action.id,
+                    CapabilityInvocation(AndroidInteractionAdapter.ACCESSIBILITY_CONTROL, "swipe",
+                        input = mapOf(
+                            "x1" to x1.toString(), "y1" to y1.toString(),
+                            "x2" to x2.toString(), "y2" to y2.toString(),
+                            "durationMs" to duration.toString()
+                        )),
+                    "滑动屏幕",
+                    "操作路径：($x1, $y1) → ($x2, $y2)，时长 $duration ms"
+                )
+            }
+            else -> null
         }
     }
 

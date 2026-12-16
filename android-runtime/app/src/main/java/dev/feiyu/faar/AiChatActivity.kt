@@ -335,28 +335,28 @@ class AiChatActivity : Activity() {
                 }
                 if (toolRounds >= 3) return "已达到本轮工具调用次数上限。请缩小任务范围后继续。"
                 anthropicMessages.put(JSONObject().put("role", "assistant").put("content", blocks))
-                val toolResults = JSONArray()
-                toolUses.forEach { call ->
-                    val name = call.optString("name")
-                    val id = call.optString("id", "tool_${toolRounds}_${totalToolCalls}")
-                    val args = call.optJSONObject("input") ?: JSONObject()
-                    updateProgress("AI 正在调用工具：$name")
-                    val actionKey = "$name:${args}"
-                    val result = when {
-                        name.startsWith("android_") && !controlCallsSeen.add(actionKey) ->
-                            JSONObject().put("status", "NOT_STARTED").put("summary", "相同控制操作在本轮已请求过，已阻止重复执行。").put("errorCode", "DUPLICATE_CONTROL_CALL")
-                        totalToolCalls >= 6 ->
-                            JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
-                        else -> AiToolRuntime.execute(this, name, args) { title, detail ->
-                            confirmToolInvocation(title, detail)
-                        }
+                val pendingCalls = toolUses.mapIndexed { index, call ->
+                    AiPendingToolCall(
+                        call.optString("id", "tool_${toolRounds}_$index"),
+                        call.optString("name"),
+                        call.optJSONObject("input") ?: JSONObject()
+                    )
+                }
+                val batch = executeToolCallBatch(pendingCalls, totalToolCalls, controlCallsSeen) { call ->
+                    updateProgress("AI 正在调用工具：${call.name}")
+                    AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
+                        confirmToolInvocation(title, detail)
                     }
-                    totalToolCalls++
+                }
+                totalToolCalls = batch.second
+                val toolResults = JSONArray()
+                pendingCalls.forEachIndexed { index, call ->
+                    val result = batch.first[index]
                     toolResults.put(JSONObject()
                         .put("type", "tool_result")
-                        .put("tool_use_id", id)
+                        .put("tool_use_id", call.id)
                         .put("content", result.toString()))
-                    updateProgress("工具 $name 已返回结果，AI 正在继续分析…")
+                    updateProgress("工具 ${call.name} 已返回结果，AI 正在继续分析…")
                 }
                 anthropicMessages.put(JSONObject().put("role", "user").put("content", toolResults))
             } else {
@@ -367,11 +367,9 @@ class AiChatActivity : Activity() {
                 }
                 if (toolRounds >= 3) return "已达到本轮工具调用次数上限。请缩小任务范围后继续。"
                 chatMessages.put(JSONObject(message.toString()))
-                for (index in 0 until calls.length()) {
-                    val call = calls.optJSONObject(index) ?: continue
-                    val id = call.optString("id", "tool_${toolRounds}_$index")
+                val pendingCalls = (0 until calls.length()).mapNotNull { index ->
+                    val call = calls.optJSONObject(index) ?: return@mapNotNull null
                     val function = call.optJSONObject("function") ?: JSONObject()
-                    val name = function.optString("name")
                     val rawArguments = function.opt("arguments")
                     val args = try {
                         when (rawArguments) {
@@ -380,27 +378,109 @@ class AiChatActivity : Activity() {
                             else -> JSONObject()
                         }
                     } catch (_: Exception) { JSONObject() }
-                    updateProgress("AI 正在调用工具：$name")
-                    val actionKey = "$name:${args}"
-                    val result = when {
-                        name.startsWith("android_") && !controlCallsSeen.add(actionKey) ->
-                            JSONObject().put("status", "NOT_STARTED").put("summary", "相同控制操作在本轮已请求过，已阻止重复执行。").put("errorCode", "DUPLICATE_CONTROL_CALL")
-                        totalToolCalls >= 6 ->
-                            JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
-                        else -> AiToolRuntime.execute(this, name, args) { title, detail ->
-                            confirmToolInvocation(title, detail)
-                        }
+                    AiPendingToolCall(
+                        call.optString("id", "tool_${toolRounds}_$index"),
+                        function.optString("name"),
+                        args
+                    )
+                }
+                val batch = executeToolCallBatch(pendingCalls, totalToolCalls, controlCallsSeen) { call ->
+                    updateProgress("AI 正在调用工具：${call.name}")
+                    AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
+                        confirmToolInvocation(title, detail)
                     }
-                    totalToolCalls++
+                }
+                totalToolCalls = batch.second
+                pendingCalls.forEachIndexed { index, call ->
+                    val result = batch.first[index]
                     chatMessages.put(JSONObject()
                         .put("role", "tool")
-                        .put("tool_call_id", id)
+                        .put("tool_call_id", call.id)
                         .put("content", result.toString()))
-                    updateProgress("工具 $name 已返回结果，AI 正在继续分析…")
+                    updateProgress("工具 ${call.name} 已返回结果，AI 正在继续分析…")
                 }
             }
             toolRounds++
         }
+    }
+
+
+    private fun executeToolCallBatch(
+        calls: List<AiPendingToolCall>,
+        startingCount: Int,
+        controlCallsSeen: MutableSet<String>,
+        executeReadTool: (AiPendingToolCall) -> JSONObject
+    ): Pair<List<JSONObject>, Int> {
+        val results = MutableList<JSONObject?>(calls.size) { null }
+        var total = startingCount
+        var index = 0
+        while (index < calls.size) {
+            val call = calls[index]
+            if (call.name.startsWith("android_")) {
+                var end = index
+                while (end < calls.size && calls[end].name.startsWith("android_")) end++
+                val allowed = mutableListOf<AiPendingToolCall>()
+                for (position in index until end) {
+                    val current = calls[position]
+                    val actionKey = "${current.name}:${current.arguments}"
+                    if (total >= 6) {
+                        results[position] = JSONObject()
+                            .put("status", "LIMIT_REACHED")
+                            .put("summary", "本轮最多允许 6 次工具调用。")
+                            .put("errorCode", "TOOL_CALL_LIMIT")
+                    } else {
+                        total++
+                        if (!controlCallsSeen.add(actionKey)) {
+                            results[position] = JSONObject()
+                                .put("status", "NOT_STARTED")
+                                .put("summary", "相同控制操作在本轮已请求过，已阻止重复执行。")
+                                .put("errorCode", "DUPLICATE_CONTROL_CALL")
+                        } else {
+                            allowed += current
+                        }
+                    }
+                }
+                if (allowed.isNotEmpty()) {
+                    updateProgress("AI 提交了 ${allowed.size} 项控制操作，正在等待计划审核…")
+                    val planResults = AiToolRuntime.executeControlPlan(
+                        this,
+                        allowed,
+                        confirmPlan = { title, detail -> confirmToolInvocation(title, detail) },
+                        confirmStep = { title, detail -> confirmToolInvocation(title, detail) }
+                    )
+                    allowed.forEach { planned ->
+                        val resultIndex = calls.indexOfFirst { it.id == planned.id }
+                        if (resultIndex >= 0) {
+                            results[resultIndex] = planResults[planned.id] ?: JSONObject()
+                                .put("status", "FAILED")
+                                .put("summary", "任务执行器没有返回该步骤的结果。")
+                                .put("errorCode", "MISSING_STEP_RESULT")
+                        }
+                    }
+                }
+                index = end
+            } else {
+                if (total >= 6) {
+                    results[index] = JSONObject()
+                        .put("status", "LIMIT_REACHED")
+                        .put("summary", "本轮最多允许 6 次工具调用。")
+                        .put("errorCode", "TOOL_CALL_LIMIT")
+                    total++
+                } else {
+                    total++
+                    results[index] = try { executeReadTool(call) }
+                    catch (error: Exception) {
+                        JSONObject().put("status", "FAILED")
+                            .put("summary", error.message ?: "工具执行失败。")
+                            .put("errorCode", "TOOL_EXECUTION_FAILED")
+                    }
+                }
+                index++
+            }
+        }
+        return results.map { it ?: JSONObject().put("status", "NOT_STARTED")
+            .put("summary", "该工具调用未执行。")
+            .put("errorCode", "TOOL_NOT_EXECUTED") } to total
     }
 
     private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean): JSONObject {

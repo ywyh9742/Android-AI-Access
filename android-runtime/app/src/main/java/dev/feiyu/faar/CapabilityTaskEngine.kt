@@ -30,7 +30,9 @@ data class CapabilityTaskStepResult(
     val status: ExecutionStatus,
     val summary: String,
     val errorCode: String? = null,
-    val verified: Boolean? = null
+    val verified: Boolean? = null,
+    val output: Map<String, String> = emptyMap(),
+    val evidence: List<String> = emptyList()
 )
 
 data class CapabilityTaskResult(
@@ -112,7 +114,8 @@ class CapabilityTaskEngine(
 
             if (invocationResult.status != ExecutionStatus.COMPLETED) {
                 results += CapabilityTaskStepResult(
-                    step.id, invocationResult.status, invocationResult.summary, invocationResult.errorCode
+                    step.id, invocationResult.status, invocationResult.summary, invocationResult.errorCode,
+                    output = invocationResult.output.toMap(), evidence = invocationResult.evidence.toList()
                 )
                 return result(stableTask, terminalStatus(results), results, "Task stopped after a step did not complete.")
             }
@@ -125,7 +128,9 @@ class CapabilityTaskEngine(
                     if (verified) "Step completed and its postcondition was verified."
                     else "Operation was dispatched, but its postcondition could not be verified.",
                     if (verified) null else "OUTCOME_UNVERIFIED",
-                    verified
+                    verified,
+                    invocationResult.output.toMap(),
+                    invocationResult.evidence.toList()
                 )
                 if (!verified) {
                     return result(stableTask, CapabilityTaskStatus.PARTIAL, results, "Task stopped because an outcome was not verified.")
@@ -133,7 +138,8 @@ class CapabilityTaskEngine(
             } else {
                 results += CapabilityTaskStepResult(
                     step.id, ExecutionStatus.COMPLETED,
-                    invocationResult.summary, invocationResult.errorCode
+                    invocationResult.summary, invocationResult.errorCode,
+                    output = invocationResult.output.toMap(), evidence = invocationResult.evidence.toList()
                 )
             }
         }
