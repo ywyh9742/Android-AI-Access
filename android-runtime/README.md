@@ -105,3 +105,10 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 - FAAR locally decodes standard GATT values when UUID and payload length match the Bluetooth SIG format: Battery Level (2A19), Temperature (2A6E), Humidity (2A6F), Heart Rate Measurement (2A37), Body Sensor Location (2A38), and common Device Information strings.
 - Unknown/proprietary values remain raw hex observations with UUID and source metadata. FAAR does not invent semantics from unknown bytes. AI is only used after the local report is available and the user explicitly approves sending the attachment.
 - ChimeraBLE JSONL exports are accepted as passive evidence (bounded to 256 KiB / 512 lines). The parser ignores active/security event types and never invokes cloning, spoofing, MITM or write operations. ChimeraBLE itself is GPL-3.0-or-later and is not bundled; only its public JSONL event format is parsed independently.
+
+## Full local APK analysis bridge (optional)
+
+- The repository now includes `tools/androguard-mcp-bridge`, a small MIT-licensed local MCP server. It exposes fixed read-only analysis operations using Androguard 4.1.4 (Apache-2.0) and JADX (Apache-2.0): list APKs, inspect manifest/DEX metadata, decompile to a new project folder, search Bluetooth source symbols, list projects and read bounded source excerpts.
+- It binds only to `127.0.0.1:18768`, requires a random bearer token, restricts APK access to a configured Download directory and source reads to generated decompile folders. It never accepts arbitrary shell commands, installs or executes the target APK, and never overwrites an existing decompile project.
+- Configure it in Termux/proot, then connect FAAR to `http://127.0.0.1:18768/mcp` from Plugins & Extensions. The setup steps and limitations are in `tools/androguard-mcp-bridge/README.md`.
+- Decompilation can take up to 120 seconds. If interrupted, the bridge preserves partial output and reports `UNKNOWN_OUTCOME`; inspect existing projects before retrying. MCP tool results are returned to the configured model, so use a local model if source excerpts must remain on-device.
