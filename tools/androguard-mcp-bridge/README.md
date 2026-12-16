@@ -1,6 +1,6 @@
 # FAAR Local APK Analysis MCP Bridge
 
-A small, loopback-only companion service that connects FAAR's MCP connector to the Apache-2.0 Androguard and JADX command-line tools. It is an optional external toolchain; neither decompiler is bundled into the FAAR APK.
+A loopback-only companion service that connects FAAR's MCP connector to Androguard, JADX and the MIT rardex offline Bluetooth analyzer. These are optional external tools; no decompiler or protocol analyzer is bundled into the FAAR APK.
 
 ## Capabilities
 
