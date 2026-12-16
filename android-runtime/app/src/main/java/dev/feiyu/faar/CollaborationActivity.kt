@@ -373,26 +373,23 @@ class CollaborationActivity : Activity() {
                 .put("system", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。")
                 .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
             gemini -> {
-                val systemInstruction = JSONObject().put(
-                    "parts",
-                    JSONArray().put(
-                        JSONObject().put(
-                            "text",
-                            "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"
-                        )
-                    )
-                )
-                JSONObject()
-                    .put("systemInstruction", systemInstruction)
-                    .put(
-                        "contents",
-                        JSONArray().put(
-                            JSONObject()
-                                .put("role", "user")
-                                .put("parts", GeminiApi.contentParts(prompt))
-                        )
-                    )
-                    .put("generationConfig", JSONObject().put("maxOutputTokens", 1024))
+                val systemText = "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"
+                val systemPart = JSONObject()
+                systemPart.put("text", systemText)
+                val systemParts = JSONArray()
+                systemParts.put(systemPart)
+                val systemInstruction = JSONObject()
+                systemInstruction.put("parts", systemParts)
+                val userPart = JSONObject()
+                userPart.put("role", "user")
+                userPart.put("parts", GeminiApi.contentParts(prompt))
+                val contents = JSONArray()
+                contents.put(userPart)
+                val request = JSONObject()
+                request.put("systemInstruction", systemInstruction)
+                request.put("contents", contents)
+                request.put("generationConfig", JSONObject().put("maxOutputTokens", 1024))
+                request
             }
             else -> JSONObject()
                 .put("model", p.model)
