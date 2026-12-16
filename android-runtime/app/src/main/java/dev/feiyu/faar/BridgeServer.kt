@@ -31,6 +31,7 @@ class BridgeServer private constructor(private val context: Context) {
         fun stop() {
             instance?.stopInternal()
             instance = null
+            VoiceOutputEngine.shutdown()
         }
 
         fun isRunning() = instance?.running?.get() == true
