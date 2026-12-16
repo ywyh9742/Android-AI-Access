@@ -29,3 +29,15 @@ Build via `.github/workflows/faar-android-apk.yml`.
 ## Debug APK upgrades and pairing migration
 
 GitHub Actions preserves the debug signing key between builds so later APKs can be installed as in-place updates. The first CI build created before this signing-key cache may have a different signature. If Android refuses an update from that earlier build, copy the 48-character pairing token from the old dashboard before uninstalling it, install the new APK, then paste the old token into **迁移旧版本配对密钥** and import it. This keeps the DSH pairing configuration valid.
+
+
+## AI runtime context
+
+The AI chat now receives a fresh, compact runtime context with each request:
+- Android manufacturer/model/version and current screen-capture/accessibility session state.
+- Live registered capability IDs, descriptions, availability, risk levels and permission requirements.
+- Read-only device diagnostics exposed by the built-in device adapter (battery, thermal state, memory, app storage and active network transport).
+
+The context is deliberately scoped. Personal files, notification contents, clipboard contents, and screen pixels are not silently uploaded. Screen content still requires the existing explicit capture session and bridge flow. The model is instructed to prefer native capabilities, never assume unavailable permissions, and ask for confirmation before risky/control/data-egress operations.
+
+This release exposes the capability catalogue and device snapshot to the model for grounded assistance. It does not yet implement general-purpose model tool-calling or automatic execution of arbitrary natural-language plans; only operations already implemented by FAAR's adapters and bridges can be performed.
