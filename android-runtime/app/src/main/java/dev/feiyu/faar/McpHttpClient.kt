@@ -100,6 +100,7 @@ object McpHttpClient {
         post(endpoint, token, session.sessionId, JSONObject()
             .put("jsonrpc", "2.0")
             .put("method", "notifications/initialized"))
+            , initialized = true
         return session
     }
 
@@ -109,6 +110,7 @@ object McpHttpClient {
             .put("id", requestIds.getAndIncrement())
             .put("method", method)
             .put("params", params))
+            , initialized = true
         val error = response.body.optJSONObject("error")
         if (error != null) throw IllegalStateException("MCP $method 失败：${error.optString("message", "server error").take(300)}")
         return response.body
@@ -116,7 +118,7 @@ object McpHttpClient {
 
     private data class HttpResult(val body: JSONObject, val sessionId: String?)
 
-    private fun post(endpoint: URL, token: String, sessionId: String?, body: JSONObject): HttpResult {
+    private fun post(endpoint: URL, token: String, sessionId: String?, body: JSONObject, initialized: Boolean = false): HttpResult {
         val connection = endpoint.openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "POST"
@@ -127,10 +129,8 @@ object McpHttpClient {
             connection.setRequestProperty("Content-Type", "application/json")
             connection.setRequestProperty("Accept", "application/json, text/event-stream")
             if (token.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer $token")
-            if (!sessionId.isNullOrBlank()) {
-                connection.setRequestProperty("MCP-Protocol-Version", PROTOCOL_VERSION)
-                connection.setRequestProperty("Mcp-Session-Id", sessionId)
-            }
+            if (initialized) connection.setRequestProperty("MCP-Protocol-Version", PROTOCOL_VERSION)
+            if (!sessionId.isNullOrBlank()) connection.setRequestProperty("Mcp-Session-Id", sessionId)
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val status = connection.responseCode
             val stream = if (status in 200..299) connection.inputStream else connection.errorStream
