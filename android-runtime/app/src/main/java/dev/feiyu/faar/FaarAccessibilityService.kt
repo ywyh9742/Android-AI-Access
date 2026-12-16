@@ -49,32 +49,44 @@ class FaarAccessibilityService:AccessibilityService() {
       var truncated=false
       while(queue.isNotEmpty() && visited<nodeLimit) {
        val entry=queue.removeFirst(); val node=entry.first; val index=visited++
-       val bounds=Rect(); node.getBoundsInScreen(bounds)
-       val editable=node.isEditable; val password=node.isPassword || (node.inputType and 0x80)!=0
-       val item=JSONObject().put("id",index).put("parentId",entry.second).put("depth",entry.third)
-        .put("className",node.className?.toString()?.take(100) ?: "")
-        .put("packageName",node.packageName?.toString()?.take(120) ?: "")
-        .put("bounds",JSONObject().put("left",bounds.left).put("top",bounds.top).put("right",bounds.right).put("bottom",bounds.bottom))
-        .put("clickable",node.isClickable).put("scrollable",node.isScrollable).put("enabled",node.isEnabled)
-        .put("editable",editable).put("password",password)
-       if(!editable && !password) item.put("text",node.text?.toString()?.take(160) ?: "").put("contentDescription",node.contentDescription?.toString()?.take(160) ?: "")
-       else item.put("text","[redacted]").put("contentDescription","[redacted]")
-       nodes.put(item)
-       if(entry.third<8) {
-        val childCount=node.childCount
-        var childIndex=0
-        while(childIndex<childCount && queue.size+visited<nodeLimit) {
-         val child=try { node.getChild(childIndex) } catch(_:Exception) { null }
-         if(child!=null) queue.add(Triple(child,index,entry.third+1))
-         childIndex++
+       try {
+        val bounds=Rect(); node.getBoundsInScreen(bounds)
+        val editable=node.isEditable; val password=node.isPassword || (node.inputType and 0x80)!=0
+        val item=JSONObject().put("id",index).put("parentId",entry.second).put("depth",entry.third)
+         .put("className",node.className?.toString()?.take(100) ?: "")
+         .put("packageName",node.packageName?.toString()?.take(120) ?: "")
+         .put("bounds",JSONObject().put("left",bounds.left).put("top",bounds.top).put("right",bounds.right).put("bottom",bounds.bottom))
+         .put("clickable",node.isClickable).put("scrollable",node.isScrollable).put("enabled",node.isEnabled)
+         .put("editable",editable).put("password",password)
+        if(!editable && !password) item.put("text",node.text?.toString()?.take(160) ?: "").put("contentDescription",node.contentDescription?.toString()?.take(160) ?: "")
+        else item.put("text","[redacted]").put("contentDescription","[redacted]")
+        nodes.put(item)
+        if(entry.third<8) {
+         val childCount=node.childCount
+         var childIndex=0
+         while(childIndex<childCount && queue.size+visited<nodeLimit) {
+          val child=try { node.getChild(childIndex) } catch(_:Exception) { null }
+          if(child!=null) queue.add(Triple(child,index,entry.third+1))
+          childIndex++
+         }
+         if(childIndex<childCount) truncated=true
         }
-        if(childIndex<childCount) truncated=true
+       } finally {
+        // AccessibilityNodeInfo instances must be recycled on Android 12 and
+        // earlier. API 33+ makes recycle() a no-op, so this is safe everywhere.
+        @Suppress("DEPRECATION")
+        try { node.recycle() } catch (_: Exception) { }
        }
       }
       result.set(JSONObject().put("available",true).put("nodeCount",nodes.length()).put("truncated",truncated || queue.isNotEmpty()).put("nodes",nodes))
      }
-    } catch(error:Exception) { result.set(JSONObject().put("available",false).put("reason",error.javaClass.simpleName)) }
-    finally { latch.countDown() }
+    } catch(error:Exception) {
+     while(queue.isNotEmpty()) {
+      @Suppress("DEPRECATION")
+      try { queue.removeFirst().first.recycle() } catch (_: Exception) { }
+     }
+     result.set(JSONObject().put("available",false).put("reason",error.javaClass.simpleName))
+    } finally { latch.countDown() }
    }
    if(!posted || !latch.await(2500,TimeUnit.MILLISECONDS)) return JSONObject().put("available",false).put("reason","UI_SNAPSHOT_TIMEOUT")
    return result.get() ?: JSONObject().put("available",false).put("reason","UI_SNAPSHOT_UNAVAILABLE")
