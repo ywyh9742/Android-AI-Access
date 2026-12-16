@@ -40,8 +40,9 @@ object FileIntakeReader {
                 if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) declaredSize = cursor.getLong(sizeIndex)
             }
         }
-        val mimeType = (resolver.getType(uri) ?: declaredMimeType ?: inferMimeType(displayName))
-            .substringBefore(';').trim().lowercase()
+        val resolvedMime = resolver.getType(uri)?.substringBefore(';')?.trim()?.lowercase()
+        val fallbackMime = declaredMimeType?.substringBefore(';')?.trim()?.lowercase()
+        val mimeType = (resolvedMime?.takeIf { it != "application/octet-stream" } ?: fallbackMime ?: resolvedMime ?: inferMimeType(displayName))
         require(mimeType in supportedMimeTypes) {
             "暂不支持该文件类型（$mimeType）。目前可安全导入 TXT、Markdown、CSV、JSON 和 XML。"
         }
