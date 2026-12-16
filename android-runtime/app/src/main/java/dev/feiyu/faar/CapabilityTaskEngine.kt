@@ -80,7 +80,6 @@ class CapabilityTaskEngine(
         val stableTask = snapshot(task)
         val invalid = validate(stableTask)
         if (invalid != null) return result(stableTask, CapabilityTaskStatus.INVALID, emptyList(), invalid)
-
         val deadline = try { Math.addExact(clock(), stableTask.timeoutMs) } catch (_: ArithmeticException) {
             return result(stableTask, CapabilityTaskStatus.INVALID, emptyList(), "Task deadline overflowed.")
         }
@@ -88,13 +87,45 @@ class CapabilityTaskEngine(
 
         for (step in stableTask.steps) {
             if (cancellation.isCancelled()) return result(stableTask, CapabilityTaskStatus.CANCELLED, results, "Task cancelled before the next step.")
-            val remainingTaskMs = deadline - clock()
-            if (remainingTaskMs <= 0L) return result(stableTask, CapabilityTaskStatus.TIMED_OUT, results, "Task deadline reached before the next step.")
-
-            val stepBudgetMs = minOf(step.timeoutMs, remainingTaskMs)
-            val stepResult = runStepWithTimeout(step.id, stepBudgetMs) {
-                executeStep(step, cancellation, approvalProvider, verifier)
+            val stepDeadline = minOf(deadline, clock() + step.timeoutMs)
+            fun invokeWithinBudget(approval: CapabilityApproval?): CapabilityTaskStepResult {
+                val remaining = stepDeadline - clock()
+                if (remaining <= 0L) return CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Step time limit reached before dispatch.", "STEP_TIMEOUT")
+                return runStepWithTimeout(step.id, remaining) {
+                    val invocationResult = bus.invoke(step.invocation, approval)
+                    CapabilityTaskStepResult(
+                        step.id, invocationResult.status, invocationResult.summary, invocationResult.errorCode,
+                        output = invocationResult.output.toMap(), evidence = invocationResult.evidence.toList()
+                    )
+                }
             }
+
+            var stepResult = invokeWithinBudget(null)
+            if (stepResult.errorCode == "APPROVAL_REQUIRED") {
+                // Approval UI stays on the caller thread; only the platform invocation is offloaded.
+                val approval = try { approvalProvider(step.invocation) } catch (_: Exception) { null }
+                if (approval == null) {
+                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "The required approval was not granted.", "APPROVAL_REQUIRED")
+                } else if (cancellation.isCancelled()) {
+                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "Task cancelled before approved execution.", "TASK_CANCELLED")
+                } else {
+                    stepResult = invokeWithinBudget(approval)
+                }
+            }
+
+            if (stepResult.status == ExecutionStatus.COMPLETED && step.verifyAfterExecution) {
+                val invocationResult = CapabilityInvocationResult(
+                    stepResult.status, stepResult.summary, stepResult.output, stepResult.evidence, stepResult.errorCode
+                )
+                val verified = try { verifier(step, invocationResult) } catch (_: Exception) { false }
+                stepResult = stepResult.copy(
+                    status = if (verified) ExecutionStatus.COMPLETED else ExecutionStatus.UNVERIFIED,
+                    summary = if (verified) "Step completed and its postcondition was verified." else "Operation was dispatched, but its postcondition could not be verified.",
+                    errorCode = if (verified) null else "OUTCOME_UNVERIFIED",
+                    verified = verified
+                )
+            }
+
             results += stepResult
             safelyNotify(onStepResult, stepResult)
             if (stepResult.status != ExecutionStatus.COMPLETED) {
@@ -107,36 +138,6 @@ class CapabilityTaskEngine(
             }
         }
         return result(stableTask, CapabilityTaskStatus.COMPLETED, results, "All task steps completed.")
-    }
-
-    private fun executeStep(
-        step: CapabilityTaskStep,
-        cancellation: CapabilityTaskCancellation,
-        approvalProvider: (CapabilityInvocation) -> CapabilityApproval?,
-        verifier: (CapabilityTaskStep, CapabilityInvocationResult) -> Boolean
-    ): CapabilityTaskStepResult {
-        if (cancellation.isCancelled()) return CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "Task cancelled.", "TASK_CANCELLED")
-        var invocationResult = bus.invoke(step.invocation)
-        if (invocationResult.errorCode == "APPROVAL_REQUIRED") {
-            val approval = try { approvalProvider(step.invocation) } catch (_: Exception) { null }
-            if (approval == null) return CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "The required approval was not granted.", "APPROVAL_REQUIRED")
-            if (cancellation.isCancelled()) return CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "Task cancelled before approved execution.", "TASK_CANCELLED")
-            invocationResult = bus.invoke(step.invocation, approval)
-        }
-        if (invocationResult.status != ExecutionStatus.COMPLETED) return CapabilityTaskStepResult(
-            step.id, invocationResult.status, invocationResult.summary, invocationResult.errorCode,
-            output = invocationResult.output.toMap(), evidence = invocationResult.evidence.toList()
-        )
-        if (step.verifyAfterExecution) {
-            val verified = try { verifier(step, invocationResult) } catch (_: Exception) { false }
-            return CapabilityTaskStepResult(
-                step.id, if (verified) ExecutionStatus.COMPLETED else ExecutionStatus.UNVERIFIED,
-                if (verified) "Step completed and its postcondition was verified." else "Operation was dispatched, but its postcondition could not be verified.",
-                if (verified) null else "OUTCOME_UNVERIFIED", verified, invocationResult.output.toMap(), invocationResult.evidence.toList()
-            )
-        }
-        return CapabilityTaskStepResult(step.id, ExecutionStatus.COMPLETED, invocationResult.summary, invocationResult.errorCode,
-            output = invocationResult.output.toMap(), evidence = invocationResult.evidence.toList())
     }
 
     private fun runStepWithTimeout(stepId: String, timeoutMs: Long, operation: () -> CapabilityTaskStepResult): CapabilityTaskStepResult {
