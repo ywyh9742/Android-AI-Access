@@ -93,21 +93,21 @@ class AiToolRuntimePolicyTest {
 
     @Test
     fun bleSnapshotHonorsObservationLimitAndReportsTruncation() {
-        val previous = BleSessionStore.observationsJson
+        val previous = BleSessionController.observationsJson
         try {
-            BleSessionStore.observationsJson = JSONArray()
+            BleSessionController.observationsJson = JSONArray()
                 .put(JSONObject().put("value", "one"))
                 .put(JSONObject().put("value", "two"))
                 .put(JSONObject().put("value", "three"))
                 .toString()
-            val snapshot = BleSessionStore.snapshot(maxObservations = 2)
+            val snapshot = BleSessionController.snapshot(maxObservations = 2)
             val observations = snapshot.getJSONArray("observations")
             assertEquals(3, snapshot.getInt("observationCount"))
             assertTrue(snapshot.getBoolean("observationsTruncated"))
             assertEquals(2, observations.length())
             assertEquals("two", observations.getJSONObject(0).getString("value"))
         } finally {
-            BleSessionStore.observationsJson = previous
+            BleSessionController.observationsJson = previous
         }
     }
 
@@ -131,9 +131,9 @@ class AiToolRuntimePolicyTest {
     @Test
     fun bleSnapshotIsNotReleasedWhenUserDeniesDataEgress() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val previous = BleSessionStore.observationsJson
+        val previous = BleSessionController.observationsJson
         try {
-            BleSessionStore.observationsJson = JSONArray()
+            BleSessionController.observationsJson = JSONArray()
                 .put(JSONObject().put("uuid", "test").put("hex", "AA BB"))
                 .toString()
             var confirmationRequested = false
@@ -150,7 +150,7 @@ class AiToolRuntimePolicyTest {
             assertEquals("USER_DENIED", result.optString("errorCode"))
             assertTrue(result.optJSONObject("output")?.length() == 0)
         } finally {
-            BleSessionStore.observationsJson = previous
+            BleSessionController.observationsJson = previous
         }
     }
 
@@ -158,9 +158,9 @@ class AiToolRuntimePolicyTest {
     @Test
     fun runtimeContextDoesNotSilentlyIncludeDeviceOrBluetoothData() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val previous = BleSessionStore.observationsJson
+        val previous = BleSessionController.observationsJson
         try {
-            BleSessionStore.observationsJson = JSONArray()
+            BleSessionController.observationsJson = JSONArray()
                 .put(JSONObject().put("uuid", "private-test-uuid").put("hex", "DE AD BE EF"))
                 .toString()
             val packet = JSONObject(AiRuntimeContext.build(context))
@@ -178,7 +178,7 @@ class AiToolRuntimePolicyTest {
             assertFalse(packet.toString().contains("private-test-uuid"))
             assertFalse(packet.toString().contains("DE AD BE EF"))
         } finally {
-            BleSessionStore.observationsJson = previous
+            BleSessionController.observationsJson = previous
         }
     }
 
