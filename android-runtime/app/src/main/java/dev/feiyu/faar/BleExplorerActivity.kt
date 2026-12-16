@@ -32,52 +32,6 @@ import java.util.UUID
  * User-driven BLE explorer. Discovery and GATT introspection are local;
  * no characteristic is written by this screen.
  */
-object BleSessionStore {
-    @Volatile var deviceName: String = ""
-    @Volatile var deviceAddress: String = ""
-    @Volatile var servicesJson: String = "[]"
-    @Volatile var observationsJson: String = "[]"
-    @Volatile var connected: Boolean = false
-
-    @Synchronized
-    fun beginConnection(name: String, address: String) {
-        deviceName = name
-        deviceAddress = address
-        servicesJson = "[]"
-        observationsJson = "[]"
-        connected = false
-    }
-
-    @Synchronized
-    fun updateConnectionState(value: Boolean) { connected = value }
-
-    @Synchronized
-    fun setServices(name: String, address: String, services: String) {
-        deviceName = name
-        deviceAddress = address
-        servicesJson = services
-        connected = true
-    }
-
-    // Keep the raw Bluetooth address local; only user-collected protocol data
-    // and a display name are included in the AI context.
-    @Synchronized
-    fun snapshot(maxObservations: Int = 80): JSONObject {
-        val allObservations = JSONArray(observationsJson)
-        val limit = maxObservations.coerceIn(0, 80)
-        val selected = JSONArray()
-        for (index in maxOf(0, allObservations.length() - limit) until allObservations.length()) {
-            selected.put(allObservations.getJSONObject(index))
-        }
-        return JSONObject()
-            .put("connectionState", if (connected) "CONNECTED" else "DISCONNECTED")
-            .put("deviceName", deviceName)
-            .put("services", JSONArray(servicesJson))
-            .put("observationCount", allObservations.length())
-            .put("observationsTruncated", allObservations.length() > limit)
-            .put("observations", selected)
-    }
-}
 
 @SuppressLint("MissingPermission") // Runtime permission flow guards BLE entry; SecurityException is handled for revocation races.
 class BleExplorerActivity : Activity() {
@@ -228,11 +182,11 @@ class BleExplorerActivity : Activity() {
             clearGattTimeouts()
             pendingGattOperation = null
             try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
-            BleSessionStore.beginConnection(name, device.address)
+            BleSessionController.beginConnection(name, device.address)
             addLine("正在连接 $name…")
             val connectedGatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
             if (connectedGatt == null) {
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 addLine("Android 未能创建 GATT 连接，请重试。")
                 return
             }
@@ -250,17 +204,17 @@ class BleExplorerActivity : Activity() {
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 clearConnectionTimeout()
                 try {
-                    BleSessionStore.updateConnectionState(true)
+                    BleSessionController.updateConnectionState(true)
                     armDiscoveryTimeout(g)
                     if (!g.discoverServices()) {
                         clearDiscoveryTimeout()
-                        BleSessionStore.updateConnectionState(false)
+                        BleSessionController.updateConnectionState(false)
                         if (gatt === g) gatt = null
                         try { g.disconnect(); g.close() } catch (_: Exception) { }
                         runOnUiThread { addLine("Android 未能启动 GATT 服务发现，连接已释放。") }
                     }
                 } catch (e: Exception) {
-                    BleSessionStore.updateConnectionState(false)
+                    BleSessionController.updateConnectionState(false)
                     if (gatt === g) gatt = null
                     try { g.disconnect(); g.close() } catch (_: Exception) { }
                     runOnUiThread { addLine("GATT 服务发现失败：${e.message}") }
@@ -268,14 +222,14 @@ class BleExplorerActivity : Activity() {
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 clearGattTimeouts()
                 pendingGattOperation = null
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 if (gatt === g) gatt = null
                 try { g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙设备已断开（status=$status）") }
             } else if (status != BluetoothGatt.GATT_SUCCESS) {
                 clearGattTimeouts()
                 pendingGattOperation = null
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 if (gatt === g) gatt = null
                 try { g.disconnect(); g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙连接状态异常（status=$status）") }
@@ -286,7 +240,7 @@ class BleExplorerActivity : Activity() {
             if (g !== gatt) return
             clearDiscoveryTimeout()
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 if (gatt === g) gatt = null
                 try { g.disconnect(); g.close() } catch (_: Exception) { }
                 try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT service discovery", "FAILED", "Android status=$status") } catch (_: Exception) { }
@@ -307,7 +261,7 @@ class BleExplorerActivity : Activity() {
                 }
                 val discoveredName = try { g.device.name ?: "BLE device" } catch (_: Exception) { "BLE device" }
                 val discoveredAddress = try { g.device.address } catch (_: Exception) { "" }
-                BleSessionStore.setServices(discoveredName, discoveredAddress, serviceArray.toString())
+                BleSessionController.setServices(discoveredName, discoveredAddress, serviceArray.toString())
                 runOnUiThread {
                     if (g !== gatt || isFinishing || isDestroyed) return@runOnUiThread
                     addLine("已发现 ${services.size} 个服务、最多展示 $MAX_GATT_CHARACTERISTICS 个特征。选择特征可读取或订阅通知。")
@@ -338,7 +292,7 @@ class BleExplorerActivity : Activity() {
                     }
                 }
             } catch (error: Exception) {
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 runOnUiThread { if (g === gatt) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
             }
         }
@@ -434,11 +388,11 @@ class BleExplorerActivity : Activity() {
     private fun armConnectionTimeout(target: BluetoothGatt) {
         clearConnectionTimeout()
         // A fast device may connect before connectGatt returns to the caller.
-        if (BleSessionStore.connected || target !== gatt) return
+        if (BleSessionController.connected || target !== gatt) return
         val timeout = Runnable {
             if (target === gatt) {
                 gatt = null; pendingGattOperation = null
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
                 try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT connection", "TIMED_OUT", "15-second connection deadline") } catch (_: Exception) { }
                 addLine("蓝牙连接等待超过 15 秒，已记录超时并释放连接。")
@@ -453,7 +407,7 @@ class BleExplorerActivity : Activity() {
         val timeout = Runnable {
             if (target === gatt) {
                 gatt = null; pendingGattOperation = null
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
                 try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT discovery", "TIMED_OUT", "12-second discovery deadline") } catch (_: Exception) { }
                 addLine("GATT 服务发现超过 12 秒，已记录超时并释放连接。")
@@ -471,7 +425,7 @@ class BleExplorerActivity : Activity() {
         val timeout = Runnable {
             if (target === gatt && pendingGattOperation == label) {
                 pendingGattOperation = null; gatt = null
-                BleSessionStore.updateConnectionState(false)
+                BleSessionController.updateConnectionState(false)
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
                 try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT operation", "TIMED_OUT", "12-second operation deadline; connection reset") } catch (_: Exception) { }
                 addLine("BLE 操作“$label”超过 12 秒，已记录超时并断开连接以重置 GATT 队列。")
@@ -493,18 +447,18 @@ class BleExplorerActivity : Activity() {
             .put("hex", hex(bytes.copyOf(minOf(bytes.size, 128)))).put("utf8", bytes.copyOf(minOf(bytes.size, 128)).toString(Charsets.UTF_8).take(64))
             .put("truncated", bytes.size > 128)
             .put("length", bytes.size).put("capturedAtEpochMs", System.currentTimeMillis())
-        synchronized(BleSessionStore) {
-            val list = JSONArray(BleSessionStore.observationsJson)
+        synchronized(BleSessionController) {
+            val list = JSONArray(BleSessionController.observationsJson)
             list.put(entry)
             val bounded = JSONArray()
             for (i in maxOf(0, list.length() - 80) until list.length()) bounded.put(list.getJSONObject(i))
-            BleSessionStore.observationsJson = bounded.toString()
+            BleSessionController.observationsJson = bounded.toString()
         }
     }
 
     private fun showConnectedSnapshot() {
-        if (BleSessionStore.deviceAddress.isNotBlank()) {
-            addLine("上次连接设备：${BleSessionStore.deviceName} · ${BleSessionStore.deviceAddress}")
+        if (BleSessionController.deviceAddress.isNotBlank()) {
+            addLine("上次连接设备：${BleSessionController.deviceName} · ${BleSessionController.deviceAddress}")
             addLine("已缓存 GATT 服务和最近观测数据，可供 AI 在下一次对话中分析。")
         } else addLine("尚未连接 BLE 设备。")
     }
@@ -532,7 +486,7 @@ class BleExplorerActivity : Activity() {
         pendingGattOperation = null
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null
-        BleSessionStore.updateConnectionState(false)
+        BleSessionController.updateConnectionState(false)
         super.onDestroy()
     }
 }
