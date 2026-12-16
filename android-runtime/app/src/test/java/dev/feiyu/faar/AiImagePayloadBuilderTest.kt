@@ -1,6 +1,5 @@
 package dev.feiyu.faar
 
-import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
