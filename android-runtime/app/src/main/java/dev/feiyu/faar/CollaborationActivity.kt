@@ -335,7 +335,7 @@ class CollaborationActivity : Activity() {
         }
         val parsedBase=try { URL(p.base.trim()) } catch (_:Exception) { throw IllegalArgumentException("API 地址无效") }
         val secure=parsedBase.protocol=="https"
-        val localHttp=parsedBase.protocol=="http" && parsedBase.host in setOf("localhost","127.0.0.1","::1","[::1]")
+        val localHttp=parsedBase.protocol=="http" && parsedBase.host in setOf("localhost","127.0.0.1")
         require(secure || localHttp) { "远程 AI 服务必须使用 HTTPS；仅允许 localhost 使用 HTTP。" }
         require(parsedBase.host.isNotBlank() && parsedBase.userInfo==null && parsedBase.query==null && parsedBase.ref==null) {
             "API 地址只能填写基础地址，不能包含用户名、密码、查询参数或片段。"
