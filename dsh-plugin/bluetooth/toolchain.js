@@ -1,0 +1,87 @@
+import { promises as fs } from 'node:fs'
+import path from 'node:path'
+
+const TOOL_NAMES = ['rardex', 'tshark', 'jadx', 'apktool', 'binwalk', 'ghidraRun', 'btmon']
+const MAX_CAPTURE_BYTES = 128 * 1024 * 1024
+const MAX_REPORT_BYTES = 3 * 1024 * 1024
+
+export async function bluetoothToolchainStatus(run) {
+  const tools = await Promise.all(TOOL_NAMES.map(async name => {
+    try {
+      const output = await run('which', [name], { timeoutMs: 3000, maxBytes: 4096 })
+      return { name, available: true, executable: output.toString('utf8').trim().split('\n')[0] }
+    } catch {
+      return { name, available: false }
+    }
+  }))
+  return {
+    order: ['rardex', 'tshark', 'jadx', 'apktool', 'binwalk', 'ghidraRun'],
+    tools,
+    primaryBluetoothParser: tools.find(item => item.name === 'rardex')?.available ? 'rardex' : null,
+    note: 'Specialist tools run before AI interpretation. Missing tools are reported, never silently replaced by model guesses.',
+  }
+}
+
+export async function analyzeBluetoothCapture(capturePath, run) {
+  if (typeof capturePath !== 'string' || !capturePath.trim() || capturePath.length > 4096) {
+    throw new TypeError('capturePath must be a local file path.')
+  }
+  const absolutePath = path.resolve(capturePath)
+  const stat = await fs.stat(absolutePath)
+  if (!stat.isFile()) throw new TypeError('Capture path must point to a regular file.')
+  if (stat.size <= 0 || stat.size > MAX_CAPTURE_BYTES) {
+    throw new RangeError('Capture must be non-empty and no larger than 128 MiB.')
+  }
+  const extension = path.extname(absolutePath).toLowerCase()
+  if (!['.btsnoop', '.log', '.pcap', '.pcapng', '.snoop'].includes(extension)) {
+    throw new TypeError('Supported capture extensions: .btsnoop, .log, .pcap, .pcapng, .snoop.')
+  }
+
+  const reports = []
+  const commands = [
+    ['snoop', 'info', absolutePath],
+    ['snoop', 'gatt', absolutePath],
+    ['snoop', 'features', absolutePath],
+    ['snoop', 'timeline', absolutePath, '--gap', '2'],
+  ]
+  for (const args of commands) {
+    const label = args.slice(0, 2).join(' ')
+    try {
+      const output = await run('rardex', args, { timeoutMs: 45000, maxBytes: MAX_REPORT_BYTES })
+      reports.push({ tool: 'rardex', command: label, status: 'completed', output: output.toString('utf8') })
+    } catch (error) {
+      reports.push({ tool: 'rardex', command: label, status: 'unavailable-or-failed', error: String(error.message || error).slice(0, 1200) })
+    }
+  }
+
+  const successful = reports.filter(report => report.status === 'completed').length
+  if (successful === 0) {
+    throw new Error('rardex was found but could not parse this capture. No AI interpretation was started; inspect the capture format and tool output.')
+  }
+
+  let tsharkReport = null
+  try {
+    const output = await run('tshark', ['-r', absolutePath, '-q', '-z', 'io,phs'], {
+      timeoutMs: 45000,
+      maxBytes: MAX_REPORT_BYTES,
+    })
+    tsharkReport = { status: 'completed', output: output.toString('utf8') }
+  } catch (error) {
+    tsharkReport = { status: 'not-available-or-failed', error: String(error.message || error).slice(0, 1200) }
+  }
+
+  return {
+    phase: 'specialist-tools-first',
+    capture: { fileName: path.basename(absolutePath), bytes: stat.size },
+    primaryTool: 'rardex',
+    reports,
+    secondaryTool: 'tshark',
+    tshark: tsharkReport,
+    completedSpecialistReports: successful,
+    aiHandoff: {
+      ready: true,
+      instruction: 'Interpret only the specialist-tool reports above. Separate observed facts, derived protocol structure, hypotheses, and unknowns. Do not invent command meanings. Request additional evidence only for unresolved fields.',
+    },
+    safety: 'Offline capture analysis only. This operation does not scan, pair, connect to, write to, or modify a Bluetooth device.',
+  }
+}
