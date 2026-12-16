@@ -33,9 +33,18 @@ class AiToolRuntimePolicyTest {
             assertFalse(hasTool(AiToolRuntime.openAiTools(context), "android_app_launch"))
             assertFalse(hasTool(AiToolRuntime.anthropicTools(context), "android_settings_open"))
 
-            prefs.edit().putBoolean("high_privilege_mode", true).commit()
+            prefs.edit()
+                .putBoolean("high_privilege_mode", true)
+                .putBoolean("allow_ai_intents", false)
+                .commit()
+            assertFalse(hasTool(AiToolRuntime.openAiTools(context), "android_app_launch"))
+
+            prefs.edit().putBoolean("allow_ai_intents", true).commit()
             assertTrue(hasTool(AiToolRuntime.openAiTools(context), "android_app_launch"))
             assertTrue(hasTool(AiToolRuntime.anthropicTools(context), "android_settings_open"))
+
+            prefs.edit().putBoolean("runtime_master_enabled", false).commit()
+            assertFalse(hasTool(AiToolRuntime.openAiTools(context), "android_app_launch"))
         } finally {
             val editor = prefs.edit()
             original.forEach { (key, existed) ->
