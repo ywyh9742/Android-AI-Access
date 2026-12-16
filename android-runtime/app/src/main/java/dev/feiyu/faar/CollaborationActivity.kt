@@ -265,7 +265,7 @@ class CollaborationActivity : Activity() {
                         if (block.optString("type") == "text") {
                             val value = block.optString("text")
                             if (value.isNotBlank()) {
-                                if (isNotEmpty()) append("\\n")
+                                if (isNotEmpty()) append('\n')
                                 append(value)
                             }
                         }
