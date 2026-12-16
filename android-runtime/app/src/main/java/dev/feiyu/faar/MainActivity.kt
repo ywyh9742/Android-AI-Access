@@ -487,8 +487,12 @@ class MainActivity:Activity() {
   videoText.setTextColor(if(video) Color.rgb(104,220,164) else muted)
   accessText.text=if(access) "● 无障碍控制：已连接" else "○ 无障碍控制：未授权 / 未连接"
   accessText.setTextColor(if(access) Color.rgb(104,220,164) else muted)
-  statusText.text=if(video) "视频端口 18765 · 指令端口 18766 · 控制桥 " + if(BridgeServer.isRunning()) "已监听" else "未监听"
-   else "尚未启动屏幕采集。开启后会同时启动本机指令桥。"
+  statusText.text=buildString {
+   append("本机指令桥 18766 · ")
+   append(if(BridgeServer.isRunning()) "已监听" else "未监听")
+   if(video) append("\\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
+   else append("\\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+  }
  }
  private fun card(content:LinearLayout.()->Unit) {
   val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16)); setBackgroundColor(panel); content() }
