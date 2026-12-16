@@ -147,13 +147,20 @@ object AiToolRuntime {
             return resultJson("NOT_STARTED", "Enable the FAAR master switch, high privilege mode and local AI intent permission first.", JSONObject(), "PERMISSION_REQUIRED")
         }
         if (!confirm(title, detail)) {
-            AuditLog.record(context, "本机 AI", toolName, "DENIED", "用户拒绝了单次操作确认")
+            try { AuditLog.record(context, "本机 AI", toolName, "DENIED", "用户拒绝了单次操作确认") } catch (_: Exception) { }
             return resultJson("NOT_STARTED", "The user denied this one-time operation.", JSONObject(), "USER_DENIED")
         }
         val bus = NativeCapabilityRuntime.initialize(context)
-        val approval = bus.approve(invocation)
-        val result = bus.invoke(invocation, approval)
-        AuditLog.record(context, "本机 AI", toolName, result.status.name, result.errorCode ?: result.summary)
+        val result = try {
+            val approval = bus.approve(invocation)
+            bus.invoke(invocation, approval)
+        } catch (error: IllegalArgumentException) {
+            return resultJson("NOT_STARTED", error.message ?: "Invalid operation.", JSONObject(), "INVALID_INVOCATION")
+        } catch (error: IllegalStateException) {
+            return resultJson("NOT_STARTED", error.message ?: "Permission or capability unavailable.", JSONObject(), "PERMISSION_REQUIRED")
+        }
+        try { AuditLog.record(context, "本机 AI", toolName, result.status.name, result.errorCode ?: result.summary) }
+        catch (_: Exception) { }
         return resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
     }
 
