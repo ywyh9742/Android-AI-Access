@@ -262,3 +262,9 @@ Reuse decisions:
 - AI chat now exposes `voice_get_status`, `android_speak` and `android_speak_stop` across OpenAI-compatible, Anthropic and Gemini tool schemas. Speech text is bounded to 2,000 characters; audible playback requires a per-call confirmation and goes through the shared Android TextToSpeech engine and native capability approval receipt.
 - Stop playback also goes through the capability bus and explicit approval. Paired DSH voice access remains governed separately by the existing `allow_paired_voice` gate; local AI tool access does not silently grant paired-client access.
 - TTS is lazy-initialized on demand; the app does not eagerly allocate the voice engine at process startup. Speech content is not written to the audit log.
+
+## Provider catalog expansion (2026-12-17)
+
+- Model discovery now supports OpenAI-compatible `/models` (including direct DeepSeek and local Ollama), Anthropic `/v1/models` with `x-api-key` + `anthropic-version`, and Gemini `/v1beta/models` with `x-goog-api-key`.
+- Gemini discovery filters to models advertising `generateContent` and normalizes `models/` prefixes. Catalog responses remain capped at 256 KiB / 200 IDs; API keys are sent only in headers and are never added to endpoint URLs.
+- Added parser and endpoint tests for Anthropic and Gemini. Live discovery still requires the user's provider API keys and a successful Android runtime build.
