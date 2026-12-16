@@ -106,13 +106,6 @@ jobs:
             echo "Lint text report not found; listing generated reports:"
             find android-runtime/app/build -iname '*lint*' -type f | head -100
           fi
-      - name: Upload bounded task execution records
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: FAAR-task-timeout-records
-          path: ${{ runner.temp }}/faar-ci-results.txt
-          if-no-files-found: ignore
       - name: Upload lint diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -160,7 +153,28 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: |
-            timeout --signal=TERM --kill-after=30s 8m gradle --no-daemon --stacktrace -p android-runtime :app:connectedDebugAndroidTest && touch android-runtime/app/build/faar-smoke-passed
+            set +e
+            timeout --signal=TERM --kill-after=30s 8m gradle --no-daemon --stacktrace -p android-runtime :app:connectedDebugAndroidTest
+            result=$?
+            if [ "$result" -eq 0 ]; then state="PASSED"; touch android-runtime/app/build/faar-smoke-passed
+            elif [ "$result" -eq 124 ] || [ "$result" -eq 137 ]; then state="TIMED_OUT"
+            else state="EXIT_$result"; fi
+            printf 'android16_smoke=%s (exit=%s)\n' "$state" "$result" | tee -a "$RUNNER_TEMP/faar-ci-results.txt" >> "$GITHUB_STEP_SUMMARY"
+            exit "$result"
+      - name: Record emulator setup timeout or skip
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP"
+          if ! grep -q '^android16_smoke=' "$RUNNER_TEMP/faar-ci-results.txt" 2>/dev/null; then
+            printf 'android16_smoke_step_outcome=%s (emulator setup did not reach test script)\n' "${{ steps.smoke.outcome }}" >> "$RUNNER_TEMP/faar-ci-results.txt"
+          fi
+      - name: Upload bounded task execution records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAAR-task-timeout-records
+          path: ${{ runner.temp }}/faar-ci-results.txt
+          if-no-files-found: ignore
       - name: Upload APK
         if: steps.unit.outcome == 'success' && steps.lint.outcome == 'success' && steps.assemble.outcome == 'success' && hashFiles('android-runtime/app/build/faar-smoke-passed') != ''
         uses: actions/upload-artifact@v4
