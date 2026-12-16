@@ -134,6 +134,44 @@ class NativeCapabilityBusTest {
     }
 
     @Test
+    fun liveCapabilityIdentityMismatchBlocksExecution() {
+        var mismatch = false
+        val capability = controlCapability()
+        val adapter = FakeAdapter(capability) {
+            if (mismatch) it.copy(id = "different.capability") else it
+        }
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        mismatch = true
+
+        val result = bus.invoke(CapabilityInvocation("test.control", "tap"))
+
+        assertEquals("CAPABILITY_IDENTITY_MISMATCH", result.errorCode)
+        assertEquals(0, adapter.invokeCount)
+    }
+
+    @Test
+    fun inspectionExceptionIsReturnedInsteadOfEscapingCaller() {
+        val adapter = object : NativeCapabilityAdapter {
+            override val info = CapabilityAdapterInfo("test.throwing", "Throwing adapter", "1")
+            override fun discover() = listOf(controlCapability("test.throwing.capability"))
+            override fun inspect(capabilityId: String): AndroidCapability? =
+                throw IllegalStateException("inspection exploded")
+            override fun invoke(invocation: CapabilityInvocation) =
+                CapabilityInvocationResult(ExecutionStatus.COMPLETED, "unexpected")
+        }
+        val bus = NativeCapabilityBus()
+        // Register with a healthy adapter, then exercise a live inspection failure.
+        val healthy = FakeAdapter(controlCapability("test.throwing.capability"))
+        bus.registerAdapter(healthy)
+        bus.unregisterAdapter("test.adapter")
+        bus.registerAdapter(adapter)
+
+        val result = bus.invoke(CapabilityInvocation("test.throwing.capability", "read"))
+
+        assertEquals("CAPABILITY_INSPECTION_FAILED", result.errorCode)
+    }
+
+    @Test
     fun registryDefensivelyCopiesNestedPermissionLists() {
         val requirements = mutableListOf(
             PermissionRequirement(
