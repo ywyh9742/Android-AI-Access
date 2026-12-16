@@ -142,6 +142,39 @@ class CapabilityTaskEngineTest {
     }
 
     @Test
+    fun batchContinuesWithNextIndependentTaskAfterTimeout() {
+        val slow = Adapter(readCapability("test.slow"), delayMs = 250L)
+        val fast = Adapter(readCapability("test.fast"))
+        val bus = NativeCapabilityBus().apply { registerAdapter(slow); registerAdapter(fast) }
+        val first = CapabilityTask("slow-task", listOf(
+            CapabilityTaskStep("slow-step", CapabilityInvocation("test.slow", "read"), timeoutMs = 20L)
+        ), timeoutMs = 500L)
+        val second = CapabilityTask("fast-task", listOf(
+            CapabilityTaskStep("fast-step", CapabilityInvocation("test.fast", "read"), timeoutMs = 500L)
+        ), timeoutMs = 1_000L)
+        val recorded = mutableListOf<CapabilityTaskResult>()
+
+        val results = CapabilityTaskEngine(bus).executeBatch(
+            listOf(first, second),
+            approvalProvider = { null },
+            onTaskResult = { recorded += it }
+        )
+
+        assertEquals(CapabilityTaskStatus.TIMED_OUT, results[0].status)
+        assertEquals(CapabilityTaskStatus.COMPLETED, results[1].status)
+        assertEquals(1, fast.calls)
+        assertEquals(results, recorded)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun batchRejectsDuplicateTaskIds() {
+        val bus = NativeCapabilityBus()
+        val task = CapabilityTask("same", listOf(
+            CapabilityTaskStep("step", CapabilityInvocation("missing", "read"))
+        ))
+        CapabilityTaskEngine(bus).executeBatch(listOf(task, task), approvalProvider = { null })
+    }
+    @Test
     fun snapshotsMutableTaskPlanBeforeApprovalAndExecution() {
         val controlled = readCapability().copy(access = CapabilityAccess.CONTROL)
         val adapter = Adapter(controlled)
