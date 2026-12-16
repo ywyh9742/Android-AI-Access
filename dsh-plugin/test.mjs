@@ -29,6 +29,9 @@ test("FAAR command client authenticates and correlates JSON-line responses", asy
     const response = await client.status();
     assert.equal(response.ok, true);
     assert.equal(response.video, true);
+    const ble = await client.bluetoothSnapshot();
+    assert.equal(ble.ok, true);
+    assert.equal(ble.action, "bluetoothSnapshot");
   } finally {
     client.close();
     server.close();
@@ -241,6 +244,7 @@ test("plugin registers model-callable status and touch tools", () => {
     "faar_bt_analyze_capture",
     "faar_bt_compare_gatt",
     "faar_bt_gatt_inventory",
+    "faar_bt_native_snapshot",
     "faar_bt_observation_plan",
     "faar_bt_payload_diff",
     "faar_bt_toolchain_status",
