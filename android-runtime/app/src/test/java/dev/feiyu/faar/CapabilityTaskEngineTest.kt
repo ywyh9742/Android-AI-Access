@@ -20,7 +20,7 @@ class CapabilityTaskEngineTest {
 
     private class Adapter(private val capability: AndroidCapability, private val delayMs: Long = 0L) : NativeCapabilityAdapter {
         var calls = 0
-        override val info = CapabilityAdapterInfo("task.test.adapter", "Task test adapter", "1")
+        override val info = CapabilityAdapterInfo("task.test.adapter.${capability.id}", "Task test adapter", "1")
         override fun discover() = listOf(capability)
         override fun inspect(capabilityId: String) = if (capabilityId == capability.id) capability else null
         override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
