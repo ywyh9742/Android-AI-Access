@@ -42,16 +42,28 @@ object VoiceOutputEngine {
         }
     }
 
+    @Synchronized
     fun speak(text: String): Boolean {
         val phrase = text.trim()
         if (phrase.isEmpty() || phrase.length > 2000 || !ready) return false
         val current = engine ?: return false
-        return current.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "faar-agent-" + System.nanoTime()) == TextToSpeech.SUCCESS
+        return try {
+            current.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "faar-agent-" + System.nanoTime()) == TextToSpeech.SUCCESS
+        } catch (error: Exception) {
+            ready = false
+            lastError = "Android TTS request failed: ${error.message ?: "unknown error"}"
+            false
+        }
     }
 
+    @Synchronized
     fun stop(): Boolean {
         val current = engine ?: return false
-        return current.stop() == TextToSpeech.SUCCESS
+        return try { current.stop() == TextToSpeech.SUCCESS }
+        catch (error: Exception) {
+            lastError = "Android TTS stop failed: ${error.message ?: "unknown error"}"
+            false
+        }
     }
 
     fun isReady(): Boolean = ready
@@ -59,9 +71,10 @@ object VoiceOutputEngine {
 
     @Synchronized
     fun shutdown() {
-        ready = false
-        engine?.stop()
-        engine?.shutdown()
+        val current = engine
         engine = null
+        ready = false
+        try { current?.stop() } catch (_: Exception) { }
+        try { current?.shutdown() } catch (_: Exception) { }
     }
 }
