@@ -154,6 +154,34 @@ class AiToolRuntimePolicyTest {
         }
     }
 
+
+    @Test
+    fun runtimeContextDoesNotSilentlyIncludeDeviceOrBluetoothData() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val previous = BleSessionStore.observationsJson
+        try {
+            BleSessionStore.observationsJson = JSONArray()
+                .put(JSONObject().put("uuid", "private-test-uuid").put("hex", "DE AD BE EF"))
+                .toString()
+            val packet = JSONObject(AiRuntimeContext.build(context))
+            assertFalse(packet.has("device"))
+            assertFalse(packet.has("deviceState"))
+            assertFalse(packet.has("bluetooth"))
+            assertEquals(
+                "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL",
+                packet.getJSONObject("dataPolicy").getString("deviceState")
+            )
+            assertEquals(
+                "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL",
+                packet.getJSONObject("dataPolicy").getString("bluetoothSamples")
+            )
+            assertFalse(packet.toString().contains("private-test-uuid"))
+            assertFalse(packet.toString().contains("DE AD BE EF"))
+        } finally {
+            BleSessionStore.observationsJson = previous
+        }
+    }
+
     private fun hasTool(tools: JSONArray, name: String): Boolean {
         for (index in 0 until tools.length()) {
             val item = tools.getJSONObject(index)
