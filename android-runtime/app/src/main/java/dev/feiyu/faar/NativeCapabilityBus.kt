@@ -175,6 +175,9 @@ class NativeCapabilityBus(
             ?: throw IllegalStateException("Capability adapter is unavailable: $owner")
         val live = adapter.inspect(invocation.capabilityId)
             ?: throw IllegalStateException("Adapter no longer exposes this capability.")
+        require(live.id == invocation.capabilityId) {
+            "Adapter returned mismatched capability identity."
+        }
         val error = validationError(live, invocation)
         require(error == null) { error?.second ?: "Invalid invocation" }
         CapabilityApproval(
@@ -196,10 +199,30 @@ class NativeCapabilityBus(
             ?: return@read CapabilityInvocationResult(
                 ExecutionStatus.FAILED, "Capability adapter is unavailable.", errorCode = "ADAPTER_NOT_FOUND"
             )
-        val live = adapter.inspect(invocation.capabilityId)
-            ?: return@read CapabilityInvocationResult(
-                ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
+        val live = try {
+            adapter.inspect(invocation.capabilityId)
+        } catch (error: SecurityException) {
+            return@read CapabilityInvocationResult(
+                ExecutionStatus.FAILED,
+                "Android denied capability inspection: ${error.message ?: "permission restriction"}.",
+                errorCode = "PLATFORM_SECURITY_EXCEPTION"
             )
+        } catch (error: Exception) {
+            return@read CapabilityInvocationResult(
+                ExecutionStatus.FAILED,
+                error.message ?: "Capability inspection failed.",
+                errorCode = "CAPABILITY_INSPECTION_FAILED"
+            )
+        } ?: return@read CapabilityInvocationResult(
+            ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
+        )
+        if (live.id != invocation.capabilityId) {
+            return@read CapabilityInvocationResult(
+                ExecutionStatus.FAILED,
+                "Adapter returned a mismatched capability identity; execution was blocked.",
+                errorCode = "CAPABILITY_IDENTITY_MISMATCH"
+            )
+        }
 
         val error = validationError(live, invocation)
         if (error != null) {
