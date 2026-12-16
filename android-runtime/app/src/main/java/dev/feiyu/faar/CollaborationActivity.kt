@@ -338,7 +338,7 @@ class CollaborationActivity : Activity() {
         }
         require(p.model.isNotBlank() && p.key.isNotBlank()) { "请先填写模型 ID 并保存 API Key。" }
         val anthropic = p.id == "anthropic"
-        val gemini = p.id == "gemini"
+        val gemini = p.id == "gemini" && !p.base.trim().trimEnd('/').endsWith("/openai")
         val endpoint = when {
             anthropic -> URL(p.base.trim().trimEnd('/') + "/messages")
             gemini -> GeminiApi.endpoint(p.base, p.model)
