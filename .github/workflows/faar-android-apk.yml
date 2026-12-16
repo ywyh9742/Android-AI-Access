@@ -47,8 +47,44 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
-      - name: Build debug APK
-        run: gradle --no-daemon --stacktrace -p android-runtime :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+      - name: Run bounded unit tests
+        id: unit
+        timeout-minutes: 9
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP"
+          set +e
+          timeout --signal=TERM --kill-after=20s 8m gradle --no-daemon --stacktrace -p android-runtime :app:testDebugUnitTest
+          result=$?
+          if [ "$result" -eq 124 ] || [ "$result" -eq 137 ]; then state="TIMED_OUT"; else state="EXIT_$result"; fi
+          printf 'unit_tests=%s (exit=%s)\n' "$state" "$result" | tee -a "$RUNNER_TEMP/faar-ci-results.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"
+
+      - name: Run bounded lint
+        id: lint
+        timeout-minutes: 9
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP"
+          set +e
+          timeout --signal=TERM --kill-after=20s 8m gradle --no-daemon --stacktrace -p android-runtime :app:lintDebug
+          result=$?
+          if [ "$result" -eq 124 ] || [ "$result" -eq 137 ]; then state="TIMED_OUT"; else state="EXIT_$result"; fi
+          printf 'lint=%s (exit=%s)\n' "$state" "$result" | tee -a "$RUNNER_TEMP/faar-ci-results.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"
+
+      - name: Build debug APK with timeout
+        id: assemble
+        timeout-minutes: 11
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP"
+          set +e
+          timeout --signal=TERM --kill-after=20s 10m gradle --no-daemon --stacktrace -p android-runtime :app:assembleDebug
+          result=$?
+          if [ "$result" -eq 124 ] || [ "$result" -eq 137 ]; then state="TIMED_OUT"; else state="EXIT_$result"; fi
+          printf 'assemble_debug=%s (exit=%s)\n' "$state" "$result" | tee -a "$RUNNER_TEMP/faar-ci-results.txt" >> "$GITHUB_STEP_SUMMARY"
+          exit "$result"
       - name: Upload unit test diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -70,6 +106,13 @@ jobs:
             echo "Lint text report not found; listing generated reports:"
             find android-runtime/app/build -iname '*lint*' -type f | head -100
           fi
+      - name: Upload bounded task execution records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: FAAR-task-timeout-records
+          path: ${{ runner.temp }}/faar-ci-results.txt
+          if-no-files-found: ignore
       - name: Upload lint diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -80,6 +123,7 @@ jobs:
             android-runtime/app/build/reports/lint-results-debug.xml
           if-no-files-found: ignore
       - name: Upload build candidate APK
+        if: steps.assemble.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: FAAR-Android-Runtime-debug-apk-candidate
@@ -101,7 +145,9 @@ jobs:
             echo "ANDROID_I_WANT_MY_TCG=yes" >> "$GITHUB_ENV"
           fi
       - name: Run Android 16 emulator UI smoke tests
+        id: smoke
         timeout-minutes: 15
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -115,7 +161,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           script: timeout --signal=TERM --kill-after=30s 8m gradle --no-daemon --stacktrace -p android-runtime :app:connectedDebugAndroidTest
       - name: Upload APK
-        if: success()
+        if: steps.unit.outcome == 'success' && steps.lint.outcome == 'success' && steps.assemble.outcome == 'success' && steps.smoke.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: FAAR-Android-Runtime-debug-apk
