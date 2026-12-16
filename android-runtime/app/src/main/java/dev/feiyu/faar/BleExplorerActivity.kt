@@ -44,6 +44,7 @@ class BleExplorerActivity : Activity() {
     private var operationTimeout: Runnable? = null
     @Volatile private var pendingGattOperation: String? = null
     @Volatile private var activeSessionGeneration: Long = -1L
+    @Volatile private var connectingSession = false
     private val devices = LinkedHashMap<String, BluetoothDevice>()
     private val rows = mutableListOf<String>()
     private var scanning = false
@@ -185,8 +186,10 @@ class BleExplorerActivity : Activity() {
             try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
             BleSessionController.beginConnection(name, device.address)
             activeSessionGeneration = BleSessionController.sessionGeneration()
+            connectingSession = true
             addLine("正在连接 $name…")
             val connectedGatt = device.connectGatt(this, false, createGattCallback(activeSessionGeneration), BluetoothDevice.TRANSPORT_LE)
+            connectingSession = false
             if (connectedGatt == null) {
                 BleSessionController.updateConnectionState(false)
                 addLine("Android 未能创建 GATT 连接，请重试。")
@@ -194,12 +197,12 @@ class BleExplorerActivity : Activity() {
             }
             gatt = connectedGatt
             armConnectionTimeout(connectedGatt)
-        } catch (e: Exception) { addLine("连接失败：${e.message}") }
+        } catch (e: Exception) { connectingSession = false; addLine("连接失败：${e.message}") }
     }
 
     private fun isCurrentGatt(candidate: BluetoothGatt, expectedGeneration: Long = activeSessionGeneration): Boolean =
         expectedGeneration >= 0L && expectedGeneration == activeSessionGeneration &&
-            expectedGeneration == BleSessionController.sessionGeneration() && (candidate === gatt || gatt == null)
+            expectedGeneration == BleSessionController.sessionGeneration() && (candidate === gatt || (connectingSession && gatt == null))
 
     private fun createGattCallback(expectedGeneration: Long) = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
@@ -243,7 +246,7 @@ class BleExplorerActivity : Activity() {
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
-            if (g !== gatt) return
+            if (!isCurrentGatt(g, expectedGeneration)) return
             clearDiscoveryTimeout()
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 BleSessionController.updateConnectionState(false)
@@ -269,7 +272,7 @@ class BleExplorerActivity : Activity() {
                 val discoveredAddress = try { g.device.address } catch (_: Exception) { "" }
                 BleSessionController.setServices(discoveredName, discoveredAddress, serviceArray.toString())
                 runOnUiThread {
-                    if (g !== gatt || isFinishing || isDestroyed) return@runOnUiThread
+                    if (!isCurrentGatt(g, expectedGeneration) || isFinishing || isDestroyed) return@runOnUiThread
                     addLine("已发现 ${services.size} 个服务、最多展示 $MAX_GATT_CHARACTERISTICS 个特征。选择特征可读取或订阅通知。")
                     var shownCharacteristics = 0
                     services.forEach { service ->
@@ -278,7 +281,7 @@ class BleExplorerActivity : Activity() {
                             shownCharacteristics++
                             val props = propertyNames(ch.properties).joinToString(", ")
                             addButton("${ch.uuid}  [$props]") {
-                                if (g !== gatt) {
+                                if (!isCurrentGatt(g, expectedGeneration)) {
                                     addLine("设备连接已变化，请重新选择特征。")
                                     return@addButton
                                 }
@@ -305,7 +308,7 @@ class BleExplorerActivity : Activity() {
 
         @Deprecated("Deprecated by Android; retained for API 29 compatibility")
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
-            if (g !== gatt) return
+            if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
             val value = characteristic.value
             if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
@@ -313,14 +316,14 @@ class BleExplorerActivity : Activity() {
         }
 
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
-            if (g !== gatt) return
+            if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
             if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
             runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
-            if (g !== gatt) return
+            if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
             runOnUiThread {
                 if (status == BluetoothGatt.GATT_SUCCESS) {
@@ -333,7 +336,7 @@ class BleExplorerActivity : Activity() {
         }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
-            if (g !== gatt) return
+            if (!isCurrentGatt(g, expectedGeneration)) return
             recordObservation(characteristic, characteristic.value, "notify")
             runOnUiThread { addLine("通知 ${characteristic.uuid}：${hex(characteristic.value)}") }
         }
@@ -342,7 +345,7 @@ class BleExplorerActivity : Activity() {
         // mutable characteristic.value field here: it may already contain a
         // later notification by the time this callback is handled.
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
-            if (g !== gatt) return
+            if (!isCurrentGatt(g, expectedGeneration)) return
             val captured = value.copyOf()
             recordObservation(characteristic, captured, "notify")
             runOnUiThread {
