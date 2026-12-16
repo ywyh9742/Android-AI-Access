@@ -89,7 +89,7 @@ class CapabilityTaskEngine(
             val taskResult = if (cancellation.isCancelled()) {
                 result(task, CapabilityTaskStatus.CANCELLED, emptyList(), "Batch cancelled before this task was dispatched.")
             } else {
-                execute(task, cancellation, approvalProvider, verifier)
+                execute(task, cancellation, approvalProvider, verifier = verifier)
             }
             results += taskResult
             try { onTaskResult(taskResult) } catch (_: Exception) { }
@@ -100,8 +100,8 @@ class CapabilityTaskEngine(
         task: CapabilityTask,
         cancellation: CapabilityTaskCancellation = CapabilityTaskCancellation(),
         approvalProvider: (CapabilityInvocation) -> CapabilityApproval?,
-        verifier: (CapabilityTaskStep, CapabilityInvocationResult) -> Boolean = { _, _ -> false },
-        onStepResult: (CapabilityTaskStepResult) -> Unit = {}
+        onStepResult: (CapabilityTaskStepResult) -> Unit = {},
+        verifier: (CapabilityTaskStep, CapabilityInvocationResult) -> Boolean = { _, _ -> false }
     ): CapabilityTaskResult {
         val stableTask = snapshot(task)
         val invalid = validate(stableTask)
