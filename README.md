@@ -16,13 +16,13 @@ FAAR is an Android-native runtime for AI agents. It exposes a bounded set of per
 The Android AI chat supports OpenAI-compatible Chat Completions tool calling and Anthropic Messages tool calling when the configured endpoint implements those protocols. Unsupported tool endpoints fall back to ordinary chat. This is a **fixed allowlist of FAAR tools**, not arbitrary code execution or a general-purpose natural-language action engine.
 
 Currently exposed model tools:
-- Read device diagnostics and the active screen-capture session state.
-- Read BLE session data that the user has already collected in the BLE explorer.
+- Read device diagnostics or user-collected BLE session data only after a separate, one-time confirmation that identifies the fields/samples sent to the configured AI provider.
+- Read the active screen-capture session state.
 - Read a bounded accessibility UI-tree snapshot after per-read confirmation, with editable and password fields redacted.
 - Request app launch or supported Android Settings pages when the relevant FAAR gates are enabled; each operation requires confirmation.
 - Request tap/swipe only when the user supplied the exact coordinates in the current conversation; each operation requires confirmation and the Android accessibility gates.
 
-The DSH plugin separately exposes authenticated live H.264 status/frame inspection and paired tap/swipe. Paired automation is disabled by default and must be explicitly enabled in FAAR. DSH gestures are gated by this session-wide consent; unlike in-app AI tools, they do not show a confirmation dialog for every individual gesture.
+The DSH plugin separately exposes authenticated live H.264 status/frame inspection and paired tap/swipe. Paired automation is disabled by default and must be explicitly enabled in FAAR. DSH gestures are gated by this session-wide consent; unlike in-app AI tools, they do not show a confirmation dialog for every individual gesture. The DSH transport bounds connection setup time and outstanding commands.
 
 ## BLE and native capability status
 
