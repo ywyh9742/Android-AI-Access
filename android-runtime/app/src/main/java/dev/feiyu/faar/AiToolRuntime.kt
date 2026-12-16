@@ -210,7 +210,8 @@ object AiToolRuntime {
                             }
                             else -> {
                                 val invocation = CapabilityInvocation(capabilityId, operation, input)
-                                val result = bus.invoke(invocation)
+                                val approval = bus.approve(invocation)
+                                val result = bus.invoke(invocation, approval)
                                 try { AuditLog.record(context, "本机 AI", "native_capability_invoke", result.status.name, result.errorCode ?: capabilityId) } catch (_: Exception) { }
                                 resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
                             }
