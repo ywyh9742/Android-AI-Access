@@ -29,10 +29,14 @@ class GeminiApiTest {
     fun convertsOpenAiToolDefinitionsToGeminiDeclarations() {
         val tools = JSONArray().put(JSONObject().put("type", "function").put("function",
             JSONObject().put("name", "device_get_snapshot").put("description", "Read device")
-                .put("parameters", JSONObject().put("type", "object").put("properties", JSONObject()))))
+                .put("parameters", JSONObject().put("type", "object").put("additionalProperties", false)
+                    .put("properties", JSONObject().put("packageName", JSONObject().put("type", "string"))))))
         val declarations = GeminiApi.functionDeclarations(tools)
         assertEquals("device_get_snapshot", declarations.getJSONObject(0).getString("name"))
-        assertEquals("object", declarations.getJSONObject(0).getJSONObject("parameters").getString("type"))
+        assertEquals("OBJECT", declarations.getJSONObject(0).getJSONObject("parameters").getString("type"))
+        assertEquals("STRING", declarations.getJSONObject(0).getJSONObject("parameters")
+            .getJSONObject("properties").getJSONObject("packageName").getString("type"))
+        assertTrue(!declarations.getJSONObject(0).getJSONObject("parameters").has("additionalProperties"))
     }
 
     @Test
