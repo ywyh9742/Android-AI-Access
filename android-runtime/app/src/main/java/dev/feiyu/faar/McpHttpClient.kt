@@ -117,7 +117,7 @@ object McpHttpClient {
             .put("params", params)
         val response = post(endpoint, token, method, name, body)
         val error = response.optJSONObject("error")
-        if (error != null) throw IllegalStateException("MCP $method 失败：${error.optString("message", "server error").replace(token, "[redacted]").take(300)}")
+        if (error != null) throw IllegalStateException("MCP $method 失败：${error.optString("message", "server error").let { if (token.isBlank()) it else it.replace(token, "[redacted]") }.take(300)}")
         require(response.opt("id")?.toString() == id.toString()) { "MCP 响应 ID 与请求不匹配。" }
         return response
     }
