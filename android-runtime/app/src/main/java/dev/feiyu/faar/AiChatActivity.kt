@@ -41,6 +41,8 @@ class AiChatActivity : Activity() {
     private lateinit var send: Button
     private lateinit var attachButton: Button
     private var stagedFile: FileIntakeItem? = null
+    private var stagedFileAtElapsedMs: Long = 0L
+    private val stagedFileTtlMs = 10 * 60 * 1000L
     private var fileEgressApproved = false
     private val filePickerRequestCode = 7101
     private lateinit var providerSelect: Spinner
@@ -191,7 +193,19 @@ class AiChatActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        expireStagedFileIfNeeded()
         if (::providerSelect.isInitialized) refreshProviders()
+    }
+
+    private fun expireStagedFileIfNeeded() {
+        if (stagedFile != null && stagedFileAtElapsedMs > 0L &&
+            SystemClock.elapsedRealtime() - stagedFileAtElapsedMs >= stagedFileTtlMs) {
+            stagedFile = null
+            stagedFileAtElapsedMs = 0L
+            fileEgressApproved = false
+            if (!isFinishing && !isDestroyed) addMessage("FAAR", "本地附件暂存已超过 10 分钟，已自动清理；如仍需使用，请重新选择文件。")
+            try { AuditLog.record(this, "本机文件", "暂存清理", "EXPIRED", "10-minute in-memory staging TTL") } catch (_: Exception) { }
+        }
     }
 
     private fun refreshProviders() {
@@ -252,6 +266,7 @@ class AiChatActivity : Activity() {
         }
         if (!sharedText.isNullOrBlank()) {
             stagedFile = FileIntakeItem("分享文本", "text/plain", sharedText.toByteArray(Charsets.UTF_8).size, sharedText)
+            stagedFileAtElapsedMs = SystemClock.elapsedRealtime()
             try { AuditLog.record(this, "用户", "文本分享导入", "STAGED", "字符数=${sharedText.length}; 本地暂存，未外发") } catch (_: Exception) { }
             addMessage("附件预览", "已接收分享文本（${sharedText.length} 字符）。发送给远程 AI 前仍需单独确认。\n\n${sharedText.take(500)}")
         }
@@ -277,6 +292,7 @@ class AiChatActivity : Activity() {
                     return@runOnUiThread
                 }
                 stagedFile = item
+                stagedFileAtElapsedMs = SystemClock.elapsedRealtime()
                 try { AuditLog.record(this, "用户", "本地文件导入", "STAGED", "type=${item.mimeType}; bytes=${item.byteCount}; not uploaded") } catch (_: Exception) { }
                 fileEgressApproved = false
                 addMessage("附件预览", "${item.displayName} · ${item.mimeType} · ${item.byteCount} 字节\n\n${item.text.take(600)}${if (item.text.length > 600) "\n…（预览已截断，完整内容仅在你确认后发送）" else ""}")
@@ -348,7 +364,10 @@ class AiChatActivity : Activity() {
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
                     trimHistory()
-                    if (file != null && stagedFile === file) stagedFile = null
+                    if (file != null && stagedFile === file) {
+                        stagedFile = null
+                        stagedFileAtElapsedMs = 0L
+                    }
                 } else {
                     if (history.length() > 0 && history.optJSONObject(history.length() - 1)?.optString("role") == "user") history.remove(history.length() - 1)
                     input.setText(typedPrompt)
