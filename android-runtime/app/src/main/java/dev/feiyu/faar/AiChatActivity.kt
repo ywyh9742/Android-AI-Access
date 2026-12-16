@@ -26,6 +26,7 @@ class AiChatActivity : Activity() {
     }
     private val worker = Executors.newSingleThreadExecutor()
     private val sending = AtomicBoolean(false)
+    @Volatile private var activeConnection: HttpURLConnection? = null
     private lateinit var messagesView: LinearLayout
     private lateinit var messageScroll: ScrollView
     private lateinit var input: EditText
@@ -254,6 +255,7 @@ class AiChatActivity : Activity() {
                 setRequestProperty("anthropic-version", "2023-06-01")
             } else setRequestProperty("Authorization", "Bearer $key")
         }
+        activeConnection = connection
         return try {
             val runtimeContext = AiRuntimeContext.build(this)
             val systemPrompt = """你是 FAAR 中的设备 AI 助手。用户希望你根据提供的设备状态和能力目录，帮助理解设备并规划可执行任务。
@@ -296,7 +298,10 @@ class AiChatActivity : Activity() {
                 parsedResponse.getJSONArray("choices").getJSONObject(0)
                     .getJSONObject("message").optString("content", "模型没有返回文本")
             }
-        } finally { connection.disconnect() }
+        } finally {
+            if (activeConnection === connection) activeConnection = null
+            connection.disconnect()
+        }
     }
 
     private fun readBounded(stream: java.io.InputStream, maxBytes: Int): String {
@@ -346,5 +351,10 @@ class AiChatActivity : Activity() {
         }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
-    override fun onDestroy() { worker.shutdownNow(); super.onDestroy() }
+    override fun onDestroy() {
+        activeConnection?.disconnect()
+        activeConnection = null
+        worker.shutdownNow()
+        super.onDestroy()
+    }
 }
