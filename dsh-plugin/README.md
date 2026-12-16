@@ -30,6 +30,7 @@ Configuration fields:
 Bluetooth transport remains a native Android FAAR capability. The DSH connector adds a separate, offline analysis stage; it does not replace Android's Bluetooth stack or silently connect to nearby devices.
 
 Available tools:
+- `faar_bt_native_snapshot`: retrieve the Android-native user's existing GATT inventory and up to 20 recent read/notify observations through the authenticated loopback bridge, then normalize the evidence locally before model interpretation. Requires FAAR master switch, high-privilege mode, and the explicit "允许配对 Agent 读取蓝牙观察数据" permission. It does not start any radio operation.
 - `faar_bt_toolchain_status`: detect `rardex`, `tshark`, JADX, apktool, binwalk, Ghidra and btmon on the DSH host.
 - `faar_bt_analyze_capture`: run `rardex` first against a user-supplied HCI/btsnoop/pcap capture, then run `tshark` as an optional independent pass. AI handoff is marked ready only after at least one specialist rardex report succeeds.
 - `faar_bt_gatt_inventory`: normalize a supplied native GATT inventory before model interpretation.
@@ -59,3 +60,6 @@ The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and
 ## Build
 
 GitHub Actions runs syntax checks, transport tests, DSH tool-registration tests, npm packaging, and artifact upload. Each `.tgz` artifact is accompanied by a SHA-256 checksum for transfer-integrity verification. A checksum detects accidental corruption but is not a publisher signature; signed catalogue trust and isolated third-party adapter loading remain future work.
+
+
+The command bridge is started by FAAR independently of screen projection. This means native BLE observation export does not require the user to start screen recording; video streaming remains a separate, user-authorized session. If the BLE export permission is disabled, the native snapshot tool is denied by FAAR itself.
