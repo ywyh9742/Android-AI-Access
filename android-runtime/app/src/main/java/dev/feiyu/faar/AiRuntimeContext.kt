@@ -17,6 +17,7 @@ object AiRuntimeContext {
         val packet = JSONObject()
             .put("product", "FAAR")
             .put("purpose", "Android device capability context for user-directed AI assistance")
+            .put("contextSchemaVersion", 1)
             .put("device", JSONObject()
                 .put("manufacturer", Build.MANUFACTURER)
                 .put("model", Build.MODEL)
@@ -56,11 +57,19 @@ object AiRuntimeContext {
             packet.put("capabilities", capabilities)
             // BLE data enters the model context only after the user opens the
             // explorer and explicitly scans/connects/reads or subscribes.
-            packet.put("bluetooth", BleSessionStore.snapshot())
+            packet.put("bluetooth", BleSessionStore.snapshot(maxObservations = 12))
             val deviceState = states.firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
             if (deviceState != null && deviceState.capability.availability == CapabilityAvailability.AVAILABLE) {
                 val result = bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot"))
-                packet.put("deviceState", JSONObject(result.output as Map<*, *>))
+                if (result.status == ExecutionStatus.COMPLETED) {
+                    packet.put("deviceState", JSONObject(result.output))
+                } else {
+                    packet.put("deviceStateStatus", result.status.name)
+                    packet.put("deviceStateError", result.summary)
+                }
+            } else if (deviceState != null) {
+                packet.put("deviceStateStatus", deviceState.capability.availability.name)
+                packet.put("deviceStateError", deviceState.capability.availabilityReason ?: "not available")
             }
         } catch (error: Exception) {
             packet.put("capabilityContextError", error.message ?: "not available")
