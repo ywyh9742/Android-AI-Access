@@ -226,3 +226,7 @@ Reuse decisions:
 - File intake now accepts APKs and decompiled Java/Kotlin/Smali source MIME types. Extracted report text remains local until the existing per-message egress confirmation. Full Java/resource decompilation remains an external JADX workflow; JADX is Apache-2.0 but is not bundled into the Android runtime.
 - BlueShark Evidence Bundle analysis now includes the last 30 event payload samples and up to five notification samples per notification spec, with peer addresses still excluded. This gives AI actual bounded protocol observations rather than only event counts.
 - Added JVM tests for local-only keyless endpoint policy and synthetic APK/DEX parsing/redaction. Latest CI must validate the complete branch before delivery.
+
+## CI runner startup incident (2026-12-17)
+
+- Android workflow runs 620–623 and the DSH package workflow run 178 ended as `failure` before any job step was created; GitHub returned empty step lists and no downloadable job logs. A rerun of the failed Android job also failed before steps. This is a runner/workflow-startup incident, not evidence of a source compilation failure. The branch code is retained; no workflow or source files were deleted or rewritten to mask the failure. Final build validation remains blocked until GitHub Actions can start a runner.
