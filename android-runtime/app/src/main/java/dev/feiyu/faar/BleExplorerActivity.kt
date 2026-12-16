@@ -84,11 +84,11 @@ class BleExplorerActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private companion object { const val MAX_DISCOVERED_DEVICES = 100; const val MAX_GATT_CHARACTERISTICS = 128 }
     private lateinit var content: LinearLayout
-    private var gatt: BluetoothGatt? = null
+    @Volatile private var gatt: BluetoothGatt? = null
     private var connectionTimeout: Runnable? = null
     private var discoveryTimeout: Runnable? = null
     private var operationTimeout: Runnable? = null
-    private var pendingGattOperation: String? = null
+    @Volatile private var pendingGattOperation: String? = null
     private val devices = LinkedHashMap<String, BluetoothDevice>()
     private val rows = mutableListOf<String>()
     private var scanning = false
@@ -286,7 +286,11 @@ class BleExplorerActivity : Activity() {
             if (g !== gatt) return
             clearDiscoveryTimeout()
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                runOnUiThread { if (g === gatt) addLine("GATT 服务发现失败：$status") }
+                BleSessionStore.updateConnectionState(false)
+                if (gatt === g) gatt = null
+                try { g.disconnect(); g.close() } catch (_: Exception) { }
+                try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT service discovery", "FAILED", "Android status=$status") } catch (_: Exception) { }
+                runOnUiThread { addLine("GATT 服务发现失败：$status，连接已释放。") }
                 return
             }
             try {
@@ -434,6 +438,7 @@ class BleExplorerActivity : Activity() {
                 gatt = null; pendingGattOperation = null
                 BleSessionStore.updateConnectionState(false)
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
+                try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT connection", "TIMED_OUT", "15-second connection deadline") } catch (_: Exception) { }
                 addLine("蓝牙连接等待超过 15 秒，已记录超时并释放连接。")
             }
         }
@@ -448,6 +453,7 @@ class BleExplorerActivity : Activity() {
                 gatt = null; pendingGattOperation = null
                 BleSessionStore.updateConnectionState(false)
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
+                try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT discovery", "TIMED_OUT", "12-second discovery deadline") } catch (_: Exception) { }
                 addLine("GATT 服务发现超过 12 秒，已记录超时并释放连接。")
             }
         }
@@ -465,6 +471,7 @@ class BleExplorerActivity : Activity() {
                 pendingGattOperation = null; gatt = null
                 BleSessionStore.updateConnectionState(false)
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
+                try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT operation", "TIMED_OUT", "12-second operation deadline; connection reset") } catch (_: Exception) { }
                 addLine("BLE 操作“$label”超过 12 秒，已记录超时并断开连接以重置 GATT 队列。")
             }
         }
