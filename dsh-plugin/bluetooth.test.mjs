@@ -77,6 +77,20 @@ test('runs rardex before tshark and exposes reports for later AI handoff', async
     assert.ok(calls[4].startsWith('tshark'))
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
+test('does not start AI handoff when rardex cannot parse the capture', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-'))
+  const file = path.join(dir, 'capture.btsnoop')
+  await writeFile(file, Buffer.from('invalid capture'))
+  const calls = []
+  try {
+    await assert.rejects(() => analyzeBluetoothCapture(file, async command => {
+      calls.push(command)
+      if (command === 'rardex') throw new Error('parser rejected input')
+      throw new Error('tshark must not run after primary parser failure')
+    }), /No AI interpretation was started/)
+    assert.equal(calls.includes('tshark'), false)
+  } finally { await rm(dir, { recursive: true, force: true }) }
+})
 test('rejects unsupported capture files before invoking parsers', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-'))
   const file = path.join(dir, 'capture.txt')
