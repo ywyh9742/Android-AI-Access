@@ -39,6 +39,26 @@ object BleSessionStore {
     @Volatile var observationsJson: String = "[]"
     @Volatile var connected: Boolean = false
 
+    @Synchronized
+    fun beginConnection(name: String, address: String) {
+        deviceName = name
+        deviceAddress = address
+        servicesJson = "[]"
+        observationsJson = "[]"
+        connected = false
+    }
+
+    @Synchronized
+    fun setConnected(value: Boolean) { connected = value }
+
+    @Synchronized
+    fun setServices(name: String, address: String, services: String) {
+        deviceName = name
+        deviceAddress = address
+        servicesJson = services
+        connected = true
+    }
+
     // Keep the raw Bluetooth address local; only user-collected protocol data
     // and a display name are included in the AI context.
     @Synchronized
@@ -192,7 +212,7 @@ class BleExplorerActivity : Activity() {
             val previous = gatt
             gatt = null
             try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
-            BleSessionStore.connected = false
+            BleSessionStore.beginConnection(name, device.address)
             addLine("正在连接 $name…")
             val connectedGatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
             if (connectedGatt == null) {
@@ -200,7 +220,7 @@ class BleExplorerActivity : Activity() {
                 return
             }
             gatt = connectedGatt
-        } catch (e: SecurityException) { addLine("连接失败：${e.message}") }
+        } catch (e: Exception) { addLine("连接失败：${e.message}") }
     }
 
     private val gattCallback = object : BluetoothGattCallback() {
@@ -211,21 +231,23 @@ class BleExplorerActivity : Activity() {
             }
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 try {
-                    BleSessionStore.connected = true
-                    g.discoverServices()
+                    BleSessionStore.setConnected(true)
+                    if (!g.discoverServices()) {
+                        runOnUiThread { addLine("Android 未能启动 GATT 服务发现，请重新连接。") }
+                    }
                 } catch (e: SecurityException) {
-                    BleSessionStore.connected = false
+                    BleSessionStore.setConnected(false)
                     if (gatt === g) gatt = null
                     try { g.disconnect(); g.close() } catch (_: Exception) { }
                     runOnUiThread { addLine("服务发现权限不足：${e.message}") }
                 }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                BleSessionStore.connected = false
+                BleSessionStore.setConnected(false)
                 if (gatt === g) gatt = null
                 try { g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙设备已断开（status=$status）") }
             } else if (status != BluetoothGatt.GATT_SUCCESS) {
-                BleSessionStore.connected = false
+                BleSessionStore.setConnected(false)
                 if (gatt === g) gatt = null
                 try { g.disconnect(); g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙连接状态异常（status=$status）") }
@@ -246,10 +268,9 @@ class BleExplorerActivity : Activity() {
                 }
                 serviceArray.put(JSONObject().put("uuid", service.uuid.toString()).put("type", if (service.type == 0) "primary" else "secondary").put("characteristics", chars))
             }
-            BleSessionStore.deviceName = try { g.device.name ?: "BLE device" } catch (_: SecurityException) { "BLE device" }
-            BleSessionStore.deviceAddress = try { g.device.address } catch (_: SecurityException) { "" }
-            BleSessionStore.connected = true
-            BleSessionStore.servicesJson = serviceArray.toString()
+            val discoveredName = try { g.device.name ?: "BLE device" } catch (_: SecurityException) { "BLE device" }
+            val discoveredAddress = try { g.device.address } catch (_: SecurityException) { "" }
+            BleSessionStore.setServices(discoveredName, discoveredAddress, serviceArray.toString())
             runOnUiThread {
                 addLine("已发现 ${g.services.size} 个服务。选择特征可读取或订阅通知。")
                 g.services.forEach { service ->
@@ -380,7 +401,7 @@ class BleExplorerActivity : Activity() {
         stopScan()
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null
-        BleSessionStore.connected = false
+        BleSessionStore.setConnected(false)
         super.onDestroy()
     }
 }
