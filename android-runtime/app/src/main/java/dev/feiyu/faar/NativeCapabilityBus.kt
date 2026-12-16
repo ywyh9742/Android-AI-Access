@@ -91,6 +91,9 @@ class NativeCapabilityBus(
     private var generation: Long = 0
 
     fun registerAdapter(adapter: NativeCapabilityAdapter) = lock.write {
+        require(adapter.info.trust == AdapterTrust.BUILT_IN) {
+            "Third-party adapters are disabled until FAAR provides an isolated execution boundary."
+        }
         require(adapter.info.id.isNotBlank()) { "Adapter id must not be blank" }
         require(!adapters.containsKey(adapter.info.id)) {
             "Adapter already registered: ${adapter.info.id}"
