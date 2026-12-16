@@ -122,3 +122,11 @@ Reuse decisions:
 - This is single-file intake. Multi-file batching, image visual/multimodal payloads (as opposed to OCR text), and dedicated parser instrumentation tests remain incomplete. OCR and PDF dependencies must still pass CI dependency resolution and Android compilation before being considered validated.
 
 - Chat attachment staging is in-memory and expires after 10 minutes; the staged text and one-message consent are cleared on expiry or successful send. No persistent file cache is created.
+
+
+## BLE session controller extraction (2026-12-17)
+
+- Extracted the process-scoped BLE session state from `BleExplorerActivity` into `BleSessionController`.
+- The explorer and `BluetoothCapabilityAdapter` now share the same controller entry point; session generation increments when a new device connection begins or the session is cleared.
+- The capability bus still exposes only a privacy-filtered snapshot of user-collected GATT metadata and observations. Raw Bluetooth addresses remain local.
+- Important boundary: scanning, connection, service discovery, reads and notifications are still initiated/owned by the BLE explorer UI. This extraction does not yet make radio operations AI-dispatchable, and the Nordic BLE library dependency is not yet wired into the active GATT lifecycle.
