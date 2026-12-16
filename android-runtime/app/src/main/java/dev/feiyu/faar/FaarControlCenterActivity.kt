@@ -201,6 +201,7 @@ class FaarControlCenterActivity : Activity() {
                 if (!checked) {
                     prefs.edit().putBoolean("allow_paired_automation", false)
                         .putBoolean("allow_paired_voice", false).apply()
+                    VoiceOutputEngine.stop()
                     stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
                 }
                 toast(if (checked) "FAAR 已启用。各项权限仍由你单独控制。" else "FAAR 已关闭。")
