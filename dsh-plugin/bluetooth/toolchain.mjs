@@ -22,6 +22,10 @@ export async function bluetoothToolchainStatus(run) {
   }
 }
 
+function redactBluetoothAddresses(value) {
+  return value.replace(/\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b/gi, '[REDACTED_BLUETOOTH_ADDRESS]')
+}
+
 export async function analyzeBluetoothCapture(capturePath, run) {
   if (typeof capturePath !== 'string' || !capturePath.trim() || capturePath.length > 4096) throw new TypeError('capturePath must be a local file path.')
   const absolutePath = path.resolve(capturePath)
@@ -29,7 +33,7 @@ export async function analyzeBluetoothCapture(capturePath, run) {
   if (!stat.isFile()) throw new TypeError('Capture path must point to a regular file.')
   if (stat.size <= 0 || stat.size > MAX_CAPTURE_BYTES) throw new RangeError('Capture must be non-empty and no larger than 128 MiB.')
   const extension = path.extname(absolutePath).toLowerCase()
-  if (!['.btsnoop', '.log', '.pcap', '.pcapng', '.snoop'].includes(extension)) throw new TypeError('Supported capture extensions: .btsnoop, .log, .pcap, .pcapng, .snoop.')
+  if (!['.btsnoop', '.log', '.snoop'].includes(extension)) throw new TypeError('Supported capture extensions: .btsnoop, .log, .snoop.')
 
   const reports = []
   const commands = [
@@ -42,7 +46,7 @@ export async function analyzeBluetoothCapture(capturePath, run) {
     const label = args.slice(0, 2).join(' ')
     try {
       const output = await run('rardex', args, { timeoutMs: 30000, maxBytes: MAX_REPORT_BYTES })
-      reports.push({ tool: 'rardex', command: label, status: 'completed', output: output.toString('utf8') })
+      reports.push({ tool: 'rardex', command: label, status: 'completed', output: redactBluetoothAddresses(output.toString('utf8')) })
     } catch (error) {
       reports.push({ tool: 'rardex', command: label, status: 'unavailable-or-failed', error: String(error.message || error).slice(0, 1200) })
     }
@@ -53,7 +57,7 @@ export async function analyzeBluetoothCapture(capturePath, run) {
   let tsharkReport
   try {
     const output = await run('tshark', ['-r', absolutePath, '-q', '-z', 'io,phs'], { timeoutMs: 30000, maxBytes: MAX_REPORT_BYTES })
-    tsharkReport = { status: 'completed', output: output.toString('utf8') }
+    tsharkReport = { status: 'completed', output: redactBluetoothAddresses(output.toString('utf8')) }
   } catch (error) {
     tsharkReport = { status: 'not-available-or-failed', error: String(error.message || error).slice(0, 1200) }
   }
