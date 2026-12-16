@@ -24,6 +24,15 @@ android {
 }
 
 dependencies {
+    // Battle-tested BLE GATT session management (BSD-3-Clause).
+    implementation("no.nordicsemi.android:ble:2.11.0")
+
+    // On-device Chinese OCR; bundled model avoids a first-run Play Services download.
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
+
+    // Local PDF text extraction (Apache-2.0).
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test:core:1.6.1")
