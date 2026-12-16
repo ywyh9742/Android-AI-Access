@@ -35,7 +35,8 @@ class AiChatActivity : Activity() {
     private val names = mapOf(
         "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "zhipu" to "智谱 GLM",
         "moonshot" to "Kimi", "siliconflow" to "硅基流动", "volcengine" to "火山引擎",
-        "openai" to "OpenAI", "gemini" to "Gemini", "custom" to "自定义模型"
+        "tencent" to "腾讯混元（兼容端点）", "openai" to "OpenAI", "anthropic" to "Claude",
+        "gemini" to "Gemini", "custom" to "自定义模型"
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -201,7 +202,7 @@ class AiChatActivity : Activity() {
         progressMessage = addMessage("FAAR", "正在思考…")
         val requestHistory = JSONArray(history.toString())
         worker.execute {
-            val answer = try { requestModel(base, model, key, requestHistory) }
+            val answer = try { requestModel(id, base, model, key, requestHistory) }
             catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
             AuditLog.record(this, names[id] ?: id, "模型对话", if (answer.startsWith("请求失败：")) "失败" else "完成",
                 "模型：$model")
@@ -226,7 +227,7 @@ class AiChatActivity : Activity() {
         }
     }
 
-    private fun requestModel(base: String, model: String, key: String, messages: JSONArray): String {
+    private fun requestModel(providerId: String, base: String, model: String, key: String, messages: JSONArray): String {
         val parsed = URL(base)
         require(parsed.protocol == "https" || (parsed.protocol == "http" && parsed.host in setOf("localhost", "127.0.0.1"))) {
             "远程模型服务请使用 HTTPS"
@@ -238,16 +239,33 @@ class AiChatActivity : Activity() {
         val connection = (URL(base.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; connectTimeout = 15000; readTimeout = 60000; doOutput = true; instanceFollowRedirects = false
             setRequestProperty("Content-Type", "application/json")
-            setRequestProperty("Authorization", "Bearer $key")
+            if (anthropic) {
+                setRequestProperty("x-api-key", key)
+                setRequestProperty("anthropic-version", "2023-06-01")
+            } else setRequestProperty("Authorization", "Bearer $key")
         }
         return try {
             val runtimeContext = AiRuntimeContext.build(this)
             val systemPrompt = """你是 FAAR 中的设备 AI 助手。用户希望你根据提供的设备状态和能力目录，帮助理解设备并规划可执行任务。
 规则：当前聊天通道只支持模型对话与运行上下文传递，不具备通用 tool calling 或任意设备操作执行器；没有真实执行回执时，只能分析、规划或给出指引，不得声称已执行。优先使用已列出的 Android 原生能力描述；不要声称拥有目录之外的权限或能力；availability 不是 AVAILABLE 时不得假定可用；高风险、写入、控制和数据外发操作必须先向用户说明具体目标、数据和风险并取得明确确认；蓝牙协议分析：优先基于当前上下文中的设备型号、GATT 服务/特征 UUID、属性、读取值和通知样本进行本地数据解释；比较多次样本，分析字节序、整数/浮点、位标志、计数器、状态字段及可能的校验字段，区分事实与假设并给出可验证的下一步采样建议。不要把猜测说成协议事实；不要自动写入特征、触发设备动作或尝试绕过配对/加密。只有用户明确确认具体设备、特征 UUID、写入字节和预期效果后，才可考虑未来提供受控写入功能。无法直接执行的任务要明确说明，并给出可行步骤。用简洁准确的中文回答。
 当前 FAAR 运行上下文（JSON）：$runtimeContext"""
-            val body = JSONObject().put("model", model).put("messages", JSONArray()
-                .put(JSONObject().put("role", "system").put("content", systemPrompt)))
-            for (i in 0 until messages.length()) body.getJSONArray("messages").put(messages.getJSONObject(i))
+            val body = if (anthropic) {
+                val anthropicMessages = JSONArray()
+                for (i in 0 until messages.length()) {
+                    val item = messages.getJSONObject(i)
+                    val role = item.optString("role")
+                    if (role == "user" || role == "assistant") {
+                        anthropicMessages.put(JSONObject().put("role", role).put("content", item.optString("content")))
+                    }
+                }
+                JSONObject().put("model", model).put("max_tokens", 2048)
+                    .put("system", systemPrompt).put("messages", anthropicMessages)
+            } else {
+                val chatMessages = JSONArray()
+                    .put(JSONObject().put("role", "system").put("content", systemPrompt))
+                for (i in 0 until messages.length()) chatMessages.put(messages.getJSONObject(i))
+                JSONObject().put("model", model).put("messages", chatMessages)
+            }
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
             if (code in 300..399) throw IllegalStateException("服务端要求跳转（HTTP $code），已阻止自动跳转以保护 API Key")
@@ -255,8 +273,19 @@ class AiChatActivity : Activity() {
                 else (connection.errorStream ?: throw IllegalStateException("服务商没有返回错误详情"))
             val response = stream.use { readBounded(it, 1024 * 1024) }
             if (code !in 200..299) throw IllegalStateException("HTTP $code：${response.take(400)}")
-            JSONObject(response).getJSONArray("choices").getJSONObject(0)
-                .getJSONObject("message").optString("content", "模型没有返回文本")
+            val parsedResponse = JSONObject(response)
+            if (anthropic) {
+                val blocks = parsedResponse.optJSONArray("content") ?: JSONArray()
+                buildString {
+                    for (i in 0 until blocks.length()) {
+                        val block = blocks.optJSONObject(i) ?: continue
+                        if (block.optString("type") == "text") append(block.optString("text"))
+                    }
+                }.ifBlank { "模型没有返回文本" }
+            } else {
+                parsedResponse.getJSONArray("choices").getJSONObject(0)
+                    .getJSONObject("message").optString("content", "模型没有返回文本")
+            }
         } finally { connection.disconnect() }
     }
 
