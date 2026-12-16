@@ -8,6 +8,12 @@ on:
     paths:
       - "dsh-plugin/**"
       - ".github/workflows/faar-dsh-plugin.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "dsh-plugin/**"
+      - ".github/workflows/faar-dsh-plugin.yml"
 
 permissions:
   contents: read
