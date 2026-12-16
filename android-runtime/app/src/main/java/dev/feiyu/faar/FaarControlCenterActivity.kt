@@ -57,39 +57,21 @@ class FaarControlCenterActivity : Activity() {
     private fun legalAccepted(): Boolean =
         getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "4.1.0"
 
+    private var cardRadiusScale = 1f
+
     private fun applyAppearance() {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         appearance = prefs.getString("appearance", "system") ?: "system"
-        val systemNight = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-        val dark = when (appearance) {
-            "dark" -> true
-            "light" -> false
-            else -> systemNight
-        }
-        if (dark) {
-            bg = Color.BLACK
-            surface = Color.rgb(17, 17, 17)
-            surfaceAlt = Color.rgb(25, 25, 25)
-            accent = Color.rgb(130, 183, 245)
-            white = Color.WHITE
-            muted = Color.rgb(170, 170, 170)
-            green = Color.rgb(91, 210, 155)
-        } else {
-            bg = Color.WHITE
-            surface = Color.rgb(248, 248, 248)
-            surfaceAlt = Color.rgb(240, 240, 240)
-            accent = Color.rgb(28, 94, 160)
-            white = Color.BLACK
-            muted = Color.rgb(82, 82, 82)
-            green = Color.rgb(20, 130, 82)
-        }
-        window.statusBarColor = bg
-        window.navigationBarColor = bg
-        @Suppress("DEPRECATION")
-        window.decorView.systemUiVisibility = if (dark) 0 else (
-            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-            android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        )
+        val palette = FaarAppearance.resolve(this)
+        bg = palette.background
+        surface = palette.surface
+        surfaceAlt = if (palette.isDark) Color.rgb(25, 25, 25) else Color.rgb(240, 240, 240)
+        accent = palette.accent
+        white = palette.text
+        muted = palette.muted
+        green = palette.success
+        cardRadiusScale = if (palette.radiusDp <= 0) 0f else palette.radiusDp / 14f
+        FaarAppearance.applyWindow(this, palette)
     }
 
     private fun applyImmersiveMode() {
@@ -333,6 +315,8 @@ class FaarControlCenterActivity : Activity() {
         appearanceOption("跟随系统", "system")
         appearanceOption("纯黑 · 夜间", "dark")
         appearanceOption("纯白 · 日间", "light")
+        section("界面风格", "从 50 种设计语言中选择，立即应用到 FAAR 控制界面。")
+        stylePickerRow()
         section("显示设置", "调整 FAAR 的显示方式。")
         val immersive = prefs.getBoolean("immersive_console", true)
         statusRow("沉浸式全屏", immersive, "默认隐藏状态栏和导航栏；从边缘滑动可临时呼出") {
@@ -345,6 +329,38 @@ class FaarControlCenterActivity : Activity() {
         }
         card("反馈与问题报告", "描述问题，检查后通过系统分享") { feedbackDialog() }
         card("应用信息", "查看版本、权限和系统应用设置") { openAppSettings() }
+    }
+
+    private fun stylePickerRow() {
+        val current = FaarAppearance.selectedStyle(this)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = rounded(surface, 15)
+            isClickable = true
+            isFocusable = true
+            setOnClickListener {
+                val styles = FaarAppearance.styles
+                val selected = styles.indexOfFirst { it.id == current.id }.coerceAtLeast(0)
+                android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
+                    .setTitle("选择界面风格")
+                    .setSingleChoiceItems(styles.map { it.title }.toTypedArray(), selected) { dialog, which ->
+                        getSharedPreferences("faar_settings", MODE_PRIVATE).edit().putString("ui_style", styles[which].id).apply()
+                        dialog.dismiss()
+                        applyAppearance()
+                        render()
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+            }
+        }
+        val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        labels.addView(label(current.title, 13f, white, true))
+        labels.addView(label("50 种设计风格 · 点击更换", 10f, muted))
+        row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(label("更换  →", 11f, accent, true))
+        content.addView(row, itemParams())
     }
 
     private fun appearanceOption(title: String, value: String) {
@@ -528,8 +544,8 @@ class FaarControlCenterActivity : Activity() {
 
     private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
         setColor(color)
-        cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), Color.argb(18, 150, 180, 220))
+        cornerRadius = dp(if (cardRadiusScale == 0f) 0 else (radius * cardRadiusScale).toInt()).toFloat()
+        setStroke(dp(1), Color.argb(18, Color.red(accent), Color.green(accent), Color.blue(accent)))
     }
 
     private fun itemParams() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) }
