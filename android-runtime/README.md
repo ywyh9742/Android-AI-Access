@@ -13,7 +13,7 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 - Authenticated JSON-lines command bridge at `127.0.0.1:18766`, supporting `status`, `tap`, and `swipe`.
 - Per-install random pairing token shown in the dashboard.
 - Accessibility gestures require explicit Android Settings authorization.
-- Native Capability Center: a shared capability bus currently registers device-state inspection, accessibility tap/swipe, screen-session status, and a BLE exploration snapshot. Android Settings entry points are opened directly by the UI; generic app-launch, document-provider and share-receive adapters are not implemented yet.
+- Native Capability Center: a shared capability bus currently registers device-state inspection, accessibility tap/swipe, screen-session status, and a BLE exploration snapshot. AI tools can request app launch and a small allowlist of Android Settings pages when the required FAAR gates are enabled; these are not arbitrary Intent execution. Document-provider and share-receive adapters are not implemented yet.
 - Device diagnostics currently report battery level/charging, thermal status, available memory/storage, network transport/validation, and display rotation.
 - Built-in AI voice output uses Android TextToSpeech and the system's current audio route, including connected Bluetooth audio devices when Android routes output there. The authenticated loopback command bridge supports `speak`, `stopSpeech`, and `voiceStatus`; remote Agent voice output is disabled by default and requires a separate explicit user opt-in under Settings → AI 操作权限. Speech text is limited to 2,000 characters per request. Voice-engine availability and language packs depend on the device.
 - Adapter extensions are grouped by Android integration surfaces; adding a capability bundle does not require changing the bus or existing screen-control internals.
@@ -40,11 +40,24 @@ The AI chat now receives a fresh, compact runtime context with each request:
 
 The context is deliberately scoped. After the user explicitly explores BLE, the device name, GATT service/characteristic structure and collected read/notification samples are included for protocol analysis; the raw Bluetooth address is excluded. Personal files, notification contents, clipboard contents, and screen pixels are not silently uploaded. Screen content still requires the existing explicit capture session and bridge flow. The model is instructed to prefer native capabilities, never assume unavailable permissions, and ask for confirmation before risky/control/data-egress operations.
 
-This release exposes the capability catalogue and device snapshot to the model for grounded assistance. It does not yet implement general-purpose model tool-calling or automatic execution of arbitrary natural-language plans; only operations already implemented by FAAR's adapters and bridges can be performed.
+The AI chat now supports fixed, allowlisted tool calling for OpenAI-compatible Chat Completions endpoints and Anthropic Messages endpoints when the provider supports the corresponding protocol. Available tools include device diagnostics, BLE session snapshot, screen-session status, accessibility status, bounded accessibility UI-tree snapshot, app launch, supported Settings pages, and gated tap/swipe. Unsupported tool-call endpoints fall back to ordinary chat. This is not arbitrary code execution or an unrestricted natural-language action engine: every control action is separately confirmed, tap/swipe require exact coordinates supplied by the user in the current conversation, and UI-tree bounds do not authorize gestures. Provider compatibility varies; the fallback mode cannot execute tools.
 
 
 ## Bluetooth protocol exploration
 
 The Native panel includes a user-driven BLE explorer. It requests Android's Nearby Devices permissions (or fine-location permission on Android 11 and earlier), scans locally, connects to a selected device, enumerates GATT services/characteristics and their properties, reads characteristics that advertise READ, and can subscribe to standard CCCD notifications/indications. It records a bounded set of recent samples as hex and UTF-8 previews.
 
-The BLE capability is registered in the native capability bus and its current session snapshot is included in AI context. AI can compare observations and propose protocol hypotheses and further safe sampling. This initial implementation is read-only: it does not write characteristics, send vendor commands, bypass pairing/encryption, or claim access to undocumented device functions. BLE discovery and GATT enumeration are device- and permission-dependent; this does not imply universal control of Bluetooth accessories.
+The BLE capability is registered in the native capability bus and its current session snapshot is included in AI context. AI can compare observations and propose protocol hypotheses and further safe sampling. Scanning, connection, GATT enumeration, characteristic reads and notification subscriptions are still initiated by the user in the BLE Explorer UI; AI cannot yet initiate those BLE operations itself. This implementation is read-oriented: it does not write characteristics, send vendor commands, bypass pairing/encryption, or claim access to undocumented device functions. BLE discovery and GATT enumeration are device- and permission-dependent; this does not imply universal control of Bluetooth accessories.
+
+
+## Explicitly incomplete native capabilities
+
+The following are planned, not operational in this build:
+- Android Share Intent receive/send and a reviewable import queue.
+- SAF/document picker integration for AI-assisted file inspection.
+- AI-orchestrated BLE scan/connect/read/subscribe workflow (current BLE UI remains user-driven).
+- Notification-listener and sensor adapters.
+- Third-party adapter/plugin loading, signature verification and sandbox isolation.
+- Full audit coverage for collaboration, plugin and all internal execution paths.
+
+Do not infer support from capability categories or roadmap descriptions. Each item needs an adapter, permission lifecycle, UI entry point, tests and documented failure behavior before being marked implemented.
