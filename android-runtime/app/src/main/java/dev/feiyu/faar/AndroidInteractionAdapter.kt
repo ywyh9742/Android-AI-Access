@@ -1,12 +1,14 @@
 package dev.feiyu.faar
 
+import android.content.Context
+
 /**
  * First built-in adapter bundle.
  *
  * It wraps the existing accessibility and MediaProjection runtime without
  * changing their service implementations or their local bridge protocol.
  */
-class AndroidInteractionAdapter : NativeCapabilityAdapter {
+class AndroidInteractionAdapter(private val context: Context) : NativeCapabilityAdapter {
     override val info = CapabilityAdapterInfo(
         id = "faar.android.interaction",
         name = "FAAR Android Interaction",
@@ -51,7 +53,19 @@ class AndroidInteractionAdapter : NativeCapabilityAdapter {
         }
 
     private fun accessibilityCapability(): AndroidCapability {
-        val enabled = FaarAccessibilityService.active != null
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val serviceEnabled = FaarAccessibilityService.active != null
+        val masterEnabled = prefs.getBoolean("runtime_master_enabled", false)
+        val highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false)
+        val automationAllowed = prefs.getBoolean("allow_paired_automation", false)
+        val enabled = serviceEnabled && masterEnabled && highPrivilegeEnabled && automationAllowed
+        val reason = when {
+            !serviceEnabled -> "请先在 Android 设置中启用 FAAR 无障碍服务。"
+            !masterEnabled -> "请先开启 FAAR 总开关。"
+            !highPrivilegeEnabled -> "请先解锁高权限模式。"
+            !automationAllowed -> "请在控制中心单独允许 Agent 点击与滑动。"
+            else -> null
+        }
         return AndroidCapability(
             id = ACCESSIBILITY_CONTROL,
             title = "无障碍手势控制",
@@ -67,15 +81,32 @@ class AndroidInteractionAdapter : NativeCapabilityAdapter {
                     userFacingName = "FAAR 无障碍服务",
                     explanation = "需要用户在 Android 无障碍设置中主动启用。",
                     kind = PermissionKind.ACCESSIBILITY_SERVICE,
-                    state = if (enabled) PermissionState.GRANTED else PermissionState.NOT_GRANTED
+                    state = if (serviceEnabled) PermissionState.GRANTED else PermissionState.NOT_GRANTED
+                ),
+                PermissionRequirement(
+                    permissionId = "faar.runtime.master",
+                    userFacingName = "FAAR 运行总开关",
+                    explanation = "必须开启 FAAR 总开关。",
+                    kind = PermissionKind.OPTIONAL_PRIVILEGED,
+                    state = if (masterEnabled) PermissionState.GRANTED else PermissionState.NOT_GRANTED
+                ),
+                PermissionRequirement(
+                    permissionId = "faar.runtime.high_privilege",
+                    userFacingName = "高权限模式",
+                    explanation = "必须先通过长按与风险确认解锁。",
+                    kind = PermissionKind.OPTIONAL_PRIVILEGED,
+                    state = if (highPrivilegeEnabled) PermissionState.GRANTED else PermissionState.NOT_GRANTED
+                ),
+                PermissionRequirement(
+                    permissionId = "faar.agent.automation",
+                    userFacingName = "Agent 点击与滑动授权",
+                    explanation = "需要在控制中心单独允许。",
+                    kind = PermissionKind.OPTIONAL_PRIVILEGED,
+                    state = if (automationAllowed) PermissionState.GRANTED else PermissionState.NOT_GRANTED
                 )
             ),
-            availability = if (enabled) {
-                CapabilityAvailability.AVAILABLE
-            } else {
-                CapabilityAvailability.NEEDS_PERMISSION
-            },
-            availabilityReason = if (enabled) null else "请先在 Android 设置中启用 FAAR 无障碍服务。",
+            availability = if (enabled) CapabilityAvailability.AVAILABLE else CapabilityAvailability.NEEDS_PERMISSION,
+            availabilityReason = reason,
             supportedInput = "tap: x,y; swipe: x1,y1,x2,y2,durationMs",
             supportedOutput = "Gesture dispatch completion"
         )
