@@ -234,12 +234,13 @@ class AiChatActivity : Activity() {
 
     private fun handleIncomingShare(incoming: Intent?) {
         if (incoming?.action != Intent.ACTION_SEND) return
-        val uri = if (android.os.Build.VERSION.SDK_INT >= 33) {
+        val streamUri = if (android.os.Build.VERSION.SDK_INT >= 33) {
             incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
         } else {
             @Suppress("DEPRECATION")
             incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
         }
+        val uri = streamUri ?: incoming.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
         if (uri != null) {
             stageTextFile(uri, incoming.type)
             return
