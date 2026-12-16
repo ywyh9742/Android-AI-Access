@@ -351,6 +351,7 @@ object ActionPreviewBuilder {
         CapabilitySource.ANDROID_SENSOR_API -> "Android Sensor API"
         CapabilitySource.ANDROID_ACCESSIBILITY -> "Android 无障碍服务"
         CapabilitySource.ANDROID_MEDIA_PROJECTION -> "Android MediaProjection"
+        CapabilitySource.ANDROID_BLUETOOTH_GATT -> "Android Bluetooth GATT"
         CapabilitySource.PLUGIN -> "外部插件"
     }
 }
