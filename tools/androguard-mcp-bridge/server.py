@@ -444,7 +444,7 @@ def _infer_bluetooth_protocol(args: dict[str, Any]) -> dict[str, Any]:
     if analyzed.returncode != 0:
         return _text_result("rardex 协议推断失败：" + detail[-2500:],
                             {"status": "FAILED", "frameCount": frame_count, "exportFile": export_path.name}, is_error=True)
-    summary = f"Capture: {capture.name}\\nHandle: {handle} / {direction}\\nExported frames: {frame_count}\\nExport file: {export_path.name}\\n\\n{detail}"
+    summary = f"Capture: {capture.name}\nHandle: {handle} / {direction}\nExported frames: {frame_count}\nExport file: {export_path.name}\n\n{detail}"
     return _text_result(summary, {"status": "COMPLETED", "frameCount": frame_count, "handle": handle,
                               "direction": direction, "exportFile": export_path.name})
 
