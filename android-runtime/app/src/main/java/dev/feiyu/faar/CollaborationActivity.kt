@@ -131,7 +131,8 @@ class CollaborationActivity : Activity() {
                 val accepted = outputs.putIfAbsent(id, result) == null
                 if (accepted) {
                     outputs[id] = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
-                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }\n                }
+                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                }
                 if (accepted) runOnUiThread {
                     if (!destroyed && !isFinishing && !isDestroyed) {
                         rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
