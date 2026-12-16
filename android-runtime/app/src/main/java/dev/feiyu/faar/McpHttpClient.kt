@@ -24,6 +24,7 @@ object McpHttpClient {
     private val requestIds = AtomicInteger(1)
 
     fun validateEndpoint(value: String): URL {
+        require(value.length <= 2048) { "MCP 地址超过 2048 个字符。" }
         val endpoint = URL(value.trim())
         val loopbackHttp = endpoint.protocol == "http" &&
             endpoint.host.lowercase() in setOf("localhost", "127.0.0.1", "::1", "[::1]")
@@ -38,6 +39,7 @@ object McpHttpClient {
     }
 
     fun listTools(endpoint: String, token: String): List<McpToolDefinition> {
+        require(token.length <= 4096) { "MCP Bearer Token 超过 4 KiB。" }
         val params = JSONObject().put("_meta", clientMetadata())
         val response = rpc(endpoint, token, "tools/list", null, params)
         val result = response.optJSONObject("result")
@@ -60,6 +62,7 @@ object McpHttpClient {
     }
 
     fun callTool(endpoint: String, token: String, name: String, arguments: JSONObject): JSONObject {
+        require(token.length <= 4096) { "MCP Bearer Token 超过 4 KiB。" }
         require(validToolName(name)) { "MCP 工具名称无效。" }
         require(arguments.toString().length <= 32 * 1024) { "MCP 工具参数超过 32 KiB。" }
         val params = JSONObject()
