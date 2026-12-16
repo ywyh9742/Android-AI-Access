@@ -33,4 +33,4 @@ The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and
 
 ## Build
 
-GitHub Actions runs syntax checks, transport tests, DSH tool-registration tests, npm packaging, and artifact upload.
+GitHub Actions runs syntax checks, transport tests, DSH tool-registration tests, npm packaging, and artifact upload. Each `.tgz` artifact is accompanied by a SHA-256 checksum for transfer-integrity verification. A checksum detects accidental corruption but is not a publisher signature; signed catalogue trust and isolated third-party adapter loading remain future work.
