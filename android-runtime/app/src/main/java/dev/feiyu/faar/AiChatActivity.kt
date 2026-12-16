@@ -44,7 +44,7 @@ class AiChatActivity : Activity() {
             setBackgroundColor(bg)
         }
         root.addView(text("AI 聊天", 25f, primary, true))
-        root.addView(text("选择已配置的模型，开始对话。", 12f, muted))
+        root.addView(text("AI 可读取当前设备状态与已注册能力目录；个人文件、通知和剪贴板不会自动上传。", 12f, muted))
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         ids.addAll(names.keys.filter { id ->
             (prefs.getString(id + "_base", "") ?: "").isNotBlank() &&
