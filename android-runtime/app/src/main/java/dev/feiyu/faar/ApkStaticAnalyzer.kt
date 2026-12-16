@@ -17,7 +17,8 @@ object ApkStaticAnalyzer {
     private val uuidRegex = Regex("(?i)\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b")
     private val bleRegex = Regex("(?i)(bluetooth|bluetoothgatt|bluetoothdevice|bluetoothadapter|bluetoothlescanner|connectgatt|discoverServices|readCharacteristic|writeCharacteristic|setCharacteristicNotification|onCharacteristicChanged|requestMtu|setPreferredPhy|manufacturerData|serviceData|gatt|\\bble\\b)")
 
-    fun summarize(apk: ByteArray): String? = try {
+    fun summarize(apk: ByteArray): String? {
+        return try {
         require(apk.size in 1..MAX_APK_BYTES)
         val symbols = linkedSetOf<String>()
         val uuids = linkedSetOf<String>()
@@ -71,7 +72,8 @@ object ApkStaticAnalyzer {
         if (symbols.isEmpty() && uuids.isEmpty()) out.append("No recognizable BLE symbols or 128-bit UUID literals found. The app may be obfuscated, use native code, or build UUIDs dynamically.\n")
         out.append("Next: correlate these static hints with BlueShark HCI/GATT capture and user markers. String presence is not proof that a function is reachable or a command is valid.\n")
         out.toString().take(12_000)
-    } catch (_: Exception) { null }
+        } catch (_: Exception) { null }
+    }
 
     private fun parseDex(bytes: ByteArray): Pair<Int, Set<String>> {
         require(bytes.size >= 112 && bytes[0] == 'd'.code.toByte() && bytes[1] == 'e'.code.toByte() &&
