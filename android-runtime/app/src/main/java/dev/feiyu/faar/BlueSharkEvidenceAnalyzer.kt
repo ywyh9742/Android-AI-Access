@@ -1,8 +1,9 @@
 package dev.feiyu.faar
 
+import org.json.JSONArray
 import org.json.JSONObject
 
-/** Deterministic local summarizer for BlueShark MIT evidence bundles; excludes cipher key material. */
+/** Deterministic, privacy-bounded local analysis for BlueShark MIT evidence bundles. */
 object BlueSharkEvidenceAnalyzer {
     fun summarize(json: String): String? = try {
         val root = JSONObject(json)
@@ -10,67 +11,116 @@ object BlueSharkEvidenceAnalyzer {
         val session = root.optJSONObject("session") ?: return null
         val device = session.optJSONObject("device") ?: JSONObject()
         val gatt = session.optJSONObject("gatt") ?: JSONObject()
-        val services = gatt.optJSONArray("services")
-        val events = session.optJSONArray("events")
-        val markers = session.optJSONArray("markers")
-        val commands = session.optJSONArray("commands")
-        val notifications = session.optJSONArray("notifications")
+        val connection = session.optJSONObject("connection") ?: JSONObject()
+        val advertisements = session.optJSONArray("advertisements") ?: JSONArray()
+        val services = gatt.optJSONArray("services") ?: JSONArray()
+        val events = session.optJSONArray("events") ?: JSONArray()
+        val markers = session.optJSONArray("markers") ?: JSONArray()
+        val commands = session.optJSONArray("commands") ?: JSONArray()
+        val notifications = session.optJSONArray("notifications") ?: JSONArray()
+        val protocol = session.optJSONObject("protocol") ?: JSONObject()
+        val environment = session.optJSONObject("environment") ?: JSONObject()
+        val probes = session.optJSONArray("probes") ?: JSONArray()
+        val commandMap = session.optJSONArray("commandMap") ?: JSONArray()
         val out = StringBuilder()
-        out.append("BlueShark BLE Evidence Bundle (schema v1)\n")
-        out.append("Local deterministic extraction; unknown semantics remain unknown. No cipher keys included.\n")
-        out.append("Session: ").append(session.optString("name", "unnamed").take(120)).append("\n")
-        out.append("Device: ").append(device.optString("name", "unknown").take(120))
-        out.append("; manufacturer/model: ").append(device.optString("manufacturer", "?").take(80))
-            .append(" / ").append(device.optString("model", "?").take(80)).append("\n")
+        fun line(label: String, value: Any?) { if (value != null && value.toString().isNotBlank()) out.append(label).append(value).append('\n') }
+        fun bounded(value: String, max: Int = 120) = value.replace(Regex("[\\r\\n\\t]"), " ").take(max)
+        out.append("BlueShark BLE Evidence Bundle · schema v1\n")
+        out.append("本机确定性提取；事实与假设分开。未包含密钥、MAC 地址、原始 peer 地址或设备凭据。\n")
+        line("会话：", bounded(session.optString("name", "unnamed")))
+        line("设备：", bounded(device.optString("name", "unknown")) + " · " + bounded(device.optString("manufacturer", "?"), 60) + "/" + bounded(device.optString("model", "?"), 60) + " · firmware=" + bounded(device.optString("firmware", "?"), 60))
+        line("广告：", "samples=${advertisements.length()}, advertised UUIDs=${device.optJSONArray("advertisedServiceUuids")?.length() ?: 0}")
+        if (advertisements.length() > 0) {
+            val rssis = (0 until minOf(advertisements.length(), 500)).mapNotNull { advertisements.optJSONObject(it)?.optInt("rssi") }
+            if (rssis.isNotEmpty()) line("RSSI(min/avg/max)：", "${rssis.minOrNull()}/${rssis.average().toInt()}/${rssis.maxOrNull()} dBm")
+            val connectable = (0 until minOf(advertisements.length(), 500)).mapNotNull { i -> advertisements.optJSONObject(i)?.let { if (it.has("connectable") && !it.isNull("connectable")) it.optBoolean("connectable") else null } }.distinct()
+            line("可连接标记：", connectable.joinToString())
+        }
         val uuidSet = linkedSetOf<String>()
         var characteristicCount = 0
-        if (services != null) for (i in 0 until minOf(services.length(), 250)) {
+        var descriptorCount = 0
+        val properties = sortedMapOf<String, Int>()
+        for (i in 0 until minOf(services.length(), 250)) {
             val service = services.optJSONObject(i) ?: continue
-            val serviceUuid = service.optString("uuid", "")
-            if (serviceUuid.isNotBlank()) uuidSet.add(serviceUuid)
+            service.optString("uuid", "").takeIf { it.isNotBlank() }?.let { uuidSet.add(it) }
             val chars = service.optJSONArray("characteristics") ?: continue
             characteristicCount += chars.length()
             for (j in 0 until minOf(chars.length(), 500)) {
-                val uuid = chars.optJSONObject(j)?.optString("uuid", "") ?: ""
-                if (uuid.isNotBlank()) uuidSet.add(uuid)
+                val ch = chars.optJSONObject(j) ?: continue
+                ch.optString("uuid", "").takeIf { it.isNotBlank() }?.let { uuidSet.add(it) }
+                val props = ch.optJSONArray("properties") ?: JSONArray()
+                for (k in 0 until minOf(props.length(), 20)) { val p = props.optString(k); properties[p] = (properties[p] ?: 0) + 1 }
+                descriptorCount += ch.optJSONArray("descriptors")?.length() ?: 0
             }
         }
-        out.append("GATT services: ").append(services?.length() ?: 0).append("; characteristics: ").append(characteristicCount).append("\n")
-        out.append("UUID inventory (max 200): ").append(uuidSet.take(200).joinToString(", ")).append("\n")
-        val operationCounts = sortedMapOf<String, Int>()
+        line("GATT：", "services=${services.length()}, characteristics=$characteristicCount, descriptors=$descriptorCount")
+        line("特征属性计数：", properties)
+        line("UUID 清单（最多 200）：", uuidSet.take(200).joinToString(", "))
+        line("连接事实：", listOf("MTU=${connection.optInt("negotiatedMtu", -1).takeIf { it > 0 } ?: "?"}", "pairing=${connection.opt("pairingRequired") ?: "?"}", "idleDisconnectMs=${connection.optLong("idleDisconnectMs", -1).takeIf { it >= 0 } ?: "?"}", "minInterCommandMs=${connection.optLong("minInterCommandMs", -1).takeIf { it >= 0 } ?: "?"}", "maxObservedResponseMs=${connection.optLong("maxObservedResponseMs", -1).takeIf { it >= 0 } ?: "?"}", "writeWithoutResponseVerified=${connection.optBoolean("writeWithoutResponseVerified", false)}", "connectAttempts=${connection.optJSONArray("connectAttempts")?.length() ?: 0}").joinToString("; "))
+        val eventCounts = sortedMapOf<String, Int>()
         val sourceCounts = sortedMapOf<String, Int>()
         val directionCounts = sortedMapOf<String, Int>()
-        if (events != null) for (i in 0 until minOf(events.length(), 10_000)) {
+        val characteristicCounts = sortedMapOf<String, Int>()
+        for (i in 0 until minOf(events.length(), 10_000)) {
             val event = events.optJSONObject(i) ?: continue
             fun count(map: MutableMap<String, Int>, key: String) { map[key] = (map[key] ?: 0) + 1 }
-            count(operationCounts, event.optString("operation", "OTHER"))
+            count(eventCounts, event.optString("operation", "OTHER"))
             count(sourceCounts, event.optString("source", "UNKNOWN"))
             count(directionCounts, event.optString("direction", "UNKNOWN"))
+            event.optString("characteristicUuid", "").takeIf { it.isNotBlank() }?.let { count(characteristicCounts, it) }
         }
-        out.append("Events: ").append(events?.length() ?: 0).append("\nOperations: ").append(operationCounts).append("\nSources: ").append(sourceCounts).append("\nDirections: ").append(directionCounts).append("\n")
-        out.append("Markers: ").append(markers?.length() ?: 0).append("\n")
-        if (markers != null) for (i in 0 until minOf(markers.length(), 80)) {
+        line("事件：", "${events.length()} · operation=$eventCounts · source=$sourceCounts · direction=$directionCounts")
+        line("事件特征 UUID：", characteristicCounts.entries.sortedByDescending { it.value }.take(30).joinToString { "${it.key}=${it.value}" })
+        line("标记：", markers.length())
+        for (i in 0 until minOf(markers.length(), 60)) {
             val marker = markers.optJSONObject(i) ?: continue
-            out.append("- ").append(marker.optString("label", "marker").take(100))
-                .append(" @ ").append(marker.optLong("timestampEpochMicros", 0)).append("µs")
-                .append(" source=").append(marker.optString("source", "MANUAL")).append("\n")
+            val control = marker.optJSONObject("control")
+            val controlLabel = control?.let { " · control=${bounded(it.optString("text", it.optString("contentDescription", "")), 60)} viewId=${bounded(it.optString("viewId", ""), 80)} range=${it.opt("rangeValue") ?: "?"}" }.orEmpty()
+            out.append("- ").append(bounded(marker.optString("label", "marker"), 80)).append(" @ ").append(marker.optLong("timestampEpochMicros", 0)).append("µs source=").append(marker.optString("source", "MANUAL")).append(controlLabel).append('\n')
         }
         val stages = sortedMapOf<String, Int>()
-        val commandNames = ArrayList<String>()
-        if (commands != null) for (i in 0 until minOf(commands.length(), 500)) {
+        val tested = ArrayList<JSONObject>()
+        for (i in 0 until minOf(commands.length(), 500)) {
             val command = commands.optJSONObject(i) ?: continue
             val stage = command.optString("stage", "OBSERVED")
             stages[stage] = (stages[stage] ?: 0) + 1
-            if (stage == "DEVICE_TESTED" && !command.optBoolean("synthetic", false)) {
-                commandNames.add(command.optString("name", "unnamed").take(80) + " | " +
-                    command.optString("serviceUuid", "?") + " / " + command.optString("characteristicUuid", "?") +
-                    " | payload=" + command.optString("payloadHex", "").take(160) + " | write=" + command.optString("writeType", "?"))
+            if (stage == "DEVICE_TESTED" && !command.optBoolean("synthetic", false)) tested.add(command)
+        }
+        line("命令证据阶段：", stages)
+        line("已实机验证且非合成命令：", tested.size)
+        tested.take(30).forEach { command ->
+            out.append("- ").append(bounded(command.optString("name", "unnamed"), 70))
+                .append(" | ").append(command.optString("serviceUuid", "?" )).append(" / ").append(command.optString("characteristicUuid", "?"))
+                .append(" | payload=").append(command.optString("payloadHex", "").take(128))
+                .append(" | write=").append(command.optString("writeType", "?"))
+                .append(" | replay=").append(command.optInt("successfulReplayCount", 0)).append("/").append(command.optInt("observedCount", 0))
+            val response = command.optJSONObject("response")
+            if (response != null) out.append(" | response=").append(response.optString("characteristicUuid", "?"))
+                .append(" prefix=").append(response.optString("payloadPrefixHex", "?"))
+                .append(" timeoutMs=").append(response.optLong("timeoutMs", 0))
+            out.append('\n')
+            val params = command.optJSONArray("parameters") ?: JSONArray()
+            for (j in 0 until minOf(params.length(), 8)) {
+                val p = params.optJSONObject(j) ?: continue
+                out.append("  parameter hypothesis: ").append(bounded(p.optString("name", "?"), 50)).append(" offset=").append(p.optInt("byteOffset", -1))
+                    .append(" length=").append(p.optInt("byteLength", 1)).append(" encoding=").append(bounded(p.optString("encoding", "?"), 50)).append(" values=").append(p.optJSONObject("observedValues")?.toString()?.take(180) ?: "{}").append('\n')
             }
         }
-        out.append("Command stages: ").append(stages).append("\nDevice-tested non-synthetic command candidates: ").append(commandNames.size).append("\n")
-        commandNames.take(40).forEach { out.append("- ").append(it).append("\n") }
-        out.append("Notification specs: ").append(notifications?.length() ?: 0).append("\n")
-        out.append("Safety: observed/hypothesis commands are not actionable; only device-tested evidence may be considered, and no command should be replayed without user authorization and postcondition checks.\n")
+        line("通知规格：", notifications.length())
+        for (i in 0 until minOf(notifications.length(), 40)) {
+            val n = notifications.optJSONObject(i) ?: continue
+            out.append("- ").append(n.optString("characteristicUuid", "?" )).append(" indication=").append(n.optBoolean("indication", false))
+                .append(" samples=").append(n.optJSONArray("samplesHex")?.length() ?: 0).append(" hypotheses=").append(n.optJSONArray("decodingHypotheses")?.length() ?: 0).append('\n')
+        }
+        line("协议假设（未经验证）：", listOf("header=${protocol.optString("headerHex", "?")}", "lengthOffset=${protocol.opt("lengthByteOffset") ?: "?"}", "sequenceOffset=${protocol.opt("sequenceByteOffset") ?: "?"}", "checksum=${bounded(protocol.optString("checksumHypothesis", "?"), 80)}", "framing=${bounded(protocol.optString("framingNotes", ""), 180)}", "encryptionNotes=${bounded(protocol.optString("encryptionNotes", ""), 120)}").joinToString("; "))
+        line("捕获环境：", "Android ${environment.optString("androidRelease", "?")} (SDK ${environment.optInt("androidSdk", -1)}), device=${bounded(environment.optString("deviceModel", "?"), 60)}, HCI snoop=${environment.optString("hciSnoopMode", "?")}; vendor package/fingerprint omitted")
+        val verdicts = sortedMapOf<String, Int>()
+        for (i in 0 until minOf(probes.length(), 500)) { val p = probes.optJSONObject(i) ?: continue; val verdict = p.optString("verdict", "UNKNOWN"); verdicts[verdict] = (verdicts[verdict] ?: 0) + 1 }
+        line("主动探测记录（结果计数，不重放）：", verdicts)
+        val mapped = sortedMapOf<String, Int>()
+        for (i in 0 until minOf(commandMap.length(), 500)) { val m = commandMap.optJSONObject(i) ?: continue; val stage = m.optString("stage", "OBSERVED"); mapped[stage] = (mapped[stage] ?: 0) + 1 }
+        line("映射命令阶段：", mapped)
+        out.append("安全边界：OBSERVED/HYPOTHESIS、主动探测候选与未知协议均不可执行。仅DEVICE_TESTED且非合成记录可作为人工审查线索；仍须用户授权、响应关联和后置状态校验。禁止自动重放未知写入。\n")
         out.toString().take(16_000)
     } catch (_: Exception) { null }
 }
