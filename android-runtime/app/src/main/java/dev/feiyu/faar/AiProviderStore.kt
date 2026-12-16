@@ -35,6 +35,7 @@ object AiProviderStore {
     }
 
     @Synchronized
+    @Synchronized
     fun put(context: Context, providerId: String, value: String): Boolean = try {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secretKey())
@@ -46,6 +47,7 @@ object AiProviderStore {
         false
     }
 
+    @Synchronized
     @Synchronized
     fun get(context: Context, providerId: String): String {
         return try {
@@ -63,6 +65,7 @@ object AiProviderStore {
         }
     }
 
+    @Synchronized
     @Synchronized
     fun remove(context: Context, providerId: String) {
         context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
