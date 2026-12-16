@@ -48,6 +48,7 @@ object BleSessionStore {
         .put("observations", JSONArray(observationsJson))
 }
 
+@SuppressLint("MissingPermission") // Runtime permission flow guards BLE entry; SecurityException is handled for revocation races.
 class BleExplorerActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var content: LinearLayout
@@ -68,7 +69,7 @@ class BleExplorerActivity : Activity() {
         handler.removeCallbacks(scanTimeout)
         val scanner = activeScanner
         activeScanner = null
-        if (scanning) try { scanner?.stopScan(scanCallback) } catch (_: Exception) { }
+        if (scanning) try { scanner?.stopScan(scanCallback) } catch (_: SecurityException) { }
         scanning = false
     }
 
@@ -179,17 +180,17 @@ class BleExplorerActivity : Activity() {
         try {
             val previous = gatt
             gatt = null
-            try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
+            try { previous?.disconnect(); previous?.close() } catch (_: SecurityException) { }
             BleSessionStore.connected = false
             addLine("正在连接 $name…")
             gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
-        } catch (e: Exception) { addLine("连接失败：${e.message}") }
+        } catch (e: SecurityException) { addLine("连接失败：${e.message}") }
     }
 
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             if (g !== gatt) {
-                try { g.close() } catch (_: Exception) { }
+                try { g.close() } catch (_: SecurityException) { }
                 return
             }
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
@@ -203,7 +204,7 @@ class BleExplorerActivity : Activity() {
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 BleSessionStore.connected = false
                 if (gatt === g) gatt = null
-                try { g.close() } catch (_: Exception) { }
+                try { g.close() } catch (_: SecurityException) { }
                 runOnUiThread { addLine("蓝牙设备已断开（status=$status）") }
             } else if (status != BluetoothGatt.GATT_SUCCESS) {
                 BleSessionStore.connected = false
@@ -224,8 +225,8 @@ class BleExplorerActivity : Activity() {
                 }
                 serviceArray.put(JSONObject().put("uuid", service.uuid.toString()).put("type", if (service.type == 0) "primary" else "secondary").put("characteristics", chars))
             }
-            BleSessionStore.deviceName = try { g.device.name ?: "BLE device" } catch (_: Exception) { "BLE device" }
-            BleSessionStore.deviceAddress = try { g.device.address } catch (_: Exception) { "" }
+            BleSessionStore.deviceName = try { g.device.name ?: "BLE device" } catch (_: SecurityException) { "BLE device" }
+            BleSessionStore.deviceAddress = try { g.device.address } catch (_: SecurityException) { "" }
             BleSessionStore.connected = true
             BleSessionStore.servicesJson = serviceArray.toString()
             runOnUiThread {
@@ -267,7 +268,7 @@ class BleExplorerActivity : Activity() {
                 if (status == BluetoothGatt.GATT_SUCCESS) {
                     addLine("通知订阅已确认：${descriptor.characteristic.uuid}")
                 } else {
-                    try { g.setCharacteristicNotification(descriptor.characteristic, false) } catch (_: Exception) { }
+                    try { g.setCharacteristicNotification(descriptor.characteristic, false) } catch (_: SecurityException) { }
                     addLine("通知订阅失败（status=$status）")
                 }
             }
@@ -308,7 +309,7 @@ class BleExplorerActivity : Activity() {
                 g.setCharacteristicNotification(ch, false)
                 addLine("通知订阅请求未能发送")
             } else addLine("已请求订阅通知：${ch.uuid}")
-        } catch (e: Exception) { addLine("订阅失败：${e.message}") }
+        } catch (e: SecurityException) { addLine("订阅失败：${e.message}") }
     }
 
     private fun recordObservation(ch: BluetoothGattCharacteristic, value: ByteArray?, kind: String) {
@@ -351,7 +352,7 @@ class BleExplorerActivity : Activity() {
 
     override fun onDestroy() {
         stopScan()
-        try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
+        try { gatt?.disconnect(); gatt?.close() } catch (_: SecurityException) {}
         gatt = null
         BleSessionStore.connected = false
         super.onDestroy()
