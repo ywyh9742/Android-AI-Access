@@ -17,6 +17,14 @@ test('normalizes GATT inventory and keeps custom UUIDs unknown', () => {
   assert.equal(value.summary.customUuidCount, 1)
   assert.equal(value.services[0].characteristics[1].uuidClass, 'custom-128-bit')
 })
+test('redacts raw Bluetooth addresses from normalized AI-facing inventory', () => {
+  const value = normalizeGattSnapshot({
+    device: { name: 'Private test device', address: 'AA:BB:CC:DD:EE:FF' },
+    services: [{ uuid: '180f', characteristics: [] }]
+  })
+  assert.equal(value.device.name, 'Private test device')
+  assert.equal(Object.hasOwn(value.device, 'address'), false)
+})
 test('accepts native Android uppercase GATT property labels', () => {
   const value = normalizeGattSnapshot({ services: [{ uuid: '180f', characteristics: [
     { uuid: '2a19', properties: ['READ', 'NOTIFY', 'WRITE_NO_RESPONSE'] }
