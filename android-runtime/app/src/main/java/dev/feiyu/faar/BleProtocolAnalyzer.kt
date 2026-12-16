@@ -102,13 +102,16 @@ object BleProtocolAnalyzer {
         for (index in maxOf(0, inputObservations.length() - MAX_OBSERVATIONS) until inputObservations.length()) {
             val item = inputObservations.optJSONObject(index) ?: continue
             val uuid = normalizeUuid(item.optString("uuid"))
-            recent.put(JSONObject()
+            val hex = item.optString("hex").take(384)
+            val observation = JSONObject()
                 .put("uuid", uuid)
                 .put("name", characteristics[shortUuid(uuid)] ?: "Unknown characteristic")
                 .put("kind", item.optString("kind", "observation").take(16))
-                .put("hex", item.optString("hex").take(384))
+                .put("hex", hex)
                 .put("length", item.optInt("length", 0).coerceIn(0, 4096))
-                .put("truncated", item.optBoolean("truncated")))
+                .put("truncated", item.optBoolean("truncated"))
+            decodeStandardValue(uuid, hex)?.let { observation.put("decoded", it) }
+            recent.put(observation)
         }
 
         val profileHints = JSONArray()
@@ -190,6 +193,80 @@ object BleProtocolAnalyzer {
             .put("sourceFormat", "ChimeraBLE JSONL")
             .put("sourceEventLines", linesSeen)
             .put("ignoredActiveEvents", true)
+    }
+
+    /** Standard SIG characteristic decoding stays local; unknown payloads remain raw evidence. */
+    private fun decodeStandardValue(uuid: String, hex: String): JSONObject? {
+        val normalized = hex.replace("0x", "", ignoreCase = true)
+            .filter { it.isDigit() || it.lowercaseChar() in 'a'..'f' }
+        if (normalized.isEmpty() || normalized.length % 2 != 0 || normalized.length > 8192) return null
+        val bytes = try {
+            ByteArray(normalized.length / 2) { index ->
+                normalized.substring(index * 2, index * 2 + 2).toInt(16).toByte()
+            }
+        } catch (_: Exception) { return null }
+        fun u8(index: Int) = bytes[index].toInt() and 0xff
+        fun u16(index: Int) = u8(index) or (u8(index + 1) shl 8)
+        return when (shortUuid(uuid)) {
+            "2A19" -> {
+                if (bytes.isEmpty()) return null
+                val value = u8(0)
+                JSONObject().put("kind", "percentage").put("value", value).put("unit", "%")
+                    .put("validRange", value in 0..100)
+            }
+            "2A6E" -> {
+                if (bytes.size < 2) return JSONObject().put("kind", "truncated").put("expectedBytes", 2)
+                val raw = u16(0).toShort().toInt()
+                JSONObject().put("kind", "temperature").put("value", raw / 100.0).put("unit", "°C")
+            }
+            "2A6F" -> {
+                if (bytes.size < 2) return JSONObject().put("kind", "truncated").put("expectedBytes", 2)
+                JSONObject().put("kind", "humidity").put("value", u16(0) / 100.0).put("unit", "%RH")
+            }
+            "2A38" -> {
+                if (bytes.isEmpty()) return null
+                val value = u8(0)
+                val location = when (value) {
+                    0 -> "Other"; 1 -> "Chest"; 2 -> "Wrist"; 3 -> "Finger"
+                    4 -> "Hand"; 5 -> "Ear lobe"; 6 -> "Foot"; else -> "Reserved"
+                }
+                JSONObject().put("kind", "body_sensor_location").put("value", value).put("label", location)
+            }
+            "2A37" -> {
+                if (bytes.isEmpty()) return JSONObject().put("kind", "truncated").put("expectedBytes", 1)
+                val flags = u8(0)
+                val wide = flags and 0x01 != 0
+                var offset = 1
+                val valueBytes = if (wide) 2 else 1
+                if (bytes.size < offset + valueBytes) return JSONObject().put("kind", "truncated").put("field", "heart_rate")
+                val bpm = if (wide) u16(offset) else u8(offset)
+                offset += valueBytes
+                val result = JSONObject().put("kind", "heart_rate").put("bpm", bpm).put("unit", "bpm")
+                    .put("sensorContactSupported", flags and 0x02 != 0)
+                if (flags and 0x02 != 0) result.put("sensorContactDetected", flags and 0x04 != 0)
+                if (flags and 0x08 != 0) {
+                    if (bytes.size >= offset + 2) {
+                        result.put("energyExpended", u16(offset)).put("energyUnit", "kJ")
+                        offset += 2
+                    } else result.put("truncatedEnergyExpended", true)
+                }
+                if (flags and 0x10 != 0) {
+                    val rr = JSONArray()
+                    while (offset + 1 < bytes.size) {
+                        rr.put(u16(offset) * 1000.0 / 1024.0)
+                        offset += 2
+                    }
+                    result.put("rrIntervalsMs", rr)
+                    if (offset < bytes.size) result.put("trailingByte", u8(offset))
+                }
+                result
+            }
+            "2A00", "2A24", "2A25", "2A26", "2A27", "2A28", "2A29" -> {
+                val value = bytes.toString(Charsets.UTF_8).trim { it.isWhitespace() || it.code == 0 }
+                if (value.isBlank()) null else JSONObject().put("kind", "utf8_text").put("value", value.take(256))
+            }
+            else -> null
+        }
     }
 
     private fun safeArray(value: String): JSONArray = try {
