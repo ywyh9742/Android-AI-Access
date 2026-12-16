@@ -179,16 +179,26 @@ class BridgeServer private constructor(private val context: Context) {
                 if (!voiceAllowed()) return JSONObject().put("ok", false).put("error", "voice_consent_required")
                 val text = request.optString("text").trim()
                 if (text.isEmpty() || text.length > 2000) JSONObject().put("ok", false).put("error", "invalid_text")
-                else if (!VoiceOutputEngine.speak(text)) JSONObject().put("ok", false).put("error", "voice_engine_not_ready")
-                    .put("message", VoiceOutputEngine.error() ?: "Check the Android TTS engine and Chinese voice data.")
-                else JSONObject().put("ok", true).put("action", "speak").put("queued", true)
+                else {
+                    // Voice consent may be enabled after screen capture starts.
+                    // Lazily initialize TTS so users do not need to restart capture.
+                    if (!VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
+                    if (!VoiceOutputEngine.speak(text)) JSONObject().put("ok", false)
+                        .put("error", if (VoiceOutputEngine.error() == null) "voice_engine_initializing" else "voice_engine_not_ready")
+                        .put("message", VoiceOutputEngine.error() ?: "Android TTS is initializing; retry shortly.")
+                    else JSONObject().put("ok", true).put("action", "speak").put("queued", true)
+                }
             }
             "stopSpeech" -> {
                 if (!voiceAllowed()) return JSONObject().put("ok", false).put("error", "voice_consent_required")
                 JSONObject().put("ok", VoiceOutputEngine.stop()).put("action", "stopSpeech")
             }
-            "voiceStatus" -> JSONObject().put("ok", true).put("allowed", voiceAllowed())
-                .put("ready", VoiceOutputEngine.isReady()).put("error", VoiceOutputEngine.error())
+            "voiceStatus" -> {
+                val allowed = voiceAllowed()
+                if (allowed && !VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
+                JSONObject().put("ok", true).put("allowed", allowed)
+                    .put("ready", VoiceOutputEngine.isReady()).put("error", VoiceOutputEngine.error())
+            }
             "tap" -> {
                 if (!automationAllowed()) {
                     return JSONObject().put("ok", false).put("error", "user_consent_required")
