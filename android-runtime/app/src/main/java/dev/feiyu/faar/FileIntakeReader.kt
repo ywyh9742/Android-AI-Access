@@ -135,8 +135,12 @@ object FileIntakeReader {
         try {
             val recognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
             try {
-                val result = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 15, TimeUnit.SECONDS)
-                val extracted = result.text.trim()
+                val extracted = try {
+                    Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 15, TimeUnit.SECONDS).text.trim()
+                } catch (_: Exception) {
+                    // Vision payload remains useful even when local OCR is unavailable.
+                    ""
+                }
                 require(extracted.length <= MAX_TEXT_CHARS) { "图片 OCR 结果超过 12,000 字符。" }
                 val compressed = compressForModel(bitmap)
                 return FileIntakeItem(
