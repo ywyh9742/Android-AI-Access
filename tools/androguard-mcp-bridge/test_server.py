@@ -1,5 +1,6 @@
 import base64
 import tempfile
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -73,6 +74,33 @@ class BridgeSafetyTests(unittest.TestCase):
         self.assertEqual(result["structuredContent"]["matches"][0]["line"], 1)
         self.assertIn("BluetoothGatt", result["content"][0]["text"])
 
+    def test_rardex_capture_inspection_is_offline_and_redacts_peer_addresses(self):
+        capture = self.apk_root / "phone.btsnoop"
+        capture.write_bytes(b"synthetic capture")
+        completed = subprocess.CompletedProcess(["rardex"], 0, "Connected AA:BB:CC:DD:EE:FF; ATT/GATT", "")
+        with patch.object(server, "APK_ROOT", self.apk_root), patch.object(server.shutil, "which", return_value="/usr/bin/rardex"), patch.object(server.subprocess, "run", return_value=completed) as run:
+            result = server._inspect_bluetooth_capture({"capture_name": "phone.btsnoop", "view": "gatt"})
+        self.assertEqual(result["structuredContent"]["status"], "COMPLETED")
+        self.assertIn("[peer-address]", result["content"][0]["text"])
+        self.assertEqual(run.call_args.args[0][1:3], ["snoop", "gatt"])
+
+    def test_rardex_protocol_inference_exports_frames_then_analyzes(self):
+        capture = self.apk_root / "phone.btsnoop"
+        capture.write_bytes(b"synthetic capture")
+        calls = []
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            if command[1:3] == ["snoop", "export"]:
+                output_path = Path(command[command.index("-o") + 1])
+                output_path.write_text("a55a0102\\n", encoding="utf-8")
+                return subprocess.CompletedProcess(command, 0, "exported", "")
+            return subprocess.CompletedProcess(command, 0, "checksum: sum8; command id: 0x02", "")
+        with patch.object(server, "APK_ROOT", self.apk_root), patch.object(server, "OUTPUT_ROOT", self.output_root), patch.object(server.shutil, "which", return_value="/usr/bin/rardex"), patch.object(server.subprocess, "run", side_effect=fake_run):
+            result = server._infer_bluetooth_protocol({"capture_name": "phone.btsnoop", "handle": "0x0012", "direction": "tx"})
+        self.assertEqual(result["structuredContent"]["status"], "COMPLETED")
+        self.assertEqual(result["structuredContent"]["frameCount"], 1)
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(calls[1][1], "analyze")
     def test_capture_peer_addresses_are_redacted_before_model_egress(self):
         value = server._redact_capture_addresses("peer AA:BB:CC:DD:EE:FF connected")
         self.assertEqual(value, "peer [peer-address] connected")
