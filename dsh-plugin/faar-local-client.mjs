@@ -2,6 +2,7 @@ import net from "node:net";
 import { EventEmitter } from "node:events";
 
 const MAX_FRAME_BYTES = 16 * 1024 * 1024;
+const MAX_JPEG_BYTES = 4 * 1024 * 1024;
 const MAX_COMMAND_LINE = 8192;
 const MAX_PENDING_COMMANDS = 32;
 const CONNECT_TIMEOUT_MS = 5000;
@@ -117,9 +118,12 @@ export class FaarLocalClient extends EventEmitter {
       let expected = null;
       let timestampMs = 0;
       let settled = false;
+      const deadline = setTimeout(() => finish(new Error("FAAR frame snapshot timed out")), timeoutMs);
+      deadline.unref?.();
       const finish = (error, value) => {
         if (settled) return;
         settled = true;
+        clearTimeout(deadline);
         socket.destroy();
         error ? reject(error) : resolve(value);
       };
@@ -127,11 +131,15 @@ export class FaarLocalClient extends EventEmitter {
       socket.on("connect", () => socket.write(this.token + "\n"));
       socket.on("error", error => finish(error));
       socket.on("data", chunk => {
+        if (buffer.length + chunk.length > MAX_JPEG_BYTES + 12) {
+          finish(new Error("FAAR JPEG frame exceeds the 4 MiB snapshot limit"));
+          return;
+        }
         buffer = buffer.length ? Buffer.concat([buffer, chunk]) : Buffer.from(chunk);
         if (expected === null && buffer.length >= 12) {
           timestampMs = Number(buffer.readBigInt64BE(0));
           expected = buffer.readInt32BE(8);
-          if (expected < 1 || expected > 4 * 1024 * 1024) {
+          if (expected < 1 || expected > MAX_JPEG_BYTES) {
             finish(new Error("FAAR has no decoded frame yet or returned an invalid JPEG size"));
             return;
           }
