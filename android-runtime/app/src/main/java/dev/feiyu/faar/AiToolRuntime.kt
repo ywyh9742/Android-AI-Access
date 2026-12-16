@@ -122,13 +122,13 @@ object AiToolRuntime {
                     when {
                         phrase.isBlank() || phrase.length > 2000 ->
                             resultJson("NOT_STARTED", "Speech text must contain 1-2000 characters.", JSONObject(), "INVALID_INVOCATION")
-                        !confirm("使用安卓原生语音播报", "将通过系统 TTS 播报以下文本，并遵循当前系统音频路由（扬声器或已连接的蓝牙音频设备）：\n\n" + phrase.take(1000)) -> {
-                            try { AuditLog.record(context, "本机 AI", "android_speak", "DENIED", "用户拒绝语音播报") } catch (_: Exception) { }
-                            resultJson("NOT_STARTED", "The user declined native speech output.", JSONObject(), "USER_DENIED")
-                        }
                         !VoiceOutputEngine.isReady() -> {
                             VoiceOutputEngine.initialize(context)
                             resultJson("NOT_STARTED", VoiceOutputEngine.error() ?: "Android TTS is still initializing. Check the system speech engine and try again later.", JSONObject(), "VOICE_UNAVAILABLE")
+                        }
+                        !confirm("使用安卓原生语音播报", "将通过系统 TTS 播报以下文本，并遵循当前系统音频路由（扬声器或已连接的蓝牙音频设备）：\n\n" + phrase.take(1000)) -> {
+                            try { AuditLog.record(context, "本机 AI", "android_speak", "DENIED", "用户拒绝语音播报") } catch (_: Exception) { }
+                            resultJson("NOT_STARTED", "The user declined native speech output.", JSONObject(), "USER_DENIED")
                         }
                         else -> {
                             val ok = VoiceOutputEngine.speak(phrase)
