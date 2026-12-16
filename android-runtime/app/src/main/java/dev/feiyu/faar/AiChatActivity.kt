@@ -301,11 +301,12 @@ class AiChatActivity : Activity() {
             sending.set(false)
             return
         }
+        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
         if (file != null && !fileEgressApproved) {
             sending.set(false)
             AlertDialog.Builder(this)
                 .setTitle("确认向 AI 服务商发送附件")
-                .setMessage("文件：${file.displayName}\n类型：${file.mimeType}\n大小：${file.byteCount} 字节\n\n完整文本内容将发送给当前选中的远程模型服务商。文件只在本机预览，不会自动上传。是否仅为本次消息授权？")
+                .setMessage("目标模型：${names[id] ?: id}\n文件：${file.displayName}\n类型：${file.mimeType}\n大小：${file.byteCount} 字节\n\n完整文本内容将发送给该远程模型服务商。文件只在本机预览，不会自动上传。是否仅为本次消息授权？")
                 .setNegativeButton("暂不发送") { _, _ -> try { AuditLog.record(this, "用户", "文件内容外发", "DENIED", "用户拒绝本次附件外发") } catch (_: Exception) { } }
                 .setPositiveButton("同意发送本次附件") { _, _ -> fileEgressApproved = true; sendMessage() }
                 .show()
@@ -315,7 +316,6 @@ class AiChatActivity : Activity() {
             try { AuditLog.record(this, "用户", "文件内容外发", "APPROVED", "type=${file.mimeType}; bytes=${file.byteCount}; one-message consent") } catch (_: Exception) { }
         }
         fileEgressApproved = false
-        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         val base = prefs.getString(id + "_base", "") ?: ""
         val model = prefs.getString(id + "_model", "") ?: ""
