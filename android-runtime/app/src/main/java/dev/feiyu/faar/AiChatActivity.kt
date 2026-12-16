@@ -2,6 +2,8 @@ package dev.feiyu.faar
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.graphics.Color
@@ -37,6 +39,10 @@ class AiChatActivity : Activity() {
     private lateinit var messageScroll: ScrollView
     private lateinit var input: EditText
     private lateinit var send: Button
+    private lateinit var attachButton: Button
+    private var stagedFile: FileIntakeItem? = null
+    private var fileEgressApproved = false
+    private val filePickerRequestCode = 7101
     private lateinit var providerSelect: Spinner
     private var progressMessage: View? = null
     private val history = JSONArray()
@@ -153,6 +159,16 @@ class AiChatActivity : Activity() {
                 } else false
             }
         }
+        attachButton = Button(this).apply {
+            text = "+"
+            textSize = 20f
+            isAllCaps = false
+            contentDescription = "选择文本附件"
+            backgroundTintList = android.content.res.ColorStateList.valueOf(panel)
+            setTextColor(accent)
+            setOnClickListener { openFilePicker() }
+        }
+        composer.addView(attachButton, LinearLayout.LayoutParams(dp(42), dp(46)).apply { rightMargin = dp(3) })
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
         send = Button(this).apply {
             text = "↑"
@@ -170,6 +186,7 @@ class AiChatActivity : Activity() {
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
         else addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
         setContentView(root)
+        handleIncomingShare(intent)
     }
 
     override fun onResume() {
@@ -195,11 +212,79 @@ class AiChatActivity : Activity() {
         if (selected >= 0) providerSelect.setSelection(selected)
     }
 
+    private fun openFilePicker() {
+        if (sending.get()) return
+        val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml"))
+        }
+        try { startActivityForResult(picker, filePickerRequestCode) }
+        catch (_: Exception) { Toast.makeText(this, "当前设备无法打开系统文件选择器。", Toast.LENGTH_LONG).show() }
+    }
+
+    @Deprecated("Deprecated by Android; retained for broad device compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == filePickerRequestCode && resultCode == RESULT_OK) {
+            val uri = data?.data ?: return
+            stageTextFile(uri, data.type)
+        }
+    }
+
+    private fun handleIncomingShare(incoming: Intent?) {
+        if (incoming?.action != Intent.ACTION_SEND) return
+        val uri = if (android.os.Build.VERSION.SDK_INT >= 33) {
+            incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
+        }
+        if (uri != null) {
+            stageTextFile(uri, incoming.type)
+            return
+        }
+        val sharedText = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.take(FileIntakeReader.MAX_TEXT_CHARS)
+        if (!sharedText.isNullOrBlank()) {
+            stagedFile = FileIntakeItem("分享文本", "text/plain", sharedText.toByteArray(Charsets.UTF_8).size, sharedText)
+            addMessage("附件预览", "已接收分享文本（${sharedText.length} 字符）。发送给远程 AI 前仍需单独确认。\n\n${sharedText.take(500)}")
+        }
+    }
+
+    private fun stageTextFile(uri: Uri, mimeType: String?) {
+        if (sending.get()) return
+        attachButton.isEnabled = false
+        progressMessage = addMessage("FAAR", "正在本机读取附件…")
+        worker.execute {
+            val result = try { FileIntakeReader.readText(this, uri, mimeType) to null }
+                catch (error: Exception) { null to (error.message ?: "文件读取失败") }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                progressMessage?.let { messagesView.removeView(it) }
+                progressMessage = null
+                attachButton.isEnabled = true
+                val item = result.first
+                if (item == null) {
+                    Toast.makeText(this, result.second ?: "文件读取失败", Toast.LENGTH_LONG).show()
+                    return@runOnUiThread
+                }
+                stagedFile = item
+                fileEgressApproved = false
+                addMessage("附件预览", "${item.displayName} · ${item.mimeType} · ${item.byteCount} 字节\n\n${item.text.take(600)}${if (item.text.length > 600) "\n…（预览已截断，完整内容仅在你确认后发送）" else ""}")
+            }
+        }
+    }
     private fun sendMessage() {
-        val prompt = input.text.toString().trim()
-        if (prompt.isBlank()) return
+        val typedPrompt = input.text.toString().trim()
+        val file = stagedFile
+        if (typedPrompt.isBlank() && file == null) return
+        val prompt = if (file == null) typedPrompt else buildString {
+            if (typedPrompt.isNotBlank()) append(typedPrompt).append("\n\n")
+            append("[附件：").append(file.displayName).append("；类型：").append(file.mimeType).append("]\n")
+            append(file.text)
+        }
         if (prompt.length > 20_000) {
-            Toast.makeText(this, "单条消息最多 20,000 个字符，请分段发送。", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "消息与附件合计最多 20,000 个字符，请拆分后发送。", Toast.LENGTH_LONG).show()
             return
         }
         if (!sending.compareAndSet(false, true)) return
@@ -208,16 +293,29 @@ class AiChatActivity : Activity() {
             sending.set(false)
             return
         }
+        if (file != null && !fileEgressApproved) {
+            sending.set(false)
+            AlertDialog.Builder(this)
+                .setTitle("确认向 AI 服务商发送附件")
+                .setMessage("文件：${file.displayName}\n类型：${file.mimeType}\n大小：${file.byteCount} 字节\n\n完整文本内容将发送给当前选中的远程模型服务商。文件只在本机预览，不会自动上传。是否仅为本次消息授权？")
+                .setNegativeButton("暂不发送", null)
+                .setPositiveButton("同意发送本次附件") { _, _ -> fileEgressApproved = true; sendMessage() }
+                .show()
+            return
+        }
+        fileEgressApproved = false
         val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         val base = prefs.getString(id + "_base", "") ?: ""
         val model = prefs.getString(id + "_model", "") ?: ""
         val key = AiProviderStore.get(this, id)
-        addMessage("你", prompt)
+        val visiblePrompt = if (file == null) prompt else typedPrompt + (if (typedPrompt.isBlank()) "" else "\n\n") + "[已附加文件：${file.displayName}]"
+        addMessage("你", visiblePrompt)
         history.put(JSONObject().put("role", "user").put("content", prompt))
         trimHistory()
         input.text.clear()
         send.isEnabled = false
+        attachButton.isEnabled = false
         progressMessage = addMessage("FAAR", "正在思考…")
         val requestHistory = JSONArray(history.toString())
         worker.execute {
@@ -238,10 +336,13 @@ class AiChatActivity : Activity() {
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
                     trimHistory()
-                } else if (history.length() > 0 &&
-                    history.optJSONObject(history.length() - 1)?.optString("role") == "user") {
-                    history.remove(history.length() - 1)
+                    if (file != null && stagedFile === file) stagedFile = null
+                } else {
+                    if (history.length() > 0 && history.optJSONObject(history.length() - 1)?.optString("role") == "user") history.remove(history.length() - 1)
+                    input.setText(typedPrompt)
+                    fileEgressApproved = false
                 }
+                attachButton.isEnabled = true
                 send.isEnabled = true
                 sending.set(false)
             }
