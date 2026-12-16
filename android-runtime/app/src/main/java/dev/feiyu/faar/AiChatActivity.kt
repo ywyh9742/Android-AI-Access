@@ -658,7 +658,40 @@ class AiChatActivity : Activity() {
         var index = 0
         while (index < calls.size) {
             val call = calls[index]
-            if (call.name.startsWith("android_")) {
+            if (call.name == "android_execute_dag") {
+                val steps = call.arguments.optJSONArray("steps")
+                val stepCount = steps?.length() ?: 7
+                val stepKeys = if (steps == null) emptyList() else (0 until steps.length()).mapNotNull { stepIndex ->
+                    val step = steps.optJSONObject(stepIndex) ?: return@mapNotNull null
+                    val action = step.optString("action")
+                    val args = step.optJSONObject("arguments") ?: JSONObject()
+                    controlActionKey(AiPendingToolCall("dag-$stepIndex", action, args))
+                }
+                when {
+                    total + stepCount > 6 -> {
+                        total += stepCount
+                        results[index] = JSONObject().put("status", "LIMIT_REACHED")
+                            .put("summary", "本轮最多允许 6 个控制步骤。")
+                            .put("errorCode", "TOOL_CALL_LIMIT")
+                    }
+                    stepKeys.size != stepCount || stepKeys.toSet().size != stepKeys.size ||
+                        stepKeys.any { it in controlCallsSeen } -> {
+                        total += stepCount
+                        results[index] = JSONObject().put("status", "NOT_STARTED")
+                            .put("summary", "依赖计划包含无效或本轮已请求过的重复控制操作，整组计划已取消。")
+                            .put("errorCode", "DUPLICATE_OR_INVALID_CONTROL_STEP")
+                    }
+                    else -> {
+                        total += stepCount
+                        controlCallsSeen.addAll(stepKeys)
+                        results[index] = AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
+                            updateProgress("AI 提交了依赖计划，正在等待整体审核…")
+                            confirmToolInvocation(title, detail)
+                        }
+                    }
+                }
+                index++
+            } else if (call.name.startsWith("android_")) {
                 var end = index
                 while (end < calls.size && calls[end].name.startsWith("android_")) end++
                 val allowed = mutableListOf<AiPendingToolCall>()
