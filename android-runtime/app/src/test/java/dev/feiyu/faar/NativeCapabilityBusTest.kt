@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
 
 class NativeCapabilityBusTest {
     private fun controlCapability(id: String = "test.control") = AndroidCapability(
@@ -170,6 +172,52 @@ class NativeCapabilityBusTest {
         val result = bus.invoke(CapabilityInvocation("test.throwing.capability", "read"))
 
         assertEquals("CAPABILITY_INSPECTION_FAILED", result.errorCode)
+    }
+
+    @Test
+    fun invocationsForOneAdapterAreSerialized() {
+        val active = AtomicInteger(0)
+        val maximumActive = AtomicInteger(0)
+        val capability = controlCapability().copy(
+            access = CapabilityAccess.READ,
+            risk = RiskLevel.LOW
+        )
+        val adapter = object : NativeCapabilityAdapter {
+            override val info = CapabilityAdapterInfo("test.serial", "Serial adapter", "1")
+            override fun discover() = listOf(capability)
+            override fun inspect(capabilityId: String) =
+                if (capabilityId == capability.id) capability else null
+            override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
+                val now = active.incrementAndGet()
+                maximumActive.updateAndGet { previous -> maxOf(previous, now) }
+                try {
+                    Thread.sleep(60)
+                } finally {
+                    active.decrementAndGet()
+                }
+                return CapabilityInvocationResult(ExecutionStatus.COMPLETED, "ok")
+            }
+        }
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val start = CountDownLatch(1)
+        val first = Thread {
+            start.await()
+            bus.invoke(CapabilityInvocation(capability.id, "snapshot"))
+        }
+        val second = Thread {
+            start.await()
+            bus.invoke(CapabilityInvocation(capability.id, "snapshot"))
+        }
+
+        first.start()
+        second.start()
+        start.countDown()
+        first.join(2_000)
+        second.join(2_000)
+
+        assertFalse(first.isAlive)
+        assertFalse(second.isAlive)
+        assertEquals(1, maximumActive.get())
     }
 
     @Test
