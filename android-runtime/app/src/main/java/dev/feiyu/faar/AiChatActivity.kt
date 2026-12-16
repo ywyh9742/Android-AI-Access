@@ -213,6 +213,7 @@ class AiChatActivity : Activity() {
         val key = AiProviderStore.get(this, id)
         addMessage("你", prompt)
         history.put(JSONObject().put("role", "user").put("content", prompt))
+        trimHistory()
         input.text.clear()
         send.isEnabled = false
         progressMessage = addMessage("FAAR", "正在思考…")
@@ -234,7 +235,7 @@ class AiChatActivity : Activity() {
                 addMessage(names[id] ?: id, answer)
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
-                    while (history.length() > 40) history.remove(0)
+                    trimHistory()
                 } else if (history.length() > 0 &&
                     history.optJSONObject(history.length() - 1)?.optString("role") == "user") {
                     history.remove(history.length() - 1)
@@ -292,6 +293,7 @@ class AiChatActivity : Activity() {
                     .put("tool_choice", JSONObject().put("type", "auto"))
             } else {
                 JSONObject().put("model", model)
+                    .put("max_tokens", 2048)
                     .put("messages", chatMessages)
                     .put("tools", openAiTools)
                     .put("tool_choice", "auto")
@@ -470,6 +472,24 @@ class AiChatActivity : Activity() {
             output.write(buffer, 0, count)
         }
         return output.toString(Charsets.UTF_8.name())
+    }
+
+    private fun trimHistory() {
+        fun characterCount(): Int {
+            var total = 0
+            for (index in 0 until history.length()) {
+                total += history.optJSONObject(index)?.optString("content")?.length ?: 0
+            }
+            return total
+        }
+        while (history.length() > 24 || characterCount() > 60_000) {
+            if (history.length() >= 2) {
+                history.remove(0)
+                history.remove(0)
+            } else {
+                history.remove(0)
+            }
+        }
     }
 
     private fun addMessage(who: String, message: String): View {
