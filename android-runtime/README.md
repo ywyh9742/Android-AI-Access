@@ -41,3 +41,10 @@ The AI chat now receives a fresh, compact runtime context with each request:
 The context is deliberately scoped. Personal files, notification contents, clipboard contents, and screen pixels are not silently uploaded. Screen content still requires the existing explicit capture session and bridge flow. The model is instructed to prefer native capabilities, never assume unavailable permissions, and ask for confirmation before risky/control/data-egress operations.
 
 This release exposes the capability catalogue and device snapshot to the model for grounded assistance. It does not yet implement general-purpose model tool-calling or automatic execution of arbitrary natural-language plans; only operations already implemented by FAAR's adapters and bridges can be performed.
+
+
+## Bluetooth protocol exploration
+
+The Native panel includes a user-driven BLE explorer. It requests Android's Nearby Devices permissions (or fine-location permission on Android 11 and earlier), scans locally, connects to a selected device, enumerates GATT services/characteristics and their properties, reads characteristics that advertise READ, and can subscribe to standard CCCD notifications/indications. It records a bounded set of recent samples as hex and UTF-8 previews.
+
+The BLE capability is registered in the native capability bus and its current session snapshot is included in AI context. AI can compare observations and propose protocol hypotheses and further safe sampling. This initial implementation is read-only: it does not write characteristics, send vendor commands, bypass pairing/encryption, or claim access to undocumented device functions. BLE discovery and GATT enumeration are device- and permission-dependent; this does not imply universal control of Bluetooth accessories.
