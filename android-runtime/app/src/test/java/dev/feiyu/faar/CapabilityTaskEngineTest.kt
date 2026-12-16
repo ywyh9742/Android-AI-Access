@@ -131,6 +131,24 @@ class CapabilityTaskEngineTest {
     }
 
     @Test
+    fun approvalWaitIsBoundedByTheStepTimeout() {
+        val capability = readCapability().copy(access = CapabilityAccess.CONTROL, risk = RiskLevel.HIGH)
+        val adapter = Adapter(capability)
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val task = CapabilityTask("approval-timeout", listOf(
+            CapabilityTaskStep("approval", CapabilityInvocation(capability.id, "control"), timeoutMs = 20L)
+        ), timeoutMs = 1_000L)
+
+        val result = CapabilityTaskEngine(bus).execute(
+            task,
+            approvalProvider = { Thread.sleep(250L); bus.approve(it) }
+        )
+
+        assertEquals(CapabilityTaskStatus.TIMED_OUT, result.status)
+        assertEquals("STEP_TIMEOUT", result.stepResults.single().errorCode)
+        assertEquals(0, adapter.calls)
+    }
+    @Test
     fun rejectsStepTimeoutOutsideSafeBounds() {
         val adapter = Adapter(readCapability())
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
