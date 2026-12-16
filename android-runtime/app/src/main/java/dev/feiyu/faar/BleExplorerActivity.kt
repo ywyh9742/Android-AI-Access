@@ -183,7 +183,12 @@ class BleExplorerActivity : Activity() {
             try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
             BleSessionStore.connected = false
             addLine("正在连接 $name…")
-            gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            val connectedGatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            if (connectedGatt == null) {
+                addLine("Android 未能创建 GATT 连接，请重试。")
+                return
+            }
+            gatt = connectedGatt
         } catch (e: SecurityException) { addLine("连接失败：${e.message}") }
     }
 
@@ -199,6 +204,8 @@ class BleExplorerActivity : Activity() {
                     g.discoverServices()
                 } catch (e: SecurityException) {
                     BleSessionStore.connected = false
+                    if (gatt === g) gatt = null
+                    try { g.disconnect(); g.close() } catch (_: Exception) { }
                     runOnUiThread { addLine("服务发现权限不足：${e.message}") }
                 }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
@@ -208,11 +215,14 @@ class BleExplorerActivity : Activity() {
                 runOnUiThread { addLine("蓝牙设备已断开（status=$status）") }
             } else if (status != BluetoothGatt.GATT_SUCCESS) {
                 BleSessionStore.connected = false
+                if (gatt === g) gatt = null
+                try { g.disconnect(); g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙连接状态异常（status=$status）") }
             }
         }
 
         override fun onServicesDiscovered(g: BluetoothGatt, status: Int) {
+            if (g !== gatt) return
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 runOnUiThread { addLine("GATT 服务发现失败：$status") }
                 return
@@ -253,17 +263,20 @@ class BleExplorerActivity : Activity() {
 
         @Deprecated("Deprecated by Android; retained for API 29 compatibility")
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
+            if (g !== gatt) return
             val value = characteristic.value
             if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
             runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+            if (g !== gatt) return
             if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
             runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
+            if (g !== gatt) return
             runOnUiThread {
                 if (status == BluetoothGatt.GATT_SUCCESS) {
                     addLine("通知订阅已确认：${descriptor.characteristic.uuid}")
@@ -275,12 +288,14 @@ class BleExplorerActivity : Activity() {
         }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
+            if (g !== gatt) return
             recordObservation(characteristic, characteristic.value, "notify")
             runOnUiThread { addLine("通知 ${characteristic.uuid}：${hex(characteristic.value)}") }
         }
 
         @Deprecated("Deprecated by Android; retained for API 29 compatibility")
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
+            if (g !== gatt) return
             recordObservation(characteristic, value, "notify")
             runOnUiThread { addLine("通知 ${characteristic.uuid}：${hex(value)}") }
         }
