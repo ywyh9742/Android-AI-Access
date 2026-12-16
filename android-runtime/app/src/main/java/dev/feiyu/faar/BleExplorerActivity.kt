@@ -69,7 +69,7 @@ class BleExplorerActivity : Activity() {
         handler.removeCallbacks(scanTimeout)
         val scanner = activeScanner
         activeScanner = null
-        if (scanning) try { scanner?.stopScan(scanCallback) } catch (_: SecurityException) { }
+        if (scanning) try { scanner?.stopScan(scanCallback) } catch (_: Exception) { }
         scanning = false
     }
 
@@ -180,7 +180,7 @@ class BleExplorerActivity : Activity() {
         try {
             val previous = gatt
             gatt = null
-            try { previous?.disconnect(); previous?.close() } catch (_: SecurityException) { }
+            try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
             BleSessionStore.connected = false
             addLine("正在连接 $name…")
             gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
@@ -190,7 +190,7 @@ class BleExplorerActivity : Activity() {
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
             if (g !== gatt) {
-                try { g.close() } catch (_: SecurityException) { }
+                try { g.close() } catch (_: Exception) { }
                 return
             }
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
@@ -204,7 +204,7 @@ class BleExplorerActivity : Activity() {
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 BleSessionStore.connected = false
                 if (gatt === g) gatt = null
-                try { g.close() } catch (_: SecurityException) { }
+                try { g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙设备已断开（status=$status）") }
             } else if (status != BluetoothGatt.GATT_SUCCESS) {
                 BleSessionStore.connected = false
@@ -268,7 +268,7 @@ class BleExplorerActivity : Activity() {
                 if (status == BluetoothGatt.GATT_SUCCESS) {
                     addLine("通知订阅已确认：${descriptor.characteristic.uuid}")
                 } else {
-                    try { g.setCharacteristicNotification(descriptor.characteristic, false) } catch (_: SecurityException) { }
+                    try { g.setCharacteristicNotification(descriptor.characteristic, false) } catch (_: Exception) { }
                     addLine("通知订阅失败（status=$status）")
                 }
             }
@@ -352,7 +352,7 @@ class BleExplorerActivity : Activity() {
 
     override fun onDestroy() {
         stopScan()
-        try { gatt?.disconnect(); gatt?.close() } catch (_: SecurityException) {}
+        try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null
         BleSessionStore.connected = false
         super.onDestroy()
