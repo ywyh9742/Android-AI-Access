@@ -43,6 +43,7 @@ class BleExplorerActivity : Activity() {
     private var discoveryTimeout: Runnable? = null
     private var operationTimeout: Runnable? = null
     @Volatile private var pendingGattOperation: String? = null
+    @Volatile private var activeSessionGeneration: Long = -1L
     private val devices = LinkedHashMap<String, BluetoothDevice>()
     private val rows = mutableListOf<String>()
     private var scanning = false
@@ -183,6 +184,7 @@ class BleExplorerActivity : Activity() {
             pendingGattOperation = null
             try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
             BleSessionController.beginConnection(name, device.address)
+            activeSessionGeneration = BleSessionController.sessionGeneration()
             addLine("正在连接 $name…")
             val connectedGatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
             if (connectedGatt == null) {
@@ -195,9 +197,12 @@ class BleExplorerActivity : Activity() {
         } catch (e: Exception) { addLine("连接失败：${e.message}") }
     }
 
+    private fun isCurrentGatt(candidate: BluetoothGatt): Boolean =
+        candidate === gatt && activeSessionGeneration == BleSessionController.sessionGeneration()
+
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
-            if (g !== gatt) {
+            if (!isCurrentGatt(g)) {
                 try { g.close() } catch (_: Exception) { }
                 return
             }
@@ -293,7 +298,7 @@ class BleExplorerActivity : Activity() {
                 }
             } catch (error: Exception) {
                 BleSessionController.updateConnectionState(false)
-                runOnUiThread { if (g === gatt) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
+                runOnUiThread { if (isCurrentGatt(g)) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
             }
         }
 
@@ -390,7 +395,7 @@ class BleExplorerActivity : Activity() {
         // A fast device may connect before connectGatt returns to the caller.
         if (BleSessionController.connected || target !== gatt) return
         val timeout = Runnable {
-            if (target === gatt) {
+            if (isCurrentGatt(target)) {
                 gatt = null; pendingGattOperation = null
                 BleSessionController.updateConnectionState(false)
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
@@ -418,7 +423,7 @@ class BleExplorerActivity : Activity() {
     }
 
     private fun beginGattOperation(target: BluetoothGatt, label: String): Boolean {
-        if (target !== gatt) { addLine("连接已变化，请重新选择设备。"); return false }
+        if (!isCurrentGatt(target)) { addLine("连接已变化，请重新选择设备。"); return false }
         if (pendingGattOperation != null) { addLine("另一项 GATT 操作仍在执行，请稍后重试。"); return false }
         pendingGattOperation = label
         clearOperationTimeout()
@@ -485,8 +490,10 @@ class BleExplorerActivity : Activity() {
         clearGattTimeouts()
         pendingGattOperation = null
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
+        val closingGeneration = activeSessionGeneration
         gatt = null
-        BleSessionController.updateConnectionState(false)
+        if (closingGeneration >= 0L) BleSessionController.endSession(closingGeneration)
+        activeSessionGeneration = -1L
         super.onDestroy()
     }
 }
