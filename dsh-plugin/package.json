@@ -1,7 +1,7 @@
 {
   "name": "dsh-faar-android-runtime",
-  "version": "0.2.1",
-  "description": "DSH connector for FAAR Android screen video and accessibility control",
+  "version": "0.3.0",
+  "description": "DSH connector for FAAR Android native capabilities, H.264 screen video, and specialist-first Bluetooth protocol analysis",
   "type": "module",
   "main": "index.js",
   "exports": "./index.js",
@@ -21,7 +21,8 @@
     "screen-stream",
     "h264",
     "accessibility",
-    "faar"
+    "faar",
+    "bluetooth"
   ],
   "scripts": {
     "test": "node --test test.mjs bluetooth.test.mjs"
