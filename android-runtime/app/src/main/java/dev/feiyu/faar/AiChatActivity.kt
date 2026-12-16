@@ -24,6 +24,7 @@ class AiChatActivity : Activity() {
     }
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var messagesView: LinearLayout
+    private lateinit var messageScroll: ScrollView
     private lateinit var input: EditText
     private lateinit var send: Button
     private lateinit var providerSelect: Spinner
@@ -55,13 +56,13 @@ class AiChatActivity : Activity() {
         providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { names[it] ?: it })
         root.addView(providerSelect)
-        val scroll = ScrollView(this).apply { isFillViewport = true }
+        messageScroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
         messagesView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(3), dp(10), dp(3), dp(10))
         }
-        scroll.addView(messagesView)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        messageScroll.addView(messagesView)
+        root.addView(messageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
         input = EditText(this).apply {
             hint = "输入消息…"
             setTextColor(primary); setHintTextColor(muted)
@@ -126,7 +127,7 @@ class AiChatActivity : Activity() {
         }
         require(model.isNotBlank() && key.isNotBlank()) { "请检查 API 地址、模型 ID 和 API Key" }
         val connection = (URL(base.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; connectTimeout = 20000; readTimeout = 90000; doOutput = true
+            requestMethod = "POST"; connectTimeout = 15000; readTimeout = 60000; doOutput = true; instanceFollowRedirects = false
             setRequestProperty("Content-Type", "application/json")
             setRequestProperty("Authorization", "Bearer $key")
         }
@@ -140,8 +141,9 @@ class AiChatActivity : Activity() {
             for (i in 0 until messages.length()) body.getJSONArray("messages").put(messages.getJSONObject(i))
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
+            if (code in 300..399) throw IllegalStateException("服务端要求跳转（HTTP $code），已阻止自动跳转以保护 API Key")
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val response = stream.bufferedReader().use { it.readText() }
+            val response = stream.bufferedReader().use { it.readText().take(1024 * 1024) }
             if (code !in 200..299) throw IllegalStateException("HTTP $code：${response.take(400)}")
             JSONObject(response).getJSONArray("choices").getJSONObject(0)
                 .getJSONObject("message").optString("content", "模型没有返回文本")
@@ -149,14 +151,29 @@ class AiChatActivity : Activity() {
     }
 
     private fun addMessage(who: String, message: String) {
-        val item = text("$who\n$message", 13f, if (who == "你") primary else muted)
-        item.setPadding(dp(13), dp(10), dp(13), dp(10))
-        item.background = android.graphics.drawable.GradientDrawable().apply {
-            setColor(if (who == "你") Color.rgb(30, 48, 70) else panel)
-            cornerRadius = dp(13).toFloat()
+        val isUser = who == "你"
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = if (isUser) Gravity.END else Gravity.START
+            setPadding(dp(2), dp(5), dp(2), dp(7))
         }
-        val params = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) }
-        messagesView.addView(item, params)
+        row.addView(text(who, 10f, if (isUser) accent else muted, true))
+        val bubble = TextView(this).apply {
+            text = message
+            textSize = 14f
+            setTextColor(primary)
+            setLineSpacing(dp(3).toFloat(), 1f)
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(if (isUser) Color.rgb(35, 53, 74) else panel)
+                cornerRadius = dp(17).toFloat()
+            }
+        }
+        row.addView(bubble, LinearLayout.LayoutParams(
+            (resources.displayMetrics.widthPixels * 0.86f).toInt().coerceAtMost(dp(520)), -2
+        ))
+        messagesView.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
+        messageScroll.post { messageScroll.fullScroll(View.FOCUS_DOWN) }
     }
 
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
