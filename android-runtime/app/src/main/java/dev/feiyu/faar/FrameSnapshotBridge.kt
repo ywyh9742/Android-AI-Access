@@ -150,13 +150,19 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                         clientSlots.release()
                         continue
                     }
-                    Thread({
-                        try { sendLatest(socket) }
-                        finally {
-                            clientSockets.remove(socket)
-                            clientSlots.release()
-                        }
-                    }, "FAAR-Frame-Snapshot-Client").start()
+                    try {
+                        Thread({
+                            try { sendLatest(socket) }
+                            finally {
+                                clientSockets.remove(socket)
+                                clientSlots.release()
+                            }
+                        }, "FAAR-Frame-Snapshot-Client").start()
+                    } catch (_: Exception) {
+                        clientSockets.remove(socket)
+                        clientSlots.release()
+                        try { socket.close() } catch (_: Exception) { }
+                    }
                 }
             } catch (_: Exception) {
                 // The service owns listener lifecycle; close() interrupts accept().
@@ -199,13 +205,21 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     private fun toNv21(image: Image): ByteArray {
         val w = image.width
         val h = image.height
-        val out = ByteArray(w * h * 3 / 2)
+        require(w > 0 && h > 0 && w % 2 == 0 && h % 2 == 0) {
+            "YUV snapshot dimensions must be positive and even."
+        }
+        val out = ByteArray(Math.multiplyExact(w, h) * 3 / 2)
         val planes = image.planes
+        require(planes.size >= 3) { "YUV snapshot must contain three planes." }
         val yPlane = planes[0]
         val yBuffer = yPlane.buffer
+        val yBase = yBuffer.position()
+        val yLast = yBase.toLong() + (h - 1L) * yPlane.rowStride +
+            (w - 1L) * yPlane.pixelStride
+        require(yLast < yBuffer.limit()) { "Y plane buffer is shorter than its declared strides." }
         var offset = 0
         for (row in 0 until h) {
-            val rowStart = row * yPlane.rowStride
+            val rowStart = yBase + row * yPlane.rowStride
             for (col in 0 until w) {
                 out[offset++] = yBuffer.get(rowStart + col * yPlane.pixelStride)
             }
@@ -214,16 +228,26 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         val vPlane = planes[2]
         val uBuffer = uPlane.buffer
         val vBuffer = vPlane.buffer
+        val uBase = uBuffer.position()
+        val vBase = vBuffer.position()
         val chromaWidth = w / 2
         val chromaHeight = h / 2
+        val uLast = uBase.toLong() + (chromaHeight - 1L) * uPlane.rowStride +
+            (chromaWidth - 1L) * uPlane.pixelStride
+        val vLast = vBase.toLong() + (chromaHeight - 1L) * vPlane.rowStride +
+            (chromaWidth - 1L) * vPlane.pixelStride
+        require(uLast < uBuffer.limit() && vLast < vBuffer.limit()) {
+            "Chroma plane buffer is shorter than its declared strides."
+        }
         for (row in 0 until chromaHeight) {
-            val uRow = row * uPlane.rowStride
-            val vRow = row * vPlane.rowStride
+            val uRow = uBase + row * uPlane.rowStride
+            val vRow = vBase + row * vPlane.rowStride
             for (col in 0 until chromaWidth) {
                 out[offset++] = vBuffer.get(vRow + col * vPlane.pixelStride)
                 out[offset++] = uBuffer.get(uRow + col * uPlane.pixelStride)
             }
         }
+        check(offset == out.size) { "Unexpected YUV-to-NV21 output size." }
         return out
     }
 
