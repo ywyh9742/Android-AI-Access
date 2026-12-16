@@ -29,6 +29,7 @@ class AiChatActivity : Activity() {
     private lateinit var input: EditText
     private lateinit var send: Button
     private lateinit var providerSelect: Spinner
+    private var progressMessage: View? = null
     private val history = JSONArray()
     private val ids = mutableListOf<String>()
     private val names = mapOf(
@@ -161,6 +162,29 @@ class AiChatActivity : Activity() {
         setContentView(root)
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (::providerSelect.isInitialized) refreshProviders()
+    }
+
+    private fun refreshProviders() {
+        val previous = ids.getOrNull(providerSelect.selectedItemPosition)
+        ids.clear()
+        val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+        ids.addAll(names.keys.filter { id ->
+            (prefs.getString(id + "_base", "") ?: "").isNotBlank() &&
+                (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
+                AiProviderStore.get(this, id).isNotBlank()
+        })
+        providerSelect.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_dropdown_item,
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { names[it] ?: it }
+        )
+        val selected = previous?.let { ids.indexOf(it) } ?: -1
+        if (selected >= 0) providerSelect.setSelection(selected)
+    }
+
     private fun sendMessage() {
         val prompt = input.text.toString().trim()
         if (prompt.isBlank()) return
@@ -174,18 +198,30 @@ class AiChatActivity : Activity() {
         history.put(JSONObject().put("role", "user").put("content", prompt))
         input.text.clear()
         send.isEnabled = false
-        addMessage("FAAR", "正在连接模型…")
+        progressMessage = addMessage("FAAR", "正在思考…")
+        val requestHistory = JSONArray(history.toString())
         worker.execute {
-            val answer = try { requestModel(base, model, key, history) }
+            val answer = try { requestModel(base, model, key, requestHistory) }
             catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
             AuditLog.record(this, names[id] ?: id, "模型对话", if (answer.startsWith("请求失败：")) "失败" else "完成",
                 "模型：$model")
             runOnUiThread {
-                val last = messagesView.getChildAt(messagesView.childCount - 1)
-                if (last is TextView && last.text.toString().startsWith("FAAR\n正在连接模型")) messagesView.removeView(last)
+                if (isFinishing || isDestroyed) {
+                    sending.set(false)
+                    return@runOnUiThread
+                }
+                progressMessage?.let { messagesView.removeView(it) }
+                progressMessage = null
                 addMessage(names[id] ?: id, answer)
-                if (!answer.startsWith("请求失败：")) history.put(JSONObject().put("role", "assistant").put("content", answer))
+                if (!answer.startsWith("请求失败：")) {
+                    history.put(JSONObject().put("role", "assistant").put("content", answer))
+                    while (history.length() > 40) history.remove(0)
+                } else if (history.length() > 0 &&
+                    history.optJSONObject(history.length() - 1)?.optString("role") == "user") {
+                    history.remove(history.length() - 1)
+                }
                 send.isEnabled = true
+                sending.set(false)
             }
         }
     }
@@ -215,8 +251,8 @@ class AiChatActivity : Activity() {
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
             if (code in 300..399) throw IllegalStateException("服务端要求跳转（HTTP $code），已阻止自动跳转以保护 API Key")
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-                ?: throw IllegalStateException("服务商没有返回错误详情")
+            val stream = if (code in 200..299) connection.inputStream
+                else (connection.errorStream ?: throw IllegalStateException("服务商没有返回错误详情"))
             val response = stream.use { readBounded(it, 1024 * 1024) }
             if (code !in 200..299) throw IllegalStateException("HTTP $code：${response.take(400)}")
             JSONObject(response).getJSONArray("choices").getJSONObject(0)
@@ -236,7 +272,7 @@ class AiChatActivity : Activity() {
         return output.toString(Charsets.UTF_8.name())
     }
 
-    private fun addMessage(who: String, message: String) {
+    private fun addMessage(who: String, message: String): View {
         val isUser = who == "你"
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -260,6 +296,7 @@ class AiChatActivity : Activity() {
         ))
         messagesView.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
         messageScroll.post { messageScroll.fullScroll(View.FOCUS_DOWN) }
+        return row
     }
 
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
