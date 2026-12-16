@@ -12,7 +12,7 @@ object NativeCapabilityRuntime {
     fun initialize(context: android.content.Context): NativeCapabilityBus {
         instance?.let { return it }
         return NativeCapabilityBus().also { bus ->
-            bus.registerAdapter(AndroidInteractionAdapter())
+            bus.registerAdapter(AndroidInteractionAdapter(context.applicationContext))
             bus.registerAdapter(AndroidDeviceAdapter(context.applicationContext))
             bus.registerAdapter(BluetoothCapabilityAdapter(context.applicationContext))
             instance = bus
