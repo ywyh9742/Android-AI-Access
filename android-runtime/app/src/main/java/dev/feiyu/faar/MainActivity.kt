@@ -77,7 +77,7 @@ class MainActivity:Activity() {
  private var agreementViewed=false
  private var agreementAccepted=false
  private var bg=Color.BLACK; private var panel=Color.rgb(18,18,18)
- private var accent=Color.rgb(130,183,245); private var muted=Color.rgb(180,180,180); private var primary=primary
+ private var accent=Color.rgb(130,183,245); private var muted=Color.rgb(180,180,180); private var primary = Color.WHITE
  private fun applyPalette() {
   val p=FaarAppearance.resolve(this)
   bg=p.background; panel=p.surface; accent=p.accent; muted=p.muted; primary=p.text
