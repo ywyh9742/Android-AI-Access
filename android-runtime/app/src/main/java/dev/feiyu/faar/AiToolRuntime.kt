@@ -112,10 +112,10 @@ object AiToolRuntime {
             when (name) {
                 "voice_get_status" -> {
                     if (!VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
-                    JSONObject()
-                        .put("status", "COMPLETED")
-                        .put("summary", if (VoiceOutputEngine.isReady()) "Android native TTS is ready." else "Android native TTS is not ready; check the system speech engine and installed Chinese voice data.")
-                        .put("output", JSONObject().put("ready", VoiceOutputEngine.isReady()).put("error", VoiceOutputEngine.error()))
+                    val status = NativeCapabilityRuntime.initialize(context).invoke(
+                        CapabilityInvocation(VoiceOutputAdapter.VOICE_STATUS, "status")
+                    )
+                    resultJson(status.status.name, status.summary, JSONObject(status.output), status.errorCode)
                 }
                 "android_speak" -> {
                     val phrase = arguments.optString("text", "").trim()
@@ -126,22 +126,24 @@ object AiToolRuntime {
                             VoiceOutputEngine.initialize(context)
                             resultJson("NOT_STARTED", VoiceOutputEngine.error() ?: "Android TTS is still initializing. Check the system speech engine and try again later.", JSONObject(), "VOICE_UNAVAILABLE")
                         }
-                        !confirm("使用安卓原生语音播报", "将通过系统 TTS 播报以下文本，并遵循当前系统音频路由（扬声器或已连接的蓝牙音频设备）：\n\n" + phrase.take(1000)) -> {
-                            try { AuditLog.record(context, "本机 AI", "android_speak", "DENIED", "用户拒绝语音播报") } catch (_: Exception) { }
-                            resultJson("NOT_STARTED", "The user declined native speech output.", JSONObject(), "USER_DENIED")
-                        }
-                        else -> {
-                            val ok = VoiceOutputEngine.speak(phrase)
-                            try { AuditLog.record(context, "本机 AI", "android_speak", if (ok) "COMPLETED" else "FAILED", "已请求系统 TTS 播报") } catch (_: Exception) { }
-                            resultJson(if (ok) "COMPLETED" else "FAILED", if (ok) "Android native speech was queued." else VoiceOutputEngine.error() ?: "Android TTS rejected the request.", JSONObject(), if (ok) null else "VOICE_OUTPUT_FAILED")
-                        }
+                        else -> executeApprovedVoice(
+                            context,
+                            "android_speak",
+                            CapabilityInvocation(VoiceOutputAdapter.VOICE_OUTPUT, "speak", input = mapOf("text" to phrase)),
+                            "使用安卓原生语音播报",
+                            "将通过系统 TTS 播报以下文本，并遵循当前系统音频路由（扬声器或已连接的蓝牙音频设备）：\n\n" + phrase.take(1000),
+                            confirm
+                        )
                     }
                 }
-                "android_speak_stop" -> {
-                    val ok = VoiceOutputEngine.stop()
-                    try { AuditLog.record(context, "本机 AI", "android_speak_stop", if (ok) "COMPLETED" else "FAILED", "停止系统 TTS 播报") } catch (_: Exception) { }
-                    resultJson(if (ok) "COMPLETED" else "FAILED", if (ok) "Stopped native speech output." else "No active TTS playback or system TTS unavailable.", JSONObject(), if (ok) null else "VOICE_STOP_UNAVAILABLE")
-                }
+                "android_speak_stop" -> executeApprovedVoice(
+                    context,
+                    "android_speak_stop",
+                    CapabilityInvocation(VoiceOutputAdapter.VOICE_OUTPUT, "stop"),
+                    "停止安卓原生语音播报",
+                    "将立即停止 FAAR 当前正在播放的系统 TTS 音频。",
+                    confirm
+                )
                 "device_get_snapshot" -> {
                     if (!confirm("向 AI 提供设备状态", "将把电池电量、温度等级、可用内存/存储、网络类型和屏幕方向发送给当前 AI 服务商。不会发送网络地址、SSID 或文件内容。")) {
                         try { AuditLog.record(context, "本机 AI", "device_get_snapshot", "DENIED", "用户拒绝设备状态外发") } catch (_: Exception) { }
@@ -688,6 +690,31 @@ object AiToolRuntime {
             .put("durationMs", JSONObject().put("type", "integer").put("description", "Duration from 80 to 2000 milliseconds; defaults to 350.")))
         .put("required", JSONArray().put("x1").put("y1").put("x2").put("y2"))
         .put("additionalProperties", false)
+
+    private fun executeApprovedVoice(
+        context: Context,
+        toolName: String,
+        invocation: CapabilityInvocation,
+        title: String,
+        detail: String,
+        confirm: (String, String) -> Boolean
+    ): JSONObject {
+        if (!confirm(title, detail)) {
+            try { AuditLog.record(context, "本机 AI", toolName, "DENIED", "用户拒绝语音操作") } catch (_: Exception) { }
+            return resultJson("NOT_STARTED", "The user denied this one-time voice operation.", JSONObject(), "USER_DENIED")
+        }
+        val bus = NativeCapabilityRuntime.initialize(context)
+        val result = try {
+            val approval = bus.approve(invocation)
+            bus.invoke(invocation, approval)
+        } catch (error: IllegalArgumentException) {
+            return resultJson("NOT_STARTED", error.message ?: "Voice operation is not available.", JSONObject(), "VOICE_CAPABILITY_UNAVAILABLE")
+        } catch (error: IllegalStateException) {
+            return resultJson("NOT_STARTED", error.message ?: "Voice operation is not available.", JSONObject(), "VOICE_CAPABILITY_UNAVAILABLE")
+        }
+        try { AuditLog.record(context, "本机 AI", toolName, result.status.name, result.errorCode ?: result.summary) } catch (_: Exception) { }
+        return resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+    }
 
     private fun executeApprovedIntent(
         context: Context,
