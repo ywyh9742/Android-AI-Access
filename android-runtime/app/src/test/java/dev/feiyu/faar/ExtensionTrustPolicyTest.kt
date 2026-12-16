@@ -83,4 +83,38 @@ class ExtensionTrustPolicyTest {
         )
         assertEquals(ExtensionVerificationStatus.REJECTED, policy().verify(changed, artifact).status)
     }
+
+    @Test
+    fun semanticVersionPrecedenceHandlesPrereleaseAndBuildMetadata() {
+        val prereleasePolicy = ExtensionTrustPolicy(
+            runtimeApiVersion = "1.0.0-rc.10",
+            trustedSigners = mapOf("test-signer" to pair.public),
+            supportedCapabilityIds = setOf("android.device.snapshot")
+        )
+        assertEquals(ExtensionVerificationStatus.VERIFIED,
+            prereleasePolicy.verify(signedManifest(minApi = "1.0.0-rc.2", maxApi = "1.0.0"), artifact))
+        assertEquals(ExtensionVerificationStatus.REJECTED,
+            prereleasePolicy.verify(signedManifest(minApi = "1.0.0-rc.11", maxApi = "1.0.0"), artifact))
+
+        val buildMetadataPolicy = ExtensionTrustPolicy(
+            runtimeApiVersion = "1.5.0+runtime.2",
+            trustedSigners = mapOf("test-signer" to pair.public),
+            supportedCapabilityIds = setOf("android.device.snapshot")
+        )
+        assertEquals(ExtensionVerificationStatus.VERIFIED,
+            buildMetadataPolicy.verify(
+                signedManifest(minApi = "1.5.0+manifest.1", maxApi = "1.5.0+manifest.9"), artifact
+            ))
+    }
+
+    @Test
+    fun rejectsInvalidPrereleaseNumericIdentifiersAndSignerIds() {
+        assertEquals(ExtensionVerificationStatus.REJECTED,
+            policy().verify(signedManifest().copy(version = "1.2.0-rc.01"), artifact))
+        assertEquals(ExtensionVerificationStatus.REJECTED,
+            policy().verify(signedManifest().copy(signerId = "../test-signer"), artifact))
+        assertEquals(ExtensionVerificationStatus.REJECTED,
+            policy().verify(signedManifest().copy(signatureBase64 = " "), artifact))
+    }
+
 }
