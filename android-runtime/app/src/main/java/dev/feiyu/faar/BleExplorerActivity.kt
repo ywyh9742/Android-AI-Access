@@ -186,7 +186,7 @@ class BleExplorerActivity : Activity() {
             BleSessionController.beginConnection(name, device.address)
             activeSessionGeneration = BleSessionController.sessionGeneration()
             addLine("正在连接 $name…")
-            val connectedGatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
+            val connectedGatt = device.connectGatt(this, false, createGattCallback(activeSessionGeneration), BluetoothDevice.TRANSPORT_LE)
             if (connectedGatt == null) {
                 BleSessionController.updateConnectionState(false)
                 addLine("Android 未能创建 GATT 连接，请重试。")
@@ -197,12 +197,13 @@ class BleExplorerActivity : Activity() {
         } catch (e: Exception) { addLine("连接失败：${e.message}") }
     }
 
-    private fun isCurrentGatt(candidate: BluetoothGatt): Boolean =
-        candidate === gatt && activeSessionGeneration == BleSessionController.sessionGeneration()
+    private fun isCurrentGatt(candidate: BluetoothGatt, expectedGeneration: Long = activeSessionGeneration): Boolean =
+        expectedGeneration >= 0L && expectedGeneration == activeSessionGeneration &&
+            expectedGeneration == BleSessionController.sessionGeneration() && (candidate === gatt || gatt == null)
 
-    private val gattCallback = object : BluetoothGattCallback() {
+    private fun createGattCallback(expectedGeneration: Long) = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
-            if (!isCurrentGatt(g)) {
+            if (!isCurrentGatt(g, expectedGeneration)) {
                 try { g.close() } catch (_: Exception) { }
                 return
             }
@@ -298,7 +299,7 @@ class BleExplorerActivity : Activity() {
                 }
             } catch (error: Exception) {
                 BleSessionController.updateConnectionState(false)
-                runOnUiThread { if (isCurrentGatt(g)) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
+                runOnUiThread { if (isCurrentGatt(g, expectedGeneration)) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
             }
         }
 
