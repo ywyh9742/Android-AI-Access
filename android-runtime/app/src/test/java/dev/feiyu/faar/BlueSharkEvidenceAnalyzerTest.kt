@@ -38,6 +38,7 @@ class BlueSharkEvidenceAnalyzerTest {
         assertTrue(result.contains("NOTIFY=1"))
         assertTrue(result.contains("WRITE_REQUEST=1"))
         assertTrue(result.contains("payload=010203"))
+        assertTrue(result.contains("本机标准解码"))
         assertTrue(result.contains("tested | 180F / 2A19 | payload=0102"))
         assertFalse(result.contains("observed |"))
         assertFalse(result.contains("synthetic |"))
