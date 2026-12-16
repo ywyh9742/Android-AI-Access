@@ -92,7 +92,7 @@ class FaarHomeActivity : Activity() {
   val captureReady=ProjectionService.isRunning
   val bridgeReady=BridgeServer.isRunning()
   val aiPrefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
-  val aiConfigured=listOf("deepseek","qwen","zhipu","moonshot","siliconflow","volcengine","openai","gemini","custom").any { id -> aiPrefs.getString(id+"_base","")?.isNotBlank()==true && aiPrefs.getString(id+"_model","")?.isNotBlank()==true && AiProviderStore.get(this,id).isNotBlank() }
+  val aiConfigured=listOf("deepseek","qwen","zhipu","moonshot","siliconflow","volcengine","tencent","openai","anthropic","gemini","custom").any { id -> aiPrefs.getString(id+"_base","")?.isNotBlank()==true && aiPrefs.getString(id+"_model","")?.isNotBlank()==true && AiProviderStore.get(this,id).isNotBlank() }
   val next=when {
    !accessibilityReady -> 1
    !batteryReady -> 2
