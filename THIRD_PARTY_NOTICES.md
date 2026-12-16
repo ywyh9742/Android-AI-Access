@@ -6,7 +6,7 @@ This file records the third-party components currently declared by the Android r
 
 | Component | Version / scope | License or terms | Use |
 |---|---|---|---|
-| Nordic Semiconductor Android BLE Library | `no.nordicsemi.android:ble:2.11.0` | BSD 3-Clause | Android BLE connection/session helper dependency. Retain the upstream copyright, conditions and disclaimer in redistributed source/binary notices. |
+| Nordic Semiconductor Android BLE Library | `no.nordicsemi.android:ble:2.11.0` | BSD 3-Clause | Declared dependency; the current active GATT session owner is Android's native BluetoothGatt API and no direct Nordic API imports were found in the current source audit. Do not count Nordic as an active runtime adapter until it is wired and tested. Retain the upstream copyright, conditions and disclaimer if the dependency is redistributed. |
 | Apache PDFBox Android | `com.tom-roush:pdfbox-android:2.0.27.0` | Apache-2.0; see upstream LICENSE and NOTICE, including notices for bundled subcomponents | Local PDF text extraction. |
 | Google ML Kit Chinese Text Recognition | `com.google.mlkit:text-recognition-chinese:16.0.1` | Google ML Kit Terms of Service and Google APIs Terms; not an OSI open-source license | Bundled on-device OCR model. Google describes ML Kit as a no-cost SDK and states image/text processing occurs on-device; SDK may contact Google for updates/compatibility and sends usage/performance metrics. Include appropriate privacy disclosures and comply with the current terms. |
 | JSON-java | `org.json:json:20240303` (test scope) | Public domain | JVM test support only; not a production APK dependency. |
