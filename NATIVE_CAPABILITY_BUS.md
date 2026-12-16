@@ -73,7 +73,7 @@ The adapters call existing Android services and APIs; they do not replace the lo
 - App launch and supported Settings navigation are implemented through `AndroidDeviceAdapter`, but arbitrary Intent dispatch is deliberately not exposed.
 - BLE scanning, connection, GATT enumeration, characteristic reads and notification subscriptions remain user-initiated in `BleExplorerActivity`. AI only receives the already-collected bounded session snapshot; AI-orchestrated BLE actions are not implemented.
 - Generic document-provider selection, share receive/send, notification access, sensor access and third-party plugin loading are not implemented. Optional privileged/vendor adapters, signature verification and runtime isolation also remain future work.
-- The DSH plugin is a separate bridge integration for status, latest-frame inspection, tap and swipe; it does not automatically inherit the in-app AI confirmation dialog. Its paired-automation consent is a separate explicit, session-wide gate.
+- The DSH plugin is a separate bridge integration for status, latest-frame inspection, tap and swipe; it does not automatically inherit the in-app AI confirmation dialog. Its paired-automation consent is a separate explicit, session-wide gate. The H.264 capture path is treated as primary; JPEG frame snapshots, command bridge and TTS are reported as independent optional services so failure in an auxiliary service does not tear down video capture.
 
 The bus is an architectural foundation, not evidence that every Android subsystem is available. The fixed AI tool layer is a consumer of existing capabilities, not proof of a complete general-purpose action planner. A cloud build and emulator smoke test do not establish hardware verification.
 

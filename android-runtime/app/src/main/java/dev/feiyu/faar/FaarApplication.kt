@@ -27,7 +27,7 @@ class FaarApplication : Application() {
                 error.printStackTrace(PrintWriter(writer))
                 val report = buildString {
                     appendLine("FAAR crash report")
-                    appendLine("version=0.2.1")
+                    appendLine("version=${BuildConfig.VERSION_NAME}")
                     appendLine("android=${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})")
                     appendLine("device=${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
                     appendLine("thread=${thread.name}")

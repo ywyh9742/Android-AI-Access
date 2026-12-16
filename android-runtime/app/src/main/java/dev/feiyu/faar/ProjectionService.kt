@@ -34,6 +34,7 @@ class ProjectionService:Service() {
   const val EXTRA_RESULT_CODE="result_code"; const val EXTRA_RESULT_DATA="result_data"
   private const val CHANNEL="faar_projection"; private const val PORT=18765
   @Volatile var isRunning=false; private set
+  @Volatile var frameSnapshotAvailable=false; private set
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -88,7 +89,15 @@ class ProjectionService:Service() {
    projection?.registerCallback(object:MediaProjection.Callback() {
     override fun onStop() { stopSelf() }
    },Handler(Looper.getMainLooper()))
-   startEncoder(); startVideoServer(); BridgeServer.start(this); isRunning=true
+   startEncoder()
+   startVideoServer()
+   try { BridgeServer.start(this) }
+   catch (error: Exception) {
+    // The command bridge is an auxiliary integration; preserve the primary
+    // H.264 capture session and report its degraded state instead of crashing.
+    AuditLog.record(this,"命令桥接","启动失败",error.message ?: error.javaClass.simpleName)
+   }
+   isRunning=true
   } catch(error:Exception) {
    AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName)
    stopSelf()
@@ -96,7 +105,14 @@ class ProjectionService:Service() {
   return START_NOT_STICKY
  }
  private fun startEncoder() {
-  frameBridge=FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
+  frameBridge=try {
+   FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
+  } catch(error:Exception) {
+   // JPEG snapshots are auxiliary to the primary H.264 stream.
+   AuditLog.record(this,"帧快照桥接","启动失败",error.message ?: error.javaClass.simpleName)
+   null
+  }
+  frameSnapshotAvailable=frameBridge!=null
   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
    setInteger(MediaFormat.KEY_BIT_RATE,targetBitrate); setInteger(MediaFormat.KEY_FRAME_RATE,targetFps); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
@@ -198,7 +214,7 @@ class ProjectionService:Service() {
  override fun onDestroy() {
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
-  isRunning=false; running.set(false); BridgeServer.stop(); frameBridge?.stop(); frameBridge=null
+  isRunning=false; frameSnapshotAvailable=false; running.set(false); BridgeServer.stop(); frameBridge?.stop(); frameBridge=null
   videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}
   try { display?.release() } catch(_:Exception) {}; try { projection?.stop() } catch(_:Exception) {}
   try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}

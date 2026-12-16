@@ -26,7 +26,14 @@ class BridgeServer private constructor(private val context: Context) {
             if (instance?.running?.get() == true) return
             val server = BridgeServer(context.applicationContext)
             try {
-                if (server.voiceAllowed()) VoiceOutputEngine.initialize(context.applicationContext)
+                if (server.voiceAllowed()) {
+                    try { VoiceOutputEngine.initialize(context.applicationContext) }
+                    catch (error: Exception) {
+                        // Optional TTS must never prevent the command/video bridge from starting.
+                        VoiceOutputEngine.shutdown()
+                        AuditLog.record(context, "语音引擎", "初始化失败", error.javaClass.simpleName)
+                    }
+                }
                 server.startInternal()
                 instance = server
             } catch (error: Exception) {
@@ -168,6 +175,8 @@ class BridgeServer private constructor(private val context: Context) {
         return when (request.optString("action")) {
             "status" -> JSONObject().put("ok", true)
                 .put("video", ProjectionService.isRunning)
+                .put("frameSnapshot", ProjectionService.frameSnapshotAvailable)
+                .put("commandBridge", isRunning())
                 .put("accessibility", FaarAccessibilityService.active != null)
                 .put("automationAllowed", automationAllowed())
                 .put("videoPort", 18765)
