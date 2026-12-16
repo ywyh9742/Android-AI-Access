@@ -99,3 +99,9 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 
 - OpenAI-compatible providers expose a `测试连接并获取模型列表` action in their configuration page. FAAR requests `GET {baseUrl}/models`, limits the response to 256 KiB and offers returned model IDs for selection.
 - This is discovery only: a successful `/models` response does not guarantee that the selected model supports vision, tool calling or the exact request options used by FAAR. Anthropic and Gemini keep their protocol-specific request adapters.
+
+## Machine-first BLE decoding
+
+- FAAR locally decodes standard GATT values when UUID and payload length match the Bluetooth SIG format: Battery Level (2A19), Temperature (2A6E), Humidity (2A6F), Heart Rate Measurement (2A37), Body Sensor Location (2A38), and common Device Information strings.
+- Unknown/proprietary values remain raw hex observations with UUID and source metadata. FAAR does not invent semantics from unknown bytes. AI is only used after the local report is available and the user explicitly approves sending the attachment.
+- ChimeraBLE JSONL exports are accepted as passive evidence (bounded to 256 KiB / 512 lines). The parser ignores active/security event types and never invokes cloning, spoofing, MITM or write operations. ChimeraBLE itself is GPL-3.0-or-later and is not bundled; only its public JSONL event format is parsed independently.
