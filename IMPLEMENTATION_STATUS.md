@@ -62,7 +62,7 @@ Implement Android Share Intent receive and Storage Access Framework file selecti
 The bounded sequential task engine now exists above the bus, including cancellation, approval callbacks and optional postcondition verification. Durable task persistence, dependency/branch graphs, dry-run simulation, compensating rollback and a user-facing planner remain unimplemented. Do not claim that a dispatched gesture means the task succeeded.
 
 ### 4. Collaboration and audit
-The collaboration room uses a separate provider path. Provider parity, structured handoff, evidence-linked debate, budgets, interruption/resume and full audit coverage remain incomplete.
+The collaboration room now bounds each phase to 120 seconds. If first-round providers do not return by the deadline, their entries are marked `TIMED_OUT`, recorded locally and skipped before cross-review; the same applies to second-round reviews. Active HTTP connections are disconnected at the phase deadline, and the executor can run all six permitted participants concurrently so queued peers are not starved. Provider parity, structured evidence handoff, durable interruption/resume and full audit coverage remain incomplete.
 
 ### 5. Extension ecosystem
 A manifest/artifact verification primitive now exists, but production signer keys, official catalogue, download/install flow, isolated execution, permission grant UI, compatibility test harness and revocation are still missing. Keep the core independent and do not execute downloaded extensions before the full trust boundary exists.
