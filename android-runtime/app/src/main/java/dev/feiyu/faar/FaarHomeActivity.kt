@@ -392,7 +392,7 @@ class FaarHomeActivity : Activity() {
      McpConnectorStore.save(this@FaarHomeActivity,id,name,endpoint,token,tools)
      runOnUiThread { if(!isFinishing && !isDestroyed) { show("plugins"); dialog("MCP 连接成功","已发现 " + tools.size + " 个工具。AI 每次调用外部工具前都会要求你确认。") } }
     } catch(error:Exception) {
-     runOnUiThread { if(!isFinishing && !isDestroyed) { connectButton.isEnabled=true; connectButton.text="测试连接并发现工具"; dialog("MCP 连接失败",error.message ?: "请检查地址、认证和服务器状态。") } }
+     runOnUiThread { if(!isFinishing && !isDestroyed) { mcpForm.getChildAt(mcpForm.childCount-1)?.let { view -> (view as? android.widget.Button)?.apply { isEnabled=true; text="测试连接并发现工具" } }; dialog("MCP 连接失败",error.message ?: "请检查地址、认证和服务器状态。") } }
     }
    },"FAAR-MCP-Connect").start()
   } }
