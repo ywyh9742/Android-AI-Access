@@ -79,7 +79,7 @@ class FaarHomeActivity : Activity() {
    insets
   }
   shell.requestApplyInsets()
-  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "plugins"->plugins(); "settings"->settings(); else->overview() }
+  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "permissions"->permissionsCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
@@ -138,8 +138,9 @@ class FaarHomeActivity : Activity() {
 
   section("工作区","核心能力与偏好设置")
   dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
-  dashboardEntry("原生能力中心","设备状态 · 应用启动 · 系统入口 · AI 语音","native")
-  dashboardEntry("AI 服务","模型配置 · 多 AI 协作","ai")
+  dashboardEntry("原生能力中心","设备状态 · 系统入口 · Android 原生能力","native")
+  dashboardEntry("AI 能力中心","模型 · 语音 · 感知 · 创作 · Agent","ai")
+  dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
   dashboardEntry("连接器","DSH · Agent 接入 · 扩展能力","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
@@ -203,45 +204,6 @@ class FaarHomeActivity : Activity() {
   card("蓝牙设置","进入 Android 蓝牙设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}
   card("显示设置","进入 Android 显示设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))}
   card("声音设置","进入 Android 声音设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))}
-  section("AI 语音输出","使用设备当前默认音频路由；可连接蓝牙耳机或音箱")
-  val voicePrefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
-  val pairedVoice=android.widget.Switch(this).apply {
-   text="允许已配对 Agent 远程调用语音输出"
-   textSize=12f; setTextColor(white); isChecked=voicePrefs.getBoolean("allow_paired_voice",false)
-   setOnCheckedChangeListener { button, checked ->
-    if(checked) android.app.AlertDialog.Builder(this@FaarHomeActivity)
-     .setTitle("允许 Agent 通过手机说话？")
-     .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
-     .setPositiveButton("允许") { _, _ -> voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() }
-     .setNegativeButton("取消") { _, _ -> button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }
-     .setOnCancelListener { button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }.show()
-    else voicePrefs.edit().putBoolean("allow_paired_voice",false).apply()
-   }
-  }
-  body.addView(pairedVoice,lp().apply{topMargin=dp(8)})
-  info("Agent 接口","配对桥接端口 18766 新增 speak、stopSpeech、voiceStatus。默认关闭，必须在此处主动授权。")
-  val speech=android.widget.EditText(this).apply { hint="输入一段话，让 FAAR 说出来"; textSize=14f; setTextColor(white); setHintTextColor(muted); minLines=2; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
-  body.addView(speech,lp().apply{topMargin=dp(8)})
-  val controls=LinearLayout(this).apply{orientation=0}
-  val speak=android.widget.Button(this).apply { text="朗读"; isAllCaps=false; setOnClickListener {
-   val phrase=speech.text.toString().trim()
-   if(phrase.isBlank()) { dialog("还没有文字","先输入要朗读的内容。"); return@setOnClickListener }
-   if(tts==null) {
-    ttsReady=false
-    tts=TextToSpeech(this@FaarHomeActivity) { status ->
-     ttsReady=status==TextToSpeech.SUCCESS
-     if(ttsReady) { tts?.language=Locale.SIMPLIFIED_CHINESE; tts?.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"faar-preview") }
-     else dialog("语音引擎不可用","请在 Android 系统中安装或启用一个 TTS 语音引擎。")
-    }
-   } else if(ttsReady) tts?.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"faar-preview")
-   else dialog("语音引擎正在准备","请稍后再试一次。")
-  }}
-  val stop=android.widget.Button(this).apply { text="停止"; isAllCaps=false; setOnClickListener{tts?.stop()} }
-  controls.addView(speak,LinearLayout.LayoutParams(0,dp(46),1f).apply{rightMargin=dp(6)})
-  controls.addView(stop,LinearLayout.LayoutParams(0,dp(46),1f).apply{leftMargin=dp(6)})
-  body.addView(controls,lp().apply{topMargin=dp(8)})
-  info("外接设备","Android 默认音频路由会将语音送往当前扬声器、耳机或已连接的蓝牙音箱。当前版本不强制抢占通话/蓝牙路由。")
-  info("语音引擎","使用系统 TextToSpeech；声音与离线能力取决于设备安装的 TTS 引擎和语言包。")
   section("能力边界","FAAR 不会假装拥有系统级权限")
   info("可以直接读取","电量、热状态、内存、存储、网络传输类型与屏幕方向。")
   info("需要用户参与","应用启动、系统设置跳转、蓝牙/音频设备连接及敏感权限授权。")
@@ -286,14 +248,90 @@ class FaarHomeActivity : Activity() {
   body.addView(panel,lp().apply{topMargin=dp(10)})
  }
  private fun ai() {
-  header("AI 接入中心","MODEL & AGENT","模型是可替换的推理端；FAAR 核心负责 Android 原生设备能力。")
-  card("配置 AI 服务","管理 API 地址、模型 ID 与本机加密保存的密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
+  header("AI 能力中心","AI CAPABILITIES","模型负责思考，能力负责感知、表达与执行；设备权限由独立授权中心管理。")
+  card("AI 模型与服务","配置模型供应商、API 地址、模型 ID 与密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
+  card("AI 能力目录","语音输出、感知、创作与 Agent 工具的统一入口","CAPABILITY CATALOG"){show("ai_capabilities")}
   card("多 AI 协作室","多个模型独立分析、交叉质疑，再形成修订结论","MULTI-AGENT"){startActivity(Intent(this,CollaborationActivity::class.java))}
-  section("接入原则","模型服务与设备能力分离")
+  card("权限与授权","查看 AI 调用设备能力前必须满足的授权条件","PERMISSION CENTER"){show("permissions")}
+  section("边界与数据","模型、能力、权限分开管理")
+  info("模型服务","只提供推理，不自动获得屏幕、麦克风或设备控制权限。")
+  info("能力接口","AI 通过明确的能力接口使用语音、视觉、工具和设备适配器。")
   info("密钥保护","API Key 使用 Android Keystore 加密后保存在本机。")
-  info("网络边界","模型请求会直接发送至你配置的服务商；大陆可达性取决于服务商与网络。")
-  info("成本透明","多模型讨论会产生服务商 API 费用，FAAR 不提供免费推理额度。")
-  info("自定义服务","支持配置兼容接口与自建 Agent 网关。")
+  info("网络与成本","模型请求发送至所配置的服务商；调用费用和数据处理遵循服务商政策。")
+ }
+ private fun aiCapabilities() {
+  header("AI 能力目录","AI CAPABILITY CATALOG","按 AI 能做的事情分类。每项能力标明当前实现状态，不把计划中的功能当成已上线。")
+  section("表达 · 语音输出","让 AI 通过设备或外部语音服务表达内容")
+    section("AI 语音输出","使用设备当前默认音频路由；可连接蓝牙耳机或音箱")
+    val voicePrefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+    val pairedVoice=android.widget.Switch(this).apply {
+     text="允许已配对 Agent 远程调用语音输出"
+     textSize=12f; setTextColor(white); isChecked=voicePrefs.getBoolean("allow_paired_voice",false)
+     setOnCheckedChangeListener { button, checked ->
+      if(checked) android.app.AlertDialog.Builder(this@FaarHomeActivity)
+       .setTitle("允许 Agent 通过手机说话？")
+       .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
+       .setPositiveButton("允许") { _, _ -> voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() }
+       .setNegativeButton("取消") { _, _ -> button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }
+       .setOnCancelListener { button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }.show()
+      else voicePrefs.edit().putBoolean("allow_paired_voice",false).apply()
+     }
+    }
+    body.addView(pairedVoice,lp().apply{topMargin=dp(8)})
+    info("Agent 接口","配对桥接端口 18766 新增 speak、stopSpeech、voiceStatus。默认关闭，必须在此处主动授权。")
+    val speech=android.widget.EditText(this).apply { hint="输入一段话，让 FAAR 说出来"; textSize=14f; setTextColor(white); setHintTextColor(muted); minLines=2; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
+    body.addView(speech,lp().apply{topMargin=dp(8)})
+    val controls=LinearLayout(this).apply{orientation=0}
+    val speak=android.widget.Button(this).apply { text="朗读"; isAllCaps=false; setOnClickListener {
+     val phrase=speech.text.toString().trim()
+     if(phrase.isBlank()) { dialog("还没有文字","先输入要朗读的内容。"); return@setOnClickListener }
+     if(tts==null) {
+      ttsReady=false
+      tts=TextToSpeech(this@FaarHomeActivity) { status ->
+       ttsReady=status==TextToSpeech.SUCCESS
+       if(ttsReady) { tts?.language=Locale.SIMPLIFIED_CHINESE; tts?.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"faar-preview") }
+       else dialog("语音引擎不可用","请在 Android 系统中安装或启用一个 TTS 语音引擎。")
+      }
+     } else if(ttsReady) tts?.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"faar-preview")
+     else dialog("语音引擎正在准备","请稍后再试一次。")
+    }}
+    val stop=android.widget.Button(this).apply { text="停止"; isAllCaps=false; setOnClickListener{tts?.stop()} }
+    controls.addView(speak,LinearLayout.LayoutParams(0,dp(46),1f).apply{rightMargin=dp(6)})
+    controls.addView(stop,LinearLayout.LayoutParams(0,dp(46),1f).apply{leftMargin=dp(6)})
+    body.addView(controls,lp().apply{topMargin=dp(8)})
+    info("外接设备","Android 默认音频路由会将语音送往当前扬声器、耳机或已连接的蓝牙音箱。当前版本不强制抢占通话/蓝牙路由。")
+    info("语音引擎","使用系统 TextToSpeech；声音与离线能力取决于设备安装的 TTS 引擎和语言包。")
+  info("外接 TTS","当前已具备系统 TextToSpeech 输出与 Agent 远程调用接口；第三方 TTS Provider 适配、音频响应播放和独立配置仍待实现。")
+  section("感知 · 理解输入","模型能力取决于接入的服务商与设备授权")
+  info("图像与视频理解","屏幕采集由 Android 原生能力提供；将画面交给视觉模型的统一适配尚待完善。")
+  info("语音识别","尚未接入统一 ASR Provider。")
+  section("思考 · 协作","已存在的功能")
+  info("模型接入","支持配置兼容服务与模型。")
+  info("多 AI 协作","可进入多模型协作室；实际可用模型取决于各服务配置。")
+  section("创作与执行","扩展方向，未作为已完成能力展示")
+  info("内容生成","图片、音频、视频生成 Provider 尚待接入。")
+  info("Agent 工具","通过连接器和原生能力总线扩展；每项调用仍受独立权限策略约束。")
+ }
+ private fun permissionsCenter() {
+  header("权限与授权","PERMISSION CENTER","这里管理 FAAR 能否调用设备能力。系统权限、FAAR 内部授权和 Agent 配对是不同层级。")
+  section("Android 系统授权","状态会在页面打开时重新读取")
+  status("无障碍交互服务",FaarAccessibilityService.active!=null)
+  status("屏幕采集会话",ProjectionService.isRunning)
+  val pm=getSystemService(POWER_SERVICE) as PowerManager
+  status("忽略电池优化",android.os.Build.VERSION.SDK_INT<23 || pm.isIgnoringBatteryOptimizations(packageName))
+  card("无障碍设置","由 Android 系统管理点击、滑动等交互授权","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  card("屏幕采集授权","进入实时会话，由 Android 系统弹窗确认","MEDIA PROJECTION"){startActivity(Intent(this,MainActivity::class.java))}
+  card("电池后台设置","调整后台运行限制，不代表获得设备控制权限","BATTERY"){openBatterySettings()}
+  card("应用权限详情","查看麦克风、通知等 Android 应用权限","APP SETTINGS"){openAppSettings()}
+  section("FAAR 内部授权","这些开关只控制已配对 Agent 的调用范围")
+  automationConsent()
+  val voiceEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("allow_paired_voice",false)
+  status("已配对 Agent 语音调用",voiceEnabled)
+  card("管理语音调用授权","在 AI 能力中心开启或关闭远程语音输出","AI VOICE"){show("ai_capabilities")}
+  section("授权原则","授权不等于正在使用")
+  info("系统授权","由 Android 管理；FAAR 只能读取状态并引导用户进入系统设置。")
+  info("Agent 授权","配对身份、自动化授权和语音授权分别控制，不互相继承。")
+  info("撤销方式","可在本页关闭 FAAR 内部授权，系统权限需在 Android 设置中撤销。")
  }
  private fun plugins() {
   header("插件与扩展","EXTENSION ECOSYSTEM","让不同 Agent 接入同一套原生能力，而不是把模型写进核心。")
