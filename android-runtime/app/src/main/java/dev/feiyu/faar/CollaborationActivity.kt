@@ -15,6 +15,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 
 class CollaborationActivity : Activity() {
+    companion object {
+        private const val MAX_PARTICIPANTS = 6
+        private const val MAX_RESPONSE_BYTES = 256 * 1024
+    }
     private var bg = Color.BLACK
     private var panel = Color.rgb(18,18,18)
     private var accent = Color.rgb(130,183,245)
@@ -97,6 +101,7 @@ class CollaborationActivity : Activity() {
         if(prompt.isBlank()) { toast("请先填写讨论主题"); return }
         if(prompt.length>20_000) { toast("单次讨论最多 20,000 个字符，请分段提交"); return }
         if(selected.size<2) { toast("至少选择两个已配置模型"); return }
+        if(selected.size>MAX_PARTICIPANTS) { toast("单次最多选择 $MAX_PARTICIPANTS 个模型，避免并发费用失控"); return }
         runButton.isEnabled=false
         rounds.text="第一轮：各 AI 正在独立分析……"
         outputs.clear()
@@ -121,7 +126,7 @@ class CollaborationActivity : Activity() {
         val first=outputs.toMap()
         val usable=first.filterValues { !it.startsWith("调用失败：") }
         if(usable.size<2) {
-            runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first) } }
+            runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first); AuditLog.record(this, "多 AI 协作", "交叉讨论", "FAILED", "可用模型不足两个") } }
             return
         }
         runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) rounds.text="第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n"+render(first) }
@@ -136,6 +141,7 @@ class CollaborationActivity : Activity() {
                     runOnUiThread {
                         if (!destroyed && !isFinishing && !isDestroyed) {
                             rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
+                            AuditLog.record(this, "多 AI 协作", "交叉讨论", "COMPLETED", "参与模型=${selected.size}; 可用模型=${usable.size}; 复核完成=${reviews.size}")
                             runButton.isEnabled=true
                         }
                     }
@@ -174,7 +180,7 @@ class CollaborationActivity : Activity() {
             conn.disconnect()
             throw InterruptedException("Collaboration cancelled")
         }
-        val body=JSONObject().put("model",p.model).put("max_tokens",2048).put("messages",JSONArray()
+        val body=JSONObject().put("model",p.model).put("max_tokens",1024).put("messages",JSONArray()
             .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
             .put(JSONObject().put("role","user").put("content",prompt)))
         return try {
@@ -182,7 +188,7 @@ class CollaborationActivity : Activity() {
             val code=conn.responseCode
             val stream=if(code in 200..299) conn.inputStream else conn.errorStream
                 ?: throw IllegalStateException("服务商没有返回错误详情")
-            val response=readBounded(stream,1024*1024)
+            val response=readBounded(stream,MAX_RESPONSE_BYTES)
             if(code !in 200..299) throw IllegalStateException("HTTP $code："+response.take(500))
             JSONObject(response).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content","（模型未返回文本）")
         } finally {
@@ -197,7 +203,7 @@ class CollaborationActivity : Activity() {
         while(true) {
             val count=stream.read(buffer)
             if(count<0) break
-            require(output.size()+count<=maxBytes) { "模型响应超过 1 MB，已停止读取" }
+            require(output.size()+count<=maxBytes) { "模型响应超过 ${maxBytes / 1024} KB，已停止读取" }
             output.write(buffer,0,count)
         }
         return output.toString(Charsets.UTF_8.name())
