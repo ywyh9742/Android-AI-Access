@@ -1,0 +1,115 @@
+package dev.feiyu.faar
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class CapabilityTaskEngineTest {
+    private fun readCapability(id: String = "test.read") = AndroidCapability(
+        id = id,
+        title = "Test read",
+        description = "Read-only test capability",
+        category = CapabilityCategory.DEVICE_STATE,
+        source = CapabilitySource.ANDROID_SENSOR_API,
+        access = CapabilityAccess.READ,
+        risk = RiskLevel.LOW,
+        reversibility = Reversibility.REVERSIBLE,
+        availability = CapabilityAvailability.AVAILABLE
+    )
+
+    private class Adapter(private val capability: AndroidCapability) : NativeCapabilityAdapter {
+        var calls = 0
+        override val info = CapabilityAdapterInfo("task.test.adapter", "Task test adapter", "1")
+        override fun discover() = listOf(capability)
+        override fun inspect(capabilityId: String) = if (capabilityId == capability.id) capability else null
+        override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
+            calls++
+            return CapabilityInvocationResult(ExecutionStatus.COMPLETED, "dispatched")
+        }
+    }
+
+    @Test
+    fun runsStepsInOrderAndVerifiesRequestedPostconditions() {
+        val adapter = Adapter(readCapability())
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val engine = CapabilityTaskEngine(bus)
+        val task = CapabilityTask("ordered", listOf(
+            CapabilityTaskStep("first", CapabilityInvocation("test.read", "read"), true),
+            CapabilityTaskStep("second", CapabilityInvocation("test.read", "read"), true)
+        ))
+
+        val result = engine.execute(task, approvalProvider = { null }) { _, _ -> true }
+
+        assertEquals(CapabilityTaskStatus.COMPLETED, result.status)
+        assertEquals(2, result.completedSteps)
+        assertEquals(2, adapter.calls)
+        assertTrue(result.stepResults.all { it.verified == true })
+    }
+
+    @Test
+    fun stopsWhenOutcomeCannotBeVerified() {
+        val adapter = Adapter(readCapability())
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val task = CapabilityTask("verify", listOf(
+            CapabilityTaskStep("first", CapabilityInvocation("test.read", "read"), true),
+            CapabilityTaskStep("second", CapabilityInvocation("test.read", "read"))
+        ))
+
+        val result = CapabilityTaskEngine(bus).execute(task, approvalProvider = { null }) { _, _ -> false }
+
+        assertEquals(CapabilityTaskStatus.PARTIAL, result.status)
+        assertEquals(1, result.stepResults.size)
+        assertEquals(1, adapter.calls)
+        assertEquals("OUTCOME_UNVERIFIED", result.stepResults.single().errorCode)
+    }
+
+    @Test
+    fun cancellationPreventsAnyFurtherDispatch() {
+        val adapter = Adapter(readCapability())
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val cancellation = CapabilityTaskCancellation().apply { cancel() }
+        val task = CapabilityTask("cancel", listOf(
+            CapabilityTaskStep("first", CapabilityInvocation("test.read", "read"))
+        ))
+
+        val result = CapabilityTaskEngine(bus).execute(task, cancellation, approvalProvider = { null })
+
+        assertEquals(CapabilityTaskStatus.CANCELLED, result.status)
+        assertEquals(0, adapter.calls)
+    }
+
+    @Test
+    fun rejectsDuplicateStepIdsAndUnboundedPlans() {
+        val adapter = Adapter(readCapability())
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val engine = CapabilityTaskEngine(bus, maxSteps = 2)
+        val duplicate = CapabilityTask("bad", listOf(
+            CapabilityTaskStep("same", CapabilityInvocation("test.read", "read")),
+            CapabilityTaskStep("same", CapabilityInvocation("test.read", "read"))
+        ))
+        val tooMany = CapabilityTask("large", (1..3).map {
+            CapabilityTaskStep("step-$it", CapabilityInvocation("test.read", "read"))
+        })
+
+        assertEquals(CapabilityTaskStatus.INVALID, engine.execute(duplicate, approvalProvider = { null }).status)
+        assertEquals(CapabilityTaskStatus.INVALID, engine.execute(tooMany, approvalProvider = { null }).status)
+        assertEquals(0, adapter.calls)
+    }
+
+    @Test
+    fun doesNotRetryAnOperationWhenApprovalIsMissing() {
+        val controlled = readCapability().copy(access = CapabilityAccess.CONTROL)
+        val adapter = Adapter(controlled)
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val task = CapabilityTask("approval", listOf(
+            CapabilityTaskStep("tap", CapabilityInvocation("test.read", "tap"))
+        ))
+
+        val result = CapabilityTaskEngine(bus).execute(task, approvalProvider = { null })
+
+        assertEquals(CapabilityTaskStatus.FAILED, result.status)
+        assertEquals(0, adapter.calls)
+        assertFalse(result.stepResults.single().status == ExecutionStatus.COMPLETED)
+    }
+}
