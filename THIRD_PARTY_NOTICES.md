@@ -21,6 +21,7 @@ AndroidX, Kotlin and Android Gradle Plugin transitive components retain their ow
 |---|---|---|
 | [BlueShark](https://github.com/nphil/BlueShark) | MIT | Optional separate Android companion. FAAR does not copy its source or redistribute its APK; FAAR independently reads the documented Evidence Bundle JSON format. If the BlueShark app itself is redistributed, preserve its MIT copyright and license. |
 | [Androguard](https://github.com/androguard/androguard) 4.1.4 | Apache-2.0 | Optional external APK/DEX analysis and decompilation CLI. Not embedded in FAAR; review the optional extras and their dependency licenses before bundling them. |
+| `tools/androguard-mcp-bridge/server.py` | MIT (local helper license in its folder) | First-party bridge code authored for FAAR. It calls the external Androguard/JADX programs without copying their implementation. |
 | [JADX](https://github.com/skylot/jadx) | Apache-2.0 | Optional external DEX-to-Java/resource decompiler. Not embedded in FAAR. |
 | [Android-BLE-Monitor](https://github.com/mx0c/Android-BLE-Monitor) | MIT | Reviewed as a separate BLE workbench; not bundled because it duplicates Android BLE radio/session ownership. |
 | [BTLeTool](https://github.com/NullString1/BTLeTool) | MIT | Reviewed as a BTSnoop/HCI/L2CAP/ATT parser; not bundled because the supported packet coverage is narrower than BlueShark's evidence workflow. |
