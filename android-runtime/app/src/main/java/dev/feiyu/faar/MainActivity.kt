@@ -395,7 +395,7 @@ class MainActivity:Activity() {
   AiProvider("tencent","腾讯混元（兼容端点）","中国大陆","","","https://console.cloud.tencent.com/hunyuan","OpenAI 兼容端点（需手动填写）","请在控制台确认兼容接口地址，并填写对应模型或推理接入点 ID；未填写端点时无法调用。"),
   AiProvider("openai","OpenAI API","国际服务","https://api.openai.com/v1","gpt-4.1-mini","https://platform.openai.com/api-keys","OpenAI 兼容","需要服务所在地支持访问；不保证中国大陆网络可直连。"),
   AiProvider("anthropic","Anthropic API / Claude","国际服务","https://api.anthropic.com/v1","","https://console.anthropic.com/","Anthropic Messages","使用独立协议，不能直接当作 OpenAI Chat Completions。"),
-  AiProvider("gemini","Google AI Studio / Gemini","国际服务","https://generativelanguage.googleapis.com/v1beta/openai/","gemini-2.5-flash","https://aistudio.google.com/apikey","OpenAI 兼容层","Google 服务在中国大陆可能无法直接访问。"),
+  AiProvider("gemini","Google AI Studio / Gemini","国际服务","https://generativelanguage.googleapis.com/v1beta","gemini-2.5-flash","https://aistudio.google.com/apikey","Gemini generateContent","Google 服务在中国大陆可能无法直接访问；也可手动填写 /v1beta/openai 兼容端点。"),
   AiProvider("custom","自定义 OpenAI 兼容服务","自定义","https://your-endpoint.example/v1","","","OpenAI 兼容","可填写本地模型服务、企业网关或其他兼容端点。")
  )
  private fun requestScreenCapture() {
