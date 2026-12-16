@@ -5,7 +5,8 @@ import org.json.JSONObject
 
 /** Deterministic, privacy-bounded local analysis for BlueShark MIT evidence bundles. */
 object BlueSharkEvidenceAnalyzer {
-    fun summarize(json: String): String? = try {
+    fun summarize(json: String): String? {
+        return try {
         val root = JSONObject(json)
         if (root.optInt("schemaVersion", -1) != 1) return null
         val session = root.optJSONObject("session") ?: return null
@@ -134,5 +135,6 @@ object BlueSharkEvidenceAnalyzer {
         line("映射命令阶段：", mapped)
         out.append("安全边界：OBSERVED/HYPOTHESIS、主动探测候选与未知协议均不可执行。仅DEVICE_TESTED且非合成记录可作为人工审查线索；仍须用户授权、响应关联和后置状态校验。禁止自动重放未知写入。\n")
         out.toString().take(16_000)
-    } catch (_: Exception) { null }
+        } catch (_: Exception) { null }
+    }
 }
