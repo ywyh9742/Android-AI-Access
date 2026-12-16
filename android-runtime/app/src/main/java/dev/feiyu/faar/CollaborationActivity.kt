@@ -143,7 +143,7 @@ class CollaborationActivity : Activity() {
         firstRoundTimeout?.let(mainHandler::removeCallbacks)
         firstRoundTimeout = null
         val first=outputs.toMap()
-        val usable=first.filterValues { !it.startsWith("调用失败：") }
+        val usable=first.filterValues { !it.startsWith("调用失败：") && !it.startsWith("调用超时：") }
         if(usable.size<2) {
             runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first); AuditLog.record(this, "多 AI 协作", "交叉讨论", "FAILED", "可用模型不足两个") } }
             return
