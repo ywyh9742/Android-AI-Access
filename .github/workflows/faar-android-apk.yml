@@ -5,11 +5,13 @@ on:
     branches: [feature/faar-android-runtime-apk]
     paths:
       - "android-runtime/**"
+      - "tools/androguard-mcp-bridge/**"
       - ".github/workflows/faar-android-apk.yml"
   pull_request:
     branches: [main]
     paths:
       - "android-runtime/**"
+      - "tools/androguard-mcp-bridge/**"
       - ".github/workflows/faar-android-apk.yml"
 concurrency:
   group: faar-android-apk-${{ github.ref }}
