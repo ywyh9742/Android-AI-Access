@@ -65,21 +65,21 @@ export function apply(ctx, config) {
   ctx.tools.register(bluetoothJsonTool(
     "faar_bt_analyze_capture",
     "Run rardex specialist analysis first (GATT, ATT/L2CAP/HCI and timeline reports), then optional tshark. Only the resulting reports should be passed to AI interpretation. Offline/read-only; accepts a user-supplied local capture path.",
-    { capturePath: { type: "string", required: true, minLength: 1, maxLength: 4096 } },
+    { capturePath: { type: "string", required: true } },
     async args => analyzeBluetoothCapture(args.capturePath, runBluetoothTool)
   ));
   ctx.tools.register(bluetoothJsonTool(
     "faar_bt_gatt_inventory",
     "Deterministically normalize an Android/native GATT inventory before AI interpretation. Pass snapshotJson with a services array; custom UUIDs remain unknown until evidence supports a meaning.",
-    { snapshotJson: { type: "string", required: true, maxLength: 262144 } },
+    { snapshotJson: { type: "string", required: true } },
     async args => normalizeGattSnapshot(jsonArgument(args.snapshotJson, "snapshotJson"))
   ));
   ctx.tools.register(bluetoothJsonTool(
     "faar_bt_compare_gatt",
     "Compare two normalized GATT snapshots and report added, removed, or changed services/characteristics. Differences are observations, not proof of a command.",
     {
-      beforeJson: { type: "string", required: true, maxLength: 262144 },
-      afterJson: { type: "string", required: true, maxLength: 262144 }
+      beforeJson: { type: "string", required: true },
+      afterJson: { type: "string", required: true }
     },
     async args => compareGattSnapshots(
       jsonArgument(args.beforeJson, "beforeJson"),
@@ -89,13 +89,13 @@ export function apply(ctx, config) {
   ctx.tools.register(bluetoothJsonTool(
     "faar_bt_payload_diff",
     "Compare 2–32 captured hexadecimal BLE payload samples. Reports common prefix/suffix and varying byte offsets without assigning meanings.",
-    { samples: { type: "array", required: true, minItems: 2, maxItems: 32, items: { type: "string", maxLength: 8192 } } },
-    async args => analyzePayloadSamples(args.samples)
+    { samplesJson: { type: "string", required: true } },
+    async args => analyzePayloadSamples(jsonArgument(args.samplesJson, "samplesJson"))
   ));
   ctx.tools.register(bluetoothJsonTool(
     "faar_bt_observation_plan",
     "Produce a conservative read/notify observation plan from a GATT inventory. Writable characteristics are marked manual-review-only; this tool never writes or connects.",
-    { snapshotJson: { type: "string", required: true, maxLength: 262144 } },
+    { snapshotJson: { type: "string", required: true } },
     async args => proposeGattObservations(jsonArgument(args.snapshotJson, "snapshotJson"))
   ));
 
