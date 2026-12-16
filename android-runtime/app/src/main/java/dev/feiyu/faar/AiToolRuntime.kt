@@ -17,6 +17,12 @@ object AiToolRuntime {
         addOpenAiTool(tools, "device_get_snapshot",
             "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
             emptyObjectSchema())
+        addOpenAiTool(tools, "native_capability_catalog",
+            "List registered FAAR Android native capabilities with category, access level, risk, availability and supported operations. Metadata only; no device data is read.",
+            emptyObjectSchema())
+        addOpenAiTool(tools, "native_capability_invoke",
+            "Invoke a registered READ-only native capability after one-time user confirmation. CONTROL capabilities are rejected here and must use their dedicated approval-aware tools or android_execute_dag.",
+            nativeReadSchema())
         addOpenAiTool(tools, "voice_get_status",
             "Read whether Android native text-to-speech is ready. If unavailable, initialize the shared system TTS engine and report its status.",
             emptyObjectSchema())
@@ -144,6 +150,73 @@ object AiToolRuntime {
                     "将立即停止 FAAR 当前正在播放的系统 TTS 音频。",
                     confirm
                 )
+                "native_capability_catalog" -> {
+                    val bus = NativeCapabilityRuntime.initialize(context)
+                    val capabilities = JSONArray()
+                    bus.snapshot().take(100).forEach { state ->
+                        val capability = state.capability
+                        capabilities.put(JSONObject()
+                            .put("id", capability.id)
+                            .put("title", capability.title)
+                            .put("description", capability.description)
+                            .put("category", capability.category.name)
+                            .put("source", capability.source.name)
+                            .put("access", capability.access.name)
+                            .put("risk", capability.risk.name)
+                            .put("availability", capability.availability.name)
+                            .put("availabilityReason", capability.availabilityReason.orEmpty())
+                            .put("supportedInput", capability.supportedInput.orEmpty())
+                            .put("supportedOutput", capability.supportedOutput.orEmpty())
+                            .put("adapter", state.adapter.name))
+                    }
+                    resultJson("COMPLETED", "Registered Android native capabilities.", JSONObject()
+                        .put("generation", bus.generation())
+                        .put("capabilities", capabilities))
+                }
+                "native_capability_invoke" -> {
+                    val capabilityId = arguments.optString("capability_id", "").trim()
+                    val operation = arguments.optString("operation", "").trim()
+                    val inputObject = arguments.optJSONObject("input") ?: JSONObject()
+                    if (capabilityId.isBlank() || capabilityId.length > 160 || operation.isBlank() || operation.length > 80) {
+                        resultJson("NOT_STARTED", "Capability ID or operation is invalid.", JSONObject(), "INVALID_INVOCATION")
+                    } else {
+                        val input = linkedMapOf<String, String>()
+                        val keys = inputObject.keys()
+                        var invalidInput = false
+                        while (keys.hasNext()) {
+                            val key = keys.next()
+                            val value = inputObject.opt(key)
+                            if (key.isBlank() || key.length > 80 || value is JSONObject || value is JSONArray) {
+                                invalidInput = true
+                                break
+                            }
+                            val text = if (value == JSONObject.NULL) "" else value?.toString().orEmpty()
+                            if (text.length > 2048 || input.size >= 20) {
+                                invalidInput = true
+                                break
+                            }
+                            input[key] = text
+                        }
+                        val bus = NativeCapabilityRuntime.initialize(context)
+                        val state = bus.snapshot().firstOrNull { it.capability.id == capabilityId }
+                        when {
+                            invalidInput -> resultJson("NOT_STARTED", "Capability input accepts at most 20 scalar fields, each no longer than 2048 characters.", JSONObject(), "INVALID_INVOCATION")
+                            state == null -> resultJson("NOT_STARTED", "Capability is not registered.", JSONObject(), "CAPABILITY_NOT_FOUND")
+                            state.capability.access != CapabilityAccess.READ ->
+                                resultJson("NOT_STARTED", "This is a CONTROL capability. Use its dedicated approval-aware tool or android_execute_dag; generic invocation cannot control devices.", JSONObject(), "CONTROL_REQUIRES_APPROVAL")
+                            !confirm("读取安卓原生能力", "能力：\${state.capability.title} (\${capabilityId})\n操作：\${operation}\n参数：\${JSONObject(input)}\n读取结果会返回当前 AI 模型。") -> {
+                                try { AuditLog.record(context, "本机 AI", "native_capability_invoke", "DENIED", "用户拒绝读取原生能力") } catch (_: Exception) { }
+                                resultJson("NOT_STARTED", "The user declined this native data read.", JSONObject(), "USER_DENIED")
+                            }
+                            else -> {
+                                val invocation = CapabilityInvocation(capabilityId, operation, input)
+                                val result = bus.invoke(invocation)
+                                try { AuditLog.record(context, "本机 AI", "native_capability_invoke", result.status.name, result.errorCode ?: capabilityId) } catch (_: Exception) { }
+                                resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+                            }
+                        }
+                    }
+                }
                 "device_get_snapshot" -> {
                     if (!confirm("向 AI 提供设备状态", "将把电池电量、温度等级、可用内存/存储、网络类型和屏幕方向发送给当前 AI 服务商。不会发送网络地址、SSID 或文件内容。")) {
                         try { AuditLog.record(context, "本机 AI", "device_get_snapshot", "DENIED", "用户拒绝设备状态外发") } catch (_: Exception) { }
@@ -769,6 +842,14 @@ object AiToolRuntime {
                 .put("description", description)
                 .put("parameters", parameters)))
     }
+
+    private fun nativeReadSchema() = JSONObject()
+        .put("type", "object")
+        .put("properties", JSONObject()
+            .put("capability_id", JSONObject().put("type", "string").put("description", "Exact capability ID from native_capability_catalog."))
+            .put("operation", JSONObject().put("type", "string").put("description", "Exact read operation advertised by the capability."))
+            .put("input", JSONObject().put("type", "object").put("description", "Optional scalar key/value arguments for the read operation.")))
+        .put("required", JSONArray().put("capability_id").put("operation"))
 
     private fun speechSchema() = JSONObject()
         .put("type", "object")
