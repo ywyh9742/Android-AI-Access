@@ -49,6 +49,15 @@ pip install -e .
 
 Then ensure the virtual environment's bin directory is on the DSH process PATH so `which rardex` can find it.
 
+Place captures in the dedicated directory before analysis:
+
+```sh
+mkdir -p ~/.dsh/faar/bluetooth-captures
+cp /path/to/your/capture.btsnoop ~/.dsh/faar/bluetooth-captures/
+```
+
+The analyzer refuses paths outside this directory (including symlinks escaping it). Set `FAAR_BT_CAPTURE_DIR` only if you deliberately want another dedicated folder. This prevents an AI tool call from reading arbitrary files elsewhere on the DSH host.
+
 The plugin never installs external tools automatically. Missing `rardex` is reported as unavailable; it is not replaced by an LLM guess. Capture analysis is offline and read-only. It does not scan, pair, connect, write, clone, spoof, or MITM a device. Only analyze captures and devices you own or are authorized to inspect.
 
 ## Video transport boundary
