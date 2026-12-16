@@ -132,3 +132,16 @@ Reuse decisions:
 - The explorer and `BluetoothCapabilityAdapter` now share the same controller entry point; session generation increments when a new device connection begins or the session is cleared.
 - The capability bus still exposes only a privacy-filtered snapshot of user-collected GATT metadata and observations. Raw Bluetooth addresses remain local.
 - Important boundary: scanning, connection, service discovery, reads and notifications are still initiated/owned by the BLE explorer UI. This extraction does not yet make radio operations AI-dispatchable, and the Nordic BLE library dependency is not yet wired into the active GATT lifecycle.
+
+
+## Bluetooth native transport + specialist-first analysis (2026-12-17)
+
+- Bluetooth remains an Android-native capability (BluetoothManager, BluetoothLeScanner, BluetoothGatt) and is registered under the native capability bus. It is not moved into a downloaded Android plugin.
+- The native BLE snapshot now includes a bounded local BleProtocolAnalyzer result: common SIG service/characteristic recognition, READ/WRITE/NOTIFY/INDICATE property interpretation, standard-profile hints, and explicit unknown/custom UUID counts. It never treats UUID matching as proof of semantics and never performs writes.
+- Added a passive ChimeraBLE JSONL import parser for discovery/GATT/read/notify events. It ignores active write, clone, spoof and MITM events. This parser is a compatibility path for exported evidence; ChimeraBLE itself is ESP32 firmware, not an Android APK library or installable Android plugin.
+- Ported the Bluetooth specialist-first tools into the current DSH plugin branch (rather than merging the stale stacked PR branch): faar_bt_toolchain_status, faar_bt_analyze_capture, faar_bt_gatt_inventory, faar_bt_compare_gatt, faar_bt_payload_diff, and faar_bt_observation_plan.
+- HCI/btsnoop/pcap capture path: DSH detects local specialist tools, runs rardex first, then optional tshark. AI handoff is marked ready only after at least one rardex report succeeds. Missing rardex is reported; no LLM fallback pretends to have parsed the capture.
+- Native GATT path: deterministic inventory normalization, snapshot comparison and payload byte-diff run before the DSH agent interprets the result. Custom UUIDs remain unknown; writable attributes are marked manual-review-only.
+- Added Kotlin and Node tests for protocol recognition, ChimeraBLE JSONL import, property flags, bounded capture analysis, parser order and safe write handling.
+- Boundary still open: the DSH plugin does not yet pull the live Android BLE snapshot automatically over the FAAR loopback bridge. It accepts user-supplied capture paths or GATT JSON. The in-app AI path receives the native local protocol-analysis summary after the user's existing one-time BLE data-egress confirmation. A future bridge handoff can remove the manual export step; it must not introduce a second Bluetooth radio owner.
+- rardex and tshark are detected only; the plugin does not install them. No reverse-engineering tool is allowed to bypass pairing, encryption, vendor authentication or device authorization.
