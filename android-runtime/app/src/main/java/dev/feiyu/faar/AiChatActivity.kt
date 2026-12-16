@@ -454,28 +454,11 @@ class AiChatActivity : Activity() {
             if (role == "user" || role == "assistant") {
                 val attachImages = role == "user" && i == messages.length() - 1 && imageAttachments.isNotEmpty()
                 if (attachImages) {
-                    val openAiParts = JSONArray().put(JSONObject()
-                        .put("type", "text")
-                        .put("text", item.optString("content")))
-                    val anthropicParts = JSONArray().put(JSONObject()
-                        .put("type", "text")
-                        .put("text", item.optString("content")))
-                    imageAttachments.forEach { image ->
-                        val bytes = image.imageBytes ?: return@forEach
-                        val mediaType = image.imageMimeType ?: "image/jpeg"
-                        val encoded = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-                        openAiParts.put(JSONObject()
-                            .put("type", "image_url")
-                            .put("image_url", JSONObject().put("url", "data:$mediaType;base64,$encoded")))
-                        anthropicParts.put(JSONObject()
-                            .put("type", "image")
-                            .put("source", JSONObject()
-                                .put("type", "base64")
-                                .put("media_type", mediaType)
-                                .put("data", encoded)))
-                    }
-                    chatMessages.put(JSONObject(item.toString()).put("content", openAiParts))
-                    anthropicMessages.put(JSONObject().put("role", role).put("content", anthropicParts))
+                    val textContent = item.optString("content")
+                    chatMessages.put(JSONObject(item.toString())
+                        .put("content", AiImagePayloadBuilder.openAiContent(textContent, imageAttachments)))
+                    anthropicMessages.put(JSONObject().put("role", role)
+                        .put("content", AiImagePayloadBuilder.anthropicContent(textContent, imageAttachments)))
                 } else {
                     chatMessages.put(JSONObject(item.toString()))
                     anthropicMessages.put(JSONObject().put("role", role).put("content", item.optString("content")))
