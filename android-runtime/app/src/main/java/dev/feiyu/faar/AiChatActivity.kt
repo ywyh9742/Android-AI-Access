@@ -224,7 +224,7 @@ class AiChatActivity : Activity() {
             val answer = try { requestModel(id, base, model, key, requestHistory) }
             catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
             try {
-                val auditResult = if (answer.contains("180-second deadline") || answer.contains("timeout", ignoreCase = true)) "TIMED_OUT" else if (answer.startsWith("请求失败：")) "失败" else "完成"
+                val auditResult = if (answer.startsWith("请求失败：") && (answer.contains("180-second deadline") || answer.contains("SocketTimeoutException") || answer.contains("timed out", ignoreCase = true))) "TIMED_OUT" else if (answer.startsWith("请求失败：")) "失败" else "完成"
                 AuditLog.record(this, names[id] ?: id, "模型对话", auditResult, "模型：$model")
             } catch (_: Exception) { }
             runOnUiThread {
@@ -327,6 +327,10 @@ class AiChatActivity : Activity() {
                     continue
                 }
                 throw error
+            }
+            if (SystemClock.elapsedRealtime() >= requestDeadlineElapsedMs) {
+                try { AuditLog.record(this, names[providerId] ?: providerId, "AI task", "TIMED_OUT", "180-second request deadline") } catch (_: Exception) { }
+                throw SocketTimeoutException("FAAR AI task exceeded its 180-second deadline")
             }
             if (anthropic) {
                 val blocks = response.optJSONArray("content") ?: JSONArray()
