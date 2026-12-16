@@ -369,7 +369,52 @@ class FaarHomeActivity : Activity() {
  private fun plugins() {
   header("插件与扩展","EXTENSION ECOSYSTEM","让不同 Agent 接入同一套原生能力，而不是把模型写进核心。")
   card("FAAR for DSH","DSH 适配方向：把屏幕读取与设备运行能力提供给 DSH Agent。","DSH CONNECTOR"){dialog("FAAR for DSH","这是独立连接器方向。此处不代表插件已自动安装或已连接；实际状态以 DSH 端安装与握手结果为准。")}
-  section("扩展目录","明确区分规划中与已可用")
+  section("MCP 外部连接器","连接兼容 MCP Streamable HTTP 的外部工具服务；远程地址必须 HTTPS。")
+  val mcpId=android.widget.EditText(this).apply { hint="连接器 ID，例如 local-tools"; setSingleLine(true); setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
+  val mcpName=android.widget.EditText(this).apply { hint="显示名称"; setSingleLine(true); setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
+  val mcpEndpoint=android.widget.EditText(this).apply { hint="MCP URL，例如 https://host.example/mcp"; setSingleLine(true); inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI; setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
+  val mcpToken=android.widget.EditText(this).apply { hint="Bearer Token（可选，密钥加密保存）"; setSingleLine(true); inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD; setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
+  val mcpForm=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(14),dp(14),dp(14)); background=rounded(surface,15) }
+  mcpForm.addView(mcpId,lp().apply{bottomMargin=dp(7)})
+  mcpForm.addView(mcpName,lp().apply{bottomMargin=dp(7)})
+  mcpForm.addView(mcpEndpoint,lp().apply{bottomMargin=dp(7)})
+  mcpForm.addView(mcpToken,lp().apply{bottomMargin=dp(10)})
+  val connectButton=android.widget.Button(this).apply { text="测试连接并发现工具"; isAllCaps=false; setOnClickListener {
+   val id=mcpId.text.toString().trim()
+   val name=mcpName.text.toString().trim().ifBlank { id }
+   val endpoint=mcpEndpoint.text.toString().trim()
+   val token=mcpToken.text.toString()
+   if(id.isBlank() || endpoint.isBlank()) { dialog("还缺少信息","请填写连接器 ID 和 MCP URL。"); return@setOnClickListener }
+   isEnabled=false; text="正在连接…"
+   Thread({
+    try {
+     val tools=McpHttpClient.listTools(endpoint,token)
+     McpConnectorStore.save(this@FaarHomeActivity,id,name,endpoint,token,tools)
+     runOnUiThread { if(!isFinishing && !isDestroyed) { show("plugins"); dialog("MCP 连接成功","已发现 " + tools.size + " 个工具。AI 每次调用外部工具前都会要求你确认。") } }
+    } catch(error:Exception) {
+     runOnUiThread { if(!isFinishing && !isDestroyed) { connectButton.isEnabled=true; connectButton.text="测试连接并发现工具"; dialog("MCP 连接失败",error.message ?: "请检查地址、认证和服务器状态。") } }
+    }
+   },"FAAR-MCP-Connect").start()
+  } }
+  mcpForm.addView(connectButton,lp())
+  body.addView(mcpForm,lp().apply{topMargin=dp(8)})
+  McpConnectorStore.all(this).forEach { connector ->
+   info(connector.name,connector.endpoint + " · " + connector.toolCount + " 个工具 · " + if(connector.enabled) "已启用" else "已停用")
+   card(if(connector.enabled) "停用连接器" else "启用连接器","控制此 MCP 服务的工具是否提供给 AI","MCP"){ McpConnectorStore.setEnabled(this,connector.id,!connector.enabled); show("plugins") }
+   card("移除 " + connector.name,"删除本机连接配置和加密保存的令牌","REMOVE"){
+    android.app.AlertDialog.Builder(this@FaarHomeActivity).setTitle("移除 MCP 连接器？").setMessage("只移除 FAAR 本机保存的地址、工具缓存和令牌，不会修改远端服务器。")
+     .setNegativeButton("取消",null).setPositiveButton("移除"){_,_->McpConnectorStore.remove(this@FaarHomeActivity,connector.id);show("plugins")}.show()
+   }
+  }
+  section("其他 Agent 连接","统一使用 FAAR 原生能力边界与本机配对协议。")
+  info("FAAR Agent Bridge",(if(BridgeServer.isRunning()) "本机桥接服务运行中" else "桥接服务待启动") + " · 127.0.0.1:18766 · 配对密钥认证")
+  info("DSH / 自定义 Agent","通过独立适配器或实现 FAAR Bridge 协议接入；模型 API 本身不依赖 DSH。")
+  info("OpenClaw","可通过其 MCP 服务器接入；专用原生适配器仍未完成。")
+  section("扩展安全","外部工具每次调用都需要用户确认；第三方代码不会直接加载进 FAAR 进程。")
+  info("MCP 权限边界","只导入工具描述和 JSON Schema；每次工具执行前展示服务器、工具名和参数，并要求确认。")
+  info("第三方插件","签名与 SHA-256 校验目前只验证包身份；未验证的代码不执行，第三方原生适配器尚未开放动态加载。")
+  info("数据流","MCP 工具参数会发送到所配置的外部服务器；请只连接可信服务并检查返回内容。")
+
   info("MCP 通用连接器","规划中 · 面向支持 MCP 的 Agent")
   info("OpenClaw 适配器","规划中 · 独立适配层")
   info("自定义 Agent 网关","规划中 · HTTP / WebSocket")
