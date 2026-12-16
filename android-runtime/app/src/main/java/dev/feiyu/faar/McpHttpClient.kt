@@ -79,7 +79,7 @@ object McpHttpClient {
                 val value = item.optString("text")
                 if (value.isNotBlank()) {
                     if (isNotEmpty()) append('\n')
-                    append(value.take(4000))
+                    append(value.take(12_000))
                 }
             }
         }.take(12_000)
