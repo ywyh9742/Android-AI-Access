@@ -87,7 +87,12 @@ class FaarControlCenterActivity : Activity() {
             }
         } else {
             @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = if (immersive) (
+            val lightBarIcons = if (!FaarAppearance.resolve(this).isDark) (
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+                android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            ) else 0
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = lightBarIcons or if (immersive) (
                 android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
                 android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
                 android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
