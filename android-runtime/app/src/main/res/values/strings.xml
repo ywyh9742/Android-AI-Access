@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">FAAR · Android Agent Runtime</string>
-    <string name="accessibility_description">Allows an authorized AI client on this device to issue touch gestures through the local FAAR runtime.</string>
+    <string name="accessibility_description">Allows FAAR to inspect accessible UI structure and issue touch gestures only within the permissions you grant. AI screen-structure reads require a separate confirmation each time.</string>
 </resources>

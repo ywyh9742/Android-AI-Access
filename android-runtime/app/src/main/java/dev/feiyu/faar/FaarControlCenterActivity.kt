@@ -218,7 +218,7 @@ class FaarControlCenterActivity : Activity() {
         statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权") {
             startActivity(Intent(this, MainActivity::class.java))
         }
-        statusRow("无障碍交互", FaarAccessibilityService.active != null, "用于在你授权后执行点击与滑动") {
+        statusRow("无障碍交互", FaarAccessibilityService.active != null, "用于读取可访问的界面结构，并在你授权后执行点击与滑动") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         statusRow("AI 服务", hasAi(), "连接模型后可分析已授权的设备上下文；远程设备操作需通过已配对的 DSH 连接器") { page = "ai"; render() }
@@ -247,7 +247,7 @@ class FaarControlCenterActivity : Activity() {
             } else startActivity(Intent(this, MainActivity::class.java))
         }
         dataRow("屏幕交互控制", if (FaarAccessibilityService.active != null) "已授权" else "未授权",
-            FaarAccessibilityService.active != null, "无障碍权限用于执行你明确允许的点击与滑动") {
+            FaarAccessibilityService.active != null, "无障碍权限可读取可访问的界面结构，并执行你明确允许的点击与滑动") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -280,7 +280,7 @@ class FaarControlCenterActivity : Activity() {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
             else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
         }
-        card("无障碍交互", "允许已配对且单独授权的 Agent 执行点击与滑动；当前不读取界面树") {
+        card("无障碍交互", "读取当前前台窗口的可访问界面结构，并允许已授权 Agent 执行点击与滑动；AI 读取前仍会逐次请求确认") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         card("后台运行", "调整电池优化，减少屏幕服务在后台被系统停止") {
@@ -320,7 +320,7 @@ class FaarControlCenterActivity : Activity() {
     private fun settingsPanel() {
         section("权限管理", "选择需要使用的能力，查看状态并前往 Android 授权。")
         statusRow("Android 权限管理", false, "打开系统设置，管理 FAAR 的权限") { openAppSettings() }
-        statusRow("无障碍服务", FaarAccessibilityService.active != null, "管理点击与滑动权限") {
+        statusRow("无障碍服务", FaarAccessibilityService.active != null, "管理界面结构读取及点击、滑动权限") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         statusRow("通知权限", Build.VERSION.SDK_INT < 33 ||

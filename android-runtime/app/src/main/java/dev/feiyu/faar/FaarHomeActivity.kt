@@ -115,7 +115,7 @@ class FaarHomeActivity : Activity() {
   val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(18),dp(18),dp(18),dp(18));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,surface)).apply{cornerRadius=dp(20).toFloat();setStroke(dp(1),Color.argb(42,Color.red(blue),Color.green(blue),Color.blue(blue)))}}
   hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",19f,white,true))
   hero.addView(t(when(next) {
-   1 -> "先启用无障碍服务，允许 FAAR 执行你明确授权的交互。"
+   1 -> "先启用无障碍服务。经你逐次确认后，FAAR 可读取可访问的界面结构并执行授权交互。"
    2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
    3 -> "启动屏幕采集，建立实时画面会话。"
    4 -> "配置 AI 服务，让模型开始接入设备能力。"
@@ -130,7 +130,7 @@ class FaarHomeActivity : Activity() {
   body.addView(hero,lp())
 
   section("初始化流程","按顺序完成。每一步都会显示当前状态。")
-  setupStep(1,"启用无障碍服务","允许 Agent 在授权后执行点击与滑动",accessibilityReady,"打开系统无障碍设置"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  setupStep(1,"启用无障碍服务","允许 FAAR 在逐次确认后读取界面结构、执行授权的点击与滑动",accessibilityReady,"打开系统无障碍设置"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
   setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
   setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
