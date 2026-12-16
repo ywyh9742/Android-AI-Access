@@ -17,6 +17,15 @@ object AiToolRuntime {
         addOpenAiTool(tools, "device_get_snapshot",
             "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
             emptyObjectSchema())
+        addOpenAiTool(tools, "voice_get_status",
+            "Read whether Android native text-to-speech is ready. If unavailable, initialize the shared system TTS engine and report its status.",
+            emptyObjectSchema())
+        addOpenAiTool(tools, "android_speak",
+            "Speak Chinese text using Android's native TextToSpeech engine and the current system audio route (speaker or paired Bluetooth audio). Only use when the user explicitly asks for spoken output. Each utterance requires user confirmation.",
+            speechSchema())
+        addOpenAiTool(tools, "android_speak_stop",
+            "Immediately stop current FAAR Android TTS playback. This is a safe stop operation and does not need confirmation.",
+            emptyObjectSchema())
         addOpenAiTool(tools, "bluetooth_get_session_snapshot",
             "Read recent BLE services and observations already collected in FAAR, including bounded local protocol triage (standard UUID labels, access properties and unknown UUID counts). Local analysis runs before model interpretation. This does not scan, connect or write to a device.",
             objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
@@ -101,6 +110,38 @@ object AiToolRuntime {
     ): JSONObject {
         return try {
             when (name) {
+                "voice_get_status" -> {
+                    if (!VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
+                    JSONObject()
+                        .put("status", "COMPLETED")
+                        .put("summary", if (VoiceOutputEngine.isReady()) "Android native TTS is ready." else "Android native TTS is not ready; check the system speech engine and installed Chinese voice data.")
+                        .put("output", JSONObject().put("ready", VoiceOutputEngine.isReady()).put("error", VoiceOutputEngine.error()))
+                }
+                "android_speak" -> {
+                    val phrase = arguments.optString("text", "").trim()
+                    when {
+                        phrase.isBlank() || phrase.length > 2000 ->
+                            resultJson("NOT_STARTED", "Speech text must contain 1-2000 characters.", JSONObject(), "INVALID_INVOCATION")
+                        !confirm("使用安卓原生语音播报", "将通过系统 TTS 播报以下文本，并遵循当前系统音频路由（扬声器或已连接的蓝牙音频设备）：\n\n" + phrase.take(1000)) -> {
+                            try { AuditLog.record(context, "本机 AI", "android_speak", "DENIED", "用户拒绝语音播报") } catch (_: Exception) { }
+                            resultJson("NOT_STARTED", "The user declined native speech output.", JSONObject(), "USER_DENIED")
+                        }
+                        !VoiceOutputEngine.isReady() -> {
+                            VoiceOutputEngine.initialize(context)
+                            resultJson("NOT_STARTED", VoiceOutputEngine.error() ?: "Android TTS is still initializing. Check the system speech engine and try again later.", JSONObject(), "VOICE_UNAVAILABLE")
+                        }
+                        else -> {
+                            val ok = VoiceOutputEngine.speak(phrase)
+                            try { AuditLog.record(context, "本机 AI", "android_speak", if (ok) "COMPLETED" else "FAILED", "已请求系统 TTS 播报") } catch (_: Exception) { }
+                            resultJson(if (ok) "COMPLETED" else "FAILED", if (ok) "Android native speech was queued." else VoiceOutputEngine.error() ?: "Android TTS rejected the request.", JSONObject(), if (ok) null else "VOICE_OUTPUT_FAILED")
+                        }
+                    }
+                }
+                "android_speak_stop" -> {
+                    val ok = VoiceOutputEngine.stop()
+                    try { AuditLog.record(context, "本机 AI", "android_speak_stop", if (ok) "COMPLETED" else "FAILED", "停止系统 TTS 播报") } catch (_: Exception) { }
+                    resultJson(if (ok) "COMPLETED" else "FAILED", if (ok) "Stopped native speech output." else "No active TTS playback or system TTS unavailable.", JSONObject(), if (ok) null else "VOICE_STOP_UNAVAILABLE")
+                }
                 "device_get_snapshot" -> {
                     if (!confirm("向 AI 提供设备状态", "将把电池电量、温度等级、可用内存/存储、网络类型和屏幕方向发送给当前 AI 服务商。不会发送网络地址、SSID 或文件内容。")) {
                         try { AuditLog.record(context, "本机 AI", "device_get_snapshot", "DENIED", "用户拒绝设备状态外发") } catch (_: Exception) { }
@@ -701,6 +742,14 @@ object AiToolRuntime {
                 .put("description", description)
                 .put("parameters", parameters)))
     }
+
+    private fun speechSchema() = JSONObject()
+        .put("type", "object")
+        .put("properties", JSONObject().put("text", JSONObject()
+            .put("type", "string")
+            .put("description", "Chinese text to speak aloud; maximum 2000 characters.")
+            .put("maxLength", 2000)))
+        .put("required", JSONArray().put("text"))
 
     private fun emptyObjectSchema() = JSONObject()
         .put("type", "object")
