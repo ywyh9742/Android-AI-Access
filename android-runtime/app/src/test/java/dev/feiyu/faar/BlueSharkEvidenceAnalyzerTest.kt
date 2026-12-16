@@ -41,7 +41,7 @@ class BlueSharkEvidenceAnalyzerTest {
 
     @Test
     fun rejectsUnknownSchemaAndMalformedJson() {
-        assertNull(BlueSharkEvidenceAnalyzer.summarize("{\\\"schemaVersion\\\":2,\\\"session\\\":{}}"))
+        assertNull(BlueSharkEvidenceAnalyzer.summarize("""{"schemaVersion":2,"session":{}}"""))
         assertNull(BlueSharkEvidenceAnalyzer.summarize("not-json"))
     }
 }
