@@ -21,6 +21,7 @@ object PairingStore {
     }
 
     /** Imports a previously exported 192-bit token when reinstalling the debug APK. */
+    @Synchronized
     fun importToken(context: Context, value: String): Boolean {
         if (!value.matches(Regex("^[0-9a-fA-F]{48}$"))) return false
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
