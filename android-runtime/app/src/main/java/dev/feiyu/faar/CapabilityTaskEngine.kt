@@ -128,14 +128,16 @@ class CapabilityTaskEngine(
 
             var stepResult = invokeWithinBudget(null)
             if (stepResult.errorCode == "APPROVAL_REQUIRED") {
-                // Approval UI stays on the caller thread; only the platform invocation is offloaded.
-                val approval = try { approvalProvider(step.invocation) } catch (_: Exception) { null }
-                if (approval == null) {
-                    stepResult = if (clock() >= stepDeadline) {
-                        CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Approval wait exceeded the step time limit.", "STEP_TIMEOUT")
-                    } else {
-                        CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "The required approval was not granted.", "APPROVAL_REQUIRED")
-                    }
+                // Approval may wait for UI input, so it must consume the same step budget.
+                val approvalWaitMs = (stepDeadline - clock()).coerceAtLeast(0L)
+                val approvalAttempt = requestApprovalWithTimeout(approvalWaitMs) { approvalProvider(step.invocation) }
+                val approval = approvalAttempt.approval
+                if (approvalAttempt.timedOut) {
+                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Approval wait exceeded the step time limit.", "STEP_TIMEOUT")
+                } else if (approvalAttempt.errorCode != null) {
+                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Approval worker capacity is unavailable.", approvalAttempt.errorCode)
+                } else if (approval == null) {
+                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "The required approval was not granted.", "APPROVAL_REQUIRED")
                 } else if (cancellation.isCancelled()) {
                     stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "Task cancelled before approved execution.", "TASK_CANCELLED")
                 } else {
@@ -170,6 +172,25 @@ class CapabilityTaskEngine(
         return result(stableTask, CapabilityTaskStatus.COMPLETED, results, "All task steps completed.")
     }
 
+    private data class ApprovalAttempt(
+        val approval: CapabilityApproval?,
+        val timedOut: Boolean = false,
+        val errorCode: String? = null
+    )
+
+    private fun requestApprovalWithTimeout(
+        timeoutMs: Long,
+        provider: () -> CapabilityApproval?
+    ): ApprovalAttempt {
+        if (timeoutMs <= 0L) return ApprovalAttempt(null, timedOut = true)
+        if (!activeWorkers.tryAcquire()) return ApprovalAttempt(null, errorCode = "WORKER_CAPACITY_EXHAUSTED")
+        val future = FutureTask<CapabilityApproval?> { provider() }
+        Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-approval").apply { isDaemon = true }.start()
+        return try { ApprovalAttempt(future.get(timeoutMs, TimeUnit.MILLISECONDS)) }
+        catch (_: TimeoutException) { future.cancel(true); ApprovalAttempt(null, timedOut = true) }
+        catch (_: ExecutionException) { ApprovalAttempt(null) }
+        catch (_: InterruptedException) { future.cancel(true); Thread.currentThread().interrupt(); ApprovalAttempt(null, errorCode = "TASK_CANCELLED") }
+    }
     private fun runStepWithTimeout(stepId: String, timeoutMs: Long, operation: () -> CapabilityTaskStepResult): CapabilityTaskStepResult {
         if (!activeWorkers.tryAcquire()) return CapabilityTaskStepResult(
             stepId, ExecutionStatus.FAILED, "The bounded task worker pool is full; no new operation was dispatched.", "WORKER_CAPACITY_EXHAUSTED"
