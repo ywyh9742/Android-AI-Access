@@ -184,3 +184,17 @@ jobs:
           name: FAAR-Android-Runtime-debug-apk
           path: android-runtime/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Enforce required Android validation
+        if: always()
+        run: |
+          failed=0
+          for item in "unit:${{ steps.unit.outcome }}" "lint:${{ steps.lint.outcome }}" "assemble:${{ steps.assemble.outcome }}"; do
+            name="${item%%:*}"
+            outcome="${item#*:}"
+            echo "$name outcome: $outcome"
+            if [ "$outcome" != "success" ]; then failed=1; fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::Required Android unit tests, lint, and APK build must all pass. Emulator smoke remains best-effort."
+            exit 1
+          fi
