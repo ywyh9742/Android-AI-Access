@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Bounded Android 16 instrumentation smoke run. Kept in a standalone Bash
-# script because android-emulator-runner's inline shell wrapper truncated
-# compound commands on some runner images.
+# Bounded Android 16 instrumentation smoke run. The script owns its result
+# recording and exit status so callers never depend on child-shell variables.
 set +e
 RESULT_FILE="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/faar-ci-results.txt"
 mkdir -p "$(dirname "$RESULT_FILE")"
