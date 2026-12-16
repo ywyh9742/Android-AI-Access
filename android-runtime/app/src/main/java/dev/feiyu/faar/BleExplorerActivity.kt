@@ -49,7 +49,7 @@ object BleSessionStore {
     }
 
     @Synchronized
-    fun setConnected(value: Boolean) { connected = value }
+    fun updateConnectionState(value: Boolean) { connected = value }
 
     @Synchronized
     fun setServices(name: String, address: String, services: String) {
@@ -231,23 +231,23 @@ class BleExplorerActivity : Activity() {
             }
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 try {
-                    BleSessionStore.setConnected(true)
+                    BleSessionStore.updateConnectionState(true)
                     if (!g.discoverServices()) {
                         runOnUiThread { addLine("Android 未能启动 GATT 服务发现，请重新连接。") }
                     }
                 } catch (e: Exception) {
-                    BleSessionStore.setConnected(false)
+                    BleSessionStore.updateConnectionState(false)
                     if (gatt === g) gatt = null
                     try { g.disconnect(); g.close() } catch (_: Exception) { }
                     runOnUiThread { addLine("GATT 服务发现失败：${e.message}") }
                 }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                BleSessionStore.setConnected(false)
+                BleSessionStore.updateConnectionState(false)
                 if (gatt === g) gatt = null
                 try { g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙设备已断开（status=$status）") }
             } else if (status != BluetoothGatt.GATT_SUCCESS) {
-                BleSessionStore.setConnected(false)
+                BleSessionStore.updateConnectionState(false)
                 if (gatt === g) gatt = null
                 try { g.disconnect(); g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙连接状态异常（status=$status）") }
@@ -299,7 +299,7 @@ class BleExplorerActivity : Activity() {
                     }
                 }
             } catch (error: Exception) {
-                BleSessionStore.setConnected(false)
+                BleSessionStore.updateConnectionState(false)
                 runOnUiThread { if (g === gatt) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
             }
         }
@@ -412,7 +412,7 @@ class BleExplorerActivity : Activity() {
         stopScan()
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null
-        BleSessionStore.setConnected(false)
+        BleSessionStore.updateConnectionState(false)
         super.onDestroy()
     }
 }
