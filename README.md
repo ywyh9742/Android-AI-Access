@@ -30,7 +30,7 @@ The debug APK is generated at:
 
 `android-runtime/app/build/outputs/apk/debug/app-debug.apk`
 
-GitHub Actions builds and uploads a debug APK artifact for commits to `feature/faar-android-runtime-apk`. A successful build verifies compilation, configured unit tests, and APK packaging; it does not replace device testing for MediaProjection, BLE hardware, OEM power management, or accessibility behavior.
+GitHub Actions runs unit tests, Android lint, an Android 16 emulator smoke test for the AI chat UI, and uploads a debug APK artifact for commits to `feature/faar-android-runtime-apk`. Emulator success does not replace physical-device testing for MediaProjection, BLE hardware, OEM power management, audio routing, or accessibility behavior.
 
 ## Test DSH connector
 
