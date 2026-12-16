@@ -9,6 +9,7 @@ FAAR is an Android-native runtime for AI agents. It exposes a bounded set of per
 - `FAAR_SYSTEM_MAP.md` — system architecture and UI ownership boundaries.
 - `NATIVE_CAPABILITY_BUS.md` — capability registration, live inspection, approval and invocation contract.
 - `PRODUCT_VISION.md` — product direction and proposed differentiators.
+- `IMPLEMENTATION_STATUS.md` — explicit implemented/partial/planned feature status and next delivery order.
 
 ## Implemented runtime boundary
 
