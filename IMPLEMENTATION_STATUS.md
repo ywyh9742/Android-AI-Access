@@ -111,3 +111,12 @@ Reuse decisions:
 - DroidAgent/Aether are complete applications, not drop-in libraries. Their MIT-licensed architecture and UX can be studied, but copying entire app layers would create duplicate chat, permissions and tool execution systems.
 - No general Android plugin framework is being added as a security shortcut. APK pluginization frameworks commonly rely on framework hooks and broad compatibility assumptions; they do not provide the isolated, permissioned execution boundary FAAR requires. Keep the extension sandbox as a separately designed security workstream.
 - Dependency declarations alone do not mean the features are integrated. Build, license notices, actual adapter wiring and tests must pass before marking these capabilities complete.
+
+
+## Local PDF and image OCR intake (2026-12-17)
+
+- The chat attachment pipeline now routes supported documents through `FileIntakeReader.readDocument`.
+- PDF text extraction is local via PdfBox-Android, capped at 8 MiB and 30 pages; encrypted, empty/scanned-only, and overlong documents are rejected with a user-visible explanation.
+- JPEG/PNG/WebP/BMP images are locally decoded and passed to the bundled Chinese ML Kit recognizer. Input is capped at 8 MiB and 20 megapixels, downscaled to a maximum 2048-pixel edge, and OCR waits at most 15 seconds. Bitmap and recognizer resources are released in `finally` blocks.
+- Extracted content remains local until the existing per-message provider-specific egress consent is accepted. Audit events continue to record only MIME type and byte count, not extracted content.
+- This is single-file intake. Multi-file batching, image visual/multimodal payloads (as opposed to OCR text), and dedicated parser instrumentation tests remain incomplete. OCR and PDF dependencies must still pass CI dependency resolution and Android compilation before being considered validated.
