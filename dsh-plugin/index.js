@@ -1,6 +1,41 @@
 import Schema from "@deepseek-ai/schemastery";
 import { defineTool } from "@deepseek-ai/dsh-tools";
 import { FaarLocalClient } from "./faar-local-client.mjs";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { analyzePayloadSamples, compareGattSnapshots, normalizeGattSnapshot, proposeGattObservations } from "./bluetooth/research-engine.mjs";
+import { analyzeBluetoothCapture, bluetoothToolchainStatus } from "./bluetooth/toolchain.mjs";
+
+const execFileAsync = promisify(execFile);
+const BT_EXECUTABLES = new Set(["which", "rardex", "tshark"]);
+
+async function runBluetoothTool(command, args, options = {}) {
+  if (!BT_EXECUTABLES.has(command)) throw new Error("Bluetooth tool is not allowlisted.");
+  const timeout = Math.max(1000, Math.min(Number(options.timeoutMs) || 10000, 60000));
+  const maxBuffer = Math.max(4096, Math.min(Number(options.maxBytes) || 1024 * 1024, 3 * 1024 * 1024));
+  const { stdout } = await execFileAsync(command, args, {
+    timeout, maxBuffer, encoding: "buffer", windowsHide: true
+  });
+  return stdout;
+}
+
+function jsonArgument(value, label, maxChars = 256 * 1024) {
+  if (typeof value !== "string" || value.length === 0 || value.length > maxChars) {
+    throw new TypeError(label + " must be a non-empty JSON string within the size limit.");
+  }
+  return JSON.parse(value);
+}
+
+function bluetoothJsonTool(name, description, parameters, execute) {
+  return defineTool({
+    name, description, parameters,
+    output: {
+      schema: { type: "string" },
+      render: (_args, value) => [{ type: "text", text: value }]
+    },
+    async execute(args) { return JSON.stringify(await execute(args), null, 2); }
+  });
+}
 
 export const name = "dsh-faar-android-runtime";
 export const inject = ["tools", "attachments"];
@@ -17,6 +52,52 @@ export function apply(ctx, config) {
   if (!config.token || config.token.length < 20) {
     throw new Error("FAAR pairing token is missing or invalid; set it in cordis.patch.yml");
   }
+
+
+  // Bluetooth follows a specialist-first pipeline: local parsers produce
+  // bounded evidence before the model is asked to interpret unresolved fields.
+  ctx.tools.register(bluetoothJsonTool(
+    "faar_bt_toolchain_status",
+    "Detect specialist Bluetooth analysis tools on the DSH host. Run before interpreting a capture; reports actual availability and never installs tools.",
+    {},
+    async () => bluetoothToolchainStatus(runBluetoothTool)
+  ));
+  ctx.tools.register(bluetoothJsonTool(
+    "faar_bt_analyze_capture",
+    "Run rardex specialist analysis first (GATT, ATT/L2CAP/HCI and timeline reports), then optional tshark. Only the resulting reports should be passed to AI interpretation. Offline/read-only; accepts a user-supplied local capture path.",
+    { capturePath: { type: "string", required: true, minLength: 1, maxLength: 4096 } },
+    async args => analyzeBluetoothCapture(args.capturePath, runBluetoothTool)
+  ));
+  ctx.tools.register(bluetoothJsonTool(
+    "faar_bt_gatt_inventory",
+    "Deterministically normalize an Android/native GATT inventory before AI interpretation. Pass snapshotJson with a services array; custom UUIDs remain unknown until evidence supports a meaning.",
+    { snapshotJson: { type: "string", required: true, maxLength: 262144 } },
+    async args => normalizeGattSnapshot(jsonArgument(args.snapshotJson, "snapshotJson"))
+  ));
+  ctx.tools.register(bluetoothJsonTool(
+    "faar_bt_compare_gatt",
+    "Compare two normalized GATT snapshots and report added, removed, or changed services/characteristics. Differences are observations, not proof of a command.",
+    {
+      beforeJson: { type: "string", required: true, maxLength: 262144 },
+      afterJson: { type: "string", required: true, maxLength: 262144 }
+    },
+    async args => compareGattSnapshots(
+      jsonArgument(args.beforeJson, "beforeJson"),
+      jsonArgument(args.afterJson, "afterJson")
+    )
+  ));
+  ctx.tools.register(bluetoothJsonTool(
+    "faar_bt_payload_diff",
+    "Compare 2–32 captured hexadecimal BLE payload samples. Reports common prefix/suffix and varying byte offsets without assigning meanings.",
+    { samples: { type: "array", required: true, minItems: 2, maxItems: 32, items: { type: "string", maxLength: 8192 } } },
+    async args => analyzePayloadSamples(args.samples)
+  ));
+  ctx.tools.register(bluetoothJsonTool(
+    "faar_bt_observation_plan",
+    "Produce a conservative read/notify observation plan from a GATT inventory. Writable characteristics are marked manual-review-only; this tool never writes or connects.",
+    { snapshotJson: { type: "string", required: true, maxLength: 262144 } },
+    async args => proposeGattObservations(jsonArgument(args.snapshotJson, "snapshotJson"))
+  ));
 
   const client = new FaarLocalClient({
     token: config.token,
