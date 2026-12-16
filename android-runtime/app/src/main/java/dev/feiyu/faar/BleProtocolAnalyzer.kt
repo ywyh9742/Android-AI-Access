@@ -262,7 +262,7 @@ object BleProtocolAnalyzer {
                 result
             }
             "2A00", "2A24", "2A25", "2A26", "2A27", "2A28", "2A29" -> {
-                val value = bytes.toString(Charsets.UTF_8).trim { it.isWhitespace() || it.code == 0 }
+                val value = String(bytes, Charsets.UTF_8).trim { it.isWhitespace() || it.code == 0 }
                 if (value.isBlank()) null else JSONObject().put("kind", "utf8_text").put("value", value.take(256))
             }
             else -> null
