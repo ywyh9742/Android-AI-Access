@@ -480,6 +480,13 @@ class AiChatActivity : Activity() {
         val mcpTools = McpConnectorStore.openAiTools(this)
         for (index in 0 until mcpTools.length()) openAiTools.put(mcpTools.getJSONObject(index))
         val anthropicTools = AiToolRuntime.anthropicTools(this)
+        for (index in 0 until mcpTools.length()) {
+            val function = mcpTools.getJSONObject(index).optJSONObject("function") ?: continue
+            anthropicTools.put(JSONObject()
+                .put("name", function.optString("name"))
+                .put("description", function.optString("description"))
+                .put("input_schema", function.optJSONObject("parameters") ?: JSONObject().put("type", "object")))
+        }
         val chatMessages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", systemPrompt))
         val anthropicMessages = JSONArray()
