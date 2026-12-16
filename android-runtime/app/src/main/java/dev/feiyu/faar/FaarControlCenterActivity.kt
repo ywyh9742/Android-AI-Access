@@ -156,7 +156,7 @@ class FaarControlCenterActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(7), dp(5), dp(7))
-            background = rounded(Color.rgb(13, 19, 28), 20)
+            background = rounded(surfaceAlt, 20)
         }
         val tabs = listOf(
             Triple("home", "⌂", "大厅"),
@@ -466,7 +466,7 @@ class FaarControlCenterActivity : Activity() {
             textSize = 11f
             setTextColor(muted)
             setPadding(dp(13), dp(12), dp(13), dp(12))
-            background = rounded(Color.rgb(14, 22, 33), 13)
+            background = rounded(surface, 13)
         }
         content.addView(box, itemParams())
     }
