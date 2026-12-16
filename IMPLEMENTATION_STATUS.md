@@ -230,3 +230,5 @@ Reuse decisions:
 ## CI runner startup incident (2026-12-17)
 
 - Android workflow runs 620–623 and the DSH package workflow run 178 ended as `failure` before any job step was created; GitHub returned empty step lists and no downloadable job logs. A rerun of the failed Android job also failed before steps. This is a runner/workflow-startup incident, not evidence of a source compilation failure. The branch code is retained; no workflow or source files were deleted or rewritten to mask the failure. Final build validation remains blocked until GitHub Actions can start a runner.
+
+- Independent local Kotlin/JVM checks (outside Android Gradle) compiled `ApkStaticAnalyzer.kt` and passed a synthetic APK/DEX extraction + redaction smoke test; `AiProviderPolicy.kt` compiled and passed loopback-only/no-credential policy smoke tests. These checks do not replace Android module compilation, lint, instrumentation or APK packaging.
