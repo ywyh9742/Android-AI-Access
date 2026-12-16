@@ -108,11 +108,11 @@ class CapabilityTaskEngineTest {
 
     @Test
     fun timesOutAStepRecordsItAndDoesNotDispatchLaterSteps() {
-        val adapter = Adapter(readCapability(), delayMs = 250L)
+        val adapter = Adapter(readCapability(), delayMs = 1_500L)
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
         val recorded = mutableListOf<CapabilityTaskStepResult>()
         val task = CapabilityTask("timeout", listOf(
-            CapabilityTaskStep("slow", CapabilityInvocation("test.read", "read"), timeoutMs = 20L),
+            CapabilityTaskStep("slow", CapabilityInvocation("test.read", "read"), timeoutMs = 250L),
             CapabilityTaskStep("later", CapabilityInvocation("test.read", "read"), timeoutMs = 500L)
         ), timeoutMs = 1_000L)
 
@@ -136,12 +136,12 @@ class CapabilityTaskEngineTest {
         val adapter = Adapter(capability)
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
         val task = CapabilityTask("approval-timeout", listOf(
-            CapabilityTaskStep("approval", CapabilityInvocation(capability.id, "control"), timeoutMs = 20L)
+            CapabilityTaskStep("approval", CapabilityInvocation(capability.id, "control"), timeoutMs = 500L)
         ), timeoutMs = 1_000L)
 
         val result = CapabilityTaskEngine(bus).execute(
             task,
-            approvalProvider = { Thread.sleep(250L); bus.approve(it) }
+            approvalProvider = { Thread.sleep(2_000L); bus.approve(it) }
         )
 
         assertEquals(CapabilityTaskStatus.TIMED_OUT, result.status)
