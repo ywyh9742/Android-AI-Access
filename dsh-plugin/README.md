@@ -15,7 +15,7 @@ Tools are registered through the native DSH `ctx.tools.register(defineTool(...))
 
 The package includes a `dsh.bundle.patch` manifest pointing to `cordis.patch.yml`. Install it into the intended profile with the normal DSH plugin manager. The bundle patch inserts the plugin and its default ports.
 
-Before using gesture tools, enable **允许免逐次确认的自动控制** on FAAR > Device. It is off by default; without this explicit opt-in, `faar_tap` and `faar_swipe` are rejected with `user_consent_required`. This is a session-wide consent switch, not per-gesture approval. Replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install 48-character pairing token shown in the FAAR dashboard. The connector sends this token as a newline-terminated handshake before opening either video or JPEG data, and includes it in every command. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
+Before using gesture tools, open **设置 → AI 操作权限** in FAAR and enable **允许 Agent 自动点击与滑动**. It is off by default; without this explicit opt-in, `faar_tap` and `faar_swipe` are rejected with `user_consent_required`. This is a session-wide consent switch, not per-gesture approval. Replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install 48-character pairing token shown in the FAAR dashboard. The connector sends this token as a newline-terminated handshake before opening either video or JPEG data, and includes it in every command. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
 
 Configuration fields:
 
