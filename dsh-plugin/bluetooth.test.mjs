@@ -75,12 +75,14 @@ test('runs rardex before tshark and exposes reports for later AI handoff', async
   try {
     const result = await analyzeBluetoothCapture(file, async (command, args) => {
       calls.push(command + ' ' + args.slice(0, 2).join(' '))
-      if (command === 'rardex' || command === 'tshark') return Buffer.from('specialist report')
+      if (command === 'rardex' || command === 'tshark') return Buffer.from('device AA:BB:CC:DD:EE:FF specialist report')
       throw new Error('unexpected command')
     })
     assert.equal(result.phase, 'specialist-tools-first')
     assert.equal(result.completedSpecialistReports, 4)
     assert.equal(result.aiHandoff.ready, true)
+    assert.ok(result.reports.every(report => !report.output.includes('AA:BB:CC:DD:EE:FF')))
+    assert.ok(result.reports.every(report => report.output.includes('[REDACTED_BLUETOOTH_ADDRESS]')))
     assert.ok(calls.slice(0, 4).every(x => x.startsWith('rardex snoop')))
     assert.ok(calls[4].startsWith('tshark'))
   } finally { await rm(dir, { recursive: true, force: true }) }
@@ -101,7 +103,7 @@ test('does not start AI handoff when rardex cannot parse the capture', async () 
 })
 test('rejects unsupported capture files before invoking parsers', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-'))
-  const file = path.join(dir, 'capture.txt')
+  const file = path.join(dir, 'capture.pcap')
   await writeFile(file, 'not a capture')
   try {
     await assert.rejects(() => analyzeBluetoothCapture(file, async () => Buffer.from('')), /Supported capture extensions/)
