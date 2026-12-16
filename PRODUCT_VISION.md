@@ -17,7 +17,7 @@ Android is an important execution environment, not the product boundary. The And
 - **Capability-oriented:** expose tools and devices as permissioned capabilities, not vendor-specific features.
 - **Human-steerable:** users can join, interrupt, redirect, approve, reject, or take over work.
 - **Evidence-aware:** important decisions and actions should be linked to inputs, outputs, tool results, and verification.
-- **Open but safe:** third-party extensions are discoverable and extensible, but signed/hashed, permission-declared, versioned, and revocable.
+- **Open but safe:** users may choose third-party extensions without an official certification gate; clear responsibility/security disclosures, declared permissions and data flows, compatibility information, and revocation controls are required. Executable code must still be isolated before it can run inside FAAR.
 - **Progressive complexity:** simple task entry for ordinary users; team design and workflow controls for advanced users; APIs, SDKs, manifests, and diagnostics for developers.
 
 ## 2. Product areas
@@ -142,7 +142,7 @@ Keep these concepts separate:
 
 Candidate integration paths include MCP for tools, A2A for agent-to-agent communication, and adapters for existing agent runtimes. FAAR should not require every external system to adopt one framework.
 
-Every extension should declare a stable ID, version, maintainer, compatibility range, capabilities, permissions, data flows, network destinations, integrity/signature information, and update policy. Extensions should run with least privilege and be revocable. Marketplace listing must distinguish verified, community, and experimental items.
+Every extension should declare a stable ID, version, maintainer, compatibility range, capabilities, permissions, data flows, network destinations and update policy. FAAR does not certify publishers or require an official signature hierarchy. Extensions should run with least privilege and be revocable. Marketplace listing must distinguish verified, community, and experimental items.
 
 ## 6. Suggested delivery order
 
