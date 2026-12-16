@@ -73,6 +73,7 @@ object BlueSharkEvidenceAnalyzer {
         line("事件：", "${events.length()} · operation=$eventCounts · source=$sourceCounts · direction=$directionCounts")
         line("事件特征 UUID：", characteristicCounts.entries.sortedByDescending { it.value }.take(30).joinToString { "${it.key}=${it.value}" })
         val eventStart = (events.length() - 30).coerceAtLeast(0)
+        val recentObservations = JSONArray()
         line("最近事件样本：", "${events.length() - eventStart}/${events.length()}（最多 30 条，地址已剔除）")
         for (i in eventStart until events.length()) {
             val event = events.optJSONObject(i) ?: continue
@@ -81,6 +82,16 @@ object BlueSharkEvidenceAnalyzer {
                 .append(event.optString("operation", "?")).append(" · ").append(event.optString("characteristicUuid", "?"))
                 .append(" handle=").append(event.optInt("attributeHandle", -1)).append(" payload=").append(event.optString("payloadHex", "").take(192))
                 .append(" marker=").append(event.optString("markerId", "")).append(10.toChar())
+            recentObservations.put(JSONObject()
+                .put("uuid", event.optString("characteristicUuid", ""))
+                .put("hex", event.optString("payloadHex", "").take(384))
+                .put("kind", event.optString("operation", "event")))
+        }
+        val localDecoded = BleProtocolAnalyzer.analyze("[]", recentObservations.toString()).optJSONArray("observations") ?: JSONArray()
+        for (i in 0 until localDecoded.length()) {
+            val sample = localDecoded.optJSONObject(i) ?: continue
+            val decoded = sample.optJSONObject("decoded") ?: continue
+            out.append("- 本机标准解码 ").append(sample.optString("uuid")).append(": ").append(decoded.toString().take(240)).append(10.toChar())
         }
         line("标记：", markers.length())
         for (i in 0 until minOf(markers.length(), 60)) {
