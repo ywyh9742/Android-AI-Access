@@ -12,11 +12,20 @@ test("FAAR command client authenticates and correlates JSON-line responses", asy
     socket.setEncoding("utf8");
     socket.on("data", chunk => {
       input += chunk;
-      const newline = input.indexOf("\n");
-      if (newline < 0) return;
-      const request = JSON.parse(input.slice(0, newline));
-      assert.equal(request.token, TEST_TOKEN);
-      socket.write(JSON.stringify({ ok: true, requestId: request.requestId, video: true }) + "\n");
+      while (true) {
+        const newline = input.indexOf("\n");
+        if (newline < 0) break;
+        const request = JSON.parse(input.slice(0, newline));
+        input = input.slice(newline + 1);
+        assert.equal(request.token, TEST_TOKEN);
+        socket.write(JSON.stringify({
+          ok: true,
+          requestId: request.requestId,
+          video: true,
+          action: request.action,
+          snapshot: { services: [] }
+        }) + "\n");
+      }
     });
   });
   server.listen(0, "127.0.0.1");
