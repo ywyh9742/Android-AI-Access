@@ -299,7 +299,7 @@ class FaarControlCenterActivity : Activity() {
         }
         consentRow(
             "允许本机 AI 启动应用与打开系统设置",
-            "仅允许模型请求启动指定应用或打开受支持的设置页；每次执行前都会显示具体目标并等待你确认。",
+            "需同时开启 FAAR 总开关与高权限模式。仅允许模型请求启动指定应用或打开受支持的设置页；每次执行前都会显示具体目标并等待你确认。",
             "allow_ai_intents",
             getSharedPreferences("faar_settings", MODE_PRIVATE)
         )

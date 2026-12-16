@@ -260,7 +260,7 @@ class AiChatActivity : Activity() {
         val runtimeContext = AiRuntimeContext.build(this)
         val systemPrompt = """你是 FAAR 中的设备 AI 助手。你可以分析设备上下文，并在本次请求列出的工具范围内调用 FAAR 原生能力。
 规则：只允许调用请求中明确列出的工具，不得编造工具、权限或执行结果；工具返回 COMPLETED 后才能声称成功。启动应用或打开系统设置会先弹出 FAAR 单次确认，用户拒绝或未确认时必须如实说明。工具不可用时应询问用户或给出步骤，不得尝试绕过权限。
-禁止执行 shell、脚本、动态代码、任意 Intent、静默安装/卸载/清除数据；禁止自动扫描/连接 BLE、写入 GATT 特征、绕过配对或加密；禁止盲目点击或滑动。当前不提供屏幕像素和界面树读取，因此不能自行推断屏幕坐标。
+禁止执行 shell、脚本、动态代码、任意 Intent、静默安装/卸载/清除数据；禁止自动扫描/连接 BLE、写入 GATT 特征、绕过配对或加密。仅当用户在当前对话明确给出准确坐标时，才可调用点击/滑动工具；FAAR 不提供屏幕像素和界面树读取，绝不能自行猜测坐标。所有控制操作必须逐次确认。
 蓝牙协议分析优先使用用户主动采集的服务/特征 UUID、属性和样本；比较样本、分析字节序/数值/位标志/计数器，区分事实与假设，并给出可验证的下一步采样建议。数据被截断时应明确说明，可请求更大样本。
 优先使用本机代码能完成的读取，不要为简单计算反复调用模型。用简洁准确的中文回答。
 当前 FAAR 运行上下文（JSON）：$runtimeContext"""
@@ -280,6 +280,7 @@ class AiChatActivity : Activity() {
 
         var toolRounds = 0
         var totalToolCalls = 0
+        var toolsEnabled = true
         val controlCallsSeen = mutableSetOf<String>()
         while (true) {
             if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
@@ -289,16 +290,36 @@ class AiChatActivity : Activity() {
                 JSONObject().put("model", model).put("max_tokens", 2048)
                     .put("system", systemPrompt)
                     .put("messages", anthropicMessages)
-                    .put("tools", anthropicTools)
-                    .put("tool_choice", JSONObject().put("type", "auto"))
+                    .apply {
+                        if (toolsEnabled) {
+                            put("tools", anthropicTools)
+                            put("tool_choice", JSONObject().put("type", "auto"))
+                        }
+                    }
             } else {
                 JSONObject().put("model", model)
                     .put("max_tokens", 2048)
                     .put("messages", chatMessages)
-                    .put("tools", openAiTools)
-                    .put("tool_choice", "auto")
+                    .apply {
+                        if (toolsEnabled) {
+                            put("tools", openAiTools)
+                            put("tool_choice", "auto")
+                        }
+                    }
             }
-            val response = postModel(endpoint, key, body, anthropic)
+            val response = try {
+                postModel(endpoint, key, body, anthropic)
+            } catch (error: IllegalStateException) {
+                val detail = error.message.orEmpty()
+                val unsupported = (detail.contains("HTTP 400") || detail.contains("HTTP 422")) &&
+                    listOf("tool", "function", "input_schema").any { detail.contains(it, ignoreCase = true) }
+                if (toolsEnabled && unsupported) {
+                    toolsEnabled = false
+                    updateProgress("当前模型端点不支持工具调用，已退回普通对话模式。")
+                    continue
+                }
+                throw error
+            }
             if (anthropic) {
                 val blocks = response.optJSONArray("content") ?: JSONArray()
                 val toolUses = (0 until blocks.length()).mapNotNull { index ->

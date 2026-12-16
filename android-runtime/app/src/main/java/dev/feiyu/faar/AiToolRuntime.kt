@@ -31,6 +31,14 @@ object AiToolRuntime {
                 "Request opening a supported Android Settings page. The user must confirm each operation.",
                 enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
         }
+        if (canControlGestures(context)) {
+            addOpenAiTool(tools, "android_tap",
+                "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
+                coordinateSchema("x", "y"))
+            addOpenAiTool(tools, "android_swipe",
+                "Swipe between coordinates only when the user explicitly supplied the exact start and end coordinates. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
+                swipeSchema())
+        }
         return tools
     }
 
@@ -45,6 +53,14 @@ object AiToolRuntime {
                 .put("input_schema", fn.getJSONObject("parameters")))
         }
         return tools
+    }
+
+    fun canControlGestures(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return prefs.getBoolean("runtime_master_enabled", false) &&
+            prefs.getBoolean("high_privilege_mode", false) &&
+            prefs.getBoolean("allow_paired_automation", false) &&
+            FaarAccessibilityService.active != null
     }
 
     fun canControlIntents(context: Context): Boolean {
@@ -105,6 +121,34 @@ object AiToolRuntime {
                         )
                     }
                 }
+                "android_tap" -> {
+                    val x = numberArgument(arguments, "x")
+                    val y = numberArgument(arguments, "y")
+                    if (x == null || y == null) {
+                        resultJson("NOT_STARTED", "Both x and y must be finite numbers.", JSONObject(), "INVALID_INVOCATION")
+                    } else {
+                        executeApprovedGesture(
+                            context, "tap", mapOf("x" to x.toString(), "y" to y.toString()),
+                            "点击屏幕", "用户指定坐标：($x, $y)", confirm
+                        )
+                    }
+                }
+                "android_swipe" -> {
+                    val x1 = numberArgument(arguments, "x1")
+                    val y1 = numberArgument(arguments, "y1")
+                    val x2 = numberArgument(arguments, "x2")
+                    val y2 = numberArgument(arguments, "y2")
+                    val duration = durationArgument(arguments)
+                    if (x1 == null || y1 == null || x2 == null || y2 == null || duration == null) {
+                        resultJson("NOT_STARTED", "Swipe coordinates must be finite numbers and durationMs must be an integer from 80 to 2000.", JSONObject(), "INVALID_INVOCATION")
+                    } else {
+                        executeApprovedGesture(
+                            context, "swipe",
+                            mapOf("x1" to x1.toString(), "y1" to y1.toString(), "x2" to x2.toString(), "y2" to y2.toString(), "durationMs" to duration.toString()),
+                            "滑动屏幕", "用户指定路径：($x1, $y1) → ($x2, $y2)，时长 $duration ms", confirm
+                        )
+                    }
+                }
                 "android_settings_open" -> {
                     val page = arguments.optString("page", "").trim()
                     val pageLabel = when (page) {
@@ -134,6 +178,81 @@ object AiToolRuntime {
             resultJson("FAILED", error.message ?: "Tool execution failed.", JSONObject(), "TOOL_EXECUTION_FAILED")
         }
     }
+
+    private fun executeApprovedGesture(
+        context: Context,
+        operation: String,
+        input: Map<String, String>,
+        title: String,
+        detail: String,
+        confirm: (String, String) -> Boolean
+    ): JSONObject {
+        if (!canControlGestures(context)) {
+            return resultJson("NOT_STARTED", "Enable the FAAR master switch, high privilege mode, paired-agent automation permission and Android accessibility service first.", JSONObject(), "PERMISSION_REQUIRED")
+        }
+        if (!confirm(title, detail)) {
+            try { AuditLog.record(context, "本机 AI", "android_$operation", "DENIED", "用户拒绝了单次操作确认") } catch (_: Exception) { }
+            return resultJson("NOT_STARTED", "The user denied this one-time operation.", JSONObject(), "USER_DENIED")
+        }
+        val bus = NativeCapabilityRuntime.initialize(context)
+        val result = try {
+            val invocation = CapabilityInvocation(AndroidInteractionAdapter.ACCESSIBILITY_CONTROL, operation, input = input)
+            val approval = bus.approve(invocation)
+            bus.invoke(invocation, approval)
+        } catch (error: IllegalArgumentException) {
+            val detailMessage = error.message ?: "Invalid operation."
+            val permissionBlocked = detailMessage.contains("permission", true) ||
+                detailMessage.contains("NEEDS_PERMISSION", true) ||
+                detailMessage.contains("not available", true)
+            return resultJson("NOT_STARTED", detailMessage, JSONObject(), if (permissionBlocked) "PERMISSION_REQUIRED" else "INVALID_INVOCATION")
+        } catch (error: IllegalStateException) {
+            return resultJson("NOT_STARTED", error.message ?: "Permission or capability unavailable.", JSONObject(), "PERMISSION_REQUIRED")
+        }
+        try { AuditLog.record(context, "本机 AI", "android_$operation", result.status.name, result.errorCode ?: result.summary) }
+        catch (_: Exception) { }
+        return resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+    }
+
+    private fun numberArgument(arguments: JSONObject, key: String): Float? {
+        val raw = arguments.opt(key) ?: return null
+        val value = when (raw) {
+            is Number -> raw.toDouble()
+            is String -> raw.toDoubleOrNull() ?: return null
+            else -> return null
+        }
+        if (!value.isFinite() || value < 0.0 || value > Float.MAX_VALUE.toDouble()) return null
+        return value.toFloat()
+    }
+
+    private fun durationArgument(arguments: JSONObject): Long? {
+        if (!arguments.has("durationMs")) return 350L
+        val raw = arguments.opt("durationMs") ?: return null
+        val value = when (raw) {
+            is Number -> raw.toDouble().takeIf { it.isFinite() && it % 1.0 == 0.0 }?.toLong()
+            is String -> raw.toLongOrNull()
+            else -> null
+        } ?: return null
+        return value.takeIf { it in 80L..2000L }
+    }
+
+    private fun coordinateSchema(x: String, y: String) = JSONObject()
+        .put("type", "object")
+        .put("properties", JSONObject()
+            .put(x, JSONObject().put("type", "number").put("description", "Exact X coordinate explicitly supplied by the user."))
+            .put(y, JSONObject().put("type", "number").put("description", "Exact Y coordinate explicitly supplied by the user.")))
+        .put("required", JSONArray().put(x).put(y))
+        .put("additionalProperties", false)
+
+    private fun swipeSchema() = JSONObject()
+        .put("type", "object")
+        .put("properties", JSONObject()
+            .put("x1", JSONObject().put("type", "number"))
+            .put("y1", JSONObject().put("type", "number"))
+            .put("x2", JSONObject().put("type", "number"))
+            .put("y2", JSONObject().put("type", "number"))
+            .put("durationMs", JSONObject().put("type", "integer").put("description", "Duration from 80 to 2000 milliseconds; defaults to 350.")))
+        .put("required", JSONArray().put("x1").put("y1").put("x2").put("y2"))
+        .put("additionalProperties", false)
 
     private fun executeApprovedIntent(
         context: Context,
