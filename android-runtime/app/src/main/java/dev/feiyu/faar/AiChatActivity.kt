@@ -162,11 +162,11 @@ class AiChatActivity : Activity() {
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(46)).apply { leftMargin = dp(4) })
         composerShell.addView(composer)
-        composerShell.addView(text("请求会发送设备状态与主动采集的 BLE 样本给所选模型；不会自动发送屏幕画面、文件、通知或剪贴板。", 10f, muted))
+        composerShell.addView(text("每次请求会发送设备状态与最多 12 条近期主动采集的 BLE 样本；不会自动发送屏幕画面、文件、通知或剪贴板。应用/设置操作需单独授权并逐次确认。", 10f, muted))
         root.addView(composerShell)
 
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
-        else addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以分析设备上下文、解释数据并规划任务；当前聊天尚不能直接执行设备操作。")
+        else addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
         setContentView(root)
     }
 
