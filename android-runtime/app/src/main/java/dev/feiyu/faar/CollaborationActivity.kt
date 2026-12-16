@@ -176,9 +176,9 @@ class CollaborationActivity : Activity() {
         reviewParticipants.forEach { id ->
             worker.execute {
                 val others=usable.filterKeys { it!=id }.entries.joinToString("\n\n") { "【${providerName(it.key)}】\n${it.value}" }
-                val reviewPrompt="原任务：$prompt\n\n其他 AI 的独立观点：\n$others\n\n请逐条评估这些观点：指出你同意和反对的内容、发现的漏洞或新证据需求，然后给出修订后的最终建议。不要为了达成一致而强行同意；无法确定的地方明确标注。"
+                val reviewPrompt=CollaborationEvidence.reviewPrompt(prompt, others)
                 val result=try { callModel(provider(id),reviewPrompt) } catch(e:Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
-                val accepted = reviews.putIfAbsent(id, result) == null
+                val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)\n                val accepted = reviews.putIfAbsent(id, handoff) == null
                 if (accepted) try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                 if(accepted && reviews.size==reviewParticipants.size && reviewFinished.compareAndSet(false,true)) {
                     mainHandler.removeCallbacks(reviewDeadline)
