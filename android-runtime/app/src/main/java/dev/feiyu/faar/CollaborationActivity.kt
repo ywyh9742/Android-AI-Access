@@ -70,8 +70,8 @@ class CollaborationActivity : Activity() {
         addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
         addText("选择至少两个已配置模型",17f,primary,true)
         val prefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
-        val ids=listOf("deepseek","qwen","baidu","zhipu","moonshot","siliconflow","volcengine","tencent","openai","gemini","custom")
-        val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","baidu" to "百度千帆","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义服务")
+        val ids=listOf("deepseek","qwen","baidu","zhipu","moonshot","siliconflow","volcengine","tencent","openai","anthropic","gemini","custom")
+        val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","baidu" to "百度千帆","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","anthropic" to "Claude","gemini" to "Gemini","custom" to "自定义服务")
         ids.forEach { id ->
             val base=prefs.getString(id+"_base","") ?: ""
             val model=prefs.getString(id+"_model","") ?: ""
@@ -220,11 +220,17 @@ class CollaborationActivity : Activity() {
             "API 地址只能填写基础地址，不能包含用户名、密码、查询参数或片段。"
         }
         require(p.model.isNotBlank() && p.key.isNotBlank()) { "请先填写模型 ID 并保存 API Key。" }
-        val endpoint=URL(p.base.trim().trimEnd('/')+"/chat/completions")
+        val anthropic = p.id == "anthropic"
+        val endpoint=URL(p.base.trim().trimEnd('/') + if (anthropic) "/messages" else "/chat/completions")
         val conn=(endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod="POST"; connectTimeout=20000; readTimeout=90000; doOutput=true; instanceFollowRedirects=false
             setRequestProperty("Content-Type","application/json")
-            setRequestProperty("Authorization","Bearer ${p.key}")
+            if (anthropic) {
+                setRequestProperty("x-api-key", p.key)
+                setRequestProperty("anthropic-version", "2023-06-01")
+            } else {
+                setRequestProperty("Authorization","Bearer ${p.key}")
+            }
         }
         activeConnections.add(conn)
         if (destroyed || isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
@@ -232,9 +238,17 @@ class CollaborationActivity : Activity() {
             conn.disconnect()
             throw InterruptedException("Collaboration cancelled")
         }
-        val body=JSONObject().put("model",p.model).put("max_tokens",1024).put("messages",JSONArray()
-            .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
-            .put(JSONObject().put("role","user").put("content",prompt)))
+        val body = if (anthropic) {
+            JSONObject()
+                .put("model", p.model)
+                .put("max_tokens", 1024)
+                .put("system", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。")
+                .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
+        } else {
+            JSONObject().put("model",p.model).put("max_tokens",1024).put("messages",JSONArray()
+                .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
+                .put(JSONObject().put("role","user").put("content",prompt)))
+        }
         return try {
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code=conn.responseCode
@@ -242,7 +256,25 @@ class CollaborationActivity : Activity() {
                 ?: throw IllegalStateException("服务商没有返回错误详情")
             val response=readBounded(stream,MAX_RESPONSE_BYTES)
             if(code !in 200..299) throw IllegalStateException("HTTP $code："+response.take(500))
-            JSONObject(response).getJSONArray("choices").getJSONObject(0).getJSONObject("message").optString("content","（模型未返回文本）")
+            val parsed = JSONObject(response)
+            if (anthropic) {
+                val blocks = parsed.optJSONArray("content") ?: JSONArray()
+                buildString {
+                    for (index in 0 until blocks.length()) {
+                        val block = blocks.optJSONObject(index) ?: continue
+                        if (block.optString("type") == "text") {
+                            val value = block.optString("text")
+                            if (value.isNotBlank()) {
+                                if (isNotEmpty()) append("\\n")
+                                append(value)
+                            }
+                        }
+                    }
+                }.ifBlank { "（模型未返回文本）" }
+            } else {
+                parsed.getJSONArray("choices").getJSONObject(0).getJSONObject("message")
+                    .optString("content","（模型未返回文本）")
+            }
         } finally {
             activeConnections.remove(conn)
             conn.disconnect()
