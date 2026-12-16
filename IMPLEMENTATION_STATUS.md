@@ -145,3 +145,12 @@ Reuse decisions:
 - Added Kotlin and Node tests for protocol recognition, ChimeraBLE JSONL import, property flags, bounded capture analysis, parser order and safe write handling.
 - Boundary still open: the DSH plugin does not yet pull the live Android BLE snapshot automatically over the FAAR loopback bridge. It accepts user-supplied capture paths or GATT JSON. The in-app AI path receives the native local protocol-analysis summary after the user's existing one-time BLE data-egress confirmation. A future bridge handoff can remove the manual export step; it must not introduce a second Bluetooth radio owner.
 - rardex and tshark are detected only; the plugin does not install them. No reverse-engineering tool is allowed to bypass pairing, encryption, vendor authentication or device authorization.
+
+
+## Native image-to-vision payloads (2026-12-17)
+
+- Image attachments are still decoded locally first. FAAR performs bounded local OCR, then produces a JPEG vision payload (max 1536 px longest edge, 1 MiB per image, 3 MiB compressed-image aggregate) before any network request.
+- The existing one-message egress confirmation now states that compressed image content and OCR text will be sent to the selected provider. No image bytes are placed in conversation history; only the text/OCR attachment summary is retained. Staged image bytes retain the existing 10-minute in-memory TTL and are cleared after successful send.
+- OpenAI-compatible chat completions receive data-URI image_url content parts; Anthropic Messages receives base64 image blocks. Vision support still depends on the selected provider/model; non-vision endpoints may reject the request.
+- Added provider payload-builder tests and independent compressed-image batch bounds. Latest Android CI run 49886548831 is validating the new image path; do not treat it as passed until the run completes.
+- Local OCR failure no longer discards an otherwise valid image; the compressed image can still be sent after explicit consent.
