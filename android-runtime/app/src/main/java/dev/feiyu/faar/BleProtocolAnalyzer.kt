@@ -214,7 +214,19 @@ object BleProtocolAnalyzer {
     private fun normalizeProperties(value: Any?): Set<String> {
         val values = when (value) {
             is JSONArray -> (0 until value.length()).mapNotNull { value.optString(it).takeIf(String::isNotBlank) }
-            is String -> value.split(',', '|', ' ').filter(String::isNotBlank)
+            is String -> {
+                val compact = value.trim()
+                if (compact.length == 6 && compact.any { it in "RWwNIB" }) {
+                    buildList {
+                        if (compact[0] == 'R') add("READ")
+                        if (compact[1] == 'W') add("WRITE")
+                        if (compact[2] == 'w') add("WRITE_NO_RESPONSE")
+                        if (compact[3] == 'N') add("NOTIFY")
+                        if (compact[4] == 'I') add("INDICATE")
+                        if (compact[5] == 'B') add("BROADCAST")
+                    }
+                } else compact.split(',', '|', ' ').filter(String::isNotBlank)
+            }
             else -> emptyList()
         }
         return values.map { it.uppercase(Locale.ROOT) }.toSet()
