@@ -73,6 +73,9 @@ class BridgeSafetyTests(unittest.TestCase):
         self.assertEqual(result["structuredContent"]["matches"][0]["line"], 1)
         self.assertIn("BluetoothGatt", result["content"][0]["text"])
 
+    def test_capture_peer_addresses_are_redacted_before_model_egress(self):
+        value = server._redact_capture_addresses("peer AA:BB:CC:DD:EE:FF connected")
+        self.assertEqual(value, "peer [peer-address] connected")
     def test_mcp_name_header_base64_roundtrip(self):
         value = "工具/蓝牙"
         encoded = base64.b64encode(value.encode("utf-8")).decode("ascii")
