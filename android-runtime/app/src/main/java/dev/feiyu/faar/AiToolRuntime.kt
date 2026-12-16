@@ -266,17 +266,26 @@ object AiToolRuntime {
         catch (_: Exception) {
             return failedAll("RUNTIME_UNAVAILABLE", "原生能力运行时当前不可用，未执行任何步骤。")
         }
-        val task = CapabilityTask(
-            id = "ai-plan-${UUID.randomUUID()}",
-            steps = compiled.mapIndexed { index, item ->
-                CapabilityTaskStep("step-${index + 1}", item.invocation)
-            },
-            timeoutMs = 180_000L
-        )
         val compiledByInvocation = compiled.associateBy { it.invocation }
-        val taskResult = try {
-            NativeCapabilityRuntime.taskEngine().execute(
-                task,
+        val planId = "ai-plan-${UUID.randomUUID()}"
+        // The current model tool protocol supplies an ordered batch, not explicit
+        // dependency IDs. Preserve that contract as a linear dependency graph;
+        // this activates the shared planner without inventing parallelism.
+        val nodes = compiled.mapIndexed { index, item ->
+            val taskId = "action-${index + 1}"
+            val previous = if (index == 0) emptySet() else setOf("action-$index")
+            CapabilityPlanNode(
+                task = CapabilityTask(
+                    id = taskId,
+                    steps = listOf(CapabilityTaskStep("step-${index + 1}", item.invocation, timeoutMs = 30_000L)),
+                    timeoutMs = 30_000L
+                ),
+                dependsOn = previous
+            )
+        }
+        val planResult = try {
+            NativeCapabilityRuntime.planEngine().execute(
+                CapabilityPlan(planId, nodes),
                 approvalProvider = { invocation ->
                     val item = compiledByInvocation[invocation]
                     if (item == null || !confirmStep(item.title, item.detail)) null
@@ -284,38 +293,46 @@ object AiToolRuntime {
                 }
             )
         } catch (_: Exception) {
-            return failedAll("TASK_EXECUTION_FAILED", "任务执行器异常退出，未能确认完整执行结果。")
+            return failedAll("TASK_EXECUTION_FAILED", "任务计划执行器异常退出，未能确认完整执行结果。")
         }
 
-        try { AuditLog.record(context, "本机 AI", "AI 控制任务", taskResult.status.name, "task=${taskResult.taskId}; completed=${taskResult.completedSteps}/${taskResult.totalSteps}") } catch (_: Exception) { }
-        val byStep = taskResult.stepResults.associateBy { it.stepId }
+        try {
+            AuditLog.record(
+                context, "本机 AI", "AI 控制任务", planResult.status.name,
+                "plan=$planId; completed=${planResult.taskResults.count { it.status == CapabilityTaskStatus.COMPLETED }}/${compiled.size}; blocked=${planResult.blockedTaskReasons.size}"
+            )
+        } catch (_: Exception) { }
+        val tasksById = planResult.taskResults.associateBy { it.taskId }
         return compiled.mapIndexed { index, item ->
-            val step = byStep["step-${index + 1}"]
-            val status = if (step?.errorCode == "STEP_TIMEOUT") "TIMED_OUT" else step?.status?.name ?: "NOT_STARTED"
-            val detail = "task=${taskResult.taskId}; step=${index + 1}/${compiled.size}; ${step?.errorCode ?: step?.summary ?: "not started"}"
-            // Batch execution goes through CapabilityTaskEngine directly, so it
-            // must write its own audit event instead of relying on the single-call
-            // helpers below (which this path intentionally bypasses).
+            val taskId = "action-${index + 1}"
+            val taskResult = tasksById[taskId]
+            val step = taskResult?.stepResults?.firstOrNull()
+            val blockedReason = planResult.blockedTaskReasons[taskId]
+            val status = when {
+                step?.errorCode == "STEP_TIMEOUT" -> "TIMED_OUT"
+                step != null -> step.status.name
+                blockedReason != null -> "NOT_STARTED"
+                else -> "NOT_STARTED"
+            }
+            val detail = "plan=$planId; action=${index + 1}/${compiled.size}; ${step?.errorCode ?: step?.summary ?: blockedReason ?: "not started"}"
             try {
-                AuditLog.record(
-                    context,
-                    "本机 AI",
-                    "${item.invocation.capabilityId}/${item.invocation.operation}",
-                    status,
-                    detail
-                )
+                AuditLog.record(context, "本机 AI", "${item.invocation.capabilityId}/${item.invocation.operation}", status, detail)
             } catch (_: Exception) { }
             val result = if (step == null) {
-                resultJson("NOT_STARTED", "前一步未完成，任务已停止；此步骤没有执行。", JSONObject(), "TASK_STOPPED")
+                resultJson("NOT_STARTED", "前置操作未完成，依赖计划已阻断此步骤；此操作没有执行。", JSONObject(), "TASK_STOPPED")
             } else {
-                resultJson(if (step.errorCode == "STEP_TIMEOUT") "TIMED_OUT" else step.status.name, step.summary, JSONObject(step.output), step.errorCode)
-                    .put("evidence", JSONArray(step.evidence))
+                resultJson(
+                    if (step.errorCode == "STEP_TIMEOUT") "TIMED_OUT" else step.status.name,
+                    step.summary,
+                    JSONObject(step.output),
+                    step.errorCode
+                ).put("evidence", JSONArray(step.evidence))
             }
-            result.put("taskId", taskResult.taskId)
-                .put("taskStatus", taskResult.status.name)
+            result.put("taskId", planId)
+                .put("taskStatus", planResult.status.name)
                 .put("stepIndex", index + 1)
                 .put("stepCount", compiled.size)
-                .put("taskSummary", taskResult.summary)
+                .put("taskSummary", planResult.summary)
             item.callId to result
         }.toMap()
     }
