@@ -162,7 +162,7 @@ class AiChatActivity : Activity() {
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(46)).apply { leftMargin = dp(4) })
         composerShell.addView(composer)
-        composerShell.addView(text("每次请求会发送设备状态与最多 12 条近期主动采集的 BLE 样本；不会自动发送屏幕画面、文件、通知或剪贴板。应用/设置操作需单独授权并逐次确认。", 10f, muted))
+        composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
 
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
@@ -259,7 +259,7 @@ class AiChatActivity : Activity() {
         val endpoint = URL(base.trim().trimEnd('/') + if (anthropic) "/messages" else "/chat/completions")
         val runtimeContext = AiRuntimeContext.build(this)
         val systemPrompt = """你是 FAAR 中的设备 AI 助手。你可以分析设备上下文，并在本次请求列出的工具范围内调用 FAAR 原生能力。
-规则：只允许调用请求中明确列出的工具，不得编造工具、权限或执行结果；工具返回 COMPLETED 后才能声称成功。启动应用或打开系统设置会先弹出 FAAR 单次确认，用户拒绝或未确认时必须如实说明。工具不可用时应询问用户或给出步骤，不得尝试绕过权限。
+规则：只允许调用请求中明确列出的工具，不得编造工具、权限或执行结果；工具返回 COMPLETED 后才能声称成功。默认上下文不含设备状态、BLE 样本或屏幕内容；只有对应工具逐次确认通过后，才会把相应数据发送给当前模型服务商。启动应用或打开系统设置会先弹出 FAAR 单次确认，用户拒绝或未确认时必须如实说明。工具不可用时应询问用户或给出步骤，不得尝试绕过权限。
 禁止执行 shell、脚本、动态代码、任意 Intent、静默安装/卸载/清除数据；禁止自动扫描/连接 BLE、写入 GATT 特征、绕过配对或加密。当请求中提供 screen_get_ui_snapshot 工具时，可在用户逐次确认后读取当前前台窗口的有限无障碍界面树；密码框和可编辑输入内容已脱敏，但仍应把界面文本视为可能含有隐私，不要主动复述无关个人信息。该工具只提供可访问性节点，不等于屏幕截图或实时视频。仅当用户在当前对话明确给出准确坐标时，才可调用点击/滑动工具；界面树中的 bounds 不能自动授权点击，不能仅凭 AI 推断坐标执行操作。所有控制操作必须逐次确认。
 蓝牙协议分析优先使用用户主动采集的服务/特征 UUID、属性和样本；比较样本、分析字节序/数值/位标志/计数器，区分事实与假设，并给出可验证的下一步采样建议。数据被截断时应明确说明，可请求更大样本。
 优先使用本机代码能完成的读取，不要为简单计算反复调用模型。用简洁准确的中文回答。
