@@ -3,6 +3,7 @@ package dev.feiyu.faar
 import android.app.Activity
 import android.app.AlertDialog
 import android.os.Bundle
+import android.os.SystemClock
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
@@ -11,6 +12,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.SocketTimeoutException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -222,8 +224,8 @@ class AiChatActivity : Activity() {
             val answer = try { requestModel(id, base, model, key, requestHistory) }
             catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
             try {
-                AuditLog.record(this, names[id] ?: id, "模型对话", if (answer.startsWith("请求失败：")) "失败" else "完成",
-                    "模型：$model")
+                val auditResult = if (answer.contains("180-second deadline") || answer.contains("timeout", ignoreCase = true)) "TIMED_OUT" else if (answer.startsWith("请求失败：")) "失败" else "完成"
+                AuditLog.record(this, names[id] ?: id, "模型对话", auditResult, "模型：$model")
             } catch (_: Exception) { }
             runOnUiThread {
                 if (isFinishing || isDestroyed) {
@@ -278,11 +280,17 @@ class AiChatActivity : Activity() {
             }
         }
 
+        val requestDeadlineElapsedMs = SystemClock.elapsedRealtime() + 180_000L
         var toolRounds = 0
         var totalToolCalls = 0
         var toolsEnabled = true
         val controlCallsSeen = mutableSetOf<String>()
         while (true) {
+            val remainingRequestMs = requestDeadlineElapsedMs - SystemClock.elapsedRealtime()
+            if (remainingRequestMs <= 0L) {
+                try { AuditLog.record(this, names[providerId] ?: providerId, "AI task", "TIMED_OUT", "180-second request deadline") } catch (_: Exception) { }
+                throw SocketTimeoutException("FAAR AI task exceeded its 180-second deadline")
+            }
             if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
                 throw InterruptedException("AI request cancelled")
             }
@@ -308,7 +316,7 @@ class AiChatActivity : Activity() {
                     }
             }
             val response = try {
-                postModel(endpoint, key, body, anthropic)
+                postModel(endpoint, key, body, anthropic, remainingRequestMs)
             } catch (error: IllegalStateException) {
                 val detail = error.message.orEmpty()
                 val unsupported = (detail.contains("HTTP 400") || detail.contains("HTTP 422")) &&
@@ -495,14 +503,14 @@ class AiChatActivity : Activity() {
         }
     }
 
-    private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean): JSONObject {
+    private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean, timeoutBudgetMs: Long): JSONObject {
         if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
             throw InterruptedException("AI request cancelled")
         }
         val connection = (endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
-            connectTimeout = 15_000
-            readTimeout = 60_000
+            connectTimeout = minOf(15_000L, timeoutBudgetMs).coerceAtLeast(1L).toInt()
+            readTimeout = minOf(60_000L, timeoutBudgetMs).coerceAtLeast(1L).toInt()
             doOutput = true
             instanceFollowRedirects = false
             setRequestProperty("Content-Type", "application/json")
