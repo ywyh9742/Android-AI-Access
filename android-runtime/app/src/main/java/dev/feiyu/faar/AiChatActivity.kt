@@ -131,8 +131,12 @@ class AiChatActivity : Activity() {
             setRequestProperty("Authorization", "Bearer $key")
         }
         return try {
+            val runtimeContext = AiRuntimeContext.build(this)
+            val systemPrompt = """你是 FAAR 中的设备 AI 助手。用户希望你根据提供的设备状态和能力目录，帮助理解设备并规划可执行任务。
+规则：优先使用已列出的 Android 原生能力；不要声称拥有目录之外的权限或能力；availability 不是 AVAILABLE 时不得假定可用；高风险、写入、控制和数据外发操作必须先向用户说明具体目标、数据和风险并取得明确确认；未知蓝牙协议只能提出分析方案，不得编造设备数据或未经确认发送写入指令。无法直接执行的任务要明确说明，并给出可行步骤。用简洁准确的中文回答。
+当前 FAAR 运行上下文（JSON）：$runtimeContext"""
             val body = JSONObject().put("model", model).put("messages", JSONArray()
-                .put(JSONObject().put("role", "system").put("content", "你是 FAAR 中的 AI 助手。请用清晰、准确的中文回答；不确定时说明不确定。")))
+                .put(JSONObject().put("role", "system").put("content", systemPrompt)))
             for (i in 0 until messages.length()) body.getJSONArray("messages").put(messages.getJSONObject(i))
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
