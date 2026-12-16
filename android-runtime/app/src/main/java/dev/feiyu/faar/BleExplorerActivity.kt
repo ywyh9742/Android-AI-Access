@@ -82,6 +82,7 @@ object BleSessionStore {
 @SuppressLint("MissingPermission") // Runtime permission flow guards BLE entry; SecurityException is handled for revocation races.
 class BleExplorerActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
+    private companion object { const val MAX_DISCOVERED_DEVICES = 100; const val MAX_GATT_CHARACTERISTICS = 128 }
     private lateinit var content: LinearLayout
     private var gatt: BluetoothGatt? = null
     private val devices = LinkedHashMap<String, BluetoothDevice>()
@@ -198,7 +199,7 @@ class BleExplorerActivity : Activity() {
             if (!scanning || isFinishing || isDestroyed) return
             val device = result.device
             val address = try { device.address } catch (_: Exception) { return }
-            if (!devices.containsKey(address)) {
+            if (!devices.containsKey(address) && devices.size < MAX_DISCOVERED_DEVICES) {
                 devices[address] = device
                 runOnUiThread {
                     val name = try { device.name ?: result.scanRecord?.deviceName ?: "未命名设备" }
@@ -272,10 +273,12 @@ class BleExplorerActivity : Activity() {
             try {
                 val services = g.services
                 val serviceArray = JSONArray()
+                var characteristicCount = 0
                 services.forEach { service ->
                     val chars = JSONArray()
-                    service.characteristics.forEach { ch ->
+                    service.characteristics.take(MAX_GATT_CHARACTERISTICS - characteristicCount).forEach { ch ->
                         chars.put(JSONObject().put("uuid", ch.uuid.toString()).put("properties", propertyNames(ch.properties)))
+                        characteristicCount++
                     }
                     serviceArray.put(JSONObject().put("uuid", service.uuid.toString()).put("type", if (service.type == 0) "primary" else "secondary").put("characteristics", chars))
                 }
@@ -284,10 +287,12 @@ class BleExplorerActivity : Activity() {
                 BleSessionStore.setServices(discoveredName, discoveredAddress, serviceArray.toString())
                 runOnUiThread {
                     if (g !== gatt || isFinishing || isDestroyed) return@runOnUiThread
-                    addLine("已发现 ${services.size} 个服务。选择特征可读取或订阅通知。")
+                    addLine("已发现 ${services.size} 个服务、最多展示 $MAX_GATT_CHARACTERISTICS 个特征。选择特征可读取或订阅通知。")
+                    var shownCharacteristics = 0
                     services.forEach { service ->
                         addLine("服务  ${service.uuid}")
-                        service.characteristics.forEach { ch ->
+                        service.characteristics.take(MAX_GATT_CHARACTERISTICS - shownCharacteristics).forEach { ch ->
+                            shownCharacteristics++
                             val props = propertyNames(ch.properties).joinToString(", ")
                             addButton("${ch.uuid}  [$props]") {
                                 if (g !== gatt) {
@@ -382,7 +387,8 @@ class BleExplorerActivity : Activity() {
     private fun recordObservation(ch: BluetoothGattCharacteristic, value: ByteArray?, kind: String) {
         val bytes = value ?: return
         val entry = JSONObject().put("uuid", ch.uuid.toString()).put("kind", kind)
-            .put("hex", hex(bytes)).put("utf8", bytes.toString(Charsets.UTF_8).take(64))
+            .put("hex", hex(bytes.copyOf(minOf(bytes.size, 128)))).put("utf8", bytes.copyOf(minOf(bytes.size, 128)).toString(Charsets.UTF_8).take(64))
+            .put("truncated", bytes.size > 128)
             .put("length", bytes.size).put("capturedAtEpochMs", System.currentTimeMillis())
         synchronized(BleSessionStore) {
             val list = JSONArray(BleSessionStore.observationsJson)
