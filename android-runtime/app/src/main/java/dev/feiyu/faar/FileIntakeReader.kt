@@ -133,25 +133,30 @@ object FileIntakeReader {
             inPreferredConfig = Bitmap.Config.ARGB_8888
         }) ?: throw IllegalArgumentException("图片解码失败。")
         try {
-            val recognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
-            try {
-                val extracted = try {
+            val extracted = try {
+                val recognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+                try {
                     Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 15, TimeUnit.SECONDS).text.trim()
-                } catch (_: Exception) {
-                    // Vision payload remains useful even when local OCR is unavailable.
-                    ""
+                } finally {
+                    recognizer.close()
                 }
-                require(extracted.length <= MAX_TEXT_CHARS) { "图片 OCR 结果超过 12,000 字符。" }
-                val compressed = compressForModel(bitmap)
-                return FileIntakeItem(
-                    name,
-                    if (mime.startsWith("image/")) mime else "image/unknown",
-                    bytes.size,
-                    extracted,
-                    compressed,
-                    "image/jpeg"
-                )
-            } finally { recognizer.close() }
+            } catch (interrupted: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw interrupted
+            } catch (_: Exception) {
+                // Vision payload remains useful even when local OCR or model initialization is unavailable.
+                ""
+            }
+            require(extracted.length <= MAX_TEXT_CHARS) { "图片 OCR 结果超过 12,000 字符。" }
+            val compressed = compressForModel(bitmap)
+            return FileIntakeItem(
+                name,
+                if (mime.startsWith("image/")) mime else "image/unknown",
+                bytes.size,
+                extracted,
+                compressed,
+                "image/jpeg"
+            )
         } finally { bitmap.recycle() }
     }
 
