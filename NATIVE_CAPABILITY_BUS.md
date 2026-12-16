@@ -87,4 +87,4 @@ FAAR's target is the layer between them: a common runtime for heterogeneous Andr
 4. Add optional privileged/vendor adapters behind explicit trust and availability declarations.
 5. Publish the adapter contract and compatibility rules for external developers.
 
-No existing files, features, releases or tags are removed as part of this direction.
+Preserve working FAAR runtime paths. Legacy SkyPilot/game-specific assets are outside the FAAR product scope; their removal does not grant permission for unrelated cleanup. Any further deletion of project files, features, releases or tags requires explicit user approval.
