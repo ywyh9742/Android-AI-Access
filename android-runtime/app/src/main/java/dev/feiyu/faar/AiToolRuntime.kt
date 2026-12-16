@@ -109,7 +109,7 @@ object AiToolRuntime {
                         try { AuditLog.record(context, "本机 AI", "bluetooth_get_session_snapshot", "DENIED", "用户拒绝 BLE 数据外发") } catch (_: Exception) { }
                         resultJson("NOT_STARTED", "The user denied sharing BLE observations with the AI provider.", JSONObject(), "USER_DENIED")
                     } else {
-                        val snapshot = BleSessionStore.snapshot(limit)
+                        val snapshot = BleSessionController.snapshot(limit)
                         try { AuditLog.record(context, "本机 AI", "bluetooth_get_session_snapshot", "COMPLETED", "BLE 元数据和有限观测样本已按用户确认提供给当前 AI 服务商") } catch (_: Exception) { }
                         resultJson("COMPLETED", "Returned user-collected BLE metadata and bounded observations after explicit data-sharing approval; no radio operation was started.", snapshot)
                     }
