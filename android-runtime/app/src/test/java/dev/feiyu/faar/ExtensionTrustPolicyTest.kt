@@ -106,8 +106,11 @@ class ExtensionTrustPolicyTest {
             trustedSigners = mapOf("test-signer" to pair.public),
             supportedCapabilityIds = setOf("android.device.snapshot")
         )
-        assertEquals(ExtensionVerificationStatus.VERIFIED,
-            prereleasePolicy.verify(signedManifest(minApi = "1.0.0-rc.2", maxApi = "1.0.0"), artifact))
+        val rc2Compatibility = prereleasePolicy.verify(
+            signedManifest(minApi = "1.0.0-rc.2", maxApi = "1.0.0"), artifact
+        )
+        assertEquals("Unexpected rejection: ${rc2Compatibility.reason}",
+            ExtensionVerificationStatus.VERIFIED, rc2Compatibility.status)
         assertEquals(ExtensionVerificationStatus.REJECTED,
             prereleasePolicy.verify(signedManifest(minApi = "1.0.0-rc.11", maxApi = "1.0.0"), artifact))
 
@@ -124,8 +127,11 @@ class ExtensionTrustPolicyTest {
 
     @Test
     fun rejectsInvalidPrereleaseNumericIdentifiersAndSignerIds() {
-        assertEquals(ExtensionVerificationStatus.REJECTED,
-            policy().verify(signedManifest().copy(version = "1.2.0-rc.01"), artifact))
+        val invalidNumericPrerelease = policy().verify(
+            signedManifest().copy(version = "1.2.0-rc.01"), artifact
+        )
+        assertEquals("Invalid numeric prerelease was accepted: ${invalidNumericPrerelease.reason}",
+            ExtensionVerificationStatus.REJECTED, invalidNumericPrerelease.status)
         assertEquals(ExtensionVerificationStatus.REJECTED,
             policy().verify(signedManifest().copy(signerId = "../test-signer"), artifact))
         assertEquals(ExtensionVerificationStatus.REJECTED,

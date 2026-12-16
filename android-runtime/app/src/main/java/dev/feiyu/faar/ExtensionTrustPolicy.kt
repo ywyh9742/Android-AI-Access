@@ -126,7 +126,7 @@ class ExtensionTrustPolicy(
             val match = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$")
                 .matchEntire(value) ?: return null
             val prerelease = match.groupValues[4].takeIf { it.isNotEmpty() }?.split('.') ?: emptyList()
-            if (prerelease.any { it.all(Char::isDigit) && it.length > 1 && it.startsWith('0') }) return null
+            if (prerelease.any { isNumericIdentifier(it) && it.length > 1 && it[0] == '0' }) return null
             return SemVer(
                 match.groupValues[1], match.groupValues[2], match.groupValues[3],
                 prerelease, match.groupValues[5].takeIf { it.isNotEmpty() }?.split('.') ?: emptyList()
@@ -134,6 +134,9 @@ class ExtensionTrustPolicy(
         }
 
         private fun isSemVer(value: String): Boolean = parseSemVer(value) != null
+
+        private fun isNumericIdentifier(value: String): Boolean =
+            value.isNotEmpty() && value.all { it in '0'..'9' }
 
         private fun compareNumericIdentifiers(left: String, right: String): Int =
             when {
@@ -153,8 +156,8 @@ class ExtensionTrustPolicy(
             for (index in 0 until minOf(a.prerelease.size, b.prerelease.size)) {
                 val x = a.prerelease[index]
                 val y = b.prerelease[index]
-                val xNumeric = x.all(Char::isDigit)
-                val yNumeric = y.all(Char::isDigit)
+                val xNumeric = isNumericIdentifier(x)
+                val yNumeric = isNumericIdentifier(y)
                 val compared = when {
                     xNumeric && yNumeric -> compareNumericIdentifiers(x, y)
                     xNumeric -> -1
