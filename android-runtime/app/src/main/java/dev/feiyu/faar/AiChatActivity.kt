@@ -244,7 +244,9 @@ class AiChatActivity : Activity() {
             "API 地址格式不正确，请只填写服务基础地址，不要把密钥放进 URL"
         }
         require(model.isNotBlank() && key.isNotBlank()) { "请检查模型 ID 和 API Key" }
-        val connection = (URL(base.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection).apply {
+        val anthropic = providerId == "anthropic"
+        val endpoint = URL(base.trim().trimEnd('/') + if (anthropic) "/messages" else "/chat/completions")
+        val connection = (endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; connectTimeout = 15000; readTimeout = 60000; doOutput = true; instanceFollowRedirects = false
             setRequestProperty("Content-Type", "application/json")
             if (anthropic) {
