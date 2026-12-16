@@ -28,7 +28,9 @@ object AiRuntimeContext {
                 .put("pairedAgentMasterEnabled", app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
                     .getBoolean("runtime_master_enabled", false))
                 .put("highPrivilegeModeEnabled", app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-                    .getBoolean("high_privilege_mode", false)))
+                    .getBoolean("high_privilege_mode", false))
+                .put("localAiIntentPermissionEnabled", app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                    .getBoolean("allow_ai_intents", false)))
         try {
             val bus = NativeCapabilityRuntime.initialize(app)
             val states = bus.refresh()
