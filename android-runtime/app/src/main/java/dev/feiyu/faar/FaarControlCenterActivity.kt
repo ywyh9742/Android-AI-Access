@@ -202,6 +202,7 @@ class FaarControlCenterActivity : Activity() {
                 if (!checked) {
                     prefs.edit().putBoolean("allow_paired_automation", false)
                         .putBoolean("allow_paired_voice", false)
+                        .putBoolean("allow_paired_ble_export", false)
                         .putBoolean("allow_ai_intents", false)
                         .putBoolean("high_privilege_mode", false).apply()
                     VoiceOutputEngine.shutdown()
@@ -339,6 +340,7 @@ class FaarControlCenterActivity : Activity() {
         highPrivilegeModeRow(prefs)
         consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。需要同时开启高权限模式。", "allow_paired_voice", prefs)
+        consentRow("允许配对 Agent 读取蓝牙观察数据", "允许已配对的 DSH Agent 读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本，并交由 DSH 侧协议分析与 AI 解读。只读，不允许扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
         section("外观", "白天纯白，夜间纯黑；可跟随系统或手动指定。")
         appearanceOption("跟随系统", "system")
         appearanceOption("纯黑 · 夜间", "dark")
@@ -518,6 +520,9 @@ class FaarControlCenterActivity : Activity() {
                 if (checked && !prefs.getBoolean("runtime_master_enabled", false)) {
                     button.isChecked = false
                     toast("请先在大厅开启 FAAR 总开关")
+                } else if (checked && key == "allow_paired_ble_export" && !prefs.getBoolean("high_privilege_mode", false)) {
+                    button.isChecked = false
+                    toast("请先解锁高权限模式，再单独授权蓝牙数据读取。")
                 } else if (checked) {
                     android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
                         .setTitle("确认授权")
