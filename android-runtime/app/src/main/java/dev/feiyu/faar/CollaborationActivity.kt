@@ -91,6 +91,7 @@ class CollaborationActivity : Activity() {
         val prompt=task.text.toString().trim()
         val selected=checks.filterValues { it.isChecked }.keys.toList()
         if(prompt.isBlank()) { toast("请先填写讨论主题"); return }
+        if(prompt.length>20_000) { toast("单次讨论最多 20,000 个字符，请分段提交"); return }
         if(selected.size<2) { toast("至少选择两个已配置模型"); return }
         runButton.isEnabled=false
         rounds.text="第一轮：各 AI 正在独立分析……"
@@ -160,7 +161,7 @@ class CollaborationActivity : Activity() {
             setRequestProperty("Authorization","Bearer ${p.key}")
         }
         activeConnections.add(conn)
-        val body=JSONObject().put("model",p.model).put("messages",JSONArray()
+        val body=JSONObject().put("model",p.model).put("max_tokens",2048).put("messages",JSONArray()
             .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
             .put(JSONObject().put("role","user").put("content",prompt)))
         return try {
