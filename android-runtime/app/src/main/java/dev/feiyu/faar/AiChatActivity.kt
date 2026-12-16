@@ -217,7 +217,7 @@ class AiChatActivity : Activity() {
         val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml"))
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml", "application/pdf", "image/jpeg", "image/png", "image/webp", "image/bmp"))
         }
         try { startActivityForResult(picker, filePickerRequestCode) }
         catch (_: Exception) { Toast.makeText(this, "当前设备无法打开系统文件选择器。", Toast.LENGTH_LONG).show() }
@@ -261,9 +261,9 @@ class AiChatActivity : Activity() {
         if (sending.get()) return
         attachButton.isEnabled = false
         send.isEnabled = false
-        progressMessage = addMessage("FAAR", "正在本机读取附件…")
+        progressMessage = addMessage("FAAR", "正在本机解析文本 / PDF / 图片 OCR…")
         worker.execute {
-            val result = try { FileIntakeReader.readText(this, uri, mimeType) to null }
+            val result = try { FileIntakeReader.readDocument(this, uri, mimeType) to null }
                 catch (error: Exception) { null to (error.message ?: "文件读取失败") }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
