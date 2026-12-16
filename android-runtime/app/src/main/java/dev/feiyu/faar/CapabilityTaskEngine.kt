@@ -239,7 +239,7 @@ class CapabilityTaskEngine(
     }
 
     private fun terminalStatus(results: List<CapabilityTaskStepResult>): CapabilityTaskStatus =
-        if (results.any { it.status == ExecutionStatus.COMPLETED }) CapabilityTaskStatus.PARTIAL
+        if (results.any { it.status == ExecutionStatus.COMPLETED || it.status == ExecutionStatus.UNVERIFIED }) CapabilityTaskStatus.PARTIAL
         else CapabilityTaskStatus.FAILED
 
     companion object {
