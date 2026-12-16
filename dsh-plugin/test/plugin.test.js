@@ -138,7 +138,7 @@ test('exports a DSH plugin and registers the Android agent tools', async () => {
   assert.deepEqual(plugin.inject, ['tools', 'attachments', 'agents'])
 
   const mounted = await mount()
-  assert.deepEqual([...mounted.tools.keys()].sort(), ["faar_autopilot_start","faar_autopilot_status","faar_autopilot_stop","faar_bt_compare_gatt","faar_bt_gatt_inventory","faar_bt_observation_plan","faar_bt_payload_diff","faar_capture_screen","faar_connect","faar_device_status","faar_full_diagnostic","faar_input_lock","faar_input_unlock","faar_swipe","faar_tap","faar_video_analyze","faar_watch_analyze","faar_watch_start","faar_watch_status","faar_watch_stop"])
+  assert.deepEqual([...mounted.tools.keys()].sort(), ["faar_autopilot_start","faar_autopilot_status","faar_autopilot_stop","faar_bt_analyze_capture","faar_bt_compare_gatt","faar_bt_gatt_inventory","faar_bt_observation_plan","faar_bt_payload_diff","faar_bt_toolchain_status","faar_capture_screen","faar_connect","faar_device_status","faar_full_diagnostic","faar_input_lock","faar_input_unlock","faar_swipe","faar_tap","faar_video_analyze","faar_watch_analyze","faar_watch_start","faar_watch_status","faar_watch_stop"])
   mounted.dispose()
   assert.equal(registrations.size, 0)
 })
