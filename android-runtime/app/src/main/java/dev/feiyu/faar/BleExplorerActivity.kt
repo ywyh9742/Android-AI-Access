@@ -234,7 +234,10 @@ class BleExplorerActivity : Activity() {
                         val props = propertyNames(ch.properties).joinToString(", ")
                         addButton("${ch.uuid}  [$props]") {
                             if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_READ) != 0) {
-                                try { g.readCharacteristic(ch) } catch (e: SecurityException) { addLine("读取权限不足：${e.message}") }
+                                try {
+                                    if (!g.readCharacteristic(ch)) addLine("读取请求未能排队，请稍后重试。")
+                                    else addLine("已发送读取请求，等待设备响应…")
+                                } catch (e: SecurityException) { addLine("读取权限不足：${e.message}") }
                             } else addLine("该特征未声明 READ 属性。")
                             if ((ch.properties and (BluetoothGattCharacteristic.PROPERTY_NOTIFY or BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0) {
                                 addButton("订阅通知：${ch.uuid}") { subscribe(g, ch) }
@@ -247,8 +250,25 @@ class BleExplorerActivity : Activity() {
 
         @Deprecated("Deprecated by Android; retained for API 29 compatibility")
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
-            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, characteristic.value, "read")
-            runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(characteristic.value) else "失败 $status"}") }
+            val value = characteristic.value
+            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
+            runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
+        }
+
+        override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
+            runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
+        }
+
+        override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
+            runOnUiThread {
+                if (status == BluetoothGatt.GATT_SUCCESS) {
+                    addLine("通知订阅已确认：${descriptor.characteristic.uuid}")
+                } else {
+                    try { g.setCharacteristicNotification(descriptor.characteristic, false) } catch (_: Exception) { }
+                    addLine("通知订阅失败（status=$status）")
+                }
+            }
         }
 
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
@@ -272,9 +292,17 @@ class BleExplorerActivity : Activity() {
                 addLine("设备未提供标准 CCCD 描述符")
                 return
             }
-            descriptor.value = if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0)
+            val value = if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0)
                 BluetoothGattDescriptor.ENABLE_INDICATION_VALUE else BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-            if (!g.writeDescriptor(descriptor)) {
+            val accepted = if (Build.VERSION.SDK_INT >= 33) {
+                g.writeDescriptor(descriptor, value) == android.bluetooth.BluetoothStatusCodes.SUCCESS
+            } else {
+                @Suppress("DEPRECATION")
+                descriptor.value = value
+                @Suppress("DEPRECATION")
+                g.writeDescriptor(descriptor)
+            }
+            if (!accepted) {
                 g.setCharacteristicNotification(ch, false)
                 addLine("通知订阅请求未能发送")
             } else addLine("已请求订阅通知：${ch.uuid}")
