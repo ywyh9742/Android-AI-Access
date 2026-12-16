@@ -108,6 +108,31 @@ export function apply(ctx, config) {
     commandTimeoutMs: config.commandTimeoutMs
   });
 
+  ctx.tools.register(bluetoothJsonTool(
+    "faar_bt_native_snapshot",
+    "Fetch the user's already-collected Android-native BLE GATT snapshot through the authenticated loopback bridge. FAAR blocks this unless high-privilege mode and the dedicated paired-agent Bluetooth export permission are enabled. Android collects and triages locally first; this tool does not scan, connect, read, subscribe, or write.",
+    {},
+    async () => {
+      const response = await client.bluetoothSnapshot();
+      if (!response?.ok) throw new Error(response?.message || response?.error || "FAAR denied Bluetooth observation export.");
+      const snapshot = response.snapshot || {};
+      const inventory = normalizeGattSnapshot({
+        device: { name: snapshot.deviceName || "" },
+        services: Array.isArray(snapshot.services) ? snapshot.services : []
+      });
+      return {
+        phase: "native-specialist-analysis-before-ai",
+        available: inventory.summary.serviceCount > 0,
+        connectionState: snapshot.connectionState || "UNKNOWN",
+        inventory,
+        observations: Array.isArray(snapshot.observations) ? snapshot.observations.slice(-20) : [],
+        localProtocolAnalysis: snapshot.protocolAnalysis || null,
+        aiGuidance: "Separate observed facts, standard-profile hints, derived protocol structure, hypotheses, and unknowns. Do not invent meanings for vendor UUIDs or replay payloads. Suggest only safe, reversible read/notify observations.",
+        transportSafety: "Authenticated loopback export of existing user-collected data only. No Bluetooth radio operation was initiated."
+      };
+    }
+  ));
+
   let framesReceived = 0;
   let lastFrameAt = 0;
   let lastPtsUs = 0;
