@@ -50,22 +50,28 @@ An adapter may publish multiple related capabilities. The bus owns discovery, id
 6. **Failures are typed.** Missing capability, missing permission, stale approval, platform denial and adapter failure are distinguishable.
 7. **Results do not overclaim.** An adapter reports what it observed; launching an app is not proof that the requested action inside that app succeeded.
 
-## First built-in adapter bundle
+## Built-in adapters currently registered
 
-`AndroidInteractionAdapter` is the first concrete adapter bundle registered by `NativeCapabilityRuntime`:
+`NativeCapabilityRuntime` currently registers three concrete adapter bundles:
 
-- `android.accessibility.control`: wraps the existing tap/swipe gesture methods and reports the AccessibilityService's live enabled state.
-- `android.screen.capture.session.status`: reports whether the existing MediaProjection service is running. It deliberately does not claim to read frames or start a capture session.
+- `AndroidInteractionAdapter`
+  - `android.accessibility.control`: wraps the existing tap/swipe gesture methods and reports the AccessibilityService's live enabled state.
+  - `android.screen.capture.session.status`: reports whether the existing MediaProjection service is running. It does not start capture or expose screen pixels through the capability bus.
+- `AndroidDeviceAdapter`
+  - `faar.android.device`: provides a read-only device snapshot including battery, thermal state, memory/storage, network transport and display rotation.
+- `BluetoothCapabilityAdapter`
+  - `android.bluetooth.ble.explore`: exposes the current user-collected BLE exploration snapshot. Scanning, connection, GATT reads and notification subscriptions are initiated in the BLE explorer UI; the initial adapter does not write characteristics.
 
-The adapter calls the existing service APIs and does not rewrite their implementation or local bridge protocol. Accessibility control is a CONTROL capability and therefore requires a fresh invocation-bound approval through the bus. Screen-session status is read-only.
+The adapters call existing Android services and APIs; they do not replace the local DSH bridge. Accessibility control is a CONTROL capability and requires a fresh invocation-bound approval through the bus. Device-state and BLE snapshot operations are read-only.
 
-## Current implementation
+## Current implementation and gaps
 
-- `CapabilityHub.kt` contains the initial capability descriptors, registry, action preview and execution-report models.
-- `NativeCapabilityBus.kt` adds the generic adapter contract, adapter discovery, duplicate ownership checks, live inspection, permission gating, invocation-bound single-use approval and typed dispatch results.
-- Existing `ProjectionService`, `FaarAccessibilityService`, `BridgeServer` and DSH bridge code remain separate and are not rewritten by this foundation.
+- `CapabilityHub.kt` contains capability categories, descriptor models, a registry, action preview and execution-report models. Its `androidDefaults()` entries are descriptors only; they are not proof that corresponding adapters or UI flows are registered.
+- `NativeCapabilityBus.kt` implements adapter discovery, duplicate ownership checks, live inspection, permission gating, invocation-bound single-use approval and typed dispatch results.
+- `NativeCapabilityRuntime.kt` registers only the three built-in adapters listed above.
+- Generic document-provider selection, share receive/send, notification access, sensor access, generic app-intent execution, third-party plugin loading and a general model tool-calling executor are not yet implemented as runtime adapters.
 
-The bus is currently an architectural foundation. It does **not** yet mean every Android subsystem has a concrete adapter, nor does a cloud build establish device-level verification.
+The bus is an architectural foundation, not evidence that every Android subsystem is available. A cloud build does not establish device-level verification.
 
 ## Competitive positioning
 
