@@ -69,9 +69,13 @@ The adapters call existing Android services and APIs; they do not replace the lo
 - `CapabilityHub.kt` contains capability categories, descriptor models, a registry, action preview and execution-report models. Its `androidDefaults()` entries are descriptors only; they are not proof that corresponding adapters or UI flows are registered.
 - `NativeCapabilityBus.kt` implements adapter discovery, duplicate ownership checks, live inspection, permission gating, invocation-bound single-use approval and typed dispatch results.
 - `NativeCapabilityRuntime.kt` registers only the three built-in adapters listed above.
-- Generic document-provider selection, share receive/send, notification access, sensor access, generic app-intent execution, third-party plugin loading and a general model tool-calling executor are not yet implemented as runtime adapters.
+- The Android AI chat has a fixed tool-calling layer (`AiToolRuntime`) for device snapshot, BLE session snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings navigation, and gated tap/swipe. It supports OpenAI-compatible Chat Completions and Anthropic Messages tool schemas where the endpoint implements them; unsupported endpoints fall back to ordinary chat. This executor is not a generic dynamic adapter loader and does not execute model-provided code.
+- App launch and supported Settings navigation are implemented through `AndroidDeviceAdapter`, but arbitrary Intent dispatch is deliberately not exposed.
+- BLE scanning, connection, GATT enumeration, characteristic reads and notification subscriptions remain user-initiated in `BleExplorerActivity`. AI only receives the already-collected bounded session snapshot; AI-orchestrated BLE actions are not implemented.
+- Generic document-provider selection, share receive/send, notification access, sensor access and third-party plugin loading are not implemented. Optional privileged/vendor adapters, signature verification and runtime isolation also remain future work.
+- The DSH plugin is a separate bridge integration for status, latest-frame inspection, tap and swipe; it does not automatically inherit the in-app AI confirmation dialog. Its paired-automation consent is a separate explicit, session-wide gate.
 
-The bus is an architectural foundation, not evidence that every Android subsystem is available. A cloud build does not establish device-level verification.
+The bus is an architectural foundation, not evidence that every Android subsystem is available. The fixed AI tool layer is a consumer of existing capabilities, not proof of a complete general-purpose action planner. A cloud build and emulator smoke test do not establish hardware verification.
 
 ## Competitive positioning
 
