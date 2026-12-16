@@ -217,7 +217,7 @@ class FaarControlCenterActivity : Activity() {
         statusRow("无障碍交互", FaarAccessibilityService.active != null, "用于在你授权后执行点击与滑动") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        statusRow("AI 服务", hasAi(), "连接模型后，AI 才能调用已授权的设备能力") { page = "ai"; render() }
+        statusRow("AI 服务", hasAi(), "连接模型后可分析已授权的设备上下文；远程设备操作需通过已配对的 DSH 连接器") { page = "ai"; render() }
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
     }
 
@@ -267,7 +267,7 @@ class FaarControlCenterActivity : Activity() {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
             else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
         }
-        card("无障碍交互", "允许 AI 在授权范围内点击、滑动和读取界面控件") {
+        card("无障碍交互", "允许已配对且单独授权的 Agent 执行点击与滑动；当前不读取界面树") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         card("后台运行", "调整电池优化，减少屏幕服务在后台被系统停止") {
@@ -284,7 +284,7 @@ class FaarControlCenterActivity : Activity() {
         card(if (hasAi()) "管理 AI 接入" else "配置 AI 服务", "从模型厂商获取 API Key，填写服务地址和模型；以后可随时修改或添加服务") {
             startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
         }
-        card("AI 聊天", "使用已配置的模型进行对话") {
+        card("AI 聊天", "使用已配置模型进行对话、设备状态分析与任务规划；当前聊天不直接执行设备操作") {
             startActivity(Intent(this, AiChatActivity::class.java))
         }
         section("AI 工具", "使用模型对话或多 AI 协作。")
