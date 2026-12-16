@@ -1,0 +1,109 @@
+package dev.feiyu.faar
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class AiToolRuntimePolicyTest {
+    @Test
+    fun controlToolsRequireAllThreeLocalPermissionGates() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val original = listOf(
+            "runtime_master_enabled" to prefs.contains("runtime_master_enabled"),
+            "high_privilege_mode" to prefs.contains("high_privilege_mode"),
+            "allow_ai_intents" to prefs.contains("allow_ai_intents")
+        )
+        val oldValues = original.associate { it.first to prefs.getBoolean(it.first, false) }
+
+        try {
+            prefs.edit()
+                .putBoolean("runtime_master_enabled", true)
+                .putBoolean("high_privilege_mode", false)
+                .putBoolean("allow_ai_intents", true)
+                .commit()
+            assertFalse(hasTool(AiToolRuntime.openAiTools(context), "android_app_launch"))
+            assertFalse(hasTool(AiToolRuntime.anthropicTools(context), "android_settings_open"))
+
+            prefs.edit().putBoolean("high_privilege_mode", true).commit()
+            assertTrue(hasTool(AiToolRuntime.openAiTools(context), "android_app_launch"))
+            assertTrue(hasTool(AiToolRuntime.anthropicTools(context), "android_settings_open"))
+        } finally {
+            val editor = prefs.edit()
+            original.forEach { (key, existed) ->
+                if (existed) editor.putBoolean(key, oldValues[key] == true) else editor.remove(key)
+            }
+            editor.commit()
+        }
+    }
+
+    @Test
+    fun deniedControlToolDoesNotShowConfirmationOrExecute() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val original = listOf(
+            "runtime_master_enabled" to prefs.contains("runtime_master_enabled"),
+            "high_privilege_mode" to prefs.contains("high_privilege_mode"),
+            "allow_ai_intents" to prefs.contains("allow_ai_intents")
+        )
+        val oldValues = original.associate { it.first to prefs.getBoolean(it.first, false) }
+        try {
+            prefs.edit().clear().commit()
+            var confirmationRequested = false
+            val result = AiToolRuntime.execute(
+                context,
+                "android_app_launch",
+                JSONObject().put("packageName", "com.example.not.installed")
+            ) { _, _ ->
+                confirmationRequested = true
+                true
+            }
+            assertEquals("NOT_STARTED", result.optString("status"))
+            assertEquals("PERMISSION_REQUIRED", result.optString("errorCode"))
+            assertFalse(confirmationRequested)
+        } finally {
+            val editor = prefs.edit()
+            original.forEach { (key, existed) ->
+                if (existed) editor.putBoolean(key, oldValues[key] == true) else editor.remove(key)
+            }
+            editor.commit()
+        }
+    }
+
+    @Test
+    fun bleSnapshotHonorsObservationLimitAndReportsTruncation() {
+        val previous = BleSessionStore.observationsJson
+        try {
+            BleSessionStore.observationsJson = JSONArray()
+                .put(JSONObject().put("value", "one"))
+                .put(JSONObject().put("value", "two"))
+                .put(JSONObject().put("value", "three"))
+                .toString()
+            val snapshot = BleSessionStore.snapshot(maxObservations = 2)
+            val observations = snapshot.getJSONArray("observations")
+            assertEquals(3, snapshot.getInt("observationCount"))
+            assertTrue(snapshot.getBoolean("observationsTruncated"))
+            assertEquals(2, observations.length())
+            assertEquals("two", observations.getJSONObject(0).getString("value"))
+        } finally {
+            BleSessionStore.observationsJson = previous
+        }
+    }
+
+    private fun hasTool(tools: JSONArray, name: String): Boolean {
+        for (index in 0 until tools.length()) {
+            val item = tools.getJSONObject(index)
+            if (item.optString("name") == name) return true
+            if (item.optJSONObject("function")?.optString("name") == name) return true
+        }
+        return false
+    }
+}
