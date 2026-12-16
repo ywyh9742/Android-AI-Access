@@ -31,6 +31,17 @@ class BridgeSafetyTests(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 server._safe_apk(str(self.apk))
 
+    def test_bluetooth_capture_lookup_is_confined_to_input_root(self):
+        capture = self.apk_root / "phone.btsnoop"
+        capture.write_bytes(b"synthetic capture")
+        with patch.object(server, "APK_ROOT", self.apk_root):
+            self.assertEqual(server._safe_capture("phone.btsnoop"), capture)
+            with self.assertRaises(ValueError):
+                server._safe_capture("../phone.btsnoop")
+            with self.assertRaises(ValueError):
+                server._safe_capture("phone.txt")
+            with self.assertRaises(ValueError):
+                server._safe_capture(str(capture))
     def test_project_lookup_and_source_read_are_confined(self):
         project = self.output_root / "demo"
         project.mkdir()
