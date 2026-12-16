@@ -35,6 +35,6 @@ test('finds varying payload offsets without assigning meanings', () => {
 test('proposes read/notify observations and marks writes for manual review', () => {
   const result = proposeGattObservations(baseline)
   assert.equal(result.transport, 'not-connected')
-  assert.deepEqual(result.candidates.map(x => x.action), ['read-observation','subscribe-observation','manual-review-required'])
+  assert.deepEqual(result.candidates.map(x => x.action), ['read-observation','subscribe-observation','subscribe-observation','manual-review-required'])
   assert.match(result.safety, /does not scan/)
 })
