@@ -15,9 +15,16 @@ function hex(value, label) {
 }
 function props(value, label) {
   if (!Array.isArray(value)) throw new TypeError(label + ' must be an array.')
+  const aliases = {
+    READ: 'read', WRITE: 'write', WRITE_NO_RESPONSE: 'writeWithoutResponse',
+    NOTIFY: 'notify', INDICATE: 'indicate', SIGNED_WRITE: 'authenticatedSignedWrites',
+    BROADCAST: 'broadcast', EXTENDED_PROPERTIES: 'extendedProperties'
+  }
   return [...new Set(value.map(item => {
-    if (typeof item !== 'string' || !PROPERTIES.has(item)) throw new TypeError(label + ' contains an unsupported GATT property.')
-    return item
+    if (typeof item !== 'string') throw new TypeError(label + ' contains an unsupported GATT property.')
+    const normalized = aliases[item.toUpperCase()] || item
+    if (!PROPERTIES.has(normalized)) throw new TypeError(label + ' contains an unsupported GATT property.')
+    return normalized
   }))].sort()
 }
 
