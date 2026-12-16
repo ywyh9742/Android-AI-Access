@@ -245,3 +245,13 @@ Reuse decisions:
 - Reviewed Androguard 4.1.4 and JADX as Apache-2.0 optional external decompilers; neither is bundled. BlueShark remains an optional separate MIT companion. GPL-3.0-or-later ChimeraBLE firmware is deliberately not bundled. Full license review is in `THIRD_PARTY_NOTICES.md`.
 - Nordic BLE 2.11.0 remains declared in Gradle but current active BLE sessions use Android's native BluetoothGatt path; no direct Nordic API imports were found in the current audit. Do not claim Nordic session management is integrated until it is actually wired and tested.
 
+
+## Local full decompilation bridge (2026-12-17)
+
+- Added `tools/androguard-mcp-bridge`, a first-party MIT-licensed companion service that exposes a fixed, read-only APK-analysis toolset over the same stateless MCP `2026-07-28` protocol used by FAAR.
+- The companion uses Androguard 4.1.4 (Apache-2.0) for manifest/DEX metadata and official JADX CLI (Apache-2.0) for Java/XML decompilation. Neither upstream codebase is copied into FAAR or bundled into the Android APK.
+- The server binds only to `127.0.0.1:18768`, requires a bearer token, confines APK reads to a configured Download root and source reads to generated decompile folders, accepts no shell commands, and never installs or executes target APKs.
+- Exposed tools: list APKs, inspect manifest/DEX, decompile to a new non-overwriting project, list projects, search BLE-related source, and read bounded source excerpts. Decompilation timeout/nonzero partial output returns `UNKNOWN_OUTCOME`; FAAR warns the model not to blindly retry. MCP tool arguments and returned excerpts are shown as external data flow; excerpts are sent to the configured model, so a local connector does not make inference local.
+- Added Python standard-library tests for APK path confinement, project/source path confinement, literal source search, MCP header name decoding and the fixed tool registry. These tests are checked in but have not yet been executed by a working hosted runner.
+- FAAR's MCP transport now allows up to 150 seconds for tool calls (other MCP requests remain 8 seconds) and propagates `UNKNOWN_OUTCOME` from structured tool results. The existing 6-call model-tool cap still applies.
+
