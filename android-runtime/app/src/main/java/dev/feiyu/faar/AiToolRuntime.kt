@@ -39,6 +39,11 @@ object AiToolRuntime {
                 "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
                 emptyObjectSchema())
         }
+        if (canControlIntents(context) || canControlGestures(context)) {
+            addOpenAiTool(tools, "android_execute_dag",
+                "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, an allowed action, its exact arguments and optional dependsOn step IDs. FAAR validates the graph, previews the entire plan, then asks for approval before every step. Independent branches may proceed in separate dependency waves; failed prerequisites block only dependants. This is not permission to invent coordinates or bypass normal gates.",
+                controlDagSchema(context))
+        }
         if (canControlGestures(context)) {
             addOpenAiTool(tools, "android_tap",
                 "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
@@ -140,6 +145,14 @@ object AiToolRuntime {
                             .put("masterEnabled", prefs.getBoolean("runtime_master_enabled", false))
                             .put("highPrivilegeEnabled", prefs.getBoolean("high_privilege_mode", false))
                             .put("automationAllowed", prefs.getBoolean("allow_paired_automation", false)))
+                }
+                "android_execute_dag" -> {
+                    executeControlDag(
+                        context,
+                        arguments.optJSONArray("steps"),
+                        confirmPlan = confirm,
+                        confirmStep = confirm
+                    )
                 }
                 "android_app_launch" -> {
                     val packageName = arguments.optString("packageName", "").trim()
