@@ -255,3 +255,10 @@ Reuse decisions:
 - Added Python standard-library tests for APK path confinement, project/source path confinement, literal source search, MCP header name decoding and the fixed tool registry. These tests are checked in but have not yet been executed by a working hosted runner.
 - FAAR's MCP transport now allows up to 150 seconds for tool calls (other MCP requests remain 8 seconds) and propagates `UNKNOWN_OUTCOME` from structured tool results. The existing 6-call model-tool cap still applies.
 
+
+## Native voice collaboration (2026-12-17)
+
+- Registered `VoiceOutputAdapter` in `NativeCapabilityRuntime` with explicit `AUDIO_OUTPUT` capability descriptors for status and speech output.
+- AI chat now exposes `voice_get_status`, `android_speak` and `android_speak_stop` across OpenAI-compatible, Anthropic and Gemini tool schemas. Speech text is bounded to 2,000 characters; audible playback requires a per-call confirmation and goes through the shared Android TextToSpeech engine and native capability approval receipt.
+- Stop playback also goes through the capability bus and explicit approval. Paired DSH voice access remains governed separately by the existing `allow_paired_voice` gate; local AI tool access does not silently grant paired-client access.
+- TTS is lazy-initialized on demand; the app does not eagerly allocate the voice engine at process startup. Speech content is not written to the audit log.
