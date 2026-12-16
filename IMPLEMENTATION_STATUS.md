@@ -39,6 +39,13 @@ The DSH plugin is packaged separately from the Android APK. The APK does not cur
 - JVM tests cover ordered execution, unverified outcomes, cancellation, duplicate IDs, oversized plans and missing approval.
 - This is an orchestration primitive, not yet a user-facing task planner or a model-generated multi-step workflow UI. No AI-generated plan is auto-executed by this change.
 
+## Implemented extension trust primitive (2026-12-16)
+
+- `ExtensionTrustPolicy` validates extension IDs and semantic versions, checks FAAR API compatibility, bounds artifact size and permission declarations, verifies SHA-256 artifact integrity, and verifies an RSA/SHA-256 detached signature against an explicitly supplied trusted-signer key set.
+- Canonical signed payloads bind the extension identity, version range, artifact digest, signer ID and sorted requested capabilities. Tampering or unknown capability requests are rejected.
+- JVM tests cover valid signatures, artifact tampering, untrusted signers, unsupported permissions, API incompatibility and signature binding.
+- This does **not** yet provide a live official catalogue, pinned production signing keys, package download/install, sandboxed execution, runtime revocation or a user-facing extension manager. No downloaded code is loaded or executed by this change.
+
 ## Partially implemented / next work
 
 ### 1. BLE AI orchestration
@@ -54,7 +61,7 @@ The bounded sequential task engine now exists above the bus, including cancellat
 The collaboration room uses a separate provider path. Provider parity, structured handoff, evidence-linked debate, budgets, interruption/resume and full audit coverage remain incomplete.
 
 ### 5. Extension ecosystem
-Third-party adapter loading, official catalogue, signature/hash verification, permission manifests, compatibility tests, isolation and revocation are not implemented. Keep the core independent and do not execute downloaded extensions before this trust model exists.
+A manifest/artifact verification primitive now exists, but production signer keys, official catalogue, download/install flow, isolated execution, permission grant UI, compatibility test harness and revocation are still missing. Keep the core independent and do not execute downloaded extensions before the full trust boundary exists.
 
 ## Validation currently available
 
