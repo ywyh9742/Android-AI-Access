@@ -28,6 +28,8 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
+
+PyPI currently lists the Androguard 4.1.4 wheel without build provenance. Before installing it on a production device, download the wheel separately and verify its SHA-256 against the PyPI release file metadata: `6265a6d4007401cf5a62a98fa99a1c2994644d4311da031a5398efe3bcaa63b0`. If the checksum differs, stop and do not install.
 ```
 
 4. Install the official Apache-2.0 JADX release separately and put its `jadx` launcher on `PATH`. Verify with `jadx --version`. The pinned MIT rardex package is installed by `requirements.txt`; its optional `[ble]` extra is deliberately not installed.
