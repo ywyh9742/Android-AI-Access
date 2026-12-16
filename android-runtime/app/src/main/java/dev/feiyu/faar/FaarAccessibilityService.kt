@@ -61,8 +61,8 @@ class FaarAccessibilityService:AccessibilityService() {
         if(!editable && !password) item.put("text",node.text?.toString()?.take(160) ?: "").put("contentDescription",node.contentDescription?.toString()?.take(160) ?: "")
         else item.put("text","[redacted]").put("contentDescription","[redacted]")
         nodes.put(item)
+        val childCount=node.childCount
         if(entry.third<8) {
-         val childCount=node.childCount
          var childIndex=0
          while(childIndex<childCount && queue.size+visited<nodeLimit) {
           val child=try { node.getChild(childIndex) } catch(_:Exception) { null }
@@ -70,6 +70,8 @@ class FaarAccessibilityService:AccessibilityService() {
           childIndex++
          }
          if(childIndex<childCount) truncated=true
+        } else if(childCount>0) {
+         truncated=true
         }
        } finally {
         // AccessibilityNodeInfo instances must be recycled on Android 12 and
