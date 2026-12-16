@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-16  
+Last reviewed: 2026-12-16 (security and transport pass)  
 Branch: feature/faar-android-runtime-apk
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -12,12 +12,12 @@ This file separates working code from partial integrations and product proposals
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
 | AI providers | Stored provider profiles and Android Keystore-backed API key storage | Endpoint compatibility varies |
 | AI chat | OpenAI-compatible Chat Completions and Anthropic Messages request paths | Tool calling only when provider supports the matching protocol |
-| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe | No arbitrary code, shell, unrestricted Intent or general task planner |
+| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell, unrestricted Intent or general task planner |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
 | Gestures | Tap/swipe through AccessibilityService with FAAR gates | In-app AI also requires per-operation confirmation and user-supplied exact coordinates |
 | Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | DSH plugin consumes the video/frame bridge; AI chat itself does not receive continuous video |
-| BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation | AI only analyzes collected samples; no AI-orchestrated scan/connect/read yet; no characteristic writes |
+| BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation | AI only analyzes collected samples; no AI-orchestrated scan/connect/read yet; no characteristic writes |
 | Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |
 | Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token | Not a LAN service; DSH paired gestures use explicit session-wide consent |
 | Audit | Bounded local records for model requests and paired bridge actions | Not yet full coverage for collaboration and all internal paths |
@@ -28,7 +28,7 @@ This file separates working code from partial integrations and product proposals
 - H.264 frame parsing and latest JPEG snapshot retrieval.
 - Model-callable faar_status, faar_look, faar_tap and faar_swipe.
 - Reconnect loop and disposal cleanup.
-- Node transport/plugin tests and package workflow.
+- Node transport/plugin tests and package workflow; command connection setup has a 5-second bound and at most 32 in-flight commands.
 
 The DSH plugin is packaged separately from the Android APK. The APK does not currently download or install the plugin automatically.
 
@@ -52,7 +52,7 @@ Third-party adapter loading, official catalogue, signature/hash verification, pe
 ## Validation currently available
 
 - JVM unit tests for capability registration, permission changes, invocation-bound approvals, concurrency serialization and registry immutability.
-- Android instrumentation tests for AI tool permission policy, BLE snapshot limits and AI chat UI rendering.
+- Android instrumentation tests for AI tool permission policy, explicit device/BLE data-egress denial, BLE snapshot limits and AI chat UI rendering.
 - Android 16 emulator smoke workflow.
 - DSH Node tests for command auth/correlation, paired-automation denial, H.264 framing, JPEG framing and plugin registration.
 
