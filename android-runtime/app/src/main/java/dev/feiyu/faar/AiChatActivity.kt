@@ -455,7 +455,7 @@ class AiChatActivity : Activity() {
         imageAttachments: List<FileIntakeItem> = emptyList()
     ): String {
         val parsed = URL(base.trim())
-        require(parsed.protocol == "https" || (parsed.protocol == "http" && parsed.host in setOf("localhost", "127.0.0.1", "::1", "[::1]"))) {
+        require(parsed.protocol == "https" || (parsed.protocol == "http" && parsed.host in setOf("localhost", "127.0.0.1"))) {
             "远程模型服务请使用 HTTPS"
         }
         require(parsed.host.isNotBlank() && parsed.userInfo == null && parsed.query == null && parsed.ref == null) {
