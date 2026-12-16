@@ -214,7 +214,7 @@ class ProjectionService:Service() {
  override fun onDestroy() {
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
-  isRunning=false; frameSnapshotAvailable=false; running.set(false); BridgeServer.stop(); frameBridge?.stop(); frameBridge=null
+  isRunning=false; frameSnapshotAvailable=false; running.set(false); frameBridge?.stop(); frameBridge=null
   videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}
   try { display?.release() } catch(_:Exception) {}; try { projection?.stop() } catch(_:Exception) {}
   try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}
