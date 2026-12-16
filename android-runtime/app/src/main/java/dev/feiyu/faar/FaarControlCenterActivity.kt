@@ -253,7 +253,10 @@ class FaarControlCenterActivity : Activity() {
             try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
             catch (_: Exception) { openAppSettings() }
         }
-        card("蓝牙协议探索", "扫描 BLE 设备、查看 GATT 服务与特征、读取数据并监听通知；分析记录会提供给 AI。") {\n            startActivity(Intent(this, BleExplorerActivity::class.java))\n        }\n        section("能力目录", "设备型号或 Android 版本不支持的能力会如实显示，不会伪装成已连接。")
+        card("蓝牙协议探索", "扫描 BLE 设备、查看 GATT 服务与特征、读取数据并监听通知；分析记录会提供给 AI。") {
+            startActivity(Intent(this, BleExplorerActivity::class.java))
+        }
+        section("能力目录", "设备型号或 Android 版本不支持的能力会如实显示，不会伪装成已连接。")
         section("设备数据", "查看手机当前可读取的原生信息。")
         dataRow("电池与充电", v["batteryPercent"]?.plus("%") ?: "暂不可用", true, "电量与充电状态")
         dataRow("温度", thermal(v["thermalStatus"]), v["thermalStatus"] != null && v["thermalStatus"] != "unsupported", "设备温度状态")
