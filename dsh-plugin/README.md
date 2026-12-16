@@ -59,7 +59,7 @@ The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and
 
 ## Build
 
-GitHub Actions runs syntax checks, transport tests, DSH tool-registration tests, npm packaging, and artifact upload. Each `.tgz` artifact is accompanied by a SHA-256 checksum for transfer-integrity verification. A checksum detects accidental corruption but is not a publisher signature; signed catalogue trust and isolated third-party adapter loading remain future work.
+GitHub Actions runs syntax checks, transport tests, DSH tool-registration tests, npm packaging, and artifact upload. Each `.tgz` artifact is accompanied by a SHA-256 checksum for transfer-integrity verification. The checksum detects accidental corruption; it is not an official certification or publisher signature. FAAR does not operate an official plugin catalogue or signing hierarchy. DSH plugins execute in the DSH host environment, so install only packages and code you personally trust.
 
 
 The command bridge is started by FAAR independently of screen projection. This means native BLE observation export does not require the user to start screen recording; video streaming remains a separate, user-authorized session. If the BLE export permission is disabled, the native snapshot tool is denied by FAAR itself.
