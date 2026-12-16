@@ -71,6 +71,16 @@ object BlueSharkEvidenceAnalyzer {
         }
         line("事件：", "${events.length()} · operation=$eventCounts · source=$sourceCounts · direction=$directionCounts")
         line("事件特征 UUID：", characteristicCounts.entries.sortedByDescending { it.value }.take(30).joinToString { "${it.key}=${it.value}" })
+        val eventStart = (events.length() - 30).coerceAtLeast(0)
+        line("最近事件样本：", "${events.length() - eventStart}/${events.length()}（最多 30 条，地址已剔除）")
+        for (i in eventStart until events.length()) {
+            val event = events.optJSONObject(i) ?: continue
+            out.append("- t=").append(event.optLong("timestampEpochMicros", 0)).append("µs ")
+                .append(event.optString("direction", "?")).append(" / ").append(event.optString("source", "?")).append(" / ")
+                .append(event.optString("operation", "?")).append(" · ").append(event.optString("characteristicUuid", "?"))
+                .append(" handle=").append(event.optInt("attributeHandle", -1)).append(" payload=").append(event.optString("payloadHex", "").take(192))
+                .append(" marker=").append(event.optString("markerId", "")).append(10.toChar())
+        }
         line("标记：", markers.length())
         for (i in 0 until minOf(markers.length(), 60)) {
             val marker = markers.optJSONObject(i) ?: continue
@@ -109,8 +119,10 @@ object BlueSharkEvidenceAnalyzer {
         line("通知规格：", notifications.length())
         for (i in 0 until minOf(notifications.length(), 40)) {
             val n = notifications.optJSONObject(i) ?: continue
+            val samples = n.optJSONArray("samplesHex") ?: JSONArray()
             out.append("- ").append(n.optString("characteristicUuid", "?" )).append(" indication=").append(n.optBoolean("indication", false))
-                .append(" samples=").append(n.optJSONArray("samplesHex")?.length() ?: 0).append(" hypotheses=").append(n.optJSONArray("decodingHypotheses")?.length() ?: 0).append('\n')
+                .append(" samples=").append(samples.length()).append(" hypotheses=").append(n.optJSONArray("decodingHypotheses")?.length() ?: 0).append(10.toChar())
+            for (j in 0 until minOf(samples.length(), 5)) out.append("  notify sample: ").append(samples.optString(j).take(128)).append(10.toChar())
         }
         line("协议假设（未经验证）：", listOf("header=${protocol.optString("headerHex", "?")}", "lengthOffset=${protocol.opt("lengthByteOffset") ?: "?"}", "sequenceOffset=${protocol.opt("sequenceByteOffset") ?: "?"}", "checksum=${bounded(protocol.optString("checksumHypothesis", "?"), 80)}", "framing=${bounded(protocol.optString("framingNotes", ""), 180)}", "encryptionNotes=${bounded(protocol.optString("encryptionNotes", ""), 120)}").joinToString("; "))
         line("捕获环境：", "Android ${environment.optString("androidRelease", "?")} (SDK ${environment.optInt("androidSdk", -1)}), device=${bounded(environment.optString("deviceModel", "?"), 60)}, HCI snoop=${environment.optString("hciSnoopMode", "?")}; vendor package/fingerprint omitted")
