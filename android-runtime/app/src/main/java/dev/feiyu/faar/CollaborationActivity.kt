@@ -146,6 +146,9 @@ class CollaborationActivity : Activity() {
     private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","baidu" to "百度千帆","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
 
     private fun callModel(p:Provider,prompt:String):String {
+        if (destroyed || isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
+            throw InterruptedException("Collaboration cancelled")
+        }
         val parsedBase=try { URL(p.base.trim()) } catch (_:Exception) { throw IllegalArgumentException("API 地址无效") }
         val secure=parsedBase.protocol=="https"
         val localHttp=parsedBase.protocol=="http" && parsedBase.host in setOf("localhost","127.0.0.1")
@@ -161,6 +164,11 @@ class CollaborationActivity : Activity() {
             setRequestProperty("Authorization","Bearer ${p.key}")
         }
         activeConnections.add(conn)
+        if (destroyed || isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
+            activeConnections.remove(conn)
+            conn.disconnect()
+            throw InterruptedException("Collaboration cancelled")
+        }
         val body=JSONObject().put("model",p.model).put("max_tokens",2048).put("messages",JSONArray()
             .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
             .put(JSONObject().put("role","user").put("content",prompt)))
