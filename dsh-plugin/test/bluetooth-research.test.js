@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { analyzePayloadSamples, compareGattSnapshots, normalizeGattSnapshot, proposeGattObservations } from '../bluetooth/research-engine.js'
+import { analyzeBluetoothCapture, bluetoothToolchainStatus } from '../bluetooth/toolchain.js'
+import { mkdtemp, writeFile, rm } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
 
 const baseline = { device: { name: 'Test earbuds' }, services: [{ uuid: '180f', characteristics: [
   { uuid: '2a19', properties: ['read','notify'], valueHex: '50' },
@@ -37,4 +41,41 @@ test('proposes read/notify observations and marks writes for manual review', () 
   assert.equal(result.transport, 'not-connected')
   assert.deepEqual(result.candidates.map(x => x.action), ['read-observation','subscribe-observation','subscribe-observation','manual-review-required'])
   assert.match(result.safety, /does not scan/)
+})
+
+
+test('specialist toolchain reports installed reverse-engineering tools', async () => {
+  const result = await bluetoothToolchainStatus(async (command, args) => {
+    if (command !== 'which') throw new Error('unexpected command')
+    if (args[0] === 'rardex' || args[0] === 'tshark') return Buffer.from('/usr/bin/' + args[0])
+    throw new Error('not installed')
+  })
+  assert.equal(result.primaryBluetoothParser, 'rardex')
+  assert.equal(result.tools.find(x => x.name === 'jadx').available, false)
+})
+
+test('runs rardex specialist parsers before optional tshark and AI handoff', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-'))
+  const file = path.join(dir, 'capture.btsnoop')
+  await writeFile(file, Buffer.from('btsnoop test data'))
+  const calls = []
+  try {
+    const result = await analyzeBluetoothCapture(file, async (command, args) => {
+      calls.push(command + ' ' + args.slice(0, 2).join(' '))
+      if (command === 'rardex') return Buffer.from('specialist report')
+      if (command === 'tshark') return Buffer.from('protocol hierarchy')
+      throw new Error('unexpected command')
+    })
+    assert.equal(result.phase, 'specialist-tools-first')
+    assert.equal(result.completedSpecialistReports, 4)
+    assert.equal(result.aiHandoff.ready, true)
+    assert.ok(calls.slice(0, 4).every(x => x.startsWith('rardex snoop')))
+    assert.ok(calls[4].startsWith('tshark'))
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
+})
+
+test('rejects unsupported Bluetooth capture formats before invoking tools', async () => {
+  await assert.rejects(() => analyzeBluetoothCapture('/tmp/not-a-capture.txt', async () => Buffer.from('')), /Supported capture extensions/)
 })
