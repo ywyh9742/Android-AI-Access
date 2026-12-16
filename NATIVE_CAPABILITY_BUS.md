@@ -92,3 +92,8 @@ FAAR's target is the layer between them: a common runtime for heterogeneous Andr
 5. Publish the adapter contract and compatibility rules for external developers.
 
 Preserve working FAAR runtime paths. Legacy SkyPilot/game-specific assets are outside the FAAR product scope; their removal does not grant permission for unrelated cleanup. Any further deletion of project files, features, releases or tags requires explicit user approval.
+
+
+## AI data egress boundary
+
+A local read does not itself authorize transmission to a remote model. Device-state and BLE-session tool results are held until the user confirms the exact data categories/samples being shared with the configured AI provider. Denials return an empty result and are recorded in the local audit log. Screen-tree reads already use their own per-read confirmation and redact editable/password values.
