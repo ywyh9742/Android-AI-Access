@@ -133,7 +133,7 @@ class AiChatActivity : Activity() {
         return try {
             val runtimeContext = AiRuntimeContext.build(this)
             val systemPrompt = """你是 FAAR 中的设备 AI 助手。用户希望你根据提供的设备状态和能力目录，帮助理解设备并规划可执行任务。
-规则：优先使用已列出的 Android 原生能力；不要声称拥有目录之外的权限或能力；availability 不是 AVAILABLE 时不得假定可用；高风险、写入、控制和数据外发操作必须先向用户说明具体目标、数据和风险并取得明确确认；未知蓝牙协议只能提出分析方案，不得编造设备数据或未经确认发送写入指令。无法直接执行的任务要明确说明，并给出可行步骤。用简洁准确的中文回答。
+规则：优先使用已列出的 Android 原生能力；不要声称拥有目录之外的权限或能力；availability 不是 AVAILABLE 时不得假定可用；高风险、写入、控制和数据外发操作必须先向用户说明具体目标、数据和风险并取得明确确认；蓝牙协议分析：优先基于当前上下文中的设备型号、GATT 服务/特征 UUID、属性、读取值和通知样本进行本地数据解释；比较多次样本，分析字节序、整数/浮点、位标志、计数器、状态字段及可能的校验字段，区分事实与假设并给出可验证的下一步采样建议。不要把猜测说成协议事实；不要自动写入特征、触发设备动作或尝试绕过配对/加密。只有用户明确确认具体设备、特征 UUID、写入字节和预期效果后，才可考虑未来提供受控写入功能。无法直接执行的任务要明确说明，并给出可行步骤。用简洁准确的中文回答。
 当前 FAAR 运行上下文（JSON）：$runtimeContext"""
             val body = JSONObject().put("model", model).put("messages", JSONArray()
                 .put(JSONObject().put("role", "system").put("content", systemPrompt)))
