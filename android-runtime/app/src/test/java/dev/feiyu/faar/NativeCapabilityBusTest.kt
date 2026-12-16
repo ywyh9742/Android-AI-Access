@@ -23,16 +23,30 @@ class NativeCapabilityBusTest {
 
     private class FakeAdapter(
         private val capability: AndroidCapability,
-        private val inspectTransform: (AndroidCapability) -> AndroidCapability = { it }
+        private val inspectTransform: (AndroidCapability) -> AndroidCapability = { it },
+        trust: AdapterTrust = AdapterTrust.BUILT_IN
     ) : NativeCapabilityAdapter {
         var invokeCount = 0
-        override val info = CapabilityAdapterInfo("test.adapter", "Test adapter", "1")
+        override val info = CapabilityAdapterInfo("test.adapter", "Test adapter", "1", trust)
         override fun discover() = listOf(capability)
         override fun inspect(capabilityId: String): AndroidCapability? =
             if (capabilityId == capability.id) inspectTransform(capability) else null
         override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
             invokeCount++
             return CapabilityInvocationResult(ExecutionStatus.COMPLETED, "ok")
+        }
+    }
+
+    @Test
+    fun refusesThirdPartyAdaptersUntilIsolatedExecutionIsAvailable() {
+        listOf(AdapterTrust.VERIFIED_PLUGIN, AdapterTrust.UNVERIFIED_PLUGIN).forEach { trust ->
+            val bus = NativeCapabilityBus()
+            val adapter = FakeAdapter(controlCapability(), trust = trust)
+            var rejected = false
+            try { bus.registerAdapter(adapter) } catch (_: IllegalArgumentException) { rejected = true }
+            assertTrue("Expected $trust to be blocked", rejected)
+            assertTrue(bus.snapshot().isEmpty())
+            assertEquals(0L, bus.generation())
         }
     }
 
