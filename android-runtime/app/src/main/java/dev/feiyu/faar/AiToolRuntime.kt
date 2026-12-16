@@ -233,6 +233,86 @@ object AiToolRuntime {
      * task. The whole plan is previewed, then every exact invocation is
      * approved separately; the first denial/failure stops all later steps.
      */
+    fun executeControlDag(
+        context: Context,
+        steps: JSONArray?,
+        confirmPlan: (String, String) -> Boolean,
+        confirmStep: (String, String) -> Boolean
+    ): JSONObject {
+        fun invalid(message: String, code: String = "INVALID_PLAN") =
+            resultJson("NOT_STARTED", message, JSONObject(), code)
+        if (steps == null || steps.length() !in 1..6) {
+            return invalid("依赖计划必须包含 1 到 6 个操作步骤。")
+        }
+        val allowedActions = setOf("android_app_launch", "android_settings_open", "android_tap", "android_swipe")
+        val ids = mutableListOf<String>()
+        val actionNames = mutableListOf<String>()
+        val arguments = mutableListOf<JSONObject>()
+        val dependencyIds = mutableListOf<Set<String>>()
+        for (index in 0 until steps.length()) {
+            val item = steps.optJSONObject(index) ?: return invalid("第 ${index + 1} 步不是有效对象。")
+            val id = item.optString("id", "").trim()
+            val action = item.optString("action", "").trim()
+            val args = item.optJSONObject("arguments") ?: JSONObject()
+            if (id.isBlank() || id.length > 80 || id in ids) return invalid("步骤 ID 为空、过长或重复。")
+            if (action !in allowedActions) return invalid("步骤 $id 使用了不支持的 Android 操作。")
+            val rawDependencies = item.optJSONArray("dependsOn") ?: JSONArray()
+            if (rawDependencies.length() > 6) return invalid("步骤 $id 的依赖数量超过上限。")
+            val deps = linkedSetOf<String>()
+            for (depIndex in 0 until rawDependencies.length()) {
+                val dependency = rawDependencies.optString(depIndex, "").trim()
+                if (dependency.isBlank() || dependency == id || !deps.add(dependency)) {
+                    return invalid("步骤 $id 包含无效、自依赖或重复依赖。")
+                }
+            }
+            ids += id
+            actionNames += action
+            arguments += JSONObject(args.toString())
+            dependencyIds += deps
+        }
+        val idToTaskId = ids.mapIndexed { index, id -> id to "action-${index + 1}" }.toMap()
+        if (dependencyIds.flatten().any { it !in idToTaskId }) {
+            return invalid("依赖图引用了不存在的步骤 ID。")
+        }
+        val unresolved = ids.toMutableSet()
+        val resolved = mutableSetOf<String>()
+        while (unresolved.isNotEmpty()) {
+            val ready = unresolved.filter { id ->
+                val index = ids.indexOf(id)
+                resolved.containsAll(dependencyIds[index])
+            }
+            if (ready.isEmpty()) return invalid("依赖图包含循环，未执行任何操作。")
+            ready.forEach { unresolved.remove(it); resolved.add(it) }
+        }
+        val actions = ids.indices.map { index ->
+            AiPendingToolCall(idToTaskId.getValue(ids[index]), actionNames[index], arguments[index])
+        }
+        val dependencies = ids.indices.associate { index ->
+            idToTaskId.getValue(ids[index]) to dependencyIds[index].map { idToTaskId.getValue(it) }.toSet()
+        }
+        val results = executeControlPlan(context, actions, confirmPlan, confirmStep, dependencies)
+        val resultArray = JSONArray()
+        actions.forEachIndexed { index, action ->
+            resultArray.put(JSONObject()
+                .put("id", ids[index])
+                .put("action", action.name)
+                .put("dependsOn", JSONArray(dependencyIds[index].toList()))
+                .put("result", results[action.id] ?: resultJson("NOT_STARTED", "未生成该步骤结果。", JSONObject(), "MISSING_STEP_RESULT")))
+        }
+        val statuses = actions.mapNotNull { results[it.id]?.optString("status") }
+        val completed = statuses.count { it == "COMPLETED" }
+        val status = when {
+            completed == actions.size -> "COMPLETED"
+            completed > 0 -> "PARTIAL"
+            statuses.any { it == "FAILED" || it == "TIMED_OUT" } -> "FAILED"
+            else -> "NOT_STARTED"
+        }
+        return JSONObject()
+            .put("status", status)
+            .put("summary", "依赖计划执行结果：完成 $completed/${actions.size} 项；未完成的依赖分支已阻断。")
+            .put("steps", resultArray)
+    }
+
     fun executeControlPlan(
         context: Context,
         actions: List<AiPendingToolCall>,
