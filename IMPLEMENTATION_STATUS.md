@@ -36,10 +36,12 @@ The DSH plugin is packaged separately from the Android APK. The APK does not cur
 
 ## Implemented orchestration foundation (2026-12-16)
 
-- `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
+- `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), a per-step deadline (default 15 seconds, configurable up to 2 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
+- Step execution runs on a bounded two-worker pool. A timed-out step is returned as `STEP_TIMEOUT`, surfaced as `TIMED_OUT` in AI control results, and included in the existing local audit trail. The worker is interrupted; adapters that ignore interruption may still finish, so the engine stops dependent steps in that task and bounds further worker creation.
+- `executeBatch` runs up to 20 independent tasks and records each task result. A timeout/failure in one independent task does not prevent the next task from being considered. Dependent operations must remain in the same task, where failure stops subsequent steps.
 - The process-wide `NativeCapabilityRuntime.taskEngine()` exposes the engine to future in-app planners without changing adapter implementations.
 - JVM tests cover ordered execution, unverified outcomes, cancellation, duplicate IDs, oversized plans and missing approval.
-- This is an orchestration primitive, not yet a user-facing task planner or a model-generated multi-step workflow UI. No AI-generated plan is auto-executed by this change.
+- This is an orchestration primitive, not yet a user-facing task planner or a model-generated multi-task workflow UI. The current AI control path submits one reviewed sequential task; it does not yet split model plans into independent batches. No AI-generated plan is auto-executed without the existing whole-plan preview and per-step approval.
 
 ## Implemented extension trust primitive (2026-12-16)
 
