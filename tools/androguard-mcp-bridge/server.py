@@ -375,7 +375,7 @@ def _list_bluetooth_captures(_: dict[str, Any]) -> dict[str, Any]:
 
 
 def _redact_capture_addresses(value: str) -> str:
-    return re.sub(r"(?i)\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b", "[peer-address]", value)
+    return re.sub(r"(?i)\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b", "[peer-address]", value)
 
 
 def _inspect_bluetooth_capture(args: dict[str, Any]) -> dict[str, Any]:
