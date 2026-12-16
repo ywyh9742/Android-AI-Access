@@ -86,6 +86,7 @@ object McpConnectorStore {
     fun openAiTools(context: Context): JSONArray {
         val output = JSONArray()
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        var schemaBudget = 0
         all(context).filter { it.enabled }.forEach { config ->
             val tools = try { JSONArray(prefs.getString("${config.id}_tools", "[]")) } catch (_: Exception) { JSONArray() }
             for (index in 0 until minOf(tools.length(), 50)) {
@@ -94,12 +95,16 @@ object McpConnectorStore {
                 val functionName = tool.optString("functionName")
                 val schema = tool.optJSONObject("inputSchema") ?: continue
                 if (!functionName.matches(Regex("[A-Za-z0-9_-]{1,64}"))) continue
-                output.put(JSONObject()
+                val definition = JSONObject()
                     .put("type", "function")
                     .put("function", JSONObject()
                         .put("name", functionName)
                         .put("description", "[MCP ${config.name}] ${tool.optString("description").take(1000)}")
-                        .put("parameters", JSONObject(schema.toString()))))
+                        .put("parameters", JSONObject(schema.toString())))
+                val definitionSize = definition.toString().length
+                if (schemaBudget + definitionSize > 128 * 1024) return output
+                schemaBudget += definitionSize
+                output.put(definition)
             }
         }
         return output
