@@ -3,9 +3,13 @@ package dev.feiyu.faar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.After
 import org.junit.Test
 
 class BleSessionControllerTest {
+    @After
+    fun tearDown() { BleSessionController.clear() }
+
     @Test
     fun endingCurrentSessionInvalidatesGenerationButKeepsCollectedSnapshotIdentity() {
         BleSessionController.clear()
