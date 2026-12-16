@@ -186,8 +186,22 @@ class AiChatActivity : Activity() {
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
 
+        val restored = ChatHistoryStore.load(this)
+        for (index in 0 until restored.length()) {
+            val item = restored.optJSONObject(index) ?: continue
+            val role = item.optString("role")
+            val content = item.optString("content")
+            if (role == "user" || role == "assistant") {
+                if (content.isNotBlank()) {
+                    history.put(JSONObject().put("role", role).put("content", content))
+                    addMessage(if (role == "user") "你" else "FAAR", content)
+                }
+            }
+        }
+        trimHistory()
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
-        else addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
+        else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
+        else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
         handleIncomingShare(intent)
     }
@@ -379,6 +393,7 @@ class AiChatActivity : Activity() {
         addMessage("你", visiblePrompt)
         history.put(JSONObject().put("role", "user").put("content", prompt))
         trimHistory()
+        ChatHistoryStore.save(this, history)
         input.text.clear()
         send.isEnabled = false
         attachButton.isEnabled = false
@@ -402,6 +417,7 @@ class AiChatActivity : Activity() {
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
                     trimHistory()
+                    ChatHistoryStore.save(this, history)
                     if (files.isNotEmpty() && stagedFiles == files) {
                         stagedFile = null
                         stagedFiles = emptyList()
@@ -409,6 +425,7 @@ class AiChatActivity : Activity() {
                     }
                 } else {
                     if (history.length() > 0 && history.optJSONObject(history.length() - 1)?.optString("role") == "user") history.remove(history.length() - 1)
+                    ChatHistoryStore.save(this, history)
                     input.setText(typedPrompt)
                     fileEgressApproved = false
                 }
