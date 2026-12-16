@@ -127,7 +127,18 @@ object McpConnectorStore {
     fun call(context: Context, functionName: String, arguments: JSONObject): JSONObject {
         val (config, remoteName) = find(context, functionName)
             ?: return JSONObject().put("status", "NOT_STARTED").put("summary", "MCP 工具未注册或已停用。").put("errorCode", "MCP_TOOL_NOT_FOUND")
-        return McpHttpClient.callTool(config.endpoint, AiProviderStore.get(context, "mcp:${config.id}"), remoteName, arguments)
+        return try {
+            McpHttpClient.callTool(config.endpoint, AiProviderStore.get(context, "mcp:${config.id}"), remoteName, arguments)
+        } catch (error: java.io.IOException) {
+            JSONObject().put("status", "UNKNOWN_OUTCOME")
+                .put("summary", "MCP 连接中断，远端可能已经执行该操作。请先检查远端状态，不要盲目重试。")
+                .put("errorCode", "MCP_OUTCOME_UNKNOWN")
+                .put("detail", error.message.orEmpty().take(240))
+        } catch (error: Exception) {
+            JSONObject().put("status", "FAILED")
+                .put("summary", error.message ?: "MCP 工具执行失败。")
+                .put("errorCode", "MCP_EXECUTION_FAILED")
+        }
     }
 
     fun invocationDescription(context: Context, functionName: String, arguments: JSONObject): String {
