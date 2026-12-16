@@ -33,6 +33,7 @@ object FileIntakeReader {
     private const val MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
     private const val MAX_JSON_BYTES = 2 * 1024 * 1024
     private const val MAX_APK_BYTES = 32 * 1024 * 1024
+    private const val MAX_NDJSON_BYTES = 256 * 1024
     private const val MAX_PDF_PAGES = 30
     private const val MAX_IMAGE_PIXELS = 20_000_000
     private const val MAX_OCR_DIMENSION = 2048
@@ -42,7 +43,7 @@ object FileIntakeReader {
     private val supportedMimeTypes = setOf(
         "text/plain", "text/markdown", "text/x-markdown", "text/csv",
         "text/tab-separated-values", "application/json", "application/xml", "text/xml",
-        "text/x-java-source", "text/x-java", "text/x-kotlin", "text/x-smali", "application/x-smali"
+        "text/x-java-source", "text/x-java", "text/x-kotlin", "text/x-smali", "application/x-smali", "application/x-ndjson"
     )
 
     const val MAX_BATCH_FILES = 5
@@ -88,6 +89,7 @@ object FileIntakeReader {
         val mime = actual?.takeIf { it != "application/octet-stream" } ?: declared ?: actual ?: inferMimeType(name)
         return when {
             mime == "application/vnd.android.package-archive" || name.endsWith(".apk", true) -> readApk(context, uri, name)
+            mime == "application/x-ndjson" || name.endsWith(".jsonl", true) -> readChimeraJsonLines(context, uri, name)
             mime == "application/pdf" || name.endsWith(".pdf", true) -> readPdf(context, uri, name)
             mime == "application/json" || name.endsWith(".json", true) -> readJson(context, uri, name)
             mime.startsWith("image/") || name.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "webp", "bmp") ->
@@ -119,6 +121,13 @@ object FileIntakeReader {
             ?: throw IllegalArgumentException("普通 JSON 超过 12,000 字符上限；BlueShark schema v1 evidence bundle 可由本机分析器压缩提取。")
         return FileIntakeItem(name, "application/json", bytes.size, text)
     }
+    private fun readChimeraJsonLines(context: Context, uri: Uri, name: String): FileIntakeItem {
+        val bytes = readBounded(context, uri, MAX_NDJSON_BYTES)
+        val source = String(bytes, Charsets.UTF_8).removePrefix(String(charArrayOf(0xFEFF.toChar())))
+        val report = BleProtocolAnalyzer.analyzeChimeraJsonLines(source).toString().take(12_000)
+        return FileIntakeItem(name, "application/x-ndjson", bytes.size, report)
+    }
+
     private fun readApk(context: Context, uri: Uri, name: String): FileIntakeItem {
         val bytes = readBounded(context, uri, MAX_APK_BYTES)
         val report = ApkStaticAnalyzer.summarize(bytes)
@@ -236,6 +245,7 @@ object FileIntakeReader {
         "csv" -> "text/csv"
         "tsv" -> "text/tab-separated-values"
         "json" -> "application/json"
+        "jsonl", "ndjson" -> "application/x-ndjson"
         "xml" -> "application/xml"
         "java" -> "text/x-java-source"
         "kt", "kts" -> "text/x-kotlin"
