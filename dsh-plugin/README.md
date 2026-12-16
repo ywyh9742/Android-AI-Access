@@ -36,6 +36,18 @@ Available tools:
 - `faar_bt_compare_gatt` and `faar_bt_payload_diff`: compare two observations or payload samples without inventing command meanings.
 - `faar_bt_observation_plan`: propose read/notify experiments; writable characteristics are marked manual-review-only.
 
+Primary parser: [orbitratechnology/rardex](https://github.com/orbitratechnology/rardex) (MIT, Python 3.11+, no mandatory dependencies). It runs on the DSH host, not inside the Android APK. On a Linux DSH host, install it in an isolated virtual environment from its upstream repository:
+
+```sh
+git clone https://github.com/orbitratechnology/rardex.git
+cd rardex
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e .
+```
+
+Then ensure the virtual environment's bin directory is on the DSH process PATH so `which rardex` can find it.
+
 The plugin never installs external tools automatically. Missing `rardex` is reported as unavailable; it is not replaced by an LLM guess. Capture analysis is offline and read-only. It does not scan, pair, connect, write, clone, spoof, or MITM a device. Only analyze captures and devices you own or are authorized to inspect.
 
 ## Video transport boundary
