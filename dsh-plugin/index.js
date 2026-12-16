@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
+import { analyzePayloadSamples, compareGattSnapshots, normalizeGattSnapshot, proposeGattObservations } from './bluetooth/research-engine.js'
 
 const ADB = process.env.FAAR_ADB || 'adb'
 const FFMPEG = process.env.FAAR_FFMPEG || 'ffmpeg'
