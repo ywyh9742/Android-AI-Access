@@ -30,7 +30,7 @@ This file separates working code from partial integrations and product proposals
 - H.264 frame parsing and latest JPEG snapshot retrieval.
 - Model-callable faar_status, faar_look, faar_tap and faar_swipe.
 - Reconnect loop and disposal cleanup.
-- Node transport/plugin tests and package workflow; command connection setup has a 5-second bound and at most 32 in-flight commands.
+- Node transport/plugin tests and package workflow; command connection setup has a 5-second bound and at most 32 in-flight commands. The JPEG snapshot client has a 2.5-second default wall-clock deadline and a 4 MiB frame cap; oversized declarations are rejected before payload buffering.
 
 The DSH plugin is packaged separately from the Android APK. The APK does not currently download or install the plugin automatically.
 
