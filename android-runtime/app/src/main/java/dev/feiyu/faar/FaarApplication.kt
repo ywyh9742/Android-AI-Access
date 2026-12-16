@@ -20,8 +20,6 @@ class FaarApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        try { VoiceOutputEngine.initialize(this) }
-        catch (error: Exception) { try { AuditLog.record(this, "系统语音", "初始化", "FAILED", error.message ?: error.javaClass.simpleName) } catch (_: Exception) { } }
         // The authenticated loopback command bridge serves native capabilities
         // independently of screen projection; video capture remains optional.
         try { BridgeServer.start(this) }
