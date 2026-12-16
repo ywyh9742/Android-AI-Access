@@ -199,10 +199,16 @@ class AiChatActivity : Activity() {
             }
         }
         trimHistory()
+        val interruptedPrompt = history.optJSONObject(history.length() - 1)
+            ?.takeIf { it.optString("role") == "user" }?.optString("content")
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
         else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
+        if (!interruptedPrompt.isNullOrBlank()) {
+            input.setText(interruptedPrompt)
+            addMessage("FAAR", "检测到上次请求未收到模型回复，已恢复为可编辑草稿。请检查内容后手动重发；网络中断时远端可能已处理，重发可能重复计费。附件图片需重新选择。")
+        }
         handleIncomingShare(intent)
     }
 
