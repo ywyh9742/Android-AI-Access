@@ -186,3 +186,11 @@ Reuse decisions:
 
 
 - The in-app AI now has a confirmed `bluetooth_open_native_explorer` tool. It opens the Android-native BLE panel only after a per-action confirmation; it never starts scanning or connecting. The user performs radio operations in the native UI, after which the AI may analyze the collected snapshot. This closes the AI-to-native BLE workflow without introducing a second GATT owner.
+
+
+## DSH connector 0.3.0 package validation (2026-12-17)
+
+- Published a reproducible GitHub Actions package artifact for `dsh-faar-android-runtime@0.3.0`, including the native FAAR connector, H.264 frame transport and specialist-first Bluetooth analysis.
+- Node syntax checks, transport tests, Bluetooth analysis tests, package-content verification and checksum verification passed (21 tests, 0 failures).
+- The package contains no bundled external reverse-engineering executable. It detects `rardex` on the DSH host; the user installs the MIT/Python 3.11+ upstream tool separately and keeps captures in the dedicated directory.
+- Remaining deployment check: installation and rardex availability on the user's actual DSH/proot environment have not been verified from CI.
