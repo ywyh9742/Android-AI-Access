@@ -134,6 +134,11 @@ object McpConnectorStore {
                 .put("summary", "MCP 连接中断，远端可能已经执行该操作。请先检查远端状态，不要盲目重试。")
                 .put("errorCode", "MCP_OUTCOME_UNKNOWN")
                 .put("detail", error.message.orEmpty().take(240))
+        } catch (error: IllegalStateException) {
+            val unknown = error.message.orEmpty().startsWith("MCP HTTP 5")
+            JSONObject().put("status", if (unknown) "UNKNOWN_OUTCOME" else "FAILED")
+                .put("summary", if (unknown) "MCP 服务端返回 5xx，操作是否生效未知。请先核实远端状态，不要盲目重试。" else error.message ?: "MCP 工具执行失败。")
+                .put("errorCode", if (unknown) "MCP_OUTCOME_UNKNOWN" else "MCP_EXECUTION_FAILED")
         } catch (error: Exception) {
             JSONObject().put("status", "FAILED")
                 .put("summary", error.message ?: "MCP 工具执行失败。")
