@@ -244,7 +244,11 @@ class AiChatActivity : Activity() {
             stageTextFile(uri, incoming.type)
             return
         }
-        val sharedText = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.take(FileIntakeReader.MAX_TEXT_CHARS)
+        val sharedText = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+        if (sharedText != null && sharedText.length > FileIntakeReader.MAX_TEXT_CHARS) {
+            Toast.makeText(this, "分享文本超过 12,000 字符上限，已拒绝导入。", Toast.LENGTH_LONG).show()
+            return
+        }
         if (!sharedText.isNullOrBlank()) {
             stagedFile = FileIntakeItem("分享文本", "text/plain", sharedText.toByteArray(Charsets.UTF_8).size, sharedText)
             addMessage("附件预览", "已接收分享文本（${sharedText.length} 字符）。发送给远程 AI 前仍需单独确认。\n\n${sharedText.take(500)}")
@@ -254,6 +258,7 @@ class AiChatActivity : Activity() {
     private fun stageTextFile(uri: Uri, mimeType: String?) {
         if (sending.get()) return
         attachButton.isEnabled = false
+        send.isEnabled = false
         progressMessage = addMessage("FAAR", "正在本机读取附件…")
         worker.execute {
             val result = try { FileIntakeReader.readText(this, uri, mimeType) to null }
@@ -263,6 +268,7 @@ class AiChatActivity : Activity() {
                 progressMessage?.let { messagesView.removeView(it) }
                 progressMessage = null
                 attachButton.isEnabled = true
+                send.isEnabled = true
                 val item = result.first
                 if (item == null) {
                     Toast.makeText(this, result.second ?: "文件读取失败", Toast.LENGTH_LONG).show()
