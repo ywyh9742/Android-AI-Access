@@ -1,6 +1,7 @@
 package dev.feiyu.faar
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -62,6 +63,7 @@ class BleExplorerActivity : Activity() {
         }
     }
 
+    @SuppressLint("MissingPermission") // Permission is checked before scanning; revoke races are handled below.
     private fun stopScan() {
         handler.removeCallbacks(scanTimeout)
         val scanner = activeScanner
