@@ -73,5 +73,6 @@ object BleSessionController {
             .put("observationCount", allObservations.length())
             .put("observationsTruncated", allObservations.length() > limit)
             .put("observations", selected)
+            .put("protocolAnalysis", BleProtocolAnalyzer.analyze(servicesJson, selected.toString()))
     }
 }
