@@ -81,3 +81,21 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 - Hosted inference is metered. Local inference avoids hosted per-token charges but still consumes device/host compute, storage and electricity. Check each downloaded model's own license before commercial deployment; an inference server's license does not automatically license every model.
 - File intake accepts vendor APKs for bounded, read-only DEX string-pool triage. It extracts BLE-related API symbols and UUID literals locally, without loading, installing or executing the APK. This is a quick machine-first index, not full Java decompilation.
 - For full source/resource decompilation, use upstream [JADX](https://github.com/skylot/jadx) (Apache-2.0) as an external desktop/CLI specialist. It does not guarantee 100% decompilation and is not bundled into FAAR. Exported `.java`, `.kt`, `.smali` and XML files can be imported into FAAR for local analysis.
+## External MCP connectors
+
+- FAAR includes a stateless MCP Streamable HTTP client for protocol `2026-07-28`. Configure up to five MCP endpoints in the Plugins & Extensions page; each can expose at most 50 cached tools and FAAR exposes at most 40 tools to a model per request.
+- Remote endpoints must use HTTPS. Plain HTTP is allowed only for `localhost` or `127.0.0.1`. Optional bearer tokens are stored through the same Android Keystore AES-GCM secret store as model API keys.
+- Tool discovery is performed locally by the MCP client and cached. Every remote `tools/call` is shown to the user with the server, tool name and bounded arguments before the request is sent. A declined call is not sent. Tool results and server-provided names/descriptions/schemas are treated as untrusted data.
+- MCP tools join the existing OpenAI-compatible, Anthropic and Gemini tool-call schemas. They share the same per-request tool-call cap and failure reporting. The connector does not load third-party code into FAAR.
+- This first transport supports JSON and request-scoped SSE responses. It does not yet support MCP OAuth authorization flows, server-initiated sampling/elicitation, resource subscriptions, stdio transports, or legacy HTTP+SSE endpoints. Use a trusted MCP server and do not expose an unauthenticated local MCP listener to the network.
+
+## Android package reverse engineering
+
+- The built-in APK intake is a bounded read-only DEX string-pool triage step; it does not claim to be a complete decompiler.
+- For deeper static analysis, Androguard 4.1.4 is available as an optional external Python CLI under Apache-2.0. Its source and package are not bundled in the Android APK. The current FAAR intake accepts the resulting Java/Kotlin/Smali/XML files for local follow-up.
+- JADX is also Apache-2.0 and can be used as an external desktop/CLI decompiler. Neither tool executes the target application. Review the upstream version and dependencies before redistributing an external toolchain.
+
+## Model discovery
+
+- OpenAI-compatible providers expose a `测试连接并获取模型列表` action in their configuration page. FAAR requests `GET {baseUrl}/models`, limits the response to 256 KiB and offers returned model IDs for selection.
+- This is discovery only: a successful `/models` response does not guarantee that the selected model supports vision, tool calling or the exact request options used by FAAR. Anthropic and Gemini keep their protocol-specific request adapters.
