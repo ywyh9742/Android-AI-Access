@@ -100,6 +100,8 @@ class AiChatActivity : Activity() {
         worker.execute {
             val answer = try { requestModel(base, model, key, history) }
             catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
+            AuditLog.record(this, names[id] ?: id, "模型对话", if (answer.startsWith("请求失败：")) "失败" else "完成",
+                "模型：$model")
             runOnUiThread {
                 val last = messagesView.getChildAt(messagesView.childCount - 1)
                 if (last is TextView && last.text.toString().startsWith("FAAR\n正在连接模型")) messagesView.removeView(last)
