@@ -144,7 +144,7 @@ class CapabilityTaskEngine(
         if (!activeWorkers.tryAcquire()) return CapabilityTaskStepResult(
             stepId, ExecutionStatus.FAILED, "The bounded task worker pool is full; no new operation was dispatched.", "WORKER_CAPACITY_EXHAUSTED"
         )
-        val future = FutureTask(operation)
+        val future = FutureTask<CapabilityTaskStepResult> { operation() }
         Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-step").apply { isDaemon = true }.start()
         return try { future.get(timeoutMs, TimeUnit.MILLISECONDS) }
         catch (_: TimeoutException) {
