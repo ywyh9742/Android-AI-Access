@@ -103,6 +103,11 @@ class BridgeServer private constructor(private val context: Context) {
                     catch (t: Throwable) {
                         JSONObject().put("ok", false).put("error", t.message ?: "invalid_request")
                     }
+                    val action = request.optString("action")
+                    if (action !in setOf("status", "voiceStatus") && response.optString("error") != "unauthorized") {
+                        AuditLog.record(context, "配对 Agent", action, if (response.optBoolean("ok")) "已接受" else "未完成",
+                            response.optString("error").ifBlank { response.optString("message") })
+                    }
                     response.put("requestId", request.optInt("requestId", 0))
                     writer.write(response.toString())
                     writer.newLine()
