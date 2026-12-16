@@ -124,10 +124,16 @@ class CapabilityPlanEngine(
         if (ids.size != ids.toSet().size) return "Task ids must be unique."
         val idSet = ids.toSet()
         plan.nodes.forEach { node ->
-            if (node.task.steps.isEmpty()) return "Task '${node.task.id}' has no steps."
-            if (node.dependsOn.contains(node.task.id)) return "Task '${node.task.id}' cannot depend on itself."
+            val task = node.task
+            if (task.id.isBlank() || task.id.length > 80) return "Task id must contain 1 to 80 characters."
+            if (task.steps.isEmpty() || task.steps.size > 20) return "Task '${task.id}' must contain 1 to 20 steps."
+            if (task.timeoutMs !in 1L..300_000L) return "Task '${task.id}' timeout must be between 1 ms and 5 minutes."
+            if (task.steps.any { it.timeoutMs !in 1L..120_000L }) return "Task '${task.id}' contains a step timeout outside safe bounds."
+            if (task.steps.any { it.id.isBlank() || it.id.length > 80 }) return "Task '${task.id}' contains an invalid step id."
+            if (task.steps.map { it.id }.toSet().size != task.steps.size) return "Task '${task.id}' contains duplicate step ids."
+            if (node.dependsOn.contains(task.id)) return "Task '${task.id}' cannot depend on itself."
             val missing = node.dependsOn - idSet
-            if (missing.isNotEmpty()) return "Task '${node.task.id}' has unknown dependencies: ${missing.joinToString()}."
+            if (missing.isNotEmpty()) return "Task '${task.id}' has unknown dependencies: ${missing.joinToString()}."
         }
 
         // Kahn's algorithm rejects cycles before any operation can be dispatched.
