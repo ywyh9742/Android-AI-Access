@@ -25,9 +25,13 @@ class FaarApplication : Application() {
             try {
                 val writer = StringWriter()
                 error.printStackTrace(PrintWriter(writer))
+                val version = try {
+                    @Suppress("DEPRECATION")
+                    packageManager.getPackageInfo(packageName, 0).versionName ?: "unknown"
+                } catch (_: Exception) { "unknown" }
                 val report = buildString {
                     appendLine("FAAR crash report")
-                    appendLine("version=${BuildConfig.VERSION_NAME}")
+                    appendLine("version=$version")
                     appendLine("android=${android.os.Build.VERSION.RELEASE} (SDK ${android.os.Build.VERSION.SDK_INT})")
                     appendLine("device=${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}")
                     appendLine("thread=${thread.name}")
