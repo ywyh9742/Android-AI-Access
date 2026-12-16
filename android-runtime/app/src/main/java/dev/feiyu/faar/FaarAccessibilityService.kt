@@ -37,13 +37,13 @@ class FaarAccessibilityService:AccessibilityService() {
    val result=java.util.concurrent.atomic.AtomicReference<JSONObject>()
    val latch=CountDownLatch(1)
    val posted=Handler(Looper.getMainLooper()).post {
+    val queue=java.util.ArrayDeque<Triple<AccessibilityNodeInfo,Int,Int>>()
     try {
      val root=service.rootInActiveWindow
      if(root==null) result.set(JSONObject().put("available",false).put("reason","NO_ACTIVE_WINDOW"))
      else {
       val nodes=JSONArray()
       val nodeLimit=maxNodes.coerceIn(1,80)
-      val queue=java.util.ArrayDeque<Triple<AccessibilityNodeInfo,Int,Int>>()
       queue.add(Triple(root,-1,0))
       var visited=0
       var truncated=false
