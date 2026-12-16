@@ -128,9 +128,12 @@ class CollaborationActivity : Activity() {
             worker.execute {
                 val result=try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
                     catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
-                val accepted = outputs.putIfAbsent(id, result) == null
+                val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
+                // Publish the final normalized value atomically. Publishing raw output
+                // first allowed the last worker to trigger cross-review before this
+                // worker replaced it with the normalized handoff.
+                val accepted = outputs.putIfAbsent(id, normalized) == null
                 if (accepted) {
-                    outputs[id] = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                 }
                 if (accepted) runOnUiThread {
