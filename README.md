@@ -12,7 +12,7 @@ FAAR is an Android-native runtime for AI agents. It exposes permission-aware dev
 
 ## Current implementation boundary
 
-The current AI chat sends a live, permission-aware runtime context to a configured chat-completions model. It does **not** yet provide general model tool-calling or arbitrary natural-language device execution. DSH exposes a separate set of explicit bridge tools for status, frame inspection, tap, and swipe.
+The current AI chat sends a live, permission-aware runtime context to a configured model. It supports OpenAI-compatible Chat Completions endpoints and Anthropic Messages API; Tencent Hunyuan requires a user-supplied OpenAI-compatible endpoint. It does **not** yet provide general model tool-calling or arbitrary natural-language device execution. DSH exposes a separate set of explicit bridge tools for status, frame inspection, tap, and swipe.
 
 BLE exploration is currently read-oriented: scan, connect, inspect GATT services and characteristics, read readable characteristics, and observe notifications. It does not automatically write vendor commands, bypass pairing, or defeat encryption.
 
