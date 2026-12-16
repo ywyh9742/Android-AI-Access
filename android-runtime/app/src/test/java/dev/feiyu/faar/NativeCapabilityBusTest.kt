@@ -151,20 +151,21 @@ class NativeCapabilityBusTest {
 
     @Test
     fun inspectionExceptionIsReturnedInsteadOfEscapingCaller() {
+        var shouldThrow = false
+        val capability = controlCapability("test.throwing.capability")
         val adapter = object : NativeCapabilityAdapter {
             override val info = CapabilityAdapterInfo("test.throwing", "Throwing adapter", "1")
-            override fun discover() = listOf(controlCapability("test.throwing.capability"))
-            override fun inspect(capabilityId: String): AndroidCapability? =
-                throw IllegalStateException("inspection exploded")
+            override fun discover() = listOf(capability)
+            override fun inspect(capabilityId: String): AndroidCapability? {
+                if (shouldThrow) throw IllegalStateException("inspection exploded")
+                return if (capabilityId == capability.id) capability else null
+            }
             override fun invoke(invocation: CapabilityInvocation) =
                 CapabilityInvocationResult(ExecutionStatus.COMPLETED, "unexpected")
         }
         val bus = NativeCapabilityBus()
-        // Register with a healthy adapter, then exercise a live inspection failure.
-        val healthy = FakeAdapter(controlCapability("test.throwing.capability"))
-        bus.registerAdapter(healthy)
-        bus.unregisterAdapter("test.adapter")
         bus.registerAdapter(adapter)
+        shouldThrow = true
 
         val result = bus.invoke(CapabilityInvocation("test.throwing.capability", "read"))
 
