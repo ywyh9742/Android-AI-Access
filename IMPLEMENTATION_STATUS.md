@@ -40,7 +40,7 @@ The DSH plugin is packaged separately from the Android APK. The APK does not cur
 - Step execution runs on a bounded two-worker pool. A timed-out step is returned as `STEP_TIMEOUT`, surfaced as `TIMED_OUT` in AI control results, and included in the existing local audit trail. The worker is interrupted; adapters that ignore interruption may still finish, so the engine stops dependent steps in that task and bounds further worker creation. The user-approval wait itself runs under the same step deadline and is interrupted/dismissed when the deadline expires; a delayed confirmation cannot authorize an operation after timeout.
 - `executeBatch` runs up to 20 independent tasks and records each task result. A timeout/failure in one independent task does not prevent the next task from being considered. Dependent operations must remain in the same task, where failure stops subsequent steps.
 - The process-wide `NativeCapabilityRuntime.taskEngine()` exposes the engine to future in-app planners without changing adapter implementations.
-- JVM tests cover ordered execution, unverified outcomes, cancellation, duplicate IDs, oversized plans and missing approval.
+- JVM tests cover ordered execution, unverified outcomes, cancellation, duplicate IDs, oversized plans, per-step execution timeout, approval-wait timeout and continuation to the next independent task after timeout.
 - This is an orchestration primitive, not yet a user-facing task planner or a model-generated multi-task workflow UI. The current AI control path submits one reviewed sequential task; it does not yet split model plans into independent batches. No AI-generated plan is auto-executed without the existing whole-plan preview and per-step approval.
 
 ## Implemented extension trust primitive (2026-12-16)
@@ -71,7 +71,7 @@ A manifest/artifact verification primitive now exists, but production signer key
 
 - JVM unit tests for capability registration, permission changes, invocation-bound approvals, concurrency serialization and registry immutability.
 - Android instrumentation tests for AI tool permission policy, explicit device/BLE data-egress denial, BLE snapshot limits and AI chat UI rendering.
-- Android 16 emulator smoke workflow.
+- Android 16 emulator smoke workflow; each CI unit-test, lint, APK-build and emulator phase has an explicit deadline, and timeout/exit outcomes are uploaded as `FAAR-task-timeout-records`.
 - DSH Node tests for command auth/correlation, paired-automation denial, H.264 framing, JPEG framing and plugin registration.
 
 These checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or real DSH/proot inter-process connectivity. Those remain device-validation items.
