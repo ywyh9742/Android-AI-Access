@@ -11,9 +11,15 @@ FAAR is an Android-native runtime for AI agents. It exposes a bounded set of per
 - `PRODUCT_VISION.md` — product direction and proposed differentiators.
 - `IMPLEMENTATION_STATUS.md` — explicit implemented/partial/planned feature status and next delivery order.
 
+## Internal and external ecosystem boundary
+
+FAAR separates its built-in Android capability ecosystem from external AI providers and connectors. The internal side owns Android permissions, native adapters, capability discovery, bounded task planning, approval, execution and evidence. The external side currently includes provider APIs (OpenAI-compatible, Anthropic and Gemini), the paired DSH connector, and specialist Bluetooth capture-analysis tools running on the DSH host.
+
+Third-party extensions are user-selected; FAAR does not run an official certification program, official signer hierarchy or curated catalogue. The first-launch agreement discloses third-party risks and user responsibility. The current runtime does not load arbitrary third-party executable code inside the app: that remains disabled until a genuine isolation boundary and revocation path exist.
+
 ## Implemented runtime boundary
 
-The Android AI chat supports OpenAI-compatible Chat Completions tool calling and Anthropic Messages tool calling when the configured endpoint implements those protocols. Unsupported tool endpoints fall back to ordinary chat. This is a **fixed allowlist of FAAR tools**, not arbitrary code execution or a general-purpose natural-language action engine.
+The Android AI chat supports OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent, including provider-specific tool calling and image payload formats where supported by the selected model. Unsupported tool endpoints fall back to ordinary chat. This is a **fixed allowlist of FAAR tools**, not arbitrary code execution or a general-purpose natural-language action engine.
 
 Currently exposed model tools:
 - Read device diagnostics or user-collected BLE session data only after a separate, one-time confirmation that identifies the fields/samples sent to the configured AI provider.
