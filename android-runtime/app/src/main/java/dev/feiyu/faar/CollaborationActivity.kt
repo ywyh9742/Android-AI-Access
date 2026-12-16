@@ -57,8 +57,8 @@ class CollaborationActivity : Activity() {
         addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
         addText("选择至少两个已配置模型",17f,primary,true)
         val prefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
-        val ids=listOf("deepseek","qwen","baidu","zhipu","moonshot","siliconflow","volcengine","tencent","openai","anthropic","gemini","custom")
-        val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","baidu" to "百度千帆","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","anthropic" to "Claude","gemini" to "Gemini","custom" to "自定义服务")
+        val ids=listOf("deepseek","qwen","baidu","zhipu","moonshot","siliconflow","volcengine","tencent","openai","gemini","custom")
+        val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","baidu" to "百度千帆","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义服务")
         ids.forEach { id ->
             val base=prefs.getString(id+"_base","") ?: ""
             val model=prefs.getString(id+"_model","") ?: ""
@@ -142,7 +142,7 @@ class CollaborationActivity : Activity() {
         val p=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
         return Provider(id,providerName(id),p.getString(id+"_base","") ?: "",p.getString(id+"_model","") ?: "",AiProviderStore.get(this,id))
     }
-    private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","baidu" to "百度千帆","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","anthropic" to "Claude","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
+    private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","baidu" to "百度千帆","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
 
     private fun callModel(p:Provider,prompt:String):String {
         val parsedBase=try { URL(p.base.trim()) } catch (_:Exception) { throw IllegalArgumentException("API 地址无效") }
