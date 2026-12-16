@@ -25,5 +25,8 @@ object NativeCapabilityRuntime {
     /** Shared deterministic task orchestrator layered above the stable bus contract. */
     fun taskEngine(): CapabilityTaskEngine = CapabilityTaskEngine(bus())
 
+    /** Dependency-aware planner; it still delegates every invocation to the task engine and bus gates. */
+    fun planEngine(): CapabilityPlanEngine = CapabilityPlanEngine(taskEngine())
+
     fun refresh(): List<CapabilityRuntimeState> = bus().refresh()
 }
