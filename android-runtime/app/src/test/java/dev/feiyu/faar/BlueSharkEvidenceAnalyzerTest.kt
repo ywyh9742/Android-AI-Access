@@ -18,7 +18,7 @@ class BlueSharkEvidenceAnalyzerTest {
                 "advertisements":[{"timestampEpochMs":1,"rssi":-58,"connectable":true,"bytesHex":"AABB"}],
                 "gatt":{"services":[{"uuid":"180F","characteristics":[{"uuid":"2A19","properties":["READ","NOTIFY"]}]}]},
                 "connection":{"negotiatedMtu":247,"pairingRequired":false,"idleDisconnectMs":5000,"minInterCommandMs":40,"maxObservedResponseMs":350,"writeWithoutResponseVerified":true},
-                "events":[{"operation":"WRITE_REQUEST","source":"HCI_SNOOP","direction":"PHONE_TO_DEVICE"},{"operation":"NOTIFICATION","source":"LIVE_GATT","direction":"DEVICE_TO_PHONE"}],
+                "events":[{"operation":"WRITE_REQUEST","source":"HCI_SNOOP","direction":"PHONE_TO_DEVICE","timestampEpochMicros":10,"characteristicUuid":"2A19","payloadHex":"010203","peerAddress":"AA:BB"},{"operation":"NOTIFICATION","source":"LIVE_GATT","direction":"DEVICE_TO_PHONE"}],
                 "markers":[{"label":"power","timestampEpochMicros":100,"source":"MANUAL"}],
                 "commands":[
                   {"name":"observed","stage":"OBSERVED","payloadHex":"AB"},
@@ -37,6 +37,7 @@ class BlueSharkEvidenceAnalyzerTest {
         assertTrue(result.contains("RSSI(min/avg/max)：-58/-58/-58 dBm"))
         assertTrue(result.contains("NOTIFY=1"))
         assertTrue(result.contains("WRITE_REQUEST=1"))
+        assertTrue(result.contains("payload=010203"))
         assertTrue(result.contains("tested | 180F / 2A19 | payload=0102"))
         assertFalse(result.contains("observed |"))
         assertFalse(result.contains("synthetic |"))
