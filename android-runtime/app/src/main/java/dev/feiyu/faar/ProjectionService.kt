@@ -89,7 +89,10 @@ class ProjectionService:Service() {
     override fun onStop() { stopSelf() }
    },Handler(Looper.getMainLooper()))
    startEncoder(); startVideoServer(); BridgeServer.start(this); isRunning=true
-  } catch(_:Throwable) { stopSelf() }
+  } catch(error:Exception) {
+   AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName)
+   stopSelf()
+  }
   return START_NOT_STICKY
  }
  private fun startEncoder() {
@@ -131,7 +134,11 @@ class ProjectionService:Service() {
    socket.soTimeout=2000
    val bytes=ByteArrayOutputStream()
    val input=socket.getInputStream()
+   val deadlineNanos=System.nanoTime()+TimeUnit.SECONDS.toNanos(2)
    while(bytes.size()<128) {
+    val remainingNanos=deadlineNanos-System.nanoTime()
+    if(remainingNanos<=0L) return false
+    socket.soTimeout=maxOf(1,(remainingNanos/1_000_000L).coerceAtMost(2000L).toInt())
     val value=input.read()
     if(value<0) return false
     if(value==10) break
@@ -171,7 +178,7 @@ class ProjectionService:Service() {
      buffer.position(info.offset); buffer.limit(info.offset+info.size); val bytes=ByteArray(info.size); buffer.get(bytes)
      frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
      val packet=ByteBuffer.allocate(16+bytes.size).putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
-     if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) codecConfigPackets=codecConfigPackets+packet
+     if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) codecConfigPackets=(codecConfigPackets+packet).takeLast(4)
      val peer=videoPeer
      if(peer!=null) {
       if(!peer.packets.offer(packet)) {

@@ -7,13 +7,16 @@ object PairingStore {
     private const val PREFS = "faar_pairing"
     private const val KEY = "local_pairing_token"
 
+    @Synchronized
     fun token(context: Context): String {
         val preferences = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         preferences.getString(KEY, null)?.let { if (it.isNotBlank()) return it }
         val bytes = ByteArray(24)
         SecureRandom().nextBytes(bytes)
         val value = bytes.joinToString("") { "%02x".format(it) }
-        preferences.edit().putString(KEY, value).apply()
+        check(preferences.edit().putString(KEY, value).commit()) {
+            "Unable to persist the local pairing token."
+        }
         return value
     }
 

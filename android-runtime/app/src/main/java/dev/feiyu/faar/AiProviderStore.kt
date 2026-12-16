@@ -16,6 +16,7 @@ object AiProviderStore {
     private const val STORE = "faar_ai_provider_secrets"
     private const val KEY_ALIAS = "faar.ai.provider.master.v1"
 
+    @Synchronized
     private fun secretKey(): SecretKey {
         val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }

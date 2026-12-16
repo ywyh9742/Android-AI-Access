@@ -13,8 +13,15 @@ class FaarAccessibilityService:AccessibilityService() {
  companion object {
   @Volatile var active:FaarAccessibilityService?=null
    private set
+  private fun automationAllowed(service: FaarAccessibilityService): Boolean {
+   val prefs = service.getSharedPreferences("faar_settings", MODE_PRIVATE)
+   return prefs.getBoolean("runtime_master_enabled", false) &&
+    prefs.getBoolean("high_privilege_mode", false) &&
+    prefs.getBoolean("allow_paired_automation", false)
+  }
   private fun insideScreen(x:Float,y:Float):Boolean {
    val service=active ?: return false
+   if (!automationAllowed(service)) return false
    val metrics=service.resources.displayMetrics
    return x.isFinite() && y.isFinite() && x>=0f && y>=0f && x<metrics.widthPixels && y<metrics.heightPixels
   }
@@ -27,14 +34,22 @@ class FaarAccessibilityService:AccessibilityService() {
    if(Looper.myLooper()==Looper.getMainLooper()) return false
    val latch=CountDownLatch(1); val completed=AtomicBoolean(false)
    val gesture=GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path,0,durationMs.coerceIn(1,2000))).build()
-   Handler(Looper.getMainLooper()).post {
-    val queued=service.dispatchGesture(gesture,object:GestureResultCallback() {
-     override fun onCompleted(g:GestureDescription?) { completed.set(true); latch.countDown() }
-     override fun onCancelled(g:GestureDescription?) { latch.countDown() }
-    },null)
-    if(!queued) latch.countDown()
+   val posted = Handler(Looper.getMainLooper()).post {
+    try {
+     val queued=service.dispatchGesture(gesture,object:GestureResultCallback() {
+      override fun onCompleted(g:GestureDescription?) { completed.set(true); latch.countDown() }
+      override fun onCancelled(g:GestureDescription?) { latch.countDown() }
+     },null)
+     if(!queued) latch.countDown()
+    } catch (_: Exception) {
+     latch.countDown()
+    }
    }
-   return try { latch.await(3,TimeUnit.SECONDS) && completed.get() } catch(_:InterruptedException) { false }
+   if (!posted) return false
+   return try { latch.await(3,TimeUnit.SECONDS) && completed.get() } catch(_:InterruptedException) {
+    Thread.currentThread().interrupt()
+    false
+   }
   }
  }
  override fun onServiceConnected() { active=this }

@@ -17,6 +17,8 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.nio.ByteBuffer
 import java.util.concurrent.Semaphore
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -32,6 +34,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
 
     private val running = AtomicBoolean(false)
     private val clientSlots = Semaphore(2)
+    private val clientSockets = ConcurrentHashMap.newKeySet<Socket>()
     private val imageThread = HandlerThread("FAAR-Frame-Snapshot")
     private var imageReader: ImageReader? = null
     private var decoder: MediaCodec? = null
@@ -95,7 +98,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                 configure(decoderFormat, imageReader?.surface, null, 0)
                 start()
             }
-        } catch (_: Throwable) {
+        } catch (_: Exception) {
             try { decoder?.release() } catch (_: Exception) { }
             decoder = null
         }
@@ -140,9 +143,19 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                         try { socket.close() } catch (_: Exception) { }
                         continue
                     }
+                    clientSockets.add(socket)
+                    if (!running.get()) {
+                        clientSockets.remove(socket)
+                        try { socket.close() } catch (_: Exception) { }
+                        clientSlots.release()
+                        continue
+                    }
                     Thread({
                         try { sendLatest(socket) }
-                        finally { clientSlots.release() }
+                        finally {
+                            clientSockets.remove(socket)
+                            clientSlots.release()
+                        }
                     }, "FAAR-Frame-Snapshot-Client").start()
                 }
             } catch (_: Exception) {
@@ -157,7 +170,11 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                 client.soTimeout = 2000
                 val auth = java.io.ByteArrayOutputStream()
                 val input = client.getInputStream()
+                val deadlineNanos = System.nanoTime() + TimeUnit.SECONDS.toNanos(2)
                 while (auth.size() < 128) {
+                    val remainingNanos = deadlineNanos - System.nanoTime()
+                    if (remainingNanos <= 0L) return@use
+                    client.soTimeout = maxOf(1, (remainingNanos / 1_000_000L).coerceAtMost(2000L).toInt())
                     val value = input.read()
                     if (value < 0) return@use
                     if (value == 10) break
@@ -214,6 +231,8 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         if (!running.compareAndSet(true, false)) return
         try { server?.close() } catch (_: Exception) { }
         server = null
+        clientSockets.toList().forEach { try { it.close() } catch (_: Exception) { } }
+        clientSockets.clear()
         try { decoder?.stop() } catch (_: Exception) { }
         try { decoder?.release() } catch (_: Exception) { }
         decoder = null

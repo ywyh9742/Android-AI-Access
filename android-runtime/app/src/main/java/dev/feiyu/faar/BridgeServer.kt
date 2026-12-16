@@ -7,6 +7,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketTimeoutException
 import java.security.MessageDigest
 import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
@@ -75,7 +76,11 @@ class BridgeServer private constructor(private val context: Context) {
     private fun readBoundedLine(socket: Socket): String? {
         val input = socket.getInputStream()
         val bytes = ByteArrayOutputStream()
+        val deadlineNanos = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(5)
         while (running.get()) {
+            val remainingNanos = deadlineNanos - System.nanoTime()
+            if (remainingNanos <= 0L) throw SocketTimeoutException("request_timeout")
+            socket.soTimeout = maxOf(1, (remainingNanos / 1_000_000L).coerceAtMost(5000L).toInt())
             val next = input.read()
             if (next < 0) return if (bytes.size() == 0) null else bytes.toString(Charsets.UTF_8.name())
             if (next == 10) return bytes.toString(Charsets.UTF_8.name()).removeSuffix("\r")

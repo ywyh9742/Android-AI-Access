@@ -35,7 +35,7 @@ class AiChatActivity : Activity() {
     private val history = JSONArray()
     private val ids = mutableListOf<String>()
     private val names = mapOf(
-        "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "zhipu" to "智谱 GLM",
+        "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "baidu" to "百度千帆", "zhipu" to "智谱 GLM",
         "moonshot" to "Kimi", "siliconflow" to "硅基流动", "volcengine" to "火山引擎",
         "tencent" to "腾讯混元（兼容端点）", "openai" to "OpenAI", "anthropic" to "Claude",
         "gemini" to "Gemini", "custom" to "自定义模型"
