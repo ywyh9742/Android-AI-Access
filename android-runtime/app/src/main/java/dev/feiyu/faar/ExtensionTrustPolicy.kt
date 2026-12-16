@@ -43,6 +43,10 @@ class ExtensionTrustPolicy(
         fun reject(reason: String) = ExtensionVerificationResult(ExtensionVerificationStatus.REJECTED, reason)
         if (!manifest.id.matches(Regex("[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*")) || manifest.id.length > 100)
             return reject("Invalid extension identifier.")
+        if (!manifest.signerId.matches(Regex("[A-Za-z0-9][A-Za-z0-9._-]{0,63}")))
+            return reject("Invalid signer identifier.")
+        if (manifest.signatureBase64.isBlank() || manifest.signatureBase64.length > 2048)
+            return reject("Manifest signature is missing or exceeds the size limit.")
         if (!isSemVer(manifest.version) || !isSemVer(manifest.minFaarApi) || !isSemVer(manifest.maxFaarApi))
             return reject("Extension and API versions must use semantic versioning.")
         if (compareVersions(manifest.minFaarApi, manifest.maxFaarApi) > 0)
@@ -65,8 +69,10 @@ class ExtensionTrustPolicy(
             return reject("Extension artifact hash does not match its signed manifest.")
 
         val signer = trustedSigners[manifest.signerId] ?: return reject("Extension signer is not trusted.")
+        if (!signer.algorithm.equals("RSA", ignoreCase = true)) return reject("Trusted signer key must use RSA.")
         val signatureBytes = try { Base64.getDecoder().decode(manifest.signatureBase64) }
             catch (_: IllegalArgumentException) { return reject("Manifest signature is not valid Base64.") }
+        if (signatureBytes.isEmpty() || signatureBytes.size > 1024) return reject("Manifest signature size is invalid.")
         val validSignature = try {
             Signature.getInstance("SHA256withRSA").run {
                 initVerify(signer)
@@ -103,23 +109,57 @@ class ExtensionTrustPolicy(
         fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256")
             .digest(bytes).joinToString("") { "%02x".format(it) }
 
-        private fun isSemVer(value: String): Boolean =
-            value.matches(Regex("(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?"))
+        private data class SemVer(
+            val major: String,
+            val minor: String,
+            val patch: String,
+            val prerelease: List<String>,
+            val build: List<String>
+        )
+
+        private fun parseSemVer(value: String): SemVer? {
+            if (value.length > 256) return null
+            val match = Regex("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?(?:\\+([0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*))?$")
+                .matchEntire(value) ?: return null
+            val prerelease = match.groupValues[4].takeIf { it.isNotEmpty() }?.split('.') ?: emptyList()
+            if (prerelease.any { it.all(Char::isDigit) && it.length > 1 && it.startsWith('0') }) return null
+            return SemVer(
+                match.groupValues[1], match.groupValues[2], match.groupValues[3],
+                prerelease, match.groupValues[5].takeIf { it.isNotEmpty() }?.split('.') ?: emptyList()
+            )
+        }
+
+        private fun isSemVer(value: String): Boolean = parseSemVer(value) != null
+
+        private fun compareNumericIdentifiers(left: String, right: String): Int =
+            when {
+                left.length != right.length -> left.length.compareTo(right.length)
+                else -> left.compareTo(right)
+            }
 
         private fun compareVersions(left: String, right: String): Int {
-            val a = left.substringBefore('-').split('.').map { it.toInt() }
-            val b = right.substringBefore('-').split('.').map { it.toInt() }
-            for (index in 0..2) {
-                val compared = a[index].compareTo(b[index])
+            val a = requireNotNull(parseSemVer(left))
+            val b = requireNotNull(parseSemVer(right))
+            for ((x, y) in listOf(a.major to b.major, a.minor to b.minor, a.patch to b.patch)) {
+                val compared = compareNumericIdentifiers(x, y)
                 if (compared != 0) return compared
             }
-            val aPre = left.substringAfter('-', "")
-            val bPre = right.substringAfter('-', "")
-            return when {
-                aPre.isEmpty() && bPre.isNotEmpty() -> 1
-                aPre.isNotEmpty() && bPre.isEmpty() -> -1
-                else -> aPre.compareTo(bPre)
+            if (a.prerelease.isEmpty() && b.prerelease.isNotEmpty()) return 1
+            if (a.prerelease.isNotEmpty() && b.prerelease.isEmpty()) return -1
+            for (index in 0 until minOf(a.prerelease.size, b.prerelease.size)) {
+                val x = a.prerelease[index]
+                val y = b.prerelease[index]
+                val xNumeric = x.all(Char::isDigit)
+                val yNumeric = y.all(Char::isDigit)
+                val compared = when {
+                    xNumeric && yNumeric -> compareNumericIdentifiers(x, y)
+                    xNumeric -> -1
+                    yNumeric -> 1
+                    else -> x.compareTo(y)
+                }
+                if (compared != 0) return compared
             }
+            return a.prerelease.size.compareTo(b.prerelease.size)
         }
     }
 }
