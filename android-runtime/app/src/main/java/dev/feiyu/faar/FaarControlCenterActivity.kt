@@ -258,11 +258,20 @@ class FaarControlCenterActivity : Activity() {
             startActivity(Intent(this, BleExplorerActivity::class.java))
         }
         section("能力目录", "设备型号或 Android 版本不支持的能力会如实显示，不会伪装成已连接。")
-        section("设备数据", "查看手机当前可读取的原生信息。")
-        dataRow("电池与充电", v["batteryPercent"]?.plus("%") ?: "暂不可用", true, "电量与充电状态")
-        dataRow("温度", thermal(v["thermalStatus"]), v["thermalStatus"] != null && v["thermalStatus"] != "unsupported", "设备温度状态")
-        dataRow("内存与存储", "可读取", true, "查看可用内存和应用存储空间")
-        dataRow("网络状态", v["networkTransport"] ?: "暂不可用", true, "当前网络连接类型")
+        section("已注册能力", "仅显示当前实际注册的适配器；规划中的能力不会显示为已连接。")
+        states.forEach { runtimeState ->
+            val capability = runtimeState.capability
+            val availabilityText = when (capability.availability) {
+                CapabilityAvailability.AVAILABLE -> "可用"
+                CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
+                CapabilityAvailability.NOT_CONNECTED -> "未连接"
+                CapabilityAvailability.UNAVAILABLE -> "不可用"
+                CapabilityAvailability.UNKNOWN -> "状态未知"
+            }
+            dataRow(capability.title, availabilityText,
+                capability.availability == CapabilityAvailability.AVAILABLE,
+                capability.availabilityReason ?: capability.description)
+        }
         section("权限管理", "选择需要使用的能力，按需开启。")
         card("屏幕采集", "读取当前屏幕画面，用于 AI 识别和实时视频传输") {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
