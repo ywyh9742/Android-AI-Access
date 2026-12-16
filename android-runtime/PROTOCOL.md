@@ -9,7 +9,7 @@ After the authentication line, each MediaCodec output buffer is framed by a 16-b
 The APK decodes the same continuous H.264 stream with Android MediaCodec and keeps only the newest JPEG frame in memory. After the authentication line, a client receives a 12-byte big-endian header (8-byte capture timestamp in Unix milliseconds, 4-byte JPEG length) followed by the JPEG bytes. Length zero means no decoded frame is available yet. This is a sampled view of the live H.264 stream for image-capable models, not a replacement for the original video transport.
 
 ## Authenticated commands — TCP 18766
-Enable FAAR AccessibilityService in Android Settings and start screen capture. The dashboard displays a per-install random 192-bit pairing token. Paired-client tap and swipe are disabled by default; explicitly enable **允许免逐次确认的自动控制** on FAAR > Device before a DSH client can execute gestures. The `status` response includes `automationAllowed`. If disabled, tap/swipe return `user_consent_required`. Send one UTF-8 JSON object per line; each request must include the token.
+Enable FAAR AccessibilityService in Android Settings and start screen capture. The dashboard displays a per-install random 192-bit pairing token. Paired-client tap and swipe are disabled by default; explicitly open **设置 → AI 操作权限** in FAAR and enable **允许 Agent 自动点击与滑动** before a DSH client can execute gestures. The `status` response includes `automationAllowed`. If disabled, tap/swipe return `user_consent_required`. Send one UTF-8 JSON object per line; each request must include the token.
 
 ```json
 {"token":"<pairing-token>","action":"status"}
