@@ -436,7 +436,12 @@ class AiChatActivity : Activity() {
         }
         require(model.isNotBlank() && key.isNotBlank()) { "请检查模型 ID 和 API Key" }
         val anthropic = providerId == "anthropic"
-        val endpoint = URL(base.trim().trimEnd('/') + if (anthropic) "/messages" else "/chat/completions")
+        val gemini = providerId == "gemini"
+        val endpoint = when {
+            anthropic -> URL(base.trim().trimEnd('/') + "/messages")
+            gemini -> GeminiApi.endpoint(base, model)
+            else -> URL(base.trim().trimEnd('/') + "/chat/completions")
+        }
         val runtimeContext = AiRuntimeContext.build(this)
         val systemPrompt = """你是 FAAR 中的设备 AI 助手。你可以分析设备上下文，并在本次请求列出的工具范围内调用 FAAR 原生能力。
 规则：只允许调用请求中明确列出的工具，不得编造工具、权限或执行结果；工具返回 COMPLETED 后才能声称成功。默认上下文不含设备状态、BLE 样本或屏幕内容；只有对应工具逐次确认通过后，才会把相应数据发送给当前模型服务商。启动应用或打开系统设置会先弹出 FAAR 单次确认，用户拒绝或未确认时必须如实说明。工具不可用时应询问用户或给出步骤，不得尝试绕过权限。
@@ -449,20 +454,26 @@ class AiChatActivity : Activity() {
         val chatMessages = JSONArray()
             .put(JSONObject().put("role", "system").put("content", systemPrompt))
         val anthropicMessages = JSONArray()
+        val geminiContents = JSONArray()
         for (i in 0 until messages.length()) {
             val item = messages.getJSONObject(i)
             val role = item.optString("role")
             if (role == "user" || role == "assistant") {
                 val attachImages = role == "user" && i == messages.length() - 1 && imageAttachments.isNotEmpty()
+                val textContent = item.optString("content")
+                if (gemini) {
+                    geminiContents.put(JSONObject()
+                        .put("role", if (role == "assistant") "model" else "user")
+                        .put("parts", GeminiApi.contentParts(textContent, if (attachImages) imageAttachments else emptyList())))
+                }
                 if (attachImages) {
-                    val textContent = item.optString("content")
                     chatMessages.put(JSONObject(item.toString())
                         .put("content", AiImagePayloadBuilder.openAiContent(textContent, imageAttachments)))
                     anthropicMessages.put(JSONObject().put("role", role)
                         .put("content", AiImagePayloadBuilder.anthropicContent(textContent, imageAttachments)))
                 } else {
                     chatMessages.put(JSONObject(item.toString()))
-                    anthropicMessages.put(JSONObject().put("role", role).put("content", item.optString("content")))
+                    anthropicMessages.put(JSONObject().put("role", role).put("content", textContent))
                 }
             }
         }
@@ -481,8 +492,8 @@ class AiChatActivity : Activity() {
             if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
                 throw InterruptedException("AI request cancelled")
             }
-            val body = if (anthropic) {
-                JSONObject().put("model", model).put("max_tokens", 2048)
+            val body = when {
+                anthropic -> JSONObject().put("model", model).put("max_tokens", 2048)
                     .put("system", systemPrompt)
                     .put("messages", anthropicMessages)
                     .apply {
@@ -491,8 +502,17 @@ class AiChatActivity : Activity() {
                             put("tool_choice", JSONObject().put("type", "auto"))
                         }
                     }
-            } else {
-                JSONObject().put("model", model)
+                gemini -> JSONObject()
+                    .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject().put("text", systemPrompt))))
+                    .put("contents", geminiContents)
+                    .put("generationConfig", JSONObject().put("maxOutputTokens", 2048))
+                    .apply {
+                        if (toolsEnabled) {
+                            put("tools", JSONArray().put(JSONObject().put("functionDeclarations", GeminiApi.functionDeclarations(openAiTools))))
+                            put("toolConfig", JSONObject().put("functionCallingConfig", JSONObject().put("mode", "AUTO")))
+                        }
+                    }
+                else -> JSONObject().put("model", model)
                     .put("max_tokens", 2048)
                     .put("messages", chatMessages)
                     .apply {
@@ -503,11 +523,11 @@ class AiChatActivity : Activity() {
                     }
             }
             val response = try {
-                postModel(endpoint, key, body, anthropic, remainingRequestMs)
+                postModel(endpoint, key, body, anthropic, gemini, remainingRequestMs)
             } catch (error: IllegalStateException) {
                 val detail = error.message.orEmpty()
                 val unsupported = (detail.contains("HTTP 400") || detail.contains("HTTP 422")) &&
-                    listOf("tool", "function", "input_schema").any { detail.contains(it, ignoreCase = true) }
+                    listOf("tool", "function", "input_schema", "functionDeclarations").any { detail.contains(it, ignoreCase = true) }
                 if (toolsEnabled && unsupported) {
                     toolsEnabled = false
                     updateProgress("当前模型端点不支持工具调用，已退回普通对话模式。")
@@ -519,7 +539,30 @@ class AiChatActivity : Activity() {
                 try { AuditLog.record(this, names[providerId] ?: providerId, "AI task", "TIMED_OUT", "180-second request deadline") } catch (_: Exception) { }
                 throw SocketTimeoutException("FAAR AI task exceeded its 180-second deadline")
             }
-            if (anthropic) {
+            if (gemini) {
+                val content = GeminiApi.candidateContent(response)
+                val calls = GeminiApi.functionCalls(content)
+                if (calls.isEmpty()) return GeminiApi.text(content)
+                if (toolRounds >= 3) return "已达到本轮工具调用次数上限。请缩小任务范围后继续。"
+                geminiContents.put(content)
+                val pendingCalls = calls.mapIndexed { index, call ->
+                    AiPendingToolCall(
+                        "gemini_tool_${toolRounds}_$index",
+                        call.optString("name"),
+                        call.optJSONObject("args") ?: JSONObject()
+                    )
+                }
+                val batch = executeToolCallBatch(pendingCalls, totalToolCalls, controlCallsSeen) { call ->
+                    updateProgress("AI 正在调用工具：${call.name}")
+                    AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
+                        confirmToolInvocation(title, detail)
+                    }
+                }
+                totalToolCalls = batch.second
+                geminiContents.put(JSONObject().put("role", "user")
+                    .put("parts", GeminiApi.functionResponses(calls, batch.first)))
+                pendingCalls.forEach { call -> updateProgress("工具 ${call.name} 已返回结果，AI 正在继续分析…") }
+            } else if (anthropic) {
                 val blocks = response.optJSONArray("content") ?: JSONArray()
                 val toolUses = (0 until blocks.length()).mapNotNull { index ->
                     blocks.optJSONObject(index)?.takeIf { it.optString("type") == "tool_use" }
@@ -694,7 +737,7 @@ class AiChatActivity : Activity() {
         }
     }
 
-    private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean, timeoutBudgetMs: Long): JSONObject {
+    private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean, gemini: Boolean, timeoutBudgetMs: Long): JSONObject {
         if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
             throw InterruptedException("AI request cancelled")
         }
@@ -705,11 +748,13 @@ class AiChatActivity : Activity() {
             doOutput = true
             instanceFollowRedirects = false
             setRequestProperty("Content-Type", "application/json")
-            if (anthropic) {
-                setRequestProperty("x-api-key", key)
-                setRequestProperty("anthropic-version", "2023-06-01")
-            } else {
-                setRequestProperty("Authorization", "Bearer $key")
+            when {
+                anthropic -> {
+                    setRequestProperty("x-api-key", key)
+                    setRequestProperty("anthropic-version", "2023-06-01")
+                }
+                gemini -> setRequestProperty("x-goog-api-key", key)
+                else -> setRequestProperty("Authorization", "Bearer $key")
             }
         }
         activeConnection = connection
