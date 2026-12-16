@@ -53,11 +53,11 @@ Open **Plugins & Extensions → MCP External Connector** and enter:
 
 Tap **Test connection and discover tools**. The discovered tools become available in AI chat and multi-model collaboration. Each tool call requires a separate FAAR confirmation.
 
-Typical machine-first flow:
+## Bluetooth capture flow
 
-For Bluetooth, place an Android HCI snoop capture (`.log`, `.btsnoop`, `.snoop` or `.cfa`) in the same configured input folder. Use `list_bluetooth_captures`, then `inspect_bluetooth_capture` with `info`, `gatt`, `timeline` or `features`; for a characteristic handle, use `infer_bluetooth_protocol` with `tx` or `rx`. rardex is used only for offline capture parsing and protocol inference. FAAR does not expose its live `scan`, `gatt ADDR` or `ctl` commands, does not install its optional `bleak` radio dependency, and does not let the analyzer compete with FAAR's native Android GATT session owner.
+Place an Android HCI snoop capture (`.log`, `.btsnoop`, `.snoop` or `.cfa`) in the configured input folder. Use `list_bluetooth_captures`, then `inspect_bluetooth_capture` with `info`, `gatt`, `timeline` or `features`; for a characteristic handle, use `infer_bluetooth_protocol` with `tx` or `rx`. rardex runs only offline capture parsing and protocol inference. Peer MAC addresses are redacted before results reach the model. FAAR does not expose rardex's live `scan`, `gatt ADDR` or `ctl` commands, does not install its optional `bleak` radio dependency, and does not let the analyzer compete with FAAR's native Android GATT session owner.
 
-
+## APK source flow
 
 1. AI calls `list_apks`.
 2. AI calls `inspect_apk` to collect manifest and DEX facts locally.
@@ -65,6 +65,7 @@ For Bluetooth, place an Android HCI snoop capture (`.log`, `.btsnoop`, `.snoop` 
 4. AI calls `search_bluetooth_source` for BluetoothGatt, BluetoothDevice, UUIDs, vendor protocol classes or user-specified strings.
 5. AI reads only relevant excerpts with `read_decompiled_source`.
 6. Unknown protocol semantics remain hypotheses until corroborated by captured BLE/GATT evidence and user-authorized device testing. No write command is replayed.
+
 
 ## Limits and safety
 
