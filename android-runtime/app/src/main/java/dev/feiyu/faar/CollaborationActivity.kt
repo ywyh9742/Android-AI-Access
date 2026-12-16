@@ -12,6 +12,7 @@ import java.net.URL
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 class CollaborationActivity : Activity() {
     private var bg = Color.BLACK
@@ -33,6 +34,9 @@ class CollaborationActivity : Activity() {
     private lateinit var runButton: Button
     private val checks = linkedMapOf<String, CheckBox>()
     private val outputs = java.util.concurrent.ConcurrentHashMap<String, String>()
+    // The last first-round worker can race with peers observing the completed map;
+    // only one worker may schedule the cross-review phase.
+    private val reviewStarted = AtomicBoolean(false)
 
     data class Provider(val id:String,val name:String,val base:String,val model:String,val key:String)
 
@@ -96,6 +100,7 @@ class CollaborationActivity : Activity() {
         runButton.isEnabled=false
         rounds.text="第一轮：各 AI 正在独立分析……"
         outputs.clear()
+        reviewStarted.set(false)
         selected.forEach { id ->
             worker.execute {
                 val result=try { callModel(provider(id),"请独立分析以下任务，给出你的方案、依据、风险和不确定性。暂时不要假设其他 AI 的观点。\n\n任务：$prompt") }
@@ -106,7 +111,7 @@ class CollaborationActivity : Activity() {
                         rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
                     }
                 }
-                if(outputs.size==selected.size && !destroyed) beginReview(selected,prompt)
+                if(outputs.size==selected.size && !destroyed && reviewStarted.compareAndSet(false,true)) beginReview(selected,prompt)
             }
         }
     }
