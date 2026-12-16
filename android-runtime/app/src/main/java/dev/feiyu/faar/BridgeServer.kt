@@ -208,6 +208,16 @@ class BridgeServer private constructor(private val context: Context) {
                 JSONObject().put("ok", true).put("allowed", allowed)
                     .put("ready", VoiceOutputEngine.isReady()).put("error", VoiceOutputEngine.error())
             }
+            "bluetoothSnapshot" -> {
+                if (!bluetoothExportAllowed()) {
+                    return JSONObject().put("ok", false).put("error", "bluetooth_export_consent_required")
+                        .put("message", "Enable FAAR high-privilege mode and explicitly allow paired-agent Bluetooth observation export in FAAR > Settings.")
+                }
+                val snapshot = BleSessionController.snapshot(20)
+                JSONObject().put("ok", true).put("action", "bluetoothSnapshot")
+                    .put("snapshot", snapshot)
+                    .put("readOnly", true)
+            }
             "tap" -> {
                 if (!automationAllowed()) {
                     return JSONObject().put("ok", false).put("error", "user_consent_required")
@@ -250,6 +260,12 @@ class BridgeServer private constructor(private val context: Context) {
     private fun voiceAllowed(): Boolean = masterEnabled() && highPrivilegeEnabled() &&
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_voice", false)
+
+    private fun bluetoothExportAllowed(): Boolean {
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return masterEnabled() && highPrivilegeEnabled() &&
+            prefs.getBoolean("allow_paired_ble_export", false)
+    }
 
     private fun automationAllowed(): Boolean = masterEnabled() && highPrivilegeEnabled() &&
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
