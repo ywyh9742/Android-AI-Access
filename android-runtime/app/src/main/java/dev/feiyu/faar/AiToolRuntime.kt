@@ -580,6 +580,38 @@ object AiToolRuntime {
         .put("required", JSONArray().put(x).put(y))
         .put("additionalProperties", false)
 
+    private fun controlDagSchema(context: Context): JSONObject {
+        val actions = buildList {
+            if (canControlIntents(context)) addAll(listOf("android_app_launch", "android_settings_open"))
+            if (canControlGestures(context)) addAll(listOf("android_tap", "android_swipe"))
+        }
+        val argsProperties = JSONObject()
+            .put("packageName", JSONObject().put("type", "string").put("description", "Exact package name explicitly supplied by the user."))
+            .put("page", JSONObject().put("type", "string").put("enum", JSONArray(listOf("app", "wifi", "bluetooth", "display", "sound"))))
+            .put("x", JSONObject().put("type", "number"))
+            .put("y", JSONObject().put("type", "number"))
+            .put("x1", JSONObject().put("type", "number"))
+            .put("y1", JSONObject().put("type", "number"))
+            .put("x2", JSONObject().put("type", "number"))
+            .put("y2", JSONObject().put("type", "number"))
+            .put("durationMs", JSONObject().put("type", "integer").put("description", "80–2000 ms; defaults to 350."))
+        val stepProperties = JSONObject()
+            .put("id", JSONObject().put("type", "string").put("description", "Unique step ID within this plan."))
+            .put("action", JSONObject().put("type", "string").put("enum", JSONArray(actions)))
+            .put("arguments", JSONObject().put("type", "object").put("properties", argsProperties)
+                .put("additionalProperties", false))
+            .put("dependsOn", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string"))
+                .put("description", "IDs of prerequisite steps. Omit or use an empty array for an independent step."))
+        val stepSchema = JSONObject().put("type", "object").put("properties", stepProperties)
+            .put("required", JSONArray(listOf("id", "action", "arguments")))
+            .put("additionalProperties", false)
+        return JSONObject().put("type", "object")
+            .put("properties", JSONObject().put("steps", JSONObject().put("type", "array")
+                .put("items", stepSchema).put("minItems", 1).put("maxItems", 6)))
+            .put("required", JSONArray().put("steps"))
+            .put("additionalProperties", false)
+    }
+
     private fun swipeSchema() = JSONObject()
         .put("type", "object")
         .put("properties", JSONObject()
