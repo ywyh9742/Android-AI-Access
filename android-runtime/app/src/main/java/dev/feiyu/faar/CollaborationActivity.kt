@@ -31,7 +31,7 @@ class CollaborationActivity : Activity() {
         bg = p.background; panel = p.surface; accent = p.accent; muted = p.muted; primary = p.text
         FaarAppearance.applyWindow(this, p)
     }
-    private val worker = Executors.newFixedThreadPool(4)
+    private val worker = Executors.newFixedThreadPool(MAX_PARTICIPANTS)
     private val mainHandler = Handler(Looper.getMainLooper())
     private var firstRoundTimeout: Runnable? = null
     private var reviewTimeout: Runnable? = null
@@ -114,6 +114,7 @@ class CollaborationActivity : Activity() {
         outputs.clear()
         reviewStarted.set(false)
         val firstTimeout = Runnable {
+            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
             selected.forEach { id ->
                 if (outputs.putIfAbsent(id, "调用超时：120 秒内未返回，已跳过此模型。") == null) {
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
@@ -153,6 +154,7 @@ class CollaborationActivity : Activity() {
         val reviewFinished = AtomicBoolean(false)
         val reviewParticipants = selected.filter { usable.containsKey(it) }
         val reviewDeadline = Runnable {
+            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
             reviewParticipants.forEach { id ->
                 if (reviews.putIfAbsent(id, "复核超时：120 秒内未返回，已跳过此模型。") == null) {
                     try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
