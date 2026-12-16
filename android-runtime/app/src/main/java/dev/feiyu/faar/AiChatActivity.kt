@@ -251,6 +251,7 @@ class AiChatActivity : Activity() {
         }
         if (!sharedText.isNullOrBlank()) {
             stagedFile = FileIntakeItem("分享文本", "text/plain", sharedText.toByteArray(Charsets.UTF_8).size, sharedText)
+            try { AuditLog.record(this, "用户", "文本分享导入", "STAGED", "字符数=${sharedText.length}; 本地暂存，未外发") } catch (_: Exception) { }
             addMessage("附件预览", "已接收分享文本（${sharedText.length} 字符）。发送给远程 AI 前仍需单独确认。\n\n${sharedText.take(500)}")
         }
     }
@@ -275,6 +276,7 @@ class AiChatActivity : Activity() {
                     return@runOnUiThread
                 }
                 stagedFile = item
+                try { AuditLog.record(this, "用户", "本地文件导入", "STAGED", "type=${item.mimeType}; bytes=${item.byteCount}; not uploaded") } catch (_: Exception) { }
                 fileEgressApproved = false
                 addMessage("附件预览", "${item.displayName} · ${item.mimeType} · ${item.byteCount} 字节\n\n${item.text.take(600)}${if (item.text.length > 600) "\n…（预览已截断，完整内容仅在你确认后发送）" else ""}")
             }
@@ -304,10 +306,13 @@ class AiChatActivity : Activity() {
             AlertDialog.Builder(this)
                 .setTitle("确认向 AI 服务商发送附件")
                 .setMessage("文件：${file.displayName}\n类型：${file.mimeType}\n大小：${file.byteCount} 字节\n\n完整文本内容将发送给当前选中的远程模型服务商。文件只在本机预览，不会自动上传。是否仅为本次消息授权？")
-                .setNegativeButton("暂不发送", null)
+                .setNegativeButton("暂不发送") { _, _ -> try { AuditLog.record(this, "用户", "文件内容外发", "DENIED", "用户拒绝本次附件外发") } catch (_: Exception) { } }
                 .setPositiveButton("同意发送本次附件") { _, _ -> fileEgressApproved = true; sendMessage() }
                 .show()
             return
+        }
+        if (file != null) {
+            try { AuditLog.record(this, "用户", "文件内容外发", "APPROVED", "type=${file.mimeType}; bytes=${file.byteCount}; one-message consent") } catch (_: Exception) { }
         }
         fileEgressApproved = false
         val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
