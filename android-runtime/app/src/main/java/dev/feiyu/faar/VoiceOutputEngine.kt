@@ -16,23 +16,38 @@ object VoiceOutputEngine {
         if (engine != null) return
         try {
             engine = TextToSpeech(context.applicationContext) { status ->
-                val current = engine
-                if (status == TextToSpeech.SUCCESS && current != null) {
-                    val language = current.setLanguage(Locale.SIMPLIFIED_CHINESE)
-                    ready = language != TextToSpeech.LANG_MISSING_DATA &&
-                        language != TextToSpeech.LANG_NOT_SUPPORTED
-                    if (ready) {
-                        current.setAudioAttributes(
-                            AudioAttributes.Builder()
-                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                                .build()
-                        )
-                        lastError = null
-                    } else lastError = "Chinese voice data is unavailable in the selected TTS engine."
-                } else {
-                    ready = false
-                    lastError = "Android TextToSpeech initialization failed."
+                synchronized(VoiceOutputEngine) {
+                    val current = engine
+                    if (status == TextToSpeech.SUCCESS && current != null) {
+                        try {
+                            val language = current.setLanguage(Locale.SIMPLIFIED_CHINESE)
+                            ready = language != TextToSpeech.LANG_MISSING_DATA &&
+                                language != TextToSpeech.LANG_NOT_SUPPORTED
+                            if (ready) {
+                                current.setAudioAttributes(
+                                    AudioAttributes.Builder()
+                                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                                        .build()
+                                )
+                                lastError = null
+                            } else {
+                                lastError = "Chinese voice data is unavailable in the selected TTS engine."
+                                engine = null
+                                current.shutdown()
+                            }
+                        } catch (error: Exception) {
+                            ready = false
+                            lastError = "Android TTS setup failed: ${error.message ?: "unknown error"}"
+                            engine = null
+                            try { current.shutdown() } catch (_: Exception) { }
+                        }
+                    } else {
+                        ready = false
+                        lastError = "Android TextToSpeech initialization failed."
+                        engine = null
+                        try { current?.shutdown() } catch (_: Exception) { }
+                    }
                 }
             }
         } catch (error: Exception) {
