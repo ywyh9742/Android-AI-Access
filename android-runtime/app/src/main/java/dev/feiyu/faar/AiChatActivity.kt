@@ -41,6 +41,7 @@ class AiChatActivity : Activity() {
     private lateinit var send: Button
     private lateinit var attachButton: Button
     private var stagedFile: FileIntakeItem? = null
+    private var stagedFiles: List<FileIntakeItem> = emptyList()
     private var stagedFileAtElapsedMs: Long = 0L
     private val stagedFileTtlMs = 10 * 60 * 1000L
     private var fileEgressApproved = false
@@ -198,9 +199,10 @@ class AiChatActivity : Activity() {
     }
 
     private fun expireStagedFileIfNeeded() {
-        if (stagedFile != null && stagedFileAtElapsedMs > 0L &&
+        if ((stagedFiles.isNotEmpty() || stagedFile != null) && stagedFileAtElapsedMs > 0L &&
             SystemClock.elapsedRealtime() - stagedFileAtElapsedMs >= stagedFileTtlMs) {
             stagedFile = null
+            stagedFiles = emptyList()
             stagedFileAtElapsedMs = 0L
             fileEgressApproved = false
             if (!isFinishing && !isDestroyed) addMessage("FAAR", "本地附件暂存已超过 10 分钟，已自动清理；如仍需使用，请重新选择文件。")
@@ -231,6 +233,7 @@ class AiChatActivity : Activity() {
         val picker = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
             putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("text/plain", "text/markdown", "text/csv", "application/json", "application/xml", "text/xml", "application/pdf", "image/jpeg", "image/png", "image/webp", "image/bmp"))
         }
         try { startActivityForResult(picker, filePickerRequestCode) }
@@ -241,44 +244,65 @@ class AiChatActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == filePickerRequestCode && resultCode == RESULT_OK) {
-            val uri = data?.data ?: return
-            stageTextFile(uri, data.type)
+            val uris = buildList {
+                data?.clipData?.let { clip -> for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let(::add) }
+                if (isEmpty()) data?.data?.let(::add)
+            }.distinct()
+            if (uris.isNotEmpty()) stageTextFiles(uris, List(uris.size) { data?.type })
         }
     }
 
     private fun handleIncomingShare(incoming: Intent?) {
-        if (incoming?.action != Intent.ACTION_SEND) return
-        val streamUri = if (android.os.Build.VERSION.SDK_INT >= 33) {
-            incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-        } else {
+        if (incoming?.action != Intent.ACTION_SEND && incoming?.action != Intent.ACTION_SEND_MULTIPLE) return
+        val uris = mutableListOf<Uri>()
+        incoming.clipData?.let { clip -> for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let(uris::add) }
+        if (incoming.action == Intent.ACTION_SEND_MULTIPLE) {
             @Suppress("DEPRECATION")
-            incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
+            val extras = incoming.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+            extras?.let(uris::addAll)
+        } else {
+            val streamUri = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
+            }
+            streamUri?.let(uris::add)
         }
-        val uri = streamUri ?: incoming.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.uri
-        if (uri != null) {
-            stageTextFile(uri, incoming.type)
+        val uniqueUris = uris.distinct()
+        if (uniqueUris.isNotEmpty()) {
+            stageTextFiles(uniqueUris, List(uniqueUris.size) { incoming.type })
             return
         }
+        if (incoming.action == Intent.ACTION_SEND_MULTIPLE) return
         val sharedText = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
         if (sharedText != null && sharedText.length > FileIntakeReader.MAX_TEXT_CHARS) {
             Toast.makeText(this, "分享文本超过 12,000 字符上限，已拒绝导入。", Toast.LENGTH_LONG).show()
             return
         }
         if (!sharedText.isNullOrBlank()) {
-            stagedFile = FileIntakeItem("分享文本", "text/plain", sharedText.toByteArray(Charsets.UTF_8).size, sharedText)
+            val item = FileIntakeItem("分享文本", "text/plain", sharedText.toByteArray(Charsets.UTF_8).size, sharedText)
+            stagedFile = item
+            stagedFiles = listOf(item)
             stagedFileAtElapsedMs = SystemClock.elapsedRealtime()
             try { AuditLog.record(this, "用户", "文本分享导入", "STAGED", "字符数=${sharedText.length}; 本地暂存，未外发") } catch (_: Exception) { }
             addMessage("附件预览", "已接收分享文本（${sharedText.length} 字符）。发送给远程 AI 前仍需单独确认。\n\n${sharedText.take(500)}")
         }
     }
 
-    private fun stageTextFile(uri: Uri, mimeType: String?) {
+    private fun stageTextFile(uri: Uri, mimeType: String?) = stageTextFiles(listOf(uri), listOf(mimeType))
+
+    private fun stageTextFiles(uris: List<Uri>, mimeTypes: List<String?>) {
         if (sending.get()) return
+        if (uris.size > FileIntakeReader.MAX_BATCH_FILES) {
+            Toast.makeText(this, "一次最多导入 ${FileIntakeReader.MAX_BATCH_FILES} 个文件。", Toast.LENGTH_LONG).show()
+            return
+        }
         attachButton.isEnabled = false
         send.isEnabled = false
-        progressMessage = addMessage("FAAR", "正在本机解析文本 / PDF / 图片 OCR…")
+        progressMessage = addMessage("FAAR", "正在本机解析 ${uris.size} 个文件（文本 / PDF / 图片 OCR）…")
         worker.execute {
-            val result = try { FileIntakeReader.readDocument(this, uri, mimeType) to null }
+            val result = try { FileIntakeReader.readDocuments(this, uris, mimeTypes) to null }
                 catch (error: Exception) { null to (error.message ?: "文件读取失败") }
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -286,27 +310,36 @@ class AiChatActivity : Activity() {
                 progressMessage = null
                 attachButton.isEnabled = true
                 send.isEnabled = true
-                val item = result.first
-                if (item == null) {
+                val items = result.first
+                if (items == null) {
                     Toast.makeText(this, result.second ?: "文件读取失败", Toast.LENGTH_LONG).show()
                     return@runOnUiThread
                 }
-                stagedFile = item
+                stagedFiles = items
+                stagedFile = items.firstOrNull()
                 stagedFileAtElapsedMs = SystemClock.elapsedRealtime()
-                try { AuditLog.record(this, "用户", "本地文件导入", "STAGED", "type=${item.mimeType}; bytes=${item.byteCount}; not uploaded") } catch (_: Exception) { }
                 fileEgressApproved = false
-                addMessage("附件预览", "${item.displayName} · ${item.mimeType} · ${item.byteCount} 字节\n\n${item.text.take(600)}${if (item.text.length > 600) "\n…（预览已截断，完整内容仅在你确认后发送）" else ""}")
+                val totalBytes = items.sumOf { it.byteCount }
+                val totalChars = items.sumOf { it.text.length }
+                try { AuditLog.record(this, "用户", "本地文件导入", "STAGED", "files=${items.size}; bytes=${totalBytes}; chars=${totalChars}; not uploaded") } catch (_: Exception) { }
+                val preview = items.joinToString("\n\n") { item ->
+                    "${item.displayName} · ${item.mimeType} · ${item.byteCount} 字节\n${item.text.take(240)}${if (item.text.length > 240) "\n…（预览截断）" else ""}"
+                }
+                addMessage("附件预览", "已在本机暂存 ${items.size} 个文件（合计 ${totalBytes} 字节、${totalChars} 字符）。完整内容仅在你确认后发送。\n\n${preview.take(2200)}")
             }
         }
     }
+
     private fun sendMessage() {
         val typedPrompt = input.text.toString().trim()
-        val file = stagedFile
-        if (typedPrompt.isBlank() && file == null) return
-        val prompt = if (file == null) typedPrompt else buildString {
+        val files = stagedFiles.ifEmpty { listOfNotNull(stagedFile) }
+        if (typedPrompt.isBlank() && files.isEmpty()) return
+        val attachmentText = files.joinToString("\n\n") { file ->
+            "[附件：${file.displayName}；类型：${file.mimeType}]\n${file.text}"
+        }
+        val prompt = if (files.isEmpty()) typedPrompt else buildString {
             if (typedPrompt.isNotBlank()) append(typedPrompt).append("\n\n")
-            append("[附件：").append(file.displayName).append("；类型：").append(file.mimeType).append("]\n")
-            append(file.text)
+            append(attachmentText)
         }
         if (prompt.length > 20_000) {
             Toast.makeText(this, "消息与附件合计最多 20,000 个字符，请拆分后发送。", Toast.LENGTH_LONG).show()
@@ -319,25 +352,27 @@ class AiChatActivity : Activity() {
             return
         }
         val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
-        if (file != null && !fileEgressApproved) {
+        if (files.isNotEmpty() && !fileEgressApproved) {
             sending.set(false)
+            val manifest = files.joinToString("\n") { "• ${it.displayName} · ${it.mimeType} · ${it.byteCount} 字节" }
+            val totalBytes = files.sumOf { it.byteCount }
             AlertDialog.Builder(this)
                 .setTitle("确认向 AI 服务商发送附件")
-                .setMessage("目标模型：${names[id] ?: id}\n文件：${file.displayName}\n类型：${file.mimeType}\n大小：${file.byteCount} 字节\n\n完整文本内容将发送给该远程模型服务商。文件只在本机预览，不会自动上传。是否仅为本次消息授权？")
-                .setNegativeButton("暂不发送") { _, _ -> try { AuditLog.record(this, "用户", "文件内容外发", "DENIED", "用户拒绝本次附件外发") } catch (_: Exception) { } }
+                .setMessage("目标模型：${names[id] ?: id}\n文件数：${files.size}\n合计大小：${totalBytes} 字节\n\n${manifest}\n\n以上文件提取出的完整文本将发送给该远程模型服务商。文件只在本机解析，不会自动上传。是否仅为本次消息授权？")
+                .setNegativeButton("暂不发送") { _, _ -> try { AuditLog.record(this, "用户", "文件内容外发", "DENIED", "用户拒绝本次批量附件外发") } catch (_: Exception) { } }
                 .setPositiveButton("同意发送本次附件") { _, _ -> fileEgressApproved = true; sendMessage() }
                 .show()
             return
         }
-        if (file != null) {
-            try { AuditLog.record(this, "用户", "文件内容外发", "APPROVED", "type=${file.mimeType}; bytes=${file.byteCount}; one-message consent") } catch (_: Exception) { }
+        if (files.isNotEmpty()) {
+            try { AuditLog.record(this, "用户", "文件内容外发", "APPROVED", "files=${files.size}; bytes=${files.sumOf { it.byteCount }}; provider=$id; one-message consent") } catch (_: Exception) { }
         }
         fileEgressApproved = false
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         val base = prefs.getString(id + "_base", "") ?: ""
         val model = prefs.getString(id + "_model", "") ?: ""
         val key = AiProviderStore.get(this, id)
-        val visiblePrompt = if (file == null) prompt else typedPrompt + (if (typedPrompt.isBlank()) "" else "\n\n") + "[已附加文件：${file.displayName}]"
+        val visiblePrompt = if (files.isEmpty()) prompt else typedPrompt + (if (typedPrompt.isBlank()) "" else "\n\n") + "[已附加 ${files.size} 个文件：${files.joinToString("、") { it.displayName }}]"
         addMessage("你", visiblePrompt)
         history.put(JSONObject().put("role", "user").put("content", prompt))
         trimHistory()
@@ -364,8 +399,9 @@ class AiChatActivity : Activity() {
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
                     trimHistory()
-                    if (file != null && stagedFile === file) {
+                    if (files.isNotEmpty() && stagedFiles == files) {
                         stagedFile = null
+                        stagedFiles = emptyList()
                         stagedFileAtElapsedMs = 0L
                     }
                 } else {
