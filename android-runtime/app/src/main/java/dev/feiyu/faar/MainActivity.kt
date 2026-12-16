@@ -430,7 +430,7 @@ class MainActivity:Activity() {
   card {
    addView(label("自定义与本地模型",17f,primary,true))
    buttonIn(this,"自定义 OpenAI 兼容接口",Color.rgb(54,73,105)) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
-   addView(label("本地模型可通过同一 Wi-Fi 下的局域网地址或本机服务地址接入；具体可达性取决于模型服务的部署方式。",12f,muted))
+   addView(label("本机 Ollama 等 OpenAI 兼容服务可使用 http://127.0.0.1:11434/v1，localhost 自定义端点可不填 API Key；远程服务必须使用 HTTPS 并配置密钥。请勿将无认证的本地推理端口暴露到公网。",12f,muted))
   }
   button("返回 FAAR 首页",accent) { buildDashboard() }
  }
@@ -442,7 +442,7 @@ class MainActivity:Activity() {
   val prefs=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE)
   val base=EditText(this).apply { hint="API Base URL"; setText(prefs.getString(p.id+"_base",p.baseUrl)); textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true }
   val model=EditText(this).apply { hint="模型 ID / 推理接入点 ID"; setText(prefs.getString(p.id+"_model",p.model)); textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true }
-  val key=EditText(this).apply { hint="API Key（仅保存在本机加密存储）"; textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true; inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+  val key=EditText(this).apply { hint=if (p.id == "custom") "API Key（本机 localhost Ollama 可留空）" else "API Key（仅保存在本机加密存储）"; textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true; inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
   val savedKey=AiProviderStore.get(this,p.id)
   if(savedKey.isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
   card {
