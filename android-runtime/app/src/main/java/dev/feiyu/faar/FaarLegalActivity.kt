@@ -17,7 +17,7 @@ class FaarLegalActivity : Activity() {
     private val panel = Color.rgb(19, 27, 39)
     private val accent = Color.rgb(112, 177, 245)
     private val muted = Color.rgb(164, 179, 199)
-    private val agreementVersion = "4.0.0"
+    private val agreementVersion = "4.1.0"
     private var checked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,41 +27,24 @@ class FaarLegalActivity : Activity() {
 
     private fun renderIntro() {
         val root = pageRoot()
-        val scroll = ScrollView(this).apply { clipToPadding = false }
-        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        scroll.addView(body)
-
-        body.addView(text("FEIYU ANDROID AGENT RUNTIME", 10f, accent, true))
-        body.addView(text("了解 FAAR", 28f, Color.WHITE, true).apply {
-            setPadding(0, dp(8), 0, dp(5))
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        body.addView(text("FAAR", 30f, Color.WHITE, true).apply {
+            setPadding(0, 0, 0, dp(5))
         })
-        body.addView(text(
-            "FAAR 是一款安卓设备运行时与 AI 连接工具。它通过 Android 提供的屏幕采集、无障碍交互及设备原生接口，让你选择的 AI 在获得明确授权后读取屏幕信息、理解当前界面，并协助执行点击、滑动等操作。",
-            14f, Color.WHITE
-        ).apply { setPadding(0, 0, 0, dp(10)) })
-        body.addView(text(
-            "FAAR 本身不是 AI 模型。你可以连接自己选择的模型或 Agent，也可以只使用设备原生能力面板。屏幕采集、无障碍控制等敏感能力均由你主动开启；未授权的能力不会自动启用。",
-            13f, muted
-        ).apply { setPadding(0, 0, 0, dp(14)) })
-
-        infoCard(body, "设备原生能力", "查看电量、温度、内存、存储、网络状态和屏幕方向等设备信息。")
-        infoCard(body, "屏幕感知与控制", "经 Android 系统确认后采集屏幕画面；在你开启无障碍权限后，允许已配对的客户端调用点击、滑动等交互。")
-        infoCard(body, "AI 与 Agent 接入", "配置你信任的模型服务或本地 Agent，让它们在权限范围内使用设备能力。模型服务可能由第三方提供。")
-        infoCard(body, "由你掌控", "你可以逐项授权、关闭总开关、停止屏幕会话，或在 Android 设置中撤销权限。拒绝非必要权限仍可使用其他可用功能。")
-
-        body.addView(text("使用前请阅读", 15f, Color.WHITE, true).apply {
-            setPadding(0, dp(8), 0, dp(8))
+        body.addView(text("连接 AI 与 Android 设备能力。", 14f, muted).apply {
+            setPadding(0, 0, 0, dp(22))
         })
-        documentButton(body, "用户协议", "terms")
-        documentButton(body, "隐私政策", "privacy")
-        documentButton(body, "免责声明", "disclaimer")
+        documentButton(body, "用户协议（含免责声明）", "terms")
+        documentButton(body, "隐私说明", "privacy")
 
         val consent = CheckBox(this).apply {
-            text = "我已阅读并同意《用户协议》和《隐私政策》，并已了解《免责声明》"
-            textSize = 12f
+            text = "我已阅读并同意用户协议与隐私说明"
+            textSize = 13f
             setTextColor(Color.WHITE)
             buttonTintList = android.content.res.ColorStateList.valueOf(accent)
-            setPadding(0, dp(8), 0, dp(8))
+            setPadding(0, dp(14), 0, dp(12))
             setOnCheckedChangeListener { _, isChecked ->
                 checked = isChecked
                 acceptButton?.isEnabled = isChecked
@@ -70,8 +53,8 @@ class FaarLegalActivity : Activity() {
         }
         body.addView(consent)
 
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        acceptButton = button("同意并进入 FAAR", accent) {
+        root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+        acceptButton = button("同意并进入", accent) {
             if (!checked) return@button
             getSharedPreferences("faar_legal", MODE_PRIVATE).edit()
                 .putString("accepted_version", agreementVersion).apply()
@@ -79,14 +62,7 @@ class FaarLegalActivity : Activity() {
             finish()
         }.apply { isEnabled = false; alpha = 0.45f }
         root.addView(acceptButton)
-        root.addView(button("暂不同意，退出", Color.rgb(43, 54, 70)) { finish() })
-        root.addView(TextView(this).apply {
-            text = "你可以稍后在「设置」中重新查看这些文件。"
-            textSize = 10f
-            gravity = Gravity.CENTER
-            setTextColor(muted)
-            setPadding(0, dp(8), 0, 0)
-        })
+        root.addView(button("不同意并退出", Color.rgb(43, 43, 43)) { finish() })
         setContentView(root)
         root.requestApplyInsets()
     }
@@ -127,31 +103,14 @@ class FaarLegalActivity : Activity() {
 
     private val termsText = """欢迎使用 FAAR（Feiyu Android Agent Runtime）。
 
-一、软件定位
-FAAR 是用于连接 AI/Agent 与 Android 设备能力的运行时工具，提供设备状态读取、屏幕采集、无障碍交互、AI 服务配置及本机连接等功能。具体可用能力以当前版本、设备和系统支持情况为准。
+1. 软件定位：FAAR 用于连接 AI/Agent 与 Android 设备能力。实际功能受设备、系统版本及当前配置影响。
+2. 授权责任：你必须拥有设备及数据的合法使用权。屏幕采集、无障碍操作等能力须由你主动授权，并可随时停止或撤销。
+3. AI 与自动化：AI 可能误判或产生错误操作。请核实重要结果，并监督涉及账户、资金、隐私、数据删除及其他重要后果的操作。
+4. 第三方服务：模型、插件和连接器由第三方提供。请自行核实来源、权限、费用及数据处理规则；发送给第三方的内容受其政策约束。
+5. 免责声明：软件按当前状态提供，可能存在错误、中断或兼容性问题，不保证适用于所有设备和场景。法律不允许排除的责任不受影响。
+6. 合法使用：不得利用 FAAR 侵犯隐私、未经授权控制设备、规避安全措施或从事违法活动。
 
-二、授权与使用
-屏幕采集须通过 Android 系统弹窗授权；无障碍交互须由使用者在系统设置中主动开启。使用者可以拒绝、停止或撤销授权。不得通过 FAAR 绕过 Android 安全机制或获取未授权的数据、设备及账户访问权。
-
-三、使用者责任
-你应确保自己拥有设备及相关数据的合法使用权，并遵守所在地法律法规、应用平台规则及第三方服务条款。使用 FAAR 操作他人设备、处理他人信息或连接第三方服务前，应取得必要授权。
-
-四、AI 与自动化
-AI 输出可能不准确、不完整或产生错误操作建议。你应审查重要结果，并对自己发起、批准或配置的设备操作进行适当监督。不得将未经验证的 AI 输出视为专业意见或确定事实。
-
-五、第三方服务与扩展
-模型服务、Agent、插件、连接器及其他第三方组件由其提供者独立运营。你应自行核实其来源、权限、数据处理方式、费用和服务条款。向第三方提交的数据受相应服务商政策约束。
-
-六、知识产权与合规
-不得利用本软件侵犯他人知识产权、隐私或其他合法权益，不得从事欺诈、骚扰、破坏系统、未经授权访问或其他违法活动。
-
-七、服务现状
-软件可能因设备型号、Android 版本、网络环境或第三方服务变化而出现功能限制、中断或错误。除适用法律另有规定外，软件按当前提供状态供使用，不保证持续可用或适用于所有场景。
-
-八、协议更新
-当功能或数据处理方式发生重要变化时，相关说明可能更新。更新后的协议版本可能要求你重新阅读并确认。
-
-如不同意本协议，请停止使用 FAAR。"""
+不同意上述条款，请退出并停止使用 FAAR。"""
 
     private val privacyText = """FAAR 隐私政策
 
