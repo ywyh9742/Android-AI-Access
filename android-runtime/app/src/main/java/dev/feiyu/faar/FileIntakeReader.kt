@@ -33,6 +33,21 @@ object FileIntakeReader {
         "text/tab-separated-values", "application/json", "application/xml", "text/xml"
     )
 
+    const val MAX_BATCH_FILES = 5
+    const val MAX_BATCH_BYTES = 16 * 1024 * 1024
+    const val MAX_BATCH_TEXT_CHARS = 20_000
+
+    fun readDocuments(context: Context, uris: List<Uri>, declaredMimeTypes: List<String?> = emptyList()): List<FileIntakeItem> {
+        require(uris.isNotEmpty()) { "至少选择一个文件。" }
+        require(uris.size <= MAX_BATCH_FILES) { "一次最多导入 $MAX_BATCH_FILES 个文件。" }
+        val items = uris.mapIndexed { index, uri -> readDocument(context, uri, declaredMimeTypes.getOrNull(index)) }
+        val totalBytes = items.sumOf { it.byteCount.toLong() }
+        val totalChars = items.sumOf { it.text.length }
+        require(totalBytes <= MAX_BATCH_BYTES) { "所选文件合计超过 16 MiB 上限。" }
+        require(totalChars <= MAX_BATCH_TEXT_CHARS) { "所选文件提取文本合计超过 20,000 字符上限，请分批导入。" }
+        return items
+    }
+
     fun readDocument(context: Context, uri: Uri, declaredMimeType: String? = null): FileIntakeItem {
         val (name, _) = metadata(context, uri)
         val actual = context.contentResolver.getType(uri)?.substringBefore(';')?.trim()?.lowercase()
