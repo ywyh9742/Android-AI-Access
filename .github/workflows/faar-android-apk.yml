@@ -6,6 +6,11 @@ on:
     paths:
       - "android-runtime/**"
       - ".github/workflows/faar-android-apk.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "android-runtime/**"
+      - ".github/workflows/faar-android-apk.yml"
 concurrency:
   group: faar-android-apk-${{ github.ref }}
   cancel-in-progress: true
