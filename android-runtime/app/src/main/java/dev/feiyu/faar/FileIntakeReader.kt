@@ -31,6 +31,7 @@ object FileIntakeReader {
     const val MAX_BYTES = 256 * 1024
     const val MAX_TEXT_CHARS = 12_000
     private const val MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
+    private const val MAX_JSON_BYTES = 2 * 1024 * 1024
     private const val MAX_PDF_PAGES = 30
     private const val MAX_IMAGE_PIXELS = 20_000_000
     private const val MAX_OCR_DIMENSION = 2048
@@ -85,6 +86,7 @@ object FileIntakeReader {
         val mime = actual?.takeIf { it != "application/octet-stream" } ?: declared ?: actual ?: inferMimeType(name)
         return when {
             mime == "application/pdf" || name.endsWith(".pdf", true) -> readPdf(context, uri, name)
+            mime == "application/json" || name.endsWith(".json", true) -> readJson(context, uri, name)
             mime.startsWith("image/") || name.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "webp", "bmp") ->
                 readImage(context, uri, name, mime)
             else -> readText(context, uri, mime)
@@ -106,6 +108,14 @@ object FileIntakeReader {
         return FileIntakeItem(name, mime, bytes.size, text)
     }
 
+    private fun readJson(context: Context, uri: Uri, name: String): FileIntakeItem {
+        val bytes = readBounded(context, uri, MAX_JSON_BYTES)
+        val raw = String(bytes, Charsets.UTF_8).removePrefix("\\uFEFF")
+        val summary = BlueSharkEvidenceAnalyzer.summarize(raw)
+        val text = summary ?: raw.takeIf { it.length <= MAX_TEXT_CHARS }
+            ?: throw IllegalArgumentException("普通 JSON 超过 12,000 字符上限；BlueShark schema v1 evidence bundle 可由本机分析器压缩提取。")
+        return FileIntakeItem(name, "application/json", bytes.size, text)
+    }
     private fun readPdf(context: Context, uri: Uri, name: String): FileIntakeItem {
         val bytes = readBounded(context, uri, MAX_DOCUMENT_BYTES)
         PDFBoxResourceLoader.init(context.applicationContext)
