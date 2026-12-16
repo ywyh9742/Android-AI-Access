@@ -3,6 +3,8 @@ import { EventEmitter } from "node:events";
 
 const MAX_FRAME_BYTES = 16 * 1024 * 1024;
 const MAX_COMMAND_LINE = 8192;
+const MAX_PENDING_COMMANDS = 32;
+const CONNECT_TIMEOUT_MS = 5000;
 
 /**
  * Node-side FAAR transport. Use from the DSH process on the same Android
@@ -33,6 +35,10 @@ export class FaarLocalClient extends EventEmitter {
     if (this.videoSocket && !this.videoSocket.destroyed) return this.videoSocket;
     const socket = net.createConnection({ host: this.host, port: this.videoPort });
     this.videoSocket = socket;
+    const connectTimer = setTimeout(() => socket.destroy(new Error("FAAR video connection timed out")), CONNECT_TIMEOUT_MS);
+    connectTimer.unref?.();
+    socket.once("connect", () => clearTimeout(connectTimer));
+    socket.once("close", () => clearTimeout(connectTimer));
     socket.on("data", chunk => this.#consumeVideo(chunk));
     socket.on("close", () => {
       if (this.videoSocket === socket) this.videoSocket = null;
@@ -48,6 +54,10 @@ export class FaarLocalClient extends EventEmitter {
     if (this.commandSocket && !this.commandSocket.destroyed) return this.commandSocket;
     const socket = net.createConnection({ host: this.host, port: this.commandPort });
     this.commandSocket = socket;
+    const connectTimer = setTimeout(() => socket.destroy(new Error("FAAR command connection timed out")), CONNECT_TIMEOUT_MS);
+    connectTimer.unref?.();
+    socket.once("connect", () => clearTimeout(connectTimer));
+    socket.once("close", () => clearTimeout(connectTimer));
     socket.setEncoding("utf8");
     socket.on("data", chunk => this.#consumeCommands(chunk));
     socket.on("close", () => {
@@ -68,6 +78,9 @@ export class FaarLocalClient extends EventEmitter {
   command(action, fields = {}) {
     if (!this.commandSocket || this.commandSocket.destroyed || !this.commandSocket.writable) {
       return Promise.reject(new Error("Connect to FAAR command bridge first"));
+    }
+    if (this.pending.size >= MAX_PENDING_COMMANDS) {
+      return Promise.reject(new Error("Too many pending FAAR commands; wait for existing requests to finish"));
     }
     const id = this.nextId++;
     const payload = JSON.stringify({ ...fields, token: this.token, action, requestId: id });
