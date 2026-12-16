@@ -64,7 +64,7 @@ export function apply(ctx, config) {
   ));
   ctx.tools.register(bluetoothJsonTool(
     "faar_bt_analyze_capture",
-    "Run rardex specialist analysis first (GATT, ATT/L2CAP/HCI and timeline reports), then optional tshark. Only the resulting reports should be passed to AI interpretation. Offline/read-only; accepts a user-supplied local capture path.",
+    "Run rardex specialist analysis first (GATT, ATT/L2CAP/HCI and timeline reports), then optional tshark. Only the resulting reports should be passed to AI interpretation. Offline/read-only; accepts a capture only from the dedicated Bluetooth capture directory.",
     { capturePath: { type: "string", required: true } },
     async args => analyzeBluetoothCapture(args.capturePath, runBluetoothTool)
   ));
