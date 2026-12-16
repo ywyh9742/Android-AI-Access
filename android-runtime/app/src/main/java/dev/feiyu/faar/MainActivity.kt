@@ -392,7 +392,7 @@ class MainActivity:Activity() {
   AiProvider("siliconflow","硅基流动 SiliconFlow","中国大陆","https://api.siliconflow.cn/v1","","https://cloud.siliconflow.cn/","OpenAI 兼容","模型 ID 从控制台模型广场复制。"),
   AiProvider("volcengine","火山引擎方舟 / 豆包","中国大陆","https://ark.cn-beijing.volces.com/api/v3","","https://console.volcengine.com/ark","OpenAI 兼容","通常需要填写控制台创建的推理接入点 ID 作为模型名。"),
   AiProvider("baidu","百度智能云千帆","中国大陆","","","https://qianfan.baidubce.com/","平台专用 / 兼容接口","不同模型和接口版本可能使用不同鉴权方式，暂需按控制台填写完整端点。"),
-  AiProvider("tencent","腾讯混元","中国大陆","","","https://console.cloud.tencent.com/hunyuan","平台专用 API","签名鉴权与 OpenAI 兼容接口并存，具体以产品控制台为准。"),
+  AiProvider("tencent","腾讯混元（兼容端点）","中国大陆","","","https://console.cloud.tencent.com/hunyuan","OpenAI 兼容端点（需手动填写）","请在控制台确认兼容接口地址，并填写对应模型或推理接入点 ID；未填写端点时无法调用。"),
   AiProvider("openai","OpenAI API","国际服务","https://api.openai.com/v1","gpt-4.1-mini","https://platform.openai.com/api-keys","OpenAI 兼容","需要服务所在地支持访问；不保证中国大陆网络可直连。"),
   AiProvider("anthropic","Anthropic API / Claude","国际服务","https://api.anthropic.com/v1","","https://console.anthropic.com/","Anthropic Messages","使用独立协议，不能直接当作 OpenAI Chat Completions。"),
   AiProvider("gemini","Google AI Studio / Gemini","国际服务","https://generativelanguage.googleapis.com/v1beta/openai/","gemini-2.5-flash","https://aistudio.google.com/apikey","OpenAI 兼容层","Google 服务在中国大陆可能无法直接访问。"),
