@@ -237,7 +237,8 @@ object AiToolRuntime {
         context: Context,
         actions: List<AiPendingToolCall>,
         confirmPlan: (String, String) -> Boolean,
-        confirmStep: (String, String) -> Boolean
+        confirmStep: (String, String) -> Boolean,
+        dependencies: Map<String, Set<String>>? = null
     ): Map<String, JSONObject> {
         if (actions.isEmpty()) return emptyMap()
         fun failedAll(code: String, summary: String): Map<String, JSONObject> =
@@ -263,13 +264,19 @@ object AiToolRuntime {
             compiled += item
         }
 
+        val effectiveDependencies = dependencies ?: compiled.indices.associate { index ->
+            "action-${index + 1}" to if (index == 0) emptySet() else setOf("action-$index")
+        }
         val planSummary = buildString {
-            append("将按以下顺序执行 ").append(compiled.size).append(" 项操作：\n\n")
+            append("将审核 ").append(compiled.size).append(" 项 Android 操作及其依赖关系：\n\n")
             compiled.forEachIndexed { index, item ->
-                append(index + 1).append(". ").append(item.title).append("\n")
-                append(item.detail).append("\n\n")
+                val taskId = "action-${index + 1}"
+                val deps = effectiveDependencies[taskId].orEmpty()
+                append(index + 1).append(". ").append(item.title).append(" [").append(taskId).append("]\n")
+                append(item.detail).append("\n")
+                append("依赖：").append(if (deps.isEmpty()) "无（可独立执行）" else deps.joinToString()).append("\n\n")
             }
-            append("计划按顺序执行；每一步仍会单独确认。任一步未完成，后续步骤都会停止。")
+            append("FAAR 会先验证依赖图，再按依赖波次执行。每个具体操作仍需单独确认；某一步失败只阻断依赖它的后续步骤。")
         }
         if (!confirmPlan("审核 AI 操作计划", planSummary)) {
             return failedAll("USER_DENIED", "用户拒绝了整组操作计划，未执行任何步骤。")
@@ -281,19 +288,15 @@ object AiToolRuntime {
         }
         val compiledByInvocation = compiled.associateBy { it.invocation }
         val planId = "ai-plan-${UUID.randomUUID()}"
-        // The current model tool protocol supplies an ordered batch, not explicit
-        // dependency IDs. Preserve that contract as a linear dependency graph;
-        // this activates the shared planner without inventing parallelism.
         val nodes = compiled.mapIndexed { index, item ->
             val taskId = "action-${index + 1}"
-            val previous = if (index == 0) emptySet() else setOf("action-$index")
             CapabilityPlanNode(
                 task = CapabilityTask(
                     id = taskId,
                     steps = listOf(CapabilityTaskStep("step-${index + 1}", item.invocation, timeoutMs = 30_000L)),
                     timeoutMs = 30_000L
                 ),
-                dependsOn = previous
+                dependsOn = effectiveDependencies[taskId].orEmpty()
             )
         }
         val planResult = try {
