@@ -129,6 +129,7 @@ class CollaborationActivity : Activity() {
                 val result=try { callModel(provider(id),"请独立分析以下任务，给出你的方案、依据、风险和不确定性。暂时不要假设其他 AI 的观点。\n\n任务：$prompt") }
                     catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
                 val accepted = outputs.putIfAbsent(id, result) == null
+                if (accepted) try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                 if (accepted) runOnUiThread {
                     if (!destroyed && !isFinishing && !isDestroyed) {
                         rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
@@ -178,6 +179,7 @@ class CollaborationActivity : Activity() {
                 val reviewPrompt="原任务：$prompt\n\n其他 AI 的独立观点：\n$others\n\n请逐条评估这些观点：指出你同意和反对的内容、发现的漏洞或新证据需求，然后给出修订后的最终建议。不要为了达成一致而强行同意；无法确定的地方明确标注。"
                 val result=try { callModel(provider(id),reviewPrompt) } catch(e:Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
                 val accepted = reviews.putIfAbsent(id, result) == null
+                if (accepted) try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                 if(accepted && reviews.size==reviewParticipants.size && reviewFinished.compareAndSet(false,true)) {
                     mainHandler.removeCallbacks(reviewDeadline)
                     reviewTimeout = null
