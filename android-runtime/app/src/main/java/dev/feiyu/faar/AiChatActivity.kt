@@ -436,7 +436,7 @@ class AiChatActivity : Activity() {
         }
         require(model.isNotBlank() && key.isNotBlank()) { "请检查模型 ID 和 API Key" }
         val anthropic = providerId == "anthropic"
-        val gemini = providerId == "gemini"
+        val gemini = providerId == "gemini" && !base.trim().trimEnd('/').endsWith("/openai")
         val endpoint = when {
             anthropic -> URL(base.trim().trimEnd('/') + "/messages")
             gemini -> GeminiApi.endpoint(base, model)
