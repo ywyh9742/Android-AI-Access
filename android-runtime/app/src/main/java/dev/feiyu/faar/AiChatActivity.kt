@@ -580,12 +580,13 @@ class AiChatActivity : Activity() {
             dialog.show()
         }
         val completed = try {
-            latch.await(120, TimeUnit.SECONDS)
+            latch.await(30, TimeUnit.SECONDS)
         } catch (_: InterruptedException) {
             Thread.currentThread().interrupt()
             false
         }
         if (!completed) {
+            try { AuditLog.record(this, "本机 AI", "操作审批", "TIMED_OUT", "30-second approval deadline") } catch (_: Exception) { }
             expired.set(true)
             runOnUiThread { pendingApprovalDialog?.dismiss() }
         }
