@@ -110,7 +110,7 @@ object FileIntakeReader {
 
     private fun readJson(context: Context, uri: Uri, name: String): FileIntakeItem {
         val bytes = readBounded(context, uri, MAX_JSON_BYTES)
-        val raw = String(bytes, Charsets.UTF_8).removePrefix("\\uFEFF")
+        val raw = String(bytes, Charsets.UTF_8).removePrefix(String(charArrayOf(0xFEFF.toChar())))
         val summary = BlueSharkEvidenceAnalyzer.summarize(raw)
         val text = summary ?: raw.takeIf { it.length <= MAX_TEXT_CHARS }
             ?: throw IllegalArgumentException("普通 JSON 超过 12,000 字符上限；BlueShark schema v1 evidence bundle 可由本机分析器压缩提取。")
