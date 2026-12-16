@@ -280,6 +280,9 @@ class AiChatActivity : Activity() {
         var toolRounds = 0
         var totalToolCalls = 0
         while (true) {
+            if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
+                throw InterruptedException("AI request cancelled")
+            }
             val body = if (anthropic) {
                 JSONObject().put("model", model).put("max_tokens", 2048)
                     .put("system", systemPrompt)
