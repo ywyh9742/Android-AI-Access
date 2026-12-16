@@ -153,7 +153,7 @@ object AiToolRuntime {
                 "native_capability_catalog" -> {
                     val bus = NativeCapabilityRuntime.initialize(context)
                     val capabilities = JSONArray()
-                    bus.snapshot().take(100).forEach { state ->
+                    bus.refresh().take(100).forEach { state ->
                         val capability = state.capability
                         capabilities.put(JSONObject()
                             .put("id", capability.id)
@@ -198,7 +198,7 @@ object AiToolRuntime {
                             input[key] = text
                         }
                         val bus = NativeCapabilityRuntime.initialize(context)
-                        val state = bus.snapshot().firstOrNull { it.capability.id == capabilityId }
+                        val state = bus.refresh().firstOrNull { it.capability.id == capabilityId }
                         when {
                             invalidInput -> resultJson("NOT_STARTED", "Capability input accepts at most 20 scalar fields, each no longer than 2048 characters.", JSONObject(), "INVALID_INVOCATION")
                             state == null -> resultJson("NOT_STARTED", "Capability is not registered.", JSONObject(), "CAPABILITY_NOT_FOUND")
