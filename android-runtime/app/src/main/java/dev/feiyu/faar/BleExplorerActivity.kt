@@ -41,11 +41,22 @@ object BleSessionStore {
 
     // Keep the raw Bluetooth address local; only user-collected protocol data
     // and a display name are included in the AI context.
-    fun snapshot(): JSONObject = JSONObject()
-        .put("connectionState", if (connected) "CONNECTED" else "DISCONNECTED")
-        .put("deviceName", deviceName)
-        .put("services", JSONArray(servicesJson))
-        .put("observations", JSONArray(observationsJson))
+    @Synchronized
+    fun snapshot(maxObservations: Int = 80): JSONObject {
+        val allObservations = JSONArray(observationsJson)
+        val limit = maxObservations.coerceIn(0, 80)
+        val selected = JSONArray()
+        for (index in maxOf(0, allObservations.length() - limit) until allObservations.length()) {
+            selected.put(allObservations.getJSONObject(index))
+        }
+        return JSONObject()
+            .put("connectionState", if (connected) "CONNECTED" else "DISCONNECTED")
+            .put("deviceName", deviceName)
+            .put("services", JSONArray(servicesJson))
+            .put("observationCount", allObservations.length())
+            .put("observationsTruncated", allObservations.length() > limit)
+            .put("observations", selected)
+    })
 }
 
 @SuppressLint("MissingPermission") // Runtime permission flow guards BLE entry; SecurityException is handled for revocation races.
