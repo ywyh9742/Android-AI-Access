@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PNG } from 'pngjs'
 import { analyzePayloadSamples, compareGattSnapshots, normalizeGattSnapshot, proposeGattObservations } from './bluetooth/research-engine.js'
+import { analyzeBluetoothCapture, bluetoothToolchainStatus } from './bluetooth/toolchain.js'
 
 const ADB = process.env.FAAR_ADB || 'adb'
 const FFMPEG = process.env.FAAR_FFMPEG || 'ffmpeg'
@@ -232,6 +233,22 @@ export function apply(ctx) {
   const watchStatePath = path.join(os.tmpdir(), 'dsh-faar-watch.json')
   const workerPath = fileURLToPath(new URL('./watch-worker.js', import.meta.url))
   const register = tool => disposers.push(ctx.tools.register(tool))
+  register({
+    name: 'faar_bt_toolchain_status',
+    description: 'Detect specialist Bluetooth reverse-engineering tools available on the DSH host. Always run this before AI protocol interpretation so specialist parsers are used first.',
+    parameters: objectOutput({}, []),
+    output: textOutput,
+    async execute() { return JSON.stringify(await bluetoothToolchainStatus(run), null, 2) },
+  })
+
+  register({
+    name: 'faar_bt_analyze_capture',
+    description: 'Run specialist reverse-engineering software FIRST (rardex, then optional tshark) on a user-provided local Bluetooth capture. Returns parser reports for AI to interpret afterward. Offline and read-only; does not connect to or modify devices.',
+    parameters: objectOutput({ capturePath: { type: 'string', minLength: 1, maxLength: 4096 } }, ['capturePath']),
+    output: textOutput,
+    async execute(args) { return JSON.stringify(await analyzeBluetoothCapture(args.capturePath, run), null, 2) },
+  })
+
   const gattSnapshotSchema = objectOutput({
     device: objectOutput({
       name: { type: 'string' }, address: { type: 'string' }, manufacturer: { type: 'string' },
