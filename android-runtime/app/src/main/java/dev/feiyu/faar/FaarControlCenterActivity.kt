@@ -419,45 +419,59 @@ class FaarControlCenterActivity : Activity() {
         val action = Button(this).apply {
             text = if (enabled) "关闭高权限模式" else "按住 2 秒解锁"
             isAllCaps = false
+            val holdHandler = android.os.Handler(mainLooper)
+            var holdTriggered = false
+            val unlockPrompt = Runnable {
+                holdTriggered = true
+                if (!prefs.getBoolean("runtime_master_enabled", false)) {
+                    toast("请先在大厅开启 FAAR 总开关")
+                } else {
+                    val acknowledgement = android.widget.CheckBox(this@FaarControlCenterActivity).apply {
+                        text = "我已了解风险，并确认由我承担授权后果"
+                        setTextColor(white)
+                        textSize = 13f
+                        setPadding(dp(20), dp(8), dp(20), dp(8))
+                    }
+                    android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
+                        .setTitle("解锁高权限模式")
+                        .setMessage(
+                            "开启后，已单独授权的配对 Agent 可以调用相应操作能力。连续操作可能影响应用或外接设备。\n\n" +
+                            "这不会绕过 Android 系统权限、无障碍授权、屏幕会话授权或设备配对；删除、支付、发送等高风险行为仍应单独确认。"
+                        )
+                        .setView(acknowledgement)
+                        .setPositiveButton("确认解锁") { _, _ ->
+                            if (acknowledgement.isChecked) {
+                                prefs.edit().putBoolean("high_privilege_mode", true).apply()
+                                render()
+                                toast("高权限模式已解锁。")
+                            } else {
+                                toast("请先勾选风险确认")
+                            }
+                        }
+                        .setNegativeButton("暂不解锁", null)
+                        .show()
+                }
+            }
+            setOnTouchListener { _, event ->
+                when (event.action) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        holdTriggered = false
+                        holdHandler.postDelayed(unlockPrompt, 2000L)
+                    }
+                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                        holdHandler.removeCallbacks(unlockPrompt)
+                    }
+                }
+                false
+            }
             setOnClickListener {
                 if (enabled) {
                     prefs.edit().putBoolean("high_privilege_mode", false).apply()
                     render()
                     toast("高权限模式已关闭，新的 Agent 操作将被拦截。")
-                } else {
-                    toast("请长按按钮 2 秒，进入风险确认。")
+                } else if (!holdTriggered) {
+                    toast("请持续按住按钮 2 秒。")
                 }
-            }
-            setOnLongClickListener {
-                if (!prefs.getBoolean("runtime_master_enabled", false)) {
-                    toast("请先在大厅开启 FAAR 总开关")
-                    return@setOnLongClickListener true
-                }
-                val acknowledgement = android.widget.CheckBox(this@FaarControlCenterActivity).apply {
-                    text = "我已了解风险，并确认由我承担授权后果"
-                    setTextColor(white)
-                    textSize = 13f
-                    setPadding(dp(20), dp(8), dp(20), dp(8))
-                }
-                android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
-                    .setTitle("解锁高权限模式")
-                    .setMessage(
-                        "开启后，已单独授权的配对 Agent 可以调用相应操作能力。连续操作可能影响应用或外接设备。\n\n" +
-                        "这不会绕过 Android 系统权限、无障碍授权、屏幕会话授权或设备配对；删除、支付、发送等高风险行为仍应单独确认。"
-                    )
-                    .setView(acknowledgement)
-                    .setPositiveButton("确认解锁") { _, _ ->
-                        if (acknowledgement.isChecked) {
-                            prefs.edit().putBoolean("high_privilege_mode", true).apply()
-                            render()
-                            toast("高权限模式已解锁。")
-                        } else {
-                            toast("请先勾选风险确认")
-                        }
-                    }
-                    .setNegativeButton("暂不解锁", null)
-                    .show()
-                true
             }
         }
         row.addView(action)
