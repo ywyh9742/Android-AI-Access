@@ -341,6 +341,108 @@ def _read_source(args: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def _safe_capture(capture_name: str) -> Path:
+    if not isinstance(capture_name, str) or not capture_name or len(capture_name) > 180:
+        raise ValueError("捕获文件名无效。")
+    if Path(capture_name).name != capture_name or capture_name in {".", ".."} or "/" in capture_name or "\\" in capture_name:
+        raise ValueError("只允许使用 list_bluetooth_captures 返回的文件名，不接受路径。")
+    if Path(capture_name).suffix.lower() not in {".log", ".btsnoop", ".snoop", ".cfa"}:
+        raise ValueError("只支持 Android HCI btsnoop/log 文件。")
+    candidate = APK_ROOT / capture_name
+    if candidate.is_symlink():
+        raise ValueError("不允许通过符号链接读取捕获文件。")
+    resolved = candidate.resolve()
+    if resolved.parent != APK_ROOT or not resolved.is_file():
+        raise FileNotFoundError("捕获文件不存在于配置的下载目录。")
+    if resolved.stat().st_size > MAX_CAPTURE_BYTES:
+        raise ValueError("HCI 捕获文件超过 256 MiB 上限。")
+    return resolved
+
+
+def _list_bluetooth_captures(_: dict[str, Any]) -> dict[str, Any]:
+    APK_ROOT.mkdir(parents=True, exist_ok=True)
+    items = []
+    for path in sorted(APK_ROOT.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+        try:
+            if path.is_file() and not path.is_symlink() and path.suffix.lower() in {".log", ".btsnoop", ".snoop", ".cfa"} and path.stat().st_size <= MAX_CAPTURE_BYTES:
+                items.append({"name": path.name, "sizeBytes": path.stat().st_size})
+                if len(items) >= 100:
+                    break
+        except OSError:
+            continue
+    return _text_result(json.dumps({"captureRoot": str(APK_ROOT), "count": len(items), "items": items}, ensure_ascii=False),
+                        {"status": "COMPLETED", "items": items})
+
+
+def _inspect_bluetooth_capture(args: dict[str, Any]) -> dict[str, Any]:
+    capture = _safe_capture(args.get("capture_name"))
+    view = args.get("view")
+    if view not in {"info", "gatt", "timeline", "features"}:
+        raise ValueError("view 必须是 info、gatt、timeline 或 features。")
+    executable = shutil.which("rardex")
+    if not executable:
+        raise RuntimeError("未找到 rardex CLI；请按 tools/androguard-mcp-bridge/README.md 安装 MIT 许可的离线分析器。")
+    command = [executable, "snoop", view, str(capture)]
+    if view == "timeline":
+        gap = int(args.get("gap", 2))
+        if gap not in range(0, 31):
+            raise ValueError("timeline gap 必须在 0 到 30 之间。")
+        command.extend(["--gap", str(gap)])
+    env = os.environ.copy()
+    env["NO_COLOR"] = "1"
+    try:
+        completed = subprocess.run(command, capture_output=True, text=True, timeout=60, check=False, env=env)
+    except subprocess.TimeoutExpired:
+        return _text_result("rardex 离线解析超过 60 秒；未对蓝牙设备执行任何操作。",
+                            {"status": "UNKNOWN_OUTCOME", "view": view}, is_error=True)
+    output = (completed.stdout or completed.stderr or "(rardex 没有输出)").strip()
+    if completed.returncode != 0:
+        return _text_result("rardex 解析失败：" + output[-2500:],
+                            {"status": "FAILED", "exitCode": completed.returncode}, is_error=True)
+    return _text_result(output, {"status": "COMPLETED", "view": view, "capture": capture.name})
+
+
+def _infer_bluetooth_protocol(args: dict[str, Any]) -> dict[str, Any]:
+    capture = _safe_capture(args.get("capture_name"))
+    handle = args.get("handle")
+    direction = args.get("direction")
+    if not isinstance(handle, str) or not re.fullmatch(r"0x[0-9A-Fa-f]{1,4}", handle):
+        raise ValueError("GATT handle 必须使用十六进制格式，例如 0x0012。")
+    if direction not in {"tx", "rx"}:
+        raise ValueError("direction 必须是 tx 或 rx。")
+    executable = shutil.which("rardex")
+    if not executable:
+        raise RuntimeError("未找到 rardex CLI；请按 tools/androguard-mcp-bridge/README.md 安装。")
+    export_root = OUTPUT_ROOT / "rardex_exports"
+    export_root.mkdir(parents=True, exist_ok=True)
+    export_path = export_root / (uuid.uuid4().hex[:12] + "_frames.txt")
+    env = os.environ.copy()
+    env["NO_COLOR"] = "1"
+    export_command = [executable, "snoop", "export", str(capture), "--handle", handle, "--direction", direction, "-o", str(export_path)]
+    try:
+        exported = subprocess.run(export_command, capture_output=True, text=True, timeout=60, check=False, env=env)
+    except subprocess.TimeoutExpired:
+        return _text_result("rardex frame export timed out; no Bluetooth write was sent.",
+                            {"status": "UNKNOWN_OUTCOME", "partialExport": export_path.exists()}, is_error=True)
+    if exported.returncode != 0 or not export_path.is_file():
+        detail = (exported.stderr or exported.stdout or "frame export failed")[-2500:]
+        return _text_result("rardex frame export failed: " + detail,
+                            {"status": "FAILED", "exitCode": exported.returncode}, is_error=True)
+    frame_count = sum(1 for line in export_path.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip())
+    try:
+        analyzed = subprocess.run([executable, "analyze", str(export_path)], capture_output=True, text=True, timeout=60, check=False, env=env)
+    except subprocess.TimeoutExpired:
+        return _text_result("帧已导出但 rardex analyze 超时。导出文件保留；请检查后再决定是否重试。",
+                            {"status": "UNKNOWN_OUTCOME", "frameCount": frame_count, "exportFile": export_path.name}, is_error=True)
+    detail = (analyzed.stdout or analyzed.stderr or "(rardex analyze 没有输出)").strip()
+    if analyzed.returncode != 0:
+        return _text_result("rardex 协议推断失败：" + detail[-2500:],
+                            {"status": "FAILED", "frameCount": frame_count, "exportFile": export_path.name}, is_error=True)
+    summary = f"Capture: {capture.name}\\nHandle: {handle} / {direction}\\nExported frames: {frame_count}\\nExport file: {export_path.name}\\n\\n{detail}"
+    return _text_result(summary, {"status": "COMPLETED", "frameCount": frame_count, "handle": handle,
+                              "direction": direction, "exportFile": export_path.name})
+
+
 HANDLERS = {
     "list_apks": _list_apks,
     "inspect_apk": _inspect_apk,
