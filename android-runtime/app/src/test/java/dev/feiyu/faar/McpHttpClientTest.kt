@@ -9,6 +9,7 @@ class McpHttpClientTest {
         assertEquals("https://mcp.example.com/mcp", McpHttpClient.validateEndpoint("https://mcp.example.com/mcp").toString())
         assertEquals("http://127.0.0.1:8787/mcp", McpHttpClient.validateEndpoint("http://127.0.0.1:8787/mcp").toString())
         assertEquals("http://localhost:8787/mcp", McpHttpClient.validateEndpoint("http://localhost:8787/mcp").toString())
+        assertEquals("http://[::1]:8787/mcp", McpHttpClient.validateEndpoint("http://[::1]:8787/mcp").toString())
     }
 
     @Test fun rejectsRemoteCleartextAndCredentialBearingUrls() {
