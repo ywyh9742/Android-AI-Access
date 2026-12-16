@@ -36,10 +36,13 @@ object BleSessionStore {
     @Volatile var deviceAddress: String = ""
     @Volatile var servicesJson: String = "[]"
     @Volatile var observationsJson: String = "[]"
+    @Volatile var connected: Boolean = false
 
+    // Keep the raw Bluetooth address local; only user-collected protocol data
+    // and a display name are included in the AI context.
     fun snapshot(): JSONObject = JSONObject()
-        .put("connectedDevice", if (deviceAddress.isBlank()) JSONObject.NULL else JSONObject()
-            .put("name", deviceName).put("address", deviceAddress))
+        .put("connectionState", if (connected) "CONNECTED" else "DISCONNECTED")
+        .put("deviceName", deviceName)
         .put("services", JSONArray(servicesJson))
         .put("observations", JSONArray(observationsJson))
 }
@@ -52,6 +55,20 @@ class BleExplorerActivity : Activity() {
     private val rows = mutableListOf<String>()
     private var scanning = false
     private var activeScanner: BluetoothLeScanner? = null
+    private val scanTimeout = Runnable {
+        if (scanning) {
+            stopScan()
+            addLine("扫描结束，共发现 ${devices.size} 台设备。")
+        }
+    }
+
+    private fun stopScan() {
+        handler.removeCallbacks(scanTimeout)
+        val scanner = activeScanner
+        activeScanner = null
+        if (scanning) try { scanner?.stopScan(scanCallback) } catch (_: Exception) { }
+        scanning = false
+    }
 
     private fun hasBluetoothPermissions(): Boolean = if (Build.VERSION.SDK_INT >= 31) {
         checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
@@ -118,19 +135,19 @@ class BleExplorerActivity : Activity() {
         if (adapter == null || !adapter.isEnabled) { toast("请先开启蓝牙"); return }
         val scanner = adapter.bluetoothLeScanner
         if (scanner == null) { toast("当前设备不支持 BLE 扫描"); return }
+        stopScan()
         devices.clear()
         content.removeAllViews()
         addLine("正在扫描 10 秒…")
+        activeScanner = scanner
         scanning = true
-        try { scanner.startScan(scanCallback) }
-        catch (e: SecurityException) { toast("蓝牙扫描权限不足：${e.message}"); return }
-        handler.postDelayed({
-            if (scanning) {
-                try { scanner.stopScan(scanCallback) } catch (_: Exception) {}
-                scanning = false
-                addLine("扫描结束，共发现 ${devices.size} 台设备。")
-            }
-        }, 10_000L)
+        try {
+            scanner.startScan(scanCallback)
+            handler.postDelayed(scanTimeout, 10_000L)
+        } catch (e: SecurityException) {
+            stopScan()
+            toast("蓝牙扫描权限不足：${e.message}")
+        }
     }
 
     private val scanCallback = object : ScanCallback() {
@@ -152,8 +169,12 @@ class BleExplorerActivity : Activity() {
     }
 
     private fun connect(device: BluetoothDevice, name: String) {
+        stopScan()
         try {
-            gatt?.close()
+            val previous = gatt
+            gatt = null
+            try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
+            BleSessionStore.connected = false
             addLine("正在连接 $name…")
             gatt = device.connectGatt(this, false, gattCallback, BluetoothDevice.TRANSPORT_LE)
         } catch (e: Exception) { addLine("连接失败：${e.message}") }
@@ -161,12 +182,26 @@ class BleExplorerActivity : Activity() {
 
     private val gattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, newState: Int) {
+            if (g !== gatt) {
+                try { g.close() } catch (_: Exception) { }
+                return
+            }
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
-                try { g.discoverServices() } catch (e: SecurityException) {
+                try {
+                    BleSessionStore.connected = true
+                    g.discoverServices()
+                } catch (e: SecurityException) {
+                    BleSessionStore.connected = false
                     runOnUiThread { addLine("服务发现权限不足：${e.message}") }
                 }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
+                BleSessionStore.connected = false
+                if (gatt === g) gatt = null
+                try { g.close() } catch (_: Exception) { }
                 runOnUiThread { addLine("蓝牙设备已断开（status=$status）") }
+            } else if (status != BluetoothGatt.GATT_SUCCESS) {
+                BleSessionStore.connected = false
+                runOnUiThread { addLine("蓝牙连接状态异常（status=$status）") }
             }
         }
 
@@ -185,6 +220,7 @@ class BleExplorerActivity : Activity() {
             }
             BleSessionStore.deviceName = try { g.device.name ?: "BLE device" } catch (_: Exception) { "BLE device" }
             BleSessionStore.deviceAddress = try { g.device.address } catch (_: Exception) { "" }
+            BleSessionStore.connected = true
             BleSessionStore.servicesJson = serviceArray.toString()
             runOnUiThread {
                 addLine("已发现 ${g.services.size} 个服务。选择特征可读取或订阅通知。")
@@ -227,11 +263,17 @@ class BleExplorerActivity : Activity() {
         try {
             if (!g.setCharacteristicNotification(ch, true)) { addLine("无法启用本地通知"); return }
             val descriptor = ch.getDescriptor(UUID.fromString("00002902-0000-1000-8000-00805f9b34fb"))
-            if (descriptor == null) { addLine("设备未提供标准 CCCD 描述符"); return }
+            if (descriptor == null) {
+                g.setCharacteristicNotification(ch, false)
+                addLine("设备未提供标准 CCCD 描述符")
+                return
+            }
             descriptor.value = if ((ch.properties and BluetoothGattCharacteristic.PROPERTY_INDICATE) != 0)
                 BluetoothGattDescriptor.ENABLE_INDICATION_VALUE else BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-            if (!g.writeDescriptor(descriptor)) addLine("通知订阅请求未能发送")
-            else addLine("已请求订阅通知：${ch.uuid}")
+            if (!g.writeDescriptor(descriptor)) {
+                g.setCharacteristicNotification(ch, false)
+                addLine("通知订阅请求未能发送")
+            } else addLine("已请求订阅通知：${ch.uuid}")
         } catch (e: Exception) { addLine("订阅失败：${e.message}") }
     }
 
@@ -274,9 +316,10 @@ class BleExplorerActivity : Activity() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
-        scanning = false
+        stopScan()
         try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) {}
         gatt = null
+        BleSessionStore.connected = false
         super.onDestroy()
     }
 }
