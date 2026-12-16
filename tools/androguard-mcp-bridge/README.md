@@ -9,7 +9,10 @@ A small, loopback-only companion service that connects FAAR's MCP connector to t
 - `decompile_apk`: use JADX CLI to create a new Java/XML output directory. Existing output directories are never overwritten.
 - `list_decompiled_projects`: list generated project folders.
 - `search_bluetooth_source`: search decompiled Java/Kotlin/Smali/XML for BLE APIs, UUIDs or other text.
-- `read_decompiled_source`: read a bounded source excerpt from a project.\n- `list_bluetooth_captures`: list local Android HCI btsnoop/log files.\n- `inspect_bluetooth_capture`: run rardex offline `snoop info/gatt/timeline/features` parsing.\n- `infer_bluetooth_protocol`: export one captured GATT handle/direction and run rardex's local frame/checksum/command inference.
+- `read_decompiled_source`: read a bounded source excerpt from a project.
+- `list_bluetooth_captures`: list local Android HCI btsnoop/log files.
+- `inspect_bluetooth_capture`: run rardex offline `snoop info/gatt/timeline/features` parsing.
+- `infer_bluetooth_protocol`: export one captured GATT handle/direction and run rardex's local frame/checksum/command inference.
 
 The bridge does not install, launch, patch, re-sign, modify or execute the target APK. It does not accept shell commands, arbitrary executable paths or arbitrary filesystem paths from MCP arguments. APK names are restricted to the configured input folder; source reads are restricted to generated project folders.
 
@@ -50,7 +53,11 @@ Open **Plugins & Extensions → MCP External Connector** and enter:
 
 Tap **Test connection and discover tools**. The discovered tools become available in AI chat and multi-model collaboration. Each tool call requires a separate FAAR confirmation.
 
-Typical machine-first flow:\n\nFor Bluetooth, place an Android HCI snoop capture (`.log`, `.btsnoop`, `.snoop` or `.cfa`) in the same configured input folder. Use `list_bluetooth_captures`, then `inspect_bluetooth_capture` with `info`, `gatt`, `timeline` or `features`; for a characteristic handle, use `infer_bluetooth_protocol` with `tx` or `rx`. rardex is used only for offline capture parsing and protocol inference. FAAR does not expose its live `scan`, `gatt ADDR` or `ctl` commands, does not install its optional `bleak` radio dependency, and does not let the analyzer compete with FAAR's native Android GATT session owner.\n\n
+Typical machine-first flow:
+
+For Bluetooth, place an Android HCI snoop capture (`.log`, `.btsnoop`, `.snoop` or `.cfa`) in the same configured input folder. Use `list_bluetooth_captures`, then `inspect_bluetooth_capture` with `info`, `gatt`, `timeline` or `features`; for a characteristic handle, use `infer_bluetooth_protocol` with `tx` or `rx`. rardex is used only for offline capture parsing and protocol inference. FAAR does not expose its live `scan`, `gatt ADDR` or `ctl` commands, does not install its optional `bleak` radio dependency, and does not let the analyzer compete with FAAR's native Android GATT session owner.
+
+
 
 1. AI calls `list_apks`.
 2. AI calls `inspect_apk` to collect manifest and DEX facts locally.
