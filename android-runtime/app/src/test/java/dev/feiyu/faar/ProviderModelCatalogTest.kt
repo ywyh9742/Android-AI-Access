@@ -23,6 +23,21 @@ class ProviderModelCatalogTest {
         }
     }
 
+    @Test fun parsesAnthropicAndGeminiNativeModelCatalogs() {
+        assertEquals(listOf("claude-sonnet-4-5"), ProviderModelCatalog.parseAnthropicModelIds(
+            """{"data":[{"id":"claude-sonnet-4-5"},{"id":"claude-sonnet-4-5"}]}"""
+        ))
+        assertEquals(listOf("gemini-2.5-flash"), ProviderModelCatalog.parseGeminiModelIds(
+            """{"models":[{"name":"models/gemini-2.5-flash","supportedGenerationMethods":["generateContent"]},{"name":"models/text-embedding-004","supportedGenerationMethods":["embedContent"]}]}"""
+        ))
+    }
+
+    @Test fun buildsProviderSpecificModelEndpointsAndRequiresKeys() {
+        assertEquals("https://api.anthropic.com/v1/models", ProviderModelCatalog.anthropicModelsEndpoint("https://api.anthropic.com/v1").toString())
+        assertEquals("https://generativelanguage.googleapis.com/v1beta/models", ProviderModelCatalog.geminiModelsEndpoint("https://generativelanguage.googleapis.com").toString())
+        assertThrows(IllegalArgumentException::class.java) { ProviderModelCatalog.fetchAnthropic("https://api.anthropic.com/v1", "") }
+        assertThrows(IllegalArgumentException::class.java) { ProviderModelCatalog.fetchGemini("https://generativelanguage.googleapis.com/v1beta", "") }
+    }
     @Test fun rejectsOversizedOrMalformedCatalogs() {
         assertThrows(IllegalArgumentException::class.java) {
             ProviderModelCatalog.parseModelIds(" ".repeat(256 * 1024 + 1))
