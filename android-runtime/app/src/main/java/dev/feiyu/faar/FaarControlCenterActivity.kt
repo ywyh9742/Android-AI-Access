@@ -200,7 +200,8 @@ class FaarControlCenterActivity : Activity() {
                 prefs.edit().putBoolean("runtime_master_enabled", checked).apply()
                 if (!checked) {
                     prefs.edit().putBoolean("allow_paired_automation", false)
-                        .putBoolean("allow_paired_voice", false).apply()
+                        .putBoolean("allow_paired_voice", false)
+                        .putBoolean("high_privilege_mode", false).apply()
                     VoiceOutputEngine.shutdown()
                     stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
                 }
@@ -325,10 +326,11 @@ class FaarControlCenterActivity : Activity() {
             "查看电池优化设置") {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
-        section("AI 操作权限", "分别管理 AI 的设备操作和语音输出。")
+        section("AI 操作权限", "先解锁自主操作模式，再分别授权具体能力。")
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-        consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。", "allow_paired_automation", prefs)
-        consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。", "allow_paired_voice", prefs)
+        highPrivilegeModeRow(prefs)
+        consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
+        consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。需要同时开启高权限模式。", "allow_paired_voice", prefs)
         section("外观", "白天纯白，夜间纯黑；可跟随系统或手动指定。")
         appearanceOption("跟随系统", "system")
         appearanceOption("纯黑 · 夜间", "dark")
@@ -398,6 +400,67 @@ class FaarControlCenterActivity : Activity() {
         }
         row.addView(label(title, 13f, white, selected), LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(label(if (selected) "✓ 当前" else "选择", 11f, if (selected) accent else muted, true))
+        content.addView(row, itemParams())
+    }
+
+    private fun highPrivilegeModeRow(prefs: android.content.SharedPreferences) {
+        val enabled = prefs.getBoolean("high_privilege_mode", false)
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(12))
+            background = rounded(surfaceAlt, 16)
+        }
+        row.addView(label("高权限模式", 14f, white, true))
+        row.addView(label(
+            if (enabled) "已解锁 · 仍受单项授权和 Android 系统权限约束"
+            else "默认锁定 · 解锁后允许已单独授权的 Agent 能力生效",
+            11f, muted
+        ))
+        val action = Button(this).apply {
+            text = if (enabled) "关闭高权限模式" else "按住 2 秒解锁"
+            isAllCaps = false
+            setOnClickListener {
+                if (enabled) {
+                    prefs.edit().putBoolean("high_privilege_mode", false).apply()
+                    render()
+                    toast("高权限模式已关闭，新的 Agent 操作将被拦截。")
+                } else {
+                    toast("请长按按钮 2 秒，进入风险确认。")
+                }
+            }
+            setOnLongClickListener {
+                if (!prefs.getBoolean("runtime_master_enabled", false)) {
+                    toast("请先在大厅开启 FAAR 总开关")
+                    return@setOnLongClickListener true
+                }
+                val acknowledgement = android.widget.CheckBox(this@FaarControlCenterActivity).apply {
+                    text = "我已了解风险，并确认由我承担授权后果"
+                    setTextColor(white)
+                    textSize = 13f
+                    setPadding(dp(20), dp(8), dp(20), dp(8))
+                }
+                android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
+                    .setTitle("解锁高权限模式")
+                    .setMessage(
+                        "开启后，已单独授权的配对 Agent 可以调用相应操作能力。连续操作可能影响应用或外接设备。\n\n" +
+                        "这不会绕过 Android 系统权限、无障碍授权、屏幕会话授权或设备配对；删除、支付、发送等高风险行为仍应单独确认。"
+                    )
+                    .setView(acknowledgement)
+                    .setPositiveButton("确认解锁") { _, _ ->
+                        if (acknowledgement.isChecked) {
+                            prefs.edit().putBoolean("high_privilege_mode", true).apply()
+                            render()
+                            toast("高权限模式已解锁。")
+                        } else {
+                            toast("请先勾选风险确认")
+                        }
+                    }
+                    .setNegativeButton("暂不解锁", null)
+                    .show()
+                true
+            }
+        }
+        row.addView(action)
         content.addView(row, itemParams())
     }
 
