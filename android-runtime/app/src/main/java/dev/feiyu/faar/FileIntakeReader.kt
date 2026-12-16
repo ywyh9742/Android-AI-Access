@@ -2,68 +2,129 @@ package dev.feiyu.faar
 
 import android.content.Context
 import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.provider.OpenableColumns
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
+import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.text.PDFTextStripper
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
+import java.util.concurrent.TimeUnit
 
-data class FileIntakeItem(
-    val displayName: String,
-    val mimeType: String,
-    val byteCount: Int,
-    val text: String
-)
+data class FileIntakeItem(val displayName: String, val mimeType: String, val byteCount: Int, val text: String)
 
-/**
- * Bounded, local-only text intake. This class never uploads content and never
- * executes or renders imported markup. The caller must obtain separate consent
- * before placing the returned text in a remote model request.
- */
+/** Bounded local-only document intake. The caller owns explicit remote-egress consent. */
 object FileIntakeReader {
     const val MAX_BYTES = 256 * 1024
     const val MAX_TEXT_CHARS = 12_000
+    private const val MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
+    private const val MAX_PDF_PAGES = 30
+    private const val MAX_IMAGE_PIXELS = 20_000_000
+    private const val MAX_OCR_DIMENSION = 2048
 
     private val supportedMimeTypes = setOf(
         "text/plain", "text/markdown", "text/x-markdown", "text/csv",
         "text/tab-separated-values", "application/json", "application/xml", "text/xml"
     )
 
+    fun readDocument(context: Context, uri: Uri, declaredMimeType: String? = null): FileIntakeItem {
+        val (name, _) = metadata(context, uri)
+        val actual = context.contentResolver.getType(uri)?.substringBefore(';')?.trim()?.lowercase()
+        val declared = declaredMimeType?.substringBefore(';')?.trim()?.lowercase()
+        val mime = actual?.takeIf { it != "application/octet-stream" } ?: declared ?: actual ?: inferMimeType(name)
+        return when {
+            mime == "application/pdf" || name.endsWith(".pdf", true) -> readPdf(context, uri, name)
+            mime.startsWith("image/") || name.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "webp", "bmp") ->
+                readImage(context, uri, name, mime)
+            else -> readText(context, uri, mime)
+        }
+    }
+
     fun readText(context: Context, uri: Uri, declaredMimeType: String? = null): FileIntakeItem {
-        val resolver = context.contentResolver
-        var displayName = "shared-file"
-        var declaredSize = -1L
-        resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+        val (name, declaredSize) = metadata(context, uri)
+        val actual = context.contentResolver.getType(uri)?.substringBefore(';')?.trim()?.lowercase()
+        val declared = declaredMimeType?.substringBefore(';')?.trim()?.lowercase()
+        val mime = actual?.takeIf { it != "application/octet-stream" } ?: declared ?: actual ?: inferMimeType(name)
+        require(mime in supportedMimeTypes) { "暂不支持该文件类型（" + mime + "）。目前支持文本、PDF 和常见图片。" }
+        require(declaredSize < 0L || declaredSize <= MAX_BYTES) { "文本文件超过 256 KiB 上限，已拒绝读取。" }
+        val bytes = readBounded(context, uri, MAX_BYTES)
+        val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
+        val text = decoder.decode(ByteBuffer.wrap(bytes)).toString().removePrefix("\uFEFF")
+        require('\u0000' !in text) { "文件包含二进制内容，不是受支持的 UTF-8 文本。" }
+        require(text.length <= MAX_TEXT_CHARS) { "文本超过 12,000 字符上限，请先拆分文件。" }
+        return FileIntakeItem(name, mime, bytes.size, text)
+    }
+
+    private fun readPdf(context: Context, uri: Uri, name: String): FileIntakeItem {
+        val bytes = readBounded(context, uri, MAX_DOCUMENT_BYTES)
+        PDFBoxResourceLoader.init(context.applicationContext)
+        PDDocument.load(bytes).use { document ->
+            require(!document.isEncrypted) { "暂不支持加密 PDF，请先在本机解除密码保护。" }
+            require(document.numberOfPages in 1..MAX_PDF_PAGES) { "PDF 页数必须在 1 到 30 页之间。" }
+            val stripper = PDFTextStripper().apply { sortByPosition = true; startPage = 1; endPage = document.numberOfPages }
+            val extracted = stripper.getText(document).trim()
+            require(extracted.isNotBlank()) { "PDF 中没有可提取的文本；扫描版 PDF 请转换为图片后导入。" }
+            require(extracted.length <= MAX_TEXT_CHARS) { "PDF 提取文本超过 12,000 字符，请拆分文件。" }
+            return FileIntakeItem(name, "application/pdf", bytes.size, extracted)
+        }
+    }
+
+    private fun readImage(context: Context, uri: Uri, name: String, mime: String): FileIntakeItem {
+        val bytes = readBounded(context, uri, MAX_DOCUMENT_BYTES)
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        require(bounds.outWidth > 0 && bounds.outHeight > 0) { "无法识别图片格式。" }
+        require(bounds.outWidth.toLong() * bounds.outHeight.toLong() <= MAX_IMAGE_PIXELS) { "图片分辨率过大，请先缩小图片后重试。" }
+        var sample = 1
+        while (maxOf(bounds.outWidth / sample, bounds.outHeight / sample) > MAX_OCR_DIMENSION) sample *= 2
+        val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }) ?: throw IllegalArgumentException("图片解码失败。")
+        try {
+            val recognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
+            try {
+                val result = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 15, TimeUnit.SECONDS)
+                val extracted = result.text.trim()
+                require(extracted.isNotBlank()) { "图片中没有识别到文字。" }
+                require(extracted.length <= MAX_TEXT_CHARS) { "图片 OCR 结果超过 12,000 字符。" }
+                return FileIntakeItem(name, if (mime.startsWith("image/")) mime else "image/unknown", bytes.size, extracted)
+            } finally { recognizer.close() }
+        } finally { bitmap.recycle() }
+    }
+
+    private fun metadata(context: Context, uri: Uri): Pair<String, Long> {
+        var name = "shared-file"
+        var size = -1L
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) {
-                val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-                if (nameIndex >= 0) displayName = cursor.getString(nameIndex)?.take(180) ?: displayName
-                if (sizeIndex >= 0 && !cursor.isNull(sizeIndex)) declaredSize = cursor.getLong(sizeIndex)
+                val ni = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                val si = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (ni >= 0) name = cursor.getString(ni)?.take(180) ?: name
+                if (si >= 0 && !cursor.isNull(si)) size = cursor.getLong(si)
             }
         }
-        val resolvedMime = resolver.getType(uri)?.substringBefore(';')?.trim()?.lowercase()
-        val fallbackMime = declaredMimeType?.substringBefore(';')?.trim()?.lowercase()
-        val mimeType = (resolvedMime?.takeIf { it != "application/octet-stream" } ?: fallbackMime ?: resolvedMime ?: inferMimeType(displayName))
-        require(mimeType in supportedMimeTypes) {
-            "暂不支持该文件类型（$mimeType）。目前可安全导入 TXT、Markdown、CSV、JSON 和 XML。"
-        }
-        require(declaredSize < 0L || declaredSize <= MAX_BYTES) { "文件超过 256 KiB 上限，已拒绝读取。" }
-        val bytes = ByteArrayOutputStream()
-        resolver.openInputStream(uri)?.use { input ->
+        return name to size
+    }
+
+    private fun readBounded(context: Context, uri: Uri, limit: Int): ByteArray {
+        val output = ByteArrayOutputStream()
+        context.contentResolver.openInputStream(uri)?.use { input ->
             val buffer = ByteArray(8192)
             while (true) {
                 val count = input.read(buffer)
                 if (count < 0) break
-                require(bytes.size() + count <= MAX_BYTES) { "文件读取超过 256 KiB 上限，已停止。" }
-                bytes.write(buffer, 0, count)
+                require(output.size() + count <= limit) { "文件超过 " + (limit / (1024 * 1024)) + " MiB 上限，已停止读取。" }
+                output.write(buffer, 0, count)
             }
         } ?: throw IllegalArgumentException("无法打开该文件，可能已被移动或撤销访问权限。")
-        val decoder = Charsets.UTF_8.newDecoder()
-            .onMalformedInput(CodingErrorAction.REPORT)
-            .onUnmappableCharacter(CodingErrorAction.REPORT)
-        val text = decoder.decode(ByteBuffer.wrap(bytes.toByteArray())).toString().removePrefix("\uFEFF")
-        require('\u0000' !in text) { "文件包含二进制内容，不是受支持的 UTF-8 文本。" }
-        require(text.length <= MAX_TEXT_CHARS) { "文本超过 12,000 字符上限，请先拆分文件。" }
-        return FileIntakeItem(displayName, mimeType, bytes.size(), text)
+        return output.toByteArray()
     }
 
     private fun inferMimeType(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
@@ -73,6 +134,11 @@ object FileIntakeReader {
         "tsv" -> "text/tab-separated-values"
         "json" -> "application/json"
         "xml" -> "application/xml"
+        "pdf" -> "application/pdf"
+        "jpg", "jpeg" -> "image/jpeg"
+        "png" -> "image/png"
+        "webp" -> "image/webp"
+        "bmp" -> "image/bmp"
         else -> "application/octet-stream"
     }
 }
