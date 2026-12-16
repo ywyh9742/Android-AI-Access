@@ -112,3 +112,10 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 - It binds only to `127.0.0.1:18768`, requires a random bearer token, restricts APK access to a configured Download directory and source reads to generated decompile folders. It never accepts arbitrary shell commands, installs or executes the target APK, and never overwrites an existing decompile project.
 - Configure it in Termux/proot, then connect FAAR to `http://127.0.0.1:18768/mcp` from Plugins & Extensions. The setup steps and limitations are in `tools/androguard-mcp-bridge/README.md`.
 - Decompilation can take up to 120 seconds. If interrupted, the bridge preserves partial output and reports `UNKNOWN_OUTCOME`; inspect existing projects before retrying. MCP tool results are returned to the configured model, so use a local model if source excerpts must remain on-device.
+
+## Native voice output
+
+- Android TextToSpeech is registered as a built-in `AUDIO_OUTPUT` capability in `NativeCapabilityRuntime`. AI chat and multi-model collaboration can query `voice_get_status`, request `android_speak`, or request `android_speak_stop`.
+- Every audible speak/stop operation obtains a fresh NativeCapabilityBus approval after a one-time user confirmation. Speech text is limited to 2,000 characters and is not stored in the audit log.
+- Playback follows Android's current system audio route (speaker, headset or Bluetooth audio device). FAAR does not force-route audio or take over call audio. Paired Agent speech remains separately controlled by the existing paired-voice consent switch.
+- The system TTS engine is initialized on demand; language and voice quality depend on installed Android TTS engines and Chinese voice data.
