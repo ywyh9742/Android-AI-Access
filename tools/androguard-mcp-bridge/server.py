@@ -30,6 +30,7 @@ APK_ROOT = Path(os.environ.get("FAAR_APK_ROOT", "/storage/emulated/0/Download"))
 OUTPUT_ROOT = Path(os.environ.get("FAAR_DECOMPILED_ROOT", str(Path.home() / "faar-apk-lab"))).expanduser().resolve()
 MAX_REQUEST_BYTES = 512 * 1024
 MAX_APK_BYTES = 512 * 1024 * 1024
+MAX_CAPTURE_BYTES = 256 * 1024 * 1024
 MAX_SOURCE_BYTES = 1024 * 1024
 MAX_READ_BYTES = 128 * 1024
 MAX_SEARCH_FILES = 5000
@@ -44,6 +45,39 @@ TOOLS = [
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
+    {
+        "name": "list_bluetooth_captures",
+        "description": "列出下载目录中的 Android HCI btsnoop/log 捕获文件。只读，不连接或控制蓝牙设备。",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "inspect_bluetooth_capture",
+        "description": "使用 MIT rardex 离线解析 HCI→L2CAP→ATT/GATT、RFCOMM/SPP 和耳机 HFP/AVRCP/A2DP 证据。仅解析本地捕获文件，不操作蓝牙硬件。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "capture_name": {"type": "string"},
+                "view": {"type": "string", "enum": ["info", "gatt", "timeline", "features"]},
+                "gap": {"type": "integer", "minimum": 0, "maximum": 30},
+            },
+            "required": ["capture_name", "view"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "infer_bluetooth_protocol",
+        "description": "从本地 HCI 捕获中导出指定 GATT handle 和方向的帧，并用 rardex 机器推断前缀、长度、校验和、命令 ID 与参数字段；不会发送任何蓝牙写入。",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "capture_name": {"type": "string"},
+                "handle": {"type": "string", "description": "例如 0x0012"},
+                "direction": {"type": "string", "enum": ["tx", "rx"]},
+            },
+            "required": ["capture_name", "handle", "direction"],
+            "additionalProperties": False,
+        },
+    },
         "name": "inspect_apk",
         "description": "使用 Androguard 本地解析 APK Manifest、包名、版本、权限、Activity 和 DEX 数量；不会执行 APK。",
         "inputSchema": {
