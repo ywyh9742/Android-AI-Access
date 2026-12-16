@@ -7,9 +7,9 @@ import org.json.JSONObject
 
 /**
  * Builds a small, live, permission-aware context packet for the selected AI.
- * Only device diagnostics and the registered capability catalogue are included;
- * personal files, notifications, clipboard contents and screen pixels are never
- * silently uploaded by this provider.
+ * Includes device diagnostics, the registered capability catalogue, and BLE
+ * observations collected by the user in the BLE explorer. Raw BLE addresses,
+ * personal files, notifications, clipboard contents and screen pixels are excluded.
  */
 object AiRuntimeContext {
     fun build(context: Context): String {
@@ -52,6 +52,9 @@ object AiRuntimeContext {
                     .put("supportedOutput", c.supportedOutput ?: ""))
             }
             packet.put("capabilities", capabilities)
+            // BLE data enters the model context only after the user opens the
+            // explorer and explicitly scans/connects/reads or subscribes.
+            packet.put("bluetooth", BleSessionStore.snapshot())
             val deviceState = states.firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
             if (deviceState != null && deviceState.capability.availability == CapabilityAvailability.AVAILABLE) {
                 val result = bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot"))
