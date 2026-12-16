@@ -83,11 +83,13 @@ object McpHttpClient {
                 }
             }
         }.take(12_000)
+        val structured = result.optJSONObject("structuredContent") ?: JSONObject()
+        val unknownOutcome = structured.optString("status") == "UNKNOWN_OUTCOME"
         return JSONObject()
-            .put("status", if (result.optBoolean("isError")) "FAILED" else "COMPLETED")
+            .put("status", if (unknownOutcome) "UNKNOWN_OUTCOME" else if (result.optBoolean("isError")) "FAILED" else "COMPLETED")
             .put("summary", text.ifBlank { "MCP 工具已返回结果。" })
             .put("isError", result.optBoolean("isError"))
-            .put("structuredContent", result.optJSONObject("structuredContent") ?: JSONObject())
+            .put("structuredContent", structured)
     }
 
     private fun validToolName(name: String): Boolean =
@@ -125,7 +127,7 @@ object McpHttpClient {
         try {
             connection.requestMethod = "POST"
             connection.connectTimeout = 8_000
-            connection.readTimeout = 8_000
+            connection.readTimeout = if (method == "tools/call") 150_000 else 8_000
             connection.instanceFollowRedirects = false
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
