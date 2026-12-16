@@ -97,7 +97,7 @@ test('does not start AI handoff when rardex cannot parse the capture', async () 
       calls.push(command)
       if (command === 'rardex') throw new Error('parser rejected input')
       throw new Error('tshark must not run after primary parser failure')
-    }), /No AI interpretation was started/)
+    }, { captureRoot: dir }), /No AI interpretation was started/)
     assert.equal(calls.includes('tshark'), false)
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
@@ -106,6 +106,6 @@ test('rejects unsupported capture files before invoking parsers', async () => {
   const file = path.join(dir, 'capture.pcap')
   await writeFile(file, 'not a capture')
   try {
-    await assert.rejects(() => analyzeBluetoothCapture(file, async () => Buffer.from('')), /Supported capture extensions/)
+    await assert.rejects(() => analyzeBluetoothCapture(file, async () => Buffer.from(''), { captureRoot: dir }), /Supported capture extensions/)
   } finally { await rm(dir, { recursive: true, force: true }) }
 })
