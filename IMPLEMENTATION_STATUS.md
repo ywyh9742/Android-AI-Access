@@ -32,6 +32,13 @@ This file separates working code from partial integrations and product proposals
 
 The DSH plugin is packaged separately from the Android APK. The APK does not currently download or install the plugin automatically.
 
+## Implemented orchestration foundation (2026-12-16)
+
+- `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, a hard task deadline (maximum 5 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
+- The process-wide `NativeCapabilityRuntime.taskEngine()` exposes the engine to future in-app planners without changing adapter implementations.
+- JVM tests cover ordered execution, unverified outcomes, cancellation, duplicate IDs, oversized plans and missing approval.
+- This is an orchestration primitive, not yet a user-facing task planner or a model-generated multi-step workflow UI. No AI-generated plan is auto-executed by this change.
+
 ## Partially implemented / next work
 
 ### 1. BLE AI orchestration
@@ -41,7 +48,7 @@ The current BLE explorer performs the actual radio work inside its Activity. The
 Implement Android Share Intent receive and Storage Access Framework file selection as one content-intake subsystem. Mobile uses share/picker rather than drag-and-drop. Stage content locally, display source/type/size and a preview, and require a separate confirmation before sending any content to a remote model. Start with text and bounded metadata; add PDF/image parsing only with explicit size limits and provider image support.
 
 ### 3. Capability execution and outcome verification
-The current bus handles typed single invocations and approval receipts. It does not yet provide a durable multi-step task graph, dry-run simulation, rollback, or semantic outcome verification. Add these as separate layers; do not overload the bus or claim that a dispatched gesture means the task succeeded.
+The bounded sequential task engine now exists above the bus, including cancellation, approval callbacks and optional postcondition verification. Durable task persistence, dependency/branch graphs, dry-run simulation, compensating rollback and a user-facing planner remain unimplemented. Do not claim that a dispatched gesture means the task succeeded.
 
 ### 4. Collaboration and audit
 The collaboration room uses a separate provider path. Provider parity, structured handoff, evidence-linked debate, budgets, interruption/resume and full audit coverage remain incomplete.
