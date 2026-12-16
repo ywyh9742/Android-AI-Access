@@ -290,6 +290,20 @@ object AiToolRuntime {
         val byStep = taskResult.stepResults.associateBy { it.stepId }
         return compiled.mapIndexed { index, item ->
             val step = byStep["step-${index + 1}"]
+            val status = step?.status?.name ?: "NOT_STARTED"
+            val detail = "task=${taskResult.taskId}; step=${index + 1}/${compiled.size}; ${step?.errorCode ?: step?.summary ?: "not started"}"
+            // Batch execution goes through CapabilityTaskEngine directly, so it
+            // must write its own audit event instead of relying on the single-call
+            // helpers below (which this path intentionally bypasses).
+            try {
+                AuditLog.record(
+                    context,
+                    "本机 AI",
+                    "${item.invocation.capabilityId}/${item.invocation.operation}",
+                    status,
+                    detail
+                )
+            } catch (_: Exception) { }
             val result = if (step == null) {
                 resultJson("NOT_STARTED", "前一步未完成，任务已停止；此步骤没有执行。", JSONObject(), "TASK_STOPPED")
             } else {
