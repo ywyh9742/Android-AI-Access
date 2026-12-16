@@ -25,6 +25,19 @@ Configuration fields:
 - `framePort`: default `18767`
 - `commandTimeoutMs`: default `5000`
 
+## Bluetooth research: specialist parser first, AI second
+
+Bluetooth transport remains a native Android FAAR capability. The DSH connector adds a separate, offline analysis stage; it does not replace Android's Bluetooth stack or silently connect to nearby devices.
+
+Available tools:
+- `faar_bt_toolchain_status`: detect `rardex`, `tshark`, JADX, apktool, binwalk, Ghidra and btmon on the DSH host.
+- `faar_bt_analyze_capture`: run `rardex` first against a user-supplied HCI/btsnoop/pcap capture, then run `tshark` as an optional independent pass. AI handoff is marked ready only after at least one specialist rardex report succeeds.
+- `faar_bt_gatt_inventory`: normalize a supplied native GATT inventory before model interpretation.
+- `faar_bt_compare_gatt` and `faar_bt_payload_diff`: compare two observations or payload samples without inventing command meanings.
+- `faar_bt_observation_plan`: propose read/notify experiments; writable characteristics are marked manual-review-only.
+
+The plugin never installs external tools automatically. Missing `rardex` is reported as unavailable; it is not replaced by an LLM guess. Capture analysis is offline and read-only. It does not scan, pair, connect, write, clone, spoof, or MITM a device. Only analyze captures and devices you own or are authorized to inspect.
+
 ## Video transport boundary
 
 The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and counts incoming frames. It emits each original frame on the DSH context as `faar/video-frame` with `{ ptsUs, flags, data }`, where `data` is a Node Buffer. The APK also decodes the same H.264 stream with Android MediaCodec and exposes the newest decoded JPEG frame on loopback TCP 18767. `faar_look` stores that frame through `ctx.attachments` and returns a native image content block to the model.
