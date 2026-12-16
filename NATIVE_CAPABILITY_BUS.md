@@ -36,7 +36,7 @@ Adapters are grouped around **integration surfaces and lifecycle boundaries**, n
 - **Interaction adapter**: existing accessibility and screen-capture runtime.
 - **Device context adapter**: sensor, battery, network and other device-state APIs.
 - **Privileged/vendor adapter**: optional Shizuku or manufacturer-specific extensions.
-- **Plugin adapter**: third-party capability bundles behind the same contract.
+- **External connector adapter**: third-party tools and agent runtimes connect through a documented, permission-scoped protocol. A disclaimer is required; FAAR does not certify publishers or maintain an official plugin catalogue. Executable in-process extensions remain disabled until a real isolation boundary exists.
 
 An adapter may publish multiple related capabilities. The bus owns discovery, identity, dispatch policy and result shape; adapters own platform-specific API details. Adding an adapter must not require changing the bus or existing working screen-control code.
 
@@ -72,7 +72,7 @@ The adapters call existing Android services and APIs; they do not replace the lo
 - The Android AI chat has a fixed tool-calling layer (`AiToolRuntime`) for device snapshot, BLE session snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings navigation, and gated tap/swipe. It supports OpenAI-compatible Chat Completions and Anthropic Messages tool schemas where the endpoint implements them; unsupported endpoints fall back to ordinary chat. This executor is not a generic dynamic adapter loader and does not execute model-provided code.
 - App launch and supported Settings navigation are implemented through `AndroidDeviceAdapter`, but arbitrary Intent dispatch is deliberately not exposed.
 - BLE scanning, connection, GATT enumeration, characteristic reads and notification subscriptions remain user-initiated in `BleExplorerActivity`. AI only receives the already-collected bounded session snapshot; AI-orchestrated BLE actions are not implemented.
-- Generic document-provider selection, share receive/send, notification access, sensor access and third-party plugin loading are not implemented. Optional privileged/vendor adapters, signature verification and runtime isolation also remain future work.
+- Generic document-provider selection, share receive/send, notification access, sensor access and third-party plugin loading are not implemented. Optional privileged/vendor adapters and isolated executable-extension hosting remain future work. No official publisher certification, official signer hierarchy or curated plugin catalogue is planned.
 - The DSH plugin is a separate bridge integration for status, latest-frame inspection, tap and swipe; it does not automatically inherit the in-app AI confirmation dialog. Its paired-automation consent is a separate explicit, session-wide gate. The H.264 capture path is treated as primary; JPEG frame snapshots, command bridge and TTS are reported as independent optional services so failure in an auxiliary service does not tear down video capture.
 
 The bus is an architectural foundation, not evidence that every Android subsystem is available. The fixed AI tool layer is a consumer of existing capabilities, not proof of a complete general-purpose action planner. A cloud build and emulator smoke test do not establish hardware verification.
