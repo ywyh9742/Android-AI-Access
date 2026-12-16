@@ -133,7 +133,6 @@ class MainActivity:Activity() {
   scroll.requestApplyInsets()
   applyDisplayPreferences()
   return root
-  return root
  }
  private fun buildAgreementGate() {
   agreementViewed=false
