@@ -23,8 +23,8 @@ class NativeCapabilityBusTest {
 
     private class FakeAdapter(
         private val capability: AndroidCapability,
-        private val inspectTransform: (AndroidCapability) -> AndroidCapability = { it },
-        trust: AdapterTrust = AdapterTrust.BUILT_IN
+        trust: AdapterTrust = AdapterTrust.BUILT_IN,
+        private val inspectTransform: (AndroidCapability) -> AndroidCapability = { it }
     ) : NativeCapabilityAdapter {
         var invokeCount = 0
         override val info = CapabilityAdapterInfo("test.adapter", "Test adapter", "1", trust)
