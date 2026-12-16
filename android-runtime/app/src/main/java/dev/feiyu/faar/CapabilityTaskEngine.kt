@@ -134,6 +134,8 @@ class CapabilityTaskEngine(
                 val approval = approvalAttempt.approval
                 if (approvalAttempt.timedOut) {
                     stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Approval wait exceeded the step time limit.", "STEP_TIMEOUT")
+                } else if (approvalAttempt.errorCode == "TASK_CANCELLED") {
+                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "Task cancelled while waiting for approval.", "TASK_CANCELLED")
                 } else if (approvalAttempt.errorCode != null) {
                     stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Approval worker capacity is unavailable.", approvalAttempt.errorCode)
                 } else if (approval == null) {
