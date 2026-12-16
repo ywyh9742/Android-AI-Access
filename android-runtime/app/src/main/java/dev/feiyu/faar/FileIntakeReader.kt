@@ -17,7 +17,14 @@ import java.nio.ByteBuffer
 import java.nio.charset.CodingErrorAction
 import java.util.concurrent.TimeUnit
 
-data class FileIntakeItem(val displayName: String, val mimeType: String, val byteCount: Int, val text: String)
+data class FileIntakeItem(
+    val displayName: String,
+    val mimeType: String,
+    val byteCount: Int,
+    val text: String,
+    val imageBytes: ByteArray? = null,
+    val imageMimeType: String? = null
+)
 
 /** Bounded local-only document intake. The caller owns explicit remote-egress consent. */
 object FileIntakeReader {
@@ -27,6 +34,8 @@ object FileIntakeReader {
     private const val MAX_PDF_PAGES = 30
     private const val MAX_IMAGE_PIXELS = 20_000_000
     private const val MAX_OCR_DIMENSION = 2048
+    private const val MAX_IMAGE_EGRESS_DIMENSION = 1536
+    private const val MAX_IMAGE_EGRESS_BYTES = 1024 * 1024
 
     private val supportedMimeTypes = setOf(
         "text/plain", "text/markdown", "text/x-markdown", "text/csv",
@@ -36,11 +45,18 @@ object FileIntakeReader {
     const val MAX_BATCH_FILES = 5
     const val MAX_BATCH_BYTES = 16 * 1024 * 1024
     const val MAX_BATCH_TEXT_CHARS = 20_000
+    const val MAX_BATCH_IMAGE_EGRESS_BYTES = 3 * 1024 * 1024
 
     internal fun validateBatchBounds(fileCount: Int, totalBytes: Long, totalChars: Int) {
         require(fileCount in 1..MAX_BATCH_FILES) { "一次最多导入 $MAX_BATCH_FILES 个文件。" }
         require(totalBytes in 0L..MAX_BATCH_BYTES.toLong()) { "所选文件合计超过 16 MiB 上限。" }
         require(totalChars in 0..MAX_BATCH_TEXT_CHARS) { "所选文件提取文本合计超过 20,000 字符上限，请分批导入。" }
+    }
+
+    internal fun validateImageBatchBounds(totalImageBytes: Int) {
+        require(totalImageBytes in 0..MAX_BATCH_IMAGE_EGRESS_BYTES) {
+            "图片压缩后合计超过 3 MiB 上限，请分批发送。"
+        }
     }
 
     fun readDocuments(context: Context, uris: List<Uri>, declaredMimeTypes: List<String?> = emptyList()): List<FileIntakeItem> {
@@ -49,11 +65,14 @@ object FileIntakeReader {
         val items = ArrayList<FileIntakeItem>(uris.size)
         var totalBytes = 0L
         var totalChars = 0
+        var totalImageBytes = 0
         uris.forEachIndexed { index, uri ->
             val item = readDocument(context, uri, declaredMimeTypes.getOrNull(index))
             totalBytes += item.byteCount
             totalChars += item.text.length
+            totalImageBytes += item.imageBytes?.size ?: 0
             validateBatchBounds(items.size + 1, totalBytes, totalChars)
+            validateImageBatchBounds(totalImageBytes)
             items += item
         }
         return items
@@ -118,11 +137,41 @@ object FileIntakeReader {
             try {
                 val result = Tasks.await(recognizer.process(InputImage.fromBitmap(bitmap, 0)), 15, TimeUnit.SECONDS)
                 val extracted = result.text.trim()
-                require(extracted.isNotBlank()) { "图片中没有识别到文字。" }
                 require(extracted.length <= MAX_TEXT_CHARS) { "图片 OCR 结果超过 12,000 字符。" }
-                return FileIntakeItem(name, if (mime.startsWith("image/")) mime else "image/unknown", bytes.size, extracted)
+                val compressed = compressForModel(bitmap)
+                return FileIntakeItem(
+                    name,
+                    if (mime.startsWith("image/")) mime else "image/unknown",
+                    bytes.size,
+                    extracted,
+                    compressed,
+                    "image/jpeg"
+                )
             } finally { recognizer.close() }
         } finally { bitmap.recycle() }
+    }
+
+    private fun compressForModel(source: Bitmap): ByteArray {
+        val scale = minOf(1f, MAX_IMAGE_EGRESS_DIMENSION.toFloat() / maxOf(source.width, source.height))
+        val resized = if (scale < 1f) {
+            Bitmap.createScaledBitmap(
+                source,
+                (source.width * scale).toInt().coerceAtLeast(1),
+                (source.height * scale).toInt().coerceAtLeast(1),
+                true
+            )
+        } else source
+        try {
+            val output = ByteArrayOutputStream()
+            for (quality in intArrayOf(82, 74, 66, 58)) {
+                output.reset()
+                require(resized.compress(Bitmap.CompressFormat.JPEG, quality, output)) { "图片压缩失败。" }
+                if (output.size() <= MAX_IMAGE_EGRESS_BYTES) return output.toByteArray()
+            }
+            throw IllegalArgumentException("图片压缩后仍超过 1 MiB，请先裁剪或缩小图片。")
+        } finally {
+            if (resized !== source) resized.recycle()
+        }
     }
 
     private fun metadata(context: Context, uri: Uri): Pair<String, Long> {
