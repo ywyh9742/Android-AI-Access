@@ -445,6 +445,9 @@ def _infer_bluetooth_protocol(args: dict[str, Any]) -> dict[str, Any]:
 
 HANDLERS = {
     "list_apks": _list_apks,
+    "list_bluetooth_captures": _list_bluetooth_captures,
+    "inspect_bluetooth_capture": _inspect_bluetooth_capture,
+    "infer_bluetooth_protocol": _infer_bluetooth_protocol,
     "inspect_apk": _inspect_apk,
     "decompile_apk": _decompile_apk,
     "list_decompiled_projects": _list_projects,
