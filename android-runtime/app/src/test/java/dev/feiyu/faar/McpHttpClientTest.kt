@@ -40,6 +40,7 @@ class McpHttpClientTest {
             assertEquals("Bearer secret", headers["authorization"])
             assertEquals("tools/list", request.getString("method"))
             assertTrue(request.getJSONObject("params").getJSONObject("_meta").has("io.modelcontextprotocol/clientInfo"))
+            assertEquals("2026-07-28", request.getJSONObject("params").getJSONObject("_meta").getString("io.modelcontextprotocol/protocolVersion"))
             JSONObject().put("jsonrpc", "2.0").put("id", request.get("id"))
                 .put("result", JSONObject().put("tools", JSONArray().put(
                     JSONObject().put("name", "search_bluetooth_source")
