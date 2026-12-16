@@ -55,6 +55,35 @@ class BleProtocolAnalyzerTest {
     }
 
     @Test
+    fun decodesCommonStandardGattValuesLocally() {
+        val observations = """[
+          {"uuid":"2A19","hex":"4B","kind":"read"},
+          {"uuid":"2A6E","hex":"2709","kind":"read"},
+          {"uuid":"2A6F","hex":"B211","kind":"notify"},
+          {"uuid":"2A37","hex":"10 48 01 00","kind":"notify"},
+          {"uuid":"2A38","hex":"02","kind":"read"}
+        ]"""
+        val result = BleProtocolAnalyzer.analyze("[]", observations).getJSONArray("observations")
+        assertEquals(75, result.getJSONObject(0).getJSONObject("decoded").getInt("value"))
+        assertEquals(23.43, result.getJSONObject(1).getJSONObject("decoded").getDouble("value"), 0.001)
+        assertEquals(45.30, result.getJSONObject(2).getJSONObject("decoded").getDouble("value"), 0.001)
+        val heart = result.getJSONObject(3).getJSONObject("decoded")
+        assertEquals(72, heart.getInt("bpm"))
+        assertEquals(0.9765625, heart.getJSONArray("rrIntervalsMs").getDouble(0), 0.0001)
+        assertEquals("Wrist", result.getJSONObject(4).getJSONObject("decoded").getString("label"))
+    }
+
+    @Test
+    fun leavesUnknownCharacteristicsAsRawEvidenceAndMarksTruncatedValues() {
+        val observations = """[
+          {"uuid":"12345678-1234-5678-1234-56789abcdef0","hex":"010203"},
+          {"uuid":"2A6E","hex":"01"}
+        ]"""
+        val result = BleProtocolAnalyzer.analyze("[]", observations).getJSONArray("observations")
+        assertFalse(result.getJSONObject(0).has("decoded"))
+        assertEquals("truncated", result.getJSONObject(1).getJSONObject("decoded").getString("kind"))
+    }
+    @Test
     fun rejectsOversizedChimeraExport() {
         val oversized = " ".repeat(256 * 1024 + 1)
         try {
