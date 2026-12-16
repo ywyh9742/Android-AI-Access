@@ -120,3 +120,5 @@ Reuse decisions:
 - JPEG/PNG/WebP/BMP images are locally decoded and passed to the bundled Chinese ML Kit recognizer. Input is capped at 8 MiB and 20 megapixels, downscaled to a maximum 2048-pixel edge, and OCR waits at most 15 seconds. Bitmap and recognizer resources are released in `finally` blocks.
 - Extracted content remains local until the existing per-message provider-specific egress consent is accepted. Audit events continue to record only MIME type and byte count, not extracted content.
 - This is single-file intake. Multi-file batching, image visual/multimodal payloads (as opposed to OCR text), and dedicated parser instrumentation tests remain incomplete. OCR and PDF dependencies must still pass CI dependency resolution and Android compilation before being considered validated.
+
+- Chat attachment staging is in-memory and expires after 10 minutes; the staged text and one-message consent are cleared on expiry or successful send. No persistent file cache is created.
