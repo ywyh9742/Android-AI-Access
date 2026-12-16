@@ -22,7 +22,9 @@ class BridgeServer private constructor(private val context: Context) {
         @Synchronized
         fun start(context: Context) {
             if (instance?.running?.get() == true) return
-            instance = BridgeServer(context.applicationContext).also { it.startInternal() }
+            val server = BridgeServer(context.applicationContext)
+            if (server.voiceAllowed()) VoiceOutputEngine.initialize(context.applicationContext)
+            instance = server.also { it.startInternal() }
         }
 
         @Synchronized
