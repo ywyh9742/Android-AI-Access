@@ -56,7 +56,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun legalAccepted(): Boolean =
-        getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "4.1.0"
+        getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "4.2.0"
 
     private var cardRadiusScale = 1f
 
