@@ -253,8 +253,7 @@ class BleExplorerActivity : Activity() {
             if (!isCurrentGatt(g, expectedGeneration)) return
             clearDiscoveryTimeout()
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                BleSessionController.updateConnectionState(false)
-                if (gatt === g) gatt = null
+                invalidateGattSession(expectedGeneration)
                 try { g.disconnect(); g.close() } catch (_: Exception) { }
                 try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT service discovery", "FAILED", "Android status=$status") } catch (_: Exception) { }
                 runOnUiThread { addLine("GATT 服务发现失败：$status，连接已释放。") }
@@ -305,8 +304,9 @@ class BleExplorerActivity : Activity() {
                     }
                 }
             } catch (error: Exception) {
-                BleSessionController.updateConnectionState(false)
-                runOnUiThread { if (isCurrentGatt(g, expectedGeneration)) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
+                invalidateGattSession(expectedGeneration)
+                try { g.disconnect(); g.close() } catch (_: Exception) { }
+                runOnUiThread { if (!isFinishing && !isDestroyed) addLine("读取 GATT 服务失败：${error.message ?: "未知错误"}") }
             }
         }
 
@@ -316,20 +316,21 @@ class BleExplorerActivity : Activity() {
             finishGattOperation(g)
             val value = characteristic.value
             if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
-            runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
+            runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
             if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
             if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
-            runOnUiThread { addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
+            runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
         override fun onDescriptorWrite(g: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
             if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
             runOnUiThread {
+                if (!isCurrentGatt(g, expectedGeneration) || isFinishing || isDestroyed) return@runOnUiThread
                 if (status == BluetoothGatt.GATT_SUCCESS) {
                     addLine("通知订阅已确认：${descriptor.characteristic.uuid}")
                 } else {
@@ -342,7 +343,7 @@ class BleExplorerActivity : Activity() {
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
             if (!isCurrentGatt(g, expectedGeneration)) return
             recordObservation(characteristic, characteristic.value, "notify")
-            runOnUiThread { addLine("通知 ${characteristic.uuid}：${hex(characteristic.value)}") }
+            runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("通知 ${characteristic.uuid}：${hex(characteristic.value)}") }
         }
 
         // Android 13+ supplies the received bytes directly. Do not read the
