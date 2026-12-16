@@ -194,3 +194,11 @@ Reuse decisions:
 - Node syntax checks, transport tests, Bluetooth analysis tests, package-content verification and checksum verification passed (21 tests, 0 failures).
 - The package contains no bundled external reverse-engineering executable. It detects `rardex` on the DSH host; the user installs the MIT/Python 3.11+ upstream tool separately and keeps captures in the dedicated directory.
 - Remaining deployment check: installation and rardex availability on the user's actual DSH/proot environment have not been verified from CI.
+
+## Encrypted chat recovery (2026-12-17)
+
+- The in-app AI chat now restores the latest bounded conversation after Activity/process recreation. User and assistant role/content are encrypted with a dedicated Android Keystore AES-GCM key; API keys and staged attachments are excluded.
+- Persistence follows the existing 24-message / 60,000-character conversation window and has a separate 64 KiB encrypted payload ceiling. Save failure does not crash chat; unreadable/corrupt ciphertext safely starts with an empty history.
+- Failed model calls remove the unsent user turn from model context and persist the corrected history; staged attachments remain transient and retain their existing 10-minute expiry.
+- Added Android instrumentation coverage for encrypted round-trip, plaintext absence, clear operation, size rejection and preservation of the previous checkpoint.
+- CI must complete unit tests, lint, APK assembly and Android 16 smoke before this change is treated as delivery-ready. No automatic retry/replay of native device actions is introduced.
