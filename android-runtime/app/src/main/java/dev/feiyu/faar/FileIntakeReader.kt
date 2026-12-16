@@ -32,6 +32,7 @@ object FileIntakeReader {
     const val MAX_TEXT_CHARS = 12_000
     private const val MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
     private const val MAX_JSON_BYTES = 2 * 1024 * 1024
+    private const val MAX_APK_BYTES = 32 * 1024 * 1024
     private const val MAX_PDF_PAGES = 30
     private const val MAX_IMAGE_PIXELS = 20_000_000
     private const val MAX_OCR_DIMENSION = 2048
@@ -40,17 +41,18 @@ object FileIntakeReader {
 
     private val supportedMimeTypes = setOf(
         "text/plain", "text/markdown", "text/x-markdown", "text/csv",
-        "text/tab-separated-values", "application/json", "application/xml", "text/xml"
+        "text/tab-separated-values", "application/json", "application/xml", "text/xml",
+        "text/x-java-source", "text/x-java", "text/x-kotlin", "text/x-smali", "application/x-smali"
     )
 
     const val MAX_BATCH_FILES = 5
-    const val MAX_BATCH_BYTES = 16 * 1024 * 1024
+    const val MAX_BATCH_BYTES = 32 * 1024 * 1024
     const val MAX_BATCH_TEXT_CHARS = 20_000
     const val MAX_BATCH_IMAGE_EGRESS_BYTES = 3 * 1024 * 1024
 
     internal fun validateBatchBounds(fileCount: Int, totalBytes: Long, totalChars: Int) {
         require(fileCount in 1..MAX_BATCH_FILES) { "一次最多导入 $MAX_BATCH_FILES 个文件。" }
-        require(totalBytes in 0L..MAX_BATCH_BYTES.toLong()) { "所选文件合计超过 16 MiB 上限。" }
+        require(totalBytes in 0L..MAX_BATCH_BYTES.toLong()) { "所选文件合计超过 32 MiB 上限。" }
         require(totalChars in 0..MAX_BATCH_TEXT_CHARS) { "所选文件提取文本合计超过 20,000 字符上限，请分批导入。" }
     }
 
@@ -85,6 +87,7 @@ object FileIntakeReader {
         val declared = declaredMimeType?.substringBefore(';')?.trim()?.lowercase()
         val mime = actual?.takeIf { it != "application/octet-stream" } ?: declared ?: actual ?: inferMimeType(name)
         return when {
+            mime == "application/vnd.android.package-archive" || name.endsWith(".apk", true) -> readApk(context, uri, name)
             mime == "application/pdf" || name.endsWith(".pdf", true) -> readPdf(context, uri, name)
             mime == "application/json" || name.endsWith(".json", true) -> readJson(context, uri, name)
             mime.startsWith("image/") || name.substringAfterLast('.', "").lowercase() in setOf("jpg", "jpeg", "png", "webp", "bmp") ->
@@ -115,6 +118,12 @@ object FileIntakeReader {
         val text = summary ?: raw.takeIf { it.length <= MAX_TEXT_CHARS }
             ?: throw IllegalArgumentException("普通 JSON 超过 12,000 字符上限；BlueShark schema v1 evidence bundle 可由本机分析器压缩提取。")
         return FileIntakeItem(name, "application/json", bytes.size, text)
+    }
+    private fun readApk(context: Context, uri: Uri, name: String): FileIntakeItem {
+        val bytes = readBounded(context, uri, MAX_APK_BYTES)
+        val report = ApkStaticAnalyzer.summarize(bytes)
+            ?: throw IllegalArgumentException("APK/Dex 静态分析失败：文件无效、没有 classes.dex 或超过解析边界。")
+        return FileIntakeItem(name, "application/vnd.android.package-archive", bytes.size, report)
     }
     private fun readPdf(context: Context, uri: Uri, name: String): FileIntakeItem {
         val bytes = readBounded(context, uri, MAX_DOCUMENT_BYTES)
@@ -228,6 +237,11 @@ object FileIntakeReader {
         "tsv" -> "text/tab-separated-values"
         "json" -> "application/json"
         "xml" -> "application/xml"
+        "java" -> "text/x-java-source"
+        "kt", "kts" -> "text/x-kotlin"
+        "smali" -> "text/x-smali"
+        "gradle", "properties" -> "text/plain"
+        "apk" -> "application/vnd.android.package-archive"
         "pdf" -> "application/pdf"
         "jpg", "jpeg" -> "image/jpeg"
         "png" -> "image/png"
