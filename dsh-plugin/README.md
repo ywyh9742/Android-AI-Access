@@ -4,6 +4,22 @@
 
 FAAR connects DSH to an Android device through an already-authorized ADB Wireless debugging connection. It gives the active DSH agent a way to capture the screen, inspect the returned image, perform explicitly enabled touch actions, and capture again to verify the result. It does not install a companion APK or run a separate AI model.
 
+
+## Bluetooth research: specialist tools first, AI second
+
+The Bluetooth research workflow is deliberately **not** an LLM-only reverse engineer.
+
+1. Run `faar_bt_toolchain_status` to detect specialist tools on the DSH host.
+2. Capture traffic from a device you own or are authorized to test, then pass the local HCI/btsnoop/pcap file to `faar_bt_analyze_capture`.
+3. The plugin runs **rardex first** (HCI/L2CAP/ATT/GATT, RFCOMM/SPP, headset profile audit, frame/timeline analysis), then runs **tshark** as an independent packet-analysis pass when available.
+4. Only after those parsers finish does the AI receive their reports. It should focus on unresolved fields, cross-report correlation, hypotheses, and planning the next controlled experiment.
+5. JADX/apktool and binwalk/Ghidra are detected as optional later-stage tools for user-supplied vendor APKs and firmware images; they are not silently invoked on arbitrary files.
+
+The plugin does not install external tools automatically. On a Linux DSH host, install rardex from its upstream project and make the `rardex` executable available on `PATH`; install Wireshark's `tshark` package for the independent second pass. Tool detection reports what is actually present. If rardex is missing or cannot parse the capture, the tool returns an error rather than pretending the AI performed specialist decomposition.
+
+This first integration analyzes evidence offline. It does not pair with, connect to, write to, or modify a Bluetooth device. Active device control must be a separate, explicitly authorized stage after a protocol is understood and validated.
+
+
 ## First-stage workflow
 
 1. Use `faar_connect` to connect to the paired Android device endpoint.
