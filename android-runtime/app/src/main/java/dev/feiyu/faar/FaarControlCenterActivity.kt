@@ -466,17 +466,20 @@ class FaarControlCenterActivity : Activity() {
             setOnTouchListener { view, event ->
                 when (event.action) {
                     android.view.MotionEvent.ACTION_DOWN -> {
+                        view.isPressed = true
                         holdTriggered = false
-                        holdHandler.postDelayed(unlockPrompt, 2000L)
+                        if (!enabled) holdHandler.postDelayed(unlockPrompt, 2000L)
                         true
                     }
                     android.view.MotionEvent.ACTION_UP -> {
                         holdHandler.removeCallbacks(unlockPrompt)
+                        view.isPressed = false
                         if (!holdTriggered) view.performClick()
                         true
                     }
                     android.view.MotionEvent.ACTION_CANCEL -> {
                         holdHandler.removeCallbacks(unlockPrompt)
+                        view.isPressed = false
                         true
                     }
                     else -> true
