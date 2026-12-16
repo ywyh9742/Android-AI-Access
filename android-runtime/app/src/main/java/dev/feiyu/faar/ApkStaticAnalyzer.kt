@@ -87,11 +87,11 @@ object ApkStaticAnalyzer {
             var shift = 0
             var utf16Length = 0
             var terminated = false
-            repeat(5) {
+            for (part in 0 until 5) {
                 require(cursor < bytes.size)
                 val value = bytes[cursor++].toInt() and 0xff
                 utf16Length = utf16Length or ((value and 0x7f) shl shift)
-                if ((value and 0x80) == 0) { terminated = true; return@repeat }
+                if ((value and 0x80) == 0) { terminated = true; break }
                 shift += 7
             }
             require(terminated && utf16Length in 0..MAX_STRING_BYTES)
