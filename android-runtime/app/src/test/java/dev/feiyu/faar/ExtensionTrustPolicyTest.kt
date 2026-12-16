@@ -112,7 +112,7 @@ class ExtensionTrustPolicyTest {
         assertEquals("Unexpected rejection: ${rc2Compatibility.reason}",
             ExtensionVerificationStatus.VERIFIED, rc2Compatibility.status)
         assertEquals(ExtensionVerificationStatus.REJECTED,
-            prereleasePolicy.verify(signedManifest(minApi = "1.0.0-rc.11", maxApi = "1.0.0"), artifact))
+            prereleasePolicy.verify(signedManifest(minApi = "1.0.0-rc.11", maxApi = "1.0.0"), artifact).status)
 
         val buildMetadataPolicy = ExtensionTrustPolicy(
             runtimeApiVersion = "1.5.0+runtime.2",
@@ -133,9 +133,9 @@ class ExtensionTrustPolicyTest {
         assertEquals("Invalid numeric prerelease was accepted: ${invalidNumericPrerelease.reason}",
             ExtensionVerificationStatus.REJECTED, invalidNumericPrerelease.status)
         assertEquals(ExtensionVerificationStatus.REJECTED,
-            policy().verify(signedManifest().copy(signerId = "../test-signer"), artifact))
+            policy().verify(signedManifest().copy(signerId = "../test-signer"), artifact).status)
         assertEquals(ExtensionVerificationStatus.REJECTED,
-            policy().verify(signedManifest().copy(signatureBase64 = " "), artifact))
+            policy().verify(signedManifest().copy(signatureBase64 = " "), artifact).status)
     }
 
 }
