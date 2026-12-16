@@ -76,7 +76,7 @@ object BleSessionStore {
             .put("observationCount", allObservations.length())
             .put("observationsTruncated", allObservations.length() > limit)
             .put("observations", selected)
-    })
+    }
 }
 
 @SuppressLint("MissingPermission") // Runtime permission flow guards BLE entry; SecurityException is handled for revocation races.
