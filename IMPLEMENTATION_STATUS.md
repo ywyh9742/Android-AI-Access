@@ -182,3 +182,6 @@ Reuse decisions:
 - The collaboration room now exposes "恢复上次协作". It resumes only missing first-round or second-round model calls, preserving already completed outputs and avoiding repeated charges for completed participants.
 - Checkpoints are size-bounded to 1 MiB, prompt-bounded to 20,000 characters and output-bounded per provider. Writes use AtomicFile; corrupted/unavailable checkpoints are treated as unavailable without crashing or deleting the source file.
 - Instrumentation tests verify round-trip recovery, plaintext absence and explicit checkpoint clearing.
+
+
+- The in-app AI now has a confirmed `bluetooth_open_native_explorer` tool. It opens the Android-native BLE panel only after a per-action confirmation; it never starts scanning or connecting. The user performs radio operations in the native UI, after which the AI may analyze the collected snapshot. This closes the AI-to-native BLE workflow without introducing a second GATT owner.
