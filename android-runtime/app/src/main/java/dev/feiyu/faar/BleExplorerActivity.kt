@@ -93,6 +93,11 @@ class BleExplorerActivity : Activity() {
             text = "扫描附近 BLE 设备"
             setOnClickListener { ensurePermissionsAndScan() }
         }
+        root.addView(Button(this).apply {
+            text = "打开 BlueShark 专业 BLE 采集器"
+            isAllCaps = false
+            setOnClickListener { openBlueSharkCompanion() }
+        })
         root.addView(scan)
         val scroll = ScrollView(this)
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -104,6 +109,37 @@ class BleExplorerActivity : Activity() {
         else showConnectedSnapshot()
     }
 
+    private fun openBlueSharkCompanion() {
+        val launch = packageManager.getLaunchIntentForPackage("dev.nphil.blueshark")
+        if (launch == null) {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("BlueShark 尚未安装")
+                .setMessage("BlueShark 是独立的 MIT 许可 BLE 逆向分析工具，可采集厂商 App 的 HCI/GATT 证据并导出 JSON。安装后回到这里打开；导出的 Evidence Bundle 可通过分享或文件选择器交给 FAAR 本机解析。它不会自动安装，也不会把无线控制权交给 AI。")
+                .setNegativeButton("取消", null)
+                .setPositiveButton("查看开源项目") { _, _ ->
+                    try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/nphil/BlueShark"))) }
+                    catch (_: Exception) { toast("无法打开浏览器") }
+                }
+                .show()
+            return
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("切换到 BlueShark")
+            .setMessage("为避免两个应用同时占用 BLE 连接，FAAR 将先停止当前扫描并关闭本页 GATT 会话，再打开 BlueShark。采集完成后，请在 BlueShark 导出 Evidence Bundle JSON，再分享给 FAAR。")
+            .setNegativeButton("暂不切换", null)
+            .setPositiveButton("停止本页 BLE 并打开") { _, _ ->
+                stopScan()
+                clearGattTimeouts()
+                pendingGattOperation = null
+                try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) { }
+                val generation = activeSessionGeneration
+                gatt = null
+                activeSessionGeneration = -1L
+                if (generation >= 0L) BleSessionController.endSession(generation)
+                try { startActivity(launch) } catch (_: Exception) { toast("无法启动 BlueShark") }
+            }
+            .show()
+    }
     private fun requiredPermissions(): Array<String> = if (Build.VERSION.SDK_INT >= 31) arrayOf(
         Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT
     ) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
