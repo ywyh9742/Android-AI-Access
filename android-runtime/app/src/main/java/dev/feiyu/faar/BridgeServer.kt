@@ -9,6 +9,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -40,6 +41,7 @@ class BridgeServer private constructor(private val context: Context) {
 
     private val running = AtomicBoolean(false)
     private val clientSlots = Semaphore(MAX_CLIENTS)
+    private val clientSockets = ConcurrentHashMap.newKeySet<Socket>()
     @Volatile private var server: ServerSocket? = null
 
     private fun startInternal() {
@@ -54,23 +56,47 @@ class BridgeServer private constructor(private val context: Context) {
             throw error
         }
         server = listener
-        Thread({
-            try {
-                while (running.get()) {
-                    val socket = listener.accept()
-                    if (!clientSlots.tryAcquire()) {
-                        try { socket.close() } catch (_: Exception) { }
-                        continue
+        try {
+            Thread({
+                try {
+                    while (running.get()) {
+                        val socket = listener.accept()
+                        if (!clientSlots.tryAcquire()) {
+                            try { socket.close() } catch (_: Exception) { }
+                            continue
+                        }
+                        clientSockets.add(socket)
+                        try {
+                            Thread({
+                                try { handle(socket) }
+                                finally {
+                                    clientSockets.remove(socket)
+                                    clientSlots.release()
+                                }
+                            }, "FAAR-Command-Client").start()
+                        } catch (error: Exception) {
+                            clientSockets.remove(socket)
+                            clientSlots.release()
+                            try { socket.close() } catch (_: Exception) { }
+                        }
                     }
-                    Thread({
-                        try { handle(socket) }
-                        finally { clientSlots.release() }
-                    }, "FAAR-Command-Client").start()
+                } catch (_: Exception) {
+                    if (running.get()) running.set(false)
+                } finally {
+                    running.set(false)
+                    if (server === listener) server = null
+                    try { listener.close() } catch (_: Exception) { }
+                    clientSockets.toList().forEach { client ->
+                        try { client.close() } catch (_: Exception) { }
+                    }
                 }
-            } catch (_: Exception) {
-                if (running.get()) running.set(false)
-            }
-        }, "FAAR-Command-Bridge").start()
+            }, "FAAR-Command-Bridge").start()
+        } catch (error: Exception) {
+            running.set(false)
+            if (server === listener) server = null
+            try { listener.close() } catch (_: Exception) { }
+            throw error
+        }
     }
 
     private fun readBoundedLine(socket: Socket): String? {
@@ -108,7 +134,7 @@ class BridgeServer private constructor(private val context: Context) {
                     val request = try { JSONObject(line) }
                     catch (_: Exception) { JSONObject() }
                     val response = try { process(request) }
-                    catch (t: Throwable) {
+                    catch (t: Exception) {
                         JSONObject().put("ok", false).put("error", t.message ?: "invalid_request")
                     }
                     val action = request.optString("action")
@@ -211,5 +237,9 @@ class BridgeServer private constructor(private val context: Context) {
         running.set(false)
         try { server?.close() } catch (_: Exception) { }
         server = null
+        clientSockets.toList().forEach { client ->
+            try { client.close() } catch (_: Exception) { }
+        }
+        clientSockets.clear()
     }
 }
