@@ -356,9 +356,11 @@ class AiChatActivity : Activity() {
             sending.set(false)
             val manifest = files.joinToString("\n") { "• ${it.displayName} · ${it.mimeType} · ${it.byteCount} 字节" }
             val totalBytes = files.sumOf { it.byteCount }
+            val imageBytes = files.sumOf { it.imageBytes?.size ?: 0 }
+            val imageSummary = if (imageBytes > 0) "\n压缩后图片内容：${imageBytes} 字节（JPEG，最多 3 MiB）" else ""
             AlertDialog.Builder(this)
                 .setTitle("确认向 AI 服务商发送附件")
-                .setMessage("目标模型：${names[id] ?: id}\n文件数：${files.size}\n合计大小：${totalBytes} 字节\n\n${manifest}\n\n以上文件提取出的完整文本将发送给该远程模型服务商。文件只在本机解析，不会自动上传。是否仅为本次消息授权？")
+                .setMessage("目标模型：${names[id] ?: id}\n文件数：${files.size}\n原始文件合计：${totalBytes} 字节${imageSummary}\n\n${manifest}\n\n文本/PDF/图片 OCR 文本，以及压缩后的图片内容（如有）将发送给该远程模型服务商。文件仅在本机解析和压缩，不会自动上传。是否仅为本次消息授权？")
                 .setNegativeButton("暂不发送") { _, _ -> try { AuditLog.record(this, "用户", "文件内容外发", "DENIED", "用户拒绝本次批量附件外发") } catch (_: Exception) { } }
                 .setPositiveButton("同意发送本次附件") { _, _ -> fileEgressApproved = true; sendMessage() }
                 .show()
@@ -382,7 +384,7 @@ class AiChatActivity : Activity() {
         progressMessage = addMessage("FAAR", "正在思考…")
         val requestHistory = JSONArray(history.toString())
         worker.execute {
-            val answer = try { requestModel(id, base, model, key, requestHistory) }
+            val answer = try { requestModel(id, base, model, key, requestHistory, files.filter { it.imageBytes != null }) }
             catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
             try {
                 val auditResult = if (answer.startsWith("请求失败：") && (answer.contains("180-second deadline") || answer.contains("SocketTimeoutException") || answer.contains("timed out", ignoreCase = true))) "TIMED_OUT" else if (answer.startsWith("请求失败：")) "失败" else "完成"
@@ -416,7 +418,14 @@ class AiChatActivity : Activity() {
         }
     }
 
-    private fun requestModel(providerId: String, base: String, model: String, key: String, messages: JSONArray): String {
+    private fun requestModel(
+        providerId: String,
+        base: String,
+        model: String,
+        key: String,
+        messages: JSONArray,
+        imageAttachments: List<FileIntakeItem> = emptyList()
+    ): String {
         val parsed = URL(base.trim())
         require(parsed.protocol == "https" || (parsed.protocol == "http" && parsed.host in setOf("localhost", "127.0.0.1"))) {
             "远程模型服务请使用 HTTPS"
@@ -443,8 +452,34 @@ class AiChatActivity : Activity() {
             val item = messages.getJSONObject(i)
             val role = item.optString("role")
             if (role == "user" || role == "assistant") {
-                chatMessages.put(JSONObject(item.toString()))
-                anthropicMessages.put(JSONObject().put("role", role).put("content", item.optString("content")))
+                val attachImages = role == "user" && i == messages.length() - 1 && imageAttachments.isNotEmpty()
+                if (attachImages) {
+                    val openAiParts = JSONArray().put(JSONObject()
+                        .put("type", "text")
+                        .put("text", item.optString("content")))
+                    val anthropicParts = JSONArray().put(JSONObject()
+                        .put("type", "text")
+                        .put("text", item.optString("content")))
+                    imageAttachments.forEach { image ->
+                        val bytes = image.imageBytes ?: return@forEach
+                        val mediaType = image.imageMimeType ?: "image/jpeg"
+                        val encoded = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                        openAiParts.put(JSONObject()
+                            .put("type", "image_url")
+                            .put("image_url", JSONObject().put("url", "data:$mediaType;base64,$encoded")))
+                        anthropicParts.put(JSONObject()
+                            .put("type", "image")
+                            .put("source", JSONObject()
+                                .put("type", "base64")
+                                .put("media_type", mediaType)
+                                .put("data", encoded)))
+                    }
+                    chatMessages.put(JSONObject(item.toString()).put("content", openAiParts))
+                    anthropicMessages.put(JSONObject().put("role", role).put("content", anthropicParts))
+                } else {
+                    chatMessages.put(JSONObject(item.toString()))
+                    anthropicMessages.put(JSONObject().put("role", role).put("content", item.optString("content")))
+                }
             }
         }
 
