@@ -126,7 +126,10 @@ class AiChatActivity : Activity() {
         require(parsed.protocol == "https" || (parsed.protocol == "http" && parsed.host in setOf("localhost", "127.0.0.1"))) {
             "远程模型服务请使用 HTTPS"
         }
-        require(model.isNotBlank() && key.isNotBlank()) { "请检查 API 地址、模型 ID 和 API Key" }
+        require(parsed.host.isNotBlank() && parsed.userInfo == null && parsed.query == null && parsed.ref == null) {
+            "API 地址格式不正确，请只填写服务基础地址，不要把密钥放进 URL"
+        }
+        require(model.isNotBlank() && key.isNotBlank()) { "请检查模型 ID 和 API Key" }
         val connection = (URL(base.trimEnd('/') + "/chat/completions").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; connectTimeout = 15000; readTimeout = 60000; doOutput = true; instanceFollowRedirects = false
             setRequestProperty("Content-Type", "application/json")
@@ -135,7 +138,7 @@ class AiChatActivity : Activity() {
         return try {
             val runtimeContext = AiRuntimeContext.build(this)
             val systemPrompt = """你是 FAAR 中的设备 AI 助手。用户希望你根据提供的设备状态和能力目录，帮助理解设备并规划可执行任务。
-规则：优先使用已列出的 Android 原生能力；不要声称拥有目录之外的权限或能力；availability 不是 AVAILABLE 时不得假定可用；高风险、写入、控制和数据外发操作必须先向用户说明具体目标、数据和风险并取得明确确认；蓝牙协议分析：优先基于当前上下文中的设备型号、GATT 服务/特征 UUID、属性、读取值和通知样本进行本地数据解释；比较多次样本，分析字节序、整数/浮点、位标志、计数器、状态字段及可能的校验字段，区分事实与假设并给出可验证的下一步采样建议。不要把猜测说成协议事实；不要自动写入特征、触发设备动作或尝试绕过配对/加密。只有用户明确确认具体设备、特征 UUID、写入字节和预期效果后，才可考虑未来提供受控写入功能。无法直接执行的任务要明确说明，并给出可行步骤。用简洁准确的中文回答。
+规则：当前聊天通道只支持模型对话与运行上下文传递，不具备通用 tool calling 或任意设备操作执行器；没有真实执行回执时，只能分析、规划或给出指引，不得声称已执行。优先使用已列出的 Android 原生能力描述；不要声称拥有目录之外的权限或能力；availability 不是 AVAILABLE 时不得假定可用；高风险、写入、控制和数据外发操作必须先向用户说明具体目标、数据和风险并取得明确确认；蓝牙协议分析：优先基于当前上下文中的设备型号、GATT 服务/特征 UUID、属性、读取值和通知样本进行本地数据解释；比较多次样本，分析字节序、整数/浮点、位标志、计数器、状态字段及可能的校验字段，区分事实与假设并给出可验证的下一步采样建议。不要把猜测说成协议事实；不要自动写入特征、触发设备动作或尝试绕过配对/加密。只有用户明确确认具体设备、特征 UUID、写入字节和预期效果后，才可考虑未来提供受控写入功能。无法直接执行的任务要明确说明，并给出可行步骤。用简洁准确的中文回答。
 当前 FAAR 运行上下文（JSON）：$runtimeContext"""
             val body = JSONObject().put("model", model).put("messages", JSONArray()
                 .put(JSONObject().put("role", "system").put("content", systemPrompt)))
@@ -144,11 +147,24 @@ class AiChatActivity : Activity() {
             val code = connection.responseCode
             if (code in 300..399) throw IllegalStateException("服务端要求跳转（HTTP $code），已阻止自动跳转以保护 API Key")
             val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val response = stream.bufferedReader().use { it.readText().take(1024 * 1024) }
+                ?: throw IllegalStateException("服务商没有返回错误详情")
+            val response = stream.use { readBounded(it, 1024 * 1024) }
             if (code !in 200..299) throw IllegalStateException("HTTP $code：${response.take(400)}")
             JSONObject(response).getJSONArray("choices").getJSONObject(0)
                 .getJSONObject("message").optString("content", "模型没有返回文本")
         } finally { connection.disconnect() }
+    }
+
+    private fun readBounded(stream: java.io.InputStream, maxBytes: Int): String {
+        val output = java.io.ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        while (true) {
+            val count = stream.read(buffer)
+            if (count < 0) break
+            require(output.size() + count <= maxBytes) { "模型响应超过 1 MB，已停止读取" }
+            output.write(buffer, 0, count)
+        }
+        return output.toString(Charsets.UTF_8.name())
     }
 
     private fun addMessage(who: String, message: String) {
