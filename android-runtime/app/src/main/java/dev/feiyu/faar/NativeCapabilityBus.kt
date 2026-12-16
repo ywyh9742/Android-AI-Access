@@ -74,7 +74,8 @@ class CapabilityApproval internal constructor(
  * stable contract and can be added without changing the core.
  */
 class NativeCapabilityBus(
-    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
+    private val wallClock: () -> Long = { System.currentTimeMillis() },
     private val approvalTtlMs: Long = 60_000L
 ) {
     init {
@@ -119,7 +120,7 @@ class NativeCapabilityBus(
         executionLocks[adapter.info.id] = ReentrantLock()
         inspected.forEach { live ->
             owners[live.id] = adapter.info.id
-            states[live.id] = CapabilityRuntimeState(live, adapter.info, clock())
+            states[live.id] = CapabilityRuntimeState(live, adapter.info, wallClock())
         }
         generation++
     }
@@ -152,7 +153,7 @@ class NativeCapabilityBus(
                 )
                 require(live.id == capability.id) { "Adapter returned mismatched capability identity." }
                 nextOwners[capability.id] = adapter.info.id
-                nextStates[capability.id] = CapabilityRuntimeState(live, adapter.info, clock())
+                nextStates[capability.id] = CapabilityRuntimeState(live, adapter.info, wallClock())
             }
         }
         owners.clear()
