@@ -82,7 +82,7 @@ class CollaborationActivity : Activity() {
             val base=prefs.getString(id+"_base","") ?: ""
             val model=prefs.getString(id+"_model","") ?: ""
             val key=AiProviderStore.get(this,id)
-            if(base.isNotBlank() && model.isNotBlank() && key.isNotBlank()) {
+            if(base.isNotBlank() && model.isNotBlank() && (key.isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(id, base))) {
                 val cb=CheckBox(this).apply { text="${names[id] ?: id} · $model"; setTextColor(primary); buttonTintList=android.content.res.ColorStateList.valueOf(accent) }
                 checks[id]=cb; root.addView(cb)
             }
@@ -340,7 +340,7 @@ class CollaborationActivity : Activity() {
         require(parsedBase.host.isNotBlank() && parsedBase.userInfo==null && parsedBase.query==null && parsedBase.ref==null) {
             "API 地址只能填写基础地址，不能包含用户名、密码、查询参数或片段。"
         }
-        require(p.model.isNotBlank() && p.key.isNotBlank()) { "请先填写模型 ID 并保存 API Key。" }
+        require(p.model.isNotBlank() && (p.key.isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(p.id, p.base))) { "请先填写模型 ID 和 API Key；本机 localhost 自定义兼容服务可留空密钥。" }
         val anthropic = p.id == "anthropic"
         val gemini = p.id == "gemini" && !p.base.trim().trimEnd('/').endsWith("/openai")
         val endpoint = when {
@@ -357,7 +357,7 @@ class CollaborationActivity : Activity() {
                     setRequestProperty("anthropic-version", "2023-06-01")
                 }
                 gemini -> setRequestProperty("x-goog-api-key", p.key)
-                else -> setRequestProperty("Authorization","Bearer ${p.key}")
+                else -> if (p.key.isNotBlank()) setRequestProperty("Authorization","Bearer ${p.key}")
             }
         }
         activeConnections.add(conn)
