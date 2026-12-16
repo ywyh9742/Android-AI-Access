@@ -77,7 +77,7 @@ test('runs rardex before tshark and exposes reports for later AI handoff', async
       calls.push(command + ' ' + args.slice(0, 2).join(' '))
       if (command === 'rardex' || command === 'tshark') return Buffer.from('device AA:BB:CC:DD:EE:FF specialist report')
       throw new Error('unexpected command')
-    })
+    }, { captureRoot: dir })
     assert.equal(result.phase, 'specialist-tools-first')
     assert.equal(result.completedSpecialistReports, 4)
     assert.equal(result.aiHandoff.ready, true)
@@ -86,6 +86,23 @@ test('runs rardex before tshark and exposes reports for later AI handoff', async
     assert.ok(calls.slice(0, 4).every(x => x.startsWith('rardex snoop')))
     assert.ok(calls[4].startsWith('tshark'))
   } finally { await rm(dir, { recursive: true, force: true }) }
+})
+test('rejects capture paths outside the dedicated directory before invoking tools', async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-root-'))
+  const outside = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-outside-'))
+  const file = path.join(outside, 'capture.btsnoop')
+  await writeFile(file, Buffer.from('capture'))
+  let invoked = false
+  try {
+    await assert.rejects(() => analyzeBluetoothCapture(file, async () => {
+      invoked = true
+      return Buffer.from('')
+    }, { captureRoot: root }), /inside the dedicated Bluetooth capture directory/)
+    assert.equal(invoked, false)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+    await rm(outside, { recursive: true, force: true })
+  }
 })
 test('does not start AI handoff when rardex cannot parse the capture', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-'))
