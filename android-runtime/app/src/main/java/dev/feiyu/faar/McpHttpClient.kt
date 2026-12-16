@@ -103,9 +103,11 @@ object McpHttpClient {
     }
 
     private fun clientMetadata() = JSONObject()
+        .put("io.modelcontextprotocol/protocolVersion", PROTOCOL_VERSION)
         .put("io.modelcontextprotocol/clientInfo", JSONObject()
             .put("name", "FAAR")
             .put("version", "0.2.1"))
+        .put("io.modelcontextprotocol/clientCapabilities", JSONObject())
 
     private fun rpc(endpointText: String, token: String, method: String, name: String?, params: JSONObject): JSONObject {
         val endpoint = validateEndpoint(endpointText)
