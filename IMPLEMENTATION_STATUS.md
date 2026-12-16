@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-17 (multi-file intake, planner integration and extension execution gate)  
+Last reviewed: 2026-12-17 (Gemini/DAG, native BLE workflow, vision payloads, collaboration recovery and CI validation gate)  
 Branch: feature/faar-android-runtime-apk
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -14,7 +14,7 @@ This file separates working code from partial integrations and product proposals
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
 | AI providers | Stored provider profiles and Android Keystore-backed API key storage | Endpoint compatibility varies |
 | AI chat | OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent; 180s overall request deadline; one-time file-content egress approval | Tool calling only when provider supports the matching protocol |
-| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; reviewed action batches now run through the dependency-aware planner as a bounded sequential graph | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell, unrestricted Intent or model-authored parallel DAG |
+| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; reviewed action batches now run through the dependency-aware planner as a bounded sequential graph | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
 | Gestures | Tap/swipe through AccessibilityService with FAAR gates | In-app AI also requires per-operation confirmation and user-supplied exact coordinates |
@@ -30,9 +30,10 @@ This file separates working code from partial integrations and product proposals
 - H.264 frame parsing and latest JPEG snapshot retrieval.
 - Model-callable faar_status, faar_look, faar_tap and faar_swipe.
 - Reconnect loop and disposal cleanup.
+- Bluetooth specialist tools: `faar_bt_toolchain_status`, `faar_bt_analyze_capture`, `faar_bt_gatt_inventory`, `faar_bt_compare_gatt`, `faar_bt_payload_diff`, `faar_bt_observation_plan`, and `faar_bt_native_snapshot`. The capture analyzer runs rardex first, optional tshark second, redacts Bluetooth MAC addresses and only reads files from a dedicated capture directory.
 - Node transport/plugin tests and package workflow; command connection setup has a 5-second bound and at most 32 in-flight commands. The JPEG snapshot client has a 2.5-second default wall-clock deadline and a 4 MiB frame cap; oversized declarations are rejected before payload buffering.
 
-The DSH plugin is packaged separately from the Android APK. The APK does not currently download or install the plugin automatically.
+The DSH plugin is packaged separately from the Android APK. The APK does not currently download or install the plugin automatically. rardex is a separate Python CLI dependency and is detected, not silently installed; until the user installs it and supplies an Android HCI btsnoop capture, the DSH toolchain reports that specialist analysis is unavailable rather than inventing results.
 
 ## Implemented orchestration foundation (2026-12-16)
 
