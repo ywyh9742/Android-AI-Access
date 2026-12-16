@@ -9,7 +9,7 @@ import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
-import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.BluetoothLeScanner\nimport android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.Context
 import android.content.pm.PackageManager
@@ -49,7 +49,7 @@ class BleExplorerActivity : Activity() {
     private var gatt: BluetoothGatt? = null
     private val devices = LinkedHashMap<String, BluetoothDevice>()
     private val rows = mutableListOf<String>()
-    private var scanning = false
+    private var scanning = false\n    private var activeScanner: BluetoothLeScanner? = null
 
     private fun hasBluetoothPermissions(): Boolean = if (Build.VERSION.SDK_INT >= 31) {
         checkSelfPermission(Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
@@ -236,7 +236,7 @@ class BleExplorerActivity : Activity() {
     private fun recordObservation(ch: BluetoothGattCharacteristic, value: ByteArray?, kind: String) {
         val bytes = value ?: return
         val entry = JSONObject().put("uuid", ch.uuid.toString()).put("kind", kind)
-            .put("hex", hex(bytes)).put("utf8", bytes.toString(Charsets.UTF_8).take(256))
+            .put("hex", hex(bytes)).put("utf8", bytes.toString(Charsets.UTF_8).take(64))
             .put("length", bytes.size).put("capturedAtEpochMs", System.currentTimeMillis())
         synchronized(BleSessionStore) {
             val list = JSONArray(BleSessionStore.observationsJson)
