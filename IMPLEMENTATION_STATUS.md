@@ -1,0 +1,70 @@
+# FAAR implementation status
+
+Last reviewed: 2026-12-16  
+Branch: feature/faar-android-runtime-apk
+
+This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
+
+## Implemented in the Android app
+
+| Area | Current verified scope | Boundary |
+|---|---|---|
+| First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
+| AI providers | Stored provider profiles and Android Keystore-backed API key storage | Endpoint compatibility varies |
+| AI chat | OpenAI-compatible Chat Completions and Anthropic Messages request paths | Tool calling only when provider supports the matching protocol |
+| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe | No arbitrary code, shell, unrestricted Intent or general task planner |
+| Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
+| Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
+| Gestures | Tap/swipe through AccessibilityService with FAAR gates | In-app AI also requires per-operation confirmation and user-supplied exact coordinates |
+| Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | DSH plugin consumes the video/frame bridge; AI chat itself does not receive continuous video |
+| BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation | AI only analyzes collected samples; no AI-orchestrated scan/connect/read yet; no characteristic writes |
+| Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |
+| Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token | Not a LAN service; DSH paired gestures use explicit session-wide consent |
+| Audit | Bounded local records for model requests and paired bridge actions | Not yet full coverage for collaboration and all internal paths |
+
+## Implemented in the DSH connector
+
+- Authenticated command bridge client.
+- H.264 frame parsing and latest JPEG snapshot retrieval.
+- Model-callable faar_status, faar_look, faar_tap and faar_swipe.
+- Reconnect loop and disposal cleanup.
+- Node transport/plugin tests and package workflow.
+
+The DSH plugin is packaged separately from the Android APK. The APK does not currently download or install the plugin automatically.
+
+## Partially implemented / next work
+
+### 1. BLE AI orchestration
+The current BLE explorer performs the actual radio work inside its Activity. The bus only exposes the collected session snapshot. The next implementation must add a lifecycle-safe BLE session controller, then expose explicit scan/connect/discover/read/subscribe operations through the capability bus. Every radio operation must be user-approved, bounded by time/device/sample limits, cancelable, and protected against stale GATT callbacks. Arbitrary characteristic writes remain out of scope until a separate safe design is reviewed.
+
+### 2. Android content intake
+Implement Android Share Intent receive and Storage Access Framework file selection as one content-intake subsystem. Mobile uses share/picker rather than drag-and-drop. Stage content locally, display source/type/size and a preview, and require a separate confirmation before sending any content to a remote model. Start with text and bounded metadata; add PDF/image parsing only with explicit size limits and provider image support.
+
+### 3. Capability execution and outcome verification
+The current bus handles typed single invocations and approval receipts. It does not yet provide a durable multi-step task graph, dry-run simulation, rollback, or semantic outcome verification. Add these as separate layers; do not overload the bus or claim that a dispatched gesture means the task succeeded.
+
+### 4. Collaboration and audit
+The collaboration room uses a separate provider path. Provider parity, structured handoff, evidence-linked debate, budgets, interruption/resume and full audit coverage remain incomplete.
+
+### 5. Extension ecosystem
+Third-party adapter loading, official catalogue, signature/hash verification, permission manifests, compatibility tests, isolation and revocation are not implemented. Keep the core independent and do not execute downloaded extensions before this trust model exists.
+
+## Validation currently available
+
+- JVM unit tests for capability registration, permission changes, invocation-bound approvals, concurrency serialization and registry immutability.
+- Android instrumentation tests for AI tool permission policy, BLE snapshot limits and AI chat UI rendering.
+- Android 16 emulator smoke workflow.
+- DSH Node tests for command auth/correlation, paired-automation denial, H.264 framing, JPEG framing and plugin registration.
+
+These checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or real DSH/proot inter-process connectivity. Those remain device-validation items.
+
+## Delivery order
+
+1. Keep the current runtime stable; repair concrete lifecycle, memory, permission and transport defects first.
+2. Finish BLE AI orchestration with read-only operations and explicit confirmation.
+3. Add Share Intent + SAF intake with preview and outbound-data consent.
+4. Add action previews and verifiable task outcomes.
+5. Improve collaboration/handoff/audit.
+6. Build the signed, isolated extension ecosystem only after its trust boundary is testable.
+
+No project files or features are removed as part of this work without separate explicit approval.
