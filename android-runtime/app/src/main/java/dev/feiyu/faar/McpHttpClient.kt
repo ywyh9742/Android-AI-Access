@@ -99,8 +99,7 @@ object McpHttpClient {
         val session = Session(endpoint, token, initial.sessionId)
         post(endpoint, token, session.sessionId, JSONObject()
             .put("jsonrpc", "2.0")
-            .put("method", "notifications/initialized"))
-            , initialized = true
+            .put("method", "notifications/initialized"), initialized = true)
         return session
     }
 
@@ -109,8 +108,7 @@ object McpHttpClient {
             .put("jsonrpc", "2.0")
             .put("id", requestIds.getAndIncrement())
             .put("method", method)
-            .put("params", params))
-            , initialized = true
+            .put("params", params), initialized = true)
         val error = response.body.optJSONObject("error")
         if (error != null) throw IllegalStateException("MCP $method 失败：${error.optString("message", "server error").take(300)}")
         return response.body
