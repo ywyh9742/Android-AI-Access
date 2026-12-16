@@ -1,9 +1,7 @@
 package dev.feiyu.faar
 
-import android.content.Context
-
 /** Android TextToSpeech behind the same approval-aware native capability bus as BLE and intents. */
-class VoiceOutputAdapter(private val context: Context) : NativeCapabilityAdapter {
+class VoiceOutputAdapter : NativeCapabilityAdapter {
     override val info = CapabilityAdapterInfo(
         id = "faar.android.audio",
         name = "FAAR Android Audio Output",
