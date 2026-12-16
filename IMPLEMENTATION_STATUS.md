@@ -174,3 +174,11 @@ Reuse decisions:
 
 
 - Reverse-engineering report output redacts raw Bluetooth MAC addresses before any AI handoff. Capture inputs are limited to rardex-supported btsnoop/log/snoop formats; generic pcap/pcapng files are rejected rather than being falsely treated as parsed.
+
+
+## Encrypted collaboration resume (2026-12-17)
+
+- Added an Android Keystore AES-GCM encrypted checkpoint for multi-AI collaboration. It stores only the prompt, selected provider IDs, normalized first/second-round outputs, stage and timestamp; API keys are never included.
+- The collaboration room now exposes "恢复上次协作". It resumes only missing first-round or second-round model calls, preserving already completed outputs and avoiding repeated charges for completed participants.
+- Checkpoints are size-bounded to 1 MiB, prompt-bounded to 20,000 characters and output-bounded per provider. Writes use AtomicFile; corrupted/unavailable checkpoints are treated as unavailable without crashing or deleting the source file.
+- Instrumentation tests verify round-trip recovery, plaintext absence and explicit checkpoint clearing.
