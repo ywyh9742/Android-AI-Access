@@ -13,24 +13,32 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 class FaarLegalActivity : Activity() {
-    private val bg = Color.rgb(7, 10, 16)
-    private val panel = Color.rgb(19, 27, 39)
-    private val accent = Color.rgb(112, 177, 245)
-    private val muted = Color.rgb(164, 179, 199)
+    private var bg = Color.BLACK
+    private var panel = Color.rgb(18, 18, 18)
+    private var accent = Color.rgb(130, 183, 245)
+    private var muted = Color.rgb(180, 180, 180)
+    private var primary = Color.WHITE
+    private fun applyPalette() {
+        val p = FaarAppearance.resolve(this)
+        bg = p.background; panel = p.surface; accent = p.accent; muted = p.muted; primary = p.text
+        FaarAppearance.applyWindow(this, p)
+    }
     private val agreementVersion = "4.1.0"
     private var checked = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyPalette()
         renderIntro()
     }
 
     private fun renderIntro() {
+        applyPalette()
         val root = pageRoot()
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        body.addView(text("FAAR", 30f, Color.WHITE, true).apply {
+        body.addView(text("FAAR", 30f, primary, true).apply {
             setPadding(0, 0, 0, dp(5))
         })
         body.addView(text("连接 AI 与 Android 设备能力。", 14f, muted).apply {
@@ -42,7 +50,7 @@ class FaarLegalActivity : Activity() {
         val consent = CheckBox(this).apply {
             text = "我已阅读并同意用户协议与隐私说明"
             textSize = 13f
-            setTextColor(Color.WHITE)
+            setTextColor(primary)
             buttonTintList = android.content.res.ColorStateList.valueOf(accent)
             setPadding(0, dp(14), 0, dp(12))
             setOnCheckedChangeListener { _, isChecked ->
@@ -62,7 +70,7 @@ class FaarLegalActivity : Activity() {
             finish()
         }.apply { isEnabled = false; alpha = 0.45f }
         root.addView(acceptButton)
-        root.addView(button("不同意并退出", Color.rgb(43, 43, 43)) { finish() })
+        root.addView(button("不同意并退出", panel) { finish() })
         setContentView(root)
         root.requestApplyInsets()
     }
@@ -70,6 +78,7 @@ class FaarLegalActivity : Activity() {
     private var acceptButton: TextView? = null
 
     private fun showDocument(title: String, content: String) {
+        applyPalette()
         val root = pageRoot()
         val scroll = ScrollView(this).apply { clipToPadding = false }
         val body = LinearLayout(this).apply {
@@ -77,10 +86,10 @@ class FaarLegalActivity : Activity() {
             setPadding(0, 0, 0, dp(16))
         }
         body.addView(text("FAAR  /  LEGAL", 10f, accent, true))
-        body.addView(text(title, 25f, Color.WHITE, true).apply {
+        body.addView(text(title, 25f, primary, true).apply {
             setPadding(0, dp(8), 0, dp(14))
         })
-        body.addView(text(content, 13f, Color.rgb(218, 226, 238)).apply {
+        body.addView(text(content, 13f, primary).apply {
             setLineSpacing(dp(4).toFloat(), 1f)
         })
         scroll.addView(body)
@@ -91,7 +100,7 @@ class FaarLegalActivity : Activity() {
     }
 
     private fun documentButton(parent: LinearLayout, title: String, key: String) {
-        parent.addView(button(title + "  ↗", Color.rgb(31, 43, 60)) {
+        parent.addView(button(title + "  ↗", panel) {
             val content = when (key) {
                 "terms" -> termsText
                 "privacy" -> privacyText
@@ -183,7 +192,7 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
             setPadding(dp(15), dp(13), dp(15), dp(13))
             background = rounded(panel, 15)
         }
-        card.addView(text(title, 14f, Color.WHITE, true))
+        card.addView(text(title, 14f, primary, true))
         card.addView(text(description, 12f, muted).apply { setPadding(0, dp(5), 0, 0) })
         parent.addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) })
     }
@@ -192,7 +201,7 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
         text = title
         textSize = 13f
         gravity = Gravity.CENTER
-        setTextColor(Color.WHITE)
+        setTextColor(primary)
         typeface = Typeface.DEFAULT_BOLD
         background = rounded(color, 13)
         setPadding(dp(14), dp(13), dp(14), dp(13))
