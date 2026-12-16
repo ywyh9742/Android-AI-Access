@@ -74,7 +74,7 @@ A manifest/artifact verification primitive now exists, but production signer key
 - Android 16 emulator smoke workflow; each CI unit-test, lint, APK-build and emulator phase has an explicit deadline, and timeout/exit outcomes are uploaded as `FAAR-task-timeout-records`.
 - DSH Node tests for command auth/correlation, paired-automation denial, H.264 framing, JPEG framing and plugin registration.
 
-These checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or real DSH/proot inter-process connectivity. Those remain device-validation items.
+Per the delivery instruction, no physical-device test is required or planned. CI emulator/unit checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or real DSH/proot inter-process connectivity; these remain explicitly unverified rather than blocking delivery.
 
 ## Delivery order
 
