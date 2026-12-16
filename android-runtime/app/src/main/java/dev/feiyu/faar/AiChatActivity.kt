@@ -1,6 +1,7 @@
 package dev.feiyu.faar
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.os.Bundle
 import android.graphics.Color
 import android.view.Gravity
@@ -10,7 +11,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 class AiChatActivity : Activity() {
@@ -27,6 +30,7 @@ class AiChatActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val sending = AtomicBoolean(false)
     @Volatile private var activeConnection: HttpURLConnection? = null
+    @Volatile private var pendingApprovalDialog: AlertDialog? = null
     private lateinit var messagesView: LinearLayout
     private lateinit var messageScroll: ScrollView
     private lateinit var input: EditText
@@ -191,7 +195,12 @@ class AiChatActivity : Activity() {
 
     private fun sendMessage() {
         val prompt = input.text.toString().trim()
-        if (prompt.isBlank() || !sending.compareAndSet(false, true)) return
+        if (prompt.isBlank()) return
+        if (prompt.length > 20_000) {
+            Toast.makeText(this, "单条消息最多 20,000 个字符，请分段发送。", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!sending.compareAndSet(false, true)) return
         if (ids.isEmpty()) {
             addMessage("FAAR", "请先配置一个模型。")
             sending.set(false)
@@ -247,61 +256,198 @@ class AiChatActivity : Activity() {
         require(model.isNotBlank() && key.isNotBlank()) { "请检查模型 ID 和 API Key" }
         val anthropic = providerId == "anthropic"
         val endpoint = URL(base.trim().trimEnd('/') + if (anthropic) "/messages" else "/chat/completions")
+        val runtimeContext = AiRuntimeContext.build(this)
+        val systemPrompt = """你是 FAAR 中的设备 AI 助手。你可以分析设备上下文，并在本次请求列出的工具范围内调用 FAAR 原生能力。
+规则：只允许调用请求中明确列出的工具，不得编造工具、权限或执行结果；工具返回 COMPLETED 后才能声称成功。启动应用或打开系统设置会先弹出 FAAR 单次确认，用户拒绝或未确认时必须如实说明。工具不可用时应询问用户或给出步骤，不得尝试绕过权限。
+禁止执行 shell、脚本、动态代码、任意 Intent、静默安装/卸载/清除数据；禁止自动扫描/连接 BLE、写入 GATT 特征、绕过配对或加密；禁止盲目点击或滑动。当前不提供屏幕像素和界面树读取，因此不能自行推断屏幕坐标。
+蓝牙协议分析优先使用用户主动采集的服务/特征 UUID、属性和样本；比较样本、分析字节序/数值/位标志/计数器，区分事实与假设，并给出可验证的下一步采样建议。数据被截断时应明确说明，可请求更大样本。
+优先使用本机代码能完成的读取，不要为简单计算反复调用模型。用简洁准确的中文回答。
+当前 FAAR 运行上下文（JSON）：$runtimeContext"""
+        val openAiTools = AiToolRuntime.openAiTools(this)
+        val anthropicTools = AiToolRuntime.anthropicTools(this)
+        val chatMessages = JSONArray()
+            .put(JSONObject().put("role", "system").put("content", systemPrompt))
+        val anthropicMessages = JSONArray()
+        for (i in 0 until messages.length()) {
+            val item = messages.getJSONObject(i)
+            val role = item.optString("role")
+            if (role == "user" || role == "assistant") {
+                chatMessages.put(JSONObject(item.toString()))
+                anthropicMessages.put(JSONObject().put("role", role).put("content", item.optString("content")))
+            }
+        }
+
+        var toolRounds = 0
+        var totalToolCalls = 0
+        while (true) {
+            val body = if (anthropic) {
+                JSONObject().put("model", model).put("max_tokens", 2048)
+                    .put("system", systemPrompt)
+                    .put("messages", anthropicMessages)
+                    .put("tools", anthropicTools)
+                    .put("tool_choice", JSONObject().put("type", "auto"))
+            } else {
+                JSONObject().put("model", model)
+                    .put("messages", chatMessages)
+                    .put("tools", openAiTools)
+                    .put("tool_choice", "auto")
+            }
+            val response = postModel(endpoint, key, body, anthropic)
+            if (anthropic) {
+                val blocks = response.optJSONArray("content") ?: JSONArray()
+                val toolUses = (0 until blocks.length()).mapNotNull { index ->
+                    blocks.optJSONObject(index)?.takeIf { it.optString("type") == "tool_use" }
+                }
+                if (toolUses.isEmpty()) {
+                    return buildString {
+                        for (index in 0 until blocks.length()) {
+                            val block = blocks.optJSONObject(index) ?: continue
+                            if (block.optString("type") == "text") append(block.optString("text"))
+                        }
+                    }.ifBlank { "模型没有返回文本" }
+                }
+                if (toolRounds >= 3) return "已达到本轮工具调用次数上限。请缩小任务范围后继续。"
+                anthropicMessages.put(JSONObject().put("role", "assistant").put("content", blocks))
+                val toolResults = JSONArray()
+                toolUses.forEach { call ->
+                    val name = call.optString("name")
+                    val id = call.optString("id", "tool_${toolRounds}_${totalToolCalls}")
+                    val args = call.optJSONObject("input") ?: JSONObject()
+                    updateProgress("AI 正在调用工具：$name")
+                    val result = if (totalToolCalls >= 6) {
+                        JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
+                    } else {
+                        AiToolRuntime.execute(this, name, args) { title, detail ->
+                            confirmToolInvocation(title, detail)
+                        }
+                    }
+                    totalToolCalls++
+                    toolResults.put(JSONObject()
+                        .put("type", "tool_result")
+                        .put("tool_use_id", id)
+                        .put("content", result.toString()))
+                    updateProgress("工具 $name 已返回结果，AI 正在继续分析…")
+                }
+                anthropicMessages.put(JSONObject().put("role", "user").put("content", toolResults))
+            } else {
+                val message = response.getJSONArray("choices").getJSONObject(0).getJSONObject("message")
+                val calls = message.optJSONArray("tool_calls")
+                if (calls == null || calls.length() == 0) {
+                    return message.optString("content", "模型没有返回文本").ifBlank { "模型没有返回文本" }
+                }
+                if (toolRounds >= 3) return "已达到本轮工具调用次数上限。请缩小任务范围后继续。"
+                chatMessages.put(JSONObject(message.toString()))
+                for (index in 0 until calls.length()) {
+                    val call = calls.optJSONObject(index) ?: continue
+                    val id = call.optString("id", "tool_${toolRounds}_$index")
+                    val function = call.optJSONObject("function") ?: JSONObject()
+                    val name = function.optString("name")
+                    val rawArguments = function.opt("arguments")
+                    val args = try {
+                        when (rawArguments) {
+                            is JSONObject -> rawArguments
+                            is String -> JSONObject(rawArguments)
+                            else -> JSONObject()
+                        }
+                    } catch (_: Exception) { JSONObject() }
+                    updateProgress("AI 正在调用工具：$name")
+                    val result = if (totalToolCalls >= 6) {
+                        JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
+                    } else {
+                        AiToolRuntime.execute(this, name, args) { title, detail ->
+                            confirmToolInvocation(title, detail)
+                        }
+                    }
+                    totalToolCalls++
+                    chatMessages.put(JSONObject()
+                        .put("role", "tool")
+                        .put("tool_call_id", id)
+                        .put("content", result.toString()))
+                    updateProgress("工具 $name 已返回结果，AI 正在继续分析…")
+                }
+            }
+            toolRounds++
+        }
+    }
+
+    private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean): JSONObject {
         val connection = (endpoint.openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"; connectTimeout = 15000; readTimeout = 60000; doOutput = true; instanceFollowRedirects = false
+            requestMethod = "POST"
+            connectTimeout = 15_000
+            readTimeout = 60_000
+            doOutput = true
+            instanceFollowRedirects = false
             setRequestProperty("Content-Type", "application/json")
             if (anthropic) {
                 setRequestProperty("x-api-key", key)
                 setRequestProperty("anthropic-version", "2023-06-01")
-            } else setRequestProperty("Authorization", "Bearer $key")
+            } else {
+                setRequestProperty("Authorization", "Bearer $key")
+            }
         }
         activeConnection = connection
         return try {
-            val runtimeContext = AiRuntimeContext.build(this)
-            val systemPrompt = """你是 FAAR 中的设备 AI 助手。用户希望你根据提供的设备状态和能力目录，帮助理解设备并规划可执行任务。
-规则：当前聊天通道只支持模型对话与运行上下文传递，不具备通用 tool calling 或任意设备操作执行器；没有真实执行回执时，只能分析、规划或给出指引，不得声称已执行。优先使用已列出的 Android 原生能力描述；不要声称拥有目录之外的权限或能力；availability 不是 AVAILABLE 时不得假定可用；高风险、写入、控制和数据外发操作必须先向用户说明具体目标、数据和风险并取得明确确认；蓝牙协议分析：优先基于当前上下文中的设备型号、GATT 服务/特征 UUID、属性、读取值和通知样本进行本地数据解释；比较多次样本，分析字节序、整数/浮点、位标志、计数器、状态字段及可能的校验字段，区分事实与假设并给出可验证的下一步采样建议。不要把猜测说成协议事实；不要自动写入特征、触发设备动作或尝试绕过配对/加密。只有用户明确确认具体设备、特征 UUID、写入字节和预期效果后，才可考虑未来提供受控写入功能。无法直接执行的任务要明确说明，并给出可行步骤。用简洁准确的中文回答。
-当前 FAAR 运行上下文（JSON）：$runtimeContext"""
-            val body = if (anthropic) {
-                val anthropicMessages = JSONArray()
-                for (i in 0 until messages.length()) {
-                    val item = messages.getJSONObject(i)
-                    val role = item.optString("role")
-                    if (role == "user" || role == "assistant") {
-                        anthropicMessages.put(JSONObject().put("role", role).put("content", item.optString("content")))
-                    }
-                }
-                JSONObject().put("model", model).put("max_tokens", 2048)
-                    .put("system", systemPrompt).put("messages", anthropicMessages)
-            } else {
-                val chatMessages = JSONArray()
-                    .put(JSONObject().put("role", "system").put("content", systemPrompt))
-                for (i in 0 until messages.length()) chatMessages.put(messages.getJSONObject(i))
-                JSONObject().put("model", model).put("messages", chatMessages)
-            }
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
-            if (code in 300..399) throw IllegalStateException("服务端要求跳转（HTTP $code），已阻止自动跳转以保护 API Key")
+            if (code in 300..399) {
+                throw IllegalStateException("服务端要求跳转（HTTP $code），已阻止自动跳转以保护 API Key")
+            }
             val stream = if (code in 200..299) connection.inputStream
                 else (connection.errorStream ?: throw IllegalStateException("服务商没有返回错误详情"))
             val response = stream.use { readBounded(it, 1024 * 1024) }
             if (code !in 200..299) throw IllegalStateException("HTTP $code：${response.take(400)}")
-            val parsedResponse = JSONObject(response)
-            if (anthropic) {
-                val blocks = parsedResponse.optJSONArray("content") ?: JSONArray()
-                buildString {
-                    for (i in 0 until blocks.length()) {
-                        val block = blocks.optJSONObject(i) ?: continue
-                        if (block.optString("type") == "text") append(block.optString("text"))
-                    }
-                }.ifBlank { "模型没有返回文本" }
-            } else {
-                parsedResponse.getJSONArray("choices").getJSONObject(0)
-                    .getJSONObject("message").optString("content", "模型没有返回文本")
-            }
+            JSONObject(response)
         } finally {
             if (activeConnection === connection) activeConnection = null
             connection.disconnect()
         }
+    }
+
+    private fun updateProgress(message: String) {
+        runOnUiThread {
+            val row = progressMessage as? LinearLayout ?: return@runOnUiThread
+            val bubble = row.getChildAt(1) as? TextView ?: return@runOnUiThread
+            bubble.text = message
+        }
+    }
+
+    private fun confirmToolInvocation(title: String, detail: String): Boolean {
+        val latch = CountDownLatch(1)
+        val approved = AtomicBoolean(false)
+        val expired = AtomicBoolean(false)
+        runOnUiThread {
+            if (isFinishing || isDestroyed) {
+                latch.countDown()
+                return@runOnUiThread
+            }
+            val dialog = AlertDialog.Builder(this)
+                .setTitle("AI 请求执行设备操作")
+                .setMessage("操作：$title\n\n$detail\n\n只执行这一次。若拒绝，AI 会收到拒绝结果。")
+                .setPositiveButton("允许这一次") { _, _ ->
+                    if (!expired.get()) approved.set(true)
+                    latch.countDown()
+                }
+                .setNegativeButton("拒绝") { _, _ -> latch.countDown() }
+                .setOnCancelListener { latch.countDown() }
+                .create()
+            pendingApprovalDialog = dialog
+            dialog.setOnDismissListener {
+                if (pendingApprovalDialog === dialog) pendingApprovalDialog = null
+                latch.countDown()
+            }
+            dialog.show()
+        }
+        val completed = try {
+            latch.await(120, TimeUnit.SECONDS)
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            false
+        }
+        if (!completed) {
+            expired.set(true)
+            runOnUiThread { pendingApprovalDialog?.dismiss() }
+        }
+        return completed && approved.get()
     }
 
     private fun readBounded(stream: java.io.InputStream, maxBytes: Int): String {
@@ -352,6 +498,8 @@ class AiChatActivity : Activity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     override fun onDestroy() {
+        pendingApprovalDialog?.dismiss()
+        pendingApprovalDialog = null
         activeConnection?.disconnect()
         activeConnection = null
         worker.shutdownNow()
