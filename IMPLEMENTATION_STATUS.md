@@ -86,3 +86,13 @@ Per the delivery instruction, no physical-device test is required or planned. CI
 6. Build the signed, isolated extension ecosystem only after its trust boundary is testable.
 
 No project files or features are removed as part of this work without separate explicit approval.
+
+
+## New dependency-aware planning foundation (2026-12-17)
+
+- Added `CapabilityPlanEngine` above the existing `CapabilityTaskEngine`. A plan contains up to 20 already-compiled native tasks and explicit task dependencies.
+- The engine validates unique IDs, missing/self dependencies and dependency cycles before dispatching any operation.
+- Eligible tasks execute in topological waves. A failed prerequisite blocks only its dependent tasks; unrelated branches continue. Every actual invocation still passes through the existing capability bus, live permission checks, exact-invocation approval and task deadlines.
+- Added JVM tests for dependency ordering, independent-branch continuation, cycle rejection and unknown-dependency rejection.
+- Exposed the engine through `NativeCapabilityRuntime.planEngine()`.
+- Boundary: this is a tested orchestration foundation, not yet an AI-generated JSON plan parser or user-facing task board. `AiToolRuntime.executeControlPlan` still compiles its existing fixed tool allowlist into one sequential task. Model-generated dependency graphs, dynamic capability selection, persisted task state, pause/resume and rollback remain pending.
