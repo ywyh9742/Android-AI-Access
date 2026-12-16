@@ -94,6 +94,12 @@ FAAR's target is the layer between them: a common runtime for heterogeneous Andr
 Preserve working FAAR runtime paths. Legacy SkyPilot/game-specific assets are outside the FAAR product scope; their removal does not grant permission for unrelated cleanup. Any further deletion of project files, features, releases or tags requires explicit user approval.
 
 
+## Bounded task orchestration
+
+`CapabilityTaskEngine` sits above `NativeCapabilityBus`; it does not alter the bus contract. It executes an explicit ordered list of typed invocations with unique step IDs, a configurable bounded step count, a maximum five-minute deadline, cooperative cancellation, invocation-specific approval callbacks and optional postcondition verification. It stops on the first denied approval, failed invocation or unverified required outcome. It never retries an operation automatically. The process-wide runtime exposes it through `NativeCapabilityRuntime.taskEngine()`.
+
+This is an execution primitive, not yet a durable DAG scheduler, dry-run engine, rollback system or model-facing task planner. Callers must supply a verifier that independently checks the real postcondition; a successful dispatch alone is not verification.
+
 ## AI data egress boundary
 
 A local read does not itself authorize transmission to a remote model. Device-state and BLE-session tool results are held until the user confirms the exact data categories/samples being shared with the configured AI provider. Denials return an empty result and are recorded in the local audit log. Screen-tree reads already use their own per-read confirmation and redact editable/password values.
