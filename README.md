@@ -23,7 +23,7 @@ Android mobile intake is designed around Android document selection, system shar
 Requirements: JDK 17, Android SDK platform 36, and Gradle 8.11.1.
 
 ```sh
-gradle --no-daemon -p android-runtime :app:testDebugUnitTest :app:assembleDebug
+gradle --no-daemon -p android-runtime :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
 ```
 
 The debug APK is generated at:
