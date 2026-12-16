@@ -13,6 +13,7 @@ object ApkStaticAnalyzer {
     private const val MAX_DEX_FILES = 8
     private const val MAX_STRINGS = 150_000
     private const val MAX_STRING_BYTES = 2048
+    private const val MAX_SKIPPED_STRING_BYTES = 64 * 1024
     private val uuidRegex = Regex("(?i)\\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\b")
     private val bleRegex = Regex("(?i)(bluetooth|bluetoothgatt|bluetoothdevice|bluetoothadapter|bluetoothlescanner|connectgatt|discoverServices|readCharacteristic|writeCharacteristic|setCharacteristicNotification|onCharacteristicChanged|requestMtu|setPreferredPhy|manufacturerData|serviceData|gatt|\\bble\\b)")
 
@@ -94,12 +95,14 @@ object ApkStaticAnalyzer {
                 if ((value and 0x80) == 0) { terminated = true; break }
                 shift += 7
             }
-            require(terminated && utf16Length in 0..MAX_STRING_BYTES)
+            require(terminated && utf16Length in 0..MAX_SKIPPED_STRING_BYTES)
             val start = cursor
-            while (cursor < bytes.size && bytes[cursor].toInt() != 0 && cursor - start <= MAX_STRING_BYTES) cursor++
-            require(cursor < bytes.size && cursor - start <= MAX_STRING_BYTES)
-            val value = String(bytes, start, cursor - start, Charsets.UTF_8)
-            if (value.isNotBlank() && (bleRegex.containsMatchIn(value) || uuidRegex.containsMatchIn(value))) selected.add(value)
+            while (cursor < bytes.size && bytes[cursor].toInt() != 0 && cursor - start <= MAX_SKIPPED_STRING_BYTES) cursor++
+            require(cursor < bytes.size && cursor - start <= MAX_SKIPPED_STRING_BYTES)
+            if (cursor - start <= MAX_STRING_BYTES) {
+                val value = String(bytes, start, cursor - start, Charsets.UTF_8)
+                if (value.isNotBlank() && (bleRegex.containsMatchIn(value) || uuidRegex.containsMatchIn(value))) selected.add(value)
+            }
         }
         return count to selected
     }
