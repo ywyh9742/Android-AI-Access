@@ -70,6 +70,32 @@ class CapabilityTaskEngine(
      * needs approval. Returning null means the user declined or approval is
      * unavailable. verifier must independently inspect postconditions.
      */
+    /**
+     * Runs independent tasks in order. A timed-out/failed task is recorded and
+     * does not prevent the next independent task from being considered. Tasks
+     * with dependencies must remain grouped inside one CapabilityTask.
+     */
+    fun executeBatch(
+        tasks: List<CapabilityTask>,
+        cancellation: CapabilityTaskCancellation = CapabilityTaskCancellation(),
+        approvalProvider: (CapabilityInvocation) -> CapabilityApproval?,
+        verifier: (CapabilityTaskStep, CapabilityInvocationResult) -> Boolean = { _, _ -> false },
+        onTaskResult: (CapabilityTaskResult) -> Unit = {}
+    ): List<CapabilityTaskResult> {
+        require(tasks.size in 1..20) { "Task batch must contain between 1 and 20 independent tasks." }
+        require(tasks.map { it.id }.toSet().size == tasks.size) { "Task batch ids must be unique." }
+        val results = ArrayList<CapabilityTaskResult>(tasks.size)
+        for (task in tasks) {
+            val taskResult = if (cancellation.isCancelled()) {
+                result(task, CapabilityTaskStatus.CANCELLED, emptyList(), "Batch cancelled before this task was dispatched.")
+            } else {
+                execute(task, cancellation, approvalProvider, verifier)
+            }
+            results += taskResult
+            try { onTaskResult(taskResult) } catch (_: Exception) { }
+        }
+        return results
+    }
     fun execute(
         task: CapabilityTask,
         cancellation: CapabilityTaskCancellation = CapabilityTaskCancellation(),
