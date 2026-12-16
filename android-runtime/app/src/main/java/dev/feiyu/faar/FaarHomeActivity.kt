@@ -79,7 +79,7 @@ class FaarHomeActivity : Activity() {
    insets
   }
   shell.requestApplyInsets()
-  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "permissions"->permissionsCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
+  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
@@ -141,6 +141,7 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("原生能力中心","设备状态 · 系统入口 · Android 原生能力","native")
   dashboardEntry("AI 能力中心","模型 · 语音 · 感知 · 创作 · Agent","ai")
   dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
+  dashboardEntry("AI 活动记录","查看模型请求与 Agent 能力调用结果","activity")
   dashboardEntry("连接器","DSH · Agent 接入 · 扩展能力","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
@@ -332,6 +333,38 @@ class FaarHomeActivity : Activity() {
   info("系统授权","由 Android 管理；FAAR 只能读取状态并引导用户进入系统设置。")
   info("Agent 授权","配对身份、自动化授权和语音授权分别控制，不互相继承。")
   info("撤销方式","可在本页关闭 FAAR 内部授权，系统权限需在 Android 设置中撤销。")
+ }
+ private fun activityCenter() {
+  header("AI 活动记录","AI ACTIVITY & AUDIT","记录 FAAR 已接入的模型请求与配对 Agent 操作。记录保存在本机，最多保留最近 100 条。")
+  val events=AuditLog.read(this)
+  section("最近活动","不记录提示词正文、语音内容、屏幕画面、坐标或 API 密钥")
+  if(events.length()==0) {
+   info("暂无活动","模型请求或配对 Agent 调用完成后，会在这里留下记录。")
+  } else {
+   for(i in events.length()-1 downTo 0) {
+    val event=events.optJSONObject(i) ?: continue
+    val time=java.text.SimpleDateFormat("MM-dd HH:mm:ss",Locale.getDefault()).format(java.util.Date(event.optLong("time")))
+    val detail=event.optString("detail").takeIf { it.isNotBlank() } ?: "无附加信息"
+    info("${event.optString("actor")} · ${event.optString("action")}",
+      "$time  |  ${event.optString("result")}\n$detail")
+   }
+   val clear=android.widget.Button(this).apply {
+    text="清空本机活动记录"; isAllCaps=false
+    setOnClickListener {
+     android.app.AlertDialog.Builder(this@FaarHomeActivity)
+      .setTitle("清空活动记录？")
+      .setMessage("只清空 FAAR 本机保存的活动记录，不影响模型配置、授权或其他数据。")
+      .setNegativeButton("取消",null)
+      .setPositiveButton("清空") { _, _ -> AuditLog.clear(this@FaarHomeActivity); show("activity") }
+      .show()
+    }
+   }
+   body.addView(clear,lp().apply{topMargin=dp(10)})
+  }
+  section("记录范围","当前已接入的审计事件")
+  info("模型对话","记录模型供应商、模型 ID 与成功/失败状态，不保存对话正文。")
+  info("配对 Agent","记录 speak、stopSpeech、tap、swipe 等已认证请求及结果，不保存语音文本或屏幕坐标。")
+  info("覆盖范围","多 AI 协作室、第三方插件和尚未接入审计接口的内部操作暂不保证完整记录。")
  }
  private fun plugins() {
   header("插件与扩展","EXTENSION ECOSYSTEM","让不同 Agent 接入同一套原生能力，而不是把模型写进核心。")
