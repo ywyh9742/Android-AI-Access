@@ -27,7 +27,7 @@ object McpHttpClient {
         require(value.length <= 2048) { "MCP 地址超过 2048 个字符。" }
         val endpoint = URL(value.trim())
         val loopbackHttp = endpoint.protocol == "http" &&
-            endpoint.host.lowercase() in setOf("localhost", "127.0.0.1", "::1", "[::1]")
+            endpoint.host.lowercase() in setOf("localhost", "127.0.0.1")
         require(endpoint.protocol == "https" || loopbackHttp) {
             "MCP 远程连接必须使用 HTTPS；HTTP 仅允许本机 localhost/127.0.0.1。"
         }
