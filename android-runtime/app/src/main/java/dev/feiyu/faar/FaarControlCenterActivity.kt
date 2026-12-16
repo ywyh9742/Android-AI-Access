@@ -443,6 +443,9 @@ class FaarControlCenterActivity : Activity() {
                         .setPositiveButton("确认解锁") { _, _ ->
                             if (acknowledgement.isChecked) {
                                 prefs.edit().putBoolean("high_privilege_mode", true).apply()
+                                if (prefs.getBoolean("allow_paired_voice", false)) {
+                                    VoiceOutputEngine.initialize(this@FaarControlCenterActivity)
+                                }
                                 render()
                                 toast("高权限模式已解锁。")
                             } else {
@@ -453,21 +456,29 @@ class FaarControlCenterActivity : Activity() {
                         .show()
                 }
             }
-            setOnTouchListener { _, event ->
+            setOnTouchListener { view, event ->
                 when (event.action) {
                     android.view.MotionEvent.ACTION_DOWN -> {
                         holdTriggered = false
                         holdHandler.postDelayed(unlockPrompt, 2000L)
+                        true
                     }
-                    android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                    android.view.MotionEvent.ACTION_UP -> {
                         holdHandler.removeCallbacks(unlockPrompt)
+                        if (!holdTriggered) view.performClick()
+                        true
                     }
+                    android.view.MotionEvent.ACTION_CANCEL -> {
+                        holdHandler.removeCallbacks(unlockPrompt)
+                        true
+                    }
+                    else -> true
                 }
-                false
             }
             setOnClickListener {
                 if (enabled) {
                     prefs.edit().putBoolean("high_privilege_mode", false).apply()
+                    VoiceOutputEngine.shutdown()
                     render()
                     toast("高权限模式已关闭，新的 Agent 操作将被拦截。")
                 } else if (!holdTriggered) {
