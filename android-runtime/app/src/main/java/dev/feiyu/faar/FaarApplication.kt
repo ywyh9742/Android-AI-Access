@@ -20,6 +20,12 @@ class FaarApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        // The authenticated loopback command bridge serves native capabilities
+        // independently of screen projection; video capture remains optional.
+        try { BridgeServer.start(this) }
+        catch (error: Exception) {
+            try { AuditLog.record(this, "命令桥接", "应用启动", "FAILED", error.message ?: error.javaClass.simpleName) } catch (_: Exception) { }
+        }
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
