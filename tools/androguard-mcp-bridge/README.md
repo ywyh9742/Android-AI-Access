@@ -28,7 +28,8 @@ python -m pip install -r requirements.txt
 ```
 
 4. Install the official Apache-2.0 JADX release separately and put its `jadx` launcher on `PATH`. Verify with `jadx --version`.
-5. Start the bridge:
+5. Run the standard-library safety tests: `python -m unittest -v`.
+6. Start the bridge:
 
 ```bash
 export FAAR_APK_ROOT="/storage/emulated/0/Download"
