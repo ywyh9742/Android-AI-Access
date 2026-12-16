@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+      - name: Test local APK reverse-engineering MCP bridge
+        run: python3 -m unittest discover -s tools/androguard-mcp-bridge -p 'test_*.py'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
