@@ -465,7 +465,7 @@ class MainActivity:Activity() {
     }
    }
   }
-   if(p.protocol=="OpenAI 兼容" || p.id=="custom") {
+   if(p.protocol.contains("OpenAI 兼容") || p.id=="custom") {
     card {
      addView(label("模型发现",15f,primary,true))
      addView(label("从服务商的 /models 接口读取可用模型 ID，不会保存或显示 API Key。仅支持 OpenAI 兼容接口。",12f,muted))
