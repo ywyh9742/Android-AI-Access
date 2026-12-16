@@ -20,6 +20,11 @@ object AiToolRuntime {
         addOpenAiTool(tools, "bluetooth_get_session_snapshot",
             "Read recent BLE services and observations already collected in FAAR, including bounded local protocol triage (standard UUID labels, access properties and unknown UUID counts). Local analysis runs before model interpretation. This does not scan, connect or write to a device.",
             objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
+        if (context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)) {
+            addOpenAiTool(tools, "bluetooth_open_native_explorer",
+                "Open FAAR's Android-native BLE explorer so the user can manually scan, choose a device, connect, inspect GATT and collect read/notify samples. This tool never starts a scan or connection by itself; the user performs each radio action in the native UI.",
+                emptyObjectSchema())
+        }
         addOpenAiTool(tools, "screen_get_session_status",
             "Check whether the user-authorized screen capture session is currently active. Does not start capture or read pixels.",
             emptyObjectSchema())
@@ -106,6 +111,18 @@ object AiToolRuntime {
                         )
                         try { AuditLog.record(context, "本机 AI", "device_get_snapshot", result.status.name, "设备状态摘要已按用户确认提供给当前 AI 服务商") } catch (_: Exception) { }
                         resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+                    }
+                }
+                "bluetooth_open_native_explorer" -> {
+                    if (!context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)) {
+                        resultJson("NOT_STARTED", "This Android device does not report BLE hardware support.", JSONObject(), "CAPABILITY_UNAVAILABLE")
+                    } else if (!confirm("打开原生蓝牙探索面板", "将打开 FAAR 原生 BLE 面板。面板不会自动扫描；你需要自行点击扫描、选择设备，并手动发起连接、读取或订阅。AI 只能在你采集后分析数据，不会执行 GATT 写入。")) {
+                        try { AuditLog.record(context, "本机 AI", "bluetooth_open_native_explorer", "DENIED", "用户拒绝打开原生 BLE 面板") } catch (_: Exception) { }
+                        resultJson("NOT_STARTED", "The user declined to open the native BLE explorer.", JSONObject(), "USER_DENIED")
+                    } else {
+                        context.startActivity(android.content.Intent(context, BleExplorerActivity::class.java))
+                        try { AuditLog.record(context, "本机 AI", "bluetooth_open_native_explorer", "COMPLETED", "已打开原生 BLE 探索面板；无线操作仍由用户手动发起") } catch (_: Exception) { }
+                        resultJson("COMPLETED", "Opened the native BLE explorer. No scan, connection, read, subscription or write was initiated by AI.", JSONObject(), null)
                     }
                 }
                 "bluetooth_get_session_snapshot" -> {
