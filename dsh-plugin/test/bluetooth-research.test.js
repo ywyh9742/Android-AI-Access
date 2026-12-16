@@ -77,5 +77,12 @@ test('runs rardex specialist parsers before optional tshark and AI handoff', asy
 })
 
 test('rejects unsupported Bluetooth capture formats before invoking tools', async () => {
-  await assert.rejects(() => analyzeBluetoothCapture('/tmp/not-a-capture.txt', async () => Buffer.from('')), /Supported capture extensions/)
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'faar-bt-'))
+  const file = path.join(dir, 'capture.txt')
+  await writeFile(file, 'not a bluetooth capture')
+  try {
+    await assert.rejects(() => analyzeBluetoothCapture(file, async () => Buffer.from('')), /Supported capture extensions/)
+  } finally {
+    await rm(dir, { recursive: true, force: true })
+  }
 })
