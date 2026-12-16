@@ -422,8 +422,9 @@ class AiChatActivity : Activity() {
                 val allowed = mutableListOf<AiPendingToolCall>()
                 for (position in index until end) {
                     val current = calls[position]
-                    val actionKey = "${current.name}:${current.arguments}"
+                    val actionKey = controlActionKey(current)
                     if (total >= 6) {
+                        total++
                         results[position] = JSONObject()
                             .put("status", "LIMIT_REACHED")
                             .put("summary", "本轮最多允许 6 次工具调用。")
@@ -481,6 +482,17 @@ class AiChatActivity : Activity() {
         return results.map { it ?: JSONObject().put("status", "NOT_STARTED")
             .put("summary", "该工具调用未执行。")
             .put("errorCode", "TOOL_NOT_EXECUTED") } to total
+    }
+
+    private fun controlActionKey(call: AiPendingToolCall): String = buildString {
+        append(call.name.length).append(':').append(call.name)
+        val keys = call.arguments.keys().asSequence().toList().sorted()
+        append(keys.size).append(':')
+        keys.forEach { key ->
+            val value = call.arguments.opt(key)?.toString().orEmpty()
+            append(key.length).append(':').append(key)
+            append(value.length).append(':').append(value)
+        }
     }
 
     private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean): JSONObject {

@@ -25,7 +25,11 @@ class CapabilityTaskEngineTest {
         override fun inspect(capabilityId: String) = if (capabilityId == capability.id) capability else null
         override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
             calls++
-            return CapabilityInvocationResult(ExecutionStatus.COMPLETED, "dispatched")
+            return CapabilityInvocationResult(
+                ExecutionStatus.COMPLETED, "dispatched",
+                output = mapOf("value" to "ok"),
+                evidence = listOf("test.adapter")
+            )
         }
     }
 
@@ -45,6 +49,8 @@ class CapabilityTaskEngineTest {
         assertEquals(2, result.completedSteps)
         assertEquals(2, adapter.calls)
         assertTrue(result.stepResults.all { it.verified == true })
+        assertEquals("ok", result.stepResults.first().output["value"])
+        assertEquals(listOf("test.adapter"), result.stepResults.first().evidence)
     }
 
     @Test

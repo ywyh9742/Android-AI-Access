@@ -182,6 +182,70 @@ class AiToolRuntimePolicyTest {
         }
     }
 
+
+    @Test
+    fun controlPlanRequiresPermissionGatesBeforeShowingReview() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val keys = listOf("runtime_master_enabled", "high_privilege_mode", "allow_ai_intents")
+        val existed = keys.associateWith { prefs.contains(it) }
+        val old = keys.associateWith { prefs.getBoolean(it, false) }
+        try {
+            prefs.edit().putBoolean("runtime_master_enabled", false)
+                .putBoolean("high_privilege_mode", false)
+                .putBoolean("allow_ai_intents", false).commit()
+            var reviewShown = false
+            val result = AiToolRuntime.executeControlPlan(
+                context,
+                listOf(AiPendingToolCall("call-1", "android_app_launch",
+                    JSONObject().put("packageName", "com.example.app"))),
+                confirmPlan = { _, _ -> reviewShown = true; true },
+                confirmStep = { _, _ -> true }
+            )
+            assertFalse(reviewShown)
+            assertEquals("PERMISSION_REQUIRED", result["call-1"]?.optString("errorCode"))
+        } finally {
+            val editor = prefs.edit()
+            keys.forEach { key -> if (existed[key] == true) editor.putBoolean(key, old[key] == true) else editor.remove(key) }
+            editor.commit()
+        }
+    }
+
+    @Test
+    fun rejectingReviewedControlPlanPreventsEveryStepApproval() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val keys = listOf("runtime_master_enabled", "high_privilege_mode", "allow_ai_intents")
+        val existed = keys.associateWith { prefs.contains(it) }
+        val old = keys.associateWith { prefs.getBoolean(it, false) }
+        try {
+            prefs.edit().putBoolean("runtime_master_enabled", true)
+                .putBoolean("high_privilege_mode", true)
+                .putBoolean("allow_ai_intents", true).commit()
+            var reviewText = ""
+            var stepApprovalRequested = false
+            val result = AiToolRuntime.executeControlPlan(
+                context,
+                listOf(AiPendingToolCall("call-1", "android_app_launch",
+                    JSONObject().put("packageName", "com.example.app"))),
+                confirmPlan = { title, detail ->
+                    assertTrue(title.contains("计划"))
+                    reviewText = detail
+                    false
+                },
+                confirmStep = { _, _ -> stepApprovalRequested = true; true }
+            )
+            assertTrue(reviewText.contains("com.example.app"))
+            assertFalse(stepApprovalRequested)
+            assertEquals("USER_DENIED", result["call-1"]?.optString("errorCode"))
+            assertEquals("NOT_STARTED", result["call-1"]?.optString("status"))
+        } finally {
+            val editor = prefs.edit()
+            keys.forEach { key -> if (existed[key] == true) editor.putBoolean(key, old[key] == true) else editor.remove(key) }
+            editor.commit()
+        }
+    }
+
     private fun hasTool(tools: JSONArray, name: String): Boolean {
         for (index in 0 until tools.length()) {
             val item = tools.getJSONObject(index)

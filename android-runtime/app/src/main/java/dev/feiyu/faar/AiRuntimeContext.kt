@@ -51,7 +51,8 @@ object AiRuntimeContext {
             // are sent as model context. Actual device data is tool-only and
             // each tool enforces its own explicit outbound-data confirmation.
         } catch (error: Exception) {
-            packet.put("capabilityContextError", error.message ?: "not available")
+            // Do not leak raw exception messages into the model context.
+            packet.put("capabilityContextError", error.javaClass.simpleName)
         }
         return packet.toString()
     }
