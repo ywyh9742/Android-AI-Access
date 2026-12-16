@@ -26,8 +26,8 @@ class AiChatUiSmokeTest {
                 val content = activity.findViewById<ViewGroup>(android.R.id.content)
                 assertTrue("Chat title should be visible", containsText(content, "FAAR 智能助手"))
                 assertTrue("Model settings entry should be visible", containsText(content, "模型设置"))
-                assertTrue("Composer should contain an EditText", containsView<EditText>(content))
-                assertTrue("Composer should contain a send Button", containsView<Button>(content))
+                assertTrue("Composer should contain an EditText", containsView(content, EditText::class.java))
+                assertTrue("Composer should contain a send Button", containsView(content, Button::class.java))
                 assertTrue("Empty-model guidance should be visible", containsText(content, "还没有可用模型"))
             }
         }
@@ -43,11 +43,11 @@ class AiChatUiSmokeTest {
         return false
     }
 
-    private inline fun <reified T : View> containsView(view: View): Boolean {
-        if (view is T) return true
+    private fun containsView(view: View, target: Class<out View>): Boolean {
+        if (target.isInstance(view)) return true
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) {
-                if (containsView<T>(view.getChildAt(index))) return true
+                if (containsView(view.getChildAt(index), target)) return true
             }
         }
         return false
