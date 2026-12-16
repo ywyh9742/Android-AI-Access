@@ -164,6 +164,15 @@ class BleExplorerActivity : Activity() {
     }
 
     private fun startScan() {
+        try {
+            startScanInternal()
+        } catch (error: Exception) {
+            stopScan()
+            toast("蓝牙扫描失败：${error.message ?: "未知错误"}")
+        }
+    }
+
+    private fun startScanInternal() {
         val manager = getSystemService(Context.BLUETOOTH_SERVICE) as android.bluetooth.BluetoothManager
         val adapter = manager.adapter
         if (adapter == null || !adapter.isEnabled) { toast("请先开启蓝牙"); return }
