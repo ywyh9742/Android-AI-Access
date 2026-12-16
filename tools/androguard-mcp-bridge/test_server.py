@@ -46,7 +46,7 @@ class BridgeSafetyTests(unittest.TestCase):
                 "max_lines": 10,
             })
             self.assertIn("BluetoothGatt", result["content"][0]["text"])
-            with self.assertRaises(FileNotFoundError):
+            with self.assertRaises(ValueError):
                 server._project_root("../outside")
             with self.assertRaises(ValueError):
                 server._read_source({"project_id": "demo", "relative_path": "../outside.txt"})
