@@ -2,6 +2,8 @@ package dev.feiyu.faar
 
 import android.app.Activity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.graphics.Color
 import android.view.View
 import android.widget.*
@@ -30,6 +32,9 @@ class CollaborationActivity : Activity() {
         FaarAppearance.applyWindow(this, p)
     }
     private val worker = Executors.newFixedThreadPool(4)
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var firstRoundTimeout: Runnable? = null
+    private var reviewTimeout: Runnable? = null
     private val activeConnections = ConcurrentHashMap.newKeySet<HttpURLConnection>()
     @Volatile private var destroyed = false
     private lateinit var root: LinearLayout
@@ -103,15 +108,27 @@ class CollaborationActivity : Activity() {
         if(selected.size<2) { toast("至少选择两个已配置模型"); return }
         if(selected.size>MAX_PARTICIPANTS) { toast("单次最多选择 $MAX_PARTICIPANTS 个模型，避免并发费用失控"); return }
         runButton.isEnabled=false
+        firstRoundTimeout?.let(mainHandler::removeCallbacks)
+        reviewTimeout?.let(mainHandler::removeCallbacks)
         rounds.text="第一轮：各 AI 正在独立分析……"
         outputs.clear()
         reviewStarted.set(false)
+        val firstTimeout = Runnable {
+            selected.forEach { id ->
+                if (outputs.putIfAbsent(id, "调用超时：120 秒内未返回，已跳过此模型。") == null) {
+                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
+                }
+            }
+            if (reviewStarted.compareAndSet(false, true)) beginReview(selected, prompt)
+        }
+        firstRoundTimeout = firstTimeout
+        mainHandler.postDelayed(firstTimeout, 120_000L)
         selected.forEach { id ->
             worker.execute {
                 val result=try { callModel(provider(id),"请独立分析以下任务，给出你的方案、依据、风险和不确定性。暂时不要假设其他 AI 的观点。\n\n任务：$prompt") }
                     catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
-                outputs[id]=result
-                runOnUiThread {
+                val accepted = outputs.putIfAbsent(id, result) == null
+                if (accepted) runOnUiThread {
                     if (!destroyed && !isFinishing && !isDestroyed) {
                         rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
                     }
@@ -123,6 +140,8 @@ class CollaborationActivity : Activity() {
 
     private fun beginReview(selected:List<String>,prompt:String) {
         if (destroyed || isFinishing || isDestroyed) return
+        firstRoundTimeout?.let(mainHandler::removeCallbacks)
+        firstRoundTimeout = null
         val first=outputs.toMap()
         val usable=first.filterValues { !it.startsWith("调用失败：") }
         if(usable.size<2) {
@@ -131,13 +150,35 @@ class CollaborationActivity : Activity() {
         }
         runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) rounds.text="第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n"+render(first) }
         val reviews=java.util.concurrent.ConcurrentHashMap<String,String>()
-        selected.filter { usable.containsKey(it) }.forEach { id ->
+        val reviewFinished = AtomicBoolean(false)
+        val reviewParticipants = selected.filter { usable.containsKey(it) }
+        val reviewDeadline = Runnable {
+            reviewParticipants.forEach { id ->
+                if (reviews.putIfAbsent(id, "复核超时：120 秒内未返回，已跳过此模型。") == null) {
+                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
+                }
+            }
+            if (reviews.size == reviewParticipants.size && reviewFinished.compareAndSet(false, true)) {
+                mainHandler.post {
+                    if (!destroyed && !isFinishing && !isDestroyed) {
+                        rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
+                        AuditLog.record(this, "多 AI 协作", "交叉讨论", "PARTIAL", "复核阶段达到 120 秒期限，未完成模型已跳过")
+                        runButton.isEnabled=true
+                    }
+                }
+            }
+        }
+        reviewTimeout = reviewDeadline
+        mainHandler.postDelayed(reviewDeadline, 120_000L)
+        reviewParticipants.forEach { id ->
             worker.execute {
                 val others=usable.filterKeys { it!=id }.entries.joinToString("\n\n") { "【${providerName(it.key)}】\n${it.value}" }
                 val reviewPrompt="原任务：$prompt\n\n其他 AI 的独立观点：\n$others\n\n请逐条评估这些观点：指出你同意和反对的内容、发现的漏洞或新证据需求，然后给出修订后的最终建议。不要为了达成一致而强行同意；无法确定的地方明确标注。"
                 val result=try { callModel(provider(id),reviewPrompt) } catch(e:Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
-                reviews[id]=result
-                if(reviews.size==usable.size) {
+                val accepted = reviews.putIfAbsent(id, result) == null
+                if(accepted && reviews.size==reviewParticipants.size && reviewFinished.compareAndSet(false,true)) {
+                    mainHandler.removeCallbacks(reviewDeadline)
+                    reviewTimeout = null
                     runOnUiThread {
                         if (!destroyed && !isFinishing && !isDestroyed) {
                             rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
@@ -221,6 +262,10 @@ class CollaborationActivity : Activity() {
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
     override fun onDestroy() {
         destroyed=true
+        firstRoundTimeout?.let(mainHandler::removeCallbacks)
+        reviewTimeout?.let(mainHandler::removeCallbacks)
+        firstRoundTimeout = null
+        reviewTimeout = null
         activeConnections.toList().forEach { it.disconnect() }
         activeConnections.clear()
         worker.shutdownNow()
