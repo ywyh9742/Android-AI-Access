@@ -152,6 +152,7 @@ class BleExplorerActivity : Activity() {
 
     private val scanCallback = object : ScanCallback() {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
+            if (!scanning || isFinishing || isDestroyed) return
             val device = result.device
             val address = try { device.address } catch (_: SecurityException) { return }
             if (!devices.containsKey(address)) {
@@ -164,7 +165,10 @@ class BleExplorerActivity : Activity() {
             }
         }
         override fun onScanFailed(errorCode: Int) {
-            runOnUiThread { scanning = false; addLine("扫描失败，Android 错误码：$errorCode") }
+            runOnUiThread {
+                stopScan()
+                if (!isFinishing && !isDestroyed) addLine("扫描失败，Android 错误码：$errorCode")
+            }
         }
     }
 
