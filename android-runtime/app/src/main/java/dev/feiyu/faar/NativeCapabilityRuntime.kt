@@ -15,7 +15,6 @@ object NativeCapabilityRuntime {
             bus.registerAdapter(AndroidInteractionAdapter())
             bus.registerAdapter(AndroidDeviceAdapter(context.applicationContext))
             bus.registerAdapter(BluetoothCapabilityAdapter(context.applicationContext))
-            VoiceOutputEngine.initialize(context.applicationContext)
             instance = bus
         }
     }
