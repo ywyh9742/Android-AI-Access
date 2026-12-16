@@ -165,6 +165,31 @@ test("FAAR latest-frame client reads timestamp and JPEG payload", async () => {
   }
 });
 
+test("FAAR latest-frame client rejects oversized JPEG declarations", async () => {
+  const server = net.createServer(socket => {
+    let auth = "";
+    socket.on("data", chunk => {
+      auth += chunk.toString("utf8");
+      const newline = auth.indexOf("\\n");
+      if (newline < 0) return;
+      assert.equal(auth.slice(0, newline), TEST_TOKEN);
+      const header = Buffer.alloc(12);
+      header.writeBigInt64BE(1n, 0);
+      header.writeInt32BE(4 * 1024 * 1024 + 1, 8);
+      socket.write(header);
+    });
+  });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const client = new FaarLocalClient({ token: TEST_TOKEN, framePort: server.address().port });
+  try {
+    await assert.rejects(client.latestFrame(), /invalid JPEG size/);
+  } finally {
+    client.close();
+    server.close();
+  }
+});
+
 test("FAAR latest-frame client rejects an empty frame", async () => {
   const server = net.createServer(socket => {
     let auth = "";
