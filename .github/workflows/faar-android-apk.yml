@@ -8,7 +8,7 @@ on:
       - ".github/workflows/faar-android-apk.yml"
 concurrency:
   group: faar-android-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
