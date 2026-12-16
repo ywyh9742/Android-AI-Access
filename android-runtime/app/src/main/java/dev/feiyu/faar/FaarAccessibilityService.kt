@@ -14,7 +14,7 @@ class FaarAccessibilityService:AccessibilityService() {
   @Volatile var active:FaarAccessibilityService?=null
    private set
   private fun automationAllowed(service: FaarAccessibilityService): Boolean {
-   val prefs = service.getSharedPreferences("faar_settings", MODE_PRIVATE)
+   val prefs = service.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
    return prefs.getBoolean("runtime_master_enabled", false) &&
     prefs.getBoolean("high_privilege_mode", false) &&
     prefs.getBoolean("allow_paired_automation", false)
