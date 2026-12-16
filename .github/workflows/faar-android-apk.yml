@@ -159,9 +159,10 @@ jobs:
           disable-linux-hw-accel: auto
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: timeout --signal=TERM --kill-after=30s 8m gradle --no-daemon --stacktrace -p android-runtime :app:connectedDebugAndroidTest
+          script: |
+            timeout --signal=TERM --kill-after=30s 8m gradle --no-daemon --stacktrace -p android-runtime :app:connectedDebugAndroidTest && touch android-runtime/app/build/faar-smoke-passed
       - name: Upload APK
-        if: steps.unit.outcome == 'success' && steps.lint.outcome == 'success' && steps.assemble.outcome == 'success' && steps.smoke.outcome == 'success'
+        if: steps.unit.outcome == 'success' && steps.lint.outcome == 'success' && steps.assemble.outcome == 'success' && hashFiles('android-runtime/app/build/faar-smoke-passed') != ''
         uses: actions/upload-artifact@v4
         with:
           name: FAAR-Android-Runtime-debug-apk
