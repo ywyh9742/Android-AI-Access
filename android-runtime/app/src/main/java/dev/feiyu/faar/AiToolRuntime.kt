@@ -249,13 +249,21 @@ object AiToolRuntime {
         val actionNames = mutableListOf<String>()
         val arguments = mutableListOf<JSONObject>()
         val dependencyIds = mutableListOf<Set<String>>()
+        val actionKeys = mutableSetOf<String>()
         for (index in 0 until steps.length()) {
             val item = steps.optJSONObject(index) ?: return invalid("第 ${index + 1} 步不是有效对象。")
+            val itemKeys = item.keys()
+            while (itemKeys.hasNext()) {
+                if (itemKeys.next() !in setOf("id", "action", "arguments", "dependsOn")) {
+                    return invalid("第 ${index + 1} 步包含未声明字段。")
+                }
+            }
             val id = item.optString("id", "").trim()
             val action = item.optString("action", "").trim()
             val args = item.optJSONObject("arguments") ?: JSONObject()
             if (id.isBlank() || id.length > 80 || id in ids) return invalid("步骤 ID 为空、过长或重复。")
             if (action !in allowedActions) return invalid("步骤 $id 使用了不支持的 Android 操作。")
+            if (!actionKeys.add(action + ":" + args.toString())) return invalid("步骤 $id 与同一计划中的其他步骤重复。")
             val rawDependencies = item.optJSONArray("dependsOn") ?: JSONArray()
             if (rawDependencies.length() > 6) return invalid("步骤 $id 的依赖数量超过上限。")
             val deps = linkedSetOf<String>()
