@@ -77,6 +77,8 @@ jobs:
           if-no-files-found: error
       - name: Run Android 16 emulator UI smoke tests
         timeout-minutes: 15
+        env:
+          ANDROID_I_WANT_MY_TCG: "yes"
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
