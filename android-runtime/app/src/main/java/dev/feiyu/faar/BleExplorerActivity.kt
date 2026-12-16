@@ -350,13 +350,6 @@ class BleExplorerActivity : Activity() {
             runOnUiThread { addLine("通知 ${characteristic.uuid}：${hex(characteristic.value)}") }
         }
 
-        @Deprecated("Deprecated by Android; retained for API 29 compatibility")
-        override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
-            if (g !== gatt) return
-            recordObservation(characteristic, value, "notify")
-            runOnUiThread { if (g === gatt && !isFinishing && !isDestroyed) addLine("通知 ${characteristic.uuid}：${hex(value)}") }
-        }
-
         // Android 13+ supplies the received bytes directly. Do not read the
         // mutable characteristic.value field here: it may already contain a
         // later notification by the time this callback is handled.
