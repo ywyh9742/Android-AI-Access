@@ -90,6 +90,50 @@ class NativeCapabilityBusTest {
     }
 
     @Test
+    fun permissionRevocationBlocksPreviouslyApprovedInvocation() {
+        var permissionState = PermissionState.GRANTED
+        val requirement = PermissionRequirement(
+            permissionId = "test.permission",
+            userFacingName = "Test permission",
+            explanation = "Needed for test",
+            state = PermissionState.GRANTED
+        )
+        val capability = controlCapability().copy(permissionRequirements = listOf(requirement))
+        val adapter = FakeAdapter(capability) {
+            it.copy(permissionRequirements = listOf(requirement.copy(state = permissionState)))
+        }
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val invocation = CapabilityInvocation("test.control", "tap")
+        val approval = bus.approve(invocation)
+
+        permissionState = PermissionState.NOT_GRANTED
+        val result = bus.invoke(invocation, approval)
+
+        assertEquals("PERMISSION_REQUIRED", result.errorCode)
+        assertEquals(0, adapter.invokeCount)
+    }
+
+    @Test
+    fun externalDataEgressRequiresExactApprovalEvenForReadCapability() {
+        val readCapability = controlCapability().copy(
+            access = CapabilityAccess.READ,
+            risk = RiskLevel.LOW
+        )
+        val adapter = FakeAdapter(readCapability)
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val invocation = CapabilityInvocation(
+            capabilityId = "test.control",
+            operation = "export_snapshot",
+            dataEgress = listOf(DataEgress("https://example.invalid", listOf("device_state")))
+        )
+
+        assertEquals("APPROVAL_REQUIRED", bus.invoke(invocation).errorCode)
+        val approval = bus.approve(invocation)
+        assertEquals(ExecutionStatus.COMPLETED, bus.invoke(invocation, approval).status)
+        assertEquals(1, adapter.invokeCount)
+    }
+
+    @Test
     fun registryDefensivelyCopiesNestedPermissionLists() {
         val requirements = mutableListOf(
             PermissionRequirement(
