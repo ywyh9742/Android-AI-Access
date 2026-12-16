@@ -190,13 +190,17 @@ class BridgeServer private constructor(private val context: Context) {
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
 
-    private fun voiceAllowed(): Boolean = masterEnabled() &&
+    private fun voiceAllowed(): Boolean = masterEnabled() && highPrivilegeEnabled() &&
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_voice", false)
 
-    private fun automationAllowed(): Boolean = masterEnabled() &&
+    private fun automationAllowed(): Boolean = masterEnabled() && highPrivilegeEnabled() &&
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_automation", false)
+
+    private fun highPrivilegeEnabled(): Boolean =
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("high_privilege_mode", false)
 
     private fun stopInternal() {
         running.set(false)
