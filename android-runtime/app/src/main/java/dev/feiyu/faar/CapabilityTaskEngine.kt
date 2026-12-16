@@ -105,7 +105,11 @@ class CapabilityTaskEngine(
                 // Approval UI stays on the caller thread; only the platform invocation is offloaded.
                 val approval = try { approvalProvider(step.invocation) } catch (_: Exception) { null }
                 if (approval == null) {
-                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "The required approval was not granted.", "APPROVAL_REQUIRED")
+                    stepResult = if (clock() >= stepDeadline) {
+                        CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Approval wait exceeded the step time limit.", "STEP_TIMEOUT")
+                    } else {
+                        CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "The required approval was not granted.", "APPROVAL_REQUIRED")
+                    }
                 } else if (cancellation.isCancelled()) {
                     stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "Task cancelled before approved execution.", "TASK_CANCELLED")
                 } else {
