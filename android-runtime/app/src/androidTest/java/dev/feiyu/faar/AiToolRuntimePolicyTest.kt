@@ -111,6 +111,49 @@ class AiToolRuntimePolicyTest {
         }
     }
 
+
+    @Test
+    fun deviceSnapshotIsNotReleasedWhenUserDeniesDataEgress() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        var confirmationRequested = false
+        val result = AiToolRuntime.execute(context, "device_get_snapshot", JSONObject()) { title, detail ->
+            confirmationRequested = true
+            assertTrue(title.contains("设备状态"))
+            assertTrue(detail.contains("发送给当前 AI 服务商"))
+            false
+        }
+        assertTrue(confirmationRequested)
+        assertEquals("NOT_STARTED", result.optString("status"))
+        assertEquals("USER_DENIED", result.optString("errorCode"))
+        assertTrue(result.optJSONObject("output")?.length() == 0)
+    }
+
+    @Test
+    fun bleSnapshotIsNotReleasedWhenUserDeniesDataEgress() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val previous = BleSessionStore.observationsJson
+        try {
+            BleSessionStore.observationsJson = JSONArray()
+                .put(JSONObject().put("uuid", "test").put("hex", "AA BB"))
+                .toString()
+            var confirmationRequested = false
+            val result = AiToolRuntime.execute(
+                context, "bluetooth_get_session_snapshot", JSONObject().put("maxObservations", 1)
+            ) { title, detail ->
+                confirmationRequested = true
+                assertTrue(title.contains("蓝牙数据"))
+                assertTrue(detail.contains("不会发送蓝牙 MAC 地址"))
+                false
+            }
+            assertTrue(confirmationRequested)
+            assertEquals("NOT_STARTED", result.optString("status"))
+            assertEquals("USER_DENIED", result.optString("errorCode"))
+            assertTrue(result.optJSONObject("output")?.length() == 0)
+        } finally {
+            BleSessionStore.observationsJson = previous
+        }
+    }
+
     private fun hasTool(tools: JSONArray, name: String): Boolean {
         for (index in 0 until tools.length()) {
             val item = tools.getJSONObject(index)
