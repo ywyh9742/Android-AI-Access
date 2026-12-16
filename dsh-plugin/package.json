@@ -9,7 +9,8 @@
     "index.js",
     "faar-local-client.mjs",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "bluetooth/"
   ],
   "engines": {
     "node": ">=20"
@@ -23,7 +24,7 @@
     "faar"
   ],
   "scripts": {
-    "test": "node --test test.mjs"
+    "test": "node --test test.mjs bluetooth.test.mjs"
   },
   "dependencies": {
     "@deepseek-ai/cordis": "latest",
