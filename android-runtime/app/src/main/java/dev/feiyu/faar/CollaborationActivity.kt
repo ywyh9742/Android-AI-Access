@@ -43,6 +43,11 @@ class CollaborationActivity : Activity() {
     private lateinit var runButton: Button
     private val checks = linkedMapOf<String, CheckBox>()
     private val outputs = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private val reviewOutputs = java.util.concurrent.ConcurrentHashMap<String, String>()
+    @Volatile private var activeSessionId: String? = null
+    @Volatile private var activePrompt: String = ""
+    @Volatile private var activeSelected: List<String> = emptyList()
+    @Volatile private var activeStage: String = "IDLE"
     // The last first-round worker can race with peers observing the completed map;
     // only one worker may schedule the cross-review phase.
     private val reviewStarted = AtomicBoolean(false)
@@ -96,109 +101,220 @@ class CollaborationActivity : Activity() {
             setTextColor(primary); setOnClickListener { startDiscussion() }
         }
         root.addView(runButton,LinearLayout.LayoutParams(-1,-2))
-        rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。",13f,muted)
+        rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。中断后可从本机加密检查点继续未完成模型。",13f,muted)
+        addButton("恢复上次协作",Color.rgb(54,73,105)) { restoreLastSession() }
         addButton("返回 FAAR",Color.rgb(54,73,105)) { finish() }
     }
 
     private fun startDiscussion() {
-        val prompt=task.text.toString().trim()
-        val selected=checks.filterValues { it.isChecked }.keys.toList()
-        if(prompt.isBlank()) { toast("请先填写讨论主题"); return }
-        if(prompt.length>20_000) { toast("单次讨论最多 20,000 个字符，请分段提交"); return }
-        if(selected.size<2) { toast("至少选择两个已配置模型"); return }
-        if(selected.size>MAX_PARTICIPANTS) { toast("单次最多选择 $MAX_PARTICIPANTS 个模型，避免并发费用失控"); return }
-        runButton.isEnabled=false
+        val prompt = task.text.toString().trim()
+        val selected = checks.filterValues { it.isChecked }.keys.toList()
+        if (prompt.isBlank()) { toast("请先填写讨论主题"); return }
+        if (prompt.length > 20_000) { toast("单次讨论最多 20,000 个字符，请分段提交"); return }
+        if (selected.size < 2) { toast("至少选择两个已配置模型"); return }
+        if (selected.size > MAX_PARTICIPANTS) { toast("单次最多选择 $MAX_PARTICIPANTS 个模型，避免并发费用失控"); return }
+
+        activeSessionId = UUID.randomUUID().toString()
+        activePrompt = prompt
+        activeSelected = selected
+        activeStage = "FIRST_ROUND"
+        outputs.clear()
+        reviewOutputs.clear()
+        reviewStarted.set(false)
         firstRoundTimeout?.let(mainHandler::removeCallbacks)
         reviewTimeout?.let(mainHandler::removeCallbacks)
-        rounds.text="第一轮：各 AI 正在独立分析……"
-        outputs.clear()
-        reviewStarted.set(false)
+        persistSession()
+        launchFirstRound(selected, prompt)
+    }
+
+    private fun launchFirstRound(selected: List<String>, prompt: String) {
+        if (destroyed || isFinishing || isDestroyed) return
+        runButton.isEnabled = false
+        val pending = selected.filterNot { outputs.containsKey(it) }
+        rounds.text = "第一轮：各 AI 正在独立分析……\n已恢复 ${outputs.size}/${selected.size} 个已保存结果。"
+        if (pending.isEmpty()) {
+            if (reviewStarted.compareAndSet(false, true)) beginReview(selected, prompt)
+            return
+        }
         val firstTimeout = Runnable {
-            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
-            selected.forEach { id ->
+            pending.forEach { id ->
                 if (outputs.putIfAbsent(id, "调用超时：120 秒内未返回，已跳过此模型。") == null) {
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
                 }
             }
+            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
+            persistSession()
             if (reviewStarted.compareAndSet(false, true)) beginReview(selected, prompt)
         }
         firstRoundTimeout = firstTimeout
         mainHandler.postDelayed(firstTimeout, 120_000L)
-        selected.forEach { id ->
+
+        pending.forEach { id ->
             worker.execute {
-                val result=try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
-                    catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
+                val result = try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
+                    catch (e: Exception) { "调用失败：${e.message ?: "未知错误"}" }
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
-                // Publish the final normalized value atomically. Publishing raw output
-                // first allowed the last worker to trigger cross-review before this
-                // worker replaced it with the normalized handoff.
                 val accepted = outputs.putIfAbsent(id, normalized) == null
                 if (accepted) {
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                    persistSession()
                 }
                 if (accepted) runOnUiThread {
                     if (!destroyed && !isFinishing && !isDestroyed) {
-                        rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
+                        rounds.text = "第一轮进度：${outputs.size}/${selected.size}\n" +
+                            outputs.entries.joinToString("\n\n") { (key, value) -> "【${providerName(key)}】\n$value" }
                     }
                 }
-                if(outputs.size==selected.size && !destroyed && reviewStarted.compareAndSet(false,true)) beginReview(selected,prompt)
+                if (selected.all { outputs.containsKey(it) } && !destroyed && reviewStarted.compareAndSet(false, true)) {
+                    beginReview(selected, prompt)
+                }
             }
         }
     }
 
-    private fun beginReview(selected:List<String>,prompt:String) {
+    private fun beginReview(selected: List<String>, prompt: String) {
         if (destroyed || isFinishing || isDestroyed) return
         firstRoundTimeout?.let(mainHandler::removeCallbacks)
         firstRoundTimeout = null
-        val first=outputs.toMap()
-        val usable=first.filterValues { !it.startsWith("调用失败：") && !it.startsWith("调用超时：") }
-        if(usable.size<2) {
-            runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) { runButton.isEnabled=true; rounds.text="可用回答不足两个，无法进行交叉讨论。\n\n"+render(first); AuditLog.record(this, "多 AI 协作", "交叉讨论", "FAILED", "可用模型不足两个") } }
+        activeStage = "SECOND_ROUND"
+        persistSession()
+        val first = outputs.toMap()
+        val usable = first.filterValues { !it.startsWith("调用失败：") && !it.startsWith("调用超时：") }
+        if (usable.size < 2) {
+            activeStage = "COMPLETED"
+            persistSession()
+            runOnUiThread {
+                if (!destroyed && !isFinishing && !isDestroyed) {
+                    runButton.isEnabled = true
+                    rounds.text = "可用回答不足两个，无法进行交叉讨论。\n\n" + render(first)
+                    AuditLog.record(this, "多 AI 协作", "交叉讨论", "FAILED", "可用模型不足两个")
+                }
+            }
             return
         }
-        runOnUiThread { if (!destroyed && !isFinishing && !isDestroyed) rounds.text="第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n"+render(first) }
-        val reviews=java.util.concurrent.ConcurrentHashMap<String,String>()
-        val reviewFinished = AtomicBoolean(false)
         val reviewParticipants = selected.filter { usable.containsKey(it) }
+        val pending = reviewParticipants.filterNot { reviewOutputs.containsKey(it) }
+        if (pending.isEmpty()) {
+            finishReview(first, usable.size, reviewParticipants)
+            return
+        }
+        runOnUiThread {
+            if (!destroyed && !isFinishing && !isDestroyed) {
+                rounds.text = "第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n" + render(first) +
+                    if (reviewOutputs.isEmpty()) "" else "\n\n已恢复的第二轮结果\n\n" + render(reviewOutputs)
+            }
+        }
+        val reviewFinished = AtomicBoolean(false)
         val reviewDeadline = Runnable {
-            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
-            reviewParticipants.forEach { id ->
-                if (reviews.putIfAbsent(id, "复核超时：120 秒内未返回，已跳过此模型。") == null) {
+            pending.forEach { id ->
+                if (reviewOutputs.putIfAbsent(id, "复核超时：120 秒内未返回，已跳过此模型。") == null) {
                     try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
                 }
             }
-            if (reviews.size == reviewParticipants.size && reviewFinished.compareAndSet(false, true)) {
-                mainHandler.post {
-                    if (!destroyed && !isFinishing && !isDestroyed) {
-                        rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
-                        AuditLog.record(this, "多 AI 协作", "交叉讨论", "PARTIAL", "复核阶段达到 120 秒期限，未完成模型已跳过")
-                        runButton.isEnabled=true
-                    }
-                }
+            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
+            persistSession()
+            if (reviewParticipants.all { reviewOutputs.containsKey(it) } && reviewFinished.compareAndSet(false, true)) {
+                finishReview(first, usable.size, reviewParticipants, partial = true)
             }
         }
         reviewTimeout = reviewDeadline
         mainHandler.postDelayed(reviewDeadline, 120_000L)
-        reviewParticipants.forEach { id ->
+        pending.forEach { id ->
             worker.execute {
-                val others=usable.filterKeys { it!=id }.entries.joinToString("\n\n") { "【${providerName(it.key)}】\n${it.value}" }
-                val reviewPrompt=CollaborationEvidence.reviewPrompt(prompt, others)
-                val result=try { callModel(provider(id),reviewPrompt) } catch(e:Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
+                val others = usable.filterKeys { it != id }.entries.joinToString("\n\n") {
+                    "【${providerName(it.key)}】\n${it.value}"
+                }
+                val reviewPrompt = CollaborationEvidence.reviewPrompt(prompt, others)
+                val result = try { callModel(provider(id), reviewPrompt) }
+                    catch (e: Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
                 val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)
-                val accepted = reviews.putIfAbsent(id, handoff) == null
-                if (accepted) try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
-                if(accepted && reviews.size==reviewParticipants.size && reviewFinished.compareAndSet(false,true)) {
-                    mainHandler.removeCallbacks(reviewDeadline)
-                    reviewTimeout = null
-                    runOnUiThread {
-                        if (!destroyed && !isFinishing && !isDestroyed) {
-                            rounds.text="讨论完成 · 第一轮独立观点\n\n"+render(first)+"\n\n第二轮 · 交叉质疑与修订\n\n"+render(reviews)
-                            AuditLog.record(this, "多 AI 协作", "交叉讨论", "COMPLETED", "参与模型=${selected.size}; 可用模型=${usable.size}; 复核完成=${reviews.size}")
-                            runButton.isEnabled=true
-                        }
-                    }
+                val accepted = reviewOutputs.putIfAbsent(id, handoff) == null
+                if (accepted) {
+                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                    persistSession()
+                }
+                if (accepted && reviewParticipants.all { reviewOutputs.containsKey(it) } &&
+                    reviewFinished.compareAndSet(false, true)) {
+                    finishReview(first, usable.size, reviewParticipants)
                 }
             }
+        }
+    }
+
+    private fun finishReview(
+        first: Map<String, String>,
+        usableCount: Int,
+        participants: List<String>,
+        partial: Boolean = false
+    ) {
+        reviewTimeout?.let(mainHandler::removeCallbacks)
+        reviewTimeout = null
+        activeStage = "COMPLETED"
+        persistSession()
+        runOnUiThread {
+            if (!destroyed && !isFinishing && !isDestroyed) {
+                rounds.text = "讨论完成 · 第一轮独立观点\n\n" + render(first) +
+                    "\n\n第二轮 · 交叉质疑与修订\n\n" + render(reviewOutputs)
+                AuditLog.record(
+                    this, "多 AI 协作", "交叉讨论",
+                    if (partial) "PARTIAL" else "COMPLETED",
+                    "参与模型=${activeSelected.size}; 可用模型=$usableCount; 复核完成=${participants.size}"
+                )
+                runButton.isEnabled = true
+            }
+        }
+    }
+
+    private fun persistSession() {
+        val sessionId = activeSessionId ?: return
+        if (activePrompt.isBlank() || activeSelected.size !in 2..MAX_PARTICIPANTS ||
+            activeStage !in setOf("FIRST_ROUND", "SECOND_ROUND", "COMPLETED")) return
+        try {
+            CollaborationSessionStore.save(this, CollaborationSessionSnapshot(
+                sessionId = sessionId,
+                prompt = activePrompt,
+                selectedProviders = activeSelected,
+                firstRound = outputs.toMap(),
+                secondRound = reviewOutputs.toMap(),
+                stage = activeStage,
+                updatedAtEpochMs = System.currentTimeMillis()
+            ))
+        } catch (error: Exception) {
+            try { AuditLog.record(this, "多 AI 协作", "检查点保存", "FAILED", error.message ?: "encrypted checkpoint unavailable") } catch (_: Exception) { }
+        }
+    }
+
+    private fun restoreLastSession() {
+        val saved = CollaborationSessionStore.load(this)
+        if (saved == null) {
+            toast("没有可恢复的本机协作记录。")
+            return
+        }
+        activeSessionId = saved.sessionId
+        activePrompt = saved.prompt
+        activeSelected = saved.selectedProviders
+        activeStage = saved.stage
+        outputs.clear()
+        outputs.putAll(saved.firstRound)
+        reviewOutputs.clear()
+        reviewOutputs.putAll(saved.secondRound)
+        task.setText(saved.prompt)
+        checks.forEach { (id, check) -> check.isChecked = id in saved.selectedProviders }
+        reviewStarted.set(saved.stage != "FIRST_ROUND")
+        val ageMinutes = ((System.currentTimeMillis() - saved.updatedAtEpochMs).coerceAtLeast(0L) / 60_000L)
+        rounds.text = "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\n\n第一轮\n" +
+            render(outputs) + if (reviewOutputs.isEmpty()) "" else "\n\n第二轮\n" + render(reviewOutputs)
+        if (saved.stage == "COMPLETED") {
+            runButton.isEnabled = true
+            return
+        }
+        runButton.isEnabled = false
+        if (saved.stage == "FIRST_ROUND") {
+            reviewStarted.set(false)
+            launchFirstRound(saved.selectedProviders, saved.prompt)
+        } else {
+            reviewStarted.set(true)
+            beginReview(saved.selectedProviders, saved.prompt)
         }
     }
 
