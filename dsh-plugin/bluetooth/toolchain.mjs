@@ -23,7 +23,7 @@ export async function bluetoothToolchainStatus(run) {
 }
 
 function redactBluetoothAddresses(value) {
-  return value.replace(/\\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\\b/gi, '[REDACTED_BLUETOOTH_ADDRESS]')
+  return value.replace(/\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b/gi, '[REDACTED_BLUETOOTH_ADDRESS]')
 }
 
 export async function analyzeBluetoothCapture(capturePath, run) {
