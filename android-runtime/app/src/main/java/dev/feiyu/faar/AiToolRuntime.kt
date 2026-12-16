@@ -271,7 +271,7 @@ object AiToolRuntime {
             steps = compiled.mapIndexed { index, item ->
                 CapabilityTaskStep("step-${index + 1}", item.invocation)
             },
-            timeoutMs = 300_000L
+            timeoutMs = 180_000L
         )
         val compiledByInvocation = compiled.associateBy { it.invocation }
         val taskResult = try {
