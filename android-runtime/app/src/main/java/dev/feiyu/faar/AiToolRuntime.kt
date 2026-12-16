@@ -24,7 +24,7 @@ object AiToolRuntime {
             "Speak Chinese text using Android's native TextToSpeech engine and the current system audio route (speaker or paired Bluetooth audio). Only use when the user explicitly asks for spoken output. Each utterance requires user confirmation.",
             speechSchema())
         addOpenAiTool(tools, "android_speak_stop",
-            "Immediately stop current FAAR Android TTS playback. This is a safe stop operation and does not need confirmation.",
+            "Stop current FAAR Android TTS playback. FAAR will request a one-time confirmation before stopping the audio.",
             emptyObjectSchema())
         addOpenAiTool(tools, "bluetooth_get_session_snapshot",
             "Read recent BLE services and observations already collected in FAAR, including bounded local protocol triage (standard UUID labels, access properties and unknown UUID counts). Local analysis runs before model interpretation. This does not scan, connect or write to a device.",
