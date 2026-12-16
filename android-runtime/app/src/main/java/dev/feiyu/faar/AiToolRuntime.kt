@@ -31,6 +31,11 @@ object AiToolRuntime {
                 "Request opening a supported Android Settings page. The user must confirm each operation.",
                 enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
         }
+        if (canReadScreen(context)) {
+            addOpenAiTool(tools, "screen_get_ui_snapshot",
+                "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
+                emptyObjectSchema())
+        }
         if (canControlGestures(context)) {
             addOpenAiTool(tools, "android_tap",
                 "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
@@ -53,6 +58,11 @@ object AiToolRuntime {
                 .put("input_schema", fn.getJSONObject("parameters")))
         }
         return tools
+    }
+
+    fun canReadScreen(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return prefs.getBoolean("runtime_master_enabled", false) && FaarAccessibilityService.active != null
     }
 
     fun canControlGestures(context: Context): Boolean {
@@ -95,6 +105,18 @@ object AiToolRuntime {
                     .put("status", "COMPLETED")
                     .put("summary", "Read the current screen capture session state.")
                     .put("output", JSONObject().put("active", ProjectionService.isRunning))
+                "screen_get_ui_snapshot" -> {
+                    if (!canReadScreen(context)) {
+                        resultJson("NOT_STARTED", "Enable the FAAR master switch and Android accessibility service first.", JSONObject(), "PERMISSION_REQUIRED")
+                    } else if (!confirm("读取当前屏幕结构", "FAAR 将读取当前前台窗口的可访问性节点。密码框和可编辑输入内容会被隐藏；请确认当前屏幕没有不希望发送给 AI 的私人信息。")) {
+                        try { AuditLog.record(context, "本机 AI", "screen_get_ui_snapshot", "DENIED", "用户拒绝读取屏幕结构") } catch (_: Exception) { }
+                        resultJson("NOT_STARTED", "The user denied this one-time screen read.", JSONObject(), "USER_DENIED")
+                    } else {
+                        val snapshot = FaarAccessibilityService.snapshotUi()
+                        try { AuditLog.record(context, "本机 AI", "screen_get_ui_snapshot", if (snapshot.optBoolean("available")) "COMPLETED" else "FAILED", snapshot.optString("reason", "visible UI snapshot")) } catch (_: Exception) { }
+                        resultJson(if (snapshot.optBoolean("available")) "COMPLETED" else "FAILED", "Returned a bounded accessibility snapshot; editable and password fields are redacted.", snapshot, if (snapshot.optBoolean("available")) null else snapshot.optString("reason", "UI_SNAPSHOT_UNAVAILABLE"))
+                    }
+                }
                 "accessibility_get_status" -> {
                     val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
                     JSONObject()
