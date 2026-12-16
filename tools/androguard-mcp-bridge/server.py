@@ -261,7 +261,7 @@ def _decompile_apk(args: dict[str, Any]) -> dict[str, Any]:
         "status": "COMPLETED",
         "projectId": project_id,
         "fileCount": len(files),
-        "outputPath": str(destination),
+        "outputFolder": project_id,
         "stdout": (completed.stdout or "")[-1000:],
         "stderr": (completed.stderr or "")[-1000:],
     }
