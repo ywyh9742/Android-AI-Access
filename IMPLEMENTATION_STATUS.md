@@ -14,7 +14,7 @@ This file separates working code from partial integrations and product proposals
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
 | AI providers | Stored provider profiles and Android Keystore-backed API key storage | Endpoint compatibility varies |
 | AI chat | OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent; 180s overall request deadline; one-time file-content egress approval | Tool calling only when provider supports the matching protocol |
-| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; reviewed action batches now run through the dependency-aware planner as a bounded sequential graph | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
+| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; provider tool batches run sequentially and model-authored 1–6-step Android DAGs run through the dependency-aware planner | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
 | Gestures | Tap/swipe through AccessibilityService with FAAR gates | In-app AI also requires per-operation confirmation and user-supplied exact coordinates |
@@ -80,11 +80,11 @@ Per the delivery instruction, no physical-device test is required or planned. CI
 ## Delivery order
 
 1. Keep the current runtime stable; repair concrete lifecycle, memory, permission and transport defects first.
-2. Finish BLE AI orchestration with read-only operations and explicit confirmation.
-3. Add Share Intent + SAF intake with preview and outbound-data consent.
-4. Add action previews and verifiable task outcomes.
-5. Improve collaboration/handoff/audit.
-6. Build the signed, isolated extension ecosystem only after its trust boundary is testable.
+2. Complete the consolidated Android CI gate and publish the verified APK artifact.
+3. Verify the DSH plugin artifact/package and provide its installable archive; real DSH/proot installation remains device-side.
+4. Keep BLE native-only: specialist rardex capture analysis first, then AI interpretation; user manually operates scan/connect/read/notify.
+5. Continue only the remaining audit-coverage and task-state observability gaps. Do not add automatic replay/rollback of device actions.
+6. Defer third-party executable plugin loading; the product requires the responsibility disclaimer, not an official catalogue or signer hierarchy.
 
 No project files or features are removed as part of this work without separate explicit approval.
 
@@ -96,7 +96,7 @@ No project files or features are removed as part of this work without separate e
 - Eligible tasks execute in topological waves. A failed prerequisite blocks only its dependent tasks; unrelated branches continue. Every actual invocation still passes through the existing capability bus, live permission checks, exact-invocation approval and task deadlines.
 - Added JVM tests for dependency ordering, independent-branch continuation, cycle rejection and unknown-dependency rejection.
 - Exposed the engine through `NativeCapabilityRuntime.planEngine()`.
-- Boundary: this is a tested orchestration foundation, not yet an AI-generated JSON plan parser or user-facing task board. `AiToolRuntime.executeControlPlan` still compiles its existing fixed tool allowlist into one sequential task. Model-generated dependency graphs, dynamic capability selection, persisted task state, pause/resume and rollback remain pending.
+- Boundary: the native planner is now wired to the `android_execute_dag` model tool (1–6 fixed Android actions) with complete graph preflight, whole-plan preview, per-step approval and topological execution. Dynamic capability discovery, durable task-state recovery, pause/resume for in-flight device actions and compensating rollback remain pending; in-flight control actions are deliberately not auto-replayed after process death.
 
 
 ## Reuse of maintained Android libraries (2026-12-17)
@@ -104,14 +104,14 @@ No project files or features are removed as part of this work without separate e
 The Android app module now declares these upstream dependencies so Gradle can resolve and package them:
 
 - Nordic Android BLE Library `no.nordicsemi.android:ble:2.11.0` (BSD-3-Clause): use its serialized GATT operation queue, connection lifecycle and coroutine/Flow APIs when extracting the current BLE screen into a session controller. The existing native BLE code remains in place until that adapter is implemented and verified.
-- ML Kit Chinese Text Recognition `com.google.mlkit:text-recognition-chinese:16.0.1`: bundled on-device OCR model, avoiding a runtime dependency on Google Play Services model downloads. OCR integration and size/performance verification remain pending.
-- PdfBox-Android `com.tom-roush:pdfbox-android:2.0.27.0` (Apache-2.0): local PDF text extraction. Initialization, bounded parsing and tests remain pending.
+- ML Kit Chinese Text Recognition `com.google.mlkit:text-recognition-chinese:16.0.1`: bundled on-device OCR model, avoiding a runtime dependency on Google Play Services model downloads. Local OCR is integrated with bounded decode size and deadline; provider-native vision payloads are separately size-bounded.
+- PdfBox-Android `com.tom-roush:pdfbox-android:2.0.27.0` (Apache-2.0): local PDF text extraction. Initialization and bounded parsing are integrated; latest Android CI validates compilation and regression tests.
 
 Reuse decisions:
 - Google ADK for Kotlin is a viable framework, but it would introduce a second agent runtime and Google/Gemini-oriented integration into an existing provider-agnostic FAAR runtime. Do not replace the current runtime wholesale; selectively borrow patterns or add an adapter only if a concrete gap remains.
 - DroidAgent/Aether are complete applications, not drop-in libraries. Their MIT-licensed architecture and UX can be studied, but copying entire app layers would create duplicate chat, permissions and tool execution systems.
 - No general Android plugin framework is being added as a security shortcut. APK pluginization frameworks commonly rely on framework hooks and broad compatibility assumptions; they do not provide the isolated, permissioned execution boundary FAAR requires. Keep the extension sandbox as a separately designed security workstream.
-- Dependency declarations alone do not mean the features are integrated. Build, license notices, actual adapter wiring and tests must pass before marking these capabilities complete.
+- Dependency declarations alone do not mean a feature is integrated. ML Kit OCR and PdfBox parsing are wired; Nordic BLE Library remains unused by the active native GATT implementation and is not required for the current single-owner design.
 
 
 ## Local PDF and image OCR intake (2026-12-17)
@@ -120,7 +120,7 @@ Reuse decisions:
 - PDF text extraction is local via PdfBox-Android, capped at 8 MiB and 30 pages; encrypted, empty/scanned-only, and overlong documents are rejected with a user-visible explanation.
 - JPEG/PNG/WebP/BMP images are locally decoded and passed to the bundled Chinese ML Kit recognizer. Input is capped at 8 MiB and 20 megapixels, downscaled to a maximum 2048-pixel edge, and OCR waits at most 15 seconds. Bitmap and recognizer resources are released in `finally` blocks.
 - Extracted content remains local until the existing per-message provider-specific egress consent is accepted. Audit events continue to record only MIME type and byte count, not extracted content.
-- Multi-file batching is now supported with a maximum of 5 files, 16 MiB aggregate input and 20,000 aggregate extracted characters. Image visual/multimodal payloads (as opposed to OCR text) and dedicated parser instrumentation tests remain incomplete. OCR and PDF dependencies are integrated; the current Android CI run is the validation gate for the latest changes.
+- Multi-file batching is now supported with a maximum of 5 files, 16 MiB aggregate input and 20,000 aggregate extracted characters. Images additionally produce bounded JPEG vision payloads for OpenAI-compatible, Anthropic and Gemini endpoints after local OCR; payload builders and aggregate image limits have unit coverage. OCR and PDF dependencies are integrated; the current Android CI run is the validation gate for the latest changes.
 
 - Chat attachment staging is in-memory and expires after 10 minutes; the staged text and one-message consent are cleared on expiry or successful send. No persistent file cache is created.
 
@@ -153,7 +153,7 @@ Reuse decisions:
 
 - Image attachments are still decoded locally first. FAAR performs bounded local OCR, then produces a JPEG vision payload (max 1536 px longest edge, 1 MiB per image, 3 MiB compressed-image aggregate) before any network request.
 - The existing one-message egress confirmation now states that compressed image content and OCR text will be sent to the selected provider. No image bytes are placed in conversation history; only the text/OCR attachment summary is retained. Staged image bytes retain the existing 10-minute in-memory TTL and are cleared after successful send.
-- OpenAI-compatible chat completions receive data-URI image_url content parts; Anthropic Messages receives base64 image blocks. Vision support still depends on the selected provider/model; non-vision endpoints may reject the request.
+- OpenAI-compatible chat completions receive data-URI image_url content parts; Anthropic Messages receives base64 image blocks; Gemini generateContent receives inlineData parts. Vision support still depends on the selected provider/model; non-vision endpoints may reject the request.
 - Added provider payload-builder tests and independent compressed-image batch bounds. Earlier image-path CI attempts were superseded/cancelled while later work landed; final Android validation remains pending.
 - Local OCR failure no longer discards an otherwise valid image; the compressed image can still be sent after explicit consent.
 
@@ -171,7 +171,7 @@ Reuse decisions:
 - The whole dependency graph is previewed, every operation is individually approved, and the existing CapabilityPlanEngine executes topological waves. A failed prerequisite blocks only its dependants; independent branches continue. Existing simple Android tool batches retain their sequential dependency behavior.
 - Added Gemini helper unit tests. Existing CapabilityPlanEngine tests cover independent-branch continuation, prerequisite ordering, cycle rejection, unknown dependencies and whole-plan preflight.
 - The authenticated FAAR command bridge now starts independently of screen projection, so paired DSH agents can access explicitly authorized native capabilities without requiring screen recording. Screen video remains a separate user-authorized session.
-- A follow-up Android build/test run is required after the Gemini, DAG and BLE bridge changes; no APK is claimed from the cancelled intermediate runs.
+- A consolidated Android 16 CI run is now checking the Gemini, DAG, BLE explorer, encrypted collaboration checkpoint and image payload paths. No APK is claimed until unit tests, lint and assemble all pass and the APK artifact is uploaded.
 
 
 - Reverse-engineering report output redacts raw Bluetooth MAC addresses before any AI handoff. Capture inputs are limited to rardex-supported btsnoop/log/snoop formats; generic pcap/pcapng files are rejected rather than being falsely treated as parsed.
