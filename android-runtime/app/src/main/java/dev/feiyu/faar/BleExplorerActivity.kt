@@ -433,6 +433,8 @@ class BleExplorerActivity : Activity() {
 
     private fun armConnectionTimeout(target: BluetoothGatt) {
         clearConnectionTimeout()
+        // A fast device may connect before connectGatt returns to the caller.
+        if (BleSessionStore.connected || target !== gatt) return
         val timeout = Runnable {
             if (target === gatt) {
                 gatt = null; pendingGattOperation = null
