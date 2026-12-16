@@ -3,7 +3,7 @@ import path from 'node:path'
 
 const TOOL_NAMES = ['rardex', 'tshark', 'jadx', 'apktool', 'binwalk', 'ghidraRun', 'btmon']
 const MAX_CAPTURE_BYTES = 128 * 1024 * 1024
-const MAX_REPORT_BYTES = 3 * 1024 * 1024
+const MAX_REPORT_BYTES = 512 * 1024
 
 export async function bluetoothToolchainStatus(run) {
   const tools = await Promise.all(TOOL_NAMES.map(async name => {
@@ -41,7 +41,7 @@ export async function analyzeBluetoothCapture(capturePath, run) {
   for (const args of commands) {
     const label = args.slice(0, 2).join(' ')
     try {
-      const output = await run('rardex', args, { timeoutMs: 45000, maxBytes: MAX_REPORT_BYTES })
+      const output = await run('rardex', args, { timeoutMs: 30000, maxBytes: MAX_REPORT_BYTES })
       reports.push({ tool: 'rardex', command: label, status: 'completed', output: output.toString('utf8') })
     } catch (error) {
       reports.push({ tool: 'rardex', command: label, status: 'unavailable-or-failed', error: String(error.message || error).slice(0, 1200) })
@@ -52,7 +52,7 @@ export async function analyzeBluetoothCapture(capturePath, run) {
 
   let tsharkReport
   try {
-    const output = await run('tshark', ['-r', absolutePath, '-q', '-z', 'io,phs'], { timeoutMs: 45000, maxBytes: MAX_REPORT_BYTES })
+    const output = await run('tshark', ['-r', absolutePath, '-q', '-z', 'io,phs'], { timeoutMs: 30000, maxBytes: MAX_REPORT_BYTES })
     tsharkReport = { status: 'completed', output: output.toString('utf8') }
   } catch (error) {
     tsharkReport = { status: 'not-available-or-failed', error: String(error.message || error).slice(0, 1200) }
