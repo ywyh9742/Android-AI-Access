@@ -47,7 +47,7 @@ object McpHttpClient {
         for (index in 0 until minOf(tools.length(), MAX_TOOLS)) {
             val item = tools.optJSONObject(index) ?: continue
             val name = item.optString("name").trim()
-            if (!name.matches(Regex("[A-Za-z0-9_.-]{1,128}"))) continue
+            if (!validToolName(name)) continue
             val schema = item.optJSONObject("inputSchema") ?: JSONObject()
                 .put("type", "object").put("properties", JSONObject())
             if (schema.length() == 0 || schema.toString().length > MAX_SCHEMA_CHARS) continue
@@ -60,7 +60,7 @@ object McpHttpClient {
     }
 
     fun callTool(endpoint: String, token: String, name: String, arguments: JSONObject): JSONObject {
-        require(name.matches(Regex("[A-Za-z0-9_.-]{1,128}"))) { "MCP 工具名称无效。" }
+        require(validToolName(name)) { "MCP 工具名称无效。" }
         require(arguments.toString().length <= 32 * 1024) { "MCP 工具参数超过 32 KiB。" }
         val params = JSONObject()
             .put("name", name)
@@ -85,6 +85,16 @@ object McpHttpClient {
             .put("summary", text.ifBlank { "MCP 工具已返回结果。" })
             .put("isError", result.optBoolean("isError"))
             .put("structuredContent", result.optJSONObject("structuredContent") ?: JSONObject())
+    }
+
+    private fun validToolName(name: String): Boolean =
+        name.isNotBlank() && name.length <= 128 && name.none { it.isISOControl() }
+
+    private fun encodeHeaderName(name: String): String {
+        val trimmed = name.trim()
+        if (trimmed.all { it.code in 0x21..0x7e }) return trimmed
+        val encoded = android.util.Base64.encodeToString(trimmed.toByteArray(Charsets.UTF_8), android.util.Base64.NO_WRAP)
+        return "=?base64?$encoded?="
     }
 
     private fun clientMetadata() = JSONObject()
@@ -119,7 +129,7 @@ object McpHttpClient {
             connection.setRequestProperty("Accept", "application/json, text/event-stream")
             connection.setRequestProperty("MCP-Protocol-Version", PROTOCOL_VERSION)
             connection.setRequestProperty("Mcp-Method", method)
-            if (!name.isNullOrBlank()) connection.setRequestProperty("Mcp-Name", name)
+            if (!name.isNullOrBlank()) connection.setRequestProperty("Mcp-Name", encodeHeaderName(name))
             if (token.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer $token")
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val status = connection.responseCode
