@@ -44,6 +44,7 @@ object McpConnectorStore {
         McpHttpClient.validateEndpoint(endpoint)
         require(name.isNotBlank() && name.length <= 80) { "连接器名称长度必须在 1 到 80 个字符之间。" }
         require(tools.size <= 50) { "单个 MCP 服务器最多缓存 50 个工具。" }
+        require(token.length <= 4096) { "MCP Bearer Token 超过 4 KiB。" }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val ids = prefs.getStringSet("ids", emptySet()).orEmpty().toMutableSet()
         require(id in ids || ids.size < MAX_CONNECTORS) { "最多配置 5 个 MCP 连接器。" }
