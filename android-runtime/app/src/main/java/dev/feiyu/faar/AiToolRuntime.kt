@@ -204,7 +204,7 @@ object AiToolRuntime {
                             state == null -> resultJson("NOT_STARTED", "Capability is not registered.", JSONObject(), "CAPABILITY_NOT_FOUND")
                             state.capability.access != CapabilityAccess.READ ->
                                 resultJson("NOT_STARTED", "This is a CONTROL capability. Use its dedicated approval-aware tool or android_execute_dag; generic invocation cannot control devices.", JSONObject(), "CONTROL_REQUIRES_APPROVAL")
-                            !confirm("读取安卓原生能力", "能力：\${state.capability.title} (\${capabilityId})\n操作：\${operation}\n参数：\${JSONObject(input)}\n读取结果会返回当前 AI 模型。") -> {
+                            !confirm("读取安卓原生能力", "能力：${state.capability.title} (${capabilityId})\n操作：${operation}\n参数：${JSONObject(input)}\n读取结果会返回当前 AI 模型。") -> {
                                 try { AuditLog.record(context, "本机 AI", "native_capability_invoke", "DENIED", "用户拒绝读取原生能力") } catch (_: Exception) { }
                                 resultJson("NOT_STARTED", "The user declined this native data read.", JSONObject(), "USER_DENIED")
                             }
