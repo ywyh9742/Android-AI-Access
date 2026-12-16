@@ -4,6 +4,19 @@
 
 The Bluetooth research engine is an AI-assisted capability-discovery subsystem. It helps an agent understand what a user-owned Bluetooth device exposes, investigate vendor-specific behavior, and build evidence-backed adapters. "Not shown in the vendor app" must not be treated as "impossible", and the engine must not claim every device can be fully controlled.
 
+## Specialist-tools-first workflow
+
+FAAR must not send every raw Bluetooth task directly to an LLM. The DSH host first checks for established specialist tools and runs them against user-supplied evidence:
+
+1. **rardex** is the primary Bluetooth capture parser. It extracts HCI/L2CAP/ATT/GATT and RFCOMM/SPP structure, reconstructs GATT handle mappings, audits headset profiles, and infers packet framing from captured samples.
+2. **tshark / Wireshark dissectors** provide an independent protocol-hierarchy and packet-analysis pass when installed.
+3. **JADX / apktool** are available for a later Android vendor-app static-analysis stage.
+4. **binwalk / Ghidra** are available for a later firmware-analysis stage, only when the user supplies firmware they are authorized to inspect.
+
+The plugin exposes `faar_bt_toolchain_status` to detect available tools and `faar_bt_analyze_capture` to run rardex first, followed by optional tshark. Only the resulting structured reports are handed to AI. AI then correlates results, labels observed/derived/hypothesized/unknown facts, investigates unresolved fields, and proposes the next experiment. Missing specialist tools are reported; the model must not pretend it ran them or replace their output with guesses.
+
+This stage is offline and read-only. It does not scan, pair, connect, write to, or modify a Bluetooth device. Tool availability is host-dependent; detection does not mean a tool has been installed automatically.
+
 ## First integrated slice
 
 This branch adds a deterministic analysis core to the DSH plugin:
@@ -18,7 +31,7 @@ A byte offset that changes during an experiment is only a candidate field, not a
 
 ## AI autonomy model
 
-The DSH agent supplies the reasoning loop around these tools:
+After specialist parsers have produced their reports, the DSH agent supplies the reasoning loop around the remaining unknowns:
 1. Collect a baseline inventory and device/firmware identity.
 2. Form one falsifiable hypothesis at a time.
 3. Ask the user to perform one reversible action in the vendor app, or run an explicitly authorized read/notify observation.
