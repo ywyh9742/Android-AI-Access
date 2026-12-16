@@ -26,6 +26,33 @@ object GeminiApi {
         return parts
     }
 
+    private val supportedSchemaKeys = setOf("type", "description", "enum", "items", "properties", "required", "nullable", "format")
+
+    private fun geminiSchema(source: JSONObject): JSONObject {
+        val target = JSONObject()
+        val keys = source.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            if (key !in supportedSchemaKeys) continue
+            when (key) {
+                "properties" -> {
+                    val properties = source.optJSONObject(key) ?: JSONObject()
+                    val cleaned = JSONObject()
+                    val propertyKeys = properties.keys()
+                    while (propertyKeys.hasNext()) {
+                        val property = propertyKeys.next()
+                        cleaned.put(property, geminiSchema(properties.optJSONObject(property) ?: JSONObject()))
+                    }
+                    target.put(key, cleaned)
+                }
+                "items" -> target.put(key, geminiSchema(source.optJSONObject(key) ?: JSONObject()))
+                "type" -> target.put(key, source.optString(key).uppercase())
+                else -> target.put(key, source.opt(key))
+            }
+        }
+        return target
+    }
+
     fun functionDeclarations(openAiTools: JSONArray): JSONArray {
         val declarations = JSONArray()
         for (index in 0 until openAiTools.length()) {
@@ -33,7 +60,7 @@ object GeminiApi {
             declarations.put(JSONObject()
                 .put("name", function.optString("name"))
                 .put("description", function.optString("description"))
-                .put("parameters", function.optJSONObject("parameters") ?: JSONObject().put("type", "object").put("properties", JSONObject())))
+                .put("parameters", geminiSchema(function.optJSONObject("parameters") ?: JSONObject().put("type", "object").put("properties", JSONObject()))))
         }
         return declarations
     }
