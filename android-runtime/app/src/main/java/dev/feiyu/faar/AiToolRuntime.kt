@@ -155,7 +155,16 @@ object AiToolRuntime {
             val approval = bus.approve(invocation)
             bus.invoke(invocation, approval)
         } catch (error: IllegalArgumentException) {
-            return resultJson("NOT_STARTED", error.message ?: "Invalid operation.", JSONObject(), "INVALID_INVOCATION")
+            val detail = error.message ?: "Invalid operation."
+            val permissionBlocked = detail.contains("permission", ignoreCase = true) ||
+                detail.contains("NEEDS_PERMISSION", ignoreCase = true) ||
+                detail.contains("not available", ignoreCase = true)
+            return resultJson(
+                "NOT_STARTED",
+                detail,
+                JSONObject(),
+                if (permissionBlocked) "PERMISSION_REQUIRED" else "INVALID_INVOCATION"
+            )
         } catch (error: IllegalStateException) {
             return resultJson("NOT_STARTED", error.message ?: "Permission or capability unavailable.", JSONObject(), "PERMISSION_REQUIRED")
         }
