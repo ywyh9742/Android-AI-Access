@@ -372,15 +372,37 @@ class CollaborationActivity : Activity() {
                 .put("max_tokens", 1024)
                 .put("system", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。")
                 .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
-            gemini -> JSONObject()
-                .put("systemInstruction", JSONObject().put("parts", JSONArray().put(JSONObject()
-                    .put("text", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。")))
-                .put("contents", JSONArray().put(JSONObject().put("role", "user")
-                    .put("parts", GeminiApi.contentParts(prompt))))
-                .put("generationConfig", JSONObject().put("maxOutputTokens", 1024))
-            else -> JSONObject().put("model",p.model).put("max_tokens",1024).put("messages",JSONArray()
-                .put(JSONObject().put("role","system").put("content","你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
-                .put(JSONObject().put("role","user").put("content",prompt)))
+            gemini -> {
+                val systemInstruction = JSONObject().put(
+                    "parts",
+                    JSONArray().put(
+                        JSONObject().put(
+                            "text",
+                            "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"
+                        )
+                    )
+                )
+                JSONObject()
+                    .put("systemInstruction", systemInstruction)
+                    .put(
+                        "contents",
+                        JSONArray().put(
+                            JSONObject()
+                                .put("role", "user")
+                                .put("parts", GeminiApi.contentParts(prompt))
+                        )
+                    )
+                    .put("generationConfig", JSONObject().put("maxOutputTokens", 1024))
+            }
+            else -> JSONObject()
+                .put("model", p.model)
+                .put("max_tokens", 1024)
+                .put(
+                    "messages",
+                    JSONArray()
+                        .put(JSONObject().put("role", "system").put("content", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
+                        .put(JSONObject().put("role", "user").put("content", prompt))
+                )
         }
         return try {
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
