@@ -83,7 +83,7 @@ class BluetoothCapabilityAdapter(context: Context) : NativeCapabilityAdapter {
         return CapabilityInvocationResult(
             ExecutionStatus.COMPLETED,
             "已返回用户采集的 BLE GATT 元数据和有限数量的数据样本。",
-            output = mapOf("snapshot" to BleSessionStore.snapshot().toString())
+            output = mapOf("snapshot" to BleSessionController.snapshot().toString())
         )
     }
 
