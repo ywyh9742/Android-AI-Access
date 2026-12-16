@@ -97,4 +97,20 @@ class CapabilityPlanEngineTest {
         assertEquals(CapabilityPlanStatus.INVALID, result.status)
         assertTrue(adapter.calls.isEmpty())
     }
+
+    @Test
+    fun rejectsInvalidLaterTaskBeforeAnyEarlierTaskCanDispatch() {
+        val adapter = Adapter(listOf(capability("a"), capability("b")))
+        val engine = CapabilityPlanEngine(CapabilityTaskEngine(
+            NativeCapabilityBus().apply { registerAdapter(adapter) }
+        ))
+        val invalid = task("second", "b").copy(timeoutMs = 0L)
+        val result = engine.execute(CapabilityPlan("preflight", listOf(
+            CapabilityPlanNode(task("first", "a")),
+            CapabilityPlanNode(invalid, setOf("first"))
+        )), approvalProvider = { null })
+
+        assertEquals(CapabilityPlanStatus.INVALID, result.status)
+        assertTrue(adapter.calls.isEmpty())
+    }
 }
