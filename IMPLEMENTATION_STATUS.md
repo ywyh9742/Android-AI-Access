@@ -96,3 +96,18 @@ No project files or features are removed as part of this work without separate e
 - Added JVM tests for dependency ordering, independent-branch continuation, cycle rejection and unknown-dependency rejection.
 - Exposed the engine through `NativeCapabilityRuntime.planEngine()`.
 - Boundary: this is a tested orchestration foundation, not yet an AI-generated JSON plan parser or user-facing task board. `AiToolRuntime.executeControlPlan` still compiles its existing fixed tool allowlist into one sequential task. Model-generated dependency graphs, dynamic capability selection, persisted task state, pause/resume and rollback remain pending.
+
+
+## Reuse of maintained Android libraries (2026-12-17)
+
+The Android app module now declares these upstream dependencies so Gradle can resolve and package them:
+
+- Nordic Android BLE Library `no.nordicsemi.android:ble:2.11.0` (BSD-3-Clause): use its serialized GATT operation queue, connection lifecycle and coroutine/Flow APIs when extracting the current BLE screen into a session controller. The existing native BLE code remains in place until that adapter is implemented and verified.
+- ML Kit Chinese Text Recognition `com.google.mlkit:text-recognition-chinese:16.0.1`: bundled on-device OCR model, avoiding a runtime dependency on Google Play Services model downloads. OCR integration and size/performance verification remain pending.
+- PdfBox-Android `com.tom-roush:pdfbox-android:2.0.27.0` (Apache-2.0): local PDF text extraction. Initialization, bounded parsing and tests remain pending.
+
+Reuse decisions:
+- Google ADK for Kotlin is a viable framework, but it would introduce a second agent runtime and Google/Gemini-oriented integration into an existing provider-agnostic FAAR runtime. Do not replace the current runtime wholesale; selectively borrow patterns or add an adapter only if a concrete gap remains.
+- DroidAgent/Aether are complete applications, not drop-in libraries. Their MIT-licensed architecture and UX can be studied, but copying entire app layers would create duplicate chat, permissions and tool execution systems.
+- No general Android plugin framework is being added as a security shortcut. APK pluginization frameworks commonly rely on framework hooks and broad compatibility assumptions; they do not provide the isolated, permissioned execution boundary FAAR requires. Keep the extension sandbox as a separately designed security workstream.
+- Dependency declarations alone do not mean the features are integrated. Build, license notices, actual adapter wiring and tests must pass before marking these capabilities complete.
