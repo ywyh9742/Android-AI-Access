@@ -64,7 +64,9 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
         supportedOutput = "battery, thermal, memory, storage, network, displayRotation"
     )
 
-    private fun appLaunchCapability() = AndroidCapability(
+    private fun appLaunchCapability(): AndroidCapability {
+        val gate = intentControlGate()
+        return AndroidCapability(
         id = APP_LAUNCH,
         title = "启动指定应用",
         description = "通过 Android 启动 Intent 打开用户指定的应用；不支持强制停止、清除数据或静默安装。",
@@ -73,12 +75,17 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
         access = CapabilityAccess.CONTROL,
         risk = RiskLevel.MODERATE,
         reversibility = Reversibility.UNKNOWN,
-        availability = CapabilityAvailability.AVAILABLE,
+        permissionRequirements = listOf(gate.permission),
+        availability = if (gate.allowed) CapabilityAvailability.AVAILABLE else CapabilityAvailability.NEEDS_PERMISSION,
+        availabilityReason = gate.reason,
         supportedInput = "packageName",
         supportedOutput = "launchRequested"
     )
+    }
 
-    private fun settingsIntentCapability() = AndroidCapability(
+    private fun settingsIntentCapability(): AndroidCapability {
+        val gate = intentControlGate()
+        return AndroidCapability(
         id = SETTINGS_INTENT,
         title = "打开系统设置页面",
         description = "将用户带到受支持的 Android 设置页面，由用户自行确认和修改。",
@@ -87,10 +94,44 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
         access = CapabilityAccess.CONTROL,
         risk = RiskLevel.LOW,
         reversibility = Reversibility.REVERSIBLE,
-        availability = CapabilityAvailability.AVAILABLE,
+        permissionRequirements = listOf(gate.permission),
+        availability = if (gate.allowed) CapabilityAvailability.AVAILABLE else CapabilityAvailability.NEEDS_PERMISSION,
+        availabilityReason = gate.reason,
         supportedInput = "page: app|wifi|bluetooth|display|sound",
         supportedOutput = "settingsActivityRequested"
     )
+    }
+
+    private data class IntentControlGate(
+        val allowed: Boolean,
+        val permission: PermissionRequirement,
+        val reason: String?
+    )
+
+    private fun intentControlGate(): IntentControlGate {
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val master = prefs.getBoolean("runtime_master_enabled", false)
+        val highPrivilege = prefs.getBoolean("high_privilege_mode", false)
+        val individuallyAllowed = prefs.getBoolean("allow_ai_intents", false)
+        val allowed = master && highPrivilege && individuallyAllowed
+        val reason = when {
+            !master -> "请先开启 FAAR 总开关。"
+            !highPrivilege -> "请先解锁高权限模式。"
+            !individuallyAllowed -> "请在控制中心单独允许 AI 启动应用与打开系统设置。"
+            else -> null
+        }
+        return IntentControlGate(
+            allowed,
+            PermissionRequirement(
+                permissionId = "faar.ai.intents",
+                userFacingName = "AI 应用与系统设置操作",
+                explanation = "需要总开关、高权限模式和单项授权同时开启；每次操作仍需用户确认。",
+                kind = PermissionKind.OPTIONAL_PRIVILEGED,
+                state = if (allowed) PermissionState.GRANTED else PermissionState.NOT_GRANTED
+            ),
+            reason
+        )
+    }
 
     private fun deviceSnapshot(): Map<String, String> {
         val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
@@ -115,15 +156,35 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
             @Suppress("DEPRECATION")
             (context.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.rotation
         }
-        val batteryPct = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        val thermal = if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus.toString() else "unsupported"
+        val batteryPctRaw = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val batteryPct = if (batteryPctRaw in 0..100) batteryPctRaw.toString() else "unknown"
+        val batteryStatusRaw = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
+        val batteryStatus = when (batteryStatusRaw) {
+            BatteryManager.BATTERY_STATUS_CHARGING -> "charging"
+            BatteryManager.BATTERY_STATUS_DISCHARGING -> "discharging"
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "not_charging"
+            BatteryManager.BATTERY_STATUS_FULL -> "full"
+            else -> "unknown"
+        }
+        val thermal = if (Build.VERSION.SDK_INT >= 29) when (power.currentThermalStatus) {
+            PowerManager.THERMAL_STATUS_NONE -> "none"
+            PowerManager.THERMAL_STATUS_LIGHT -> "light"
+            PowerManager.THERMAL_STATUS_MODERATE -> "moderate"
+            PowerManager.THERMAL_STATUS_SEVERE -> "severe"
+            PowerManager.THERMAL_STATUS_CRITICAL -> "critical"
+            PowerManager.THERMAL_STATUS_EMERGENCY -> "emergency"
+            PowerManager.THERMAL_STATUS_SHUTDOWN -> "shutdown"
+            else -> "unknown"
+        } else "unsupported"
         return mapOf(
-            "batteryPercent" to batteryPct.toString(),
-            "charging" to (battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS) == BatteryManager.BATTERY_STATUS_CHARGING).toString(),
+            "batteryPercent" to batteryPct,
+            "batteryStatus" to batteryStatus,
+            "charging" to (batteryStatus == "charging").toString(),
             "thermalStatus" to thermal,
             "memoryAvailableBytes" to memory.availMem.toString(),
             "memoryLow" to memory.lowMemory.toString(),
             "storageAvailableBytes" to stat.availableBytes.toString(),
+            "storageScope" to "app_internal",
             "networkTransport" to transport,
             "networkValidated" to (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true).toString(),
             "displayRotation" to rotation.toString()
