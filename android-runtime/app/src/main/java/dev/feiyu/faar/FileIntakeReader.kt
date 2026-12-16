@@ -101,7 +101,7 @@ object FileIntakeReader {
         val actual = context.contentResolver.getType(uri)?.substringBefore(';')?.trim()?.lowercase()
         val declared = declaredMimeType?.substringBefore(';')?.trim()?.lowercase()
         val mime = actual?.takeIf { it != "application/octet-stream" } ?: declared ?: actual ?: inferMimeType(name)
-        require(mime in supportedMimeTypes) { "暂不支持该文件类型（" + mime + "）。目前支持文本、PDF 和常见图片。" }
+        require(mime in supportedMimeTypes) { "暂不支持该文件类型（" + mime + "）。目前支持文本、Java/Kotlin/Smali、APK 静态分析、PDF 和常见图片。" }
         require(declaredSize < 0L || declaredSize <= MAX_BYTES) { "文本文件超过 256 KiB 上限，已拒绝读取。" }
         val bytes = readBounded(context, uri, MAX_BYTES)
         val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
