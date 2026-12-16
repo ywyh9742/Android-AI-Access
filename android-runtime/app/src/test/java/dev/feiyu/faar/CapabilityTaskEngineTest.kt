@@ -141,7 +141,7 @@ class CapabilityTaskEngineTest {
 
         val result = CapabilityTaskEngine(bus).execute(
             task,
-            approvalProvider = { Thread.sleep(2_000L); bus.approve(it) }
+            approvalProvider = { invocation ->\n                val deadline = System.nanoTime() + 2_000_000_000L\n                while (System.nanoTime() < deadline) Thread.yield() // Deliberately ignores interruption to model a stuck UI/provider.\n                bus.approve(invocation)\n            }
         )
 
         assertEquals(CapabilityTaskStatus.TIMED_OUT, result.status)
