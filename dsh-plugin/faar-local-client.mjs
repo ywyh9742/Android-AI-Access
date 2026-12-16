@@ -106,6 +106,7 @@ export class FaarLocalClient extends EventEmitter {
   }
 
   status() { return this.command("status"); }
+  bluetoothSnapshot() { return this.command("bluetoothSnapshot"); }
   tap(x, y) { return this.command("tap", { x, y }); }
   swipe(x1, y1, x2, y2, durationMs = 350) {
     return this.command("swipe", { x1, y1, x2, y2, durationMs });
