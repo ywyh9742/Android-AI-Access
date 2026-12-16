@@ -279,6 +279,7 @@ class AiChatActivity : Activity() {
 
         var toolRounds = 0
         var totalToolCalls = 0
+        val controlCallsSeen = mutableSetOf<String>()
         while (true) {
             if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
                 throw InterruptedException("AI request cancelled")
@@ -317,10 +318,13 @@ class AiChatActivity : Activity() {
                     val id = call.optString("id", "tool_${toolRounds}_${totalToolCalls}")
                     val args = call.optJSONObject("input") ?: JSONObject()
                     updateProgress("AI 正在调用工具：$name")
-                    val result = if (totalToolCalls >= 6) {
-                        JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
-                    } else {
-                        AiToolRuntime.execute(this, name, args) { title, detail ->
+                    val actionKey = "$name:${args}"
+                    val result = when {
+                        name.startsWith("android_") && !controlCallsSeen.add(actionKey) ->
+                            JSONObject().put("status", "NOT_STARTED").put("summary", "相同控制操作在本轮已请求过，已阻止重复执行。").put("errorCode", "DUPLICATE_CONTROL_CALL")
+                        totalToolCalls >= 6 ->
+                            JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
+                        else -> AiToolRuntime.execute(this, name, args) { title, detail ->
                             confirmToolInvocation(title, detail)
                         }
                     }
@@ -354,10 +358,13 @@ class AiChatActivity : Activity() {
                         }
                     } catch (_: Exception) { JSONObject() }
                     updateProgress("AI 正在调用工具：$name")
-                    val result = if (totalToolCalls >= 6) {
-                        JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
-                    } else {
-                        AiToolRuntime.execute(this, name, args) { title, detail ->
+                    val actionKey = "$name:${args}"
+                    val result = when {
+                        name.startsWith("android_") && !controlCallsSeen.add(actionKey) ->
+                            JSONObject().put("status", "NOT_STARTED").put("summary", "相同控制操作在本轮已请求过，已阻止重复执行。").put("errorCode", "DUPLICATE_CONTROL_CALL")
+                        totalToolCalls >= 6 ->
+                            JSONObject().put("status", "LIMIT_REACHED").put("summary", "本轮最多允许 6 次工具调用。")
+                        else -> AiToolRuntime.execute(this, name, args) { title, detail ->
                             confirmToolInvocation(title, detail)
                         }
                     }
