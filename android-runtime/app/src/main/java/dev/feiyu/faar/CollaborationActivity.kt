@@ -129,7 +129,9 @@ class CollaborationActivity : Activity() {
                 val result=try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
                     catch(e:Exception) { "调用失败：${e.message ?: "未知错误"}" }
                 val accepted = outputs.putIfAbsent(id, result) == null
-                if (accepted) {\n                    outputs[id] = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)\n                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }\n                }
+                if (accepted) {
+                    outputs[id] = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
+                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }\n                }
                 if (accepted) runOnUiThread {
                     if (!destroyed && !isFinishing && !isDestroyed) {
                         rounds.text="第一轮进度：${outputs.size}/${selected.size}\n"+outputs.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
@@ -178,7 +180,8 @@ class CollaborationActivity : Activity() {
                 val others=usable.filterKeys { it!=id }.entries.joinToString("\n\n") { "【${providerName(it.key)}】\n${it.value}" }
                 val reviewPrompt=CollaborationEvidence.reviewPrompt(prompt, others)
                 val result=try { callModel(provider(id),reviewPrompt) } catch(e:Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
-                val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)\n                val accepted = reviews.putIfAbsent(id, handoff) == null
+                val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)
+                val accepted = reviews.putIfAbsent(id, handoff) == null
                 if (accepted) try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                 if(accepted && reviews.size==reviewParticipants.size && reviewFinished.compareAndSet(false,true)) {
                     mainHandler.removeCallbacks(reviewDeadline)
