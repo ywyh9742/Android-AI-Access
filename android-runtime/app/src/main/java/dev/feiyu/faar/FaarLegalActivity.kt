@@ -94,7 +94,7 @@ class FaarLegalActivity : Activity() {
         })
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(button("返回了解 FAAR", accent) { renderIntro() })
+        root.addView(button("返回", accent) { renderIntro() })
         setContentView(root)
         root.requestApplyInsets()
     }
