@@ -1,0 +1,203 @@
+package dev.feiyu.faar
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Only exposes fixed, registered FAAR capabilities to model tool-calling.
+ * No model-provided code, shell commands, arbitrary intents or BLE writes run here.
+ */
+object AiToolRuntime {
+    fun openAiTools(context: Context): JSONArray {
+        val tools = JSONArray()
+        addOpenAiTool(tools, "device_get_snapshot",
+            "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
+            emptyObjectSchema())
+        addOpenAiTool(tools, "bluetooth_get_session_snapshot",
+            "Read recent BLE services and observations that the user already collected in FAAR. This does not scan, connect or write to a device.",
+            objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
+        addOpenAiTool(tools, "screen_get_session_status",
+            "Check whether the user-authorized screen capture session is currently active. Does not start capture or read pixels.",
+            emptyObjectSchema())
+        addOpenAiTool(tools, "accessibility_get_status",
+            "Read whether FAAR accessibility service and its operation gates are enabled. Does not perform gestures or read the UI tree.",
+            emptyObjectSchema())
+        if (canControlIntents(context)) {
+            addOpenAiTool(tools, "android_app_launch",
+                "Request launch of a user-specified Android package. Never guess a package name; ask the user if it was not provided.",
+                objectSchema("packageName", "string", "Exact Android package name supplied by the user.", required = true))
+            addOpenAiTool(tools, "android_settings_open",
+                "Request opening a supported Android Settings page. The user must confirm each operation.",
+                enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
+        }
+        return tools
+    }
+
+    fun anthropicTools(context: Context): JSONArray {
+        val openAi = openAiTools(context)
+        val tools = JSONArray()
+        for (index in 0 until openAi.length()) {
+            val fn = openAi.getJSONObject(index).getJSONObject("function")
+            tools.put(JSONObject()
+                .put("name", fn.getString("name"))
+                .put("description", fn.getString("description"))
+                .put("input_schema", fn.getJSONObject("parameters")))
+        }
+        return tools
+    }
+
+    fun canControlIntents(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return prefs.getBoolean("runtime_master_enabled", false) &&
+            prefs.getBoolean("high_privilege_mode", false) &&
+            prefs.getBoolean("allow_ai_intents", false)
+    }
+
+    fun execute(
+        context: Context,
+        name: String,
+        arguments: JSONObject,
+        confirm: (title: String, detail: String) -> Boolean
+    ): JSONObject {
+        return try {
+            when (name) {
+                "device_get_snapshot" -> {
+                    val result = NativeCapabilityRuntime.initialize(context).invoke(
+                        CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot")
+                    )
+                    resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+                }
+                "bluetooth_get_session_snapshot" -> {
+                    val limit = arguments.optInt("maxObservations", 12).coerceIn(1, 20)
+                    JSONObject()
+                        .put("status", "COMPLETED")
+                        .put("summary", "Returned user-collected BLE session data only; no radio operation was started.")
+                        .put("output", BleSessionStore.snapshot(limit))
+                }
+                "screen_get_session_status" -> JSONObject()
+                    .put("status", "COMPLETED")
+                    .put("summary", "Read the current screen capture session state.")
+                    .put("output", JSONObject().put("active", ProjectionService.isRunning))
+                "accessibility_get_status" -> {
+                    val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                    JSONObject()
+                        .put("status", "COMPLETED")
+                        .put("summary", "Read current accessibility and FAAR operation gates.")
+                        .put("output", JSONObject()
+                            .put("serviceEnabled", FaarAccessibilityService.active != null)
+                            .put("masterEnabled", prefs.getBoolean("runtime_master_enabled", false))
+                            .put("highPrivilegeEnabled", prefs.getBoolean("high_privilege_mode", false))
+                            .put("automationAllowed", prefs.getBoolean("allow_paired_automation", false)))
+                }
+                "android_app_launch" -> {
+                    val packageName = arguments.optString("packageName", "").trim()
+                    if (packageName.isBlank()) {
+                        resultJson("NOT_STARTED", "A packageName is required.", JSONObject(), "INVALID_INVOCATION")
+                    } else {
+                        executeApprovedIntent(
+                            context,
+                            "android.app.launch",
+                            CapabilityInvocation(AndroidDeviceAdapter.APP_LAUNCH, "launch", target = packageName),
+                            "启动指定应用",
+                            "目标应用包名：$packageName",
+                            confirm
+                        )
+                    }
+                }
+                "android_settings_open" -> {
+                    val page = arguments.optString("page", "").trim()
+                    val pageLabel = when (page) {
+                        "app" -> "FAAR 应用详情"
+                        "wifi" -> "Wi-Fi 设置"
+                        "bluetooth" -> "蓝牙设置"
+                        "display" -> "显示设置"
+                        "sound" -> "声音设置"
+                        else -> ""
+                    }
+                    if (pageLabel.isBlank()) {
+                        resultJson("NOT_STARTED", "Unsupported Settings page.", JSONObject(), "INVALID_INVOCATION")
+                    } else {
+                        executeApprovedIntent(
+                            context,
+                            "android.settings.open",
+                            CapabilityInvocation(AndroidDeviceAdapter.SETTINGS_INTENT, "open", input = mapOf("page" to page)),
+                            "打开系统设置",
+                            "目标页面：$pageLabel",
+                            confirm
+                        )
+                    }
+                }
+                else -> resultJson("FAILED", "Tool is not registered.", JSONObject(), "TOOL_NOT_FOUND")
+            }
+        } catch (error: Exception) {
+            resultJson("FAILED", error.message ?: "Tool execution failed.", JSONObject(), "TOOL_EXECUTION_FAILED")
+        }
+    }
+
+    private fun executeApprovedIntent(
+        context: Context,
+        toolName: String,
+        invocation: CapabilityInvocation,
+        title: String,
+        detail: String,
+        confirm: (String, String) -> Boolean
+    ): JSONObject {
+        if (!canControlIntents(context)) {
+            return resultJson("NOT_STARTED", "Enable the FAAR master switch, high privilege mode and local AI intent permission first.", JSONObject(), "PERMISSION_REQUIRED")
+        }
+        if (!confirm(title, detail)) {
+            AuditLog.record(context, "本机 AI", toolName, "DENIED", "用户拒绝了单次操作确认")
+            return resultJson("NOT_STARTED", "The user denied this one-time operation.", JSONObject(), "USER_DENIED")
+        }
+        val bus = NativeCapabilityRuntime.initialize(context)
+        val approval = bus.approve(invocation)
+        val result = bus.invoke(invocation, approval)
+        AuditLog.record(context, "本机 AI", toolName, result.status.name, result.errorCode ?: result.summary)
+        return resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+    }
+
+    private fun resultJson(status: String, summary: String, output: JSONObject, errorCode: String? = null) =
+        JSONObject()
+            .put("status", status)
+            .put("summary", summary)
+            .put("output", output)
+            .put("errorCode", errorCode ?: JSONObject.NULL)
+
+    private fun addOpenAiTool(target: JSONArray, name: String, description: String, parameters: JSONObject) {
+        target.put(JSONObject()
+            .put("type", "function")
+            .put("function", JSONObject()
+                .put("name", name)
+                .put("description", description)
+                .put("parameters", parameters)))
+    }
+
+    private fun emptyObjectSchema() = JSONObject()
+        .put("type", "object")
+        .put("properties", JSONObject())
+        .put("additionalProperties", false)
+
+    private fun objectSchema(
+        key: String,
+        type: String,
+        description: String,
+        required: Boolean
+    ) = JSONObject()
+        .put("type", "object")
+        .put("properties", JSONObject().put(key, JSONObject()
+            .put("type", type)
+            .put("description", description)))
+        .put("required", if (required) JSONArray().put(key) else JSONArray())
+        .put("additionalProperties", false)
+
+    private fun enumObjectSchema(key: String, values: List<String>, description: String) =
+        JSONObject()
+            .put("type", "object")
+            .put("properties", JSONObject().put(key, JSONObject()
+                .put("type", "string")
+                .put("enum", JSONArray(values))
+                .put("description", description)))
+            .put("required", JSONArray().put(key))
+            .put("additionalProperties", false)
+}
