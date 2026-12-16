@@ -202,6 +202,7 @@ class FaarControlCenterActivity : Activity() {
                 if (!checked) {
                     prefs.edit().putBoolean("allow_paired_automation", false)
                         .putBoolean("allow_paired_voice", false)
+                        .putBoolean("allow_ai_intents", false)
                         .putBoolean("high_privilege_mode", false).apply()
                     VoiceOutputEngine.shutdown()
                     stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
@@ -296,7 +297,13 @@ class FaarControlCenterActivity : Activity() {
         card(if (hasAi()) "管理 AI 接入" else "配置 AI 服务", "从模型厂商获取 API Key，填写服务地址和模型；以后可随时修改或添加服务") {
             startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
         }
-        card("AI 聊天", "使用已配置模型进行对话、设备状态分析与任务规划；当前聊天不直接执行设备操作") {
+        consentRow(
+            "允许本机 AI 启动应用与打开系统设置",
+            "仅允许模型请求启动指定应用或打开受支持的设置页；每次执行前都会显示具体目标并等待你确认。",
+            "allow_ai_intents",
+            getSharedPreferences("faar_settings", MODE_PRIVATE)
+        )
+        card("AI 聊天", "使用已配置模型分析设备状态，并在你授权后请求受控的应用或设置操作") {
             startActivity(Intent(this, AiChatActivity::class.java))
         }
         section("AI 工具", "使用模型对话或多 AI 协作。")
@@ -511,7 +518,11 @@ class FaarControlCenterActivity : Activity() {
                 } else if (checked) {
                     android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
                         .setTitle("确认授权")
-                        .setMessage(detail + "\n\n只对已配对且可信的 Agent 生效。")
+                        .setMessage(detail + if (key == "allow_ai_intents") {
+                            "\n\n仅供 FAAR 本机 AI 使用；每次实际操作仍需单独确认。"
+                        } else {
+                            "\n\n只对已配对且可信的 Agent 生效。"
+                        })
                         .setPositiveButton("允许") { _, _ ->
                             prefs.edit().putBoolean(key, true).apply()
                             if (key == "allow_paired_voice") VoiceOutputEngine.initialize(this@FaarControlCenterActivity)
