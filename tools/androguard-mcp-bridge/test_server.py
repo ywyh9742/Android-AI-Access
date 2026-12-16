@@ -1,0 +1,77 @@
+import base64
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import server
+
+
+class BridgeSafetyTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name).resolve()
+        self.apk_root = self.root / "apks"
+        self.output_root = self.root / "projects"
+        self.apk_root.mkdir()
+        self.output_root.mkdir()
+        self.apk = self.apk_root / "sensor.apk"
+        self.apk.write_bytes(b"not-a-real-apk")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_apk_lookup_is_confined_to_input_root(self):
+        with patch.object(server, "APK_ROOT", self.apk_root):
+            self.assertEqual(server._safe_apk("sensor.apk"), self.apk)
+            with self.assertRaises(ValueError):
+                server._safe_apk("../sensor.apk")
+            with self.assertRaises(ValueError):
+                server._safe_apk("sensor.txt")
+            with self.assertRaises(FileNotFoundError):
+                server._safe_apk(str(self.apk))
+
+    def test_project_lookup_and_source_read_are_confined(self):
+        project = self.output_root / "demo"
+        project.mkdir()
+        source = project / "src" / "BleDevice.java"
+        source.parent.mkdir()
+        source.write_text("class BleDevice { BluetoothGatt gatt; }", encoding="utf-8")
+        with patch.object(server, "OUTPUT_ROOT", self.output_root):
+            self.assertEqual(server._project_root("demo"), project)
+            result = server._read_source({
+                "project_id": "demo",
+                "relative_path": "src/BleDevice.java",
+                "start_line": 1,
+                "max_lines": 10,
+            })
+            self.assertIn("BluetoothGatt", result["content"][0]["text"])
+            with self.assertRaises(FileNotFoundError):
+                server._project_root("../outside")
+            with self.assertRaises(ValueError):
+                server._read_source({"project_id": "demo", "relative_path": "../outside.txt"})
+
+    def test_source_search_is_literal_and_bounded(self):
+        project = self.output_root / "demo"
+        project.mkdir()
+        (project / "BleDevice.java").write_text(
+            "BluetoothGatt connection;\nBluetoothDevice device;\n", encoding="utf-8"
+        )
+        with patch.object(server, "OUTPUT_ROOT", self.output_root):
+            result = server._search_bluetooth_source({"project_id": "demo", "query": "BluetoothGatt"})
+        self.assertEqual(result["structuredContent"]["matches"][0]["line"], 1)
+        self.assertIn("BluetoothGatt", result["content"][0]["text"])
+
+    def test_mcp_name_header_base64_roundtrip(self):
+        value = "工具/蓝牙"
+        encoded = base64.b64encode(value.encode("utf-8")).decode("ascii")
+        self.assertEqual(server._decode_name("=?base64?" + encoded + "?="), value)
+        self.assertEqual(server._decode_name("search_bluetooth_source"), "search_bluetooth_source")
+
+    def test_only_fixed_tools_are_advertised(self):
+        names = {tool["name"] for tool in server.TOOLS}
+        self.assertEqual(names, set(server.HANDLERS))
+
+
+if __name__ == "__main__":
+    unittest.main()
