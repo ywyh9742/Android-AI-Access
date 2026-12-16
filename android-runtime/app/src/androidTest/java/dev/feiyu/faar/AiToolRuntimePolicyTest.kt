@@ -56,7 +56,11 @@ class AiToolRuntimePolicyTest {
         )
         val oldValues = original.associate { it.first to prefs.getBoolean(it.first, false) }
         try {
-            prefs.edit().clear().commit()
+            prefs.edit()
+                .putBoolean("runtime_master_enabled", false)
+                .putBoolean("high_privilege_mode", false)
+                .putBoolean("allow_ai_intents", false)
+                .commit()
             var confirmationRequested = false
             val result = AiToolRuntime.execute(
                 context,
