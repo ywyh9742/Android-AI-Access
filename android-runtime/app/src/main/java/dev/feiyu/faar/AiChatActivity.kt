@@ -40,55 +40,124 @@ class AiChatActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyPalette()
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(18), dp(20), dp(18), dp(14))
             setBackgroundColor(bg)
         }
-        root.addView(text("AI 聊天", 25f, primary, true))
-        root.addView(text("AI 可读取当前设备状态与已注册能力目录；个人文件、通知和剪贴板不会自动上传。", 12f, muted))
+
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(9), dp(16), dp(8))
+        }
+        val back = TextView(this).apply {
+            text = "‹"
+            textSize = 34f
+            gravity = Gravity.CENTER
+            setTextColor(primary)
+            setOnClickListener { finish() }
+        }
+        header.addView(back, LinearLayout.LayoutParams(dp(42), dp(46)))
+        val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        heading.addView(text("FAAR 智能助手", 19f, primary, true))
+        heading.addView(text("ANDROID AGENT RUNTIME", 9f, muted, true))
+        header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        val configure = TextView(this).apply {
+            text = "模型设置"
+            textSize = 12f
+            setTextColor(accent)
+            setPadding(dp(10), dp(9), dp(3), dp(9))
+            setOnClickListener {
+                startActivity(android.content.Intent(this@AiChatActivity, MainActivity::class.java)
+                    .putExtra("open_ai_center", true))
+            }
+        }
+        header.addView(configure)
+        root.addView(header)
+
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         ids.addAll(names.keys.filter { id ->
             (prefs.getString(id + "_base", "") ?: "").isNotBlank() &&
                 (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
                 AiProviderStore.get(this, id).isNotBlank()
         })
+        val modelCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(panel)
+                cornerRadius = dp(15).toFloat()
+            }
+        }
+        modelCard.addView(text("当前模型", 10f, muted, true))
         providerSelect = Spinner(this)
         providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { names[it] ?: it })
-        root.addView(providerSelect)
-        messageScroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
+        modelCard.addView(providerSelect)
+        root.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply {
+            leftMargin = dp(16); rightMargin = dp(16); bottomMargin = dp(5)
+        })
+
+        messageScroll = ScrollView(this).apply {
+            isFillViewport = true
+            clipToPadding = false
+            setPadding(dp(14), dp(5), dp(14), dp(8))
+        }
         messagesView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(3), dp(10), dp(3), dp(10))
+            setPadding(dp(2), dp(6), dp(2), dp(8))
         }
         messageScroll.addView(messagesView)
         root.addView(messageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        val composerShell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(13), dp(9), dp(13), dp(10))
+            setBackgroundColor(panel)
+        }
+        val composer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.BOTTOM
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(if (FaarAppearance.resolve(this@AiChatActivity).isDark) Color.rgb(31,31,31) else Color.rgb(245,245,245))
+                cornerRadius = dp(20).toFloat()
+            }
+            setPadding(dp(8), dp(5), dp(6), dp(5))
+        }
         input = EditText(this).apply {
-            hint = "输入消息…"
-            setTextColor(primary); setHintTextColor(muted)
-            setBackgroundColor(panel); minLines = 2; maxLines = 5
-            setPadding(dp(13), dp(10), dp(13), dp(10))
-        }
-        root.addView(input, LinearLayout.LayoutParams(-1, -2))
-        send = Button(this).apply {
-            text = "发送"; isAllCaps = false
-            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            hint = "向 FAAR 描述你想了解或完成的事…"
+            textSize = 14f
             setTextColor(primary)
-            setOnClickListener { sendMessage() }
-        }
-        root.addView(send)
-        val configure = Button(this).apply {
-            text = "管理模型与 API"; isAllCaps = false
-            setOnClickListener {
-                startActivity(android.content.Intent(this@AiChatActivity, MainActivity::class.java).putExtra("open_ai_center", true))
+            setHintTextColor(muted)
+            setBackgroundColor(Color.TRANSPARENT)
+            minLines = 1
+            maxLines = 5
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEND
+            setOnEditorActionListener { _, actionId, _ ->
+                if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEND) {
+                    sendMessage()
+                    true
+                } else false
             }
         }
-        root.addView(configure)
-        val back = Button(this).apply { text = "返回 AI 面板"; isAllCaps = false; setOnClickListener { finish() } }
-        root.addView(back)
-        if (ids.isEmpty()) addMessage("系统", "还没有可用模型。请先进入 AI 接入中心，选择模型厂商并填写 API Key、模型 ID 和 API 地址。")
-        else addMessage("FAAR", "已就绪。当前选择：${names[ids.first()] ?: ids.first()}。API 调用可能产生服务商费用。")
+        composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
+        send = Button(this).apply {
+            text = "↑"
+            textSize = 20f
+            isAllCaps = false
+            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            setTextColor(if (FaarAppearance.resolve(this@AiChatActivity).isDark) Color.BLACK else Color.WHITE)
+            setOnClickListener { sendMessage() }
+        }
+        composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(46)).apply { leftMargin = dp(4) })
+        composerShell.addView(composer)
+        composerShell.addView(text("AI 输出可能有误；设备控制仍需真实连接与单独授权。", 10f, muted))
+        root.addView(composerShell)
+
+        if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
+        else addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以分析设备上下文、解释数据并规划任务；当前聊天尚不能直接执行设备操作。")
         setContentView(root)
     }
 
