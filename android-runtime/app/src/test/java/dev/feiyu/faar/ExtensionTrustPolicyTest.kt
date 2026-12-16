@@ -84,6 +84,21 @@ class ExtensionTrustPolicyTest {
         assertEquals(ExtensionVerificationStatus.REJECTED, policy().verify(changed, artifact).status)
     }
 
+
+    @Test
+    fun trustPolicySnapshotsCallerOwnedTrustConfiguration() {
+        val signers = mutableMapOf("test-signer" to pair.public)
+        val capabilities = mutableSetOf("android.device.snapshot")
+        val stablePolicy = ExtensionTrustPolicy("1.5.0", signers, capabilities)
+        signers.clear()
+        capabilities.clear()
+
+        assertEquals(
+            ExtensionVerificationStatus.VERIFIED,
+            stablePolicy.verify(signedManifest(), artifact).status
+        )
+    }
+
     @Test
     fun semanticVersionPrecedenceHandlesPrereleaseAndBuildMetadata() {
         val prereleasePolicy = ExtensionTrustPolicy(

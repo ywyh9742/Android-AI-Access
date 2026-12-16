@@ -102,10 +102,10 @@ class CapabilityTaskEngine(
                     return result(stableTask, terminalStatus(results), results, "Task stopped because approval was not granted.")
                 }
                 if (cancellation.isCancelled()) {
-                    return result(task, CapabilityTaskStatus.CANCELLED, results, "Task cancelled before approved execution.")
+                    return result(stableTask, CapabilityTaskStatus.CANCELLED, results, "Task cancelled before approved execution.")
                 }
                 if (clock() >= deadline) {
-                    return result(task, CapabilityTaskStatus.TIMED_OUT, results, "Task deadline reached before approved execution.")
+                    return result(stableTask, CapabilityTaskStatus.TIMED_OUT, results, "Task deadline reached before approved execution.")
                 }
                 invocationResult = bus.invoke(step.invocation, approval)
             }
@@ -114,7 +114,7 @@ class CapabilityTaskEngine(
                 results += CapabilityTaskStepResult(
                     step.id, invocationResult.status, invocationResult.summary, invocationResult.errorCode
                 )
-                return result(task, terminalStatus(results), results, "Task stopped after a step did not complete.")
+                return result(stableTask, terminalStatus(results), results, "Task stopped after a step did not complete.")
             }
 
             if (step.verifyAfterExecution) {
