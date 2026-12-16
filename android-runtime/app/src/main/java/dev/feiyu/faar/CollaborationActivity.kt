@@ -12,10 +12,16 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 class CollaborationActivity : Activity() {
-    private val bg = Color.rgb(13,18,29)
-    private val panel = Color.rgb(25,33,49)
-    private val accent = Color.rgb(104,164,255)
-    private val muted = Color.rgb(166,181,204)
+    private var bg = Color.BLACK
+    private var panel = Color.rgb(18,18,18)
+    private var accent = Color.rgb(130,183,245)
+    private var muted = Color.rgb(180,180,180)
+    private var primary = primary
+    private fun applyPalette() {
+        val p = FaarAppearance.resolve(this)
+        bg = p.background; panel = p.surface; accent = p.accent; muted = p.muted; primary = p.text
+        FaarAppearance.applyWindow(this, p)
+    }
     private val worker = Executors.newFixedThreadPool(4)
     private lateinit var root: LinearLayout
     private lateinit var task: EditText
@@ -28,6 +34,7 @@ class CollaborationActivity : Activity() {
 
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
+        applyPalette()
         val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
         root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(22,24,22,34) }
         scroll.addView(root); setContentView(scroll)
@@ -42,9 +49,9 @@ class CollaborationActivity : Activity() {
             insets
         }
         scroll.requestApplyInsets()
-        addText("多 AI 协作室",26f,Color.WHITE,true)
+        addText("多 AI 协作室",26f,primary,true)
         addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
-        addText("选择至少两个已配置模型",17f,Color.WHITE,true)
+        addText("选择至少两个已配置模型",17f,primary,true)
         val prefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
         val ids=listOf("deepseek","qwen","zhipu","moonshot","siliconflow","volcengine","openai","gemini","custom")
         val names=mapOf("deepseek" to "DeepSeek","qwen" to "阿里云 Qwen","zhipu" to "智谱 GLM","moonshot" to "Kimi","siliconflow" to "硅基流动","volcengine" to "火山引擎","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义服务")
@@ -53,15 +60,15 @@ class CollaborationActivity : Activity() {
             val model=prefs.getString(id+"_model","") ?: ""
             val key=AiProviderStore.get(this,id)
             if(base.isNotBlank() && model.isNotBlank() && key.isNotBlank()) {
-                val cb=CheckBox(this).apply { text="${names[id] ?: id} · $model"; setTextColor(Color.WHITE); buttonTintList=android.content.res.ColorStateList.valueOf(accent) }
+                val cb=CheckBox(this).apply { text="${names[id] ?: id} · $model"; setTextColor(primary); buttonTintList=android.content.res.ColorStateList.valueOf(accent) }
                 checks[id]=cb; root.addView(cb)
             }
         }
         if(checks.isEmpty()) addText("还没有可用模型。请先到「AI 接入中心」填写 API 地址、模型 ID 和密钥并保存。",14f,Color.YELLOW)
-        addText("讨论主题 / 任务",17f,Color.WHITE,true)
+        addText("讨论主题 / 任务",17f,primary,true)
         task=EditText(this).apply {
             hint="例如：设计一个低成本、可落地的开源工具方案"
-            setTextColor(Color.WHITE); setHintTextColor(muted)
+            setTextColor(primary); setHintTextColor(muted)
             setBackgroundColor(panel); minLines=4; gravity=android.view.Gravity.TOP
             setPadding(20,16,20,16)
         }
@@ -69,7 +76,7 @@ class CollaborationActivity : Activity() {
         runButton=Button(this).apply {
             text="开始多 AI 讨论"; isAllCaps=false
             backgroundTintList=android.content.res.ColorStateList.valueOf(accent)
-            setTextColor(Color.WHITE); setOnClickListener { startDiscussion() }
+            setTextColor(primary); setOnClickListener { startDiscussion() }
         }
         root.addView(runButton,LinearLayout.LayoutParams(-1,-2))
         rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。",13f,muted)
@@ -157,7 +164,7 @@ class CollaborationActivity : Activity() {
         setPadding(0,10,0,10); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
-        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(Color.WHITE); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
+        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(primary); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
