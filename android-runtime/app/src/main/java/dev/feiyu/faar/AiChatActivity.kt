@@ -425,6 +425,7 @@ class AiChatActivity : Activity() {
 
     private fun updateProgress(message: String) {
         runOnUiThread {
+            if (isFinishing || isDestroyed) return@runOnUiThread
             val row = progressMessage as? LinearLayout ?: return@runOnUiThread
             val bubble = row.getChildAt(1) as? TextView ?: return@runOnUiThread
             bubble.text = message
@@ -467,7 +468,7 @@ class AiChatActivity : Activity() {
             expired.set(true)
             runOnUiThread { pendingApprovalDialog?.dismiss() }
         }
-        return completed && approved.get()
+        return completed && approved.get() && !isFinishing && !isDestroyed
     }
 
     private fun readBounded(stream: java.io.InputStream, maxBytes: Int): String {
