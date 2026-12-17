@@ -460,9 +460,32 @@ class MainActivity:Activity() {
   root.addView(label(p.region+" · "+p.protocol,12f,accent,true))
   root.addView(label(p.note,13f,muted))
   val prefs=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE)
-  val base=EditText(this).apply { hint="API Base URL"; setText(prefs.getString(p.id+"_base",p.baseUrl)); textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true }
-  val model=EditText(this).apply { hint="模型 ID / 推理接入点 ID"; setText(prefs.getString(p.id+"_model",p.model)); textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true }
-  val key=EditText(this).apply { hint=if (p.id == "custom") "API Key（本机 localhost Ollama 可留空）" else "API Key（仅保存在本机加密存储）"; textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true; inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD }
+  val fieldBackground = {
+   android.graphics.drawable.GradientDrawable().apply {
+    setColor(panel); cornerRadius=dp(12).toFloat()
+    setStroke(dp(1),Color.argb(38,Color.red(accent),Color.green(accent),Color.blue(accent)))
+   }
+  }
+  val base=EditText(this).apply {
+   hint="API Base URL"; setText(prefs.getString(p.id+"_base",p.baseUrl))
+   textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true
+   minHeight=dp(48); setPadding(dp(12),dp(9),dp(12),dp(9)); background=fieldBackground()
+   inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+   imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+  }
+  val model=EditText(this).apply {
+   hint="模型 ID / 推理接入点 ID"; setText(prefs.getString(p.id+"_model",p.model))
+   textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true
+   minHeight=dp(48); setPadding(dp(12),dp(9),dp(12),dp(9)); background=fieldBackground()
+   imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
+  }
+  val key=EditText(this).apply {
+   hint=if (p.id == "custom") "API Key（本机 localhost Ollama 可留空）" else "API Key（仅保存在本机加密存储）"
+   textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true
+   minHeight=dp(48); setPadding(dp(12),dp(9),dp(12),dp(9)); background=fieldBackground()
+   inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+   imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+  }
   val savedKey=AiProviderStore.get(this,p.id)
   if(savedKey.isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
   card {
