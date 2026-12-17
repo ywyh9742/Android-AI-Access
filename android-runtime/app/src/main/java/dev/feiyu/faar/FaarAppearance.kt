@@ -14,6 +14,30 @@ data class FaarPalette(
 )
 
 object FaarAppearance {
+    /** Layout metrics based on the available window width, not a specific handset model. */
+    fun horizontalGutterDp(context: Context): Int {
+        val width = context.resources.configuration.screenWidthDp
+        return when {
+            width < 360 -> 14
+            width < 600 -> 18
+            width < 840 -> 28
+            else -> 36
+        }
+    }
+
+    fun contentMaxWidthDp(context: Context): Int = when {
+        context.resources.configuration.screenWidthDp >= 1000 -> 760
+        context.resources.configuration.screenWidthDp >= 840 -> 720
+        else -> Int.MAX_VALUE
+    }
+
+    fun dialogWidthPx(context: Context, fraction: Float = 0.92f): Int {
+        val metrics = context.resources.displayMetrics
+        val available = (metrics.widthPixels / metrics.density).toInt()
+        val maxDp = if (available >= 840) 640 else available - horizontalGutterDp(context) * 2
+        return (maxDp.coerceAtLeast(280) * metrics.density).toInt()
+    }
+
     val styles = listOf(
         FaarStyle("neo-brutalism", "新粗野主义", "neobrutal", 4294929259.toInt(), 0),
         FaarStyle("swiss", "瑞士 / 国际主义", "minimal", 4279900698.toInt(), 0),
