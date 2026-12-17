@@ -137,8 +137,12 @@ class BleExplorerActivity : Activity() {
             insets
         }
         root.requestApplyInsets()
-        if (!hasBluetoothPermissions()) requestPermissions(requiredPermissions(), 701)
-        else showConnectedSnapshot()
+        // Opening the BLE workspace must not trigger a system permission prompt.
+        // Request scan/connect access only after the user explicitly taps Scan.
+        showConnectedSnapshot()
+        if (!hasBluetoothPermissions()) {
+            addLine("首次扫描时，FAAR 会说明并请求所需的蓝牙权限；未点击扫描前不会访问附近设备。")
+        }
     }
 
     private fun openBlueSharkCompanion() {
