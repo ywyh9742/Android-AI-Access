@@ -29,11 +29,12 @@ TOKEN = os.environ.get("FAAR_MCP_TOKEN") or secrets.token_urlsafe(32)
 APK_ROOT = Path(os.environ.get("FAAR_APK_ROOT", "/storage/emulated/0/Download")).expanduser().resolve()
 OUTPUT_ROOT = Path(os.environ.get("FAAR_DECOMPILED_ROOT", str(Path.home() / "faar-apk-lab"))).expanduser().resolve()
 MAX_REQUEST_BYTES = 512 * 1024
-MAX_APK_BYTES = 512 * 1024 * 1024
+MAX_APK_BYTES = 256 * 1024 * 1024
 MAX_CAPTURE_BYTES = 256 * 1024 * 1024
 MAX_SOURCE_BYTES = 1024 * 1024
+MAX_TOTAL_SEARCH_BYTES = 32 * 1024 * 1024
 MAX_READ_BYTES = 128 * 1024
-MAX_SEARCH_FILES = 5000
+MAX_SEARCH_FILES = 1500
 MAX_SEARCH_MATCHES = 100
 ALLOWED_SOURCE_SUFFIXES = {".java", ".kt", ".smali", ".xml", ".txt"}
 CALL_GATE = threading.BoundedSemaphore(2)
@@ -170,7 +171,7 @@ def _project_root(project_id: str) -> Path:
 def _list_apks(_: dict[str, Any]) -> dict[str, Any]:
     APK_ROOT.mkdir(parents=True, exist_ok=True)
     items = []
-    for path in sorted(APK_ROOT.glob("*.apk"), key=lambda p: p.stat().st_mtime, reverse=True)[:100]:
+    for path in sorted(APK_ROOT.glob("*.apk"), key=lambda p: p.name.lower(), reverse=True)[:100]:
         try:
             if path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_APK_BYTES:
                 items.append({"name": path.name, "sizeBytes": path.stat().st_size})
@@ -271,7 +272,7 @@ def _decompile_apk(args: dict[str, Any]) -> dict[str, Any]:
 def _list_projects(_: dict[str, Any]) -> dict[str, Any]:
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     projects = []
-    for path in sorted(OUTPUT_ROOT.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)[:100]:
+    for path in sorted(OUTPUT_ROOT.iterdir(), key=lambda p: p.name.lower(), reverse=True)[:100]:
         if path.is_dir() and not path.is_symlink():
             try:
                 count = sum(1 for item in path.rglob("*") if item.is_file())
@@ -288,6 +289,8 @@ def _search_bluetooth_source(args: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("搜索词必须为 1 到 120 个字符。")
     needle = query.casefold()
     matches = []
+    bytes_scanned = 0
+    truncated = False
     scanned = 0
     for path in root.rglob("*"):
         if not path.is_file() or path.is_symlink() or path.suffix.lower() not in ALLOWED_SOURCE_SUFFIXES:
@@ -296,10 +299,14 @@ def _search_bluetooth_source(args: dict[str, Any]) -> dict[str, Any]:
         if scanned > MAX_SEARCH_FILES:
             break
         try:
-            if path.stat().st_size > MAX_SOURCE_BYTES:
+            size = path.stat().st_size
+            if size > MAX_SOURCE_BYTES:
                 continue
+            if bytes_scanned + size > MAX_TOTAL_SEARCH_BYTES:
+                truncated = True
+                break
+            bytes_scanned += size
             with path.open("r", encoding="utf-8", errors="replace") as stream:
-                for line_no, line in enumerate(stream, 1):
                     if needle in line.casefold():
                         relative = path.relative_to(root).as_posix()
                         matches.append({"path": relative, "line": line_no, "text": line.strip()[:240]})
@@ -314,7 +321,7 @@ def _search_bluetooth_source(args: dict[str, Any]) -> dict[str, Any]:
         text = "未找到匹配项。"
     return _text_result(
         f"扫描文件数：{scanned}；匹配数：{len(matches)}\n{text}",
-        {"status": "COMPLETED", "scannedFiles": scanned, "matches": matches},
+        {"status": "COMPLETED", "scannedFiles": scanned, "matches": matches, "bytesScanned": bytes_scanned, "truncated": truncated},
     )
 
 
@@ -362,7 +369,7 @@ def _safe_capture(capture_name: str) -> Path:
 def _list_bluetooth_captures(_: dict[str, Any]) -> dict[str, Any]:
     APK_ROOT.mkdir(parents=True, exist_ok=True)
     items = []
-    for path in sorted(APK_ROOT.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
+    for path in sorted(APK_ROOT.iterdir(), key=lambda p: p.name.lower(), reverse=True):
         try:
             if path.is_file() and not path.is_symlink() and path.suffix.lower() in {".log", ".btsnoop", ".snoop"} and path.stat().st_size <= MAX_CAPTURE_BYTES:
                 items.append({"name": path.name, "sizeBytes": path.stat().st_size})
@@ -433,6 +440,9 @@ def _infer_bluetooth_protocol(args: dict[str, Any]) -> dict[str, Any]:
         detail = (exported.stderr or exported.stdout or "frame export failed")[-2500:]
         return _text_result("rardex frame export failed: " + detail,
                             {"status": "FAILED", "exitCode": exported.returncode}, is_error=True)
+    if export_path.stat().st_size > 16 * 1024 * 1024:
+        return _text_result("导出的帧数据超过 16 MiB 分析上限；文件已保留在本地输出目录。",
+                            {"status": "FAILED", "exportFile": export_path.name, "sizeBytes": export_path.stat().st_size}, is_error=True)
     frame_count = sum(1 for line in export_path.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip())
     try:
         analyzed = subprocess.run([executable, "analyze", str(export_path)], capture_output=True, text=True, timeout=60, check=False, env=env)
