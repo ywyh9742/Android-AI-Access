@@ -153,7 +153,7 @@ class CollaborationActivity : Activity() {
         pending.forEach { id ->
             worker.execute {
                 val result = try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
-                    catch (e: Exception) { "调用失败：${e.message ?: "未知错误"}" }
+                    catch (e: Exception) { if (e is java.io.IOException) "调用失败：" + AiRequestFailureClassifier.networkMessage(e) else "调用失败：${e.message ?: "未知错误"}" }
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = outputs.putIfAbsent(id, normalized) == null
                 if (accepted) {
