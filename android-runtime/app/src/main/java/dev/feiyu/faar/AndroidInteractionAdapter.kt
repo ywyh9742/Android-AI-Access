@@ -58,12 +58,18 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
         val masterEnabled = prefs.getBoolean("runtime_master_enabled", false)
         val highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false)
         val automationAllowed = prefs.getBoolean("allow_paired_automation", false)
-        val enabled = serviceEnabled && masterEnabled && highPrivilegeEnabled && automationAllowed
-        val reason = when {
-            !serviceEnabled -> "请先在 Android 设置中启用 FAAR 无障碍服务。"
-            !masterEnabled -> "请先开启 FAAR 总开关。"
-            !highPrivilegeEnabled -> "请先解锁高权限模式。"
-            !automationAllowed -> "请在控制中心单独允许 Agent 点击与滑动。"
+        val blockReason = PairedAutomationPolicy.blockReason(
+            runtimeMasterEnabled = masterEnabled,
+            highPrivilegeEnabled = highPrivilegeEnabled,
+            consentEnabled = automationAllowed,
+            accessibilityServiceEnabled = serviceEnabled
+        )
+        val enabled = blockReason == null
+        val reason = when (blockReason) {
+            PairedAutomationPolicy.RUNTIME_MASTER_DISABLED -> "请先开启 FAAR 总开关。"
+            PairedAutomationPolicy.HIGH_PRIVILEGE_REQUIRED -> "请先解锁高权限模式。"
+            PairedAutomationPolicy.CONSENT_REQUIRED -> "请在控制中心单独允许 Agent 点击与滑动。"
+            PairedAutomationPolicy.ACCESSIBILITY_NOT_ENABLED -> "请先在 Android 设置中启用 FAAR 无障碍服务。"
             else -> null
         }
         return AndroidCapability(
