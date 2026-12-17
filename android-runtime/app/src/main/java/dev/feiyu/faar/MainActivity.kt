@@ -443,6 +443,11 @@ class MainActivity:Activity() {
   AiProvider("custom","自定义 OpenAI 兼容服务","自定义","https://your-endpoint.example/v1","","","OpenAI 兼容","可填写本地模型服务、企业网关或其他兼容端点。")
  )
  private fun requestScreenCapture() {
+  if(ProjectionService.isRunning) {
+   statusTextOrToast("屏幕采集已在运行，无需重复授权。")
+   if(::statusText.isInitialized) refreshStatus()
+   return
+  }
   if(!getSharedPreferences("faar_settings",Context.MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
    statusTextOrToast("请先开启 FAAR 总开关"); finish(); return
   }
