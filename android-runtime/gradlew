@@ -48,6 +48,7 @@ if [ ! -x "$GRADLE_BIN" ]; then
     exit 3
   fi
   unzip -q "$TEMP_DIR/gradle.zip" -d "$TEMP_DIR"
+  if [ -e "$GRADLE_HOME" ]; then rm -rf "$GRADLE_HOME"; fi
   mv "$TEMP_DIR/gradle-8.11.1" "$GRADLE_HOME"
 fi
 
