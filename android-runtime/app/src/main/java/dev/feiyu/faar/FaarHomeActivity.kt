@@ -35,7 +35,7 @@ class FaarHomeActivity : Activity() {
   applyWindowPalette()
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
   if(legal.getString("accepted_version","")!="4.1.0") {
-   android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+   android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
     .setTitle("FAAR 使用协议与免责声明")
     .setMessage("FAAR 是面向开发者、研究人员及具备相关技术能力使用者的 Android AI 设备能力运行环境。\n\n使用者须确保设备操作已获授权，并遵守所在地法律、设备所有者授权及第三方平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需由用户主动授权。向外部 AI 服务发送的内容将由对应服务商处理。第三方模型、插件与连接器由其提供方独立维护。不得用于侵犯隐私或未经授权控制设备。\n\n继续即表示你确认已阅读并理解上述使用边界。")
     .setPositiveButton("我已阅读并同意") { _, _ -> legal.edit().putString("accepted_version","4.1.0").apply(); show(intent.getStringExtra("page") ?: "home") }
@@ -77,7 +77,7 @@ class FaarHomeActivity : Activity() {
   val maxWidth=FaarAppearance.contentMaxWidthDp(this)
   body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(24)) }
   val bodyWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
-  scroll.addView(body,ScrollView.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
+  scroll.addView(body,android.widget.FrameLayout.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(5),dp(6),dp(5),dp(6)); elevation=dp(10).toFloat() }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62))); setContentView(shell)
@@ -256,7 +256,7 @@ class FaarHomeActivity : Activity() {
    textSize=13f; setTextColor(white); isChecked=enabled
    setOnCheckedChangeListener { button, checked ->
     if(checked) {
-     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
       .setTitle("启用配对客户端自动控制？")
       .setMessage("启用后，任何持有当前配对密钥的本机客户端都可以通过 FAAR 无障碍服务点击和滑动屏幕。请确保密钥未泄露，并在不需要时关闭。")
       .setPositiveButton("启用") { _, _ -> prefs.edit().putBoolean("allow_paired_automation",true).apply() }
@@ -292,7 +292,7 @@ class FaarHomeActivity : Activity() {
      text="允许已配对 Agent 远程调用语音输出"
      textSize=12f; setTextColor(white); isChecked=voicePrefs.getBoolean("allow_paired_voice",false)
      setOnCheckedChangeListener { button, checked ->
-      if(checked) android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+      if(checked) android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
        .setTitle("允许 Agent 通过手机说话？")
        .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
        .setPositiveButton("允许") { _, _ -> voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() }
@@ -367,7 +367,7 @@ class FaarHomeActivity : Activity() {
    val clear=android.widget.Button(this).apply {
     text="清空本机活动记录"; isAllCaps=false
     setOnClickListener {
-     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
       .setTitle("清空活动记录？")
       .setMessage("只清空 FAAR 本机保存的活动记录，不影响模型配置、授权或其他数据。")
       .setNegativeButton("取消",null)
@@ -418,7 +418,7 @@ class FaarHomeActivity : Activity() {
    info(connector.name,connector.endpoint + " · " + connector.toolCount + " 个工具 · " + if(connector.enabled) "已启用" else "已停用")
    card(if(connector.enabled) "停用连接器" else "启用连接器","控制此 MCP 服务的工具是否提供给 AI","MCP"){ McpConnectorStore.setEnabled(this,connector.id,!connector.enabled); show("plugins") }
    card("移除 " + connector.name,"删除本机连接配置和加密保存的令牌","REMOVE"){
-    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this)).setTitle("移除 MCP 连接器？").setMessage("只移除 FAAR 本机保存的地址、工具缓存和令牌，不会修改远端服务器。")
+    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle("移除 MCP 连接器？").setMessage("只移除 FAAR 本机保存的地址、工具缓存和令牌，不会修改远端服务器。")
      .setNegativeButton("取消",null).setPositiveButton("移除"){_,_->McpConnectorStore.remove(this@FaarHomeActivity,connector.id);show("plugins")}.show()
    }
   }
@@ -575,7 +575,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(11),dp(14),dp(11));background=rounded(surface,14)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(surface,13)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
- private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
+ private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
  private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
  private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(c);if(bold)setTypeface(typeface,Typeface.BOLD);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
  private fun rounded(c:Int,r:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(r).toFloat()}
