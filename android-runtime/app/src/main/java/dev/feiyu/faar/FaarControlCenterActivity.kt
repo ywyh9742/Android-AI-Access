@@ -141,10 +141,12 @@ class FaarControlCenterActivity : Activity() {
 
     private fun render() {
         val previousScrollY = activeScrollView?.scrollY ?: 0
+        val gutter = dp(FaarAppearance.horizontalGutterDp(this))
+        val maxContentWidth = FaarAppearance.contentMaxWidthDp(this)
         shell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(dp(20), dp(20), dp(20), dp(8))
+            setPadding(gutter, dp(16), gutter, dp(8))
         }
         shell.setOnApplyWindowInsetsListener { view, insets ->
             val safe = if (Build.VERSION.SDK_INT >= 30) {
@@ -160,9 +162,9 @@ class FaarControlCenterActivity : Activity() {
                 )
             }
             view.setPadding(
-                maxOf(dp(20), safe[0]),
-                maxOf(dp(18), safe[1] + dp(10)),
-                maxOf(dp(20), safe[2]),
+                maxOf(gutter, safe[0]),
+                maxOf(dp(16), safe[1] + dp(8)),
+                maxOf(gutter, safe[2]),
                 maxOf(dp(8), safe[3])
             )
             insets
@@ -179,13 +181,16 @@ class FaarControlCenterActivity : Activity() {
         header.addView(label(when (page) { "native" -> "NATIVE"; "ai" -> "AI CONNECTED"; "settings" -> "PREFERENCES"; else -> "DEVICE READY" }, 9f, accent, true))
         shell.addView(header)
 
-        val scroll = ScrollView(this).apply { clipToPadding = false }
+        val scroll = ScrollView(this).apply { clipToPadding = false; isFillViewport = true }
         activeScrollView = scroll
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(18))
         }
-        scroll.addView(content)
+        val contentWidth = if (maxContentWidth == Int.MAX_VALUE) -1 else dp(maxContentWidth)
+        scroll.addView(content, ScrollView.LayoutParams(contentWidth, -2).apply {
+            if (contentWidth > 0) gravity = Gravity.CENTER_HORIZONTAL
+        })
         shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val nav = LinearLayout(this).apply {
@@ -217,7 +222,7 @@ class FaarControlCenterActivity : Activity() {
                 leftMargin = dp(3); rightMargin = dp(3)
             })
         }
-        shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
+        shell.addView(nav, LinearLayout.LayoutParams(-1, dp(if (resources.configuration.screenWidthDp < 360) 64 else 68)))
         setContentView(shell)
         scroll.post { scroll.scrollTo(0, previousScrollY) }
         shell.requestApplyInsets()
@@ -538,7 +543,8 @@ class FaarControlCenterActivity : Activity() {
                 dialog.show()
                 dialog.window?.setBackgroundDrawable(rounded(surfaceAlt, 18))
                 dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setTextColor(accent)
-                dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), dp(560))
+                dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this@FaarControlCenterActivity, 0.92f),
+                    (resources.displayMetrics.heightPixels * 0.72f).toInt().coerceAtMost(dp(640)))
             }
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
