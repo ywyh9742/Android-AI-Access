@@ -78,7 +78,11 @@ class AiChatActivity : Activity() {
                         insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
                 }
                 val imeBottom = if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(android.view.WindowInsets.Type.ime()).bottom else 0
-                view.setPadding(safe.left, safe.top, safe.right, maxOf(safe.bottom, imeBottom))
+                val widthDp = resources.configuration.screenWidthDp
+                val maxWidth = FaarAppearance.contentMaxWidthDp(this@AiChatActivity)
+                val extra = if (maxWidth == Int.MAX_VALUE) 0 else ((widthDp - maxWidth).coerceAtLeast(0) / 2)
+                val side = dp(extra)
+                view.setPadding(maxOf(safe.left, side), safe.top, maxOf(safe.right, side), maxOf(safe.bottom, imeBottom))
                 insets
             }
         }

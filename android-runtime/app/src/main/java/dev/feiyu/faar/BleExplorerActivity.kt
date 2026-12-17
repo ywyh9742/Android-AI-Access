@@ -114,7 +114,10 @@ class BleExplorerActivity : Activity() {
                 android.graphics.Insets.of(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
                     insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
             }
-            view.setPadding(maxOf(gutter, safe.left), safe.top, maxOf(gutter, safe.right), safe.bottom)
+            val maxWidth = FaarAppearance.contentMaxWidthDp(this@BleExplorerActivity)
+            val extra = if (maxWidth == Int.MAX_VALUE) 0 else ((resources.configuration.screenWidthDp - maxWidth).coerceAtLeast(0) / 2)
+            val side = dp(extra)
+            view.setPadding(maxOf(gutter + side, safe.left), safe.top, maxOf(gutter + side, safe.right), safe.bottom)
             insets
         }
         root.requestApplyInsets()
