@@ -30,6 +30,8 @@ object NativeCapabilityRuntime {
         }
     }
 
+    fun isInitialized(): Boolean = instance != null
+
     fun bus(): NativeCapabilityBus =
         instance ?: throw IllegalStateException("NativeCapabilityRuntime has not been initialized.")
 
