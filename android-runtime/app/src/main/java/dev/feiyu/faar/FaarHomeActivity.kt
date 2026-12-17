@@ -68,11 +68,15 @@ class FaarHomeActivity : Activity() {
  private fun show(id:String) {
   page=id
   val shell=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(bg) }
-  val scroll=ScrollView(this)
-  body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(20),dp(20),dp(28)) }
-  scroll.addView(body); shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(8),dp(8),dp(8),dp(8)); elevation=dp(10).toFloat() }
-  shell.addView(nav,LinearLayout.LayoutParams(-1,dp(62))); setContentView(shell)
+  val scroll=ScrollView(this).apply { isFillViewport=true; clipToPadding=false }
+  val gutter=dp(FaarAppearance.horizontalGutterDp(this))
+  val maxWidth=FaarAppearance.contentMaxWidthDp(this)
+  body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(24)) }
+  val bodyWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
+  scroll.addView(body,ScrollView.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
+  shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
+  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(5),dp(6),dp(5),dp(6)); elevation=dp(10).toFloat() }
+  shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62))); setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
   shell.setOnApplyWindowInsetsListener { view, insets ->
