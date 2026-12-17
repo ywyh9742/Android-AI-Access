@@ -539,7 +539,15 @@ class BleExplorerActivity : Activity() {
     }
 
     private fun hex(bytes: ByteArray?): String = bytes?.joinToString(" ") { "%02X".format(it) } ?: ""
-    private fun addLine(value: String) { content.addView(TextView(this).apply { text = value; textSize = 12f; setPadding(4, 7, 4, 7) }) }
+    private fun addLine(value: String) {
+  content.addView(TextView(this).apply {
+   text = value
+   textSize = 12f
+   setTextColor(FaarAppearance.resolve(this@BleExplorerActivity).text)
+   setPadding(dp(4), dp(7), dp(4), dp(7))
+   setTextIsSelectable(true)
+  })
+ }
     private fun addButton(value: String, action: () -> Unit) {
         content.addView(Button(this).apply { text = value; isAllCaps = false; setOnClickListener { action() } })
     }
