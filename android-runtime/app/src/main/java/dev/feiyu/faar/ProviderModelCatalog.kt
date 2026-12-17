@@ -3,11 +3,23 @@ package dev.feiyu.faar
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 
 /** Bounded model discovery for OpenAI-compatible, Anthropic and Gemini providers. */
+data class ModelCatalogSnapshot(
+    val models: List<String>,
+    val refreshedAtEpochMs: Long,
+    val stale: Boolean = false,
+    val error: String? = null
+)
+
+/** Last-known-good model catalogs; credentials are never retained in the cache. */
 object ProviderModelCatalog {
     private const val MAX_RESPONSE_BYTES = 256 * 1024
     private const val MAX_MODELS = 200
+    private const val CACHE_TTL_MS = 30 * 60 * 1000L
+    private val cache = ConcurrentHashMap<String, ModelCatalogSnapshot>()
 
     fun modelsEndpoint(base: String): URL {
         val endpoint = URL(base.trim().trimEnd('/') + "/models")
@@ -77,6 +89,50 @@ object ProviderModelCatalog {
 
     private fun validModelId(id: String): Boolean =
         id.isNotEmpty() && id.length <= 160 && id.none { it.isISOControl() }
+
+    /**
+     * Force a bounded refresh and preserve the last successful non-empty catalog
+     * if the provider is temporarily unavailable or returns an invalid/empty list.
+     */
+    fun refreshCached(
+        providerId: String,
+        base: String,
+        apiKey: String,
+        timeoutMs: Int = 8_000,
+        fetcher: () -> List<String>
+    ): ModelCatalogSnapshot {
+        require(providerId.isNotBlank()) { "Provider id must not be blank." }
+        val identity = buildString {
+            append(providerId).append('|').append(base.trim().trimEnd('/')).append('|')
+            append(sha256(apiKey))
+        }
+        val key = sha256(identity)
+        return try {
+            val models = fetcher().distinct().filter { validModelId(it) }.take(MAX_MODELS)
+            require(models.isNotEmpty()) { "服务没有返回可用模型 ID；保留上次成功的模型目录。" }
+            ModelCatalogSnapshot(models, System.currentTimeMillis()).also { cache[key] = it }
+        } catch (error: Exception) {
+            val previous = cache[key]
+            if (previous != null) previous.copy(
+                stale = true,
+                error = (error.message ?: error.javaClass.simpleName).take(240)
+            ) else ModelCatalogSnapshot(
+                emptyList(), 0L, stale = true,
+                error = (error.message ?: error.javaClass.simpleName).take(240)
+            )
+        }
+    }
+
+    fun cached(providerId: String, base: String, apiKey: String): ModelCatalogSnapshot? {
+        val identity = providerId + "|" + base.trim().trimEnd('/') + "|" + sha256(apiKey)
+        val snapshot = cache[sha256(identity)] ?: return null
+        return if (System.currentTimeMillis() - snapshot.refreshedAtEpochMs <= CACHE_TTL_MS) snapshot
+        else snapshot.copy(stale = true)
+    }
+
+    private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
+        .digest(value.toByteArray(Charsets.UTF_8))
+        .joinToString("") { "%02x".format(it) }
 
     fun fetch(base: String, apiKey: String, timeoutMs: Int = 8_000): List<String> {
         val payload = get(modelsEndpoint(base), timeoutMs, mapOf("Authorization" to "Bearer $apiKey").takeIf { apiKey.isNotBlank() }.orEmpty())
