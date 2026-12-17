@@ -70,12 +70,17 @@ class AiChatActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
             setOnApplyWindowInsetsListener { view, insets ->
-                val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                    insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                val safeLeft: Int
+                val safeTop: Int
+                val safeRight: Int
+                val safeBottom: Int
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    val safe = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                    safeLeft = safe.left; safeTop = safe.top; safeRight = safe.right; safeBottom = safe.bottom
                 } else {
                     @Suppress("DEPRECATION")
-                    android.graphics.Insets.of(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                        insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+                    safeLeft = insets.systemWindowInsetLeft; safeTop = insets.systemWindowInsetTop
+                    safeRight = insets.systemWindowInsetRight; safeBottom = insets.systemWindowInsetBottom
                 }
                 val imeBottom = if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(android.view.WindowInsets.Type.ime()).bottom else 0
                 val widthDp = resources.configuration.screenWidthDp
