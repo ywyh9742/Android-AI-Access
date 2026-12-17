@@ -618,7 +618,7 @@ class FaarControlCenterActivity : Activity() {
                         minHeight = dp(48)
                         setPadding(dp(12), dp(8), dp(12), dp(8))
                     }
-                    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+                    val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
                         .setTitle("解锁高权限模式")
                         .setMessage(
                             "开启后，已单独授权的配对 Agent 可以调用相应操作能力。连续操作可能影响应用或外接设备。\n\n" +
@@ -638,7 +638,8 @@ class FaarControlCenterActivity : Activity() {
                             }
                         }
                         .setNegativeButton("暂不解锁", null)
-                        .show()
+                        .create()
+                    showResponsiveDialog(dialog)
                 }
             }
             setOnTouchListener { view, event ->
@@ -702,7 +703,7 @@ class FaarControlCenterActivity : Activity() {
                     button.isChecked = false
                     toast("请先解锁高权限模式，再单独授权蓝牙数据读取。")
                 } else if (checked) {
-                    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+                    val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
                         .setTitle("确认授权")
                         .setMessage(detail + if (key == "allow_ai_intents") {
                             "\n\n仅供 FAAR 本机 AI 使用；每次实际操作仍需单独确认。"
@@ -715,7 +716,8 @@ class FaarControlCenterActivity : Activity() {
                         }
                         .setNegativeButton("取消") { _, _ -> button.isChecked = false }
                         .setOnCancelListener { button.isChecked = false }
-                        .show()
+                        .create()
+                    showResponsiveDialog(dialog)
                 } else {
                     prefs.edit().putBoolean(key, false).apply()
                     if (key == "allow_paired_voice") VoiceOutputEngine.shutdown()
@@ -810,7 +812,7 @@ class FaarControlCenterActivity : Activity() {
             setTextColor(white)
             setHintTextColor(muted)
         }
-        android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+        val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
             .setTitle("反馈 FAAR")
             .setView(input)
             .setNegativeButton("取消", null)
@@ -823,7 +825,13 @@ class FaarControlCenterActivity : Activity() {
                     .putExtra(Intent.EXTRA_SUBJECT, "FAAR 反馈")
                     .putExtra(Intent.EXTRA_TEXT, text)
                 startActivity(Intent.createChooser(send, "选择分享方式"))
-            }.show()
+            }.create()
+        showResponsiveDialog(dialog)
+    }
+
+    private fun showResponsiveDialog(dialog: android.app.AlertDialog) {
+        dialog.show()
+        dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
     }
 
     private fun hasAi(): Boolean {
