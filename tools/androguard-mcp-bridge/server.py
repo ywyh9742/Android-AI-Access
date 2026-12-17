@@ -171,9 +171,9 @@ def _project_root(project_id: str) -> Path:
 def _list_apks(_: dict[str, Any]) -> dict[str, Any]:
     APK_ROOT.mkdir(parents=True, exist_ok=True)
     items = []
-    for path in sorted(APK_ROOT.glob("*.apk"), key=lambda p: p.name.lower(), reverse=True)[:100]:
+    for path in sorted(APK_ROOT.iterdir(), key=lambda p: p.name.lower(), reverse=True):
         try:
-            if path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_APK_BYTES:
+            if path.is_file() and not path.is_symlink() and path.suffix.lower() == ".apk" and path.stat().st_size <= MAX_APK_BYTES:
                 items.append({"name": path.name, "sizeBytes": path.stat().st_size})
         except OSError:
             continue
@@ -275,8 +275,13 @@ def _list_projects(_: dict[str, Any]) -> dict[str, Any]:
     for path in sorted(OUTPUT_ROOT.iterdir(), key=lambda p: p.name.lower(), reverse=True)[:100]:
         if path.is_dir() and not path.is_symlink():
             try:
-                count = sum(1 for item in path.rglob("*") if item.is_file())
-                projects.append({"projectId": path.name, "fileCount": count})
+                count = 0
+                for item in path.rglob("*"):
+                    if item.is_file():
+                        count += 1
+                    if count >= 5000:
+                        break
+                projects.append({"projectId": path.name, "fileCount": count, "countCapped": count >= 5000})
             except OSError:
                 continue
     return _text_result(json.dumps(projects, ensure_ascii=False), {"status": "COMPLETED", "projects": projects})
