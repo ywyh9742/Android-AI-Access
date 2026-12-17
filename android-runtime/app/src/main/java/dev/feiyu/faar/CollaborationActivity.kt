@@ -154,8 +154,8 @@ class CollaborationActivity : Activity() {
         }
         val firstTimeout = Runnable {
             pending.forEach { id ->
-                if (outputs.putIfAbsent(id, "调用超时：120 秒内未返回，已跳过此模型。") == null) {
-                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
+                if (outputs.replace(id, FIRST_IN_FLIGHT, FIRST_TIMEOUT)) {
+                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
             }
             activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
@@ -166,11 +166,13 @@ class CollaborationActivity : Activity() {
         mainHandler.postDelayed(firstTimeout, 120_000L)
 
         pending.forEach { id ->
+            outputs.putIfAbsent(id, FIRST_IN_FLIGHT)
+            persistSession()
             worker.execute {
                 val result = try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
                     catch (e: Exception) { if (e is java.io.IOException) "调用失败：" + AiRequestFailureClassifier.networkMessage(e) else "调用失败：${e.message ?: "未知错误"}" }
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
-                val accepted = outputs.putIfAbsent(id, normalized) == null
+                val accepted = outputs.replace(id, FIRST_IN_FLIGHT, normalized)
                 if (accepted) {
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("调用失败：") || result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
@@ -181,7 +183,7 @@ class CollaborationActivity : Activity() {
                             outputs.entries.joinToString("\n\n") { (key, value) -> "【${providerName(key)}】\n$value" }
                     }
                 }
-                if (selected.all { outputs.containsKey(it) } && !destroyed && reviewStarted.compareAndSet(false, true)) {
+                if (selected.all { providerId -> outputs[providerId]?.let { !isInFlight(it) } == true } && !destroyed && reviewStarted.compareAndSet(false, true)) {
                     beginReview(selected, prompt)
                 }
             }
