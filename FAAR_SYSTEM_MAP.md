@@ -31,11 +31,11 @@ External integrations are consumers of the same bounded runtime, not owners of A
 | External participant | Current connection | Responsibility boundary |
 |---|---|---|
 | AI model providers | OpenAI-compatible Chat Completions, Anthropic Messages, native Gemini generateContent | Receive only the content the user has approved for that request; provider tool calls are translated into FAAR's fixed allowlist |
-| DSH agent runtime | Separate `dsh-faar-android-runtime` package and authenticated loopback bridge | Uses per-install pairing; video, frame inspection, gestures, voice and BLE snapshot export each retain their own runtime gates |
-| Bluetooth specialist tools | DSH-host `rardex` first, optional `tshark` second | Offline, read-only parsing of user-supplied captures; no radio ownership, pairing bypass or inferred command semantics |
+| External AI clients | Authenticated local FAAR capability bridge, when a user chooses to connect one | Can invoke only explicitly exposed capabilities; cannot grant Android permissions or bypass FAAR authorization |
+| Bluetooth analysis utilities | Host-side offline parsers such as `rardex` or optional `tshark` | Analyze user-provided captures only; no radio ownership, pairing bypass or inferred command semantics |
 | Third-party extensions | User-selected packages/connectors with a first-launch responsibility and security disclosure | No official certification or signer hierarchy; arbitrary in-process executable extensions remain disabled until isolation, scoped permissions and revocation exist |
 
-The internal capability bus remains the authority for Android availability, permission state, invocation approval and observed results. External connectors cannot grant themselves Android permissions or inherit another connector's consent. DSH session-wide gesture consent is distinct from the in-app AI's per-operation confirmation.
+The internal capability bus is the authority for Android capability availability, permission state, invocation approval and observed results. External AI clients and tool services cannot grant themselves Android permissions or inherit another client's consent. Every exposed capability must follow its declared authorization and confirmation policy.
 
 ## Current Android UI ownership
 
