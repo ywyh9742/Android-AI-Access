@@ -128,7 +128,7 @@ class ProviderModelCatalogTest {
                                 else -> 0
                             }
                         }
-                        val lines = String(bytes.toByteArray(), StandardCharsets.ISO_8859_1).split("\\r\\n")
+                        val lines = String(bytes.toByteArray(), StandardCharsets.ISO_8859_1).split("\r\n")
                         targets += lines.first().split(" ").getOrElse(1) { "" }
                         val parsed = lines.drop(1).filter { it.contains(":") }.associate { line ->
                             val index = line.indexOf(':')
