@@ -37,6 +37,7 @@ class MainActivity:Activity() {
  private val mainHandler=Handler(Looper.getMainLooper())
  private val previewExecutor=Executors.newSingleThreadExecutor()
  private val previewBusy=AtomicBoolean(false)
+ private val nativeRefreshBusy=AtomicBoolean(false)
  @Volatile private var previewActive=false
  private val previewLoop=object:Runnable {
   override fun run() {
@@ -96,10 +97,35 @@ class MainActivity:Activity() {
  override fun onResume() {
   super.onResume()
   applyPalette()
-  NativeCapabilityRuntime.initialize(this)
-  NativeCapabilityRuntime.refresh()
   agreementAccepted=hasAcceptedAgreement()
   applyDisplayPreferences()
+  if(agreementAccepted && nativeRefreshBusy.compareAndSet(false,true)) {
+   try {
+    Thread({
+     try {
+      NativeCapabilityRuntime.initialize(applicationContext)
+      NativeCapabilityRuntime.refresh()
+     } catch(error:Exception) {
+      try {
+       AuditLog.record(applicationContext,"原生能力","主界面生命周期刷新","FAILED",
+        (error.message ?: error.javaClass.simpleName).take(240))
+      } catch(_:Exception) { }
+     } finally {
+      nativeRefreshBusy.set(false)
+      mainHandler.post {
+       if(!isFinishing && !isDestroyed && agreementAccepted && ::statusText.isInitialized) refreshStatus()
+      }
+     }
+    },"FAAR-Main-Capability-Refresh").start()
+   } catch(error:Exception) {
+    nativeRefreshBusy.set(false)
+    if(::statusText.isInitialized) statusText.text="原生能力刷新未能启动；可稍后手动刷新。"
+    try {
+     AuditLog.record(applicationContext,"原生能力","主界面刷新线程","FAILED",
+      (error.message ?: error.javaClass.simpleName).take(240))
+    } catch(_:Exception) { }
+   }
+  }
   if(agreementAccepted && ::statusText.isInitialized) refreshStatus()
   if(agreementAccepted && ::previewImage.isInitialized && ::previewText.isInitialized) { previewActive=true; mainHandler.post(previewLoop) }
  }
