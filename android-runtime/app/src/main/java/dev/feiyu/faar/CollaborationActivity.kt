@@ -225,19 +225,21 @@ class CollaborationActivity : Activity() {
         val reviewFinished = AtomicBoolean(false)
         val reviewDeadline = Runnable {
             pending.forEach { id ->
-                if (reviewOutputs.putIfAbsent(id, "复核超时：120 秒内未返回，已跳过此模型。") == null) {
-                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", "TIMED_OUT", "provider=$id; deadline=120s") } catch (_: Exception) { }
+                if (reviewOutputs.replace(id, REVIEW_IN_FLIGHT, REVIEW_TIMEOUT)) {
+                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
             }
             activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
             persistSession()
-            if (reviewParticipants.all { reviewOutputs.containsKey(it) } && reviewFinished.compareAndSet(false, true)) {
+            if (reviewParticipants.all { providerId -> reviewOutputs[providerId]?.let { !isInFlight(it) } == true } && reviewFinished.compareAndSet(false, true)) {
                 finishReview(first, usable.size, reviewParticipants, partial = true)
             }
         }
         reviewTimeout = reviewDeadline
         mainHandler.postDelayed(reviewDeadline, 120_000L)
         pending.forEach { id ->
+            reviewOutputs.putIfAbsent(id, REVIEW_IN_FLIGHT)
+            persistSession()
             worker.execute {
                 val others = usable.filterKeys { it != id }.entries.joinToString("\n\n") {
                     "【${providerName(it.key)}】\n${it.value}"
@@ -246,12 +248,12 @@ class CollaborationActivity : Activity() {
                 val result = try { callModel(provider(id), reviewPrompt) }
                     catch (e: Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
                 val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)
-                val accepted = reviewOutputs.putIfAbsent(id, handoff) == null
+                val accepted = reviewOutputs.replace(id, REVIEW_IN_FLIGHT, handoff)
                 if (accepted) {
                     try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
-                if (accepted && reviewParticipants.all { reviewOutputs.containsKey(it) } &&
+                if (accepted && reviewParticipants.all { providerId -> reviewOutputs[providerId]?.let { !isInFlight(it) } == true } &&
                     reviewFinished.compareAndSet(false, true)) {
                     finishReview(first, usable.size, reviewParticipants)
                 }
