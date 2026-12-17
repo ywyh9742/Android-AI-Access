@@ -146,7 +146,7 @@ class FaarHomeActivity : Activity() {
   setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
   setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
   setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
-  setupStep(5,"检查 AI 能力接口","确认 FAAR 本机能力服务状态；外部 AI 客户端可按需配对",bridgeReady,"查看接口状态"){show("device")}
+  setupStep(5,"可选：本机能力接口","仅供外部 AI 客户端按需连接；应用内 AI 使用 Android 原生能力不依赖此配对",bridgeReady,"查看接口状态"){show("device")}
 
   section("工作区","核心能力与偏好设置")
   dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
