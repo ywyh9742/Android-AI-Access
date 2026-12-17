@@ -149,9 +149,9 @@ class AiChatActivity : Activity() {
         modelCard.addView(text("当前模型", 10f, muted, true))
         providerSelect = Spinner(this).apply {
             if (android.os.Build.VERSION.SDK_INT >= 16) {
-                popupBackground = android.graphics.drawable.ColorDrawable(
+                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(
                     FaarAppearance.resolve(this@AiChatActivity).surface
-                )
+                ))
             }
         }
         providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
