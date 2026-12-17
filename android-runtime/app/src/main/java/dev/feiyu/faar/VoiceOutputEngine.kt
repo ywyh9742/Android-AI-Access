@@ -59,6 +59,7 @@ object VoiceOutputEngine {
                             readyCallbacks.toList().also { readyCallbacks.clear() }
                         }
                     }
+                    if (!initialized) try { AuditLog.record(context.applicationContext, "原生语音输出", "TTS初始化", "FAILED", lastFailure ?: "initialization failed") } catch (_: Exception) { }
                     callbacks.forEach { callback -> try { callback(initialized) } catch (_: Exception) { } }
                 }
             }
@@ -70,6 +71,7 @@ object VoiceOutputEngine {
                         initGeneration++
                         ready = false
                         lastFailure = "Android TextToSpeech initialization timed out after 12 seconds."
+                        try { AuditLog.record(context.applicationContext, "原生语音输出", "TTS初始化", "TIMED_OUT", "deadline=12s") } catch (_: Exception) { }
                         try { engine?.shutdown() } catch (_: Exception) { }
                         engine = null
                         readyCallbacks.toList().also { readyCallbacks.clear() }
@@ -81,6 +83,7 @@ object VoiceOutputEngine {
             initGeneration++
             ready = false
             lastFailure = error.message ?: "Android TextToSpeech initialization failed."
+            try { AuditLog.record(context.applicationContext, "原生语音输出", "TTS初始化", "FAILED", lastFailure ?: "initialization failed") } catch (_: Exception) { }
             engine = null
             val callbacks = readyCallbacks.toList()
             readyCallbacks.clear()
