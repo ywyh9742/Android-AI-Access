@@ -178,11 +178,34 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
         orientation = LinearLayout.VERTICAL
         setPadding(dp(22), dp(24), dp(22), dp(16))
         setBackgroundColor(bg)
+        // Edge-to-edge: keep both bottom actions above gesture/three-button navigation
+        // and keep document content clear of status bars and display cutouts.
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false)
+        }
         setOnApplyWindowInsetsListener { view, insets ->
-            val safeTop = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetTop ?: 0 else 0
-            val safeLeft = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0
-            val safeRight = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0
-            view.setPadding(maxOf(dp(22), safeLeft), maxOf(dp(22), safeTop + dp(10)), maxOf(dp(22), safeRight), dp(16))
+            val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
+                insets.getInsets(
+                    android.view.WindowInsets.Type.systemBars() or
+                        android.view.WindowInsets.Type.displayCutout()
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                android.graphics.Insets.of(
+                    insets.systemWindowInsetLeft,
+                    insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight,
+                    insets.systemWindowInsetBottom
+                )
+            }
+            val cutoutLeft = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0
+            val cutoutRight = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0
+            view.setPadding(
+                maxOf(dp(22), safe.left, cutoutLeft),
+                maxOf(dp(24), safe.top),
+                maxOf(dp(22), safe.right, cutoutRight),
+                maxOf(dp(16), safe.bottom + dp(10))
+            )
             insets
         }
     }
