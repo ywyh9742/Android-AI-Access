@@ -377,7 +377,7 @@ class FaarControlCenterActivity : Activity() {
                 CapabilityAvailability.AVAILABLE -> "可用"
                 CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
                 CapabilityAvailability.NOT_CONNECTED -> "未连接"
-                CapabilityAvailability.UNAVAILABLE -> "不可用"
+                CapabilityAvailability.UNAVAILABLE -> "本机不可用"
                 CapabilityAvailability.UNKNOWN -> "状态未知"
             }
             dataRow(capability.title, availabilityText,
