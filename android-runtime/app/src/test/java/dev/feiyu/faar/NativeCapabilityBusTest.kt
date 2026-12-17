@@ -235,6 +235,46 @@ class NativeCapabilityBusTest {
     }
 
     @Test
+    fun slowRefreshDoesNotHoldTheGlobalRegistryLock() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val capability = controlCapability().copy(access = CapabilityAccess.READ, risk = RiskLevel.LOW)
+        val adapter = object : NativeCapabilityAdapter {
+            override val info = CapabilityAdapterInfo("test.slow.refresh", "Slow refresh adapter", "1")
+            @Volatile var shouldBlock = false
+            override fun discover() = listOf(capability)
+            override fun inspect(capabilityId: String): AndroidCapability? {
+                if (shouldBlock) {
+                    entered.countDown()
+                    check(release.await(2, java.util.concurrent.TimeUnit.SECONDS))
+                }
+                return if (capabilityId == capability.id) capability else null
+            }
+            override fun invoke(invocation: CapabilityInvocation) =
+                CapabilityInvocationResult(ExecutionStatus.COMPLETED, "ok")
+        }
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        adapter.shouldBlock = true
+        val refresh = Thread { bus.refresh() }
+        refresh.start()
+        assertTrue("refresh did not reach the slow adapter", entered.await(1, java.util.concurrent.TimeUnit.SECONDS))
+
+        val snapshotDone = CountDownLatch(1)
+        val snapshotThread = Thread {
+            assertEquals(1, bus.snapshot().size)
+            snapshotDone.countDown()
+        }
+        snapshotThread.start()
+        val snapshotWasAvailable = snapshotDone.await(250, java.util.concurrent.TimeUnit.MILLISECONDS)
+        release.countDown()
+        refresh.join(2_000)
+        snapshotThread.join(2_000)
+
+        assertTrue("snapshot must remain available while refresh performs slow platform work", snapshotWasAvailable)
+        assertFalse(refresh.isAlive)
+    }
+
+    @Test
     fun registryDefensivelyCopiesNestedPermissionLists() {
         val requirements = mutableListOf(
             PermissionRequirement(
