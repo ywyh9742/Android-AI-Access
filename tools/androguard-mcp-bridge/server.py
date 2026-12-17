@@ -309,6 +309,7 @@ def _search_bluetooth_source(args: dict[str, Any]) -> dict[str, Any]:
         try:
             size = path.stat().st_size
             if size > MAX_SOURCE_BYTES:
+                truncated = True
                 continue
             if bytes_scanned + size > MAX_TOTAL_SEARCH_BYTES:
                 truncated = True
