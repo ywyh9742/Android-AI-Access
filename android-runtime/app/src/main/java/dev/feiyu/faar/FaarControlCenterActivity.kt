@@ -59,7 +59,13 @@ class FaarControlCenterActivity : Activity() {
             refreshInProgress = true
             Thread({
                 try {
+                    NativeCapabilityRuntime.initialize(applicationContext)
                     NativeCapabilityRuntime.refresh()
+                } catch (error: Exception) {
+                    try {
+                        AuditLog.record(applicationContext, "原生能力", "生命周期刷新", "FAILED",
+                            (error.message ?: error.javaClass.simpleName).take(240))
+                    } catch (_: Exception) { }
                 } finally {
                     runOnUiThread {
                         refreshInProgress = false
