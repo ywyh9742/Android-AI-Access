@@ -472,30 +472,8 @@ class FaarControlCenterActivity : Activity() {
             } else startActivity(Intent(this, MainActivity::class.java)
                 .putExtra("open_screen_capture", true))
         }
-        val accessibilityEnabled = FaarAccessibilityService.active != null
-        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-        val pairedTouchAllowed = PairedAutomationPolicy.isAllowed(
-            runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
-            highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
-            consentEnabled = prefs.getBoolean("allow_paired_automation", false),
-            accessibilityServiceEnabled = accessibilityEnabled
-        )
-        dataRow("Android 无障碍服务", if (accessibilityEnabled) "已启用" else "未启用",
-            accessibilityEnabled, "这里只表示 Android 系统服务已启用；不代表 FAAR 已允许 Agent 操作") {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        dataRow("配对 Agent 点击与滑动", if (pairedTouchAllowed) "持续授权中" else "未完整授权",
-            pairedTouchAllowed, "需要无障碍服务、FAAR 总开关、高权限模式和单项授权同时开启。开启后授权持续有效，不会为每次触控弹窗；进入敏感页面前请关闭。") {
-            page = "settings"
-            render()
-        }
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        val batteryAllowed = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
-        dataRow("后台运行保护", if (batteryAllowed) "已允许" else "未设置", batteryAllowed,
-            "减少系统回收后台服务的概率；不影响基础功能") {
-            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-            catch (_: Exception) { openAppSettings() }
-        }
+        // System-level permissions and persistent Agent consents are managed in
+        // Settings. Keep this panel focused on device capabilities and live sessions.
         if (permissionStates.isEmpty()) hint("当前没有等待授权的能力。")
         permissionStates.forEach { state ->
             dataRow(state.capability.title, "需要授权", false, capabilityDetail(state)) {
@@ -526,9 +504,6 @@ class FaarControlCenterActivity : Activity() {
         statusRow("Android TextToSpeech", ttsReady,
             VoiceOutputEngine.error() ?: if (ttsReady) "系统语音引擎已就绪。" else "尚未初始化；首次测试会按需初始化并检查中文语音数据。",
             if (ttsReady) "已就绪" else "待初始化") { testNativeVoice() }
-        card("测试系统语音", "播放一段本机测试语音，检查当前扬声器或耳机输出") {
-            testNativeVoice()
-        }
     }
 
     private fun testNativeVoice() {
