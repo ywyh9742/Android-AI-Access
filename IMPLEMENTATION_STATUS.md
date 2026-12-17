@@ -286,3 +286,5 @@ Reuse decisions:
 - AI chat and multi-model collaboration now distinguish authentication, quota/rate limits, malformed requests, provider/server failures and network failures. DNS/connect failures are identified separately from socket read timeouts.
 - Requests that may have reached the provider are never automatically replayed; the UI warns that they may already have been processed/billed and recommends checking usage before manual resubmission.
 - Added unit tests for status mapping, credential redaction and DNS-vs-timeout behavior.
+
+- Shared Android TTS is now application-owned rather than DSH-bridge-owned. Stopping or failing the optional paired bridge no longer shuts down the engine used by local AI voice tools; TTS initialization remains lazy and failure-safe.
