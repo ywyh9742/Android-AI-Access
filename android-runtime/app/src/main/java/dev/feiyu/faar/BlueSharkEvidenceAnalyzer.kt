@@ -48,6 +48,10 @@ object BlueSharkEvidenceAnalyzer {
         out.append("本机确定性提取；事实与假设分开。未包含密钥、MAC 地址、原始 peer 地址或设备凭据。\n")
         line("会话：", bounded(session.optString("name", "unnamed")))
         line("设备：", bounded(device.optString("name", "unknown")) + " · " + bounded(device.optString("manufacturer", "?"), 60) + "/" + bounded(device.optString("model", "?"), 60) + " · firmware=" + bounded(device.optString("firmware", "?"), 60))
+        if (family.length() > 0) {
+            val evidence = family.optJSONArray("evidence") ?: JSONArray()
+            line("设备族匹配：", "${bounded(family.optString("name", "?"), 80)} · ${family.optString("confidence", "?")} · codec=${family.optString("codecId", "?")} · evidence=${(0 until minOf(evidence.length(), 3)).joinToString { bounded(evidence.optString(it), 80) }}")
+        }
         line("广告：", "samples=${advertisements.length()}, advertised UUIDs=${device.optJSONArray("advertisedServiceUuids")?.length() ?: 0}")
         val advertisedUuids = device.optJSONArray("advertisedServiceUuids") ?: JSONArray()
         line("广播服务 UUID：", (0 until minOf(advertisedUuids.length(), 40)).joinToString { advertisedUuids.optString(it) })
