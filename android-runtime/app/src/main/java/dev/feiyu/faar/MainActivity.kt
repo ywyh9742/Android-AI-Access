@@ -251,7 +251,13 @@ class MainActivity:Activity() {
    pairingTokenInput=EditText(this@MainActivity).apply {
     hint="粘贴旧版本的 48 位配对密钥"
     isSingleLine=true
-    textSize=13f
+    textSize=14f
+    minHeight=dp(48)
+    setPadding(dp(12),dp(9),dp(12),dp(9))
+    background=android.graphics.drawable.GradientDrawable().apply {
+     setColor(panel); cornerRadius=dp(12).toFloat()
+     setStroke(dp(1),Color.argb(38,Color.red(accent),Color.green(accent),Color.blue(accent)))
+    }
     setTextColor(primary)
     setHintTextColor(muted)
     typeface=Typeface.MONOSPACE
@@ -298,7 +304,7 @@ class MainActivity:Activity() {
    addView(label("显示与屏幕",18f,primary,true))
    val keepAwake=android.widget.Switch(this@MainActivity).apply {
     text="保持屏幕常亮"
-    textSize=14f; setTextColor(primary)
+    textSize=14f; minHeight=dp(48); setPadding(dp(4),dp(6),dp(4),dp(6)); setTextColor(primary)
     isChecked=displayPrefs.getBoolean("keep_screen_awake",false)
     setOnCheckedChangeListener { _, checked ->
      displayPrefs.edit().putBoolean("keep_screen_awake",checked).apply()
@@ -309,7 +315,7 @@ class MainActivity:Activity() {
    addView(label("仅在 FAAR 页面位于前台时生效，避免设备操作期间屏幕自动熄灭；会增加耗电。",12f,muted))
    val immersive=android.widget.Switch(this@MainActivity).apply {
     text="沉浸式全屏（收起状态栏与刘海区域）"
-    textSize=14f; setTextColor(primary)
+    textSize=14f; minHeight=dp(48); setPadding(dp(4),dp(6),dp(4),dp(6)); setTextColor(primary)
     isChecked=displayPrefs.getBoolean("immersive_console",true)
     setOnCheckedChangeListener { _, checked ->
      displayPrefs.edit().putBoolean("immersive_console",checked).apply()
