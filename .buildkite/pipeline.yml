@@ -7,22 +7,22 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      IMAGE="faar-android-ci:$${BUILDKITE_BUILD_ID}"
+      IMAGE="faar-android-ci:$@@DOLLAR@{BUILDKITE_BUILD_ID}"
 
       publish_outputs() {
         status=$?
         trap - EXIT
 
         APK="android-runtime/app/build/outputs/apk/debug/app-debug.apk"
-        if [ -f "$$APK" ]; then
-          sha256sum "$$APK" > android-runtime/app/build/outputs/apk/debug/SHA256SUMS
+        if [ -f "$@@DOLLAR@APK" ]; then
+          sha256sum "$@@DOLLAR@APK" > android-runtime/app/build/outputs/apk/debug/SHA256SUMS
           {
-            printf 'commit=%s\\n' "$$BUILDKITE_COMMIT"
-            printf 'branch=%s\\n' "$$BUILDKITE_BRANCH"
-            printf 'build_id=%s\\n' "$$BUILDKITE_BUILD_ID"
-            printf 'apk_sha256=%s\\n' "$$(cut -d ' ' -f 1 android-runtime/app/build/outputs/apk/debug/SHA256SUMS)"
+            printf 'commit=%s\n' "$@@DOLLAR@BUILDKITE_COMMIT"
+            printf 'branch=%s\n' "$@@DOLLAR@BUILDKITE_BRANCH"
+            printf 'build_id=%s\n' "$@@DOLLAR@BUILDKITE_BUILD_ID"
+            printf 'apk_sha256=%s\n' "$$(cut -d ' ' -f 1 android-runtime/app/build/outputs/apk/debug/SHA256SUMS)"
           } > android-runtime/app/build/outputs/apk/debug/BUILD-INFO.txt
-          buildkite-agent artifact upload "$$APK" || status=1
+          buildkite-agent artifact upload "$@@DOLLAR@APK" || status=1
           buildkite-agent artifact upload "android-runtime/app/build/outputs/apk/debug/SHA256SUMS" || status=1
           buildkite-agent artifact upload "android-runtime/app/build/outputs/apk/debug/BUILD-INFO.txt" || status=1
         fi
@@ -31,21 +31,21 @@ steps:
           buildkite-agent artifact upload "android-runtime/app/build/reports/**/*" || true
         fi
 
-        docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
-        exit "$$status"
+        docker image rm -f "$@@DOLLAR@IMAGE" >/dev/null 2>&1 || true
+        exit "$@@DOLLAR@status"
       }
       trap publish_outputs EXIT
 
-      docker buildx build \\
-        --platform linux/amd64 \\
-        --file .buildkite/Dockerfile.android \\
-        --tag "$$IMAGE" \\
+      docker buildx build \
+        --platform linux/amd64 \
+        --file .buildkite/Dockerfile.android \
+        --tag "$@@DOLLAR@IMAGE" \
         --load .
 
-      docker run --rm \\
-        --volume "$$PWD:/work" \\
-        --workdir /work \\
-        "$$IMAGE" \\
+      docker run --rm \
+        --volume "$@@DOLLAR@PWD:/work" \
+        --workdir /work \
+        "$@@DOLLAR@IMAGE" \
         bash -lc '
           set -euo pipefail
           python3 -m unittest discover -v -s tools/androguard-mcp-bridge -p "test_*.py"
