@@ -35,6 +35,7 @@ class ProviderModelCatalogTest {
     @Test fun buildsProviderSpecificModelEndpointsAndRequiresKeys() {
         assertEquals("https://api.anthropic.com/v1/models", ProviderModelCatalog.anthropicModelsEndpoint("https://api.anthropic.com/v1").toString())
         assertEquals("https://generativelanguage.googleapis.com/v1beta/models", ProviderModelCatalog.geminiModelsEndpoint("https://generativelanguage.googleapis.com").toString())
+        assertEquals("https://generativelanguage.googleapis.com/v1beta/models", ProviderModelCatalog.geminiModelsEndpoint("https://generativelanguage.googleapis.com/v1beta/openai").toString())
         assertThrows(IllegalArgumentException::class.java) { ProviderModelCatalog.fetchAnthropic("https://api.anthropic.com/v1", "") }
         assertThrows(IllegalArgumentException::class.java) { ProviderModelCatalog.fetchGemini("https://generativelanguage.googleapis.com/v1beta", "") }
     }
