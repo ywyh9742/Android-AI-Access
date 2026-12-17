@@ -15,7 +15,8 @@ on:
       - ".github/workflows/faar-android-apk.yml"
 concurrency:
   group: faar-android-apk-${{ github.ref }}
-  cancel-in-progress: true
+  # Do not cancel a validation run when a follow-up commit lands.
+  cancel-in-progress: false
 
 permissions:
   contents: read
