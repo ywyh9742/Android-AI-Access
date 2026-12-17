@@ -28,6 +28,7 @@ class FaarHomeActivity : Activity() {
  private var darkAppearance=false
  private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
  private var activeScrollView:ScrollView?=null
+ private var nativeCenterGeneration=0L
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState)
   selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
@@ -205,13 +206,39 @@ class FaarHomeActivity : Activity() {
  }
 
  private fun nativeCenter() {
+  val generation=++nativeCenterGeneration
   header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
-  val bus=NativeCapabilityRuntime.initialize(this)
-  val states=bus.refresh()
-  val device=states.firstOrNull { it.capability.id==AndroidDeviceAdapter.DEVICE_STATE }
-  val snapshot=if(device!=null) bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE,"snapshot")) else null
+  section("设备状态","正在读取 Android 原生能力状态…")
+  info("检测状态","正在检测设备能力，请稍候。")
+  try {
+   Thread({
+    val result=try {
+     val bus=NativeCapabilityRuntime.initialize(applicationContext)
+     val states=NativeCapabilityRuntime.refresh()
+     val device=states.firstOrNull { it.capability.id==AndroidDeviceAdapter.DEVICE_STATE }
+     val values=if(device!=null) bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE,"snapshot")).output else emptyMap()
+     Pair(values,null)
+    } catch(error:Exception) {
+     try { AuditLog.record(applicationContext,"原生能力","旧版原生中心刷新","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
+     Pair(emptyMap<String,String>(),error.message ?: "原生能力检测失败")
+    }
+    runOnUiThread {
+     if(!isFinishing && !isDestroyed && page=="native" && generation==nativeCenterGeneration) {
+      body.removeAllViews()
+      header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
+      renderNativeCenterContent(result.first,result.second)
+     }
+    }
+   },"FAAR-Legacy-Native-Center").start()
+  } catch(error:Exception) {
+   body.removeAllViews()
+   header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
+   renderNativeCenterContent(emptyMap(),error.message ?: "原生能力检测线程未能启动")
+  }
+ }
+ private fun renderNativeCenterContent(values:Map<String,String>,error:String?) {
   section("设备状态","只读信息，不会修改系统设置")
-  val values=snapshot?.output.orEmpty()
+  if(error!=null) info("检测状态","读取失败：$error")
   info("电量",values["batteryPercent"]?.let { "$it%" } ?: "暂不可用")
   info("温度状态",values["thermalStatus"] ?: "暂不可用")
   info("可用内存",values["memoryAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it/1073741824.0) } ?: "暂不可用")
