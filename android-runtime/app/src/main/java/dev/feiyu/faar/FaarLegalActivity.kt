@@ -23,8 +23,10 @@ class FaarLegalActivity : Activity() {
         bg = p.background; panel = p.surface; accent = p.accent; muted = p.muted; primary = p.text
         FaarAppearance.applyWindow(this, p)
     }
-    private val agreementVersion = "4.2.0"
+    private val agreementVersion = "4.3.0"
     private var checked = false
+    private var termsViewed = false
+    private var privacyViewed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -46,17 +48,23 @@ class FaarLegalActivity : Activity() {
         })
         documentButton(body, "用户协议（含免责声明）", "terms")
         documentButton(body, "隐私说明", "privacy")
+        body.addView(text(
+            if (termsViewed && privacyViewed) "两份文件均已打开。请确认你已阅读并理解后再勾选。" else "请分别打开用户协议和隐私说明，阅读后返回此页。",
+            12f, muted
+        ).apply { setPadding(0, dp(8), 0, 0) })
 
         val consent = CheckBox(this).apply {
             text = "我已阅读并同意用户协议与隐私说明"
             textSize = 13f
             setTextColor(primary)
             buttonTintList = android.content.res.ColorStateList.valueOf(accent)
+            isEnabled = termsViewed && privacyViewed
+            alpha = if (isEnabled) 1f else 0.5f
             setPadding(0, dp(14), 0, dp(12))
             setOnCheckedChangeListener { _, isChecked ->
-                checked = isChecked
-                acceptButton?.isEnabled = isChecked
-                acceptButton?.alpha = if (isChecked) 1f else 0.45f
+                checked = isChecked && termsViewed && privacyViewed
+                acceptButton?.isEnabled = checked
+                acceptButton?.alpha = if (checked) 1f else 0.45f
             }
         }
         body.addView(consent)
@@ -68,7 +76,7 @@ class FaarLegalActivity : Activity() {
                 .putString("accepted_version", agreementVersion).apply()
             startActivity(Intent(this, FaarControlCenterActivity::class.java))
             finish()
-        }.apply { isEnabled = false; alpha = 0.45f }
+        }.apply { isEnabled = checked && termsViewed && privacyViewed; alpha = if (isEnabled) 1f else 0.45f }
         root.addView(acceptButton)
         root.addView(button("不同意并退出", panel) { finish() })
         setContentView(root)
@@ -77,7 +85,7 @@ class FaarLegalActivity : Activity() {
 
     private var acceptButton: TextView? = null
 
-    private fun showDocument(title: String, content: String) {
+    private fun showDocument(title: String, content: String, onRead: () -> Unit) {
         applyPalette()
         val root = pageRoot()
         val scroll = ScrollView(this).apply { clipToPadding = false }
@@ -94,7 +102,7 @@ class FaarLegalActivity : Activity() {
         })
         scroll.addView(body)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(button("返回", accent) { renderIntro() })
+        root.addView(button("阅读完毕，返回", accent) { onRead(); renderIntro() })
         setContentView(root)
         root.requestApplyInsets()
     }
@@ -106,7 +114,12 @@ class FaarLegalActivity : Activity() {
                 "privacy" -> privacyText
                 else -> disclaimerText
             }
-            showDocument(title, content)
+            showDocument(title, content) {
+                when (key) {
+                    "terms" -> termsViewed = true
+                    "privacy" -> privacyViewed = true
+                }
+            }
         })
     }
 
