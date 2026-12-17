@@ -583,6 +583,7 @@ object AiToolRuntime {
                     JSONObject(step.output),
                     step.errorCode
                 ).put("evidence", JSONArray(step.evidence))
+                    .put("outcomeUnknown", step.outcomeUnknown)
             }
             result.put("taskId", planId)
                 .put("taskStatus", planResult.status.name)
