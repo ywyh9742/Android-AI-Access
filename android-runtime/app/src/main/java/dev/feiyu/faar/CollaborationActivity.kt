@@ -118,12 +118,12 @@ class CollaborationActivity : Activity() {
         runButton=Button(this).apply {
             text="开始多 AI 讨论"; isAllCaps=false
             backgroundTintList=android.content.res.ColorStateList.valueOf(accent)
-            setTextColor(primary); setOnClickListener { startDiscussion() }
+            setTextColor(FaarAppearance.contentColorFor(accent)); setOnClickListener { startDiscussion() }
         }
         root.addView(runButton,LinearLayout.LayoutParams(-1,-2))
         rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。中断后可从本机加密检查点继续未完成模型。",13f,muted)
-        addButton("恢复上次验证",Color.rgb(54,73,105)) { restoreLastSession() }
-        addButton("返回 FAAR",Color.rgb(54,73,105)) { finish() }
+        addButton("恢复上次验证",accent) { restoreLastSession() }
+        addButton("返回 FAAR",accent) { finish() }
     }
 
     private fun startDiscussion() {
