@@ -295,3 +295,5 @@ Reuse decisions:
 - On process recovery, leftover in-flight sentinels become unknown outcomes and are never automatically reissued. Unknown/failed providers are excluded from cross-review inputs, and the session is marked PARTIAL with explicit billing/retry guidance.
 - This closes the previous crash window where a request could have reached a provider before a process death but was absent from the checkpoint, causing a potentially billable duplicate on resume.
 - Added instrumentation coverage for encrypted persistence of unknown provider outcomes.
+
+- In-flight markers now include the originating session ID; late workers and timeout callbacks from an older session cannot overwrite a newer session's provider result or disconnect its active connections. Destroyed activities also stop persisting late results, leaving a conservative unknown-outcome marker for the next recovery.
