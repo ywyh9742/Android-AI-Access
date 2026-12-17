@@ -66,6 +66,7 @@ class AiChatActivity : Activity() {
         applyPalette()
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
+        val compactHeight = FaarAppearance.isCompactHeight(this)
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
@@ -95,7 +96,7 @@ class AiChatActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(gutter, dp(9), gutter, dp(8))
+            setPadding(gutter, dp(if (compactHeight) 4 else 9), gutter, dp(if (compactHeight) 4 else 8))
         }
         val back = TextView(this).apply {
             text = "‹"
@@ -139,7 +140,7 @@ class AiChatActivity : Activity() {
         })
         val modelCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(8), dp(14), dp(8))
+            setPadding(dp(14), dp(if (compactHeight) 5 else 8), dp(14), dp(if (compactHeight) 5 else 8))
             background = android.graphics.drawable.GradientDrawable().apply {
                 setColor(panel)
                 cornerRadius = dp(15).toFloat()
@@ -174,7 +175,7 @@ class AiChatActivity : Activity() {
 
         val composerShell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(gutter, dp(9), gutter, dp(10))
+            setPadding(gutter, dp(if (compactHeight) 5 else 9), gutter, dp(if (compactHeight) 5 else 10))
             setBackgroundColor(panel)
         }
         val composer = LinearLayout(this).apply {
