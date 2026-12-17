@@ -52,7 +52,7 @@ class VoiceOutputAdapter(private val context: Context) : NativeCapabilityAdapter
                         !completed -> {
                             cancelPending()
                             CapabilityInvocationResult(
-                                ExecutionStatus.TIMED_OUT,
+                                ExecutionStatus.FAILED,
                                 "Android TTS did not become ready within 13 seconds; pending speech was cancelled.",
                                 errorCode = "VOICE_INITIALIZATION_TIMEOUT"
                             )
