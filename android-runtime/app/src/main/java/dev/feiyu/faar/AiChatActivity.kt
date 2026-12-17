@@ -203,7 +203,6 @@ class AiChatActivity : Activity() {
         composerShell.addView(composer)
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
-        root.requestApplyInsets()
 
         val restored = ChatHistoryStore.load(this)
         for (index in 0 until restored.length()) {
@@ -224,6 +223,7 @@ class AiChatActivity : Activity() {
         else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
+        root.requestApplyInsets()
         if (!interruptedPrompt.isNullOrBlank()) {
             input.setText(interruptedPrompt)
             addMessage("FAAR", "检测到上次请求未收到模型回复，已恢复为可编辑草稿。请先检查远端状态再决定是否手动重发：模型请求可能已计费，MCP 外部工具可能已产生副作用；FAAR 不会自动重放。附件图片需重新选择。")
