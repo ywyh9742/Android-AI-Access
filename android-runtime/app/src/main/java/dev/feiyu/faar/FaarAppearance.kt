@@ -26,23 +26,23 @@ object FaarAppearance {
     }
 
     fun contentMaxWidthDp(context: Context): Int = when {
-        context.resources.configuration.screenWidthDp >= 1000 -> 760
-        context.resources.configuration.screenWidthDp >= 840 -> 720
+        context.resources.configuration.screenWidthDp >= 840 -> 760
+        context.resources.configuration.screenWidthDp >= 600 -> 720
         else -> Int.MAX_VALUE
     }
 
     fun dialogWidthPx(context: Context, fraction: Float = 0.92f): Int {
         val metrics = context.resources.displayMetrics
         val available = (metrics.widthPixels / metrics.density).toInt()
-        val maxDp = if (available >= 840) 640 else available - horizontalGutterDp(context) * 2
-        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(240) * metrics.density).toInt()
+        val maxDp = if (available >= 840) 640 else (available - horizontalGutterDp(context) * 2).coerceAtLeast(200)
+        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(200) * metrics.density).toInt()
     }
 
     fun dialogHeightPx(context: Context, fraction: Float = 0.82f): Int {
         val metrics = context.resources.displayMetrics
         val available = (metrics.heightPixels / metrics.density).toInt()
-        val maxDp = if (context.resources.configuration.screenWidthDp >= 840) 720 else available - 32
-        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(240) * metrics.density).toInt()
+        val maxDp = if (context.resources.configuration.screenWidthDp >= 840) 720 else (available - 24).coerceAtLeast(180)
+        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(180) * metrics.density).toInt()
     }
 
     fun isCompactHeight(context: Context): Boolean =
