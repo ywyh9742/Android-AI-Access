@@ -402,9 +402,6 @@ class FaarControlCenterActivity : Activity() {
             try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
             catch (_: Exception) { openAppSettings() }
         }
-        card("蓝牙协议探索", "扫描 BLE 设备、查看 GATT 服务与特征、读取数据并监听通知；分析记录会提供给 AI。") {
-            startActivity(Intent(this, BleExplorerActivity::class.java))
-        }
         fun capabilityDetail(runtimeState: CapabilityRuntimeState): String {
             val capability = runtimeState.capability
             val reason = capability.availabilityReason?.takeIf { it.isNotBlank() }
@@ -423,8 +420,22 @@ class FaarControlCenterActivity : Activity() {
         }
         fun openCapabilitySetup(runtimeState: CapabilityRuntimeState) {
             when (runtimeState.capability.id) {
-                AndroidInteractionAdapter.ACCESSIBILITY_CONTROL ->
-                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                AndroidInteractionAdapter.ACCESSIBILITY_CONTROL -> {
+                    val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+                    when {
+                        FaarAccessibilityService.active == null ->
+                            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                        !prefs.getBoolean("runtime_master_enabled", false) -> {
+                            page = "home"
+                            render()
+                            toast("请先在大厅开启 FAAR 总开关")
+                        }
+                        else -> {
+                            page = "settings"
+                            render()
+                        }
+                    }
+                }
                 BluetoothCapabilityAdapter.BLE_EXPLORE ->
                     startActivity(Intent(this, BleExplorerActivity::class.java))
                 AndroidInteractionAdapter.SCREEN_SESSION_STATUS -> {
@@ -487,18 +498,8 @@ class FaarControlCenterActivity : Activity() {
         card("测试系统语音", "播放一段本机测试语音，检查当前扬声器或耳机输出") {
             testNativeVoice()
         }
-        section("权限管理", "选择需要使用的能力，按需开启。")
-        card("屏幕采集", "读取当前屏幕画面，用于 AI 识别和实时视频传输") {
-            if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
-            else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
-        }
-        card("无障碍交互", "读取当前前台窗口的可访问界面结构，并允许已授权 Agent 执行点击与滑动；AI 读取前仍会逐次请求确认") {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        card("后台运行", "调整电池优化，减少屏幕服务在后台被系统停止") {
-            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-        }
-        card("通知", "管理 FAAR 屏幕服务运行时的通知") {
+        section("系统通知", "管理 FAAR 屏幕服务运行时的通知。其他权限入口已放在上方对应的实时状态行，避免重复配置入口。")
+        card("通知设置", "管理 FAAR 屏幕服务运行时的通知") {
             if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             else openAppSettings()
         }
