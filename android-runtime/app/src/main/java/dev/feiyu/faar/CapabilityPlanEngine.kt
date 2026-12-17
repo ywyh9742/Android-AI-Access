@@ -44,13 +44,16 @@ class CapabilityPlanEngine(
         verifier: (CapabilityTaskStep, CapabilityInvocationResult) -> Boolean = { _, _ -> false },
         onTaskResult: (CapabilityTaskResult) -> Unit = {}
     ): CapabilityPlanResult {
-        val validation = validate(plan)
+        val stablePlan = plan.copy(nodes = plan.nodes.map { node ->
+            node.copy(task = taskEngine.snapshot(node.task), dependsOn = node.dependsOn.toSet())
+        })
+        val validation = validate(stablePlan)
         if (validation != null) {
-            return CapabilityPlanResult(plan.id, CapabilityPlanStatus.INVALID, emptyList(), emptyMap(), validation)
+            return CapabilityPlanResult(stablePlan.id, CapabilityPlanStatus.INVALID, emptyList(), emptyMap(), validation)
         }
 
         val pending = LinkedHashMap<String, CapabilityPlanNode>().apply {
-            plan.nodes.forEach { put(it.task.id, it) }
+            stablePlan.nodes.forEach { put(it.task.id, it) }
         }
         val results = LinkedHashMap<String, CapabilityTaskResult>()
         val blocked = LinkedHashMap<String, String>()
@@ -121,7 +124,7 @@ class CapabilityPlanEngine(
             status,
             results.values.toList(),
             blocked.toMap(),
-            "Completed $completed of ${plan.nodes.size} tasks; ${blocked.size} tasks were blocked."
+            "Completed $completed of ${stablePlan.nodes.size} tasks; ${blocked.size} tasks were blocked."
         )
     }
 
