@@ -119,7 +119,7 @@ object VoiceOutputEngine {
         if (!ready || text.isBlank() || text.length > 2_000) return false
         val current = engine ?: return false
         return try {
-            current.speak(text, TextToSpeech.QUEUE_FLUSH, null, "faar-" + System.currentTimeMillis()) == TextToSpeech.SUCCESS
+            current.speak(text, TextToSpeech.QUEUE_ADD, null, "faar-" + System.currentTimeMillis()) == TextToSpeech.SUCCESS
         } catch (error: Exception) {
             lastFailure = error.message ?: "TextToSpeech speak failed."
             false
