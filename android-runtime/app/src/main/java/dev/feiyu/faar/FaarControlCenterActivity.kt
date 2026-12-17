@@ -252,7 +252,7 @@ class FaarControlCenterActivity : Activity() {
         statusRow("无障碍交互", FaarAccessibilityService.active != null, "用于读取可访问的界面结构，并在你授权后执行点击与滑动") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        statusRow("AI 服务", hasAi(), "连接模型后可分析已授权的设备上下文；远程设备操作需通过已配对的 DSH 连接器") { page = "ai"; render() }
+        statusRow("AI 服务", hasAi(), "连接模型后，AI 可在授权范围内读取 FAAR 提供的 Android 设备上下文并调用已开放能力") { page = "ai"; render() }
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
     }
 
@@ -437,7 +437,7 @@ class FaarControlCenterActivity : Activity() {
         highPrivilegeModeRow(prefs)
         consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。需要同时开启高权限模式。", "allow_paired_voice", prefs)
-        consentRow("允许配对 Agent 读取蓝牙观察数据", "允许已配对的 DSH Agent 读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本，并交由 DSH 侧协议分析与 AI 解读。只读，不允许扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
+        consentRow("允许配对 AI 客户端读取蓝牙观察数据", "允许已配对的 AI 客户端读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本。仅提供已采集的数据，不允许客户端自行扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
         section("外观", "白天纯白，夜间纯黑；可跟随系统或手动指定。")
         appearanceOption("跟随系统", "system")
         appearanceOption("纯黑 · 夜间", "dark")
