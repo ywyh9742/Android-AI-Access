@@ -11,7 +11,7 @@ Independent Android application that exposes selected Android-native capabilitie
 - Pairing-token-authenticated H.264 access units over loopback TCP `127.0.0.1:18765`.
 - Android MediaCodec decodes the same H.264 stream and exposes the newest pairing-token-authenticated JPEG frame on `127.0.0.1:18767` for compatible external AI clients that explicitly pair with FAAR.
 - Authenticated JSON-lines command bridge at `127.0.0.1:18766`, supporting `status`, `tap`, `swipe`, `speak`, `stopSpeech`, `voiceStatus`, and an opt-in, read-only `bluetoothSnapshot` export.
-- Per-install random pairing token shown in the dashboard.
+- Per-install random 192-bit pairing token shown in the dashboard and encrypted at rest with Android Keystore AES-GCM; legacy plaintext tokens are migrated in place, and explicit token import can recover from an unusable old Keystore entry.
 - Accessibility gestures require explicit Android Settings authorization.
 - Native Capability Center: a shared capability bus currently registers device-state inspection, accessibility tap/swipe, screen-session status, BLE exploration snapshots, and Android TextToSpeech output. AI tools can request app launch and a small allowlist of Android Settings pages when the required FAAR gates are enabled; these are not arbitrary Intent execution. Document-provider and share-receive adapters are not implemented yet.
 - Device diagnostics currently report battery level/charging, thermal status, available memory/storage, network transport/validation, and display rotation.
