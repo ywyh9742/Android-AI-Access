@@ -271,13 +271,14 @@ class BridgeServer private constructor(private val context: Context) {
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_automation", false)
 
-    private fun automationBlockReason(): String? = when {
-        !masterEnabled() -> "runtime_master_disabled"
-        !highPrivilegeEnabled() -> "high_privilege_mode_required"
-        !context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-            .getBoolean("allow_paired_automation", false) -> "user_consent_required"
-        FaarAccessibilityService.active == null -> "accessibility_not_enabled"
-        else -> null
+    private fun automationBlockReason(): String? {
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return PairedAutomationPolicy.blockReason(
+            runtimeMasterEnabled = masterEnabled(),
+            highPrivilegeEnabled = highPrivilegeEnabled(),
+            consentEnabled = prefs.getBoolean("allow_paired_automation", false),
+            accessibilityServiceEnabled = FaarAccessibilityService.active != null
+        )
     }
 
     private fun automationAllowed(): Boolean = automationBlockReason() == null
