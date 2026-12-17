@@ -8,8 +8,8 @@ if ! command -v java >/dev/null 2>&1; then
   echo "Java 17+ is required. Install a JDK and set JAVA_HOME." >&2
   exit 2
 fi
-JAVA_VERSION="$(java -version 2>&1 | sed -n '1s/.*version "\\([^"]*\\)".*/\\1/p')"
-JAVA_MAJOR="$(printf '%s' "$JAVA_VERSION" | sed -E 's/^1\\.([0-9]+).*/\\1/; s/^([0-9]+).*/\\1/')"
+JAVA_VERSION="$(java -version 2>&1 | awk -F '"' '/version/ {print $2; exit}')"
+JAVA_MAJOR="${JAVA_VERSION%%.*}"
 if [ -z "$JAVA_MAJOR" ] || [ "$JAVA_MAJOR" -lt 17 ]; then
   echo "Java 17+ is required; detected: ${JAVA_VERSION:-unknown}" >&2
   exit 2
@@ -26,7 +26,7 @@ if [ -z "${ANDROID_HOME:-}" ] || [ ! -d "$ANDROID_HOME" ]; then
   exit 2
 fi
 
-if command -v gradle >/dev/null 2>&1 && gradle --version 2>/dev/null | grep -q 'Gradle 8\\.11\\.1'; then
+if command -v gradle >/dev/null 2>&1 && gradle --version 2>/dev/null | grep -Fq 'Gradle 8.11.1'; then
   GRADLE_CMD=(gradle)
 else
   GRADLE_CMD=("$ANDROID_DIR/gradlew")
