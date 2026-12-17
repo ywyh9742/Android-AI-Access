@@ -88,12 +88,18 @@ class MainActivity:Activity() {
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState); applyPalette(); applyDisplayPreferences()
   agreementAccepted=hasAcceptedAgreement()
-  if(intent.getBooleanExtra("open_screen_capture",false) && agreementAccepted) {
+  if(!agreementAccepted) {
+   // All entry points share one legal gate and one agreement version.
+   startActivity(Intent(this,FaarLegalActivity::class.java))
+   finish()
+   return
+  }
+  if(intent.getBooleanExtra("open_screen_capture",false)) {
    buildDashboard()
    requestScreenCapture()
-  } else if(intent.getBooleanExtra("open_ai_center",false) && agreementAccepted) buildAiCenter()
-  else if(intent.getBooleanExtra("open_developer",false) && agreementAccepted) buildDeveloperMode()
-  else if(agreementAccepted) buildDashboard() else buildAgreementGate()
+  } else if(intent.getBooleanExtra("open_ai_center",false)) buildAiCenter()
+  else if(intent.getBooleanExtra("open_developer",false)) buildDeveloperMode()
+  else buildDashboard()
  }
  override fun onResume() {
   super.onResume()
