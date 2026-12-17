@@ -301,3 +301,5 @@ Reuse decisions:
 - The native-center preview and AI-capability preview now use the same app-owned TTS engine as local AI and the paired agent; duplicate Activity-owned TTS instances were removed. Initialization callbacks are bounded to eight waiters and a 12-second timeout, with failure surfaced to the UI rather than hanging indefinitely.
 
 - TTS initialization failures and the 12-second timeout are written to the local audit trail. The shared engine's initialization callbacks are generation-guarded so late callbacks after timeout/shutdown cannot resurrect a stale engine.
+
+- Native TTS control now initializes on demand only after the existing per-action confirmation. The adapter waits at most 13 seconds, cancels pending speech if its task is interrupted/times out, and reports a specific timeout code. Speech is queued rather than silently flushing concurrent output; explicit stop clears playback.
