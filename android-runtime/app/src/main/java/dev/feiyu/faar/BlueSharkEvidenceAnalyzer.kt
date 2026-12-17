@@ -187,6 +187,15 @@ object BlueSharkEvidenceAnalyzer {
             out.append("- ").append(n.optString("characteristicUuid", "?" )).append(" indication=").append(n.optBoolean("indication", false))
                 .append(" samples=").append(samples.length()).append(" hypotheses=").append(n.optJSONArray("decodingHypotheses")?.length() ?: 0).append(10.toChar())
             for (j in 0 until minOf(samples.length(), 5)) out.append("  notify sample: ").append(samples.optString(j).take(128)).append(10.toChar())
+            val hypotheses = n.optJSONArray("decodingHypotheses") ?: JSONArray()
+            for (j in 0 until minOf(hypotheses.length(), 8)) {
+                val hypothesis = hypotheses.optJSONObject(j) ?: continue
+                out.append("  decode hypothesis: ").append(bounded(hypothesis.optString("name", "?"), 50))
+                    .append(" offset=").append(hypothesis.optInt("byteOffset", -1))
+                    .append(" length=").append(hypothesis.optInt("byteLength", 1))
+                    .append(" encoding=").append(bounded(hypothesis.optString("encoding", "?"), 50))
+                    .append(" values=").append(hypothesis.optJSONObject("observedValues")?.toString()?.take(160) ?: "{}").append(10.toChar())
+            }
         }
         line("协议假设（未经验证）：", listOf("header=${protocol.optString("headerHex", "?")}", "lengthOffset=${protocol.opt("lengthByteOffset") ?: "?"}", "sequenceOffset=${protocol.opt("sequenceByteOffset") ?: "?"}", "checksum=${bounded(protocol.optString("checksumHypothesis", "?"), 80)}", "framing=${bounded(protocol.optString("framingNotes", ""), 180)}", "encryptionNotes=${bounded(protocol.optString("encryptionNotes", ""), 120)}").joinToString("; "))
         line("捕获环境：", "Android ${environment.optString("androidRelease", "?")} (SDK ${environment.optInt("androidSdk", -1)}), device=${bounded(environment.optString("deviceModel", "?"), 60)}, HCI snoop=${environment.optString("hciSnoopMode", "?")}; vendor package/fingerprint omitted")
