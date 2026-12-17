@@ -23,6 +23,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 class FaarControlCenterActivity : Activity() {
+    @Volatile private var refreshInProgress = false
     private var bg = Color.BLACK
     private var surface = Color.rgb(17, 17, 17)
     private var surfaceAlt = Color.rgb(25, 25, 25)
@@ -229,7 +230,31 @@ class FaarControlCenterActivity : Activity() {
     private fun nativePanel() {
         section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
         val bus = NativeCapabilityRuntime.initialize(this)
-        val states = bus.refresh()
+        val states = NativeCapabilityRuntime.refresh()
+        val refreshStatus = NativeCapabilityRuntime.refreshStatus()
+        val refreshAction = Button(this).apply {
+            text = if (refreshInProgress) "正在重新检测…" else "重新检测原生能力"
+            isAllCaps = false
+            isEnabled = !refreshInProgress
+            setOnClickListener {
+                if (refreshInProgress) return@setOnClickListener
+                refreshInProgress = true
+                text = "正在重新检测…"
+                isEnabled = false
+                Thread {
+                    NativeCapabilityRuntime.refresh()
+                    runOnUiThread {
+                        refreshInProgress = false
+                        if (!isFinishing && !isDestroyed) render()
+                    }
+                }.start()
+            }
+        }
+        content.addView(refreshAction, itemParams())
+        val refreshMessage = refreshStatus.lastError?.let { "上次刷新未完成：$it；保留上次可用状态，可再次刷新。" }
+            ?: if (refreshStatus.lastSuccessAtEpochMs > 0L) "最近成功刷新：${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(refreshStatus.lastSuccessAtEpochMs))}"
+            else "尚未成功刷新，点击上方按钮重新检测。"
+        content.addView(label(refreshMessage, 11f, muted))
         val state = states.firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
         val snapshot = if (state != null) bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot")) else null
         val v = snapshot?.output.orEmpty()
