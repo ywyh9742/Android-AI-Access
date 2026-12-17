@@ -123,7 +123,7 @@ class MainActivity:Activity() {
   val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(30)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
-  scroll.addView(root,ScrollView.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
+  scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   setContentView(scroll)
   scroll.setOnApplyWindowInsetsListener { view, insets ->
    val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -187,7 +187,7 @@ class MainActivity:Activity() {
   val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(28)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
-  scroll.addView(root,ScrollView.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
+  scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   root.addView(label("FAAR",30f,primary,true))
   root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
   card {
@@ -541,7 +541,7 @@ class MainActivity:Activity() {
            if(models.isEmpty()) statusTextOrToast(catalog.error ?: "模型目录暂不可用。")
            else {
             val title=if(catalog.stale) "上次成功模型目录 · 刷新失败 · ${models.size}" else "可用模型 · ${models.size}"
-            android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+            android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
              .setTitle(title)
              .setItems(models.toTypedArray()) { _, selected -> model.setText(models[selected]) }
              .setMessage(catalog.error?.let { "本次刷新失败，以下为上次成功的模型列表：$it" })
