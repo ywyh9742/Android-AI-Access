@@ -2,14 +2,17 @@
 
 This document defines the ownership boundaries for the Android runtime UI and capability system.
 
-## Four distinct domains
+## Primary UI ownership
 
-| Domain | Owns | Must not own |
+| Page / domain | Owns | Must not own |
 |---|---|---|
-| Native Capability Center | Android framework adapters, device state, screen capture, accessibility, system intents, audio routing | AI provider credentials or AI task history |
-| Permission & Authorization Center | Android permission state, FAAR consent switches, paired-agent scope, revocation guidance | Model configuration or capability implementation |
-| AI Capability Center | Model providers, AI-facing capabilities such as perception, speech, generation, planning and collaboration | Android system permission state |
-| AI Activity & Audit | Timestamped records of model requests and capability invocations, outcomes and bounded metadata | Prompt bodies, speech text, screen frames, coordinates or secrets |
+| 原生能力中心 | Android framework adapters, device state, screen capture, accessibility, BLE and native audio capability status | AI provider credentials or chat history |
+| 权限与授权 | Android permission state, FAAR consent switches, paired-agent scope and revocation guidance | Model configuration or capability implementation |
+| AI 接入 | Provider selection, API endpoint, model ID, encrypted API key and connection/model discovery | Chat history, screen capture, device permissions or automation |
+| AI 聊天 | Conversation history, file intake, provider requests and per-request AI tool approvals | Provider credential storage or direct Android permission management |
+| 设置 | Appearance, display behavior, legal information, system settings links and authorization controls | Duplicate provider or chat configuration |
+
+The multi-AI collaboration implementation is retained, but it is not currently part of the primary control-center navigation. It must not be hidden inside AI connection or ordinary chat panels; a dedicated entry should be designed before it is exposed again.
 
 ## State vocabulary
 
@@ -35,13 +38,15 @@ External integrations are consumers of the same bounded runtime, not owners of A
 | Bluetooth analysis utilities | Host-side offline parsers such as `rardex` or optional `tshark` | Analyze user-provided captures only; no radio ownership, pairing bypass or inferred command semantics |
 | Third-party extensions | User-selected packages/connectors with a first-launch responsibility and security disclosure | No official certification or signer hierarchy; arbitrary in-process executable extensions remain disabled until isolation, scoped permissions and revocation exist |
 
-The internal capability bus is the authority for Android capability availability, permission state, invocation approval and observed results. External AI clients and tool services cannot grant themselves Android permissions or inherit another client's consent. Every exposed capability must follow its declared authorization and confirmation policy.
+The internal capability bus is the authority for in-app native capability availability, permission state, invocation-bound approval and observed results. The optional paired-client bridge has a separate persistent authorization gate for its limited loopback protocol; it cannot grant Android permissions or inherit in-app AI approvals. Paired tap/swipe is not confirmed per gesture. Every exposed path must state its own authorization and confirmation policy.
 
 ## Current Android UI ownership
 
 - **原生能力中心**: live device snapshot and Android system settings entry points.
 - **权限与授权**: Accessibility state, MediaProjection session state, battery exemption status, paired automation consent and paired voice consent.
-- **AI 能力中心**: model configuration, approved Android context, native capability tool calls, and system TTS output. Third-party TTS providers are explicitly marked as pending.
+- **AI 接入**: provider/model/API configuration only.
+- **AI 聊天**: conversation history, approved data egress and per-action in-app AI tools.
+- **设置**: appearance, legal information and authorization switches.
 - **AI 活动记录**: local bounded audit trail for AI chat requests and authenticated paired-agent commands.
 
 ## Audit privacy and coverage
