@@ -142,14 +142,19 @@ object FaarAppearance {
         val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val dark = when (selected) { "dark" -> true; "light" -> false; else -> systemDark }
         val style = selectedStyle(context)
+        // Give every declared visual family a deliberate surface treatment rather than
+        // silently falling back to the same neutral card color.
         val surface = when (style.family) {
-            "paper" -> if (dark) Color.rgb(25,23,19) else Color.rgb(250,248,240)
+            "paper","eink" -> if (dark) Color.rgb(25,23,19) else Color.rgb(250,248,240)
             "nature" -> if (dark) Color.rgb(22,31,25) else Color.rgb(243,240,232)
-            "terminal","oled","cyberpunk","hud","vaporwave","voice" -> if (dark) Color.rgb(12,14,18) else Color.rgb(238,241,245)
+            "terminal","oled","cyberpunk","hud","vaporwave","voice","retrofuture","y2k","kinetic" ->
+                if (dark) Color.rgb(12,14,18) else Color.rgb(238,241,245)
             "glass","aurora","ai","cursor" -> if (dark) Color.rgb(24,25,38) else Color.rgb(241,243,250)
             "clay","soft","tactile" -> if (dark) Color.rgb(39,33,28) else Color.rgb(245,230,213)
-            "bento","product","dimensional" -> if (dark) Color.rgb(25,27,31) else Color.rgb(245,245,247)
-            "neobrutal","vibrant","memphis","genz","retro" -> if (dark) Color.rgb(30,30,30) else Color.rgb(255,250,238)
+            "bento","product","dimensional","voxel","flat","motion" ->
+                if (dark) Color.rgb(25,27,31) else Color.rgb(245,245,247)
+            "neobrutal","vibrant","memphis","genz","retro","raw" ->
+                if (dark) Color.rgb(30,30,30) else Color.rgb(255,250,238)
             else -> if (dark) Color.rgb(17,17,17) else Color.rgb(245,245,245)
         }
         val accent = when (style.family) {
