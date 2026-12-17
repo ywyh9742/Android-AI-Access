@@ -2,6 +2,17 @@ package dev.feiyu.faar
 
 /** Stable provider error classification. It never retries billable requests automatically. */
 object AiRequestFailureClassifier {
+    fun networkMessage(error: Throwable): String {
+        var root = error
+        repeat(5) { root = root.cause ?: return@repeat }
+        return when (root) {
+            is java.net.UnknownHostException -> "无法解析 AI 服务商域名。请检查网络/DNS；请求未建立，不会自动重试。"
+            is java.net.ConnectException -> "无法连接 AI 服务商。请检查网络和服务状态；请求未建立，不会自动重试。"
+            is java.net.SocketTimeoutException ->
+                "网络读取 timed out。请求可能已到达服务商并产生计费；FAAR 不会自动重放，请先检查用量再手动决定是否重试。"
+            else -> "网络连接中断（${root.javaClass.simpleName}）。请求可能已发送并被服务商处理；FAAR 不会自动重放，请先检查用量再决定是否重试。"
+        }
+    }
     fun message(status: Int, retryAfter: String?, body: String, credential: String): String {
         val waitSeconds = retryAfter?.trim()?.toLongOrNull()?.coerceIn(1, 300)
         val detail = body
