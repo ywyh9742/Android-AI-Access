@@ -235,6 +235,45 @@ class NativeCapabilityBusTest {
     }
 
     @Test
+    fun failedRefreshPreservesLastGoodSnapshotAndGeneration() {
+        val capability = controlCapability()
+        val adapter = object : NativeCapabilityAdapter {
+            override val info = CapabilityAdapterInfo("test.atomic.refresh", "Atomic refresh", "1")
+            @Volatile var fail = false
+            override fun discover(): List<AndroidCapability> {
+                if (fail) throw IllegalStateException("temporary adapter failure")
+                return listOf(capability)
+            }
+            override fun inspect(capabilityId: String) = if (capabilityId == capability.id) capability else null
+            override fun invoke(invocation: CapabilityInvocation) =
+                CapabilityInvocationResult(ExecutionStatus.COMPLETED, "ok")
+        }
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val before = bus.snapshot()
+        val generation = bus.generation()
+        adapter.fail = true
+
+        var failed = false
+        try { bus.refresh() } catch (_: IllegalStateException) { failed = true }
+
+        assertTrue(failed)
+        assertEquals(before, bus.snapshot())
+        assertEquals(generation, bus.generation())
+    }
+
+    @Test
+    fun refreshInvalidatesPreviouslyIssuedApproval() {
+        val adapter = FakeAdapter(controlCapability())
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val invocation = CapabilityInvocation("test.control", "tap")
+        val approval = bus.approve(invocation)
+        bus.refresh()
+
+        assertEquals("APPROVAL_REQUIRED", bus.invoke(invocation, approval).errorCode)
+        assertEquals(0, adapter.invokeCount)
+    }
+
+    @Test
     fun slowRefreshDoesNotHoldTheGlobalRegistryLock() {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
