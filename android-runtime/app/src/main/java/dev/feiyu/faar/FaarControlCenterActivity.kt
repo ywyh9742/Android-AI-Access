@@ -279,10 +279,10 @@ class FaarControlCenterActivity : Activity() {
         statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权", if (ProjectionService.isRunning) "可用" else "未连接") {
             startActivity(Intent(this, MainActivity::class.java))
         }
-        statusRow("无障碍交互", FaarAccessibilityService.active != null, "用于读取可访问的界面结构，并在你授权后执行点击与滑动", if (FaarAccessibilityService.active != null) "可用" else "需要授权") {
+        statusRow("Android 无障碍服务", FaarAccessibilityService.active != null, "这里只表示系统无障碍服务状态；Agent 点击/滑动还需要 FAAR 总开关、高权限模式和单项授权", if (FaarAccessibilityService.active != null) "服务已启用" else "未启用") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        statusRow("AI 服务", hasAi(), "连接模型后，AI 可在授权范围内读取 FAAR 提供的 Android 设备上下文并调用已开放能力", if (hasAi()) "可用" else "未连接") { page = "ai"; render() }
+        statusRow("AI 服务配置", hasAi(), "显示本机是否保存了可用模型配置；实际网络连通性以模型连接测试和对话结果为准", if (hasAi()) "已配置" else "未配置") { page = "ai"; render() }
         card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
             startActivity(Intent(this, CollaborationActivity::class.java))
         }
