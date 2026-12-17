@@ -7,7 +7,10 @@ Scope: follow-up source review and targeted fixes on `feature/faar-android-runti
 1. **AI connection and chat responsibilities were mixed.**
    - The primary control center keeps AI provider configuration in the AI connection page and conversation history in the separate chat page.
    - Device permissions and automation authorization remain outside the provider configuration page.
-   - Existing multi-AI collaboration implementation was retained; no feature or source file was deleted.
+   - Existing multi-AI collaboration implementation was retained and given a distinct home-dashboard workspace card; no feature or source file was deleted.
+   - Duplicate native-page shortcuts for screen capture, BLE, accessibility and battery settings were removed from the same page after their authoritative status rows were made actionable. No underlying capability or destination was removed.
+   - The native page now includes a local-only Android TTS test and reports system voice-engine readiness separately from paired-Agent voice consent.
+   - Home/live-session status now distinguishes saved AI configuration, Android AccessibilityService enablement, actual paired touch authorization and active screen-capture sessions.
 
 2. **Paired-Agent touch authorization was easy to misunderstand.**
    - The external loopback bridge's tap/swipe path uses a persistent consent gate (runtime master switch + high-privilege mode + Android AccessibilityService + paired-automation switch). It does not display a prompt for each gesture.
