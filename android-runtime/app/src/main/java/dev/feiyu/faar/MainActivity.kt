@@ -117,6 +117,7 @@ class MainActivity:Activity() {
  private fun hasAcceptedAgreement():Boolean = getSharedPreferences("faar_legal",Context.MODE_PRIVATE).getString("accepted_version","")==agreementVersion
  private fun newRoot():LinearLayout {
   applyPalette()
+  window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
   val gutter=dp(FaarAppearance.horizontalGutterDp(this))
   val maxWidth=FaarAppearance.contentMaxWidthDp(this)
   val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
@@ -274,7 +275,19 @@ class MainActivity:Activity() {
    addView(label("无需 Root、ADB、Shizuku 或开发者选项。屏幕捕获每次启动均需系统确认。",13f,muted))
    button("刷新状态",Color.rgb(54,73,105)) { refreshStatus() }
   }
-  setContentView(scroll); applyDisplayPreferences(); refreshStatus()
+  setContentView(scroll)
+  scroll.setOnApplyWindowInsetsListener { view, insets ->
+   val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
+    insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+   } else {
+    @Suppress("DEPRECATION")
+    android.graphics.Insets.of(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom)
+   }
+   view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
+   insets
+  }
+  scroll.requestApplyInsets()
+  applyDisplayPreferences(); refreshStatus()
  }
 
  private fun buildSettings() {
