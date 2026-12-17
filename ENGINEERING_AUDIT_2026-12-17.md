@@ -55,3 +55,32 @@ The main architectural weakness is not a missing top-level layer; it is **too mu
 4. Add provider catalog cache/pagination/last-good fallback.
 5. Extract AI tool execution and provider transport from the large Activity/runtime classes.
 6. Only then implement signed plugin/APK update delivery and isolated third-party extension execution.
+
+
+---
+
+## Follow-up implementation — 2026-12-17
+
+The following audit findings now have code changes and regression coverage on the same feature branch:
+
+1. **Global registry lock scope reduced.** Adapter discovery, live inspection, and invocation no longer execute while holding the global registry read/write lock. A separate mutation lock serializes registration/refresh/unregistration; per-adapter locks serialize that adapter's inspection and execution. Refresh builds a complete candidate and publishes one generation atomically. Unregistration waits for the adapter's in-flight operation without holding the global registry lock.
+2. **Refresh and approval concurrency covered.** Tests now assert that snapshots remain readable during slow adapter refresh, failed refresh preserves the last good snapshot and generation, and refresh invalidates stale approval receipts.
+3. **Unknown task outcomes are explicit.** A timed-out operation result includes `outcomeUnknown=true`, `outcome=unknown`, and `retrySafe=false`; the summary instructs callers not to retry until state reconciliation. A batch stops dispatching later items after an unknown side-effect outcome. Task and approval worker startup failures release their bounded worker permits.
+4. **Provider catalogs are more resilient.** Model discovery now supports bounded cursor pagination for OpenAI-compatible, Anthropic and Gemini catalogs; repeated cursors or more than five pages fail closed instead of returning a silently incomplete list. A last-known-good in-memory catalog is keyed by provider, endpoint and a one-way API-key fingerprint; secrets themselves are not stored. The provider setup UI shows stale cached models when refresh fails and does not replace the selected model automatically.
+5. **AI schema and execution boundaries are clearer.** JSON tool schema generation has been extracted from `AiToolRuntime` into `AiToolSchemas`, with tests ensuring strict argument schemas and permission-dependent action enumeration.
+
+### New verification tests
+
+- `NativeCapabilityBusTest`: slow refresh does not block snapshots; failed refresh retains previous state; refresh invalidates old approval.
+- `CapabilityTaskEngineTest`: timeout marks unknown outcome and batch stops before later dispatch.
+- `ProviderModelCatalogTest`: stale catalog fallback is scoped to the same endpoint/provider/credential identity.
+- `AiToolSchemasTest`: generated schemas reject unexpected properties and only advertise allowed action classes.
+
+### Remaining architectural work / hard blockers
+
+- **Not all large classes have been split yet.** `AiToolRuntime` now delegates schema construction, but its execution/policy paths and `AiChatActivity` request lifecycle still need staged extraction into tool dispatch, control-plan execution, provider transport, and UI state owners. This should be done in small compile-verified moves, not a bulk rewrite.
+- **Catalog persistence across process death remains future work.** The last-known-good catalog is in-memory only. Persisting model IDs in app-private preferences is safe, but should be added with schema/versioning and explicit invalidation.
+- **Plugin/APK updater remains blocked on release trust material.** A production updater must verify a pinned signing identity and signed metadata. No release signing key/public-key pin has been provisioned in this branch; do not substitute the CI debug keystore or accept unsigned APKs.
+- **Hardware lifecycle tests remain pending.** BLE reconnect races, MediaProjection revocation, repeated encoder teardown, and Android 16 OEM-specific behavior still require emulator/device tests.
+- **CI is still not providing a usable result.** The latest runs return a completed failed job with no step summaries or logs. Until GitHub Actions runs actual steps, source changes remain unverified for compilation and APK generation.
+
