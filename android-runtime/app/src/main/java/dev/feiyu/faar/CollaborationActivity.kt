@@ -267,17 +267,20 @@ class CollaborationActivity : Activity() {
         participants: List<String>,
         partial: Boolean = false
     ) {
+        val hasIncomplete = partial || first.values.any { isUnusableResponse(it) } ||
+            participants.any { id -> reviewOutputs[id]?.let { isUnusableResponse(it) } != false }
         reviewTimeout?.let(mainHandler::removeCallbacks)
         reviewTimeout = null
         activeStage = "COMPLETED"
         persistSession()
         runOnUiThread {
             if (!destroyed && !isFinishing && !isDestroyed) {
-                rounds.text = "讨论完成 · 第一轮独立观点\n\n" + render(first) +
-                    "\n\n第二轮 · 交叉质疑与修订\n\n" + render(reviewOutputs)
+                rounds.text = (if (hasIncomplete) "讨论结束 · 存在失败或结果未知的模型（未自动重放）" else "讨论完成") +
+                    " · 第一轮独立观点\\n\\n" + render(first) +
+                    "\\n\\n第二轮 · 交叉质疑与修订\\n\\n" + render(reviewOutputs)
                 AuditLog.record(
                     this, "多 AI 协作", "交叉讨论",
-                    if (partial) "PARTIAL" else "COMPLETED",
+                    if (hasIncomplete) "PARTIAL" else "COMPLETED",
                     "参与模型=${activeSelected.size}; 可用模型=$usableCount; 复核完成=${participants.size}"
                 )
                 runButton.isEnabled = true
