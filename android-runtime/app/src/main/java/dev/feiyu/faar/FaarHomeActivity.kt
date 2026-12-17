@@ -39,7 +39,7 @@ class FaarHomeActivity : Activity() {
    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
     .setTitle("FAAR 使用协议与免责声明")
     .setMessage("FAAR 是面向开发者、研究人员及具备相关技术能力使用者的 Android AI 设备能力运行环境。\n\n使用者须确保设备操作已获授权，并遵守所在地法律、设备所有者授权及第三方平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需由用户主动授权。向外部 AI 服务发送的内容将由对应服务商处理。第三方模型、插件与连接器由其提供方独立维护。不得用于侵犯隐私或未经授权控制设备。\n\n继续即表示你确认已阅读并理解上述使用边界。")
-    .setPositiveButton("我已阅读并同意") { _, _ -> legal.edit().putString("accepted_version","4.1.0").apply(); show(intent.getStringExtra("page") ?: "home") }
+    .setPositiveButton("我已阅读并同意") { _, _ -> legal.edit().putString("accepted_version","4.2.0").apply(); show(intent.getStringExtra("page") ?: "home") }
     .setNegativeButton("不同意并退出") { _, _ -> finish() }
     .setCancelable(false).show()
   } else show(intent.getStringExtra("page") ?: "home")
@@ -363,7 +363,7 @@ class FaarHomeActivity : Activity() {
   val pm=getSystemService(POWER_SERVICE) as PowerManager
   status("忽略电池优化",android.os.Build.VERSION.SDK_INT<23 || pm.isIgnoringBatteryOptimizations(packageName))
   card("无障碍设置","由 Android 系统管理点击、滑动等交互授权","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
-  card("屏幕采集授权","进入实时会话，由 Android 系统弹窗确认","MEDIA PROJECTION"){startActivity(Intent(this,MainActivity::class.java))}
+  card("屏幕采集授权","进入实时会话，由 Android 系统弹窗确认","MEDIA PROJECTION"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_screen_capture",true))}
   card("电池后台设置","调整后台运行限制，不代表获得设备控制权限","BATTERY"){openBatterySettings()}
   card("应用权限详情","查看麦克风、通知等 Android 应用权限","APP SETTINGS"){openAppSettings()}
   section("FAAR 内部授权","这些开关只控制已配对 Agent 的调用范围")
