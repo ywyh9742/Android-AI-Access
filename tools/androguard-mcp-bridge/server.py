@@ -307,6 +307,7 @@ def _search_bluetooth_source(args: dict[str, Any]) -> dict[str, Any]:
                 break
             bytes_scanned += size
             with path.open("r", encoding="utf-8", errors="replace") as stream:
+                for line_no, line in enumerate(stream, 1):
                     if needle in line.casefold():
                         relative = path.relative_to(root).as_posix()
                         matches.append({"path": relative, "line": line_no, "text": line.strip()[:240]})
