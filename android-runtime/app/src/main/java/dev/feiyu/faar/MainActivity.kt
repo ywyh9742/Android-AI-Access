@@ -21,6 +21,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import java.io.DataInputStream
 import java.net.InetSocketAddress
+import java.net.URL
 import java.net.Socket
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
