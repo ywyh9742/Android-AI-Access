@@ -43,9 +43,12 @@ object FaarAppearance {
 
     fun dialogHeightPx(context: Context, fraction: Float = 0.82f): Int {
         val metrics = context.resources.displayMetrics
-        val available = (metrics.heightPixels / metrics.density).toInt()
-        val maxDp = if (context.resources.configuration.screenWidthDp >= 840) 720 else (available - 24).coerceAtLeast(180)
-        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(180) * metrics.density).toInt()
+        val available = (metrics.heightPixels / metrics.density).toInt().coerceAtLeast(1)
+        // Leave room for system bars and never force a 180dp minimum on short landscape windows.
+        val usable = (available - 32).coerceAtLeast(1)
+        val maxDp = if (context.resources.configuration.screenWidthDp >= 840) 720 else usable
+        val safeFraction = fraction.coerceIn(0.35f, 0.95f)
+        return (minOf(maxDp, (usable * safeFraction).toInt().coerceAtLeast(1)) * metrics.density).toInt()
     }
 
     fun isCompactHeight(context: Context): Boolean =
