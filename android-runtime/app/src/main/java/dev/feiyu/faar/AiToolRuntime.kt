@@ -512,7 +512,10 @@ object AiToolRuntime {
             return failedAll("RUNTIME_UNAVAILABLE", "原生能力运行时当前不可用，未执行任何步骤。")
         }
         val compiledByInvocation = compiled.associateBy { it.invocation }
-        val planId = "ai-plan-${UUID.randomUUID()}"
+        val planId = "ai-plan-${UUID.randomUUID().toString().take(12)}"
+        val auditActionByInvocation = compiled.mapIndexed { index, item ->
+            item.invocation to "plan:$planId:action-${index + 1}"
+        }.toMap()
         val nodes = compiled.mapIndexed { index, item ->
             val taskId = "action-${index + 1}"
             CapabilityPlanNode(
@@ -530,7 +533,13 @@ object AiToolRuntime {
                 approvalProvider = { invocation ->
                     val item = compiledByInvocation[invocation]
                     if (item == null || !confirmStep(item.title, item.detail)) null
-                    else bus.approve(invocation)
+                    else {
+                        val auditAction = auditActionByInvocation[invocation]
+                        if (auditAction != null) {
+                            AuditLog.record(context, "本机 AI", auditAction, "IN_FLIGHT", "已获本次操作确认；等待执行结果。")
+                        }
+                        bus.approve(invocation)
+                    }
                 }
             )
         } catch (_: Exception) {
@@ -557,7 +566,9 @@ object AiToolRuntime {
             }
             val detail = "plan=$planId; action=${index + 1}/${compiled.size}; ${step?.errorCode ?: step?.summary ?: blockedReason ?: "not started"}"
             try {
-                AuditLog.record(context, "本机 AI", "${item.invocation.capabilityId}/${item.invocation.operation}", status, detail)
+                val auditAction = auditActionByInvocation[item.invocation]
+                    ?: "${item.invocation.capabilityId}/${item.invocation.operation}"
+                AuditLog.record(context, "本机 AI", auditAction, status, detail)
             } catch (_: Exception) { }
             val result = if (step == null) {
                 resultJson("NOT_STARTED", "前置操作未完成，依赖计划已阻断此步骤；此操作没有执行。", JSONObject(), "TASK_STOPPED")
