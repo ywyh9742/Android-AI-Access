@@ -536,9 +536,12 @@ object AiToolRuntime {
                     if (item == null || !confirmStep(item.title, item.detail)) null
                     else {
                         val auditAction = auditActionByInvocation[invocation]
-                        if (auditAction != null) {
-                            AuditLog.record(context, "本机 AI", auditAction, "IN_FLIGHT", "已获本次操作确认；等待执行结果。", durable = true)
-                        }
+                            ?: throw IllegalStateException("Native action recovery key is missing.")
+                        val persisted = AuditLog.record(
+                            context, "本机 AI", auditAction, "IN_FLIGHT",
+                            "已获本次操作确认；等待执行结果。", durable = true
+                        )
+                        if (!persisted) throw IllegalStateException("无法持久化原生操作恢复标记；已阻止本次操作。")
                         bus.approve(invocation)
                     }
                 }
