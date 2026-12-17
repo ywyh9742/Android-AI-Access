@@ -67,6 +67,26 @@ object FaarAppearance {
         FaarStyle("vintage-film", "复古胶片", "paper", 4287326484.toInt(), 10),
     )
 
+    fun styleLabel(style: FaarStyle): String {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(style.accent, hsv)
+        val colorName = when {
+            hsv[2] < 0.18f -> "黑色"
+            hsv[1] < 0.16f && hsv[2] > 0.88f -> "白色"
+            hsv[1] < 0.16f -> "灰色"
+            hsv[0] < 15f || hsv[0] >= 345f -> "红色"
+            hsv[0] < 42f -> "橙色"
+            hsv[0] < 68f -> "黄色"
+            hsv[0] < 155f -> "绿色"
+            hsv[0] < 195f -> "青色"
+            hsv[0] < 255f -> "蓝色"
+            hsv[0] < 290f -> "紫色"
+            hsv[0] < 330f -> "洋红"
+            else -> "粉色"
+        }
+        return "${style.title} · ${colorName}"
+    }
+
     fun selectedStyle(context: Context): FaarStyle {
         val id = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).getString("ui_style", "swiss") ?: "swiss"
         return styles.firstOrNull { it.id == id } ?: styles[1]
