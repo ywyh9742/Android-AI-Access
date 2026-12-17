@@ -59,6 +59,7 @@ object BlueSharkEvidenceAnalyzer {
         var characteristicCount = 0
         var descriptorCount = 0
         val properties = sortedMapOf<String, Int>()
+        val gattRows = ArrayList<String>()
         for (i in 0 until minOf(services.length(), 250)) {
             val service = services.optJSONObject(i) ?: continue
             service.optString("uuid", "").takeIf { it.isNotBlank() }?.let { uuidSet.add(it) }
@@ -70,9 +71,12 @@ object BlueSharkEvidenceAnalyzer {
                 val props = ch.optJSONArray("properties") ?: JSONArray()
                 for (k in 0 until minOf(props.length(), 20)) { val p = props.optString(k); properties[p] = (properties[p] ?: 0) + 1 }
                 descriptorCount += ch.optJSONArray("descriptors")?.length() ?: 0
+                val descriptorUuids = ch.optJSONArray("descriptors") ?: JSONArray()
+                gattRows.add("service=${service.optString("uuid")} char=${ch.optString("uuid")} props=${(0 until minOf(props.length(), 12)).joinToString { props.optString(it) }} descriptors=${descriptorUuids.length()}")
             }
         }
         line("GATT：", "services=${services.length()}, characteristics=$characteristicCount, descriptors=$descriptorCount")
+        line("GATT 特征映射（最多 60）：", gattRows.take(60).joinToString(" | "))
         line("特征属性计数：", properties)
         line("UUID 清单（最多 200）：", uuidSet.take(200).joinToString(", "))
         line("连接事实：", listOf("MTU=${connection.optInt("negotiatedMtu", -1).takeIf { it > 0 } ?: "?"}", "pairing=${connection.opt("pairingRequired") ?: "?"}", "idleDisconnectMs=${connection.optLong("idleDisconnectMs", -1).takeIf { it >= 0 } ?: "?"}", "minInterCommandMs=${connection.optLong("minInterCommandMs", -1).takeIf { it >= 0 } ?: "?"}", "maxObservedResponseMs=${connection.optLong("maxObservedResponseMs", -1).takeIf { it >= 0 } ?: "?"}", "writeWithoutResponseVerified=${connection.optBoolean("writeWithoutResponseVerified", false)}", "connectAttempts=${connection.optJSONArray("connectAttempts")?.length() ?: 0}").joinToString("; "))
