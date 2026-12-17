@@ -62,7 +62,7 @@ An adapter may publish multiple related capabilities. The bus owns discovery, id
 - `BluetoothCapabilityAdapter`
   - `android.bluetooth.ble.explore`: exposes the current user-collected BLE exploration snapshot. Scanning, connection, GATT reads and notification subscriptions are initiated in the BLE explorer UI; the initial adapter does not write characteristics.
 
-The adapters call existing Android services and APIs; the standalone app does not depend on an external bridge. Accessibility control is a CONTROL capability and requires a fresh invocation-bound approval through the bus. Device-state and BLE snapshot operations are read-only.
+The adapters call existing Android services and APIs; the standalone app does not depend on an external bridge. In-app AI accessibility control is a CONTROL capability and requires a fresh invocation-bound approval through the bus. The optional external BridgeServer exposes a separate tap/swipe path that does not mint bus approval receipts; it is guarded by the runtime master switch, high-privilege mode, Android AccessibilityService state and the dedicated paired-automation consent switch. That external consent is persistent and session-wide, not per-gesture. The UI and protocol documentation must never describe paired-client gestures as individually confirmed. Device-state and BLE snapshot operations are read-only.
 
 ## Current implementation and gaps
 
