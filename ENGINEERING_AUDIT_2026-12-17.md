@@ -102,3 +102,12 @@ The following audit findings now have code changes and regression coverage on th
 11. **Native panel no longer performs first-time adapter registration on the main thread.** The control center checks runtime initialization state, shows a loading/error state, and initializes adapters in the background even when launched directly into the native tab. Worker-start failures restore the guard and are visible to the user.
 12. **Plan inputs are snapshotted before execution.** The plan engine now uses the task engine's defensive snapshot and copies dependency sets before validation, preventing later caller mutation from changing an in-flight dependency graph.
 
+
+
+## Follow-up verification work — 2026-12-17 (continued)
+
+1. **Provider HTTP lifecycle coverage added.** `AiProviderHttpClient` now checks Activity cancellation during bounded response reads, and connection registration is inside the protected cleanup scope so callback failures still disconnect the socket. Regression tests cover request headers/body, redirect rejection, the 1 MiB response ceiling, pre-cancelled requests, and connection cleanup.
+2. **Model pagination transport coverage added.** Local loopback HTTP tests exercise two-page OpenAI-compatible discovery, cursor URL encoding, credential headers, and repeated-cursor fail-closed behavior.
+3. **Independent local validation path added.** `android-runtime/ci/run-local-validation.sh` runs Python bridge tests, JVM unit tests, lint, and debug APK packaging, with JDK/SDK preflight checks. `android-runtime/BUILDING.md` documents prerequisites and invocation.
+4. **Pinned Gradle bootstrap added.** `android-runtime/gradlew` downloads the official Gradle 8.11.1 binary distribution only over HTTPS and verifies its published SHA-256 before execution. This is a minimal FAAR bootstrap launcher, not the standard Gradle Wrapper JAR; GitHub Actions continues to use the same pinned Gradle version via setup-gradle.
+5. **CI execution diagnosis remains external.** The latest PR-triggered Android and DSH packaging runs still completed within seconds with no job steps or runner assignment. This is not evidence of a Kotlin/Gradle failure. The new tests and launcher are committed but remain uncompiled until a runner or local Android SDK environment actually executes them.
