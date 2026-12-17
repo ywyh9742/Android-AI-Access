@@ -128,10 +128,6 @@ object AiToolRuntime {
                     when {
                         phrase.isBlank() || phrase.length > 2000 ->
                             resultJson("NOT_STARTED", "Speech text must contain 1-2000 characters.", JSONObject(), "INVALID_INVOCATION")
-                        !VoiceOutputEngine.isReady() -> {
-                            VoiceOutputEngine.initialize(context)
-                            resultJson("NOT_STARTED", VoiceOutputEngine.error() ?: "Android TTS is still initializing. Check the system speech engine and try again later.", JSONObject(), "VOICE_UNAVAILABLE")
-                        }
                         else -> executeApprovedVoice(
                             context,
                             "android_speak",
