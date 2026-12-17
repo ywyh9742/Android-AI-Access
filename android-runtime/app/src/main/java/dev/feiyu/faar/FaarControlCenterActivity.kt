@@ -296,13 +296,22 @@ class FaarControlCenterActivity : Activity() {
                 refreshInProgress = true
                 text = "正在重新检测…"
                 isEnabled = false
-                Thread {
-                    NativeCapabilityRuntime.refresh()
-                    runOnUiThread {
-                        refreshInProgress = false
-                        if (!isFinishing && !isDestroyed) render()
-                    }
-                }.start()
+                try {
+                    Thread {
+                        try {
+                            NativeCapabilityRuntime.refresh()
+                        } finally {
+                            runOnUiThread {
+                                refreshInProgress = false
+                                if (!isFinishing && !isDestroyed) render()
+                            }
+                        }
+                    }.start()
+                } catch (error: Exception) {
+                    refreshInProgress = false
+                    toast("刷新线程无法启动：${error.message ?: error.javaClass.simpleName}")
+                    render()
+                }
             }
         }
         content.addView(refreshAction, itemParams())
