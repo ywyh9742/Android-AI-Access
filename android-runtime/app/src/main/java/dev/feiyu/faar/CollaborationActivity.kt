@@ -1,6 +1,7 @@
 package dev.feiyu.faar
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -116,7 +117,14 @@ class CollaborationActivity : Activity() {
                 root.addView(cb,LinearLayout.LayoutParams(-1,-2))
             }
         }
-        if(checks.isEmpty()) addText("还没有可用模型。请先到「AI 接入中心」填写 API 地址、模型 ID 和密钥并保存。",14f,Color.YELLOW)
+        if(checks.isEmpty()) {
+            addText("还没有可用模型。请先配置服务商、API 地址、模型 ID 和密钥。",14f,Color.YELLOW)
+            addButton("前往 AI 接入",accent) {
+                startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))
+                finish()
+            }
+        }
+        addText("费用提示：每个选中的模型都会发起多轮 API 请求，可能产生服务商费用；开始前请确认模型价格与账户余额。",12f,muted)
         addText("讨论主题 / 任务",17f,primary,true)
         task=EditText(this).apply {
             hint="例如：设计一个低成本、可落地的开源工具方案"
