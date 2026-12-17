@@ -111,9 +111,10 @@ object FaarAppearance {
         FaarStyle("vintage-film", "复古胶片", "paper", 4287326484.toInt(), 10),
     )
 
-    fun styleLabel(style: FaarStyle): String {
+    fun styleLabel(style: FaarStyle, dark: Boolean = false): String {
+        val actualAccent = accentFor(style, dark, surfaceFor(style, dark))
         val hsv = FloatArray(3)
-        Color.colorToHSV(style.accent, hsv)
+        Color.colorToHSV(actualAccent, hsv)
         val colorName = when {
             hsv[2] < 0.18f -> "黑色"
             hsv[1] < 0.16f && hsv[2] > 0.88f -> "白色"
