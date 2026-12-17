@@ -11,7 +11,7 @@ object AuditLog {
     private const val MAX_EVENTS = 100
 
     @Synchronized
-    fun record(context: Context, actor: String, action: String, result: String, detail: String = "") {
+    fun record(context: Context, actor: String, action: String, result: String, detail: String = "", durable: Boolean = false) {
         val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val old = try { JSONArray(prefs.getString(KEY_EVENTS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
         val next = JSONArray()
@@ -23,7 +23,8 @@ object AuditLog {
             .put("action", action.take(60))
             .put("result", result.take(40))
             .put("detail", detail.take(120)))
-        prefs.edit().putString(KEY_EVENTS, next.toString()).apply()
+        val editor = prefs.edit().putString(KEY_EVENTS, next.toString())
+        if (durable) editor.commit() else editor.apply()
     }
 
     fun read(context: Context): JSONArray {
@@ -49,7 +50,8 @@ object AuditLog {
         latest.filterValues { it == "IN_FLIGHT" }.keys.forEach { action ->
             record(
                 context, "本机 AI", action, "UNKNOWN_OUTCOME",
-                "上次进程中断；操作可能已执行，需先核实状态，禁止自动重放。"
+                "上次进程中断；操作可能已执行，需先核实状态，禁止自动重放。",
+                durable = true
             )
         }
     }
