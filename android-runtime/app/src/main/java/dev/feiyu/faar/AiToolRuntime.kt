@@ -14,63 +14,63 @@ data class AiPendingToolCall(val id: String, val name: String, val arguments: JS
 object AiToolRuntime {
     fun openAiTools(context: Context): JSONArray {
         val tools = JSONArray()
-        addOpenAiTool(tools, "device_get_snapshot",
+        AiToolSchemas.addOpenAiTool(tools, "device_get_snapshot",
             "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
-            emptyObjectSchema())
-        addOpenAiTool(tools, "native_capability_catalog",
+            AiToolSchemas.emptyObjectSchema())
+        AiToolSchemas.addOpenAiTool(tools, "native_capability_catalog",
             "List registered FAAR Android native capabilities with category, access level, risk, availability and supported operations. Metadata only; no device data is read.",
-            emptyObjectSchema())
-        addOpenAiTool(tools, "native_capability_invoke",
+            AiToolSchemas.emptyObjectSchema())
+        AiToolSchemas.addOpenAiTool(tools, "native_capability_invoke",
             "Invoke a registered READ-only native capability after one-time user confirmation. CONTROL capabilities are rejected here and must use their dedicated approval-aware tools or android_execute_dag.",
-            nativeReadSchema())
-        addOpenAiTool(tools, "voice_get_status",
+            AiToolSchemas.nativeReadSchema())
+        AiToolSchemas.addOpenAiTool(tools, "voice_get_status",
             "Read whether Android native text-to-speech is ready. If unavailable, initialize the shared system TTS engine and report its status.",
-            emptyObjectSchema())
-        addOpenAiTool(tools, "android_speak",
+            AiToolSchemas.emptyObjectSchema())
+        AiToolSchemas.addOpenAiTool(tools, "android_speak",
             "Speak Chinese text using Android's native TextToSpeech engine and the current system audio route (speaker or paired Bluetooth audio). Only use when the user explicitly asks for spoken output. Each utterance requires user confirmation.",
-            speechSchema())
-        addOpenAiTool(tools, "android_speak_stop",
+            AiToolSchemas.speechSchema())
+        AiToolSchemas.addOpenAiTool(tools, "android_speak_stop",
             "Stop current FAAR Android TTS playback. FAAR will request a one-time confirmation before stopping the audio.",
-            emptyObjectSchema())
-        addOpenAiTool(tools, "bluetooth_get_session_snapshot",
+            AiToolSchemas.emptyObjectSchema())
+        AiToolSchemas.addOpenAiTool(tools, "bluetooth_get_session_snapshot",
             "Read recent BLE services and observations already collected in FAAR, including bounded local protocol triage (standard UUID labels, access properties and unknown UUID counts). Local analysis runs before model interpretation. This does not scan, connect or write to a device.",
-            objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
+            AiToolSchemas.objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
         if (context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)) {
-            addOpenAiTool(tools, "bluetooth_open_native_explorer",
+            AiToolSchemas.addOpenAiTool(tools, "bluetooth_open_native_explorer",
                 "Open FAAR's Android-native BLE explorer so the user can manually scan, choose a device, connect, inspect GATT and collect read/notify samples. This tool never starts a scan or connection by itself; the user performs each radio action in the native UI.",
-                emptyObjectSchema())
+                AiToolSchemas.emptyObjectSchema())
         }
-        addOpenAiTool(tools, "screen_get_session_status",
+        AiToolSchemas.addOpenAiTool(tools, "screen_get_session_status",
             "Check whether the user-authorized screen capture session is currently active. Does not start capture or read pixels.",
-            emptyObjectSchema())
-        addOpenAiTool(tools, "accessibility_get_status",
+            AiToolSchemas.emptyObjectSchema())
+        AiToolSchemas.addOpenAiTool(tools, "accessibility_get_status",
             "Read whether FAAR accessibility service and its operation gates are enabled. Does not perform gestures or read the UI tree.",
-            emptyObjectSchema())
+            AiToolSchemas.emptyObjectSchema())
         if (canControlIntents(context)) {
-            addOpenAiTool(tools, "android_app_launch",
+            AiToolSchemas.addOpenAiTool(tools, "android_app_launch",
                 "Request launch of a user-specified Android package. Never guess a package name; ask the user if it was not provided.",
-                objectSchema("packageName", "string", "Exact Android package name supplied by the user.", required = true))
-            addOpenAiTool(tools, "android_settings_open",
+                AiToolSchemas.objectSchema("packageName", "string", "Exact Android package name supplied by the user.", required = true))
+            AiToolSchemas.addOpenAiTool(tools, "android_settings_open",
                 "Request opening a supported Android Settings page. The user must confirm each operation.",
-                enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
+                AiToolSchemas.enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
         }
         if (canReadScreen(context)) {
-            addOpenAiTool(tools, "screen_get_ui_snapshot",
+            AiToolSchemas.addOpenAiTool(tools, "screen_get_ui_snapshot",
                 "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
-                emptyObjectSchema())
+                AiToolSchemas.emptyObjectSchema())
         }
         if (canControlIntents(context) || canControlGestures(context)) {
-            addOpenAiTool(tools, "android_execute_dag",
+            AiToolSchemas.addOpenAiTool(tools, "android_execute_dag",
                 "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, an allowed action, its exact arguments and optional dependsOn step IDs. FAAR validates the graph, previews the entire plan, then asks for approval before every step. Independent branches may proceed in separate dependency waves; failed prerequisites block only dependants. This is not permission to invent coordinates or bypass normal gates.",
-                controlDagSchema(context))
+                AiToolSchemas.controlDagSchema(canControlIntents(context), canControlGestures(context)))
         }
         if (canControlGestures(context)) {
-            addOpenAiTool(tools, "android_tap",
+            AiToolSchemas.addOpenAiTool(tools, "android_tap",
                 "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
-                coordinateSchema("x", "y"))
-            addOpenAiTool(tools, "android_swipe",
+                AiToolSchemas.coordinateSchema("x", "y"))
+            AiToolSchemas.addOpenAiTool(tools, "android_swipe",
                 "Swipe between coordinates only when the user explicitly supplied the exact start and end coordinates. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
-                swipeSchema())
+                AiToolSchemas.swipeSchema())
         }
         return tools
     }
@@ -732,57 +732,6 @@ object AiToolRuntime {
         return value.takeIf { it in 80L..2000L }
     }
 
-    private fun coordinateSchema(x: String, y: String) = JSONObject()
-        .put("type", "object")
-        .put("properties", JSONObject()
-            .put(x, JSONObject().put("type", "number").put("description", "Exact X coordinate explicitly supplied by the user."))
-            .put(y, JSONObject().put("type", "number").put("description", "Exact Y coordinate explicitly supplied by the user.")))
-        .put("required", JSONArray().put(x).put(y))
-        .put("additionalProperties", false)
-
-    private fun controlDagSchema(context: Context): JSONObject {
-        val actions = buildList {
-            if (canControlIntents(context)) addAll(listOf("android_app_launch", "android_settings_open"))
-            if (canControlGestures(context)) addAll(listOf("android_tap", "android_swipe"))
-        }
-        val argsProperties = JSONObject()
-            .put("packageName", JSONObject().put("type", "string").put("description", "Exact package name explicitly supplied by the user."))
-            .put("page", JSONObject().put("type", "string").put("enum", JSONArray(listOf("app", "wifi", "bluetooth", "display", "sound"))))
-            .put("x", JSONObject().put("type", "number"))
-            .put("y", JSONObject().put("type", "number"))
-            .put("x1", JSONObject().put("type", "number"))
-            .put("y1", JSONObject().put("type", "number"))
-            .put("x2", JSONObject().put("type", "number"))
-            .put("y2", JSONObject().put("type", "number"))
-            .put("durationMs", JSONObject().put("type", "integer").put("description", "80–2000 ms; defaults to 350."))
-        val stepProperties = JSONObject()
-            .put("id", JSONObject().put("type", "string").put("description", "Unique step ID within this plan."))
-            .put("action", JSONObject().put("type", "string").put("enum", JSONArray(actions)))
-            .put("arguments", JSONObject().put("type", "object").put("properties", argsProperties)
-                .put("additionalProperties", false))
-            .put("dependsOn", JSONObject().put("type", "array").put("items", JSONObject().put("type", "string"))
-                .put("description", "IDs of prerequisite steps. Omit or use an empty array for an independent step."))
-        val stepSchema = JSONObject().put("type", "object").put("properties", stepProperties)
-            .put("required", JSONArray(listOf("id", "action", "arguments")))
-            .put("additionalProperties", false)
-        return JSONObject().put("type", "object")
-            .put("properties", JSONObject().put("steps", JSONObject().put("type", "array")
-                .put("items", stepSchema).put("minItems", 1).put("maxItems", 6)))
-            .put("required", JSONArray().put("steps"))
-            .put("additionalProperties", false)
-    }
-
-    private fun swipeSchema() = JSONObject()
-        .put("type", "object")
-        .put("properties", JSONObject()
-            .put("x1", JSONObject().put("type", "number"))
-            .put("y1", JSONObject().put("type", "number"))
-            .put("x2", JSONObject().put("type", "number"))
-            .put("y2", JSONObject().put("type", "number"))
-            .put("durationMs", JSONObject().put("type", "integer").put("description", "Duration from 80 to 2000 milliseconds; defaults to 350.")))
-        .put("required", JSONArray().put("x1").put("y1").put("x2").put("y2"))
-        .put("additionalProperties", false)
-
     private fun executeApprovedVoice(
         context: Context,
         toolName: String,
@@ -853,56 +802,5 @@ object AiToolRuntime {
             .put("output", output)
             .put("errorCode", errorCode ?: JSONObject.NULL)
 
-    private fun addOpenAiTool(target: JSONArray, name: String, description: String, parameters: JSONObject) {
-        target.put(JSONObject()
-            .put("type", "function")
-            .put("function", JSONObject()
-                .put("name", name)
-                .put("description", description)
-                .put("parameters", parameters)))
-    }
 
-    private fun nativeReadSchema() = JSONObject()
-        .put("type", "object")
-        .put("properties", JSONObject()
-            .put("capability_id", JSONObject().put("type", "string").put("description", "Exact capability ID from native_capability_catalog."))
-            .put("operation", JSONObject().put("type", "string").put("description", "Exact read operation advertised by the capability."))
-            .put("input", JSONObject().put("type", "object").put("description", "Optional scalar key/value arguments for the read operation.")))
-        .put("required", JSONArray().put("capability_id").put("operation"))
-
-    private fun speechSchema() = JSONObject()
-        .put("type", "object")
-        .put("properties", JSONObject().put("text", JSONObject()
-            .put("type", "string")
-            .put("description", "Chinese text to speak aloud; maximum 2000 characters.")
-            .put("maxLength", 2000)))
-        .put("required", JSONArray().put("text"))
-
-    private fun emptyObjectSchema() = JSONObject()
-        .put("type", "object")
-        .put("properties", JSONObject())
-        .put("additionalProperties", false)
-
-    private fun objectSchema(
-        key: String,
-        type: String,
-        description: String,
-        required: Boolean
-    ) = JSONObject()
-        .put("type", "object")
-        .put("properties", JSONObject().put(key, JSONObject()
-            .put("type", type)
-            .put("description", description)))
-        .put("required", if (required) JSONArray().put(key) else JSONArray())
-        .put("additionalProperties", false)
-
-    private fun enumObjectSchema(key: String, values: List<String>, description: String) =
-        JSONObject()
-            .put("type", "object")
-            .put("properties", JSONObject().put(key, JSONObject()
-                .put("type", "string")
-                .put("enum", JSONArray(values))
-                .put("description", description)))
-            .put("required", JSONArray().put(key))
-            .put("additionalProperties", false)
 }
