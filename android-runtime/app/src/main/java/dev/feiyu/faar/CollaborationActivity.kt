@@ -121,7 +121,6 @@ class CollaborationActivity : Activity() {
             addText("还没有可用模型。请先配置服务商、API 地址、模型 ID 和密钥。",14f,Color.YELLOW)
             addButton("前往 AI 接入",accent) {
                 startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))
-                finish()
             }
         }
         addText("费用提示：每个选中的模型都会发起多轮 API 请求，可能产生服务商费用；开始前请确认模型价格与账户余额。",12f,muted)
