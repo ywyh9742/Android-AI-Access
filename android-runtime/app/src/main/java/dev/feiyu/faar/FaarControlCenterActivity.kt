@@ -467,7 +467,7 @@ class FaarControlCenterActivity : Activity() {
                 dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
             }
         }
-        section("需要授权", "系统权限、FAAR 单项授权和需要手动启动的会话统一列在这里；点击项目才会打开对应设置或系统确认。")
+        section("权限与会话", "查看原生能力所需的系统授权，以及需要你主动启动的设备会话。")
         dataRow("屏幕画面采集", if (ProjectionService.isRunning) "运行中" else "未启动", ProjectionService.isRunning,
             "仅在你启动屏幕会话并通过系统确认后读取画面") {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
@@ -477,7 +477,7 @@ class FaarControlCenterActivity : Activity() {
         }
         // System-level permissions and persistent Agent consents are managed in
         // Settings. Keep this panel focused on device capabilities and live sessions.
-        if (permissionStates.isEmpty()) hint("当前没有等待授权的能力。")
+        if (permissionStates.isEmpty()) hint("当前没有其他原生能力等待系统授权。")
         permissionStates.forEach { state ->
             dataRow(state.capability.title, "需要授权", false, capabilityDetail(state)) {
                 openCapabilitySetup(state)
