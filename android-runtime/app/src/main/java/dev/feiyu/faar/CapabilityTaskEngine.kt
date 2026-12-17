@@ -249,7 +249,7 @@ class CapabilityTaskEngine(
     private fun safelyNotify(callback: (CapabilityTaskStepResult) -> Unit, result: CapabilityTaskStepResult) {
         try { callback(result) } catch (_: Exception) { }
     }
-    private fun snapshot(task: CapabilityTask): CapabilityTask = task.copy(
+    internal fun snapshot(task: CapabilityTask): CapabilityTask = task.copy(
         steps = task.steps.map { step ->
             val invocation = step.invocation.copy(
                 input = step.invocation.input.toMap(),
