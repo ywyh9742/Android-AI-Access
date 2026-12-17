@@ -268,3 +268,10 @@ Reuse decisions:
 - Model discovery now supports OpenAI-compatible `/models` (including direct DeepSeek and local Ollama), Anthropic `/v1/models` with `x-api-key` + `anthropic-version`, and Gemini `/v1beta/models` with `x-goog-api-key`.
 - Gemini discovery filters to models advertising `generateContent` and normalizes `models/` prefixes. Catalog responses remain capped at 256 KiB / 200 IDs; API keys are sent only in headers and are never added to endpoint URLs.
 - Added parser and endpoint tests for Anthropic and Gemini. Live discovery still requires the user's provider API keys and a successful Android runtime build.
+
+## Generic native capability AI bridge (2026-12-17)
+
+- AI tools now expose `native_capability_catalog` for the refreshed registry and `native_capability_invoke` for registered READ-only capabilities.
+- The generic invocation rejects CONTROL capabilities, limits inputs to 20 scalar fields / 2,048 characters each, requires a one-time confirmation, obtains a NativeCapabilityBus approval receipt, and records only operation/status metadata. CONTROL remains on dedicated approval-aware tools or the bounded DAG executor.
+- This gives future built-in adapters a consistent AI discovery/read path without adding ad-hoc provider-specific tools for every native data source.
+
