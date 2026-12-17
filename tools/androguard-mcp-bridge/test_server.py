@@ -29,7 +29,8 @@ class BridgeSafetyTests(unittest.TestCase):
                 server._safe_apk("../sensor.apk")
             with self.assertRaises(ValueError):
                 server._safe_apk("sensor.txt")
-            with self.assertRaises(FileNotFoundError):
+            # Absolute paths are rejected by the filename-only input contract.
+            with self.assertRaises(ValueError):
                 server._safe_apk(str(self.apk))
 
     def test_bluetooth_capture_lookup_is_confined_to_input_root(self):
