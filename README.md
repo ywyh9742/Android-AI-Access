@@ -37,7 +37,7 @@ Currently exposed model tools:
 - Request app launch or supported Android Settings pages when the relevant FAAR gates are enabled; each operation requires confirmation.
 - Request tap/swipe only when the user supplied the exact coordinates in the current conversation; each operation requires confirmation and the Android accessibility gates.
 
-Optional DSH integration: the DSH plugin can expose authenticated live H.264 status/frame inspection and paired tap/swipe for users who choose to connect a DSH environment. This integration is supplementary; it is not required for FAAR's Android-native capability model. Paired automation is disabled by default and must be explicitly enabled in FAAR. DSH gestures are gated by this session-wide consent; unlike in-app AI tools, they do not show a confirmation dialog for every individual gesture. The DSH transport bounds connection setup time and outstanding commands.
+The Android application exposes its own native capability interfaces to the configured AI model. Repository compatibility code for older external integrations is maintained separately and does not form part of FAAR's product architecture or development direction.
 
 ## BLE and native capability status
 
@@ -49,7 +49,7 @@ Android mobile intake should use system file selection and Android Share Intent 
 
 ## Build and validation
 
-The Android workflow runs JVM unit tests, Android lint, an Android 16 emulator UI smoke test and uploads a debug APK. Emulator success does not replace physical-device testing for MediaProjection, BLE hardware, OEM power management, audio routing, cross-process DSH/proot connectivity or end-to-end control.
+The Android workflow runs JVM unit tests, Android lint, an Android 16 emulator UI smoke test and uploads a debug APK. Emulator success does not replace physical-device testing for MediaProjection, BLE hardware, OEM power management, audio routing, cross-process local capability-bridge connectivity or end-to-end control.
 
 The repository also contains connector-specific build and test workflows for compatibility and development. They are separate from the core Android application and do not represent a product feature direction.
 
@@ -125,7 +125,7 @@ Android 手机上的文件导入应通过系统文件选择器或 Android Share 
 
 ## 构建与测试
 
-Android 工作流包含 JVM 单元测试、Android Lint、Android 16 模拟器界面冒烟测试，并会上传 Debug APK。模拟器测试不能代替真实设备验证。MediaProjection、BLE 硬件、厂商电源管理、音频路由、跨进程 DSH/proot 通信及完整设备控制流程，仍需在实际设备上测试。
+Android 工作流包含 JVM 单元测试、Android Lint、Android 16 模拟器界面冒烟测试，并会上传 Debug APK。模拟器测试不能代替真实设备验证。MediaProjection、BLE 硬件、厂商电源管理、音频路由、跨进程本机能力桥接通信及完整设备控制流程，仍需在实际设备上测试。
 
 仓库还包含少量连接器相关的构建与测试流程，用于开发联调和兼容性维护。这些流程独立于核心 Android 应用，不代表产品功能方向。
 
