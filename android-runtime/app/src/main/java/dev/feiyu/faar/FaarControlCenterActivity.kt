@@ -788,10 +788,16 @@ class FaarControlCenterActivity : Activity() {
             }
             setOnClickListener {
                 if (enabled) {
-                    prefs.edit().putBoolean("high_privilege_mode", false).apply()
+                    prefs.edit()
+                        .putBoolean("high_privilege_mode", false)
+                        .putBoolean("allow_paired_automation", false)
+                        .putBoolean("allow_paired_voice", false)
+                        .putBoolean("allow_paired_ble_export", false)
+                        .putBoolean("allow_ai_intents", false)
+                        .apply()
                     VoiceOutputEngine.shutdown()
                     render()
-                    toast("高权限模式已关闭，新的 Agent 操作将被拦截。")
+                    toast("高权限模式已关闭，所有依赖高权限的单项授权也已撤销；重新开启后需逐项授权。")
                 } else if (!holdTriggered) {
                     toast("请持续按住按钮 2 秒。")
                 }
