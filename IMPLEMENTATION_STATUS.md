@@ -279,3 +279,10 @@ Reuse decisions:
 - Follow-up validation after adding Python bridge tests and native TTS/MCP/provider changes: Android Actions run 844 (`49936867958`) and PR run 845 (`49936873589`) also completed as `failure` with a job object but `steps: null` and `logs_url: null`. No source command ran; this remains an external runner-startup block.
 
 - BlueShark v1 import now emits bounded service→characteristic/property mapping, advertisement UUID/manufacturer/service-data samples, connection PHY/write-type/reconnect facts, notification decoding hypotheses, family fingerprint evidence, and cipher scheme structure. It deliberately omits keyHex/keySalt/keyConstant and literal constant nonce/AAD/tag bytes; peer MACs are redacted across the final summary. Tests cover these redaction boundaries.
+
+## Provider failure recovery (2026-12-17)
+
+- Added a shared provider failure classifier for 400/401/403/408/413/429/5xx responses, numeric Retry-After guidance and API-key redaction.
+- AI chat and multi-model collaboration now distinguish authentication, quota/rate limits, malformed requests, provider/server failures and network failures. DNS/connect failures are identified separately from socket read timeouts.
+- Requests that may have reached the provider are never automatically replayed; the UI warns that they may already have been processed/billed and recommends checking usage before manual resubmission.
+- Added unit tests for status mapping, credential redaction and DNS-vs-timeout behavior.
