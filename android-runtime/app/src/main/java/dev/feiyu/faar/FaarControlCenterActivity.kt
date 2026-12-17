@@ -180,7 +180,7 @@ class FaarControlCenterActivity : Activity() {
         brand.addView(label("FAAR", 23f, white, true))
         brand.addView(label("ANDROID DEVICE RUNTIME", 9f, muted, true))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(label(when (page) { "native" -> "NATIVE"; "ai" -> "AI CONNECTED"; "settings" -> "PREFERENCES"; else -> "DEVICE READY" }, 9f, accent, true))
+        header.addView(label(when (page) { "native" -> "NATIVE"; "ai" -> "AI CONNECTION"; "chat" -> "AI CHAT"; "settings" -> "PREFERENCES"; else -> "DEVICE READY" }, 9f, accent, true))
         shell.addView(header)
 
         val scroll = ScrollView(this).apply { clipToPadding = false; isFillViewport = true }
@@ -205,7 +205,8 @@ class FaarControlCenterActivity : Activity() {
         val tabs = listOf(
             Triple("home", "⌂", "大厅"),
             Triple("native", "◈", "原生"),
-            Triple("ai", "✳", "AI"),
+            Triple("ai", "✳", "接入"),
+            Triple("chat", "☰", "聊天"),
             Triple("settings", "⚙", "设置")
         )
         tabs.forEach { (key, glyph, title) ->
@@ -234,6 +235,7 @@ class FaarControlCenterActivity : Activity() {
         when (page) {
             "native" -> nativePanel()
             "ai" -> aiPanel()
+            "chat" -> chatPanel()
             "settings" -> settingsPanel()
             else -> lobbyPanel()
         }
@@ -490,6 +492,14 @@ class FaarControlCenterActivity : Activity() {
         }
         hint("此页面只负责 AI 服务连接配置。聊天记录、屏幕采集、设备权限和自动化操作均不属于 AI 接入设置。")
     }
+ 
+    private fun chatPanel() {
+        section("AI 聊天", "与已配置的模型进行对话。聊天记录仅在聊天页面显示，不会混入 AI 接入设置。")
+        card(if (hasAi()) "打开 AI 聊天" else "先配置模型服务", if (hasAi()) "进入独立聊天界面；需要读取设备信息或调用工具时，会按具体权限与确认流程处理。" else "尚未配置可用模型，请先前往「接入」页面添加模型服务。") {
+            if (hasAi()) startActivity(Intent(this, AiChatActivity::class.java))
+            else { page = "ai"; render() }
+        }
+    }
 
     private fun settingsPanel() {
         section("权限管理", "选择需要使用的能力，查看状态并前往 Android 授权。")
@@ -511,6 +521,7 @@ class FaarControlCenterActivity : Activity() {
         section("AI 操作权限", "先解锁自主操作模式，再分别授权具体能力。")
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         highPrivilegeModeRow(prefs)
+        consentRow("允许本机 AI 启动应用与打开系统设置", "允许模型请求启动指定应用或打开受支持的设置页；需开启高权限模式，每次执行前仍会显示具体目标并等待你确认。", "allow_ai_intents", prefs)
         consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。需要同时开启高权限模式。", "allow_paired_voice", prefs)
         consentRow("允许配对 AI 客户端读取蓝牙观察数据", "允许已配对的 AI 客户端读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本。仅提供已采集的数据，不允许客户端自行扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
