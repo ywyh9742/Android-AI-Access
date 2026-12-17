@@ -17,11 +17,23 @@ jobs:
       - run:
           name: Verify Java and Android SDK
           command: |
+            set -x
             java -version
+            command -v sdkmanager
+            # CircleCI runs Bash with pipefail. "yes" normally exits with
+            # SIGPIPE after sdkmanager accepts the licenses; preserve the
+            # sdkmanager status instead of treating that expected SIGPIPE as
+            # a provisioning failure.
             yes | sdkmanager --licenses >/dev/null
+            license_status=(${PIPESTATUS[@]})
+            if [ "${license_status[1]}" -ne 0 ]; then
+              echo "sdkmanager --licenses failed: ${license_status[1]}" >&2
+              exit "${license_status[1]}"
+            fi
             sdkmanager "platforms;android-36" "build-tools;36.0.0"
             test -d "$ANDROID_HOME/platforms/android-36"
             test -d "$ANDROID_HOME/build-tools/36.0.0"
+            set +x
       - run:
           name: Run bridge tests and Android verification
           command: |
