@@ -273,8 +273,8 @@ def _list_projects(_: dict[str, Any]) -> dict[str, Any]:
     OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
     projects = []
     for path in sorted(OUTPUT_ROOT.iterdir(), key=lambda p: p.name.lower(), reverse=True)[:100]:
-            if path.name == "rardex_exports":
-                continue
+        if path.name == "rardex_exports":
+            continue
         if path.is_dir() and not path.is_symlink():
             try:
                 count = 0
