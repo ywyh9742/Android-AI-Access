@@ -73,9 +73,9 @@ class CapabilityTaskEngine(
      * unavailable. verifier must independently inspect postconditions.
      */
     /**
-     * Runs independent tasks in order. A timed-out/failed task is recorded and
-     * does not prevent the next independent task from being considered. Tasks
-     * with dependencies must remain grouped inside one CapabilityTask.
+     * Runs independent tasks in order. A timeout with a known non-dispatched
+     * outcome may be followed by another independent task. An unknown side-effect
+     * outcome halts the batch until the caller reconciles device state.
      */
     fun executeBatch(
         tasks: List<CapabilityTask>,
@@ -85,9 +85,10 @@ class CapabilityTaskEngine(
         onTaskResult: (CapabilityTaskResult) -> Unit = {}
     ): List<CapabilityTaskResult> {
         require(tasks.size in 1..20) { "Task batch must contain between 1 and 20 independent tasks." }
-        require(tasks.map { it.id }.toSet().size == tasks.size) { "Task batch ids must be unique." }
-        val results = ArrayList<CapabilityTaskResult>(tasks.size)
-        for (task in tasks) {
+        val stableTasks = tasks.map(::snapshot)
+        require(stableTasks.map { it.id }.toSet().size == stableTasks.size) { "Task batch ids must be unique." }
+        val results = ArrayList<CapabilityTaskResult>(stableTasks.size)
+        for (task in stableTasks) {
             val taskResult = if (cancellation.isCancelled()) {
                 result(task, CapabilityTaskStatus.CANCELLED, emptyList(), "Batch cancelled before this task was dispatched.")
             } else {
@@ -98,7 +99,7 @@ class CapabilityTaskEngine(
             if (taskResult.stepResults.any { it.outcomeUnknown }) {
                 // A timed-out side effect may still be running. Do not dispatch
                 // later batch items until the caller reconciles the unknown state.
-                tasks.drop(results.size).forEach { pending ->
+                stableTasks.drop(results.size).forEach { pending ->
                     val skipped = result(
                         pending, CapabilityTaskStatus.CANCELLED, emptyList(),
                         "Not dispatched because a previous task has an unknown execution outcome."
@@ -202,7 +203,13 @@ class CapabilityTaskEngine(
         if (timeoutMs <= 0L) return ApprovalAttempt(null, timedOut = true)
         if (!activeWorkers.tryAcquire()) return ApprovalAttempt(null, errorCode = "WORKER_CAPACITY_EXHAUSTED")
         val future = FutureTask<CapabilityApproval?> { provider() }
-        Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-approval").apply { isDaemon = true }.start()
+        val worker = Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-approval").apply { isDaemon = true }
+        try {
+            worker.start()
+        } catch (_: Exception) {
+            activeWorkers.release()
+            return ApprovalAttempt(null, errorCode = "WORKER_START_FAILED")
+        }
         return try { ApprovalAttempt(future.get(timeoutMs, TimeUnit.MILLISECONDS)) }
         catch (_: TimeoutException) { future.cancel(true); ApprovalAttempt(null, timedOut = true) }
         catch (_: ExecutionException) { ApprovalAttempt(null) }
@@ -213,7 +220,13 @@ class CapabilityTaskEngine(
             stepId, ExecutionStatus.FAILED, "The bounded task worker pool is full; no new operation was dispatched.", "WORKER_CAPACITY_EXHAUSTED"
         )
         val future = FutureTask<CapabilityTaskStepResult> { operation() }
-        Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-step").apply { isDaemon = true }.start()
+        val worker = Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-step").apply { isDaemon = true }
+        try {
+            worker.start()
+        } catch (_: Exception) {
+            activeWorkers.release()
+            return CapabilityTaskStepResult(stepId, ExecutionStatus.FAILED, "Unable to start a bounded task worker; no operation was dispatched.", "WORKER_START_FAILED")
+        }
         return try { future.get(timeoutMs, TimeUnit.MILLISECONDS) }
         catch (_: TimeoutException) {
             future.cancel(true)
