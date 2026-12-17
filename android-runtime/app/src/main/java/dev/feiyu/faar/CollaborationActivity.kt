@@ -75,9 +75,10 @@ class CollaborationActivity : Activity() {
         applyPalette()
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter=dp(FaarAppearance.horizontalGutterDp(this))
+        val compactHeight=FaarAppearance.isCompactHeight(this)
         val maxWidth=FaarAppearance.contentMaxWidthDp(this)
         val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
-        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(20),gutter,dp(28)) }
+        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(if(compactHeight) 12 else 20),gutter,dp(if(compactHeight) 16 else 28)) }
         val rootWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
         scroll.addView(root,ScrollView.LayoutParams(rootWidth,-2).apply { if(rootWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
         setContentView(scroll)
