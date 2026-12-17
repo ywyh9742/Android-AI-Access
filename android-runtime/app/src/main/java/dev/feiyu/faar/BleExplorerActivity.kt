@@ -49,6 +49,21 @@ class BleExplorerActivity : Activity() {
     private val rows = mutableListOf<String>()
     private var scanning = false
     private var activeScanner: BluetoothLeScanner? = null
+    private var appearanceSignature = ""
+    private fun currentAppearanceSignature(): String {
+        val prefs = getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return "${prefs.getString("appearance", "system")}:${prefs.getString("ui_style", "swiss")}:${resources.configuration.uiMode}"
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val current = currentAppearanceSignature()
+        if (appearanceSignature.isNotEmpty() && current != appearanceSignature) {
+            recreate()
+            return
+        }
+        appearanceSignature = current
+    }
     private val scanTimeout = Runnable {
         if (scanning) {
             stopScan()
@@ -74,6 +89,7 @@ class BleExplorerActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        appearanceSignature = currentAppearanceSignature()
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
