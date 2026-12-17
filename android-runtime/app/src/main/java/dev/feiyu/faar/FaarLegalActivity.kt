@@ -187,27 +187,28 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
             window.setDecorFitsSystemWindows(false)
         }
         setOnApplyWindowInsetsListener { view, insets ->
-            val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(
+            val safeLeft: Int
+            val safeTop: Int
+            val safeRight: Int
+            val safeBottom: Int
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val safe = insets.getInsets(
                     android.view.WindowInsets.Type.systemBars() or
                         android.view.WindowInsets.Type.displayCutout()
                 )
+                safeLeft = safe.left; safeTop = safe.top; safeRight = safe.right; safeBottom = safe.bottom
             } else {
                 @Suppress("DEPRECATION")
-                android.graphics.Insets.of(
-                    insets.systemWindowInsetLeft,
-                    insets.systemWindowInsetTop,
-                    insets.systemWindowInsetRight,
-                    insets.systemWindowInsetBottom
-                )
+                safeLeft = insets.systemWindowInsetLeft; safeTop = insets.systemWindowInsetTop
+                safeRight = insets.systemWindowInsetRight; safeBottom = insets.systemWindowInsetBottom
             }
             val cutoutLeft = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0
             val cutoutRight = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0
             view.setPadding(
-                maxOf(dp(22), safe.left, cutoutLeft),
-                maxOf(dp(24), safe.top),
-                maxOf(dp(22), safe.right, cutoutRight),
-                maxOf(dp(16), safe.bottom + dp(10))
+                maxOf(dp(22), safeLeft, cutoutLeft),
+                maxOf(dp(24), safeTop),
+                maxOf(dp(22), safeRight, cutoutRight),
+                maxOf(dp(16), safeBottom + dp(10))
             )
             insets
         }
