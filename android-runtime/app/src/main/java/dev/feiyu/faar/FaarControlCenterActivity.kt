@@ -511,6 +511,7 @@ class FaarControlCenterActivity : Activity() {
                 val previewDark = FaarAppearance.resolve(this@FaarControlCenterActivity).isDark
                 styles.forEach { style ->
                     val previewSurface = FaarAppearance.surfaceFor(style, previewDark)
+                    val previewAccent = FaarAppearance.accentFor(style, previewDark, previewSurface)
                     val item = LinearLayout(this@FaarControlCenterActivity).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = Gravity.CENTER_VERTICAL
@@ -532,7 +533,7 @@ class FaarControlCenterActivity : Activity() {
                         gravity = Gravity.CENTER
                     }
                     swatches.addView(View(this@FaarControlCenterActivity).apply {
-                        background = rounded(style.accent, 7)
+                        background = rounded(previewAccent, 7)
                     }, LinearLayout.LayoutParams(dp(34), dp(22)))
                     swatches.addView(View(this@FaarControlCenterActivity).apply {
                         background = rounded(previewSurface, 5)
@@ -555,7 +556,10 @@ class FaarControlCenterActivity : Activity() {
         labels.addView(label(FaarAppearance.styleLabel(current), 13f, white, true))
         labels.addView(label("50 种设计风格 · 每项均显示配色预览", 10f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(View(this).apply { background = rounded(current.accent, 8) },
+        val currentDark = FaarAppearance.resolve(this).isDark
+        val currentSurface = FaarAppearance.surfaceFor(current, currentDark)
+        val currentAccent = FaarAppearance.accentFor(current, currentDark, currentSurface)
+        row.addView(View(this).apply { background = rounded(currentAccent, 8) },
             LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(10) })
         row.addView(label("更换  →", 11f, accent, true))
         content.addView(row, itemParams())
