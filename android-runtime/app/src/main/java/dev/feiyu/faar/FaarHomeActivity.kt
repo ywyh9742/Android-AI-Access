@@ -84,18 +84,14 @@ class FaarHomeActivity : Activity() {
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
   shell.setOnApplyWindowInsetsListener { view, insets ->
-   val bars = if (android.os.Build.VERSION.SDK_INT >= 30) {
-    insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+   if (android.os.Build.VERSION.SDK_INT >= 30) {
+    val bars = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+    view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
    } else {
     @Suppress("DEPRECATION")
-    android.graphics.Insets.of(
-     insets.systemWindowInsetLeft,
-     insets.systemWindowInsetTop,
-     insets.systemWindowInsetRight,
-     insets.systemWindowInsetBottom
-    )
+    view.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+     insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
    }
-   view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
    insets
   }
   shell.requestApplyInsets()
