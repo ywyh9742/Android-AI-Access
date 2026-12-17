@@ -516,6 +516,7 @@ class FaarControlCenterActivity : Activity() {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = Gravity.CENTER_VERTICAL
                         setPadding(dp(10), dp(9), dp(10), dp(9))
+                        minHeight = dp(48)
                         isClickable = true
                         isFocusable = true
                         background = if (style.id == current.id) rounded(surfaceAlt, 12) else null
@@ -602,6 +603,7 @@ class FaarControlCenterActivity : Activity() {
         val action = Button(this).apply {
             text = if (enabled) "关闭高权限模式" else "按住 2 秒解锁"
             isAllCaps = false
+            minHeight = dp(48)
             val holdHandler = android.os.Handler(mainLooper)
             var holdTriggered = false
             val unlockPrompt = Runnable {
@@ -613,7 +615,8 @@ class FaarControlCenterActivity : Activity() {
                         text = "我已了解风险，并确认由我承担授权后果"
                         setTextColor(white)
                         textSize = 13f
-                        setPadding(dp(20), dp(8), dp(20), dp(8))
+                        minHeight = dp(48)
+                        setPadding(dp(12), dp(8), dp(12), dp(8))
                     }
                     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
                         .setTitle("解锁高权限模式")
@@ -686,7 +689,9 @@ class FaarControlCenterActivity : Activity() {
         row.addView(label(detail, 11f, muted))
         val toggle = Switch(this).apply {
             text = if (allowed) "已允许" else "未允许"
-            textSize = 12f
+            textSize = 14f
+            minHeight = dp(48)
+            setPadding(dp(4), dp(6), dp(4), dp(6))
             setTextColor(white)
             isChecked = allowed
             setOnCheckedChangeListener { button, checked ->
@@ -795,7 +800,13 @@ class FaarControlCenterActivity : Activity() {
     private fun feedbackDialog() {
         val input = EditText(this).apply {
             hint = "描述遇到的问题（可选）"
+            textSize = 14f
             minLines = 3
+            maxLines = 6
+            minHeight = dp(112)
+            gravity = Gravity.TOP or Gravity.START
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = rounded(surface, 12)
             setTextColor(white)
             setHintTextColor(muted)
         }
