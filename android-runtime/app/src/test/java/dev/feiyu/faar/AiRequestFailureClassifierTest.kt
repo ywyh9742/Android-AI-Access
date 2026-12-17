@@ -26,6 +26,13 @@ class AiRequestFailureClassifierTest {
         assertTrue(message.contains("[redacted]"))
     }
 
+    @Test fun distinguishesDnsFailureFromPossiblePostSendTimeout() {
+        val dns = AiRequestFailureClassifier.networkMessage(java.net.UnknownHostException("host"))
+        assertTrue(dns.contains("请求未建立"))
+        val timeout = AiRequestFailureClassifier.networkMessage(java.net.SocketTimeoutException("read timed out"))
+        assertTrue(timeout.contains("timed out"))
+        assertTrue(timeout.contains("可能已到达服务商"))
+    }
     @Test fun explainsBadRequestsWithoutSuggestingBlindRetries() {
         val message = AiRequestFailureClassifier.message(400, null, "invalid model", "secret")
         assertTrue(message.contains("模型 ID"))
