@@ -97,3 +97,8 @@ The following audit findings now have code changes and regression coverage on th
 
 
 10. **Provider transport extracted from the chat Activity.** `AiProviderHttpClient.kt` now owns request headers, redirect rejection, bounded response reads, provider error classification, and connection teardown. `AiChatActivity` retains presentation, approval dialogs, history, and lifecycle cancellation; the active connection remains visible to Activity teardown.
+
+
+11. **Native panel no longer performs first-time adapter registration on the main thread.** The control center checks runtime initialization state, shows a loading/error state, and initializes adapters in the background even when launched directly into the native tab. Worker-start failures restore the guard and are visible to the user.
+12. **Plan inputs are snapshotted before execution.** The plan engine now uses the task engine's defensive snapshot and copies dependency sets before validation, preventing later caller mutation from changing an in-flight dependency graph.
+
