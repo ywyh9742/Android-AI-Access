@@ -529,7 +529,7 @@ class FaarControlCenterActivity : Activity() {
                         background = rounded(surfaceAlt, 5)
                     }, LinearLayout.LayoutParams(dp(34), dp(7)).apply { topMargin = dp(3) })
                     item.addView(swatches)
-                    item.addView(label(style.title, 12f, white, style.id == current.id),
+                    item.addView(label(FaarAppearance.styleLabel(style), 12f, white, style.id == current.id),
                         LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
                     item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 10f,
                         if (style.id == current.id) accent else muted, true))
@@ -542,7 +542,7 @@ class FaarControlCenterActivity : Activity() {
             }
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        labels.addView(label(current.title, 13f, white, true))
+        labels.addView(label(FaarAppearance.styleLabel(current), 13f, white, true))
         labels.addView(label("50 种设计风格 · 每项均显示配色预览", 10f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(View(this).apply { background = rounded(current.accent, 8) },
