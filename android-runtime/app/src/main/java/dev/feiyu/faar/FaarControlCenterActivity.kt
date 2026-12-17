@@ -454,11 +454,20 @@ class FaarControlCenterActivity : Activity() {
                 else -> openAppSettings()
             }
         }
-        val readyStates = states.filter { it.capability.availability == CapabilityAvailability.AVAILABLE }
-        val permissionStates = states.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
-        val disconnectedStates = states.filter { it.capability.availability == CapabilityAvailability.NOT_CONNECTED }
-        val unknownStates = states.filter { it.capability.availability == CapabilityAvailability.UNKNOWN }
-        val unavailableStates = states.filter { it.capability.availability == CapabilityAvailability.UNAVAILABLE }
+        // These capabilities already have dedicated, richer status rows above.
+        // Keep the grouped catalogue focused on remaining independently actionable entries.
+        val dedicatedStatusIds = setOf(
+            AndroidDeviceAdapter.DEVICE_STATE,
+            AndroidInteractionAdapter.ACCESSIBILITY_CONTROL,
+            AndroidInteractionAdapter.SCREEN_SESSION_STATUS,
+            VoiceOutputAdapter.VOICE_OUTPUT
+        )
+        val listedStates = states.filterNot { it.capability.id in dedicatedStatusIds }
+        val readyStates = listedStates.filter { it.capability.availability == CapabilityAvailability.AVAILABLE }
+        val permissionStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
+        val disconnectedStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NOT_CONNECTED }
+        val unknownStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNKNOWN }
+        val unavailableStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNAVAILABLE }
         section("已就绪", "这些能力当前可以使用；需要用户操作的能力仍会在执行时单独确认。")
         if (readyStates.isEmpty()) hint("当前没有已就绪的能力。")
         readyStates.forEach { state ->
