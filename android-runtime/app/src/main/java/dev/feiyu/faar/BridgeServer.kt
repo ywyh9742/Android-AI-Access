@@ -267,7 +267,7 @@ class BridgeServer private constructor(private val context: Context) {
             prefs.getBoolean("allow_paired_ble_export", false)
     }
 
-    private fun automationConsentEnabled(): Boolean = masterEnabled() && highPrivilegeEnabled() &&
+    private fun automationConsentEnabled(): Boolean =
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_automation", false)
 
