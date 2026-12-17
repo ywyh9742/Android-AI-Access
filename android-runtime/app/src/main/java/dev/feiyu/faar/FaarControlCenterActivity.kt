@@ -99,7 +99,7 @@ class FaarControlCenterActivity : Activity() {
         val palette = FaarAppearance.resolve(this)
         bg = palette.background
         surface = palette.surface
-        surfaceAlt = if (palette.isDark) Color.rgb(25, 25, 25) else Color.rgb(240, 240, 240)
+        surfaceAlt = palette.surface
         accent = palette.accent
         white = palette.text
         muted = palette.muted
