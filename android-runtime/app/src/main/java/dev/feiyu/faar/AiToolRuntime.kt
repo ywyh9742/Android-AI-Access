@@ -95,10 +95,12 @@ object AiToolRuntime {
 
     fun canControlGestures(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        return prefs.getBoolean("runtime_master_enabled", false) &&
-            prefs.getBoolean("high_privilege_mode", false) &&
-            prefs.getBoolean("allow_paired_automation", false) &&
-            FaarAccessibilityService.active != null
+        return PairedAutomationPolicy.isAllowed(
+            runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
+            highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
+            consentEnabled = prefs.getBoolean("allow_paired_automation", false),
+            accessibilityServiceEnabled = FaarAccessibilityService.active != null
+        )
     }
 
     fun canControlIntents(context: Context): Boolean {
@@ -274,14 +276,23 @@ object AiToolRuntime {
                 }
                 "accessibility_get_status" -> {
                     val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                    val serviceEnabled = FaarAccessibilityService.active != null
+                    val masterEnabled = prefs.getBoolean("runtime_master_enabled", false)
+                    val highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false)
+                    val consentEnabled = prefs.getBoolean("allow_paired_automation", false)
+                    val blockReason = PairedAutomationPolicy.blockReason(
+                        masterEnabled, highPrivilegeEnabled, consentEnabled, serviceEnabled
+                    )
                     JSONObject()
                         .put("status", "COMPLETED")
                         .put("summary", "Read current accessibility and FAAR operation gates.")
                         .put("output", JSONObject()
-                            .put("serviceEnabled", FaarAccessibilityService.active != null)
-                            .put("masterEnabled", prefs.getBoolean("runtime_master_enabled", false))
-                            .put("highPrivilegeEnabled", prefs.getBoolean("high_privilege_mode", false))
-                            .put("automationAllowed", prefs.getBoolean("allow_paired_automation", false)))
+                            .put("serviceEnabled", serviceEnabled)
+                            .put("masterEnabled", masterEnabled)
+                            .put("highPrivilegeEnabled", highPrivilegeEnabled)
+                            .put("automationConsentEnabled", consentEnabled)
+                            .put("automationAllowed", blockReason == null)
+                            .put("automationBlockReason", blockReason ?: ""))
                 }
                 "android_execute_dag" -> {
                     executeControlDag(
