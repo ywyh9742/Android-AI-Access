@@ -2,6 +2,8 @@ package dev.feiyu.faar
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
+import android.os.Handler
+import android.os.Looper
 import java.util.Locale
 
 /** App-owned shared Android TTS engine for local AI and paired-agent output. */
@@ -10,6 +12,7 @@ object VoiceOutputEngine {
     private var ready = false
     private var lastFailure: String? = null
     private val readyCallbacks = mutableListOf<(Boolean) -> Unit>()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     @Synchronized
     fun initialize(context: Context, onReady: ((Boolean) -> Unit)? = null) {
@@ -22,6 +25,7 @@ object VoiceOutputEngine {
 
         try {
             engine = TextToSpeech(context.applicationContext) { status ->
+                mainHandler.post {
                 val callbacks: List<(Boolean) -> Unit>
                 val initialized: Boolean
                 synchronized(this) {
@@ -45,6 +49,7 @@ object VoiceOutputEngine {
                     readyCallbacks.clear()
                 }
                 callbacks.forEach { callback -> try { callback(initialized) } catch (_: Exception) { } }
+                }
             }
         } catch (error: Exception) {
             ready = false
