@@ -471,7 +471,7 @@ class MainActivity:Activity() {
    buttonIn(this,"自定义 OpenAI 兼容接口",accent) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
    addView(label("本机 Ollama 等 OpenAI 兼容服务可使用 http://127.0.0.1:11434/v1，localhost 自定义端点可不填 API Key；远程服务必须使用 HTTPS 并配置密钥。请勿将无认证的本地推理端口暴露到公网。",12f,muted))
   }
-  button("返回 FAAR 首页",accent) { buildDashboard() }
+  button("返回上一页",accent) { finish() }
  }
  private fun buildProviderConfig(p:AiProvider) {
   newRoot()
