@@ -354,49 +354,10 @@ class MainActivity:Activity() {
  }
 
  private fun buildSettings() {
-  newRoot()
-  root.addView(label("设置",25f,primary,true))
-  val displayPrefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
-  card {
-   addView(label("显示与屏幕",18f,primary,true))
-   val keepAwake=android.widget.Switch(this@MainActivity).apply {
-    text="保持屏幕常亮"
-    textSize=14f; minHeight=dp(48); setPadding(dp(4),dp(6),dp(4),dp(6)); setTextColor(primary)
-    isChecked=displayPrefs.getBoolean("keep_screen_awake",false)
-    setOnCheckedChangeListener { _, checked ->
-     displayPrefs.edit().putBoolean("keep_screen_awake",checked).apply()
-     applyDisplayPreferences()
-    }
-   }
-   addView(keepAwake)
-   addView(label("仅在 FAAR 页面位于前台时生效，避免设备操作期间屏幕自动熄灭；会增加耗电。",12f,muted))
-   val immersive=android.widget.Switch(this@MainActivity).apply {
-    text="沉浸式全屏（收起状态栏与刘海区域）"
-    textSize=14f; minHeight=dp(48); setPadding(dp(4),dp(6),dp(4),dp(6)); setTextColor(primary)
-    isChecked=displayPrefs.getBoolean("immersive_console",true)
-    setOnCheckedChangeListener { _, checked ->
-     displayPrefs.edit().putBoolean("immersive_console",checked).apply()
-     applyDisplayPreferences()
-    }
-   }
-   addView(immersive)
-   addView(label("开启后隐藏顶部状态栏与底部系统导航栏，边缘滑动可临时呼出；适合实时画面控制台。系统手势导航仍由 Android 接管。",12f,muted))
-  }
-  card {
-   addView(label("开发者模式",18f,primary,true))
-   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
-   val enabled=prefs.getBoolean("developer_mode",false)
-   addView(label(if(enabled) "当前：已开启" else "当前：关闭",13f,if(enabled) accent else muted))
-   addView(label("开启后显示协议说明、运行参数、连接器开发文档和扩展插件目录。普通使用界面不会被这些技术内容占据。",13f,muted))
-   buttonIn(this,if(enabled) "关闭开发者模式" else "开启开发者模式",accent) {
-    prefs.edit().putBoolean("developer_mode",!prefs.getBoolean("developer_mode",false)).apply()
-    buildSettings()
-   }
-   if(prefs.getBoolean("developer_mode",false)) {
-    buttonIn(this,"进入开发者中心",accent) { buildDeveloperMode() }
-   }
-  }
-  button("返回 FAAR 首页",accent) { buildDashboard() }
+  // Keep one canonical settings surface across the launcher and legacy
+  // AI/developer workspace. This avoids duplicate controls drifting apart.
+  startActivity(Intent(this,FaarControlCenterActivity::class.java).putExtra("page","settings"))
+  finish()
  }
  private fun applyDisplayPreferences() {
   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
