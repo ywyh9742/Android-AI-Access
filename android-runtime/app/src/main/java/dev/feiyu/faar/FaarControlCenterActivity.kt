@@ -392,20 +392,79 @@ class FaarControlCenterActivity : Activity() {
         card("蓝牙协议探索", "扫描 BLE 设备、查看 GATT 服务与特征、读取数据并监听通知；分析记录会提供给 AI。") {
             startActivity(Intent(this, BleExplorerActivity::class.java))
         }
-        section("能力目录", "设备型号或 Android 版本不支持的能力会如实显示，不会伪装成已连接。")
-        section("已注册能力", "仅显示当前实际注册的适配器；规划中的能力不会显示为已连接。")
-        states.forEach { runtimeState ->
+        fun capabilityDetail(runtimeState: CapabilityRuntimeState): String {
             val capability = runtimeState.capability
-            val availabilityText = when (capability.availability) {
-                CapabilityAvailability.AVAILABLE -> "可用"
-                CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
-                CapabilityAvailability.NOT_CONNECTED -> "未连接"
-                CapabilityAvailability.UNAVAILABLE -> "本机不可用"
-                CapabilityAvailability.UNKNOWN -> "状态未知"
+            val reason = capability.availabilityReason?.takeIf { it.isNotBlank() }
+            val missing = capability.permissionRequirements.filter { !it.granted }
+                .joinToString("、") { it.userFacingName }
+            return when (capability.availability) {
+                CapabilityAvailability.AVAILABLE -> capability.description
+                CapabilityAvailability.NEEDS_PERMISSION -> buildString {
+                    append(reason ?: "需要先完成授权。")
+                    if (missing.isNotBlank()) append("（缺少：").append(missing).append("）")
+                }
+                CapabilityAvailability.NOT_CONNECTED -> reason ?: "能力已受支持，但当前设备或会话尚未连接。"
+                CapabilityAvailability.UNAVAILABLE -> reason ?: "当前设备或 Android 版本不提供此能力。"
+                CapabilityAvailability.UNKNOWN -> reason ?: "系统暂时无法确认状态；请重新检测，不代表设备不支持。"
             }
-            dataRow(capability.title, availabilityText,
-                capability.availability == CapabilityAvailability.AVAILABLE,
-                capability.availabilityReason ?: capability.description)
+        }
+        fun openCapabilitySetup(runtimeState: CapabilityRuntimeState) {
+            when (runtimeState.capability.id) {
+                AndroidInteractionAdapter.ACCESSIBILITY_CONTROL ->
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                BluetoothCapabilityAdapter.BLE_EXPLORE ->
+                    startActivity(Intent(this, BleExplorerActivity::class.java))
+                AndroidInteractionAdapter.SCREEN_SESSION_STATUS -> {
+                    if (!getSharedPreferences("faar_settings", MODE_PRIVATE)
+                            .getBoolean("runtime_master_enabled", false)) {
+                        toast("请先在大厅开启 FAAR 总开关")
+                    } else {
+                        startActivity(Intent(this, MainActivity::class.java)
+                            .putExtra("open_screen_capture", true))
+                    }
+                }
+                VoiceOutputAdapter.VOICE_OUTPUT -> {
+                    page = "settings"
+                    render()
+                }
+                else -> openAppSettings()
+            }
+        }
+        val readyStates = states.filter { it.capability.availability == CapabilityAvailability.AVAILABLE }
+        val permissionStates = states.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
+        val disconnectedStates = states.filter { it.capability.availability == CapabilityAvailability.NOT_CONNECTED }
+        val unknownStates = states.filter { it.capability.availability == CapabilityAvailability.UNKNOWN }
+        val unavailableStates = states.filter { it.capability.availability == CapabilityAvailability.UNAVAILABLE }
+        section("已就绪", "这些能力当前可以使用；需要用户操作的能力仍会在执行时单独确认。")
+        if (readyStates.isEmpty()) hint("当前没有已就绪的能力。")
+        readyStates.forEach { state ->
+            dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
+        }
+        section("需要授权", "只在你点击对应项目时打开系统授权或 FAAR 设置，不会进入页面就自动弹窗。")
+        if (permissionStates.isEmpty()) hint("当前没有等待授权的能力。")
+        permissionStates.forEach { state ->
+            dataRow(state.capability.title, "需要授权", false, capabilityDetail(state)) {
+                openCapabilitySetup(state)
+            }
+        }
+        section("等待连接或启动", "能力本身受支持，但需要打开设备、建立连接或由你启动一次会话。")
+        if (disconnectedStates.isEmpty()) hint("当前没有等待连接的能力。")
+        disconnectedStates.forEach { state ->
+            dataRow(state.capability.title, "等待连接", false, capabilityDetail(state)) {
+                openCapabilitySetup(state)
+            }
+        }
+        if (unknownStates.isNotEmpty()) {
+            section("状态暂不明确", "这是检测结果未知，不等于手机不支持。")
+            unknownStates.forEach { state ->
+                dataRow(state.capability.title, "待重新检测", false, capabilityDetail(state))
+            }
+        }
+        if (unavailableStates.isNotEmpty()) {
+            section("本机不支持", "以下项目已放在底部：当前设备或系统没有提供对应硬件/接口。")
+            unavailableStates.forEach { state ->
+                dataRow(state.capability.title, "本机不支持", false, capabilityDetail(state))
+            }
         }
         section("权限管理", "选择需要使用的能力，按需开启。")
         card("屏幕采集", "读取当前屏幕画面，用于 AI 识别和实时视频传输") {
@@ -426,10 +485,7 @@ class FaarControlCenterActivity : Activity() {
 
     private fun aiPanel() {
         section("AI 接入", "连接你选择的模型服务，管理 API 地址、模型和密钥。")
-        card("DeepSeek 官方开放平台", "在官方平台登录并创建 API Key；返回 FAAR 后粘贴密钥完成连接。网页聊天账号不会自动变成 API 授权。") {
-            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://platform.deepseek.com/")))
-        }
-        card(if (hasAi()) "管理 AI 接入" else "配置 AI 服务", "从模型厂商获取 API Key，填写服务地址和模型；以后可随时修改或添加服务") {
+        card(if (hasAi()) "管理 AI 接入" else "配置 AI 服务", "选择任意兼容的模型服务商，或接入自建、本地及企业模型；FAAR 不绑定单一 AI 厂商。") {
             startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
         }
         consentRow(
@@ -475,10 +531,10 @@ class FaarControlCenterActivity : Activity() {
         consentRow("允许 Agent 自动点击与滑动", "允许已配对客户端调用无障碍服务。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。需要同时开启高权限模式。", "allow_paired_voice", prefs)
         consentRow("允许配对 AI 客户端读取蓝牙观察数据", "允许已配对的 AI 客户端读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本。仅提供已采集的数据，不允许客户端自行扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
-        section("外观", "白天纯白，夜间纯黑；可跟随系统或手动指定。")
+        section("明暗模式", "只控制界面的明暗基调；下方界面风格负责配色、卡片质感与圆角，两者互相配合。")
         appearanceOption("跟随系统", "system")
-        appearanceOption("纯黑 · 夜间", "dark")
-        appearanceOption("纯白 · 日间", "light")
+        appearanceOption("深色模式", "dark")
+        appearanceOption("浅色模式", "light")
         section("界面风格", "从 50 种设计语言中选择，立即应用到 FAAR 控制界面。")
         stylePickerRow()
         section("显示设置", "调整 FAAR 的显示方式。")
