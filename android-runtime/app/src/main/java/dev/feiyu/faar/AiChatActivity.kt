@@ -104,7 +104,9 @@ class AiChatActivity : Activity() {
             setTextColor(primary)
             setOnClickListener { finish() }
         }
-        header.addView(back, LinearLayout.LayoutParams(dp(42), dp(46)))
+        back.minimumWidth = dp(48)
+        back.minimumHeight = dp(48)
+        header.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         heading.addView(text("FAAR 智能助手", 19f, primary, true))
         heading.addView(text("ANDROID AGENT RUNTIME", 9f, muted, true))
@@ -113,7 +115,9 @@ class AiChatActivity : Activity() {
             text = "模型设置"
             textSize = 12f
             setTextColor(accent)
-            setPadding(dp(10), dp(9), dp(3), dp(9))
+            gravity = Gravity.CENTER
+            minimumHeight = dp(48)
+            setPadding(dp(10), dp(9), dp(10), dp(9))
             setOnClickListener {
                 startActivity(android.content.Intent(this@AiChatActivity, MainActivity::class.java)
                     .putExtra("open_ai_center", true))
@@ -205,7 +209,7 @@ class AiChatActivity : Activity() {
             setTextColor(accent)
             setOnClickListener { openFilePicker() }
         }
-        composer.addView(attachButton, LinearLayout.LayoutParams(dp(42), dp(46)).apply { rightMargin = dp(3) })
+        composer.addView(attachButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(3) })
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
         send = Button(this).apply {
             text = "↑"
@@ -215,7 +219,7 @@ class AiChatActivity : Activity() {
             setTextColor(FaarAppearance.contentColorFor(accent))
             setOnClickListener { sendMessage() }
         }
-        composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(46)).apply { leftMargin = dp(4) })
+        composer.addView(send, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) })
         composerShell.addView(composer)
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
