@@ -358,10 +358,21 @@ class FaarControlCenterActivity : Activity() {
             else "尚未成功刷新，点击上方按钮重新检测。"
         content.addView(label(refreshMessage, 11f, muted))
         val state = states.firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
-        val snapshot = if (state != null) bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot")) else null
-        val v = snapshot?.output.orEmpty()
+        val snapshot = if (state != null) {
+            bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot"))
+        } else null
+        val snapshotOk = snapshot?.status == ExecutionStatus.COMPLETED
+        val v = if (snapshotOk) snapshot?.output.orEmpty() else emptyMap()
+        if (!snapshotOk) {
+            val detail = snapshot?.summary ?: "设备状态读取能力尚未注册。"
+            content.addView(label("设备数据读取失败：$detail（可点击重新检测）", 12f, muted))
+        } else {
+            content.addView(label("设备读取接口已响应；每项数据会独立标记是否成功获取。", 11f, muted))
+        }
         val batteryPercent = v["batteryPercent"]
-        dataRow("电池电量", batteryPercent?.takeIf { it.toIntOrNull() in 0..100 }?.plus("%") ?: "系统未提供", batteryPercent?.toIntOrNull() in 0..100, "由 Android BatteryManager 读取")
+        dataRow("电池电量", batteryPercent?.takeIf { it.toIntOrNull() in 0..100 }?.plus("%")
+            ?: if (snapshotOk) "暂不可读取" else "读取失败",
+            batteryPercent?.toIntOrNull() in 0..100, "由 Android BatteryManager 读取")
         val batteryStatus = when (v["batteryStatus"]) {
             "charging" -> "正在充电"
             "discharging" -> "放电中"
@@ -372,8 +383,8 @@ class FaarControlCenterActivity : Activity() {
         dataRow("充电状态", batteryStatus, batteryStatus != "系统未提供", "电池状态未知时不会误报为未充电")
         val thermalValue = v["thermalStatus"]
         dataRow("温度状态", thermal(thermalValue), thermalValue != null && thermalValue != "unsupported" && thermalValue != "unknown", "Android 热状态接口；旧版本系统可能不提供")
-        dataRow("可用内存", v["memoryAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: "系统未提供", v["memoryAvailableBytes"]?.toLongOrNull() != null, "设备当前可用物理内存")
-        dataRow("应用私有存储可用", v["storageAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: "系统未提供", v["storageAvailableBytes"]?.toLongOrNull() != null, "当前统计的是 FAAR 应用私有目录所在分区，不代表整台手机剩余空间")
+        dataRow("可用内存", v["memoryAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: if (snapshotOk) "暂不可读取" else "读取失败", v["memoryAvailableBytes"]?.toLongOrNull() != null, "设备当前可用物理内存")
+        dataRow("应用私有存储可用", v["storageAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: if (snapshotOk) "暂不可读取" else "读取失败", v["storageAvailableBytes"]?.toLongOrNull() != null, "当前统计的是 FAAR 应用私有目录所在分区，不代表整台手机剩余空间")
         dataRow("网络连接", networkTransport(v["networkTransport"]), v["networkTransport"] != null && v["networkTransport"] != "unknown", "读取当前活动网络；未连接网络会明确显示")
         dataRow("屏幕方向", rotation(v["displayRotation"]), v["displayRotation"]?.toIntOrNull() in 0..3, "当前显示方向")
         section("需要单独授权的设备能力", "点击未连接项目，直接前往对应的 Android 授权界面。")
@@ -989,7 +1000,7 @@ class FaarControlCenterActivity : Activity() {
         "bluetooth" -> "蓝牙网络"
         "other" -> "其他网络"
         "none" -> "当前未连接网络"
-        null, "unknown" -> "系统未提供"
+        null, "unknown" -> "暂不可读取"
         else -> "未知类型：$value"
     }
 
