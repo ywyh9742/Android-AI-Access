@@ -52,6 +52,37 @@ class AiProviderHttpClientTest {
     }
 
     @Test
+    fun rejectsRemoteCleartextEndpointsBeforeOpeningConnection() {
+        val active = AtomicReference<java.net.HttpURLConnection?>()
+        val client = AiProviderHttpClient({ false }, { active.set(it) })
+
+        val error = assertThrows(IllegalArgumentException::class.java) {
+            client.post(URL("http://provider.example/v1/chat/completions"), "secret",
+                JSONObject().put("model", "x"), anthropic = false, gemini = false,
+                timeoutBudgetMs = 5_000)
+        }
+
+        assertTrue(error.message.orEmpty().contains("HTTPS"))
+        assertNull(active.get())
+    }
+
+    @Test
+    fun rejectsCredentialBearingOrQueryDecoratedProviderUrls() {
+        val client = AiProviderHttpClient({ false }, { })
+        val urls = listOf(
+            URL("https://user:password@provider.example/v1/chat"),
+            URL("https://provider.example/v1/chat?token=secret"),
+            URL("https://provider.example/v1/chat#fragment")
+        )
+        urls.forEach { endpoint ->
+            assertThrows(IllegalArgumentException::class.java) {
+                client.post(endpoint, "secret", JSONObject().put("model", "x"),
+                    anthropic = false, gemini = false, timeoutBudgetMs = 5_000)
+            }
+        }
+    }
+
+    @Test
     fun rejectsProviderResponsesLargerThanOneMiB() {
         val server = FakeHttpServer(200, "x".repeat(1024 * 1024 + 1))
         val client = AiProviderHttpClient({ false }, { })
