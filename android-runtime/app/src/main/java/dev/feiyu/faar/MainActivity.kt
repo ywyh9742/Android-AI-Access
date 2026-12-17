@@ -524,8 +524,11 @@ class MainActivity:Activity() {
     val endpoint=base.text.toString().trim()
     val modelId=model.text.toString().trim()
     val secret=key.text.toString()
+    val endpointError=if(endpoint.isBlank()) null else runCatching { AiProviderPolicy.validateEndpoint(URL(endpoint)) }.exceptionOrNull()
     if(p.id!="baidu" && p.id!="tencent" && endpoint.isBlank()) {
      statusTextOrToast("请填写 API Base URL")
+    } else if(endpointError!=null) {
+     statusTextOrToast(endpointError.message ?: "API 地址不符合安全要求")
     } else if(secret.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,secret)) {
      statusTextOrToast("密钥加密保存失败，请检查系统安全存储")
     } else {
