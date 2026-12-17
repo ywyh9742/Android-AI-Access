@@ -98,7 +98,7 @@ class FaarHomeActivity : Activity() {
   scroll.post { scroll.scrollTo(0,previousScrollY) }
   when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
-   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
+   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
  }
  private fun overview() {
@@ -187,7 +187,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
   val tile=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,Color.rgb((Color.red(surface)*0.94).toInt(),(Color.green(surface)*0.96).toInt(),(Color.blue(surface)*0.98).toInt()))).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),if(darkAppearance) Color.rgb(55,55,55) else Color.rgb(210,210,210))};isClickable=true;isFocusable=true;setOnClickListener{click()}}
-  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,navColor)).apply{cornerRadius=dp(13).toFloat();setStroke(dp(1),0x3063A7FF.toInt())}},LinearLayout.LayoutParams(dp(42),dp(46)))
+  tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,navColor)).apply{cornerRadius=dp(13).toFloat();setStroke(dp(1),Color.argb(38,Color.red(blue),Color.green(blue),Color.blue(blue)))}},LinearLayout.LayoutParams(dp(42),dp(46)))
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(8),0,0,0)}
   labels.addView(t(title,14f,white,true))
   labels.addView(t(subtitle,10f,muted))
@@ -196,7 +196,7 @@ class FaarHomeActivity : Activity() {
   return tile
  }
  private fun statusPill(label:String,ready:Boolean):LinearLayout {
-  val pill=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(14).toFloat();setStroke(dp(1),0x2363A7FF.toInt())};elevation=dp(3).toFloat()}
+  val pill=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;gravity=Gravity.CENTER;setPadding(dp(7),dp(10),dp(7),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,navColor)).apply{cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.argb(30,Color.red(blue),Color.green(blue),Color.blue(blue)))};elevation=dp(3).toFloat()}
   pill.addView(t(label,10f,muted,true))
   pill.addView(t(if(ready) "● 正常" else "○ 未启用",10f,if(ready) Color.rgb(91,219,165) else muted,true))
   return pill
