@@ -131,6 +131,21 @@ object FaarAppearance {
         return "${style.title} · ${colorName}"
     }
 
+    /** A subtle family-specific canvas tint makes the selected preset visible beyond its accent chip. */
+    fun backgroundFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
+        "paper", "eink" -> if (dark) Color.rgb(17, 16, 14) else Color.rgb(250, 249, 245)
+        "nature" -> if (dark) Color.rgb(15, 22, 18) else Color.rgb(247, 248, 242)
+        "terminal", "oled", "cyberpunk", "hud", "vaporwave", "voice", "retrofuture", "y2k", "kinetic" ->
+            if (dark) Color.rgb(7, 9, 13) else Color.rgb(242, 245, 249)
+        "glass", "aurora", "ai", "cursor" -> if (dark) Color.rgb(13, 15, 27) else Color.rgb(246, 247, 253)
+        "clay", "soft", "tactile" -> if (dark) Color.rgb(25, 21, 18) else Color.rgb(250, 242, 232)
+        "bento", "product", "dimensional", "voxel", "flat", "motion" ->
+            if (dark) Color.rgb(15, 17, 21) else Color.rgb(249, 249, 251)
+        "neobrutal", "vibrant", "memphis", "genz", "retro", "raw" ->
+            if (dark) Color.rgb(19, 18, 17) else Color.rgb(255, 251, 242)
+        else -> if (dark) Color.rgb(12, 12, 12) else Color.rgb(248, 248, 248)
+    }
+
     fun surfaceFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
         "paper","eink" -> if (dark) Color.rgb(25,23,19) else Color.rgb(250,248,240)
         "nature" -> if (dark) Color.rgb(22,31,25) else Color.rgb(243,240,232)
@@ -195,7 +210,7 @@ object FaarAppearance {
         val surface = surfaceFor(style, dark)
         val accent = accentFor(style, dark, surface)
         return FaarPalette(
-            background = if (dark) Color.BLACK else Color.WHITE, surface = surface, accent = accent,
+            background = backgroundFor(style, dark), surface = surface, accent = accent,
             text = if (dark) Color.WHITE else Color.BLACK,
             muted = if (dark) Color.rgb(180,180,180) else Color.rgb(82,82,82),
             success = if (dark) Color.rgb(91,210,155) else Color.rgb(20,130,82),
