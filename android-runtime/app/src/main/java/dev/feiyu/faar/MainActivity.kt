@@ -478,18 +478,25 @@ class MainActivity:Activity() {
        statusTextOrToast("正在连接模型服务…")
        Thread({
         try {
-         val models=when(p.id) {
-          "anthropic" -> ProviderModelCatalog.fetchAnthropic(endpoint,secret)
-          "gemini" -> ProviderModelCatalog.fetchGemini(endpoint,secret)
-          else -> ProviderModelCatalog.fetch(endpoint,secret)
+         val catalog=ProviderModelCatalog.refreshCached(p.id,endpoint,secret) {
+          when(p.id) {
+           "anthropic" -> ProviderModelCatalog.fetchAnthropic(endpoint,secret)
+           "gemini" -> ProviderModelCatalog.fetchGemini(endpoint,secret)
+           else -> ProviderModelCatalog.fetch(endpoint,secret)
+          }
          }
+         val models=catalog.models
          runOnUiThread {
           if(!isFinishing && !isDestroyed) {
-           if(models.isEmpty()) statusTextOrToast("连接成功，但服务没有返回可用模型 ID。")
-           else android.app.AlertDialog.Builder(this@MainActivity)
-            .setTitle("可用模型 · ${models.size}")
-            .setItems(models.toTypedArray()) { _, selected -> model.setText(models[selected]) }
-            .setNegativeButton("关闭",null).show()
+           if(models.isEmpty()) statusTextOrToast(catalog.error ?: "模型目录暂不可用。")
+           else {
+            val title=if(catalog.stale) "上次成功模型目录 · 刷新失败 · ${models.size}" else "可用模型 · ${models.size}"
+            android.app.AlertDialog.Builder(this@MainActivity)
+             .setTitle(title)
+             .setItems(models.toTypedArray()) { _, selected -> model.setText(models[selected]) }
+             .setMessage(catalog.error?.let { "本次刷新失败，以下为上次成功的模型列表：$it" })
+             .setNegativeButton("关闭",null).show()
+           }
           }
          }
         } catch(error:Exception) {
