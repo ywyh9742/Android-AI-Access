@@ -508,7 +508,9 @@ class FaarControlCenterActivity : Activity() {
                     .setView(scroll)
                     .setNegativeButton("关闭", null)
                     .create()
+                val previewDark = FaarAppearance.resolve(this@FaarControlCenterActivity).isDark
                 styles.forEach { style ->
+                    val previewSurface = FaarAppearance.surfaceFor(style, previewDark)
                     val item = LinearLayout(this@FaarControlCenterActivity).apply {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = Gravity.CENTER_VERTICAL
@@ -533,7 +535,7 @@ class FaarControlCenterActivity : Activity() {
                         background = rounded(style.accent, 7)
                     }, LinearLayout.LayoutParams(dp(34), dp(22)))
                     swatches.addView(View(this@FaarControlCenterActivity).apply {
-                        background = rounded(surfaceAlt, 5)
+                        background = rounded(previewSurface, 5)
                     }, LinearLayout.LayoutParams(dp(34), dp(7)).apply { topMargin = dp(3) })
                     item.addView(swatches)
                     item.addView(label(FaarAppearance.styleLabel(style), 12f, white, style.id == current.id),
