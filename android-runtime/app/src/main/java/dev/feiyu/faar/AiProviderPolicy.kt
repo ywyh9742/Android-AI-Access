@@ -25,7 +25,8 @@ object AiProviderPolicy {
         if (providerId != "custom") return false
         return try {
             val endpoint = URL(base.trim())
-            endpoint.protocol == "http" && endpoint.host.lowercase() in setOf("localhost", "127.0.0.1") &&
+            endpoint.protocol == "http" &&
+                endpoint.host.lowercase().removePrefix("[").removeSuffix("]") in setOf("localhost", "127.0.0.1", "::1") &&
                 endpoint.userInfo == null && endpoint.query == null && endpoint.ref == null
         } catch (_: Exception) { false }
     }
