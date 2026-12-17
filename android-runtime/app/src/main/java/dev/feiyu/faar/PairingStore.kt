@@ -57,9 +57,19 @@ object PairingStore {
     fun importToken(context: Context, value: String): Boolean {
         if (!isValidToken(value)) return false
         return try {
-            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit()
-                .putString(ENCRYPTED_KEY, encrypt(value.lowercase()))
+            val appContext = context.applicationContext
+            val preferences = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val encrypted = try {
+                encrypt(value.lowercase())
+            } catch (_: Exception) {
+                // Import is an explicit user recovery action. If the old Keystore
+                // entry is unusable, rotate it and encrypt the supplied credential.
+                val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                if (keyStore.containsAlias(KEY_ALIAS)) keyStore.deleteEntry(KEY_ALIAS)
+                encrypt(value.lowercase())
+            }
+            preferences.edit()
+                .putString(ENCRYPTED_KEY, encrypted)
                 .remove(LEGACY_KEY)
                 .commit()
         } catch (_: Exception) {
