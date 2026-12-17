@@ -337,7 +337,7 @@ class CollaborationActivity : Activity() {
         checks.forEach { (id, check) -> check.isChecked = id in saved.selectedProviders }
         reviewStarted.set(saved.stage != "FIRST_ROUND")
         val ageMinutes = ((System.currentTimeMillis() - saved.updatedAtEpochMs).coerceAtLeast(0L) / 60_000L)
-        rounds.text = (if (interruptedCalls) "检测到上次进程中断：未完成请求已标记为结果未知，不会自动重放。\\n\\n" else "") + "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\\n\\n第一轮\\n" +
+        rounds.text = (if (interruptedCalls) "检测到上次进程中断：未完成请求已标记为结果未知，不会自动重放。\n\n" else "") + "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\n\n第一轮\n" +
             render(outputs) + if (reviewOutputs.isEmpty()) "" else "\n\n第二轮\n" + render(reviewOutputs)
         if (saved.stage == "COMPLETED") {
             runButton.isEnabled = true
