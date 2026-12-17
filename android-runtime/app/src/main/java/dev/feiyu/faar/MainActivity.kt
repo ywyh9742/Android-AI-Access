@@ -611,8 +611,12 @@ class MainActivity:Activity() {
   val video=ProjectionService.isRunning
   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
   val access=FaarAccessibilityService.active!=null
-  val pairedTouchAllowed=access && prefs.getBoolean("runtime_master_enabled",false) &&
-   prefs.getBoolean("high_privilege_mode",false) && prefs.getBoolean("allow_paired_automation",false)
+  val pairedTouchAllowed=PairedAutomationPolicy.isAllowed(
+   runtimeMasterEnabled=prefs.getBoolean("runtime_master_enabled",false),
+   highPrivilegeEnabled=prefs.getBoolean("high_privilege_mode",false),
+   consentEnabled=prefs.getBoolean("allow_paired_automation",false),
+   accessibilityServiceEnabled=access
+  )
   videoText.text=if(video) "● 视频采集：运行中" else "○ 视频采集：未启动"
   videoText.setTextColor(if(video) Color.rgb(104,220,164) else muted)
   accessText.text=if(access) "● Android 无障碍服务：已启用" else "○ Android 无障碍服务：未启用"
