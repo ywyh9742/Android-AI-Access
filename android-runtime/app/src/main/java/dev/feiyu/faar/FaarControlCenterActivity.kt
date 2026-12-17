@@ -275,7 +275,10 @@ class FaarControlCenterActivity : Activity() {
         masterCard.addView(masterToggle)
         content.addView(masterCard, itemParams())
         section("当前状态", "只显示运行情况，不要求你按固定步骤操作")
-        statusRow("原生设备数据", true, "电量、温度、内存、存储与网络", "可用")
+        val nativeReady = NativeCapabilityRuntime.isInitialized()
+        statusRow("原生设备数据", nativeReady,
+            "进入原生面板查看各字段的实际读取结果；能力初始化不代表每个字段都可读取。",
+            if (nativeReady) "已初始化" else "待检测") { page = "native"; render() }
         statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权", if (ProjectionService.isRunning) "运行中" else "未启动") {
             startActivity(Intent(this, MainActivity::class.java))
         }
