@@ -126,6 +126,9 @@ class CapabilityTaskEngineTest {
         assertEquals(1, result.stepResults.size)
         assertEquals("slow", result.stepResults.single().stepId)
         assertEquals("STEP_TIMEOUT", result.stepResults.single().errorCode)
+        assertTrue(result.stepResults.single().outcomeUnknown)
+        assertEquals("unknown", result.stepResults.single().output["outcome"])
+        assertEquals("false", result.stepResults.single().output["retrySafe"])
         assertEquals(1, adapter.calls)
         assertEquals(result.stepResults, recorded)
     }
