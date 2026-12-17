@@ -147,14 +147,17 @@ class CollaborationActivity : Activity() {
         if (destroyed || isFinishing || isDestroyed) return
         runButton.isEnabled = false
         val pending = selected.filterNot { outputs.containsKey(it) }
+        val callSessionId = activeSessionId ?: return
+        val inFlightMarker = FIRST_IN_FLIGHT + callSessionId
         rounds.text = "第一轮：各 AI 正在独立分析……\n已恢复 ${outputs.size}/${selected.size} 个已保存结果。"
         if (pending.isEmpty()) {
             if (reviewStarted.compareAndSet(false, true)) beginReview(selected, prompt)
             return
         }
         val firstTimeout = Runnable {
+            if (activeSessionId != callSessionId) return@Runnable
             pending.forEach { id ->
-                if (outputs.replace(id, FIRST_IN_FLIGHT, FIRST_TIMEOUT)) {
+                if (outputs.replace(id, inFlightMarker, FIRST_TIMEOUT)) {
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
             }
@@ -165,25 +168,25 @@ class CollaborationActivity : Activity() {
         firstRoundTimeout = firstTimeout
         mainHandler.postDelayed(firstTimeout, 120_000L)
 
-        pending.forEach { id -> outputs.putIfAbsent(id, FIRST_IN_FLIGHT) }
+        pending.forEach { id -> outputs.putIfAbsent(id, inFlightMarker) }
         if (pending.isNotEmpty()) persistSession()
         pending.forEach { id ->
             worker.execute {
                 val result = try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
                     catch (e: Exception) { if (e is java.io.IOException) "调用失败：" + AiRequestFailureClassifier.networkMessage(e) else "调用失败：${e.message ?: "未知错误"}" }
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
-                val accepted = outputs.replace(id, FIRST_IN_FLIGHT, normalized)
-                if (accepted && !destroyed) {
+                val accepted = outputs.replace(id, inFlightMarker, normalized)
+                if (accepted && !destroyed && activeSessionId == callSessionId) {
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("调用失败：") || result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
-                if (accepted) runOnUiThread {
+                if (accepted && activeSessionId == callSessionId) runOnUiThread {
                     if (!destroyed && !isFinishing && !isDestroyed) {
                         rounds.text = "第一轮进度：${outputs.size}/${selected.size}\n" +
                             outputs.entries.joinToString("\n\n") { (key, value) -> "【${providerName(key)}】\n$value" }
                     }
                 }
-                if (selected.all { providerId -> outputs[providerId]?.let { !isInFlight(it) } == true } && !destroyed && reviewStarted.compareAndSet(false, true)) {
+                if (selected.all { providerId -> outputs[providerId]?.let { !isInFlight(it) } == true } && !destroyed && activeSessionId == callSessionId && reviewStarted.compareAndSet(false, true)) {
                     beginReview(selected, prompt)
                 }
             }
