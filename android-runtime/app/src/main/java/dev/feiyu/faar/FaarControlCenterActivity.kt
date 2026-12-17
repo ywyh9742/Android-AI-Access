@@ -529,11 +529,6 @@ class FaarControlCenterActivity : Activity() {
         card("测试系统语音", "播放一段本机测试语音，检查当前扬声器或耳机输出") {
             testNativeVoice()
         }
-        section("系统通知", "管理 FAAR 屏幕服务运行时的通知。其他权限入口已放在上方对应的实时状态行，避免重复配置入口。")
-        card("通知设置", "管理 FAAR 屏幕服务运行时的通知") {
-            if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
-            else openAppSettings()
-        }
     }
 
     private fun testNativeVoice() {
