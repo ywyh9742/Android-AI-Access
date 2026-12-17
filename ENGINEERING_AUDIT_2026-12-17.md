@@ -89,3 +89,8 @@ The following audit findings now have code changes and regression coverage on th
 6. **Control-center initialization moved off the UI thread.** Opening the native panel before the process-wide runtime was initialized could previously register adapters synchronously from the Activity. The panel now renders an initialization state and initializes/refreshes on a worker; manual refresh worker-start failure also restores the UI guard.
 7. **AI tool schema catalog extracted.** `AiToolSchemas.kt` now owns provider-neutral JSON schema generation; `AiToolRuntime` focuses more narrowly on capability policy and execution. `AiToolSchemasTest` verifies strict extra-property rejection and permission-dependent control actions.
 
+
+
+8. **Unknown outcome now halts dependency-plan execution too.** The dependency planner no longer continues unrelated branches after a timed-out side effect with an unknown outcome; remaining nodes are marked blocked. The result is explicitly surfaced to the AI tool caller as `outcomeUnknown: true`, alongside `retrySafe: false`. Plan definitions and nested task invocations are snapshotted before validation/execution to prevent caller-side mutation while a plan is running.
+9. **Bounded worker startup and lock waits improved.** Task and approval worker thread-start failures release their permits; refresh/unregister waits for adapter execution locks are bounded, and a busy adapter causes refresh to retain the last good snapshot rather than waiting indefinitely.
+
