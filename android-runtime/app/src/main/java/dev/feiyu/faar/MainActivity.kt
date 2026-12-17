@@ -435,7 +435,7 @@ class MainActivity:Activity() {
  private fun buildAiCenter() {
   newRoot()
   root.addView(label("AI 接入中心",25f,primary,true))
-  root.addView(label("选择模型服务商，配置 API 接口。中国大陆平台优先列出；国际服务会明确标注网络限制。",13f,muted))
+  root.addView(label("FAAR 不绑定任何单一模型厂商。你可以选择下方服务商，也可以填写兼容 API、自建网关或本地模型端点。",13f,muted))
    root.addView(label("FAAR 直接连接模型 API。托管 API 通常按用量收费；若要零推理费用，可使用自托管且许可允许商用的模型，但需自行提供算力。",12f,muted))
   card {
    addView(label("模型交叉验证（实验）",18f,primary,true))
