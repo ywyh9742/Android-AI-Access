@@ -89,7 +89,7 @@ class McpHttpClientTest {
     ): FakeServer {
         val server = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
         val failure = AtomicReference<Throwable?>()
-        val thread = Thread {
+        val thread = Thread({
             try {
                 server.accept().use { socket ->
                     socket.soTimeout = 5000
