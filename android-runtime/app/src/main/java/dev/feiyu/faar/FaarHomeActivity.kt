@@ -529,14 +529,16 @@ class FaarHomeActivity : Activity() {
   window.decorView.systemUiVisibility=if(dark) 0 else (android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR)
  }
  private fun applyPalette() {
-  val systemDark=(resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK)==android.content.res.Configuration.UI_MODE_NIGHT_YES
-  val dark=when(selectedTheme) { "dark" -> true; "light" -> false; else -> systemDark }
-  darkAppearance=dark
-  if(dark) {
-   bg=Color.BLACK; surface=Color.rgb(18,18,18); blue=Color.rgb(130,183,245); white=Color.WHITE; muted=Color.rgb(180,180,180); navColor=Color.rgb(10,10,10); heroStart=Color.rgb(20,20,20); heroEnd=Color.BLACK
-  } else {
-   bg=Color.WHITE; surface=Color.rgb(245,245,245); blue=Color.rgb(28,94,160); white=Color.BLACK; muted=Color.rgb(82,82,82); navColor=Color.rgb(248,248,248); heroStart=Color.rgb(240,240,240); heroEnd=Color.WHITE
-  }
+  val palette=FaarAppearance.resolve(this)
+  darkAppearance=palette.isDark
+  bg=palette.background
+  surface=palette.surface
+  blue=palette.accent
+  white=palette.text
+  muted=palette.muted
+  navColor=if(palette.isDark) Color.rgb(10,12,16) else Color.rgb(248,249,251)
+  heroStart=surface
+  heroEnd=bg
  }
  private fun brand(){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
