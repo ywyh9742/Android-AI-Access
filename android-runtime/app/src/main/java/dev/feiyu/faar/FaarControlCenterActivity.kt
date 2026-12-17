@@ -587,19 +587,37 @@ class FaarControlCenterActivity : Activity() {
         consentRow("允许配对 Agent 直接点击与滑动", "这是持续有效的操作授权：已配对且持有本机密钥的客户端可在授权期间直接执行屏幕点击与滑动，不会为每次点击弹出确认框。FAAR 无法仅凭坐标判断某次点击是否涉及支付、删除或发送。仅对你完全信任的客户端开启；进入敏感页面前请关闭。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。实际调用还要求 FAAR 总开关和高权限模式同时开启。", "allow_paired_voice", prefs)
         consentRow("允许配对 AI 客户端读取蓝牙观察数据", "允许已配对的 AI 客户端读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本。仅提供已采集的数据，不允许客户端自行扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
-        section("明暗模式", "只控制界面的明暗基调；下方界面风格负责配色、卡片质感与圆角，两者互相配合。")
+        section("显示设置", "集中管理界面明暗、视觉风格与全屏显示。")
+        section("明暗模式", "选择浅色、深色，或跟随 Android 系统。")
         appearanceOption("跟随系统", "system")
         appearanceOption("深色模式", "dark")
         appearanceOption("浅色模式", "light")
         section("界面风格", "从 50 种设计语言中选择，立即应用到 FAAR 控制界面。")
         stylePickerRow()
-        section("显示设置", "调整 FAAR 的显示方式。")
+        section("全屏显示", "控制状态栏和导航栏是否自动隐藏。")
         val immersive = prefs.getBoolean("immersive_console", true)
-        statusRow("沉浸式全屏", immersive, "默认隐藏状态栏和导航栏；从边缘滑动可临时呼出") {
-            prefs.edit().putBoolean("immersive_console", !immersive).apply()
-            applyImmersiveMode()
-            render()
+        val immersiveRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            background = rounded(surface, 14)
         }
+        val immersiveLabels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        immersiveLabels.addView(label("沉浸式全屏", 13f, white, true))
+        immersiveLabels.addView(label("隐藏状态栏与导航栏；从屏幕边缘滑动可临时呼出", 10f, muted))
+        immersiveRow.addView(immersiveLabels, LinearLayout.LayoutParams(0, -2, 1f))
+        val immersiveSwitch = Switch(this).apply {
+            isChecked = immersive
+            contentDescription = "沉浸式全屏"
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("immersive_console", checked).apply()
+                applyImmersiveMode()
+                toast(if (checked) "已开启沉浸式全屏" else "已关闭沉浸式全屏")
+            }
+        }
+        immersiveRow.addView(immersiveSwitch)
+        content.addView(immersiveRow, itemParams())
+        section("其他", "法律信息、反馈与应用资料。")
         card("用户协议与隐私", "查看用户协议、隐私政策和免责声明") {
             startActivity(Intent(this, FaarLegalActivity::class.java))
         }
