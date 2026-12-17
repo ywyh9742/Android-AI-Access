@@ -23,9 +23,27 @@ object BlueSharkEvidenceAnalyzer {
         val environment = session.optJSONObject("environment") ?: JSONObject()
         val probes = session.optJSONArray("probes") ?: JSONArray()
         val commandMap = session.optJSONArray("commandMap") ?: JSONArray()
+        val ciphers = session.optJSONArray("ciphers") ?: JSONArray()
+        val family = session.optJSONObject("family") ?: JSONObject()
         val out = StringBuilder()
         fun line(label: String, value: Any?) { if (value != null && value.toString().isNotBlank()) out.append(label).append(value).append('\n') }
         fun bounded(value: String, max: Int = 120) = value.replace(Regex("[\\r\\n\\t]"), " ").take(max)
+        fun byteSourceSummary(source: JSONObject?, depth: Int = 0): String {
+            if (source == null || depth > 4) return "none"
+            return when (source.optString("type")) {
+                "constant" -> "constant(${(source.optString("hex").length / 2)} bytes)"
+                "frame" -> "frame(offset=${source.optInt("offset", -1)},length=${source.optInt("length", -1)})"
+                "macReversed" -> "device-address-reversed"
+                "mac" -> "device-address"
+                "counter" -> "counter(width=${source.optInt("width", 4)},littleEndian=${source.opt("littleEndian") ?: "scheme-default"})"
+                "slice" -> "slice(offset=${source.optInt("offset", 0)},length=${source.optInt("length", -1)},source=${byteSourceSummary(source.optJSONObject("source"), depth + 1)})"
+                "composite" -> {
+                    val parts = source.optJSONArray("parts") ?: JSONArray()
+                    "composite(" + (0 until minOf(parts.length(), 4)).joinToString("+") { byteSourceSummary(parts.optJSONObject(it), depth + 1) } + ")"
+                }
+                else -> "unknown-source"
+            }
+        }
         out.append("BlueShark BLE Evidence Bundle · schema v1\n")
         out.append("本机确定性提取；事实与假设分开。未包含密钥、MAC 地址、原始 peer 地址或设备凭据。\n")
         line("会话：", bounded(session.optString("name", "unnamed")))
