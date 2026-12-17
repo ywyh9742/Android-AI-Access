@@ -48,6 +48,17 @@ class FaarLegalActivity : Activity() {
         })
         documentButton(body, "用户协议（含免责声明）", "terms")
         documentButton(body, "隐私说明", "privacy")
+
+        if (intent.getBooleanExtra("review_only", false)) {
+            body.addView(text("此页面为只读查阅。查看完毕后返回设置，不会重复要求你同意。", 12f, muted)
+                .apply { setPadding(0, dp(10), 0, 0) })
+            root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
+            root.addView(button("返回设置", panel) { finish() })
+            setContentView(root)
+            root.requestApplyInsets()
+            return
+        }
+
         body.addView(text(
             if (termsViewed && privacyViewed) "两份文件均已打开。请确认你已阅读并理解后再勾选。" else "请分别打开用户协议和隐私说明，阅读后返回此页。",
             12f, muted
