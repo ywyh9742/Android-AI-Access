@@ -469,7 +469,8 @@ class FaarControlCenterActivity : Activity() {
             "仅在你启动屏幕会话并通过系统确认后读取画面") {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
                 toast("请先在大厅开启 FAAR 总开关")
-            } else startActivity(Intent(this, MainActivity::class.java))
+            } else startActivity(Intent(this, MainActivity::class.java)
+                .putExtra("open_screen_capture", true))
         }
         val accessibilityEnabled = FaarAccessibilityService.active != null
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
