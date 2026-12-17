@@ -159,6 +159,10 @@ object FaarAppearance {
         )
     }
 
+    /** Select readable foreground text for a filled control or accent surface. */
+    fun contentColorFor(background: Int): Int =
+        if (Color.luminance(background) >= 0.42f) Color.BLACK else Color.WHITE
+
     fun dialogContext(activity: Activity): Context {
         val palette = resolve(activity)
         val style = if (palette.isDark) R.style.Theme_FAAR_Dialog_Dark else R.style.Theme_FAAR_Dialog_Light

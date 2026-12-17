@@ -493,7 +493,7 @@ class CollaborationActivity : Activity() {
         setPadding(0,dp(10),0,dp(10)); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
-        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(primary); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
+        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(FaarAppearance.contentColorFor(color)); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
     private fun dp(value:Int)=(value*resources.displayMetrics.density).toInt()

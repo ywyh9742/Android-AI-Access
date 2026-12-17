@@ -207,7 +207,7 @@ class AiChatActivity : Activity() {
             textSize = 20f
             isAllCaps = false
             backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
-            setTextColor(if (FaarAppearance.resolve(this@AiChatActivity).isDark) Color.BLACK else Color.WHITE)
+            setTextColor(FaarAppearance.contentColorFor(accent))
             setOnClickListener { sendMessage() }
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(46), dp(46)).apply { leftMargin = dp(4) })

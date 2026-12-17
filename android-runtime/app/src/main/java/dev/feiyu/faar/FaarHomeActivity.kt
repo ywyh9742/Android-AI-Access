@@ -140,7 +140,7 @@ class FaarHomeActivity : Activity() {
   },12f,muted).apply{setPadding(0,dp(6),0,dp(15))})
   val primary=android.widget.Button(this).apply {
    text=when(next){1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
-   isAllCaps=false;textSize=13f;setTextColor(Color.WHITE);background=rounded(blue,12);setPadding(dp(12),dp(4),dp(12),dp(4))
+   isAllCaps=false;textSize=13f;setTextColor(FaarAppearance.contentColorFor(blue));background=rounded(blue,12);setPadding(dp(12),dp(4),dp(12),dp(4))
    setOnClickListener{when(next){1->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));2->openBatterySettings();3->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java));4->show("ai");else->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java))}}
   }
   hero.addView(primary,LinearLayout.LayoutParams(-1,dp(46)))

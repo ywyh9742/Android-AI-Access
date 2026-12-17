@@ -228,7 +228,7 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
         text = title
         textSize = 13f
         gravity = Gravity.CENTER
-        setTextColor(primary)
+        setTextColor(FaarAppearance.contentColorFor(color))
         typeface = Typeface.DEFAULT_BOLD
         background = rounded(color, 13)
         setPadding(dp(14), dp(13), dp(14), dp(13))
