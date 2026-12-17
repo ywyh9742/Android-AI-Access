@@ -23,8 +23,9 @@ object ProviderModelCatalog {
 
     fun modelsEndpoint(base: String): URL {
         val endpoint = URL(base.trim().trimEnd('/') + "/models")
+        val localHost = endpoint.host.lowercase().removePrefix("[").removeSuffix("]")
         val localHttp = endpoint.protocol == "http" &&
-            endpoint.host.lowercase() in setOf("localhost", "127.0.0.1")
+            localHost in setOf("localhost", "127.0.0.1", "::1")
         require(endpoint.protocol == "https" || localHttp) {
             "模型目录只允许 HTTPS，或本机 localhost/127.0.0.1 HTTP。"
         }
