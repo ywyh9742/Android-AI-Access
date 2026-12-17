@@ -2,6 +2,7 @@ package dev.feiyu.faar
 
 import java.security.MessageDigest
 import java.util.Collections
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.locks.ReentrantLock
 import java.util.concurrent.locks.ReentrantReadWriteLock
@@ -142,7 +143,13 @@ class NativeCapabilityBus(
         val executionLock = lock.read { executionLocks[adapterId] } ?: return@withLock false
         // Wait for an in-flight operation to finish, but never wait while holding
         // the registry lock. New invocations will fail their membership re-check.
-        executionLock.withLock {
+        val acquired = try { executionLock.tryLock(2, TimeUnit.SECONDS) }
+            catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return@withLock false
+            }
+        if (!acquired) return@withLock false
+        try {
             lock.write {
                 if (adapters.remove(adapterId) == null) return@write false
                 executionLocks.remove(adapterId)
@@ -154,6 +161,8 @@ class NativeCapabilityBus(
                 generation++
                 true
             }
+        } finally {
+            executionLock.unlock()
         }
     }
 
@@ -169,7 +178,20 @@ class NativeCapabilityBus(
         // Keep each adapter's inspect/invoke calls serialized while building the next snapshot.
         fun <T> withAdapterLocks(index: Int, action: () -> T): T {
             if (index >= registrations.size) return action()
-            return registrations[index].third.withLock { withAdapterLocks(index + 1, action) }
+            val adapterLock = registrations[index].third
+            val acquired = try { adapterLock.tryLock(2, TimeUnit.SECONDS) }
+                catch (_: InterruptedException) {
+                    Thread.currentThread().interrupt()
+                    throw IllegalStateException("Capability refresh was interrupted; previous snapshot retained.")
+                }
+            check(acquired) {
+                "Adapter ${registrations[index].first} is still executing; previous capability snapshot retained."
+            }
+            try {
+                withAdapterLocks(index + 1, action)
+            } finally {
+                adapterLock.unlock()
+            }
         }
 
         withAdapterLocks(0) {
