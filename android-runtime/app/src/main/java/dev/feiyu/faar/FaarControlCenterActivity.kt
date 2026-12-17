@@ -479,6 +479,14 @@ class FaarControlCenterActivity : Activity() {
                 dataRow(state.capability.title, "本机不支持", false, capabilityDetail(state))
             }
         }
+        section("原生语音输出", "使用 Android 系统 TextToSpeech；测试语音只在本机播放，不会发送给 AI。")
+        val ttsReady = VoiceOutputEngine.isReady()
+        statusRow("Android TextToSpeech", ttsReady,
+            VoiceOutputEngine.error() ?: if (ttsReady) "系统语音引擎已就绪。" else "尚未初始化；首次测试会按需初始化并检查中文语音数据。",
+            if (ttsReady) "已就绪" else "待初始化") { testNativeVoice() }
+        card("测试系统语音", "播放一段本机测试语音，检查当前扬声器或耳机输出") {
+            testNativeVoice()
+        }
         section("权限管理", "选择需要使用的能力，按需开启。")
         card("屏幕采集", "读取当前屏幕画面，用于 AI 识别和实时视频传输") {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
@@ -493,6 +501,17 @@ class FaarControlCenterActivity : Activity() {
         card("通知", "管理 FAAR 屏幕服务运行时的通知") {
             if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
             else openAppSettings()
+        }
+    }
+
+    private fun testNativeVoice() {
+        VoiceOutputEngine.speakWhenReady(this, "FAAR 原生语音输出测试。") { started ->
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (started) toast("语音已发送到 Android 当前音频输出。")
+                else toast(VoiceOutputEngine.error() ?: "系统 TTS 未能启动，请检查中文语音数据。")
+                render()
+            }
         }
     }
 
