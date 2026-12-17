@@ -109,8 +109,7 @@ class VoiceOutputAdapter(private val context: Context) : NativeCapabilityAdapter
         supportedOutput = "ready, error"
     )
 
-    private fun speechCapability(): AndroidCapability {
-        val available = VoiceOutputEngine.isReady() || VoiceOutputEngine.error() == null
+    private fun speechCapability(): AndroidCapability = AndroidCapability(
         return AndroidCapability(
             id = VOICE_OUTPUT,
             title = "安卓原生语音输出",
@@ -120,12 +119,11 @@ class VoiceOutputAdapter(private val context: Context) : NativeCapabilityAdapter
             access = CapabilityAccess.CONTROL,
             risk = RiskLevel.MODERATE,
             reversibility = Reversibility.REVERSIBLE,
-            availability = if (available) CapabilityAvailability.AVAILABLE else CapabilityAvailability.UNAVAILABLE,
-            availabilityReason = if (available) null else VoiceOutputEngine.error() ?: "系统语音引擎尚未就绪。",
+            availability = CapabilityAvailability.AVAILABLE,
+            availabilityReason = null,
             supportedInput = "speak(text <= 2000) | stop",
             supportedOutput = "queued / stopped"
         )
-    }
 
     private fun invalid(message: String) = CapabilityInvocationResult(
         ExecutionStatus.NOT_STARTED,
