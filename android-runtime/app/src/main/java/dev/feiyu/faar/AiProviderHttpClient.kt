@@ -21,6 +21,7 @@ class AiProviderHttpClient(
         timeoutBudgetMs: Long
     ): JSONObject {
         checkNotCancelled()
+        AiProviderPolicy.validateEndpoint(endpoint)
         val connection = (endpoint.openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"
             connectTimeout = minOf(15_000L, timeoutBudgetMs).coerceAtLeast(1L).toInt()
