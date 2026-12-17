@@ -15,7 +15,7 @@ class BlueSharkEvidenceAnalyzerTest {
               "session":{
                 "name":"lab session",
                 "device":{"name":"BLE gadget","manufacturer":"Demo","model":"X1","address":"AA:BB:CC:DD:EE:FF","advertisedServiceUuids":["180F"],"manufacturerData":{"76":"0102"},"serviceData":{"180F":"A1"}},
-                "advertisements":[{"timestampEpochMs":1,"rssi":-58,"connectable":true,"bytesHex":"AABB"}],
+                "advertisements":[{"timestampEpochMs":1,"rssi":-58,"connectable":true,"bytesHex":"CAFE"}],
                 "gatt":{"services":[{"uuid":"180F","characteristics":[{"uuid":"2A19","properties":["READ","NOTIFY"]}]}]},
                 "connection":{"negotiatedMtu":247,"pairingRequired":false,"idleDisconnectMs":5000,"minInterCommandMs":40,"maxObservedResponseMs":350,"writeWithoutResponseVerified":true,"preferredWriteType":"WITH_RESPONSE","txPhy":1,"rxPhy":1,"reconnectSamplesMs":[100,200],"connectAttempts":[{"success":true},{"success":false}]},
                 "events":[{"operation":"WRITE_REQUEST","source":"HCI_SNOOP","direction":"PHONE_TO_DEVICE","timestampEpochMicros":10,"characteristicUuid":"2A19","payloadHex":"010203","peerAddress":"AA:BB"},{"operation":"NOTIFICATION","source":"LIVE_GATT","direction":"DEVICE_TO_PHONE"}],
