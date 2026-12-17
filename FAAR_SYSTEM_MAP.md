@@ -12,7 +12,7 @@ This document defines the ownership boundaries for the Android runtime UI and ca
 | AI 聊天 | Conversation history, file intake, provider requests and per-request AI tool approvals | Provider credential storage or direct Android permission management |
 | 设置 | Appearance, display behavior, legal information, system settings links and authorization controls | Duplicate provider or chat configuration |
 
-The multi-AI collaboration implementation is retained, but it is not currently part of the primary control-center navigation. It must not be hidden inside AI connection or ordinary chat panels; a dedicated entry should be designed before it is exposed again.
+The multi-AI collaboration implementation is retained and exposed as a distinct workspace card on the home dashboard. It is not embedded inside AI connection or ordinary chat panels; its UI and history remain owned by CollaborationActivity.
 
 ## State vocabulary
 
