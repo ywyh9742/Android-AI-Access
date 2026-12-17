@@ -94,3 +94,6 @@ The following audit findings now have code changes and regression coverage on th
 8. **Unknown outcome now halts dependency-plan execution too.** The dependency planner no longer continues unrelated branches after a timed-out side effect with an unknown outcome; remaining nodes are marked blocked. The result is explicitly surfaced to the AI tool caller as `outcomeUnknown: true`, alongside `retrySafe: false`. Plan definitions and nested task invocations are snapshotted before validation/execution to prevent caller-side mutation while a plan is running.
 9. **Bounded worker startup and lock waits improved.** Task and approval worker thread-start failures release their permits; refresh/unregister waits for adapter execution locks are bounded, and a busy adapter causes refresh to retain the last good snapshot rather than waiting indefinitely.
 
+
+
+10. **Provider transport extracted from the chat Activity.** `AiProviderHttpClient.kt` now owns request headers, redirect rejection, bounded response reads, provider error classification, and connection teardown. `AiChatActivity` retains presentation, approval dialogs, history, and lifecycle cancellation; the active connection remains visible to Activity teardown.
