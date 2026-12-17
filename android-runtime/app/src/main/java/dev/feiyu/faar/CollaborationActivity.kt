@@ -325,11 +325,19 @@ class CollaborationActivity : Activity() {
         outputs.putAll(saved.firstRound)
         reviewOutputs.clear()
         reviewOutputs.putAll(saved.secondRound)
+        var interruptedCalls = false
+        outputs.entries.toList().forEach { entry ->
+            if (entry.value == FIRST_IN_FLIGHT) { outputs[entry.key] = FIRST_UNKNOWN; interruptedCalls = true }
+        }
+        reviewOutputs.entries.toList().forEach { entry ->
+            if (entry.value == REVIEW_IN_FLIGHT) { reviewOutputs[entry.key] = REVIEW_UNKNOWN; interruptedCalls = true }
+        }
+        if (interruptedCalls) persistSession()
         task.setText(saved.prompt)
         checks.forEach { (id, check) -> check.isChecked = id in saved.selectedProviders }
         reviewStarted.set(saved.stage != "FIRST_ROUND")
         val ageMinutes = ((System.currentTimeMillis() - saved.updatedAtEpochMs).coerceAtLeast(0L) / 60_000L)
-        rounds.text = "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\n\n第一轮\n" +
+        rounds.text = (if (interruptedCalls) "检测到上次进程中断：未完成请求已标记为结果未知，不会自动重放。\\n\\n" else "") + "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\\n\\n第一轮\\n" +
             render(outputs) + if (reviewOutputs.isEmpty()) "" else "\n\n第二轮\n" + render(reviewOutputs)
         if (saved.stage == "COMPLETED") {
             runButton.isEnabled = true
