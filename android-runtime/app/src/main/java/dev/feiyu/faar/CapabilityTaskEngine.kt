@@ -85,7 +85,7 @@ class CapabilityTaskEngine(
         onTaskResult: (CapabilityTaskResult) -> Unit = {}
     ): List<CapabilityTaskResult> {
         require(tasks.size in 1..20) { "Task batch must contain between 1 and 20 independent tasks." }
-        val stableTasks = tasks.map(::snapshot)
+        val stableTasks = tasks.map { snapshot(it) }
         require(stableTasks.map { it.id }.toSet().size == stableTasks.size) { "Task batch ids must be unique." }
         val results = ArrayList<CapabilityTaskResult>(stableTasks.size)
         for (task in stableTasks) {
