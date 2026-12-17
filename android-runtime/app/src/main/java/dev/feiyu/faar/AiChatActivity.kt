@@ -101,7 +101,7 @@ class AiChatActivity : Activity() {
         val back = TextView(this).apply {
             text = "‹"
             contentDescription = "返回"
-            textSize = 34f
+            textSize = 24f
             gravity = Gravity.CENTER
             setTextColor(primary)
             setOnClickListener { finish() }
