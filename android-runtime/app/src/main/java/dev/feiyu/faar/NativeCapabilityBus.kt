@@ -188,7 +188,7 @@ class NativeCapabilityBus(
             check(acquired) {
                 "Adapter ${registrations[index].first} is still executing; previous capability snapshot retained."
             }
-            try {
+            return try {
                 withAdapterLocks(index + 1, action)
             } finally {
                 adapterLock.unlock()
