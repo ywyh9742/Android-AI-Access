@@ -143,11 +143,12 @@ class FaarControlCenterActivity : Activity() {
     private fun render() {
         val previousScrollY = if (activeScrollPage == page) activeScrollView?.scrollY ?: 0 else 0
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
+        val compactHeight = FaarAppearance.isCompactHeight(this)
         val maxContentWidth = FaarAppearance.contentMaxWidthDp(this)
         shell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
-            setPadding(gutter, dp(16), gutter, dp(8))
+            setPadding(gutter, dp(if (compactHeight) 8 else 16), gutter, dp(if (compactHeight) 4 else 8))
         }
         shell.setOnApplyWindowInsetsListener { view, insets ->
             val safe = if (Build.VERSION.SDK_INT >= 30) {
@@ -187,7 +188,7 @@ class FaarControlCenterActivity : Activity() {
         activeScrollPage = page
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, 0, 0, dp(18))
+            setPadding(0, 0, 0, dp(if (compactHeight) 10 else 18))
         }
         val contentWidth = if (maxContentWidth == Int.MAX_VALUE) -1 else dp(maxContentWidth)
         scroll.addView(content, ScrollView.LayoutParams(contentWidth, -2).apply {
@@ -212,7 +213,7 @@ class FaarControlCenterActivity : Activity() {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(0, dp(5), 0, dp(5))
+                setPadding(0, dp(if (compactHeight) 3 else 5), 0, dp(if (compactHeight) 3 else 5))
                 background = if (selected) rounded(surfaceAlt, 14) else null
                 isClickable = true
                 isFocusable = true
@@ -220,11 +221,11 @@ class FaarControlCenterActivity : Activity() {
             }
             item.addView(label(glyph, 19f, if (selected) accent else muted, true).apply { gravity = Gravity.CENTER })
             item.addView(label(title, 10f, if (selected) white else muted, selected).apply { gravity = Gravity.CENTER })
-            nav.addView(item, LinearLayout.LayoutParams(0, dp(54), 1f).apply {
+            nav.addView(item, LinearLayout.LayoutParams(0, dp(if (compactHeight) 48 else 54), 1f).apply {
                 leftMargin = dp(3); rightMargin = dp(3)
             })
         }
-        shell.addView(nav, LinearLayout.LayoutParams(-1, dp(if (resources.configuration.screenWidthDp < 360) 64 else 68)))
+        shell.addView(nav, LinearLayout.LayoutParams(-1, dp(if (compactHeight) 56 else if (resources.configuration.screenWidthDp < 360) 64 else 68)))
         setContentView(shell)
         scroll.post { scroll.scrollTo(0, previousScrollY) }
         shell.requestApplyInsets()
