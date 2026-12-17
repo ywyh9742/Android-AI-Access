@@ -202,6 +202,8 @@ object AiToolRuntime {
                         when {
                             invalidInput -> resultJson("NOT_STARTED", "Capability input accepts at most 20 scalar fields, each no longer than 2048 characters.", JSONObject(), "INVALID_INVOCATION")
                             state == null -> resultJson("NOT_STARTED", "Capability is not registered.", JSONObject(), "CAPABILITY_NOT_FOUND")
+                            state.capability.availability != CapabilityAvailability.AVAILABLE ->
+                                resultJson("NOT_STARTED", state.capability.availabilityReason ?: "Capability is unavailable.", JSONObject(), "CAPABILITY_UNAVAILABLE")
                             state.capability.access != CapabilityAccess.READ ->
                                 resultJson("NOT_STARTED", "This is a CONTROL capability. Use its dedicated approval-aware tool or android_execute_dag; generic invocation cannot control devices.", JSONObject(), "CONTROL_REQUIRES_APPROVAL")
                             !confirm("读取安卓原生能力", "能力：${state.capability.title} (${capabilityId})\n操作：${operation}\n参数：${JSONObject(input)}\n读取结果会返回当前 AI 模型。") -> {
@@ -210,10 +212,15 @@ object AiToolRuntime {
                             }
                             else -> {
                                 val invocation = CapabilityInvocation(capabilityId, operation, input)
-                                val approval = bus.approve(invocation)
-                                val result = bus.invoke(invocation, approval)
-                                try { AuditLog.record(context, "本机 AI", "native_capability_invoke", result.status.name, result.errorCode ?: capabilityId) } catch (_: Exception) { }
-                                resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+                                try {
+                                    val approval = bus.approve(invocation)
+                                    val result = bus.invoke(invocation, approval)
+                                    try { AuditLog.record(context, "本机 AI", "native_capability_invoke", result.status.name, result.errorCode ?: capabilityId) } catch (_: Exception) { }
+                                    resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+                                } catch (error: Exception) {
+                                    try { AuditLog.record(context, "本机 AI", "native_capability_invoke", "FAILED", capabilityId) } catch (_: Exception) { }
+                                    resultJson("NOT_STARTED", error.message ?: "Native capability invocation failed.", JSONObject(), "CAPABILITY_INVOCATION_FAILED")
+                                }
                             }
                         }
                     }
