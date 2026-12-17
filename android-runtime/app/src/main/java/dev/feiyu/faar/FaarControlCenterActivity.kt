@@ -355,13 +355,22 @@ class FaarControlCenterActivity : Activity() {
         val state = states.firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
         val snapshot = if (state != null) bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot")) else null
         val v = snapshot?.output.orEmpty()
-        dataRow("电池电量", v["batteryPercent"]?.plus("%") ?: "暂不可用", true, "Android 电池状态")
-        dataRow("充电状态", if (v["charging"] == "true") "正在充电" else "未充电", true, "Android 电池状态")
-        dataRow("温度状态", thermal(v["thermalStatus"]), v["thermalStatus"] != null && v["thermalStatus"] != "unsupported", "由设备系统提供")
-        dataRow("可用内存", v["memoryAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it / 1073741824.0) } ?: "暂不可用", true, "设备内存信息")
-        dataRow("可用存储", v["storageAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it / 1073741824.0) } ?: "暂不可用", true, "应用可读取的存储统计")
-        dataRow("网络连接", v["networkTransport"] ?: "暂不可用", true, "需要网络状态读取权限，当前已由应用声明")
-        dataRow("屏幕方向", rotation(v["displayRotation"]), true, "当前显示方向")
+        val batteryPercent = v["batteryPercent"]
+        dataRow("电池电量", batteryPercent?.takeIf { it.toIntOrNull() in 0..100 }?.plus("%") ?: "系统未提供", batteryPercent?.toIntOrNull() in 0..100, "由 Android BatteryManager 读取")
+        val batteryStatus = when (v["batteryStatus"]) {
+            "charging" -> "正在充电"
+            "discharging" -> "放电中"
+            "not_charging" -> "未充电"
+            "full" -> "已充满"
+            else -> "系统未提供"
+        }
+        dataRow("充电状态", batteryStatus, batteryStatus != "系统未提供", "电池状态未知时不会误报为未充电")
+        val thermalValue = v["thermalStatus"]
+        dataRow("温度状态", thermal(thermalValue), thermalValue != null && thermalValue != "unsupported" && thermalValue != "unknown", "Android 热状态接口；旧版本系统可能不提供")
+        dataRow("可用内存", v["memoryAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: "系统未提供", v["memoryAvailableBytes"]?.toLongOrNull() != null, "设备当前可用物理内存")
+        dataRow("应用私有存储可用", v["storageAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: "系统未提供", v["storageAvailableBytes"]?.toLongOrNull() != null, "当前统计的是 FAAR 应用私有目录所在分区，不代表整台手机剩余空间")
+        dataRow("网络连接", networkTransport(v["networkTransport"]), v["networkTransport"] != null && v["networkTransport"] != "unknown", "读取当前活动网络；未连接网络会明确显示")
+        dataRow("屏幕方向", rotation(v["displayRotation"]), v["displayRotation"]?.toIntOrNull() in 0..3, "当前显示方向")
         section("需要单独授权的设备能力", "点击未连接项目，直接前往对应的 Android 授权界面。")
         dataRow("屏幕画面采集", if (ProjectionService.isRunning) "正在连接" else "未连接", ProjectionService.isRunning,
             "仅在你启动屏幕会话并通过系统确认后读取画面") {
@@ -844,9 +853,27 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun thermal(value: String?): String = when (value) {
-        "0" -> "正常"; "1" -> "轻微"; "2" -> "中等"; "3" -> "严重"
-        "4" -> "临界"; "5" -> "紧急"; "6" -> "关机"; "unsupported" -> "系统不支持"
-        else -> "暂不可用"
+        "none", "0" -> "正常"
+        "light", "1" -> "轻微"
+        "moderate", "2" -> "中等"
+        "severe", "3" -> "严重"
+        "critical", "4" -> "临界"
+        "emergency", "5" -> "紧急"
+        "shutdown", "6" -> "系统即将关机"
+        "unsupported" -> "当前 Android 版本不支持"
+        "unknown", null -> "系统未提供"
+        else -> "未知状态：$value"
+    }
+
+    private fun networkTransport(value: String?): String = when (value) {
+        "wifi" -> "Wi-Fi"
+        "cellular" -> "移动网络"
+        "ethernet" -> "以太网"
+        "bluetooth" -> "蓝牙网络"
+        "other" -> "其他网络"
+        "none" -> "当前未连接网络"
+        null, "unknown" -> "系统未提供"
+        else -> "未知类型：$value"
     }
 
     private fun rotation(value: String?): String = when (value) {
