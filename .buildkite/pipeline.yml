@@ -32,7 +32,7 @@ steps:
         fi
 
         docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
-        return "$status"
+        exit "$status"
       }
       trap publish_outputs EXIT
 
