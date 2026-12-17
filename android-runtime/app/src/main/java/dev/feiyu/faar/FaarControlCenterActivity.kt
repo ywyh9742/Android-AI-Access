@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.view.Gravity
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
