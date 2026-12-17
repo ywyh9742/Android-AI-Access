@@ -602,14 +602,20 @@ class MainActivity:Activity() {
   android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show()
  }
  private fun refreshStatus() {
-  val video=ProjectionService.isRunning; val access=FaarAccessibilityService.active!=null
+  val video=ProjectionService.isRunning
+  val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+  val access=FaarAccessibilityService.active!=null
+  val pairedTouchAllowed=access && prefs.getBoolean("runtime_master_enabled",false) &&
+   prefs.getBoolean("high_privilege_mode",false) && prefs.getBoolean("allow_paired_automation",false)
   videoText.text=if(video) "● 视频采集：运行中" else "○ 视频采集：未启动"
   videoText.setTextColor(if(video) Color.rgb(104,220,164) else muted)
-  accessText.text=if(access) "● 无障碍控制：已连接" else "○ 无障碍控制：未授权 / 未连接"
+  accessText.text=if(access) "● Android 无障碍服务：已启用" else "○ Android 无障碍服务：未启用"
   accessText.setTextColor(if(access) Color.rgb(104,220,164) else muted)
   statusText.text=buildString {
    append("本机指令桥 18766 · ")
    append(if(BridgeServer.isRunning()) "已监听" else "未监听")
+   append("\n配对 Agent 点击/滑动：")
+   append(if(pairedTouchAllowed) "持续授权中（不会逐次弹窗）" else "未完整授权")
    if(video) append("\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
    else append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
   }
