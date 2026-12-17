@@ -181,6 +181,7 @@ class MainActivity:Activity() {
   }
  }
  private fun buildDashboard() {
+  window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
   val gutter=dp(FaarAppearance.horizontalGutterDp(this))
   val maxWidth=FaarAppearance.contentMaxWidthDp(this)
   val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
