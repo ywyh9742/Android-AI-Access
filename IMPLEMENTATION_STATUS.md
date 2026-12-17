@@ -277,3 +277,5 @@ Reuse decisions:
 
 
 - Follow-up validation after adding Python bridge tests and native TTS/MCP/provider changes: Android Actions run 844 (`49936867958`) and PR run 845 (`49936873589`) also completed as `failure` with a job object but `steps: null` and `logs_url: null`. No source command ran; this remains an external runner-startup block.
+
+- BlueShark v1 import now emits bounded service→characteristic/property mapping, advertisement UUID/manufacturer/service-data samples, connection PHY/write-type/reconnect facts, notification decoding hypotheses, family fingerprint evidence, and cipher scheme structure. It deliberately omits keyHex/keySalt/keyConstant and literal constant nonce/AAD/tag bytes; peer MACs are redacted across the final summary. Tests cover these redaction boundaries.
