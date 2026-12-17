@@ -3,7 +3,7 @@ version: 2.1
 jobs:
   android-ci:
     docker:
-      - image: cimg/android:2026.11.3
+      - image: cimg/android:2026.11.1
     working_directory: ~/project
     resource_class: small
     environment:
@@ -18,6 +18,8 @@ jobs:
           name: Verify Java and Android SDK
           command: |
             java -version
+            yes | sdkmanager --licenses >/dev/null
+            sdkmanager "platforms;android-36" "build-tools;36.0.0"
             test -d "$ANDROID_HOME/platforms/android-36"
             test -d "$ANDROID_HOME/build-tools/36.0.0"
       - run:
