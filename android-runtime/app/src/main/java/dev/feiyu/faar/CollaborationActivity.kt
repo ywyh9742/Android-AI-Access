@@ -80,7 +80,7 @@ class CollaborationActivity : Activity() {
         val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
         root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(if(compactHeight) 12 else 20),gutter,dp(if(compactHeight) 16 else 28)) }
         val rootWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
-        scroll.addView(root,ScrollView.LayoutParams(rootWidth,-2).apply { if(rootWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
+        scroll.addView(root,android.widget.FrameLayout.LayoutParams(rootWidth,-2).apply { if(rootWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
         setContentView(scroll)
         scroll.setOnApplyWindowInsetsListener { view, insets ->
             if (android.os.Build.VERSION.SDK_INT >= 30) {
