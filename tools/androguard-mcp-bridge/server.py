@@ -171,7 +171,7 @@ def _project_root(project_id: str) -> Path:
 def _list_apks(_: dict[str, Any]) -> dict[str, Any]:
     APK_ROOT.mkdir(parents=True, exist_ok=True)
     items = []
-    for path in sorted(APK_ROOT.iterdir(), key=lambda p: p.name.lower(), reverse=True):
+    for path in sorted(APK_ROOT.iterdir(), key=lambda p: p.name.lower(), reverse=True)[:100]:
         try:
             if path.is_file() and not path.is_symlink() and path.suffix.lower() == ".apk" and path.stat().st_size <= MAX_APK_BYTES:
                 items.append({"name": path.name, "sizeBytes": path.stat().st_size})
