@@ -95,6 +95,19 @@ class CapabilityTaskEngine(
             }
             results += taskResult
             try { onTaskResult(taskResult) } catch (_: Exception) { }
+            if (taskResult.stepResults.any { it.outcomeUnknown }) {
+                // A timed-out side effect may still be running. Do not dispatch
+                // later batch items until the caller reconciles the unknown state.
+                tasks.drop(results.size).forEach { pending ->
+                    val skipped = result(
+                        pending, CapabilityTaskStatus.CANCELLED, emptyList(),
+                        "Not dispatched because a previous task has an unknown execution outcome."
+                    )
+                    results += skipped
+                    try { onTaskResult(skipped) } catch (_: Exception) { }
+                }
+                break
+            }
         }
         return results
     }
