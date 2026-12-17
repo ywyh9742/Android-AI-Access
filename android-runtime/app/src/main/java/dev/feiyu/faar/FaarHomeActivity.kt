@@ -20,6 +20,7 @@ import java.util.Locale
 // FAAR visual system: compact launchpad, focused workspaces, and native Android surfaces.
 class FaarHomeActivity : Activity() {
  private var pendingVoicePreviewCancel: (() -> Unit)? = null
+ private var voicePreviewGeneration = 0L
  private var bg=Color.rgb(5,7,12); private var surface=Color.rgb(18,22,30)
  private var blue=Color.rgb(112,178,255); private var white=Color.rgb(222,229,239); private var muted=Color.rgb(139,151,169)
  private var navColor=Color.rgb(10,13,19); private var heroStart=Color.rgb(20,38,61); private var heroEnd=Color.rgb(14,21,33)
@@ -41,16 +42,19 @@ class FaarHomeActivity : Activity() {
   } else show(intent.getStringExtra("page") ?: "home")
  }
  private fun previewVoice(text: String) {
+  val generation = ++voicePreviewGeneration
   pendingVoicePreviewCancel?.invoke()
   var completed = false
   val cancel = VoiceOutputEngine.speakWhenReady(this, text) { started ->
-   completed = true
-   pendingVoicePreviewCancel = null
-   if(!started && !isFinishing && !isDestroyed) runOnUiThread { dialog("语音引擎不可用", VoiceOutputEngine.lastError() ?: "请检查 Android 系统 TTS 引擎和中文语音数据。") }
+   if (generation == voicePreviewGeneration) {
+    completed = true
+    pendingVoicePreviewCancel = null
+    if(!started && !isFinishing && !isDestroyed) runOnUiThread { dialog("语音引擎不可用", VoiceOutputEngine.lastError() ?: "请检查 Android 系统 TTS 引擎和中文语音数据。") }
+   }
   }
-  pendingVoicePreviewCancel = if (completed) null else cancel
+  if (generation == voicePreviewGeneration) pendingVoicePreviewCancel = if (completed) null else cancel
  }
- override fun onDestroy() { pendingVoicePreviewCancel?.invoke(); pendingVoicePreviewCancel=null; super.onDestroy() }
+ override fun onDestroy() { voicePreviewGeneration++; pendingVoicePreviewCancel?.invoke(); pendingVoicePreviewCancel=null; super.onDestroy() }
  override fun onResume() {
   super.onResume()
   if (::body.isInitialized) {
