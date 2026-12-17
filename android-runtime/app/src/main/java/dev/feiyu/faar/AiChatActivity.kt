@@ -849,7 +849,7 @@ class AiChatActivity : Activity() {
             val stream = if (code in 200..299) connection.inputStream
                 else (connection.errorStream ?: throw IllegalStateException("服务商没有返回错误详情"))
             val response = stream.use { readBounded(it, 1024 * 1024) }
-            if (code !in 200..299) throw IllegalStateException("HTTP $code：${response.take(400)}")
+            if (code !in 200..299) throw IllegalStateException(AiRequestFailureClassifier.message(code, connection.getHeaderField("Retry-After"), response, key))
             JSONObject(response)
         } finally {
             if (activeConnection === connection) activeConnection = null
