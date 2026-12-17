@@ -57,22 +57,28 @@ class FaarControlCenterActivity : Activity() {
         // Activity's main thread. Share the same guard as the manual refresh.
         if (::content.isInitialized && legalAccepted() && !refreshInProgress) {
             refreshInProgress = true
-            Thread({
-                try {
-                    NativeCapabilityRuntime.initialize(applicationContext)
-                    NativeCapabilityRuntime.refresh()
-                } catch (error: Exception) {
+            try {
+                Thread({
                     try {
-                        AuditLog.record(applicationContext, "原生能力", "生命周期刷新", "FAILED",
-                            (error.message ?: error.javaClass.simpleName).take(240))
-                    } catch (_: Exception) { }
-                } finally {
-                    runOnUiThread {
-                        refreshInProgress = false
-                        if (!isFinishing && !isDestroyed) render()
+                        NativeCapabilityRuntime.initialize(applicationContext)
+                        NativeCapabilityRuntime.refresh()
+                    } catch (error: Exception) {
+                        try {
+                            AuditLog.record(applicationContext, "原生能力", "生命周期刷新", "FAILED",
+                                (error.message ?: error.javaClass.simpleName).take(240))
+                        } catch (_: Exception) { }
+                    } finally {
+                        runOnUiThread {
+                            refreshInProgress = false
+                            if (!isFinishing && !isDestroyed) render()
+                        }
                     }
-                }
-            }, "FAAR-Capability-Refresh").start()
+                }, "FAAR-Capability-Refresh").start()
+            } catch (error: Exception) {
+                refreshInProgress = false
+                AuditLog.record(applicationContext, "原生能力", "生命周期刷新线程", "FAILED",
+                    (error.message ?: error.javaClass.simpleName).take(240))
+            }
         }
     }
 
@@ -249,7 +255,36 @@ class FaarControlCenterActivity : Activity() {
 
     private fun nativePanel() {
         section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
-        val bus = NativeCapabilityRuntime.initialize(this)
+        if (!NativeCapabilityRuntime.isInitialized()) {
+            content.addView(label(
+                if (refreshInProgress) "正在初始化原生能力…" else "原生能力尚未初始化，正在准备后台检测…",
+                13f, muted
+            ))
+            if (!refreshInProgress) {
+                refreshInProgress = true
+                try {
+                    Thread({
+                        try {
+                            NativeCapabilityRuntime.initialize(applicationContext)
+                            NativeCapabilityRuntime.refresh()
+                        } catch (error: Exception) {
+                            try { AuditLog.record(applicationContext, "原生能力", "首次初始化", "FAILED",
+                                (error.message ?: error.javaClass.simpleName).take(240)) } catch (_: Exception) { }
+                        } finally {
+                            runOnUiThread {
+                                refreshInProgress = false
+                                if (!isFinishing && !isDestroyed) render()
+                            }
+                        }
+                    }, "FAAR-Capability-Init").start()
+                } catch (error: Exception) {
+                    refreshInProgress = false
+                    toast("原生能力初始化线程无法启动：${error.message ?: error.javaClass.simpleName}")
+                }
+            }
+            return
+        }
+        val bus = NativeCapabilityRuntime.bus()
         val states = bus.snapshot()
         val refreshStatus = NativeCapabilityRuntime.refreshStatus()
         val refreshAction = Button(this).apply {
