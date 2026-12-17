@@ -30,7 +30,6 @@ class BridgeServer private constructor(private val context: Context) {
                     try { VoiceOutputEngine.initialize(context.applicationContext) }
                     catch (error: Exception) {
                         // Optional TTS must never prevent the command/video bridge from starting.
-                        VoiceOutputEngine.shutdown()
                         AuditLog.record(context, "语音引擎", "初始化失败", error.javaClass.simpleName)
                     }
                 }
@@ -38,7 +37,6 @@ class BridgeServer private constructor(private val context: Context) {
                 instance = server
             } catch (error: Exception) {
                 instance = null
-                VoiceOutputEngine.shutdown()
                 throw error
             }
         }
@@ -47,7 +45,7 @@ class BridgeServer private constructor(private val context: Context) {
         fun stop() {
             instance?.stopInternal()
             instance = null
-            VoiceOutputEngine.shutdown()
+            // TTS is shared with local AI tools; stopping the paired bridge must not tear down the app-owned engine.
         }
 
         fun isRunning() = instance?.running?.get() == true
