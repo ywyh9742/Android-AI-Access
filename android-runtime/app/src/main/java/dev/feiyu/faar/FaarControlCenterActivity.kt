@@ -320,6 +320,9 @@ class FaarControlCenterActivity : Activity() {
 
     private fun aiPanel() {
         section("AI 接入", "连接你选择的模型服务，管理 API 地址、模型和密钥。")
+        card("DeepSeek 官方开放平台", "在官方平台登录并创建 API Key；返回 FAAR 后粘贴密钥完成连接。网页聊天账号不会自动变成 API 授权。") {
+            startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://platform.deepseek.com/")))
+        }
         card(if (hasAi()) "管理 AI 接入" else "配置 AI 服务", "从模型厂商获取 API Key，填写服务地址和模型；以后可随时修改或添加服务") {
             startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
         }
