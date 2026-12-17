@@ -34,6 +34,10 @@ class AiChatActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val sending = AtomicBoolean(false)
     @Volatile private var activeConnection: HttpURLConnection? = null
+    private val providerHttpClient = AiProviderHttpClient(
+        isCancelled = { isFinishing || isDestroyed },
+        onConnectionChanged = { activeConnection = it }
+    )
     @Volatile private var pendingApprovalDialog: AlertDialog? = null
     private lateinit var messagesView: LinearLayout
     private lateinit var messageScroll: ScrollView
@@ -560,7 +564,7 @@ class AiChatActivity : Activity() {
                     }
             }
             val response = try {
-                postModel(endpoint, key, body, anthropic, gemini, remainingRequestMs)
+                providerHttpClient.post(endpoint, key, body, anthropic, gemini, remainingRequestMs)
             } catch (error: IllegalStateException) {
                 val detail = error.message.orEmpty()
                 val unsupported = (detail.contains("HTTP 400") || detail.contains("HTTP 422")) &&
@@ -811,49 +815,6 @@ class AiChatActivity : Activity() {
             val value = call.arguments.opt(key)?.toString().orEmpty()
             append(key.length).append(':').append(key)
             append(value.length).append(':').append(value)
-        }
-    }
-
-    private fun postModel(endpoint: URL, key: String, body: JSONObject, anthropic: Boolean, gemini: Boolean, timeoutBudgetMs: Long): JSONObject {
-        if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
-            throw InterruptedException("AI request cancelled")
-        }
-        val connection = (endpoint.openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = minOf(15_000L, timeoutBudgetMs).coerceAtLeast(1L).toInt()
-            readTimeout = minOf(60_000L, timeoutBudgetMs).coerceAtLeast(1L).toInt()
-            doOutput = true
-            instanceFollowRedirects = false
-            setRequestProperty("Content-Type", "application/json")
-            when {
-                anthropic -> {
-                    setRequestProperty("x-api-key", key)
-                    setRequestProperty("anthropic-version", "2023-06-01")
-                }
-                gemini -> setRequestProperty("x-goog-api-key", key)
-                else -> if (key.isNotBlank()) setRequestProperty("Authorization", "Bearer $key")
-            }
-        }
-        activeConnection = connection
-        if (isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
-            activeConnection = null
-            connection.disconnect()
-            throw InterruptedException("AI request cancelled")
-        }
-        return try {
-            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            val code = connection.responseCode
-            if (code in 300..399) {
-                throw IllegalStateException("服务端要求跳转（HTTP $code），已阻止自动跳转以保护 API Key")
-            }
-            val stream = if (code in 200..299) connection.inputStream
-                else (connection.errorStream ?: throw IllegalStateException("服务商没有返回错误详情"))
-            val response = stream.use { readBounded(it, 1024 * 1024) }
-            if (code !in 200..299) throw IllegalStateException(AiRequestFailureClassifier.message(code, connection.getHeaderField("Retry-After"), response, key))
-            JSONObject(response)
-        } finally {
-            if (activeConnection === connection) activeConnection = null
-            connection.disconnect()
         }
     }
 
