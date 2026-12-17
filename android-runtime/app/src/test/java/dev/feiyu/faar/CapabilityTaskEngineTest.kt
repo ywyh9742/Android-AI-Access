@@ -163,12 +163,13 @@ class CapabilityTaskEngineTest {
     }
 
     @Test
-    fun batchContinuesWithNextIndependentTaskAfterTimeout() {
-        val slow = Adapter(readCapability("test.slow"), delayMs = 250L)
+    fun batchStopsAfterAnUnknownSideEffectOutcome() {
+        val slowCapability = readCapability("test.slow").copy(access = CapabilityAccess.CONTROL)
+        val slow = Adapter(slowCapability, delayMs = 250L)
         val fast = Adapter(readCapability("test.fast"))
         val bus = NativeCapabilityBus().apply { registerAdapter(slow); registerAdapter(fast) }
         val first = CapabilityTask("slow-task", listOf(
-            CapabilityTaskStep("slow-step", CapabilityInvocation("test.slow", "read"), timeoutMs = 20L)
+            CapabilityTaskStep("slow-step", CapabilityInvocation("test.slow", "tap"), timeoutMs = 20L)
         ), timeoutMs = 500L)
         val second = CapabilityTask("fast-task", listOf(
             CapabilityTaskStep("fast-step", CapabilityInvocation("test.fast", "read"), timeoutMs = 500L)
@@ -177,13 +178,14 @@ class CapabilityTaskEngineTest {
 
         val results = CapabilityTaskEngine(bus).executeBatch(
             listOf(first, second),
-            approvalProvider = { null },
+            approvalProvider = { invocation -> bus.approve(invocation) },
             onTaskResult = { recorded += it }
         )
 
         assertEquals(CapabilityTaskStatus.TIMED_OUT, results[0].status)
-        assertEquals(CapabilityTaskStatus.COMPLETED, results[1].status)
-        assertEquals(1, fast.calls)
+        assertTrue(results[0].stepResults.single().outcomeUnknown)
+        assertEquals(CapabilityTaskStatus.CANCELLED, results[1].status)
+        assertEquals(0, fast.calls)
         assertEquals(results, recorded)
     }
 
