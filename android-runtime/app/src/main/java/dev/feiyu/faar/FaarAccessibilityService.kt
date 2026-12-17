@@ -111,6 +111,12 @@ class FaarAccessibilityService:AccessibilityService() {
    val latch=CountDownLatch(1); val completed=AtomicBoolean(false)
    val gesture=GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path,0,durationMs.coerceIn(1,2000))).build()
    val posted = Handler(Looper.getMainLooper()).post {
+    // Re-check the complete authorization at the dispatch boundary. The
+    // preference/service state may have changed after coordinate validation.
+    if (!automationAllowed(service)) {
+     latch.countDown()
+     return@post
+    }
     try {
      val queued=service.dispatchGesture(gesture,object:GestureResultCallback() {
       override fun onCompleted(g:GestureDescription?) { completed.set(true); latch.countDown() }
