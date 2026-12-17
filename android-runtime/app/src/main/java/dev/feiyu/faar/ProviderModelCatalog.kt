@@ -65,10 +65,12 @@ object ProviderModelCatalog {
             val supportsGenerate = (0 until methods.length()).any { methods.optString(it) == "generateContent" }
             if (!supportsGenerate) continue
             val id = model.optString("name").removePrefix("models/").trim()
-            if (validModelId(id)) result.add(id)
+            if (validGeminiModelId(id)) result.add(id)
         }
         return result.toList()
     }
+
+    private fun validGeminiModelId(id: String): Boolean = id.matches(Regex("[A-Za-z0-9._-]{1,128}"))
 
     private fun validModelId(id: String): Boolean =
         id.isNotEmpty() && id.length <= 160 && id.none { it.isISOControl() }
