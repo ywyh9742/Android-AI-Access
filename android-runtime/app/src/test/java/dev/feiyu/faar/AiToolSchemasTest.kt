@@ -21,8 +21,7 @@ class AiToolSchemasTest {
             .getJSONObject("items").getJSONObject("properties")
             .getJSONObject("action").getJSONArray("enum")
         assertEquals(4, actions.length())
-        assertTrue(open.getBoolean("additionalProperties"))
-            .also { assertFalse(it) }
+        assertFalse(open.getBoolean("additionalProperties"))
     }
 
     @Test
