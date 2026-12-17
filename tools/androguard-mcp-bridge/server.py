@@ -346,7 +346,7 @@ def _safe_capture(capture_name: str) -> Path:
         raise ValueError("捕获文件名无效。")
     if Path(capture_name).name != capture_name or capture_name in {".", ".."} or "/" in capture_name or "\\" in capture_name:
         raise ValueError("只允许使用 list_bluetooth_captures 返回的文件名，不接受路径。")
-    if Path(capture_name).suffix.lower() not in {".log", ".btsnoop", ".snoop", ".cfa"}:
+    if Path(capture_name).suffix.lower() not in {".log", ".btsnoop", ".snoop"}:
         raise ValueError("只支持 Android HCI btsnoop/log 文件。")
     candidate = APK_ROOT / capture_name
     if candidate.is_symlink():
@@ -364,7 +364,7 @@ def _list_bluetooth_captures(_: dict[str, Any]) -> dict[str, Any]:
     items = []
     for path in sorted(APK_ROOT.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True):
         try:
-            if path.is_file() and not path.is_symlink() and path.suffix.lower() in {".log", ".btsnoop", ".snoop", ".cfa"} and path.stat().st_size <= MAX_CAPTURE_BYTES:
+            if path.is_file() and not path.is_symlink() and path.suffix.lower() in {".log", ".btsnoop", ".snoop"} and path.stat().st_size <= MAX_CAPTURE_BYTES:
                 items.append({"name": path.name, "sizeBytes": path.stat().st_size})
                 if len(items) >= 100:
                     break
