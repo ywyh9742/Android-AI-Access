@@ -49,7 +49,30 @@ object BlueSharkEvidenceAnalyzer {
         line("会话：", bounded(session.optString("name", "unnamed")))
         line("设备：", bounded(device.optString("name", "unknown")) + " · " + bounded(device.optString("manufacturer", "?"), 60) + "/" + bounded(device.optString("model", "?"), 60) + " · firmware=" + bounded(device.optString("firmware", "?"), 60))
         line("广告：", "samples=${advertisements.length()}, advertised UUIDs=${device.optJSONArray("advertisedServiceUuids")?.length() ?: 0}")
+        val advertisedUuids = device.optJSONArray("advertisedServiceUuids") ?: JSONArray()
+        line("广播服务 UUID：", (0 until minOf(advertisedUuids.length(), 40)).joinToString { advertisedUuids.optString(it) })
+        val manufacturerData = device.optJSONObject("manufacturerData") ?: JSONObject()
+        val manufacturerKeys = manufacturerData.keys()
+        var manufacturerCount = 0
+        while (manufacturerKeys.hasNext() && manufacturerCount < 8) {
+            val key = manufacturerKeys.next()
+            line("制造商数据[$key]：", manufacturerData.optString(key).take(96))
+            manufacturerCount++
+        }
+        val serviceData = device.optJSONObject("serviceData") ?: JSONObject()
+        val serviceDataKeys = serviceData.keys()
+        var serviceDataCount = 0
+        while (serviceDataKeys.hasNext() && serviceDataCount < 8) {
+            val key = serviceDataKeys.next()
+            line("广播 Service Data[$key]：", serviceData.optString(key).take(96))
+            serviceDataCount++
+        }
         if (advertisements.length() > 0) {
+            for (sampleIndex in 0 until minOf(advertisements.length(), 5)) {
+                val sample = advertisements.optJSONObject(sampleIndex) ?: continue
+                out.append("- ADV rssi=").append(sample.optInt("rssi", 0)).append(" txPower=").append(sample.optInt("txPower", 0))
+                    .append(" bytes=").append(sample.optString("bytesHex", "").take(96)).append(10.toChar())
+            }
             val rssis = (0 until minOf(advertisements.length(), 500)).mapNotNull { advertisements.optJSONObject(it)?.optInt("rssi") }
             if (rssis.isNotEmpty()) line("RSSI(min/avg/max)：", "${rssis.minOrNull()}/${rssis.average().toInt()}/${rssis.maxOrNull()} dBm")
             val connectable = (0 until minOf(advertisements.length(), 500)).mapNotNull { i -> advertisements.optJSONObject(i)?.let { if (it.has("connectable") && !it.isNull("connectable")) it.optBoolean("connectable") else null } }.distinct()
