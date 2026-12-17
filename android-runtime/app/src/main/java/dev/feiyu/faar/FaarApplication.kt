@@ -20,6 +20,7 @@ class FaarApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        try { AuditLog.reconcileInFlight(this) } catch (_: Exception) { }
         // The authenticated loopback command bridge serves native capabilities
         // independently of screen projection; video capture remains optional.
         try { BridgeServer.start(this) }
