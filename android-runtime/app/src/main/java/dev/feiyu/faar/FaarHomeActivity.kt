@@ -96,7 +96,7 @@ class FaarHomeActivity : Activity() {
   }
   shell.requestApplyInsets()
   scroll.post { scroll.scrollTo(0,previousScrollY) }
-  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
+  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "collaboration"->startActivity(Intent(this,CollaborationActivity::class.java)); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
@@ -156,7 +156,9 @@ class FaarHomeActivity : Activity() {
   section("工作区","核心能力与偏好设置")
   dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
   dashboardEntry("原生能力中心","设备状态 · 系统入口 · Android 原生能力","native")
-  dashboardEntry("AI 能力中心","模型接入 · 设备感知 · 语音 · Android 原生能力调用","ai")
+  dashboardEntry("AI 能力中心","模型服务 · AI 能力目录","ai")
+  dashboardEntry("AI 能力目录","语音 · 感知 · 创作 · Agent 工具","ai_capabilities")
+  dashboardEntry("多 AI 协作实验","多个模型独立分析并比较结果","collaboration")
   dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
   dashboardEntry("AI 活动记录","查看模型请求与 Android 能力调用结果","activity")
   dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
@@ -272,16 +274,13 @@ class FaarHomeActivity : Activity() {
   body.addView(panel,lp().apply{topMargin=dp(10)})
  }
  private fun ai() {
-  header("AI 能力中心","AI CAPABILITIES","模型负责思考，能力负责感知、表达与执行；设备权限由独立授权中心管理。")
+  header("AI 工作区","AI WORKSPACE","模型连接与 AI 能力目录分开管理；设备权限始终由独立授权中心控制。")
   card("AI 模型与服务","配置模型供应商、API 地址、模型 ID 与密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
-  card("AI 能力目录","语音输出、感知、创作与 Agent 工具的统一入口","CAPABILITY CATALOG"){show("ai_capabilities")}
-  card("模型交叉验证（实验）","调用多个模型对同一问题独立分析并比对结论；属于辅助功能，不是设备能力运行主线","MODEL REVIEW"){startActivity(Intent(this,CollaborationActivity::class.java))}
-  card("权限与授权","查看 AI 调用设备能力前必须满足的授权条件","PERMISSION CENTER"){show("permissions")}
-  section("边界与数据","模型、能力、权限分开管理")
+  card("AI 能力目录","查看语音、感知、创作与 Agent 工具的实际实现状态","CAPABILITY CATALOG"){show("ai_capabilities")}
+  section("连接边界","模型接入不会自动获得设备权限")
   info("模型服务","只提供推理，不自动获得屏幕、麦克风或设备控制权限。")
-  info("能力接口","AI 通过明确的能力接口使用语音、视觉、工具和设备适配器。")
   info("密钥保护","API Key 使用 Android Keystore 加密后保存在本机。")
-  info("网络与成本","模型请求发送至所配置的服务商；调用费用和数据处理遵循服务商政策。")
+  info("网络与成本","模型请求发送至所配置的服务商；费用和数据处理遵循服务商政策。")
  }
  private fun aiCapabilities() {
   header("AI 能力目录","AI CAPABILITY CATALOG","按 AI 能做的事情分类。每项能力标明当前实现状态，不把计划中的功能当成已上线。")
