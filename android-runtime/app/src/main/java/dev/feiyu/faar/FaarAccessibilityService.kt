@@ -19,9 +19,12 @@ class FaarAccessibilityService:AccessibilityService() {
    private set
   private fun automationAllowed(service: FaarAccessibilityService): Boolean {
    val prefs = service.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
-   return prefs.getBoolean("runtime_master_enabled", false) &&
-    prefs.getBoolean("high_privilege_mode", false) &&
-    prefs.getBoolean("allow_paired_automation", false)
+   return PairedAutomationPolicy.isAllowed(
+    runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
+    highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
+    consentEnabled = prefs.getBoolean("allow_paired_automation", false),
+    accessibilityServiceEnabled = active === service
+   )
   }
   private fun insideScreen(x:Float,y:Float):Boolean {
    val service=active ?: return false
