@@ -276,8 +276,8 @@ class CollaborationActivity : Activity() {
         runOnUiThread {
             if (!destroyed && !isFinishing && !isDestroyed) {
                 rounds.text = (if (hasIncomplete) "讨论结束 · 存在失败或结果未知的模型（未自动重放）" else "讨论完成") +
-                    " · 第一轮独立观点\\n\\n" + render(first) +
-                    "\\n\\n第二轮 · 交叉质疑与修订\\n\\n" + render(reviewOutputs)
+                    " · 第一轮独立观点\n\n" + render(first) +
+                    "\n\n第二轮 · 交叉质疑与修订\n\n" + render(reviewOutputs)
                 AuditLog.record(
                     this, "多 AI 协作", "交叉讨论",
                     if (hasIncomplete) "PARTIAL" else "COMPLETED",
