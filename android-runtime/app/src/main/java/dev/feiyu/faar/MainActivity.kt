@@ -75,7 +75,7 @@ class MainActivity:Activity() {
   }
  }
  private val requestCode=4101
- private val agreementVersion="4.1.0"
+ private val agreementVersion="4.2.0"
  private var agreementViewed=false
  private var agreementAccepted=false
  private var bg=Color.BLACK; private var panel=Color.rgb(18,18,18)
@@ -176,7 +176,16 @@ class MainActivity:Activity() {
    addView(label("本软件是面向开发者、研究人员及具备相关技术能力使用者的专业工具，并非面向普通消费者设计。",14f,muted))
    addView(label("首次使用前，请先打开并阅读用户协议。阅读后返回此页面，方可同意并进入软件。",14f,primary))
    button("查看用户协议",accent) { buildAgreementDocument() }
-   button("同意并继续",accent,enabled=false) { }
+   button("我已阅读并同意，继续",accent) {
+    if (!agreementViewed) {
+     android.app.AlertDialog.Builder(this)
+      .setTitle("请先阅读用户协议")
+      .setMessage("请先点击“查看用户协议”，阅读完毕后返回，再确认同意。")
+      .setPositiveButton("知道了", null).show()
+    } else {
+     acceptAgreementAndContinue()
+    }
+   }
    button("不同意并退出",panel) { finish() }
   }
  }
@@ -187,6 +196,28 @@ class MainActivity:Activity() {
   button("我已阅读，返回",accent) { agreementViewed=true; buildAgreementGateAfterReading() }
   button("返回并退出",panel) { finish() }
  }
+ private fun acceptAgreementAndContinue() {
+  if (!agreementViewed) {
+   android.app.AlertDialog.Builder(this)
+    .setTitle("请先阅读用户协议")
+    .setMessage("请先打开并阅读用户协议，再确认同意。")
+    .setPositiveButton("知道了", null).show()
+   return
+  }
+  getSharedPreferences("faar_legal",Context.MODE_PRIVATE).edit()
+   .putString("accepted_version",agreementVersion).apply()
+  agreementAccepted=true
+  when {
+   intent.getBooleanExtra("open_ai_center",false) -> buildAiCenter()
+   intent.getBooleanExtra("open_screen_capture",false) -> { buildDashboard(); requestScreenCapture() }
+   intent.getBooleanExtra("open_developer",false) -> buildDeveloperMode()
+   else -> buildDashboard()
+  }
+  if (::previewImage.isInitialized && ::previewText.isInitialized) {
+   previewActive=true
+   mainHandler.post(previewLoop)
+  }
+ }
  private fun buildAgreementGateAfterReading() {
   newRoot()
   root.addView(label("FAAR",30f,primary,true))
@@ -195,15 +226,7 @@ class MainActivity:Activity() {
    addView(label("用户协议",20f,primary,true))
    addView(label("已打开用户协议。请确认你已阅读并同意全部条款。",14f,muted))
    button("再次查看用户协议",accent) { buildAgreementDocument() }
-   button("同意并继续",accent) {
-    if(agreementViewed) {
-     getSharedPreferences("faar_legal",Context.MODE_PRIVATE).edit().putString("accepted_version",agreementVersion).apply()
-     agreementAccepted=true
-     buildDashboard()
-     previewActive=true
-     mainHandler.post(previewLoop)
-    }
-   }
+   button("我已阅读并同意，继续",accent) { acceptAgreementAndContinue() }
    button("不同意并退出",panel) { finish() }
   }
  }
