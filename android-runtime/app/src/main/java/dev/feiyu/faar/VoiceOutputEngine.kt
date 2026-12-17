@@ -100,15 +100,18 @@ object VoiceOutputEngine {
     @Synchronized
     fun lastError(): String? = lastFailure
 
-    fun speakWhenReady(context: Context, text: String, onResult: (Boolean) -> Unit = {}) {
+    fun speakWhenReady(context: Context, text: String, onResult: (Boolean) -> Unit = {}): () -> Unit {
+        val requestLock = Any()
+        var cancelled = false
         if (text.isBlank() || text.length > 2_000) {
-            onResult(false)
-            return
+            try { onResult(false) } catch (_: Exception) { }
+            return {}
         }
         initialize(context) { initialized ->
-            val started = initialized && speak(text)
+            val started = synchronized(requestLock) { !cancelled && initialized && speak(text) }
             try { onResult(started) } catch (_: Exception) { }
         }
+        return { synchronized(requestLock) { cancelled = true } }
     }
 
     @Synchronized
