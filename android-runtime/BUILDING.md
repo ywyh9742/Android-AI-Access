@@ -23,7 +23,7 @@ The first invocation downloads the pinned Gradle 8.11.1 binary distribution from
 
 ## Gradle launcher note
 
-`android-runtime/gradlew` is a small FAAR bootstrap launcher, not the standard Gradle Wrapper JAR distribution. It deliberately supports Linux, macOS, and Termux only; the pinned distribution URL and checksum live in `gradle/wrapper/gradle-wrapper.properties`. GitHub Actions continues to install the same pinned Gradle version through `gradle/actions/setup-gradle`.
+`android-runtime/gradlew` is a small FAAR bootstrap launcher, not the standard Gradle Wrapper JAR distribution. It deliberately supports Linux, macOS, and Termux only; the pinned distribution URL and checksum live in `gradle/wrapper/gradle-wrapper.properties`. The current Buildkite container uses the same pinned Gradle launcher after installing JDK 17 and Android SDK 36. No GitHub Actions workflow file is present in this branch.
 
 ## What this local runner does not prove
 
