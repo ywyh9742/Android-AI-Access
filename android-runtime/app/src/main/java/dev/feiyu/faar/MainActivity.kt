@@ -347,14 +347,14 @@ class MainActivity:Activity() {
    developerEntry(this,"日志与故障排查","运行状态、常见连接失败、权限检查和问题报告建议。")
   }
   card {
-   addView(label("连接器与插件",17f,primary,true))
+   addView(label("Android 原生能力",17f,primary,true))
    addView(label("FAAR 核心负责 Android 原生能力的封装、授权与执行；外部工具服务只补充 AI 可调用的工具，不构成另一套设备运行平台。",13f,muted))
    developerEntry(this,"Android 能力目录与状态","查看已接入的原生能力、权限状态及尚未完成的适配。")
    developerEntry(this,"原生能力适配规范","能力声明、权限边界、版本兼容、调用结果与错误恢复规范。")
   }
   card {
    addView(label("扩展与诊断",17f,primary,true))
-   developerEntry(this,"自定义端点与本地服务","接入本地模型、局域网服务和自建 Agent 网关。")
+   developerEntry(this,"自定义 AI 接口与工具服务","配置本地模型 API、局域网模型接口和外部 MCP 工具服务。")
    developerEntry(this,"调试与实验选项","实验功能的启用原则、日志脱敏和安全停止机制。")
   }
   button("返回设置",accent) { buildSettings() }
@@ -378,7 +378,7 @@ class MainActivity:Activity() {
     root.addView(label("后续优先接入 Android 原生系统能力。每项能力必须声明所需权限、可读取或可执行的范围、数据去向、失败状态和撤销方式；未实现的能力不得显示为可用。",14f,primary))
    }
    "原生能力适配规范" -> root.addView(label("每个 Android 能力适配器都应提供：稳定的能力 ID、功能说明、Android 版本要求、权限声明、输入与输出 Schema、执行副作用、错误状态、超时策略、审计信息和撤销方式。AI 只能调用能力总线明确注册且通过授权检查的功能；适配器不得自行绕过系统权限或扩大授权范围。",14f,primary))
-   "自定义端点与本地服务" -> root.addView(label("允许开发者配置本机或局域网 Agent 网关。默认不上传屏幕数据到 FAAR 项目服务器；数据实际去向由所连接的 Agent、模型服务和用户配置决定。使用局域网地址时，应明确网络边界并避免开放无认证端口。",14f,primary))
+   "自定义 AI 接口与工具服务" -> root.addView(label("允许开发者配置本机或局域网模型 API，以及受信任的 MCP 工具服务。模型请求、设备上下文和工具参数的数据去向由所选服务及用户配置决定；使用本机或局域网地址时，也应启用认证并明确网络边界，避免开放无认证端口。",14f,primary))
    "调试与实验选项" -> root.addView(label("实验功能应默认关闭，并标明实验状态、风险和兼容范围。提供一键停止采集与控制的入口。调试日志应脱敏；任何插件安装、权限授予和远程控制都必须由用户明确确认。",14f,primary))
   }
   button("返回开发者中心",accent) { buildDeveloperMode() }
