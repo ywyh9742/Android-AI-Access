@@ -57,6 +57,12 @@ class VoiceOutputAdapter(private val context: Context) : NativeCapabilityAdapter
                                 errorCode = "VOICE_INITIALIZATION_TIMEOUT"
                             )
                         }
+                        !started && VoiceOutputEngine.error()?.contains("timed out", ignoreCase = true) == true ->
+                            CapabilityInvocationResult(
+                                ExecutionStatus.TIMED_OUT,
+                                VoiceOutputEngine.error() ?: "Android TTS initialization timed out.",
+                                errorCode = "VOICE_INITIALIZATION_TIMEOUT"
+                            )
                         started -> CapabilityInvocationResult(
                             ExecutionStatus.COMPLETED,
                             "Android native speech was queued on the current system audio route.",
