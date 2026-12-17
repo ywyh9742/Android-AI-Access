@@ -38,7 +38,9 @@ data class CapabilityTaskStepResult(
     val errorCode: String? = null,
     val verified: Boolean? = null,
     val output: Map<String, String> = emptyMap(),
-    val evidence: List<String> = emptyList()
+    val evidence: List<String> = emptyList(),
+    /** True when a timed-out side effect may still be executing or its result is unknown. */
+    val outcomeUnknown: Boolean = false
 )
 
 data class CapabilityTaskResult(
@@ -202,7 +204,13 @@ class CapabilityTaskEngine(
         return try { future.get(timeoutMs, TimeUnit.MILLISECONDS) }
         catch (_: TimeoutException) {
             future.cancel(true)
-            CapabilityTaskStepResult(stepId, ExecutionStatus.FAILED, "Step exceeded its ${timeoutMs}ms time limit. Interruption was requested; a non-cooperative adapter may still be finishing.", "STEP_TIMEOUT")
+            CapabilityTaskStepResult(
+                stepId, ExecutionStatus.FAILED,
+                "Step exceeded its ${timeoutMs}ms time limit. Its outcome is unknown; the operation may still be running. Do not retry until its state is reconciled.",
+                "STEP_TIMEOUT",
+                output = mapOf("outcome" to "unknown", "retrySafe" to "false"),
+                outcomeUnknown = true
+            )
         } catch (error: ExecutionException) {
             CapabilityTaskStepResult(stepId, ExecutionStatus.FAILED, error.cause?.message ?: "Step execution failed.", "STEP_EXECUTION_EXCEPTION")
         } catch (_: InterruptedException) {
