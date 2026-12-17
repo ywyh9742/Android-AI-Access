@@ -151,7 +151,7 @@ class FaarHomeActivity : Activity() {
   section("工作区","核心能力与偏好设置")
   dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
   dashboardEntry("原生能力中心","设备状态 · 系统入口 · Android 原生能力","native")
-  dashboardEntry("AI 能力中心","模型 · 语音 · 感知 · 创作 · Agent","ai")
+  dashboardEntry("AI 能力中心","模型接入 · 设备感知 · 语音 · Android 原生能力调用","ai")
   dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
   dashboardEntry("AI 活动记录","查看模型请求与 Agent 能力调用结果","activity")
   dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
