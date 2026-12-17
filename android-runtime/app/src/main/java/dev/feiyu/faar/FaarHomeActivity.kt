@@ -293,7 +293,7 @@ class FaarHomeActivity : Activity() {
      val phrase=speech.text.toString().trim()
      if(phrase.isBlank()) { dialog("还没有文字","先输入要朗读的内容。"); return@setOnClickListener }
      VoiceOutputEngine.speakWhenReady(this@FaarHomeActivity, phrase) { started ->
-      if(!started) runOnUiThread { dialog("语音引擎不可用", VoiceOutputEngine.lastError() ?: "请检查 Android 系统 TTS 引擎和中文语音数据。") }
+      if(!started && !isFinishing && !isDestroyed) runOnUiThread { dialog("语音引擎不可用", VoiceOutputEngine.lastError() ?: "请检查 Android 系统 TTS 引擎和中文语音数据。") }
      }
     }}
     val stop=android.widget.Button(this).apply { text="停止"; isAllCaps=false; setOnClickListener{VoiceOutputEngine.stop()} }
