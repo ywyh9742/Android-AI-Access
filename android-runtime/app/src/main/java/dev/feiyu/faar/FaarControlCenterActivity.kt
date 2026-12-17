@@ -144,30 +144,23 @@ class FaarControlCenterActivity : Activity() {
             setPadding(dp(20), dp(20), dp(20), dp(8))
         }
         shell.setOnApplyWindowInsetsListener { view, insets ->
-            val safeLeft: Int
-            val safeTop: Int
-            val safeRight: Int
-            val safeBottom: Int
-            if (Build.VERSION.SDK_INT >= 30) {
-                val safe = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-                safeLeft = safe.left
-                safeTop = safe.top
-                safeRight = safe.right
-                safeBottom = safe.bottom
+            val safe = if (Build.VERSION.SDK_INT >= 30) {
+                val bars = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                intArrayOf(bars.left, bars.top, bars.right, bars.bottom)
             } else {
                 @Suppress("DEPRECATION")
-                run {
-                    safeLeft = maxOf(insets.systemWindowInsetLeft, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0)
-                    safeTop = maxOf(insets.systemWindowInsetTop, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetTop ?: 0 else 0)
-                    safeRight = maxOf(insets.systemWindowInsetRight, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0)
-                    safeBottom = insets.systemWindowInsetBottom
-                }
+                intArrayOf(
+                    maxOf(insets.systemWindowInsetLeft, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0),
+                    maxOf(insets.systemWindowInsetTop, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetTop ?: 0 else 0),
+                    maxOf(insets.systemWindowInsetRight, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0),
+                    insets.systemWindowInsetBottom
+                )
             }
             view.setPadding(
-                maxOf(dp(20), safeLeft),
-                maxOf(dp(18), safeTop + dp(10)),
-                maxOf(dp(20), safeRight),
-                maxOf(dp(8), safeBottom)
+                maxOf(dp(20), safe[0]),
+                maxOf(dp(18), safe[1] + dp(10)),
+                maxOf(dp(20), safe[2]),
+                maxOf(dp(8), safe[3])
             )
             insets
         }
