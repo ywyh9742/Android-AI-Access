@@ -39,6 +39,27 @@ class ProviderModelCatalogTest {
         assertThrows(IllegalArgumentException::class.java) { ProviderModelCatalog.fetchAnthropic("https://api.anthropic.com/v1", "") }
         assertThrows(IllegalArgumentException::class.java) { ProviderModelCatalog.fetchGemini("https://generativelanguage.googleapis.com/v1beta", "") }
     }
+    @Test fun refreshFailurePreservesLastKnownGoodModelsWithoutPersistingCredentials() {
+        val first = ProviderModelCatalog.refreshCached(
+            "test-cache-provider", "https://catalog.example/v1", "secret-one"
+        ) { listOf("model-a", "model-b", "model-a") }
+        assertEquals(listOf("model-a", "model-b"), first.models)
+        assertEquals(false, first.stale)
+
+        val failed = ProviderModelCatalog.refreshCached(
+            "test-cache-provider", "https://catalog.example/v1", "secret-one"
+        ) { throw IllegalStateException("temporary outage") }
+        assertEquals(first.models, failed.models)
+        assertEquals(true, failed.stale)
+        assertEquals("temporary outage", failed.error)
+
+        val differentCredential = ProviderModelCatalog.refreshCached(
+            "test-cache-provider", "https://catalog.example/v1", "secret-two"
+        ) { throw IllegalStateException("unauthorized") }
+        assertEquals(emptyList<String>(), differentCredential.models)
+        assertEquals(true, differentCredential.stale)
+    }
+
     @Test fun rejectsOversizedOrMalformedCatalogs() {
         assertThrows(IllegalArgumentException::class.java) {
             ProviderModelCatalog.parseModelIds(" ".repeat(256 * 1024 + 1))
