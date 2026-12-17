@@ -380,9 +380,20 @@ class FaarControlCenterActivity : Activity() {
                 toast("请先在大厅开启 FAAR 总开关")
             } else startActivity(Intent(this, MainActivity::class.java))
         }
-        dataRow("屏幕交互控制", if (FaarAccessibilityService.active != null) "已授权" else "未授权",
-            FaarAccessibilityService.active != null, "无障碍权限可读取可访问的界面结构，并执行你明确允许的点击与滑动") {
+        val accessibilityEnabled = FaarAccessibilityService.active != null
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+        val pairedTouchAllowed = accessibilityEnabled &&
+            prefs.getBoolean("runtime_master_enabled", false) &&
+            prefs.getBoolean("high_privilege_mode", false) &&
+            prefs.getBoolean("allow_paired_automation", false)
+        dataRow("Android 无障碍服务", if (accessibilityEnabled) "已启用" else "未启用",
+            accessibilityEnabled, "这里只表示 Android 系统服务已启用；不代表 FAAR 已允许 Agent 操作") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        dataRow("配对 Agent 点击与滑动", if (pairedTouchAllowed) "持续授权中" else "未完整授权",
+            pairedTouchAllowed, "需要无障碍服务、FAAR 总开关、高权限模式和单项授权同时开启。开启后授权持续有效，不会为每次触控弹窗；进入敏感页面前请关闭。") {
+            page = "settings"
+            render()
         }
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         val batteryAllowed = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
