@@ -21,7 +21,8 @@ Scope: follow-up source review and targeted fixes on `feature/faar-android-runti
 3. **Pairing credentials were stored in plaintext SharedPreferences.**
    - PairingStore now encrypts the 192-bit token with Android Keystore AES-GCM.
    - Existing plaintext tokens migrate in place: ciphertext is committed before the legacy preference is removed, preserving the same token and existing paired-client configuration.
-   - Imported tokens use the encrypted store too.
+   - Imported tokens use the encrypted store too. If the old Keystore entry is unusable, an explicit user-initiated import can rotate that entry and re-encrypt the supplied token; ordinary reads never silently rotate credentials.
+   - The live-session dashboard now handles Keystore read failure without crashing and leaves the explicit import path available.
    - Android instrumentation tests were added for migration, import and plaintext absence. These tests have not yet been executed in a device/emulator run.
 
 4. **Remote AI provider endpoints could be configured as HTTP.**
