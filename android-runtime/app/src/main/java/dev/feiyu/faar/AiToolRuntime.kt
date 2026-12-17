@@ -536,7 +536,7 @@ object AiToolRuntime {
                     else {
                         val auditAction = auditActionByInvocation[invocation]
                         if (auditAction != null) {
-                            AuditLog.record(context, "本机 AI", auditAction, "IN_FLIGHT", "已获本次操作确认；等待执行结果。")
+                            AuditLog.record(context, "本机 AI", auditAction, "IN_FLIGHT", "已获本次操作确认；等待执行结果。", durable = true)
                         }
                         bus.approve(invocation)
                     }
@@ -568,7 +568,7 @@ object AiToolRuntime {
             try {
                 val auditAction = auditActionByInvocation[item.invocation]
                     ?: "${item.invocation.capabilityId}/${item.invocation.operation}"
-                AuditLog.record(context, "本机 AI", auditAction, status, detail)
+                AuditLog.record(context, "本机 AI", auditAction, status, detail, durable = true)
             } catch (_: Exception) { }
             val result = if (step == null) {
                 resultJson("NOT_STARTED", "前置操作未完成，依赖计划已阻断此步骤；此操作没有执行。", JSONObject(), "TASK_STOPPED")
