@@ -501,7 +501,7 @@ class FaarControlCenterActivity : Activity() {
                     addView(list)
                     isFillViewport = false
                 }
-                val dialog = android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
+                val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
                     .setTitle("选择界面风格")
                     .setView(scroll)
                     .setNegativeButton("关闭", null)
@@ -544,7 +544,7 @@ class FaarControlCenterActivity : Activity() {
                 dialog.window?.setBackgroundDrawable(rounded(surfaceAlt, 18))
                 dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setTextColor(accent)
                 dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this@FaarControlCenterActivity, 0.92f),
-                    (resources.displayMetrics.heightPixels * 0.72f).toInt().coerceAtMost(dp(640)))
+                    FaarAppearance.dialogHeightPx(this@FaarControlCenterActivity, 0.82f))
             }
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -607,7 +607,7 @@ class FaarControlCenterActivity : Activity() {
                         textSize = 13f
                         setPadding(dp(20), dp(8), dp(20), dp(8))
                     }
-                    android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
+                    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
                         .setTitle("解锁高权限模式")
                         .setMessage(
                             "开启后，已单独授权的配对 Agent 可以调用相应操作能力。连续操作可能影响应用或外接设备。\n\n" +
@@ -689,7 +689,7 @@ class FaarControlCenterActivity : Activity() {
                     button.isChecked = false
                     toast("请先解锁高权限模式，再单独授权蓝牙数据读取。")
                 } else if (checked) {
-                    android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
+                    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
                         .setTitle("确认授权")
                         .setMessage(detail + if (key == "allow_ai_intents") {
                             "\n\n仅供 FAAR 本机 AI 使用；每次实际操作仍需单独确认。"

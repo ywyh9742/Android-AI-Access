@@ -498,7 +498,7 @@ class MainActivity:Activity() {
            if(models.isEmpty()) statusTextOrToast(catalog.error ?: "模型目录暂不可用。")
            else {
             val title=if(catalog.stale) "上次成功模型目录 · 刷新失败 · ${models.size}" else "可用模型 · ${models.size}"
-            android.app.AlertDialog.Builder(this@MainActivity)
+            android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
              .setTitle(title)
              .setItems(models.toTypedArray()) { _, selected -> model.setText(models[selected]) }
              .setMessage(catalog.error?.let { "本次刷新失败，以下为上次成功的模型列表：$it" })
