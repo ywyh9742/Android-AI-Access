@@ -199,7 +199,7 @@ class FaarControlCenterActivity : Activity() {
         val nav = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(5), dp(7), dp(5), dp(7))
+            setPadding(dp(5), dp(if (compactHeight) 3 else 7), dp(5), dp(if (compactHeight) 3 else 7))
             background = rounded(surfaceAlt, 20)
         }
         val tabs = listOf(
@@ -214,6 +214,7 @@ class FaarControlCenterActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(0, dp(if (compactHeight) 3 else 5), 0, dp(if (compactHeight) 3 else 5))
+                minHeight = dp(48)
                 background = if (selected) rounded(surfaceAlt, 14) else null
                 isClickable = true
                 isFocusable = true
@@ -221,11 +222,11 @@ class FaarControlCenterActivity : Activity() {
             }
             item.addView(label(glyph, 19f, if (selected) accent else muted, true).apply { gravity = Gravity.CENTER })
             item.addView(label(title, 10f, if (selected) white else muted, selected).apply { gravity = Gravity.CENTER })
-            nav.addView(item, LinearLayout.LayoutParams(0, dp(if (compactHeight) 48 else 54), 1f).apply {
+            nav.addView(item, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 leftMargin = dp(3); rightMargin = dp(3)
             })
         }
-        shell.addView(nav, LinearLayout.LayoutParams(-1, dp(if (compactHeight) 56 else if (resources.configuration.screenWidthDp < 360) 64 else 68)))
+        shell.addView(nav, LinearLayout.LayoutParams(-1, -2))
         setContentView(shell)
         scroll.post { scroll.scrollTo(0, previousScrollY) }
         shell.requestApplyInsets()
