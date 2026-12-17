@@ -18,6 +18,7 @@ object AiRequestFailureClassifier {
         val detail = body
             .let { if (credential.isBlank()) it else it.replace(credential, "[redacted]") }
             .replace(Regex("(?i)(api[_-]?key|access[_-]?token|authorization)(\\s*[:=]\\s*)[^,}\\s]+"), "$1$2[redacted]")
+            .replace(Regex("(?i)(bearer\\s+)[A-Za-z0-9._~+/-]+=*"), "$1[redacted]")
             .take(400)
         val base = when (status) {
             401 -> "AI 服务认证失败（HTTP 401）。检查 API Key 是否正确、是否已过期。"
