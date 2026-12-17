@@ -134,25 +134,71 @@ object ProviderModelCatalog {
         .digest(value.toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it) }
 
-    fun fetch(base: String, apiKey: String, timeoutMs: Int = 8_000): List<String> {
-        val payload = get(modelsEndpoint(base), timeoutMs, mapOf("Authorization" to "Bearer $apiKey").takeIf { apiKey.isNotBlank() }.orEmpty())
-        return parseModelIds(payload)
-    }
+    fun fetch(base: String, apiKey: String, timeoutMs: Int = 8_000): List<String> =
+        fetchCursorPages(
+            modelsEndpoint(base), timeoutMs,
+            mapOf("Authorization" to "Bearer $apiKey").takeIf { apiKey.isNotBlank() }.orEmpty(),
+            cursorQuery = "after",
+            parser = ::parseModelIds,
+            nextCursor = { root ->
+                if (!root.optBoolean("has_more", false)) null
+                else root.optString("last_id").takeIf { it.isNotBlank() }
+                    ?: root.optJSONArray("data")?.let { data ->
+                        data.optJSONObject(data.length() - 1)?.optString("id")?.takeIf { it.isNotBlank() }
+                    }
+            }
+        )
 
     fun fetchAnthropic(base: String, apiKey: String, timeoutMs: Int = 8_000): List<String> {
         require(apiKey.isNotBlank()) { "Anthropic API Key 不能为空。" }
-        val payload = get(
-            anthropicModelsEndpoint(base),
-            timeoutMs,
-            mapOf("x-api-key" to apiKey, "anthropic-version" to "2023-06-01")
+        return fetchCursorPages(
+            anthropicModelsEndpoint(base), timeoutMs,
+            mapOf("x-api-key" to apiKey, "anthropic-version" to "2023-06-01"),
+            cursorQuery = "after_id",
+            parser = ::parseAnthropicModelIds,
+            nextCursor = { root ->
+                if (!root.optBoolean("has_more", false)) null
+                else root.optString("last_id").takeIf { it.isNotBlank() }
+                    ?: root.optJSONArray("data")?.let { data ->
+                        data.optJSONObject(data.length() - 1)?.optString("id")?.takeIf { it.isNotBlank() }
+                    }
+            }
         )
-        return parseAnthropicModelIds(payload)
     }
 
     fun fetchGemini(base: String, apiKey: String, timeoutMs: Int = 8_000): List<String> {
         require(apiKey.isNotBlank()) { "Gemini API Key 不能为空。" }
-        val payload = get(geminiModelsEndpoint(base), timeoutMs, mapOf("x-goog-api-key" to apiKey))
-        return parseGeminiModelIds(payload)
+        return fetchCursorPages(
+            geminiModelsEndpoint(base), timeoutMs,
+            mapOf("x-goog-api-key" to apiKey),
+            cursorQuery = "pageToken",
+            parser = ::parseGeminiModelIds,
+            nextCursor = { root -> root.optString("nextPageToken").takeIf { it.isNotBlank() } }
+        )
+    }
+
+    private fun fetchCursorPages(
+        firstEndpoint: URL,
+        timeoutMs: Int,
+        headers: Map<String, String>,
+        cursorQuery: String,
+        parser: (String) -> List<String>,
+        nextCursor: (JSONObject) -> String?
+    ): List<String> {
+        val models = linkedSetOf<String>()
+        var endpoint = firstEndpoint
+        val seenCursors = mutableSetOf<String>()
+        repeat(5) {
+            val payload = get(endpoint, timeoutMs, headers)
+            models.addAll(parser(payload))
+            if (models.size >= MAX_MODELS) return models.take(MAX_MODELS)
+            val cursor = nextCursor(JSONObject(payload)) ?: return models.toList()
+            if (!seenCursors.add(cursor)) return models.toList()
+            endpoint = URL(firstEndpoint.toString() +
+                (if (firstEndpoint.query == null) "?" else "&") +
+                cursorQuery + "=" + java.net.URLEncoder.encode(cursor, Charsets.UTF_8.name()))
+        }
+        return models.take(MAX_MODELS)
     }
 
     private fun get(endpoint: URL, timeoutMs: Int, headers: Map<String, String>): String {
