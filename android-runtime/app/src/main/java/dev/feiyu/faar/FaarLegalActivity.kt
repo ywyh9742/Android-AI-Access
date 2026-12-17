@@ -176,8 +176,8 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
 
     private fun pageRoot() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        val gutter = dp(FaarAppearance.horizontalGutterDp(this))
-        val maxWidth = FaarAppearance.contentMaxWidthDp(this)
+        val gutter = dp(FaarAppearance.horizontalGutterDp(this@FaarLegalActivity))
+        val maxWidth = FaarAppearance.contentMaxWidthDp(this@FaarLegalActivity)
         val extra = if (maxWidth == Int.MAX_VALUE) 0 else ((resources.configuration.screenWidthDp - maxWidth).coerceAtLeast(0) / 2)
         setPadding(gutter + dp(extra), dp(18), gutter + dp(extra), dp(16))
         setBackgroundColor(bg)
