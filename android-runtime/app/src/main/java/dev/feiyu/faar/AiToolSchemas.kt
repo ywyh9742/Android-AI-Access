@@ -67,6 +67,7 @@ object AiToolSchemas {
             .put("operation", JSONObject().put("type", "string").put("description", "Exact read operation advertised by the capability."))
             .put("input", JSONObject().put("type", "object").put("description", "Optional scalar key/value arguments for the read operation.")))
         .put("required", JSONArray().put("capability_id").put("operation"))
+        .put("additionalProperties", false)
 
     fun speechSchema() = JSONObject()
         .put("type", "object")
@@ -75,6 +76,7 @@ object AiToolSchemas {
             .put("description", "Chinese text to speak aloud; maximum 2000 characters.")
             .put("maxLength", 2000)))
         .put("required", JSONArray().put("text"))
+        .put("additionalProperties", false)
 
     fun emptyObjectSchema() = JSONObject()
         .put("type", "object")
