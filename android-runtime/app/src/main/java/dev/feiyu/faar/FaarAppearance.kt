@@ -25,17 +25,20 @@ object FaarAppearance {
         }
     }
 
-    fun contentMaxWidthDp(context: Context): Int = when {
-        context.resources.configuration.screenWidthDp >= 840 -> 760
-        context.resources.configuration.screenWidthDp >= 600 -> 720
-        else -> Int.MAX_VALUE
+    fun contentMaxWidthDp(context: Context): Int {
+        val width = context.resources.configuration.screenWidthDp
+        if (width < 600) return Int.MAX_VALUE
+        val preferred = if (width >= 840) 760 else 720
+        // Never let a tablet-oriented max width exceed the actual window.
+        return minOf(preferred, (width - horizontalGutterDp(context) * 2).coerceAtLeast(320))
     }
 
     fun dialogWidthPx(context: Context, fraction: Float = 0.92f): Int {
         val metrics = context.resources.displayMetrics
         val available = (metrics.widthPixels / metrics.density).toInt()
-        val maxDp = if (available >= 840) 640 else (available - horizontalGutterDp(context) * 2).coerceAtLeast(200)
-        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(200) * metrics.density).toInt()
+        val safeAvailable = available.coerceAtLeast(1)
+        val maxDp = if (safeAvailable >= 840) 640 else (safeAvailable - horizontalGutterDp(context) * 2).coerceAtLeast(1)
+        return (minOf(maxDp, (safeAvailable * fraction).toInt().coerceAtLeast(1)) * metrics.density).toInt()
     }
 
     fun dialogHeightPx(context: Context, fraction: Float = 0.82f): Int {
