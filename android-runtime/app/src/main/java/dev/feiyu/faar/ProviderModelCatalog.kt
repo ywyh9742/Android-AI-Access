@@ -186,17 +186,21 @@ object ProviderModelCatalog {
         nextCursor: (JSONObject) -> String?
     ): List<String> {
         val models = linkedSetOf<String>()
-        var endpoint = firstEndpoint
         val seenCursors = mutableSetOf<String>()
-        repeat(5) {
+        var cursor: String? = null
+        repeat(5) { page ->
+            val endpoint = if (cursor == null) firstEndpoint else URL(
+                firstEndpoint.toString() +
+                    (if (firstEndpoint.query == null) "?" else "&") +
+                    cursorQuery + "=" + java.net.URLEncoder.encode(cursor, Charsets.UTF_8.name())
+            )
             val payload = get(endpoint, timeoutMs, headers)
             models.addAll(parser(payload))
             if (models.size >= MAX_MODELS) return models.take(MAX_MODELS)
-            val cursor = nextCursor(JSONObject(payload)) ?: return models.toList()
-            if (!seenCursors.add(cursor)) return models.toList()
-            endpoint = URL(firstEndpoint.toString() +
-                (if (firstEndpoint.query == null) "?" else "&") +
-                cursorQuery + "=" + java.net.URLEncoder.encode(cursor, Charsets.UTF_8.name()))
+            val next = nextCursor(JSONObject(payload)) ?: return models.toList()
+            require(seenCursors.add(next)) { "模型目录分页游标重复，已停止读取。" }
+            cursor = next
+            if (page == 4) throw IllegalStateException("模型目录超过 5 页安全读取上限；未返回不完整列表。")
         }
         return models.take(MAX_MODELS)
     }
