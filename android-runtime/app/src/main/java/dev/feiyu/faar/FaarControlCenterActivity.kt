@@ -276,7 +276,7 @@ class FaarControlCenterActivity : Activity() {
         content.addView(masterCard, itemParams())
         section("当前状态", "只显示运行情况，不要求你按固定步骤操作")
         statusRow("原生设备数据", true, "电量、温度、内存、存储与网络", "可用")
-        statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权", if (ProjectionService.isRunning) "可用" else "未连接") {
+        statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权", if (ProjectionService.isRunning) "运行中" else "未启动") {
             startActivity(Intent(this, MainActivity::class.java))
         }
         statusRow("Android 无障碍服务", FaarAccessibilityService.active != null, "这里只表示系统无障碍服务状态；Agent 点击/滑动还需要 FAAR 总开关、高权限模式和单项授权", if (FaarAccessibilityService.active != null) "服务已启用" else "未启用") {
@@ -377,7 +377,7 @@ class FaarControlCenterActivity : Activity() {
         dataRow("网络连接", networkTransport(v["networkTransport"]), v["networkTransport"] != null && v["networkTransport"] != "unknown", "读取当前活动网络；未连接网络会明确显示")
         dataRow("屏幕方向", rotation(v["displayRotation"]), v["displayRotation"]?.toIntOrNull() in 0..3, "当前显示方向")
         section("需要单独授权的设备能力", "点击未连接项目，直接前往对应的 Android 授权界面。")
-        dataRow("屏幕画面采集", if (ProjectionService.isRunning) "正在连接" else "未连接", ProjectionService.isRunning,
+        dataRow("屏幕画面采集", if (ProjectionService.isRunning) "运行中" else "未启动", ProjectionService.isRunning,
             "仅在你启动屏幕会话并通过系统确认后读取画面") {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
                 toast("请先在大厅开启 FAAR 总开关")
