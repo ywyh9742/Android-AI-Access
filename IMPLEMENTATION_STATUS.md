@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-17 (Gemini/DAG, native BLE workflow, vision payloads, collaboration recovery and CI validation gate)  
+Last reviewed: 2026-12-18 (AI panel separation, paired-agent authorization disclosure, encrypted pairing credentials and provider transport policy)  
 Branch: feature/faar-android-runtime-apk
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -17,11 +17,11 @@ This file separates working code from partial integrations and product proposals
 | AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; provider tool batches run sequentially and model-authored 1–6-step Android DAGs run through the dependency-aware planner | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
-| Gestures | Tap/swipe through AccessibilityService with FAAR gates | In-app AI also requires per-operation confirmation and user-supplied exact coordinates |
+| Gestures | Tap/swipe through AccessibilityService with FAAR gates | Local AI requires per-operation confirmation and user-supplied exact coordinates; paired external clients use a persistent session-wide consent switch, not per-gesture prompts |
 | Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | the optional local bridge can consume the video/frame endpoint; AI chat itself does not receive continuous video |
 | BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation; 15s connect and 12s discovery/read/subscribe deadlines; one GATT operation in flight | Timeouts are audited locally and reset the connection; AI can open the native BLE explorer only after per-action confirmation; scan/connect/read/subscribe remain user-initiated in the Android-native UI; AI analyzes collected samples only after explicit data-sharing consent; no characteristic writes |
 | Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |
-| Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token | Not a LAN service; external-client gestures use explicit session-wide consent |
+| Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token encrypted by Android Keystore; legacy plaintext tokens migrate in place | Not a LAN service; external-client gestures use explicit session-wide consent |
 | Audit | Bounded local records for model requests and paired bridge actions | Not yet full coverage for collaboration and all internal paths |
 
 ## Optional external bridge integration (not required by the standalone app)
@@ -35,6 +35,21 @@ This file separates working code from partial integrations and product proposals
 
 The optional external bridge client is separate from the Android APK and is not required to install, configure or use FAAR. rardex is a separate Python CLI dependency and is detected, not silently installed; until the user installs it and supplies an Android HCI btsnoop capture, the external client toolchain reports that specialist analysis is unavailable rather than inventing results.
 
+## Follow-up implementation — 2026-12-18
+
+- The primary control center now separates AI provider connection from AI chat. Provider configuration remains in the AI connection page; chat history and chat entry remain in the dedicated chat page. Device permissions and paired-agent authorization remain in settings/native capability areas. Existing collaboration implementation was retained and is not presented as provider configuration.
+- Paired-Agent tap/swipe authorization is explicitly documented as a persistent session-wide grant. It does not display a confirmation dialog for every gesture, and FAAR cannot infer the semantic risk of a screen coordinate. The control center now distinguishes Android AccessibilityService enablement from the complete FAAR paired-agent touch authorization state.
+- The per-install pairing token now uses Android Keystore AES-GCM at rest. Existing plaintext tokens are migrated in place on first access, and imported tokens are encrypted before persistence. Android instrumentation tests cover migration, import and plaintext absence.
+- AI provider chat transport now rejects remote HTTP endpoints and URLs containing embedded credentials, query strings or fragments before opening a connection. HTTPS and local loopback HTTP remain supported; unit tests cover the policy.
+- Device capability refresh in the main activity and legacy native workspace runs off the UI thread. The control center's AI provider page no longer mixes chat history, collaboration, device permissions or screen capture controls.
+- Documentation was corrected to match the actual Buildkite pipeline and current navigation/authorization behavior.
+
+## Current validation gate (2026-12-18)
+
+- .buildkite/pipeline.yml defines Python bridge tests, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug.
+- No Android emulator smoke phase is defined in the current Buildkite pipeline.
+- The repository branch contains no GitHub Actions workflow file for the Android APK. A CircleCI status previously reported that no project configuration was found; this is not a source-code test result.
+- A green Buildkite result for the latest branch head has not been independently confirmed. The current source must therefore remain marked unverified for compilation, lint and APK packaging until that run is available.
 ## Implemented orchestration foundation (2026-12-16)
 
 - `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), a per-step deadline (default 15 seconds, configurable up to 2 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
@@ -72,7 +87,7 @@ Product direction (updated 2026-12-17): FAAR will not operate an official-plugin
 
 - JVM unit tests for capability registration, permission changes, invocation-bound approvals, concurrency serialization and registry immutability.
 - Android instrumentation tests for AI tool permission policy, explicit device/BLE data-egress denial, BLE snapshot limits and AI chat UI rendering.
-- Android 16 emulator smoke workflow; each CI unit-test, lint, APK-build and emulator phase has an explicit deadline, and timeout/exit outcomes are uploaded as `FAAR-task-timeout-records`.
+- Current Buildkite pipeline (.buildkite/pipeline.yml): Python bridge tests, Android JVM unit tests, lint and debug APK assembly. It does not run an Android emulator smoke test. The latest branch changes do not yet have a confirmed green Buildkite result or verified APK artifact.
 - Optional bridge-client tests are separate from the standalone Android app build.
 
 Per the delivery instruction, no physical-device test is required or planned. CI emulator/unit checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or optional external-client inter-process connectivity; these remain explicitly unverified rather than blocking delivery.
@@ -80,7 +95,7 @@ Per the delivery instruction, no physical-device test is required or planned. CI
 ## Delivery order
 
 1. Keep the current runtime stable; repair concrete lifecycle, memory, permission and transport defects first.
-2. Complete the consolidated Android CI gate and publish the verified APK artifact.
+2. Obtain a confirmed green Buildkite run for the latest branch commit, then verify its APK, BUILD-INFO.txt and SHA256SUMS before delivery.
 3. Validate the standalone Android APK and its in-app provider connection.
 4. Keep BLE native-only: specialist rardex capture analysis first, then AI interpretation; user manually operates scan/connect/read/notify.
 5. Continue only the remaining audit-coverage and task-state observability gaps. Do not add automatic replay/rollback of device actions.
