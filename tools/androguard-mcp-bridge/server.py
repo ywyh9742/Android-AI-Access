@@ -449,7 +449,7 @@ def _infer_bluetooth_protocol(args: dict[str, Any]) -> dict[str, Any]:
         return _text_result("rardex frame export timed out; no Bluetooth write was sent.",
                             {"status": "UNKNOWN_OUTCOME", "partialExport": export_path.exists()}, is_error=True)
     if exported.returncode != 0 or not export_path.is_file():
-        detail = (exported.stderr or exported.stdout or "frame export failed")[-2500:]
+        detail = _redact_capture_addresses((exported.stderr or exported.stdout or "frame export failed")[-2500:])
         return _text_result("rardex frame export failed: " + detail,
                             {"status": "FAILED", "exitCode": exported.returncode}, is_error=True)
     if export_path.stat().st_size > 16 * 1024 * 1024:
