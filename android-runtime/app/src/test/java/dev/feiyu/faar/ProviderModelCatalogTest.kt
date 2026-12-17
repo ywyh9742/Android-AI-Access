@@ -137,7 +137,7 @@ class ProviderModelCatalogTest {
                         headers += parsed
                         val response = payload.toByteArray(StandardCharsets.UTF_8)
                         val output = client.getOutputStream()
-                        output.write(("HTTP/1.1 200 OK\\r\\nContent-Type: application/json\\r\\nContent-Length: ${response.size}\\r\\nConnection: close\\r\\n\\r\\n")
+                        output.write(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${response.size}\r\nConnection: close\r\n\r\n")
                             .toByteArray(StandardCharsets.ISO_8859_1))
                         output.write(response)
                         output.flush()
