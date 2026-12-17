@@ -265,7 +265,7 @@ class FaarHomeActivity : Activity() {
  private fun device() {
   header("设备运行","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
   status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机交互服务",BridgeServer.isRunning())
-  automationConsent()
+  
   card("打开实时会话","屏幕采集、画面预览、配对信息与交互状态","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
   card("无障碍授权","在 Android 系统设置中启用 FAAR 交互服务","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   card("应用权限详情","查看 Android 管理的权限与特殊访问","SYSTEM SETTINGS"){openAppSettings()}
