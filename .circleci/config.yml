@@ -1,0 +1,51 @@
+version: 2.1
+
+jobs:
+  android-ci:
+    docker:
+      - image: cimg/android:2026.11.3
+    working_directory: ~/project
+    resource_class: small
+    environment:
+      GRADLE_USER_HOME: ~/.gradle
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - faar-gradle-v1-{{ checksum "android-runtime/gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "android-runtime/app/build.gradle.kts" }}
+            - faar-gradle-v1-
+      - run:
+          name: Verify Java and Android SDK
+          command: |
+            java -version
+            test -d "$ANDROID_HOME/platforms/android-36"
+            test -d "$ANDROID_HOME/build-tools/36.0.0"
+      - run:
+          name: Test APK reverse-engineering bridge
+          command: python3 -m unittest discover -s tools/androguard-mcp-bridge -p 'test_*.py'
+      - run:
+          name: Run Android unit tests, lint, and debug APK build
+          command: |
+            cd android-runtime
+            chmod +x gradlew
+            ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+          no_output_timeout: 20m
+      - save_cache:
+          key: faar-gradle-v1-{{ checksum "android-runtime/gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "android-runtime/app/build.gradle.kts" }}
+          paths:
+            - ~/.gradle/caches
+            - ~/.gradle/wrapper
+      - store_test_results:
+          path: android-runtime/app/build/test-results/testDebugUnitTest
+      - store_artifacts:
+          path: android-runtime/app/build/outputs/apk/debug/app-debug.apk
+          destination: faar-debug-apk
+      - store_artifacts:
+          path: android-runtime/app/build/reports
+          destination: faar-build-reports
+
+workflows:
+  faar-android-ci:
+    jobs:
+      - android-ci
