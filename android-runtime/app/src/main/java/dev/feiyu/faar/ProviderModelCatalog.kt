@@ -28,7 +28,10 @@ object ProviderModelCatalog {
     }
 
     fun geminiModelsEndpoint(base: String): URL {
-        val root = base.trim().trimEnd('/')
+        // Gemini's OpenAI-compatible endpoint appends /openai to the same
+        // API root. Model discovery must use Google's native /v1beta/models
+        // endpoint, not /openai/v1beta/models.
+        val root = base.trim().trimEnd('/').removeSuffix("/openai")
         val versioned = if (root.endsWith("/v1beta")) root else "$root/v1beta"
         val endpoint = URL("$versioned/models")
         require(endpoint.protocol == "https") { "Gemini 模型目录必须使用 HTTPS。" }
