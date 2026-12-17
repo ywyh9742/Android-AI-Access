@@ -151,7 +151,7 @@ class MainActivity:Activity() {
  private fun buildAgreementDocument() {
   newRoot()
   root.addView(label("用户协议与免责声明",23f,primary,true))
-  root.addView(label("FAAR（Feiyu Android Agent Runtime）是面向开发者、研究人员及具备相关技术能力使用者的专业技术项目。它提供安卓设备屏幕感知、视频传输、设备操作及 AI 接入能力，不是面向普通消费者设计的日常应用。\n\n一、使用者责任\n使用者应自行了解软件功能，并对自己的安装、配置、授权、部署及实际使用行为负责。使用者必须确保其行为符合所在地法律法规、设备所有者授权及相关平台规则。\n\n二、自动化与 AI 风险\nAI 模型可能产生错误判断或不适当的操作指令。使用者应自行评估并监督自动化操作，对通过本软件发起的点击、滑动、输入及其他设备操作负责。请勿在未经监督的情况下将本软件用于可能造成重大损失或不可逆后果的场景。\n\n三、权限与隐私\n屏幕采集及无障碍控制需要使用者主动授予 Android 系统权限。使用者应确保已取得必要授权，并妥善处理屏幕画面、个人信息、凭据及其他数据。配对密钥不得泄露给不可信对象。\n\n四、第三方组件\nAI 模型、连接器、插件及外部服务可能由第三方独立提供和维护。使用者应自行核实来源、许可、权限及安全性。项目发布者不控制第三方组件的行为、服务可用性或其输出结果。\n\n五、软件现状与责任边界\n本项目按现状提供，可能存在错误、中断或与特定设备、系统版本及第三方服务不兼容的情况。项目发布者不对使用者自行部署、修改、组合或超出项目控制范围的使用结果作出保证。适用法律不允许排除或限制的责任不受本条影响。\n\n六、禁止用途\n不得利用本软件侵犯他人隐私、未经授权控制设备、规避安全措施、破坏服务或从事其他违法活动。\n\n继续使用即表示你确认已阅读并理解本协议。若不同意，请退出软件。",14f,primary))
+  root.addView(label("FAAR（Feiyu Android Agent Runtime）是一款将 Android 部分原生功能接入 AI 的专业技术应用，面向开发者、研究人员及具备相关技术能力的使用者。它把屏幕感知、无障碍界面信息、蓝牙数据和设备状态等能力，通过受权限控制的接口提供给 AI，使 AI 能在用户授权范围内理解设备上下文并调用相应功能。\n\n一、使用者责任\n使用者应自行了解软件功能，并对自己的安装、配置、授权、部署及实际使用行为负责。使用者必须确保其行为符合所在地法律法规、设备所有者授权及相关平台规则。\n\n二、自动化与 AI 风险\nAI 模型可能产生错误判断或不适当的操作指令。使用者应自行评估并监督自动化操作，对通过本软件发起的点击、滑动、输入及其他设备操作负责。请勿在未经监督的情况下将本软件用于可能造成重大损失或不可逆后果的场景。\n\n三、权限与隐私\n屏幕采集及无障碍控制需要使用者主动授予 Android 系统权限。使用者应确保已取得必要授权，并妥善处理屏幕画面、个人信息、凭据及其他数据。配对密钥不得泄露给不可信对象。\n\n四、第三方组件\nAI 模型、连接器、插件及外部服务可能由第三方独立提供和维护。使用者应自行核实来源、许可、权限及安全性。项目发布者不控制第三方组件的行为、服务可用性或其输出结果。\n\n五、软件现状与责任边界\n本项目按现状提供，可能存在错误、中断或与特定设备、系统版本及第三方服务不兼容的情况。项目发布者不对使用者自行部署、修改、组合或超出项目控制范围的使用结果作出保证。适用法律不允许排除或限制的责任不受本条影响。\n\n六、禁止用途\n不得利用本软件侵犯他人隐私、未经授权控制设备、规避安全措施、破坏服务或从事其他违法活动。\n\n继续使用即表示你确认已阅读并理解本协议。若不同意，请退出软件。",14f,primary))
   button("我已阅读，返回",accent) { agreementViewed=true; buildAgreementGateAfterReading() }
   button("返回并退出",Color.rgb(75,91,116)) { finish() }
  }
@@ -183,7 +183,7 @@ class MainActivity:Activity() {
   root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
   card {
    addView(label("AI 接入中心",18f,primary,true))
-   addView(label("管理模型 API 与 Agent 连接器。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
+   addView(label("管理 AI 模型 API 与工具服务。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
    button("打开 AI 接入中心",accent) { buildAiCenter() }
   }
   card {
@@ -222,7 +222,7 @@ class MainActivity:Activity() {
   }
   card {
    addView(label("触控控制",18f,primary,true))
-   addView(label("启用无障碍后，配对的本机 AI/DSH 客户端可发送 tap 与 swipe 指令。",13f,muted))
+   addView(label("启用无障碍后，已配对的本机 AI 客户端可在授权范围内发送 tap 与 swipe 指令。",13f,muted))
    button("打开无障碍授权设置",accent) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
   }
   card {
@@ -255,7 +255,7 @@ class MainActivity:Activity() {
     if(PairingStore.importToken(this@MainActivity,imported)) {
      pairingTokenText.text=imported.lowercase()
      pairingTokenInput.text.clear()
-     statusText.text="旧配对密钥已导入，DSH 配置无需更换。"
+     statusText.text="旧配对密钥已导入，原有客户端配对信息无需更换。"
     } else {
      statusText.text="导入失败：请确认密钥为完整的 48 位十六进制字符。"
     }
@@ -348,9 +348,9 @@ class MainActivity:Activity() {
   }
   card {
    addView(label("连接器与插件",17f,primary,true))
-   addView(label("FAAR 核心负责设备能力；连接器负责把不同 Agent 平台接入 FAAR。插件不等于模型 API 服务商。",13f,muted))
-   developerEntry(this,"插件目录与状态","查看当前可用、开发中和规划中的连接器。")
-   developerEntry(this,"连接器开发规范","插件清单、权限声明、版本兼容、签名校验和安装流程。")
+   addView(label("FAAR 核心负责 Android 原生能力的封装、授权与执行；外部工具服务只补充 AI 可调用的工具，不构成另一套设备运行平台。",13f,muted))
+   developerEntry(this,"Android 能力目录与状态","查看已接入的原生能力、权限状态及尚未完成的适配。")
+   developerEntry(this,"原生能力适配规范","能力声明、权限边界、版本兼容、调用结果与错误恢复规范。")
   }
   card {
    addView(label("扩展与诊断",17f,primary,true))
@@ -371,13 +371,13 @@ class MainActivity:Activity() {
    "本机通信协议" -> root.addView(label("视频流：127.0.0.1:18765（H.264）\n帧快照：127.0.0.1:18767（JPEG）\n控制指令：127.0.0.1:18766（JSON Lines）\n\n服务仅应绑定回环地址。视频流、帧快照与控制指令均须携带配对密钥；不得将端口直接暴露到公网或不可信局域网。协议字段以仓库内接口实现为准。",14f,primary))
    "权限与安全" -> root.addView(label("屏幕采集需要 Android 每次会话授权；触控操作需要用户主动启用 FAAR 无障碍服务。配对密钥用于本机视频流、帧快照与控制接口认证。插件应声明所需权限、用途和数据流向；默认最小权限，提供停用与撤销入口。",14f,primary))
    "日志与故障排查" -> root.addView(label("建议按顺序确认：屏幕采集授权状态、ProjectionService 是否运行、无障碍服务是否启用、客户端地址与端口、配对密钥是否一致。日志不得输出 API Key、配对密钥、屏幕敏感内容或完整个人数据。",14f,primary))
-   "插件目录与状态" -> {
-    root.addView(label("可用连接器",16f,accent,true))
-    root.addView(label("FAAR for DSH — 已有独立插件包\n用于把 FAAR 的屏幕读取与设备控制能力接入 DSH。",14f,primary))
-    root.addView(label("其他连接器方向",16f,accent,true))
-    root.addView(label("MCP 通用客户端连接器 — 规划中\n为支持 MCP 的 Agent 提供统一工具接入。\n\nOpenClaw 连接器 — 规划中\n面向 OpenClaw Agent 的独立适配层。\n\nHome Assistant 连接器 — 规划中\n面向家庭自动化场景，需单独设计设备与实体权限。\n\nTasker / Automate 自动化桥 — 规划中\n用于与 Android 自动化工作流协作。\n\n自定义 Agent HTTP / WebSocket 连接器 — 规划中\n为自建 Agent 或企业网关提供标准接入方式。\n\n以上除 DSH 外均为扩展方向，当前尚未提供可下载插件，不会显示成已安装或可用。",14f,primary))
+   "Android 能力目录与状态" -> {
+    root.addView(label("当前已接入的 Android 能力",16f,accent,true))
+    root.addView(label("设备状态：读取电量、温度、内存、存储与网络等受支持信息。\n\n屏幕感知：通过 Android MediaProjection 获取用户授权的屏幕会话与画面。\n\n无障碍交互：读取可访问的界面结构，并在授权后执行点击与滑动。\n\n蓝牙：由用户在原生蓝牙面板发起扫描、连接和采样，再将有限数据交给 AI 分析。",14f,primary))
+    root.addView(label("能力扩展原则",16f,accent,true))
+    root.addView(label("后续优先接入 Android 原生系统能力。每项能力必须声明所需权限、可读取或可执行的范围、数据去向、失败状态和撤销方式；未实现的能力不得显示为可用。",14f,primary))
    }
-   "连接器开发规范" -> root.addView(label("每个连接器应独立打包，并提供：唯一 ID、名称、版本、目标 Agent、FAAR 协议版本、下载地址、SHA-256 / 签名、权限清单、数据流说明和兼容性声明。安装前校验来源与哈希；启用前展示权限；支持停用、更新与回滚。连接器不得直接读取其他插件的密钥。",14f,primary))
+   "原生能力适配规范" -> root.addView(label("每个 Android 能力适配器都应提供：稳定的能力 ID、功能说明、Android 版本要求、权限声明、输入与输出 Schema、执行副作用、错误状态、超时策略、审计信息和撤销方式。AI 只能调用能力总线明确注册且通过授权检查的功能；适配器不得自行绕过系统权限或扩大授权范围。",14f,primary))
    "自定义端点与本地服务" -> root.addView(label("允许开发者配置本机或局域网 Agent 网关。默认不上传屏幕数据到 FAAR 项目服务器；数据实际去向由所连接的 Agent、模型服务和用户配置决定。使用局域网地址时，应明确网络边界并避免开放无认证端口。",14f,primary))
    "调试与实验选项" -> root.addView(label("实验功能应默认关闭，并标明实验状态、风险和兼容范围。提供一键停止采集与控制的入口。调试日志应脱敏；任何插件安装、权限授予和远程控制都必须由用户明确确认。",14f,primary))
   }
@@ -385,7 +385,7 @@ class MainActivity:Activity() {
  }
  private data class AiProvider(val id:String,val name:String,val region:String,val baseUrl:String,val model:String,val consoleUrl:String,val protocol:String,val note:String)
  private val aiProviders=listOf(
-  AiProvider("deepseek","DeepSeek","中国大陆","https://api.deepseek.com","deepseek-flash","https://platform.deepseek.com/api_keys","OpenAI 兼容","直接通过 HTTPS API 接入，不需要 DSH 插件或本地 DSH 配置；模型名称和可用性以控制台为准，托管 API 按服务商政策计费。"),
+  AiProvider("deepseek","DeepSeek","中国大陆","https://api.deepseek.com","deepseek-flash","https://platform.deepseek.com/api_keys","OpenAI 兼容","通过 HTTPS API 直接连接；模型名称和可用性以控制台为准，托管 API 按服务商政策计费。"),
   AiProvider("qwen","阿里云百炼 / Qwen","中国大陆","https://dashscope.aliyuncs.com/compatible-mode/v1","qwen-plus","https://bailian.console.aliyun.com/","OpenAI 兼容","北京地域 API Key 与国际地域 Key 不通用。"),
   AiProvider("zhipu","智谱 BigModel / GLM","中国大陆","https://open.bigmodel.cn/api/paas/v4","glm-4.7-flash","https://open.bigmodel.cn/","OpenAI 兼容","以智谱控制台当前开放的模型 ID 为准。"),
   AiProvider("moonshot","月之暗面 / Kimi","中国大陆","https://api.moonshot.cn/v1","kimi-k3","https://platform.moonshot.cn/","OpenAI 兼容","大陆站与国际站账号、端点可能不同。"),
@@ -409,7 +409,7 @@ class MainActivity:Activity() {
   newRoot()
   root.addView(label("AI 接入中心",25f,primary,true))
   root.addView(label("选择模型服务商，配置 API 接口。中国大陆平台优先列出；国际服务会明确标注网络限制。",13f,muted))
-   root.addView(label("模型 API 由 FAAR 直接连接，无需配置 DSH。托管 API 通常按用量收费；若要零推理费用，可使用自托管且许可允许商用的模型，但需自行提供算力。",12f,muted))
+   root.addView(label("FAAR 直接连接模型 API。托管 API 通常按用量收费；若要零推理费用，可使用自托管且许可允许商用的模型，但需自行提供算力。",12f,muted))
   card {
    addView(label("多 AI 协作室",18f,primary,true))
    addView(label("让多个模型独立分析、交叉质疑并修订结论。",13f,muted))
