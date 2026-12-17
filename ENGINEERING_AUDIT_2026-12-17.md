@@ -84,3 +84,8 @@ The following audit findings now have code changes and regression coverage on th
 - **Hardware lifecycle tests remain pending.** BLE reconnect races, MediaProjection revocation, repeated encoder teardown, and Android 16 OEM-specific behavior still require emulator/device tests.
 - **CI is still not providing a usable result.** The latest runs return a completed failed job with no step summaries or logs. Until GitHub Actions runs actual steps, source changes remain unverified for compilation and APK generation.
 
+
+
+6. **Control-center initialization moved off the UI thread.** Opening the native panel before the process-wide runtime was initialized could previously register adapters synchronously from the Activity. The panel now renders an initialization state and initializes/refreshes on a worker; manual refresh worker-start failure also restores the UI guard.
+7. **AI tool schema catalog extracted.** `AiToolSchemas.kt` now owns provider-neutral JSON schema generation; `AiToolRuntime` focuses more narrowly on capability policy and execution. `AiToolSchemasTest` verifies strict extra-property rejection and permission-dependent control actions.
+
