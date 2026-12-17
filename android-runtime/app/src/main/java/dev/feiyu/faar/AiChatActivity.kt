@@ -922,14 +922,15 @@ class AiChatActivity : Activity() {
             setPadding(dp(2), dp(5), dp(2), dp(7))
         }
         row.addView(text(who, 10f, if (isUser) accent else muted, true))
+        val bubbleBackground = if (isUser) accent else panel
         val bubble = TextView(this).apply {
             text = message
             textSize = 14f
-            setTextColor(primary)
+            setTextColor(FaarAppearance.contentColorFor(bubbleBackground))
             setLineSpacing(dp(3).toFloat(), 1f)
             setPadding(dp(14), dp(11), dp(14), dp(11))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(if (isUser) Color.rgb(35, 53, 74) else panel)
+                setColor(bubbleBackground)
                 cornerRadius = dp(17).toFloat()
             }
         }
