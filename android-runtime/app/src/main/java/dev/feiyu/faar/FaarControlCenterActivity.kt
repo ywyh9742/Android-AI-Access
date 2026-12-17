@@ -521,6 +521,7 @@ class FaarControlCenterActivity : Activity() {
                     .create()
                 val previewDark = FaarAppearance.resolve(this@FaarControlCenterActivity).isDark
                 styles.forEach { style ->
+                    val previewBackground = FaarAppearance.backgroundFor(style, previewDark)
                     val previewSurface = FaarAppearance.surfaceFor(style, previewDark)
                     val previewAccent = FaarAppearance.accentFor(style, previewDark, previewSurface)
                     val item = LinearLayout(this@FaarControlCenterActivity).apply {
@@ -533,11 +534,12 @@ class FaarControlCenterActivity : Activity() {
                         background = if (style.id == current.id) rounded(surfaceAlt, 12) else null
                         setOnClickListener {
                             getSharedPreferences("faar_settings", MODE_PRIVATE).edit()
-                                .putString("ui_style", style.id).apply()
+                                .putString("ui_style", style.id).commit()
                             dialog.dismiss()
                             applyAppearance()
                             applyImmersiveMode()
                             render()
+                            toast("已切换为：${FaarAppearance.styleLabel(style, previewDark)}")
                         }
                     }
                     val swatches = LinearLayout(this@FaarControlCenterActivity).apply {
@@ -545,13 +547,16 @@ class FaarControlCenterActivity : Activity() {
                         gravity = Gravity.CENTER
                     }
                     swatches.addView(View(this@FaarControlCenterActivity).apply {
-                        background = rounded(previewAccent, 7)
-                    }, LinearLayout.LayoutParams(dp(34), dp(22)))
+                        background = rounded(previewBackground, 5)
+                    }, LinearLayout.LayoutParams(dp(34), dp(9)))
                     swatches.addView(View(this@FaarControlCenterActivity).apply {
                         background = rounded(previewSurface, 5)
-                    }, LinearLayout.LayoutParams(dp(34), dp(7)).apply { topMargin = dp(3) })
+                    }, LinearLayout.LayoutParams(dp(34), dp(9)).apply { topMargin = dp(2) })
+                    swatches.addView(View(this@FaarControlCenterActivity).apply {
+                        background = rounded(previewAccent, 5)
+                    }, LinearLayout.LayoutParams(dp(34), dp(9)).apply { topMargin = dp(2) })
                     item.addView(swatches)
-                    item.addView(label(FaarAppearance.styleLabel(style), 12f, white, style.id == current.id),
+                    item.addView(label(FaarAppearance.styleLabel(style, previewDark), 12f, white, style.id == current.id),
                         LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
                     item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 10f,
                         if (style.id == current.id) accent else muted, true))
@@ -565,12 +570,17 @@ class FaarControlCenterActivity : Activity() {
             }
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        labels.addView(label(FaarAppearance.styleLabel(current), 13f, white, true))
+        labels.addView(label(FaarAppearance.styleLabel(current, FaarAppearance.resolve(this).isDark), 13f, white, true))
         labels.addView(label("50 种设计风格 · 每项均显示配色预览", 10f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         val currentDark = FaarAppearance.resolve(this).isDark
         val currentSurface = FaarAppearance.surfaceFor(current, currentDark)
         val currentAccent = FaarAppearance.accentFor(current, currentDark, currentSurface)
+        val currentBackground = FaarAppearance.backgroundFor(current, currentDark)
+        row.addView(View(this).apply { background = rounded(currentBackground, 6) },
+            LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(4) })
+        row.addView(View(this).apply { background = rounded(currentSurface, 6) },
+            LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(4) })
         row.addView(View(this).apply { background = rounded(currentAccent, 8) },
             LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(10) })
         row.addView(label("更换  →", 11f, accent, true))
