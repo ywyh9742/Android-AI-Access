@@ -133,32 +133,33 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
         )
     }
 
+    /**
+     * Read each framework service independently. OEM builds may omit or restrict
+     * individual services; one failure must never erase every other device datum.
+     * Missing values are explicit and are not reported as a successful measurement.
+     */
     private fun deviceSnapshot(): Map<String, String> {
-        val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-        val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-        val activity = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val memory = ActivityManager.MemoryInfo().also(activity::getMemoryInfo)
-        val stat = android.os.StatFs(context.filesDir.absolutePath)
-        val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val network = connectivity.activeNetwork
-        val caps = network?.let(connectivity::getNetworkCapabilities)
-        val transport = when {
-            caps == null -> "none"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
-            caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "bluetooth"
-            else -> "other"
-        }
-        val rotation = if (Build.VERSION.SDK_INT >= 30) {
-            context.display?.rotation ?: Surface.ROTATION_0
-        } else {
-            @Suppress("DEPRECATION")
-            (context.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay.rotation
-        }
-        val batteryPctRaw = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        fun <T> read(fallback: T, block: () -> T): T = try { block() } catch (_: Exception) { fallback }
+        fun service(name: String): Any? = read(null) { context.getSystemService(name) }
+
+        val battery = service(Context.BATTERY_SERVICE) as? BatteryManager
+        val power = service(Context.POWER_SERVICE) as? PowerManager
+        val activity = service(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val connectivity = service(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val memory = activity?.let { read(null as ActivityManager.MemoryInfo?) {
+            ActivityManager.MemoryInfo().also(it::getMemoryInfo)
+        } }
+        val stat = read(null as android.os.StatFs?) { android.os.StatFs(context.filesDir.absolutePath) }
+
+        val batteryPctRaw = battery?.let {
+            read(-1) { it.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) }
+        } ?: -1
         val batteryPct = if (batteryPctRaw in 0..100) batteryPctRaw.toString() else "unknown"
-        val batteryStatusRaw = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
+        val batteryStatusRaw = battery?.let {
+            read(BatteryManager.BATTERY_STATUS_UNKNOWN) {
+                it.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
+            }
+        } ?: BatteryManager.BATTERY_STATUS_UNKNOWN
         val batteryStatus = when (batteryStatusRaw) {
             BatteryManager.BATTERY_STATUS_CHARGING -> "charging"
             BatteryManager.BATTERY_STATUS_DISCHARGING -> "discharging"
@@ -166,27 +167,59 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
             BatteryManager.BATTERY_STATUS_FULL -> "full"
             else -> "unknown"
         }
-        val thermal = if (Build.VERSION.SDK_INT >= 29) when (power.currentThermalStatus) {
-            PowerManager.THERMAL_STATUS_NONE -> "none"
-            PowerManager.THERMAL_STATUS_LIGHT -> "light"
-            PowerManager.THERMAL_STATUS_MODERATE -> "moderate"
-            PowerManager.THERMAL_STATUS_SEVERE -> "severe"
-            PowerManager.THERMAL_STATUS_CRITICAL -> "critical"
-            PowerManager.THERMAL_STATUS_EMERGENCY -> "emergency"
-            PowerManager.THERMAL_STATUS_SHUTDOWN -> "shutdown"
-            else -> "unknown"
-        } else "unsupported"
+        val thermal = if (Build.VERSION.SDK_INT >= 29 && power != null) {
+            read("unknown") {
+                when (power.currentThermalStatus) {
+                    PowerManager.THERMAL_STATUS_NONE -> "none"
+                    PowerManager.THERMAL_STATUS_LIGHT -> "light"
+                    PowerManager.THERMAL_STATUS_MODERATE -> "moderate"
+                    PowerManager.THERMAL_STATUS_SEVERE -> "severe"
+                    PowerManager.THERMAL_STATUS_CRITICAL -> "critical"
+                    PowerManager.THERMAL_STATUS_EMERGENCY -> "emergency"
+                    PowerManager.THERMAL_STATUS_SHUTDOWN -> "shutdown"
+                    else -> "unknown"
+                }
+            }
+        } else if (Build.VERSION.SDK_INT < 29) "unsupported" else "unknown"
+
+        val networkTransport = read("unknown") {
+            val network = connectivity?.activeNetwork
+            val caps = network?.let { connectivity.getNetworkCapabilities(it) }
+            when {
+                caps == null -> "none"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_BLUETOOTH) -> "bluetooth"
+                else -> "other"
+            }
+        }
+        val networkValidated = read("false") {
+            val network = connectivity?.activeNetwork
+            (network?.let { connectivity.getNetworkCapabilities(it) }
+                ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true).toString()
+        }
+        val rotation = read(-1) {
+            if (Build.VERSION.SDK_INT >= 30) {
+                context.display?.rotation ?: -1
+            } else {
+                @Suppress("DEPRECATION")
+                (service(Context.WINDOW_SERVICE) as? android.view.WindowManager)
+                    ?.defaultDisplay?.rotation ?: -1
+            }
+        }
+
         return mapOf(
             "batteryPercent" to batteryPct,
             "batteryStatus" to batteryStatus,
             "charging" to (batteryStatus == "charging").toString(),
             "thermalStatus" to thermal,
-            "memoryAvailableBytes" to memory.availMem.toString(),
-            "memoryLow" to memory.lowMemory.toString(),
-            "storageAvailableBytes" to stat.availableBytes.toString(),
+            "memoryAvailableBytes" to (memory?.availMem?.toString() ?: "unknown"),
+            "memoryLow" to (memory?.lowMemory?.toString() ?: "unknown"),
+            "storageAvailableBytes" to (stat?.availableBytes?.toString() ?: "unknown"),
             "storageScope" to "app_internal",
-            "networkTransport" to transport,
-            "networkValidated" to (caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true).toString(),
+            "networkTransport" to networkTransport,
+            "networkValidated" to networkValidated,
             "displayRotation" to rotation.toString()
         )
     }
