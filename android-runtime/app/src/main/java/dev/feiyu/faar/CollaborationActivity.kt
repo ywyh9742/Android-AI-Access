@@ -157,7 +157,7 @@ class CollaborationActivity : Activity() {
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = outputs.putIfAbsent(id, normalized) == null
                 if (accepted) {
-                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.startsWith("调用失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("调用失败：") || result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
                 if (accepted) runOnUiThread {
