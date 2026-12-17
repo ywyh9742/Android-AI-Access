@@ -592,8 +592,8 @@ class FaarControlCenterActivity : Activity() {
         immersiveRow.addView(immersiveSwitch)
         content.addView(immersiveRow, itemParams())
         section("其他", "法律信息、反馈与应用资料。")
-        card("用户协议与隐私", "查看用户协议、隐私政策和免责声明") {
-            startActivity(Intent(this, FaarLegalActivity::class.java))
+        card("用户协议与隐私", "只读查看用户协议、隐私政策和免责声明") {
+            startActivity(Intent(this, FaarLegalActivity::class.java).putExtra("review_only", true))
         }
         card("反馈与问题报告", "描述问题，检查后通过系统分享") { feedbackDialog() }
         card("应用信息", "查看版本、权限和系统应用设置") { openAppSettings() }
