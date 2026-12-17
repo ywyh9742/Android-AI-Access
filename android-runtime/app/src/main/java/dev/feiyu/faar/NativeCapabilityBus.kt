@@ -84,33 +84,33 @@ class NativeCapabilityBus(
         }
     }
     private val lock = ReentrantReadWriteLock()
+    // Serializes registry mutations without holding the registry lock while
+    // adapters call Android framework services.
+    private val mutationLock = ReentrantLock()
     private val adapters = LinkedHashMap<String, NativeCapabilityAdapter>()
     private val executionLocks = LinkedHashMap<String, ReentrantLock>()
     private val owners = LinkedHashMap<String, String>()
     private val states = LinkedHashMap<String, CapabilityRuntimeState>()
     private var generation: Long = 0
 
-    fun registerAdapter(adapter: NativeCapabilityAdapter) = lock.write {
+    fun registerAdapter(adapter: NativeCapabilityAdapter) = mutationLock.withLock {
         require(adapter.info.trust == AdapterTrust.BUILT_IN) {
             "Third-party adapters are disabled until FAAR provides an isolated execution boundary."
         }
         require(adapter.info.id.isNotBlank()) { "Adapter id must not be blank" }
-        require(!adapters.containsKey(adapter.info.id)) {
-            "Adapter already registered: ${adapter.info.id}"
+        lock.read {
+            require(!adapters.containsKey(adapter.info.id)) {
+                "Adapter already registered: ${adapter.info.id}"
+            }
         }
+
+        // Platform discovery and inspection happen outside the global registry lock.
         val discovered = adapter.discover()
         val ids = discovered.map { it.id }
         require(ids.none { it.isBlank() }) { "Capability id must not be blank" }
         require(ids.size == ids.toSet().size) {
             "Adapter ${adapter.info.id} returned duplicate capability ids"
         }
-        val conflicts = ids.filter { owners.containsKey(it) }
-        require(conflicts.isEmpty()) {
-            "Capabilities already owned by another adapter: ${conflicts.joinToString()}"
-        }
-
-        // Inspect every capability before mutating the registry. A faulty adapter
-        // must not leave a half-registered set of capabilities behind.
         val inspected = discovered.map { capability ->
             val live = adapter.inspect(capability.id) ?: capability.copy(
                 availability = CapabilityAvailability.UNAVAILABLE,
@@ -119,52 +119,88 @@ class NativeCapabilityBus(
             require(live.id == capability.id) { "Adapter returned mismatched capability identity." }
             live
         }
-        adapters[adapter.info.id] = adapter
-        executionLocks[adapter.info.id] = ReentrantLock()
-        inspected.forEach { live ->
-            owners[live.id] = adapter.info.id
-            states[live.id] = CapabilityRuntimeState(live, adapter.info, wallClock())
+
+        lock.write {
+            require(!adapters.containsKey(adapter.info.id)) {
+                "Adapter already registered: ${adapter.info.id}"
+            }
+            val conflicts = ids.filter { owners.containsKey(it) }
+            require(conflicts.isEmpty()) {
+                "Capabilities already owned by another adapter: ${conflicts.joinToString()}"
+            }
+            adapters[adapter.info.id] = adapter
+            executionLocks[adapter.info.id] = ReentrantLock()
+            inspected.forEach { live ->
+                owners[live.id] = adapter.info.id
+                states[live.id] = CapabilityRuntimeState(live, adapter.info, wallClock())
+            }
+            generation++
         }
-        generation++
     }
 
-    fun unregisterAdapter(adapterId: String): Boolean = lock.write {
-        if (adapters.remove(adapterId) == null) return@write false
-        executionLocks.remove(adapterId)
-        val removed = owners.filterValues { it == adapterId }.keys.toList()
-        removed.forEach {
-            owners.remove(it)
-            states.remove(it)
-        }
-        generation++
-        true
-    }
-
-    /** Re-discover all adapters as one registry generation. */
-    fun refresh(): List<CapabilityRuntimeState> = lock.write {
-        val nextOwners = LinkedHashMap<String, String>()
-        val nextStates = LinkedHashMap<String, CapabilityRuntimeState>()
-        adapters.values.forEach { adapter ->
-            adapter.discover().forEach { capability ->
-                require(capability.id.isNotBlank()) { "Capability id must not be blank" }
-                require(!nextOwners.containsKey(capability.id)) {
-                    "Duplicate capability id discovered: ${capability.id}"
+    fun unregisterAdapter(adapterId: String): Boolean = mutationLock.withLock {
+        val executionLock = lock.read { executionLocks[adapterId] } ?: return@withLock false
+        // Wait for an in-flight operation to finish, but never wait while holding
+        // the registry lock. New invocations will fail their membership re-check.
+        executionLock.withLock {
+            lock.write {
+                if (adapters.remove(adapterId) == null) return@write false
+                executionLocks.remove(adapterId)
+                val removed = owners.filterValues { it == adapterId }.keys.toList()
+                removed.forEach {
+                    owners.remove(it)
+                    states.remove(it)
                 }
-                val live = adapter.inspect(capability.id) ?: capability.copy(
-                    availability = CapabilityAvailability.UNAVAILABLE,
-                    availabilityReason = "Adapter no longer exposes this capability."
-                )
-                require(live.id == capability.id) { "Adapter returned mismatched capability identity." }
-                nextOwners[capability.id] = adapter.info.id
-                nextStates[capability.id] = CapabilityRuntimeState(live, adapter.info, wallClock())
+                generation++
+                true
             }
         }
-        owners.clear()
-        owners.putAll(nextOwners)
-        states.clear()
-        states.putAll(nextStates)
-        generation++
-        immutableStates(states.values)
+    }
+
+    /** Re-discover all adapters atomically without holding the registry lock during platform calls. */
+    fun refresh(): List<CapabilityRuntimeState> = mutationLock.withLock {
+        val registrations = lock.read {
+            adapters.toSortedMap().map { (id, adapter) ->
+                Triple(id, adapter, executionLocks[id]
+                    ?: throw IllegalStateException("Missing execution lock for adapter: $id"))
+            }
+        }
+
+        // Keep each adapter's inspect/invoke calls serialized while building the next snapshot.
+        fun <T> withAdapterLocks(index: Int, action: () -> T): T {
+            if (index >= registrations.size) return action()
+            return registrations[index].third.withLock { withAdapterLocks(index + 1, action) }
+        }
+
+        withAdapterLocks(0) {
+            val nextOwners = LinkedHashMap<String, String>()
+            val nextStates = LinkedHashMap<String, CapabilityRuntimeState>()
+            registrations.forEach { (adapterId, adapter, _) ->
+                adapter.discover().forEach { capability ->
+                    require(capability.id.isNotBlank()) { "Capability id must not be blank" }
+                    require(!nextOwners.containsKey(capability.id)) {
+                        "Duplicate capability id discovered: ${capability.id}"
+                    }
+                    val live = adapter.inspect(capability.id) ?: capability.copy(
+                        availability = CapabilityAvailability.UNAVAILABLE,
+                        availabilityReason = "Adapter no longer exposes this capability."
+                    )
+                    require(live.id == capability.id) { "Adapter returned mismatched capability identity." }
+                    nextOwners[capability.id] = adapterId
+                    nextStates[capability.id] = CapabilityRuntimeState(live, adapter.info, wallClock())
+                }
+            }
+            lock.write {
+                // All registry mutations are serialized by mutationLock, so this
+                // complete candidate can be published as one generation.
+                owners.clear()
+                owners.putAll(nextOwners)
+                states.clear()
+                states.putAll(nextStates)
+                generation++
+                immutableStates(states.values)
+            }
+        }
     }
 
     fun snapshot(): List<CapabilityRuntimeState> = lock.read {
@@ -179,21 +215,39 @@ class NativeCapabilityBus(
      */
     fun approve(invocation: CapabilityInvocation): CapabilityApproval {
         val safeInvocation = immutableInvocation(invocation)
-        return lock.read {
+        val registration = lock.read {
             val owner = owners[safeInvocation.capabilityId]
                 ?: throw IllegalArgumentException("Unknown capability: ${safeInvocation.capabilityId}")
             val adapter = adapters[owner]
                 ?: throw IllegalStateException("Capability adapter is unavailable: $owner")
-            val live = adapter.inspect(safeInvocation.capabilityId)
+            val executionLock = executionLocks[owner]
+                ?: throw IllegalStateException("Capability execution lock is unavailable: $owner")
+            Triple(adapter, executionLock, generation)
+        }
+        return registration.second.withLock {
+            val stillCurrent = lock.read {
+                generation == registration.third &&
+                    owners[safeInvocation.capabilityId] == registration.first.info.id &&
+                    adapters[registration.first.info.id] === registration.first
+            }
+            check(stillCurrent) { "Capability registry changed; refresh and request approval again." }
+            val live = registration.first.inspect(safeInvocation.capabilityId)
                 ?: throw IllegalStateException("Adapter no longer exposes this capability.")
             require(live.id == safeInvocation.capabilityId) {
                 "Adapter returned mismatched capability identity."
             }
             val error = validationError(live, safeInvocation)
             require(error == null) { error?.second ?: "Invalid invocation" }
+            val currentGeneration = lock.read {
+                check(generation == registration.third &&
+                    owners[safeInvocation.capabilityId] == registration.first.info.id) {
+                    "Capability registry changed during approval."
+                }
+                generation
+            }
             CapabilityApproval(
-                fingerprint(safeInvocation, generation),
-                generation,
+                fingerprint(safeInvocation, currentGeneration),
+                currentGeneration,
                 Math.addExact(clock(), approvalTtlMs)
             )
         }
@@ -204,90 +258,106 @@ class NativeCapabilityBus(
         approval: CapabilityApproval? = null
     ): CapabilityInvocationResult {
         val safeInvocation = immutableInvocation(invocation)
-        return lock.read {
+        val registration = lock.read {
             val owner = owners[safeInvocation.capabilityId]
-                ?: return@read CapabilityInvocationResult(
-                    ExecutionStatus.FAILED, "Capability is not registered.", errorCode = "CAPABILITY_NOT_FOUND"
-                )
-            val adapter = adapters[owner]
-                ?: return@read CapabilityInvocationResult(
-                    ExecutionStatus.FAILED, "Capability adapter is unavailable.", errorCode = "ADAPTER_NOT_FOUND"
-                )
-            val executionLock = executionLocks[owner]
-                ?: return@read CapabilityInvocationResult(
-                    ExecutionStatus.FAILED, "Capability execution lock is unavailable.", errorCode = "ADAPTER_NOT_FOUND"
-                )
+                ?: return@read null
+            val adapter = adapters[owner] ?: return@read null
+            val executionLock = executionLocks[owner] ?: return@read null
+            Triple(adapter, executionLock, generation)
+        } ?: return CapabilityInvocationResult(
+            ExecutionStatus.FAILED, "Capability is not registered.", errorCode = "CAPABILITY_NOT_FOUND"
+        )
 
-            executionLock.withLock {
-                val live = try {
-                    adapter.inspect(safeInvocation.capabilityId)
-                } catch (error: SecurityException) {
-                    return@withLock CapabilityInvocationResult(
-                        ExecutionStatus.FAILED,
-                        "Android denied capability inspection: ${error.message ?: "permission restriction"}.",
-                        errorCode = "PLATFORM_SECURITY_EXCEPTION"
-                    )
-                } catch (error: Exception) {
-                    return@withLock CapabilityInvocationResult(
-                        ExecutionStatus.FAILED,
-                        error.message ?: "Capability inspection failed.",
-                        errorCode = "CAPABILITY_INSPECTION_FAILED"
-                    )
-                } ?: return@withLock CapabilityInvocationResult(
-                    ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
-                )
+        return registration.second.withLock {
+            val current = lock.read {
+                generation == registration.third &&
+                    owners[safeInvocation.capabilityId] == registration.first.info.id &&
+                    adapters[registration.first.info.id] === registration.first
+            }
+            if (!current) return@withLock CapabilityInvocationResult(
+                ExecutionStatus.NOT_STARTED,
+                "Capability registry changed before execution; refresh and request approval again.",
+                errorCode = "STALE_CAPABILITY_STATE"
+            )
 
-                if (live.id != safeInvocation.capabilityId) {
+            val live = try {
+                registration.first.inspect(safeInvocation.capabilityId)
+            } catch (error: SecurityException) {
+                return@withLock CapabilityInvocationResult(
+                    ExecutionStatus.FAILED,
+                    "Android denied capability inspection: ${error.message ?: "permission restriction"}.",
+                    errorCode = "PLATFORM_SECURITY_EXCEPTION"
+                )
+            } catch (error: Exception) {
+                return@withLock CapabilityInvocationResult(
+                    ExecutionStatus.FAILED,
+                    error.message ?: "Capability inspection failed.",
+                    errorCode = "CAPABILITY_INSPECTION_FAILED"
+                )
+            } ?: return@withLock CapabilityInvocationResult(
+                ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
+            )
+
+            if (live.id != safeInvocation.capabilityId) {
+                return@withLock CapabilityInvocationResult(
+                    ExecutionStatus.FAILED,
+                    "Adapter returned a mismatched capability identity; execution was blocked.",
+                    errorCode = "CAPABILITY_IDENTITY_MISMATCH"
+                )
+            }
+
+            val error = validationError(live, safeInvocation)
+            if (error != null) {
+                return@withLock CapabilityInvocationResult(
+                    ExecutionStatus.NOT_STARTED, error.second, errorCode = error.first
+                )
+            }
+
+            val currentGeneration = lock.read {
+                if (generation != registration.third ||
+                    owners[safeInvocation.capabilityId] != registration.first.info.id) null
+                else generation
+            } ?: return@withLock CapabilityInvocationResult(
+                ExecutionStatus.NOT_STARTED,
+                "Capability registry changed during inspection; operation was not dispatched.",
+                errorCode = "STALE_CAPABILITY_STATE"
+            )
+
+            if (requiresApproval(live, safeInvocation)) {
+                if (approval == null ||
+                    approval.generation != currentGeneration ||
+                    clock() >= approval.expiresAtEpochMs ||
+                    approval.fingerprint != fingerprint(safeInvocation, currentGeneration) ||
+                    !approval.consume()
+                ) {
                     return@withLock CapabilityInvocationResult(
-                        ExecutionStatus.FAILED,
-                        "Adapter returned a mismatched capability identity; execution was blocked.",
-                        errorCode = "CAPABILITY_IDENTITY_MISMATCH"
+                        ExecutionStatus.NOT_STARTED,
+                        "This exact operation requires a fresh user approval.",
+                        errorCode = "APPROVAL_REQUIRED"
                     )
                 }
+            }
 
-                val error = validationError(live, safeInvocation)
-                if (error != null) {
-                    return@withLock CapabilityInvocationResult(
-                        ExecutionStatus.NOT_STARTED, error.second, errorCode = error.first
-                    )
-                }
-
-                if (requiresApproval(live, safeInvocation)) {
-                    if (approval == null ||
-                        approval.generation != generation ||
-                        clock() >= approval.expiresAtEpochMs ||
-                        approval.fingerprint != fingerprint(safeInvocation, generation) ||
-                        !approval.consume()
-                    ) {
-                        return@withLock CapabilityInvocationResult(
-                            ExecutionStatus.NOT_STARTED,
-                            "This exact operation requires a fresh user approval.",
-                            errorCode = "APPROVAL_REQUIRED"
-                        )
-                    }
-                }
-
-                try {
-                    adapter.invoke(safeInvocation)
-                } catch (error: SecurityException) {
-                    CapabilityInvocationResult(
-                        ExecutionStatus.FAILED,
-                        "Android denied the operation: ${error.message ?: "permission or policy restriction"}.",
-                        errorCode = "PLATFORM_SECURITY_EXCEPTION"
-                    )
-                } catch (error: IllegalArgumentException) {
-                    CapabilityInvocationResult(
-                        ExecutionStatus.FAILED,
-                        error.message ?: "Invalid capability invocation.",
-                        errorCode = "INVALID_INVOCATION"
-                    )
-                } catch (error: Exception) {
-                    CapabilityInvocationResult(
-                        ExecutionStatus.FAILED,
-                        error.message ?: "Adapter execution failed.",
-                        errorCode = "ADAPTER_FAILURE"
-                    )
-                }
+            try {
+                registration.first.invoke(safeInvocation)
+            } catch (error: SecurityException) {
+                CapabilityInvocationResult(
+                    ExecutionStatus.FAILED,
+                    "Android denied the operation: ${error.message ?: "permission or policy restriction"}.",
+                    errorCode = "PLATFORM_SECURITY_EXCEPTION"
+                )
+            } catch (error: IllegalArgumentException) {
+                CapabilityInvocationResult(
+                    ExecutionStatus.FAILED,
+                    error.message ?: "Invalid capability invocation.",
+                    errorCode = "INVALID_INVOCATION"
+                )
+            } catch (error: Exception) {
+                CapabilityInvocationResult(
+                    ExecutionStatus.FAILED,
+                    error.message ?: "Adapter execution failed.",
+                    errorCode = "ADAPTER_FAILURE"
+                )
             }
         }
     }
