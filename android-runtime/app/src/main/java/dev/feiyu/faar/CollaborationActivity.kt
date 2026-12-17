@@ -214,6 +214,8 @@ class CollaborationActivity : Activity() {
             return
         }
         val reviewParticipants = selected.filter { usable.containsKey(it) }
+        val callSessionId = activeSessionId ?: return
+        val reviewInFlightMarker = REVIEW_IN_FLIGHT + callSessionId
         val pending = reviewParticipants.filterNot { reviewOutputs.containsKey(it) }
         if (pending.isEmpty()) {
             finishReview(first, usable.size, reviewParticipants)
@@ -227,8 +229,9 @@ class CollaborationActivity : Activity() {
         }
         val reviewFinished = AtomicBoolean(false)
         val reviewDeadline = Runnable {
+            if (activeSessionId != callSessionId) return@Runnable
             pending.forEach { id ->
-                if (reviewOutputs.replace(id, REVIEW_IN_FLIGHT, REVIEW_TIMEOUT)) {
+                if (reviewOutputs.replace(id, reviewInFlightMarker, REVIEW_TIMEOUT)) {
                     try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
             }
@@ -240,7 +243,7 @@ class CollaborationActivity : Activity() {
         }
         reviewTimeout = reviewDeadline
         mainHandler.postDelayed(reviewDeadline, 120_000L)
-        pending.forEach { id -> reviewOutputs.putIfAbsent(id, REVIEW_IN_FLIGHT) }
+        pending.forEach { id -> reviewOutputs.putIfAbsent(id, reviewInFlightMarker) }
         if (pending.isNotEmpty()) persistSession()
         pending.forEach { id ->
             worker.execute {
@@ -249,14 +252,14 @@ class CollaborationActivity : Activity() {
                 }
                 val reviewPrompt = CollaborationEvidence.reviewPrompt(prompt, others)
                 val result = try { callModel(provider(id), reviewPrompt) }
-                    catch (e: Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
+                    catch (e: Exception) { if (e is java.io.IOException) "交叉讨论失败：" + AiRequestFailureClassifier.networkMessage(e) else "交叉讨论失败：${e.message ?: "未知错误"}" }
                 val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)
-                val accepted = reviewOutputs.replace(id, REVIEW_IN_FLIGHT, handoff)
-                if (accepted && !destroyed) {
-                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                val accepted = reviewOutputs.replace(id, reviewInFlightMarker, handoff)
+                if (accepted && !destroyed && activeSessionId == callSessionId) {
+                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
-                if (accepted && reviewParticipants.all { providerId -> reviewOutputs[providerId]?.let { !isInFlight(it) } == true } &&
+                if (accepted && activeSessionId == callSessionId && reviewParticipants.all { providerId -> reviewOutputs[providerId]?.let { !isInFlight(it) } == true } &&
                     reviewFinished.compareAndSet(false, true)) {
                     finishReview(first, usable.size, reviewParticipants)
                 }
