@@ -35,6 +35,7 @@ class FaarControlCenterActivity : Activity() {
     private var appearance = "system"
     private lateinit var content: LinearLayout
     private lateinit var shell: LinearLayout
+    private var activeScrollView: ScrollView? = null
     private var page = "home"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -139,6 +140,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun render() {
+        val previousScrollY = activeScrollView?.scrollY ?: 0
         shell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
@@ -178,6 +180,7 @@ class FaarControlCenterActivity : Activity() {
         shell.addView(header)
 
         val scroll = ScrollView(this).apply { clipToPadding = false }
+        activeScrollView = scroll
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(18))
@@ -216,6 +219,7 @@ class FaarControlCenterActivity : Activity() {
         }
         shell.addView(nav, LinearLayout.LayoutParams(-1, dp(68)))
         setContentView(shell)
+        scroll.post { scroll.scrollTo(0, previousScrollY) }
         shell.requestApplyInsets()
 
         when (page) {
@@ -532,6 +536,8 @@ class FaarControlCenterActivity : Activity() {
                     list.addView(item, LinearLayout.LayoutParams(-1, -2))
                 }
                 dialog.show()
+                dialog.window?.setBackgroundDrawable(rounded(surfaceAlt, 18))
+                dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setTextColor(accent)
                 dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), dp(560))
             }
         }
