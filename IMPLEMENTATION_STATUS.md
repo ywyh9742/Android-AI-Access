@@ -299,3 +299,5 @@ Reuse decisions:
 - In-flight markers now include the originating session ID; late workers and timeout callbacks from an older session cannot overwrite a newer session's provider result or disconnect its active connections. Destroyed activities also stop persisting late results, leaving a conservative unknown-outcome marker for the next recovery.
 
 - The native-center preview and AI-capability preview now use the same app-owned TTS engine as local AI and the paired agent; duplicate Activity-owned TTS instances were removed. Initialization callbacks are bounded to eight waiters and a 12-second timeout, with failure surfaced to the UI rather than hanging indefinitely.
+
+- TTS initialization failures and the 12-second timeout are written to the local audit trail. The shared engine's initialization callbacks are generation-guarded so late callbacks after timeout/shutdown cannot resurrect a stale engine.
