@@ -197,7 +197,7 @@ class CollaborationActivity : Activity() {
         activeStage = "SECOND_ROUND"
         persistSession()
         val first = outputs.toMap()
-        val usable = first.filterValues { !it.startsWith("调用失败：") && !it.startsWith("调用超时：") }
+        val usable = first.filterValues { !isUnusableResponse(it) }
         if (usable.size < 2) {
             activeStage = "COMPLETED"
             persistSession()
