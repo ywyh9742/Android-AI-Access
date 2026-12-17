@@ -149,8 +149,8 @@ class MainActivity:Activity() {
    addView(label("本软件是面向开发者、研究人员及具备相关技术能力使用者的专业工具，并非面向普通消费者设计。",14f,muted))
    addView(label("首次使用前，请先打开并阅读用户协议。阅读后返回此页面，方可同意并进入软件。",14f,primary))
    button("查看用户协议",accent) { buildAgreementDocument() }
-   button("同意并继续",Color.rgb(54,73,105),enabled=false) { }
-   button("不同意并退出",Color.rgb(75,91,116)) { finish() }
+   button("同意并继续",accent,enabled=false) { }
+   button("不同意并退出",panel) { finish() }
   }
  }
  private fun buildAgreementDocument() {
@@ -158,7 +158,7 @@ class MainActivity:Activity() {
   root.addView(label("用户协议与免责声明",23f,primary,true))
   root.addView(label("FAAR（Feiyu Android Agent Runtime）是一款将 Android 部分原生功能接入 AI 的专业技术应用，面向开发者、研究人员及具备相关技术能力的使用者。它把屏幕感知、无障碍界面信息、蓝牙数据和设备状态等能力，通过受权限控制的接口提供给 AI，使 AI 能在用户授权范围内理解设备上下文并调用相应功能。\n\n一、使用者责任\n使用者应自行了解软件功能，并对自己的安装、配置、授权、部署及实际使用行为负责。使用者必须确保其行为符合所在地法律法规、设备所有者授权及相关平台规则。\n\n二、自动化与 AI 风险\nAI 模型可能产生错误判断或不适当的操作指令。使用者应自行评估并监督自动化操作，对通过本软件发起的点击、滑动、输入及其他设备操作负责。请勿在未经监督的情况下将本软件用于可能造成重大损失或不可逆后果的场景。\n\n三、权限与隐私\n屏幕采集及无障碍控制需要使用者主动授予 Android 系统权限。使用者应确保已取得必要授权，并妥善处理屏幕画面、个人信息、凭据及其他数据。配对密钥不得泄露给不可信对象。\n\n四、第三方组件\nAI 模型、连接器、插件及外部服务可能由第三方独立提供和维护。使用者应自行核实来源、许可、权限及安全性。项目发布者不控制第三方组件的行为、服务可用性或其输出结果。\n\n五、软件现状与责任边界\n本项目按现状提供，可能存在错误、中断或与特定设备、系统版本及第三方服务不兼容的情况。项目发布者不对使用者自行部署、修改、组合或超出项目控制范围的使用结果作出保证。适用法律不允许排除或限制的责任不受本条影响。\n\n六、禁止用途\n不得利用本软件侵犯他人隐私、未经授权控制设备、规避安全措施、破坏服务或从事其他违法活动。\n\n继续使用即表示你确认已阅读并理解本协议。若不同意，请退出软件。",14f,primary))
   button("我已阅读，返回",accent) { agreementViewed=true; buildAgreementGateAfterReading() }
-  button("返回并退出",Color.rgb(75,91,116)) { finish() }
+  button("返回并退出",panel) { finish() }
  }
  private fun buildAgreementGateAfterReading() {
   newRoot()
@@ -167,7 +167,7 @@ class MainActivity:Activity() {
   card {
    addView(label("用户协议",20f,primary,true))
    addView(label("已打开用户协议。请确认你已阅读并同意全部条款。",14f,muted))
-   button("再次查看用户协议",Color.rgb(54,73,105)) { buildAgreementDocument() }
+   button("再次查看用户协议",accent) { buildAgreementDocument() }
    button("同意并继续",accent) {
     if(agreementViewed) {
      getSharedPreferences("faar_legal",Context.MODE_PRIVATE).edit().putString("accepted_version",agreementVersion).apply()
@@ -177,7 +177,7 @@ class MainActivity:Activity() {
      mainHandler.post(previewLoop)
     }
    }
-   button("不同意并退出",Color.rgb(75,91,116)) { finish() }
+   button("不同意并退出",panel) { finish() }
   }
  }
  private fun buildDashboard() {
@@ -197,7 +197,7 @@ class MainActivity:Activity() {
   card {
    addView(label("设置",18f,primary,true))
    addView(label("常规选项与开发者功能入口。",13f,muted))
-   button("打开设置",Color.rgb(54,73,105)) { buildSettings() }
+   button("打开设置",accent) { buildSettings() }
   }
   card {
    addView(label("运行总览",18f,primary,true))
@@ -212,7 +212,7 @@ class MainActivity:Activity() {
     val manager=getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
     startActivityForResult(manager.createScreenCaptureIntent(),requestCode)
    }
-   button("停止视频与控制桥",Color.rgb(75,91,116)) {
+   button("停止视频与控制桥",panel) {
     stopService(Intent(this@MainActivity,ProjectionService::class.java)); previewImage.setImageDrawable(null); previewText.text="屏幕视频已停止。"; refreshStatus()
    }
   }
@@ -242,7 +242,7 @@ class MainActivity:Activity() {
     setTextIsSelectable(true)
    }
    addView(pairingTokenText)
-   button("复制配对密钥",Color.rgb(54,73,105)) {
+   button("复制配对密钥",accent) {
     val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
     clipboard.setPrimaryClip(ClipData.newPlainText("FAAR pairing token",pairingTokenText.text))
     statusText.text="配对密钥已复制。请在重装前保存好它。"
@@ -258,7 +258,7 @@ class MainActivity:Activity() {
     setSelectAllOnFocus(true)
    }
    addView(pairingTokenInput,LinearLayout.LayoutParams(-1,-2))
-   button("导入并保留旧配对",Color.rgb(54,73,105)) {
+   button("导入并保留旧配对",accent) {
     val imported=pairingTokenInput.text.toString().trim()
     if(PairingStore.importToken(this@MainActivity,imported)) {
      pairingTokenText.text=imported.lowercase()
@@ -273,7 +273,7 @@ class MainActivity:Activity() {
   card {
    addView(label("运行说明",18f,primary,true))
    addView(label("无需 Root、ADB、Shizuku 或开发者选项。屏幕捕获每次启动均需系统确认。",13f,muted))
-   button("刷新状态",Color.rgb(54,73,105)) { refreshStatus() }
+   button("刷新状态",accent) { refreshStatus() }
   }
   setContentView(scroll)
   scroll.setOnApplyWindowInsetsListener { view, insets ->
@@ -330,7 +330,7 @@ class MainActivity:Activity() {
     buildSettings()
    }
    if(prefs.getBoolean("developer_mode",false)) {
-    buttonIn(this,"进入开发者中心",Color.rgb(54,73,105)) { buildDeveloperMode() }
+    buttonIn(this,"进入开发者中心",accent) { buildDeveloperMode() }
    }
   }
   button("返回 FAAR 首页",accent) { buildDashboard() }
@@ -380,7 +380,7 @@ class MainActivity:Activity() {
   button("返回设置",accent) { buildSettings() }
  }
  private fun developerEntry(target:LinearLayout,title:String,description:String) {
-  buttonIn(target,title+"  ›",Color.rgb(54,73,105)) { buildDeveloperDetail(title,description) }
+  buttonIn(target,title+"  ›",accent) { buildDeveloperDetail(title,description) }
  }
  private fun buildDeveloperDetail(title:String,description:String) {
   newRoot()
@@ -438,18 +438,18 @@ class MainActivity:Activity() {
   card {
    addView(label("中国大陆 · 优先",17f,primary,true))
    aiProviders.filter { it.region=="中国大陆" }.forEach { p ->
-    buttonIn(this,p.name+"  ·  "+p.protocol,Color.rgb(54,73,105)) { buildProviderConfig(p) }
+    buttonIn(this,p.name+"  ·  "+p.protocol,accent) { buildProviderConfig(p) }
    }
   }
   card {
    addView(label("国际服务 · 需自行确认网络可达",17f,primary,true))
    aiProviders.filter { it.region=="国际服务" }.forEach { p ->
-    buttonIn(this,p.name,Color.rgb(54,73,105)) { buildProviderConfig(p) }
+    buttonIn(this,p.name,accent) { buildProviderConfig(p) }
    }
   }
   card {
    addView(label("自定义与本地模型",17f,primary,true))
-   buttonIn(this,"自定义 OpenAI 兼容接口",Color.rgb(54,73,105)) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
+   buttonIn(this,"自定义 OpenAI 兼容接口",accent) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
    addView(label("本机 Ollama 等 OpenAI 兼容服务可使用 http://127.0.0.1:11434/v1，localhost 自定义端点可不填 API Key；远程服务必须使用 HTTPS 并配置密钥。请勿将无认证的本地推理端口暴露到公网。",12f,muted))
   }
   button("返回 FAAR 首页",accent) { buildDashboard() }
@@ -489,7 +489,7 @@ class MainActivity:Activity() {
     card {
      addView(label("模型发现",15f,primary,true))
      addView(label("从服务商的模型目录接口读取可用模型 ID，不会保存或显示 API Key。",12f,muted))
-     buttonIn(this,"测试连接并获取模型列表",Color.rgb(54,73,105)) {
+     buttonIn(this,"测试连接并获取模型列表",accent) {
       val endpoint=base.text.toString().trim()
       val secret=key.text.toString().ifBlank { savedKey }
       if(endpoint.isBlank()) {
@@ -532,11 +532,11 @@ class MainActivity:Activity() {
   card {
    addView(label("API Key",15f,primary,true))
    addView(label("前往模型厂商获取 API Key，再返回这里填写。",12f,muted))
-   if(p.consoleUrl.isNotBlank()) buttonIn(this,"前往厂商获取 API Key",Color.rgb(54,73,105)) {
+   if(p.consoleUrl.isNotBlank()) buttonIn(this,"前往厂商获取 API Key",accent) {
     try { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(p.consoleUrl))) }
     catch(_:Exception) { statusTextOrToast("无法打开浏览器") }
    }
-   buttonIn(this,"删除本机保存的密钥",Color.rgb(75,91,116)) {
+   buttonIn(this,"删除本机保存的密钥",panel) {
     AiProviderStore.remove(this@MainActivity,p.id)
     statusTextOrToast("已删除本机保存的密钥")
    }
@@ -568,7 +568,7 @@ class MainActivity:Activity() {
   target.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; textSize=14f; setPadding(dp(12),dp(5),dp(12),dp(5)); setTextColor(primary); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(13).toFloat() }; setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; textSize=14f; setPadding(dp(12),dp(5),dp(12),dp(5)); setTextColor(FaarAppearance.contentColorFor(color)); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(13).toFloat() }; setOnClickListener { action() } }
   root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this@MainActivity).apply {
