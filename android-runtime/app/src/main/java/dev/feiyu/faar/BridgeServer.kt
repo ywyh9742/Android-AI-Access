@@ -177,6 +177,8 @@ class BridgeServer private constructor(private val context: Context) {
                 .put("commandBridge", isRunning())
                 .put("accessibility", FaarAccessibilityService.active != null)
                 .put("automationAllowed", automationAllowed())
+                .put("automationConsentEnabled", automationConsentEnabled())
+                .put("automationBlockReason", automationBlockReason().orEmpty())
                 .put("videoPort", 18765)
                 .put("commandPort", PORT)
                 .put("masterEnabled", masterEnabled())
@@ -217,9 +219,9 @@ class BridgeServer private constructor(private val context: Context) {
                     .put("readOnly", true)
             }
             "tap" -> {
-                if (!automationAllowed()) {
-                    return JSONObject().put("ok", false).put("error", "user_consent_required")
-                        .put("message", "Enable paired-client automation in FAAR device settings first.")
+                automationBlockReason()?.let { reason ->
+                    return JSONObject().put("ok", false).put("error", reason)
+                        .put("message", automationBlockMessage(reason))
                 }
                 val x = request.optDouble("x", Double.NaN).toFloat()
                 val y = request.optDouble("y", Double.NaN).toFloat()
@@ -265,9 +267,27 @@ class BridgeServer private constructor(private val context: Context) {
             prefs.getBoolean("allow_paired_ble_export", false)
     }
 
-    private fun automationAllowed(): Boolean = masterEnabled() && highPrivilegeEnabled() &&
+    private fun automationConsentEnabled(): Boolean = masterEnabled() && highPrivilegeEnabled() &&
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
             .getBoolean("allow_paired_automation", false)
+
+    private fun automationBlockReason(): String? = when {
+        !masterEnabled() -> "runtime_master_disabled"
+        !highPrivilegeEnabled() -> "high_privilege_mode_required"
+        !context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("allow_paired_automation", false) -> "user_consent_required"
+        FaarAccessibilityService.active == null -> "accessibility_not_enabled"
+        else -> null
+    }
+
+    private fun automationAllowed(): Boolean = automationBlockReason() == null
+
+    private fun automationBlockMessage(reason: String): String = when (reason) {
+        "runtime_master_disabled" -> "Enable the FAAR runtime master switch first."
+        "high_privilege_mode_required" -> "Unlock FAAR high-privilege mode first."
+        "accessibility_not_enabled" -> "Enable FAAR AccessibilityService in Android Settings first."
+        else -> "Enable paired-client touch authorization in FAAR settings first."
+    }
 
     private fun highPrivilegeEnabled(): Boolean =
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
