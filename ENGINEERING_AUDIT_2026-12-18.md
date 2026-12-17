@@ -62,7 +62,7 @@ Scope: follow-up source review and targeted fixes on `feature/faar-android-runti
 3. Exercise accessibility-service revocation and gesture timeout behavior on an Android emulator/device.
 4. Verify Android Keystore migration and imported-token continuity on a real upgrade path.
 5. Review the legacy `FaarHomeActivity`: the primary launcher is `FaarControlCenterActivity`, and the older workspace remains in the project/manifest. It has not been deleted or silently redirected.
-6. Collaboration implementation remains in the project, but its entry is not part of the primary control-center navigation. Design a dedicated entry before exposing it again; do not place it inside AI connection or ordinary chat.
+6. Collaboration implementation remains separate from AI connection and ordinary chat, and is exposed through a dedicated home-dashboard workspace card. Its execution/history remains owned by CollaborationActivity.
 
 ## Preservation rules
 
