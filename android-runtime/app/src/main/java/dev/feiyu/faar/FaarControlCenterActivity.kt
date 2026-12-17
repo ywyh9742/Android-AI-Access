@@ -258,14 +258,14 @@ class FaarControlCenterActivity : Activity() {
         masterCard.addView(masterToggle)
         content.addView(masterCard, itemParams())
         section("当前状态", "只显示运行情况，不要求你按固定步骤操作")
-        statusRow("原生设备数据", true, "电量、温度、内存、存储与网络")
-        statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权") {
+        statusRow("原生设备数据", true, "电量、温度、内存、存储与网络", "可用")
+        statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权", if (ProjectionService.isRunning) "可用" else "未连接") {
             startActivity(Intent(this, MainActivity::class.java))
         }
-        statusRow("无障碍交互", FaarAccessibilityService.active != null, "用于读取可访问的界面结构，并在你授权后执行点击与滑动") {
+        statusRow("无障碍交互", FaarAccessibilityService.active != null, "用于读取可访问的界面结构，并在你授权后执行点击与滑动", if (FaarAccessibilityService.active != null) "可用" else "需要授权") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        statusRow("AI 服务", hasAi(), "连接模型后，AI 可在授权范围内读取 FAAR 提供的 Android 设备上下文并调用已开放能力") { page = "ai"; render() }
+        statusRow("AI 服务", hasAi(), "连接模型后，AI 可在授权范围内读取 FAAR 提供的 Android 设备上下文并调用已开放能力", if (hasAi()) "可用" else "未连接") { page = "ai"; render() }
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
     }
 
@@ -430,19 +430,19 @@ class FaarControlCenterActivity : Activity() {
 
     private fun settingsPanel() {
         section("权限管理", "选择需要使用的能力，查看状态并前往 Android 授权。")
-        statusRow("Android 权限管理", false, "打开系统设置，管理 FAAR 的权限") { openAppSettings() }
-        statusRow("无障碍服务", FaarAccessibilityService.active != null, "管理界面结构读取及点击、滑动权限") {
+        statusRow("Android 权限管理", true, "打开系统设置，管理 FAAR 的权限", "可用") { openAppSettings() }
+        statusRow("无障碍服务", FaarAccessibilityService.active != null, "管理界面结构读取及点击、滑动权限", if (FaarAccessibilityService.active != null) "可用" else "需要授权") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         statusRow("通知权限", Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED,
-            "管理运行通知") {
+            "管理运行通知", if (Build.VERSION.SDK_INT < 33 || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) "可用" else "需要授权") {
             if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) else openAppSettings()
         }
         statusRow("后台运行", Build.VERSION.SDK_INT < 23 ||
             (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName),
-            "查看电池优化设置") {
+            "查看电池优化设置", if (Build.VERSION.SDK_INT < 23 || (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)) "可用" else "需要授权") {
             startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
         section("AI 操作权限", "先解锁自主操作模式，再分别授权具体能力。")
@@ -699,7 +699,7 @@ class FaarControlCenterActivity : Activity() {
         content.addView(row, itemParams())
     }
 
-    private fun statusRow(title: String, ready: Boolean, detail: String, click: (() -> Unit)? = null) {
+    private fun statusRow(title: String, ready: Boolean, detail: String, stateLabel: String? = null, click: (() -> Unit)? = null) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(11), dp(14), dp(11))
@@ -712,7 +712,7 @@ class FaarControlCenterActivity : Activity() {
         }
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         top.addView(label(title, 13f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
-        top.addView(label(if (ready) "● 已连接" else "○ 未连接", 10f, if (ready) green else accent, true))
+        top.addView(label(stateLabel ?: if (ready) "● 可用" else "○ 未连接", 10f, if (ready) green else accent, true))
         row.addView(top)
         row.addView(label(detail, 10f, muted))
         if (click != null) row.addView(label("查看  →", 10f, accent, true))
