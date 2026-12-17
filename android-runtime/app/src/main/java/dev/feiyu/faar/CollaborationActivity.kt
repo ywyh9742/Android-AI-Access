@@ -73,9 +73,13 @@ class CollaborationActivity : Activity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         applyPalette()
-        val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
-        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(22,24,22,34) }
-        scroll.addView(root); setContentView(scroll)
+        val gutter=dp(FaarAppearance.horizontalGutterDp(this))
+        val maxWidth=FaarAppearance.contentMaxWidthDp(this)
+        val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
+        root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(20),gutter,dp(28)) }
+        val rootWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
+        scroll.addView(root,ScrollView.LayoutParams(rootWidth,-2).apply { if(rootWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
+        setContentView(scroll)
         scroll.setOnApplyWindowInsetsListener { view, insets ->
             val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
                 insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
@@ -108,7 +112,7 @@ class CollaborationActivity : Activity() {
             hint="例如：设计一个低成本、可落地的开源工具方案"
             setTextColor(primary); setHintTextColor(muted)
             setBackgroundColor(panel); minLines=4; gravity=android.view.Gravity.TOP
-            setPadding(20,16,20,16)
+            setPadding(dp(16),dp(14),dp(16),dp(14))
         }
         root.addView(task,LinearLayout.LayoutParams(-1,-2))
         runButton=Button(this).apply {
@@ -486,12 +490,13 @@ class CollaborationActivity : Activity() {
     private fun render(map:Map<String,String>)=map.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
     private fun addText(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this).apply {
         text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,android.graphics.Typeface.BOLD)
-        setPadding(0,10,0,10); root.addView(this)
+        setPadding(0,dp(10),0,dp(10)); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
         val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(primary); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
+    private fun dp(value:Int)=(value*resources.displayMetrics.density).toInt()
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
     override fun onDestroy() {
         persistSession()
