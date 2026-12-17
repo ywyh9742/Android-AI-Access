@@ -102,7 +102,14 @@ object BlueSharkEvidenceAnalyzer {
         line("GATT 特征映射（最多 60）：", gattRows.take(60).joinToString(" | "))
         line("特征属性计数：", properties)
         line("UUID 清单（最多 200）：", uuidSet.take(200).joinToString(", "))
-        line("连接事实：", listOf("MTU=${connection.optInt("negotiatedMtu", -1).takeIf { it > 0 } ?: "?"}", "pairing=${connection.opt("pairingRequired") ?: "?"}", "idleDisconnectMs=${connection.optLong("idleDisconnectMs", -1).takeIf { it >= 0 } ?: "?"}", "minInterCommandMs=${connection.optLong("minInterCommandMs", -1).takeIf { it >= 0 } ?: "?"}", "maxObservedResponseMs=${connection.optLong("maxObservedResponseMs", -1).takeIf { it >= 0 } ?: "?"}", "writeWithoutResponseVerified=${connection.optBoolean("writeWithoutResponseVerified", false)}", "connectAttempts=${connection.optJSONArray("connectAttempts")?.length() ?: 0}").joinToString("; "))
+        val reconnectSamples = connection.optJSONArray("reconnectSamplesMs") ?: JSONArray()
+        val connectAttempts = connection.optJSONArray("connectAttempts") ?: JSONArray()
+        val successfulConnects = (0 until minOf(connectAttempts.length(), 200)).count { connectAttempts.optJSONObject(it)?.optBoolean("success", false) == true }
+        val failedConnects = (0 until minOf(connectAttempts.length(), 200)).count { connectAttempts.optJSONObject(it)?.optBoolean("success", false) == false }
+        val reconnectValues = (0 until minOf(reconnectSamples.length(), 100)).mapNotNull { reconnectSamples.optLong(it).takeIf { value -> value >= 0 } }
+        line("重连耗时样本(min/avg/max)：", if (reconnectValues.isEmpty()) "?" else "${reconnectValues.minOrNull()}/${reconnectValues.average().toInt()}/${reconnectValues.maxOrNull()} ms")
+        line("连接尝试：", "success=$successfulConnects failed=$failedConnects")
+        line("连接事实：", listOf("MTU=${connection.optInt("negotiatedMtu", -1).takeIf { it > 0 } ?: "?"}", "pairing=${connection.opt("pairingRequired") ?: "?"}", "idleDisconnectMs=${connection.optLong("idleDisconnectMs", -1).takeIf { it >= 0 } ?: "?"}", "minInterCommandMs=${connection.optLong("minInterCommandMs", -1).takeIf { it >= 0 } ?: "?"}", "maxObservedResponseMs=${connection.optLong("maxObservedResponseMs", -1).takeIf { it >= 0 } ?: "?"}", "preferredWriteType=${connection.optString("preferredWriteType", "?")}", "writeWithoutResponseVerified=${connection.optBoolean("writeWithoutResponseVerified", false)}", "txPhy=${connection.opt("txPhy") ?: "?"}", "rxPhy=${connection.opt("rxPhy") ?: "?"}").joinToString("; "))
         val eventCounts = sortedMapOf<String, Int>()
         val sourceCounts = sortedMapOf<String, Int>()
         val directionCounts = sortedMapOf<String, Int>()
