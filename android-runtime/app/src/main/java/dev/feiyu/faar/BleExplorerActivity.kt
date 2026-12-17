@@ -107,17 +107,17 @@ class BleExplorerActivity : Activity() {
         root.addView(Button(this).apply { text = "返回"; setOnClickListener { finish() } })
         setContentView(root)
         root.setOnApplyWindowInsetsListener { view, insets ->
-            val safe = if (Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
-            } else {
-                @Suppress("DEPRECATION")
-                android.graphics.Insets.of(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
-            }
             val maxWidth = FaarAppearance.contentMaxWidthDp(this@BleExplorerActivity)
             val extra = if (maxWidth == Int.MAX_VALUE) 0 else ((resources.configuration.screenWidthDp - maxWidth).coerceAtLeast(0) / 2)
             val side = dp(extra)
-            view.setPadding(maxOf(gutter + side, safe.left), safe.top, maxOf(gutter + side, safe.right), safe.bottom)
+            if (Build.VERSION.SDK_INT >= 30) {
+                val safe = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                view.setPadding(maxOf(gutter + side, safe.left), safe.top, maxOf(gutter + side, safe.right), safe.bottom)
+            } else {
+                @Suppress("DEPRECATION")
+                view.setPadding(maxOf(gutter + side, insets.systemWindowInsetLeft), insets.systemWindowInsetTop,
+                    maxOf(gutter + side, insets.systemWindowInsetRight), insets.systemWindowInsetBottom)
+            }
             insets
         }
         root.requestApplyInsets()
