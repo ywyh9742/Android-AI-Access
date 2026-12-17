@@ -407,7 +407,7 @@ class CollaborationActivity : Activity() {
             val stream=if(code in 200..299) conn.inputStream else conn.errorStream
                 ?: throw IllegalStateException("服务商没有返回错误详情")
             val response=readBounded(stream,MAX_RESPONSE_BYTES)
-            if(code !in 200..299) throw IllegalStateException("HTTP $code："+response.take(500))
+            if(code !in 200..299) throw IllegalStateException(AiRequestFailureClassifier.message(code, conn.getHeaderField("Retry-After"), response, p.key))
             val parsed = JSONObject(response)
             if (gemini) {
                 GeminiApi.text(GeminiApi.candidateContent(parsed))
