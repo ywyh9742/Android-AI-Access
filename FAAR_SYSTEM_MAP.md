@@ -41,7 +41,7 @@ The internal capability bus is the authority for Android capability availability
 
 - **原生能力中心**: live device snapshot and Android system settings entry points.
 - **权限与授权**: Accessibility state, MediaProjection session state, battery exemption status, paired automation consent and paired voice consent.
-- **AI 能力中心**: model configuration, multi-AI collaboration and the system TTS expression capability. Third-party TTS providers are explicitly marked as pending.
+- **AI 能力中心**: model configuration, approved Android context, native capability tool calls, and system TTS output. Third-party TTS providers are explicitly marked as pending.
 - **AI 活动记录**: local bounded audit trail for AI chat requests and authenticated paired-agent commands.
 
 ## Audit privacy and coverage
