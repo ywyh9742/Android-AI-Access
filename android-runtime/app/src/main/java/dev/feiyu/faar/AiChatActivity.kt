@@ -411,7 +411,7 @@ class AiChatActivity : Activity() {
         val requestHistory = JSONArray(history.toString())
         worker.execute {
             val answer = try { requestModel(id, base, model, key, requestHistory, files.filter { it.imageBytes != null }) }
-            catch (e: Exception) { "请求失败：${e.message ?: "未知错误"}" }
+            catch (e: Exception) { if (e is java.io.IOException) "请求失败：" + AiRequestFailureClassifier.networkMessage(e) else "请求失败：${e.message ?: "未知错误"}" }
             try {
                 val auditResult = if (answer.startsWith("请求失败：") && (answer.contains("180-second deadline") || answer.contains("SocketTimeoutException") || answer.contains("timed out", ignoreCase = true))) "TIMED_OUT" else if (answer.startsWith("请求失败：")) "失败" else "完成"
                 AuditLog.record(this, names[id] ?: id, "模型对话", auditResult, "模型：$model")
