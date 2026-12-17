@@ -167,7 +167,8 @@ class NativeCapabilityBus(
     }
 
     /** Re-discover all adapters atomically without holding the registry lock during platform calls. */
-    fun refresh(): List<CapabilityRuntimeState> = mutationLock.withLock {
+    fun refresh(): List<CapabilityRuntimeState> {
+        return mutationLock.withLock {
         val registrations = lock.read {
             adapters.toSortedMap().map { (id, adapter) ->
                 Triple(id, adapter, executionLocks[id]
@@ -222,6 +223,7 @@ class NativeCapabilityBus(
                 generation++
                 immutableStates(states.values)
             }
+        }
         }
     }
 
