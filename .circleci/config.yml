@@ -21,14 +21,19 @@ jobs:
             test -d "$ANDROID_HOME/platforms/android-36"
             test -d "$ANDROID_HOME/build-tools/36.0.0"
       - run:
-          name: Test APK reverse-engineering bridge
-          command: python3 -m unittest discover -s tools/androguard-mcp-bridge -p 'test_*.py'
-      - run:
-          name: Run Android unit tests, lint, and debug APK build
+          name: Run bridge tests and Android verification
           command: |
+            set +e
+            python3 -m unittest -v discover -s tools/androguard-mcp-bridge -p 'test_*.py'
+            bridge_status=$?
             cd android-runtime
             chmod +x gradlew
             ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+            android_status=$?
+            if [ "$bridge_status" -ne 0 ] || [ "$android_status" -ne 0 ]; then
+              echo "Bridge tests exit: $bridge_status; Android verification exit: $android_status"
+              exit 1
+            fi
           no_output_timeout: 20m
       - save_cache:
           key: faar-gradle-v1-{{ checksum "android-runtime/gradle/wrapper/gradle-wrapper.properties" }}-{{ checksum "android-runtime/app/build.gradle.kts" }}
