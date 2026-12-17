@@ -43,6 +43,8 @@ Scope: follow-up source review and targeted fixes on `feature/faar-android-runti
    - Authorization wording now distinguishes per-action local-AI approval from persistent paired-client touch consent.
    - System map and native capability documentation reflect the current AI connection/chat separation.
 
+- Disabling high-privilege mode now revokes all dependent one-shot/persistent grants (paired touch, paired voice, paired BLE export and local-AI intents), so re-enabling high privilege cannot silently reactivate previously granted operations.
+
 ## Current verification state
 
 - Current pipeline definition: `.buildkite/pipeline.yml`.
