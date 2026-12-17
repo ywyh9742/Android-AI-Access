@@ -484,28 +484,11 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun aiPanel() {
-        section("AI 接入", "连接你选择的模型服务，管理 API 地址、模型和密钥。")
-        card(if (hasAi()) "管理 AI 接入" else "配置 AI 服务", "选择任意兼容的模型服务商，或接入自建、本地及企业模型；FAAR 不绑定单一 AI 厂商。") {
+        section("AI 接入", "仅管理模型服务连接：服务商、API 地址、模型 ID 与密钥。")
+        card(if (hasAi()) "管理模型连接" else "添加模型服务", "接入任意兼容 API、自建网关或本地模型；FAAR 不绑定单一 AI 厂商。") {
             startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
         }
-        consentRow(
-            "允许本机 AI 启动应用与打开系统设置",
-            "需同时开启 FAAR 总开关与高权限模式。仅允许模型请求启动指定应用或打开受支持的设置页；每次执行前都会显示具体目标并等待你确认。",
-            "allow_ai_intents",
-            getSharedPreferences("faar_settings", MODE_PRIVATE)
-        )
-        card("AI 聊天", "使用已配置模型分析设备状态，并在你授权后请求受控的应用或设置操作") {
-            startActivity(Intent(this, AiChatActivity::class.java))
-        }
-        section("AI 工具", "使用模型对话或多 AI 协作。")
-        card("多 AI 协作", "让多个模型分别分析并交叉检查结果") {
-            startActivity(Intent(this, CollaborationActivity::class.java))
-        }
-        card("AI 连接设置", "管理服务商、模型与连接参数") {
-            startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
-        }
-        section("数据与隐私", "发送到外部模型的内容由你选择的服务商处理。")
-        hint("屏幕画面或文本只有在你主动发起相关功能时才会被发送。发送前请留意密码、验证码、支付信息和他人隐私。")
+        hint("此页面只负责 AI 服务连接配置。聊天记录、屏幕采集、设备权限和自动化操作均不属于 AI 接入设置。")
     }
 
     private fun settingsPanel() {
