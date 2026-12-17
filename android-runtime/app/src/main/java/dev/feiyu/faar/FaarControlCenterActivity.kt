@@ -53,7 +53,10 @@ class FaarControlCenterActivity : Activity() {
         super.onResume()
         applyAppearance()
         applyImmersiveMode()
-        if (::content.isInitialized && legalAccepted()) render()
+        if (::content.isInitialized && legalAccepted()) {
+            NativeCapabilityRuntime.refresh()
+            render()
+        }
     }
 
     private fun legalAccepted(): Boolean =
@@ -230,7 +233,7 @@ class FaarControlCenterActivity : Activity() {
     private fun nativePanel() {
         section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
         val bus = NativeCapabilityRuntime.initialize(this)
-        val states = NativeCapabilityRuntime.refresh()
+        val states = bus.snapshot()
         val refreshStatus = NativeCapabilityRuntime.refreshStatus()
         val refreshAction = Button(this).apply {
             text = if (refreshInProgress) "正在重新检测…" else "重新检测原生能力"
