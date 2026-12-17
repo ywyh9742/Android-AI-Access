@@ -279,7 +279,7 @@ class FaarHomeActivity : Activity() {
    orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15)
   }
   panel.addView(t("配对客户端自动化授权",14f,white,true))
-  panel.addView(t("默认关闭。开启后，已通过配对密钥认证的本机 AI 客户端可以直接执行点击与滑动，不再逐次弹出确认。请只配对可信客户端。",11f,muted))
+  panel.addView(t("默认关闭。开启后，持有配对密钥的本机客户端可在授权期间直接点击与滑动，不会逐次弹窗；还需要 FAAR 总开关、高权限模式和 Android 无障碍服务同时启用。请只授权可信客户端。",11f,muted))
   val toggle=android.widget.Switch(this).apply {
    text="允许免逐次确认的自动控制"
    textSize=13f; setTextColor(white); isChecked=enabled
@@ -368,8 +368,11 @@ class FaarHomeActivity : Activity() {
   card("应用权限详情","查看麦克风、通知等 Android 应用权限","APP SETTINGS"){openAppSettings()}
   section("FAAR 内部授权","这些开关只控制已配对 Agent 的调用范围")
   automationConsent()
-  val voiceEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("allow_paired_voice",false)
-  status("已配对 Agent 语音调用",voiceEnabled)
+  val voicePrefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  val voiceEnabled=voicePrefs.getBoolean("allow_paired_voice",false)
+  val voiceEffective=voiceEnabled && voicePrefs.getBoolean("runtime_master_enabled",false) && voicePrefs.getBoolean("high_privilege_mode",false)
+  status("配对 Agent 语音输出",voiceEffective)
+  info("语音授权",if(voiceEffective) "FAAR 总开关、高权限模式和语音单项授权均已开启。" else "实际调用需要同时开启 FAAR 总开关、高权限模式和语音单项授权。")
   card("管理语音调用授权","在 AI 能力中心开启或关闭远程语音输出","AI VOICE"){show("ai_capabilities")}
   section("授权原则","授权不等于正在使用")
   info("系统授权","由 Android 管理；FAAR 只能读取状态并引导用户进入系统设置。")
