@@ -110,7 +110,7 @@ class FaarControlCenterActivity : Activity() {
         window.navigationBarColor = bg
         val immersive = getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("immersive_console", true)
         if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(true)
+            window.setDecorFitsSystemWindows(false)
             window.insetsController?.let { controller ->
                 controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
                 if (immersive) controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
@@ -144,10 +144,23 @@ class FaarControlCenterActivity : Activity() {
             setPadding(dp(20), dp(20), dp(20), dp(8))
         }
         shell.setOnApplyWindowInsetsListener { view, insets ->
-            val cutoutTop = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetTop ?: 0 else 0
-            val cutoutLeft = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0
-            val cutoutRight = if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0
-            view.setPadding(maxOf(dp(20), cutoutLeft), maxOf(dp(18), cutoutTop + dp(10)), maxOf(dp(20), cutoutRight), dp(8))
+            val safe = if (Build.VERSION.SDK_INT >= 30) {
+                insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            } else {
+                @Suppress("DEPRECATION")
+                android.graphics.Insets.of(
+                    maxOf(insets.systemWindowInsetLeft, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0),
+                    maxOf(insets.systemWindowInsetTop, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetTop ?: 0 else 0),
+                    maxOf(insets.systemWindowInsetRight, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0),
+                    insets.systemWindowInsetBottom
+                )
+            }
+            view.setPadding(
+                maxOf(dp(20), safe.left),
+                maxOf(dp(18), safe.top + dp(10)),
+                maxOf(dp(20), safe.right),
+                maxOf(dp(8), safe.bottom)
+            )
             insets
         }
         val header = LinearLayout(this).apply {
@@ -469,23 +482,63 @@ class FaarControlCenterActivity : Activity() {
             isFocusable = true
             setOnClickListener {
                 val styles = FaarAppearance.styles
-                val selected = styles.indexOfFirst { it.id == current.id }.coerceAtLeast(0)
-                android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
+                val list = LinearLayout(this@FaarControlCenterActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(dp(12), dp(4), dp(12), dp(8))
+                }
+                val scroll = ScrollView(this@FaarControlCenterActivity).apply {
+                    addView(list)
+                    isFillViewport = false
+                }
+                val dialog = android.app.AlertDialog.Builder(this@FaarControlCenterActivity)
                     .setTitle("选择界面风格")
-                    .setSingleChoiceItems(styles.map { it.title }.toTypedArray(), selected) { dialog, which ->
-                        getSharedPreferences("faar_settings", MODE_PRIVATE).edit().putString("ui_style", styles[which].id).apply()
-                        dialog.dismiss()
-                        applyAppearance()
-                        render()
+                    .setView(scroll)
+                    .setNegativeButton("关闭", null)
+                    .create()
+                styles.forEach { style ->
+                    val item = LinearLayout(this@FaarControlCenterActivity).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER_VERTICAL
+                        setPadding(dp(10), dp(9), dp(10), dp(9))
+                        isClickable = true
+                        isFocusable = true
+                        background = if (style.id == current.id) rounded(surfaceAlt, 12) else null
+                        setOnClickListener {
+                            getSharedPreferences("faar_settings", MODE_PRIVATE).edit()
+                                .putString("ui_style", style.id).apply()
+                            dialog.dismiss()
+                            applyAppearance()
+                            applyImmersiveMode()
+                            render()
+                        }
                     }
-                    .setNegativeButton("取消", null)
-                    .show()
+                    val swatches = LinearLayout(this@FaarControlCenterActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        gravity = Gravity.CENTER
+                    }
+                    swatches.addView(View(this@FaarControlCenterActivity).apply {
+                        background = rounded(style.accent, 7)
+                    }, LinearLayout.LayoutParams(dp(34), dp(22)))
+                    swatches.addView(View(this@FaarControlCenterActivity).apply {
+                        background = rounded(surfaceAlt, 5)
+                    }, LinearLayout.LayoutParams(dp(34), dp(7)).apply { topMargin = dp(3) })
+                    item.addView(swatches)
+                    item.addView(label(style.title, 12f, white, style.id == current.id),
+                        LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
+                    item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 10f,
+                        if (style.id == current.id) accent else muted, true))
+                    list.addView(item, LinearLayout.LayoutParams(-1, -2))
+                }
+                dialog.show()
+                dialog.window?.setLayout((resources.displayMetrics.widthPixels * 0.88f).toInt(), dp(560))
             }
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label(current.title, 13f, white, true))
-        labels.addView(label("50 种设计风格 · 点击更换", 10f, muted))
+        labels.addView(label("50 种设计风格 · 每项均显示配色预览", 10f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(View(this).apply { background = rounded(current.accent, 8) },
+            LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(10) })
         row.addView(label("更换  →", 11f, accent, true))
         content.addView(row, itemParams())
     }
@@ -502,6 +555,7 @@ class FaarControlCenterActivity : Activity() {
             setOnClickListener {
                 getSharedPreferences("faar_settings", MODE_PRIVATE).edit().putString("appearance", value).apply()
                 applyAppearance()
+                applyImmersiveMode()
                 render()
             }
         }
