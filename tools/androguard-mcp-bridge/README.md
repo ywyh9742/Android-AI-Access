@@ -71,7 +71,7 @@ Place an Android HCI snoop capture (`.log`, `.btsnoop`, `.snoop` or `.cfa`) in t
 
 ## Limits and safety
 
-- APK input is capped at 512 MiB. JADX is capped at 120 seconds; source search is capped at 5,000 files / 100 matches; source reads are capped at 128 KiB / 200 lines.
+- APK input and HCI capture input are each capped at 256 MiB. JADX is capped at 120 seconds; rardex commands are capped at 60 seconds each and protocol frame exports at 16 MiB; source search is capped at 1,500 files / 32 MiB / 100 matches; source reads are capped at 128 KiB / 200 lines.
 - A decompile timeout can leave partial output. The tool returns `UNKNOWN_OUTCOME`; inspect existing projects before retrying.
 - The bridge binds to loopback and requires a bearer token. Do not change the bind address to `0.0.0.0` or expose this endpoint to a network.
 - MCP tool arguments go to the local bridge; tool results are returned to the configured AI model. A localhost bridge does **not** make hosted inference local. To keep source excerpts on-device, use a local model endpoint such as Ollama and verify the model's commercial-use license.
