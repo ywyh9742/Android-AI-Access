@@ -21,6 +21,12 @@ class CollaborationActivity : Activity() {
     companion object {
         private const val MAX_PARTICIPANTS = 6
         private const val MAX_RESPONSE_BYTES = 256 * 1024
+        private const val FIRST_IN_FLIGHT = "调用进行中：正在等待服务商返回。"
+        private const val FIRST_UNKNOWN = "调用结果未知：进程在请求期间中断，服务商可能已处理并计费；未自动重放。检查用量后请手动发起新协作。"
+        private const val FIRST_TIMEOUT = "调用结果未知：超过 120 秒未返回，服务商可能已处理并计费；未自动重放。检查用量后请手动发起新协作。"
+        private const val REVIEW_IN_FLIGHT = "复核进行中：正在等待服务商返回。"
+        private const val REVIEW_UNKNOWN = "复核结果未知：进程在请求期间中断，服务商可能已处理并计费；未自动重放。"
+        private const val REVIEW_TIMEOUT = "复核结果未知：超过 120 秒未返回，服务商可能已处理并计费；未自动重放。"
     }
     private var bg = Color.BLACK
     private var panel = Color.rgb(18,18,18)
@@ -54,6 +60,15 @@ class CollaborationActivity : Activity() {
     private val reviewStarted = AtomicBoolean(false)
 
     data class Provider(val id:String,val name:String,val base:String,val model:String,val key:String)
+
+    private fun isInFlight(value: String): Boolean =
+        value == FIRST_IN_FLIGHT || value == REVIEW_IN_FLIGHT
+
+    private fun isUnusableResponse(value: String): Boolean =
+        value.startsWith("调用失败：") || value.startsWith("调用超时：") ||
+            value.startsWith("调用结果未知：") || value.startsWith("调用进行中：") ||
+            value.startsWith("交叉讨论失败：") || value.startsWith("复核超时：") ||
+            value.startsWith("复核结果未知：") || value.startsWith("复核进行中：")
 
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
