@@ -36,6 +36,7 @@ class FaarLegalActivity : Activity() {
 
     private fun renderIntro() {
         applyPalette()
+        if (!intent.getBooleanExtra("review_only", false)) checked = false
         val root = pageRoot()
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
