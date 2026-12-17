@@ -283,6 +283,9 @@ class FaarControlCenterActivity : Activity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
         statusRow("AI 服务", hasAi(), "连接模型后，AI 可在授权范围内读取 FAAR 提供的 Android 设备上下文并调用已开放能力", if (hasAi()) "可用" else "未连接") { page = "ai"; render() }
+        card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
+            startActivity(Intent(this, CollaborationActivity::class.java))
+        }
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
     }
 
