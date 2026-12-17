@@ -16,6 +16,7 @@ Scope: follow-up source review and targeted fixes on `feature/faar-android-runti
    - The external loopback bridge's tap/swipe path uses a persistent consent gate (runtime master switch + high-privilege mode + Android AccessibilityService + paired-automation switch). It does not display a prompt for each gesture.
    - The previous high-privilege disclosure could imply that payment/delete/send actions would always receive semantic per-action confirmation. FAAR cannot infer the meaning of a coordinate, so the disclosure now states the actual limitation.
    - The native capability panel now distinguishes Android AccessibilityService enablement from the complete paired-Agent touch authorization state.
+   - A shared PairedAutomationPolicy now drives the bridge, native capability discovery, AccessibilityService and UI status. The bridge reports the exact missing gate; the service rechecks authorization immediately before dispatch to close a preference-change race. JVM tests cover every gate.
    - The local AI path remains separately approval-aware and uses invocation-bound bus approvals.
 
 3. **Pairing credentials were stored in plaintext SharedPreferences.**
