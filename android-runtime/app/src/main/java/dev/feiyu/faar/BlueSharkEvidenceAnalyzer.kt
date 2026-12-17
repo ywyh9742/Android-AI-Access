@@ -5,6 +5,7 @@ import org.json.JSONObject
 
 /** Deterministic, privacy-bounded local analysis for BlueShark MIT evidence bundles. */
 object BlueSharkEvidenceAnalyzer {
+    private val MAC_ADDRESS_REGEX = Regex("""(?i)\b(?:[0-9a-f]{2}:){5}[0-9a-f]{2}\b""")
     fun summarize(json: String): String? {
         return try {
         val root = JSONObject(json)
@@ -229,7 +230,7 @@ object BlueSharkEvidenceAnalyzer {
         for (i in 0 until minOf(commandMap.length(), 500)) { val m = commandMap.optJSONObject(i) ?: continue; val stage = m.optString("stage", "OBSERVED"); mapped[stage] = (mapped[stage] ?: 0) + 1 }
         line("映射命令阶段：", mapped)
         out.append("安全边界：OBSERVED/HYPOTHESIS、主动探测候选与未知协议均不可执行。仅DEVICE_TESTED且非合成记录可作为人工审查线索；仍须用户授权、响应关联和后置状态校验。禁止自动重放未知写入。\n")
-        out.toString().take(16_000)
+        MAC_ADDRESS_REGEX.replace(out.toString(), "[peer-address]").take(16_000)
         } catch (_: Exception) { null }
     }
 }
