@@ -65,6 +65,9 @@ object VoiceOutputEngine {
     fun isReady(): Boolean = ready && engine != null
 
     @Synchronized
+    fun error(): String? = lastFailure
+
+    @Synchronized
     fun lastError(): String? = lastFailure
 
     fun speakWhenReady(context: Context, text: String, onResult: (Boolean) -> Unit = {}) {
