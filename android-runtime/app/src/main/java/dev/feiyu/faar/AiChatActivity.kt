@@ -401,7 +401,7 @@ class AiChatActivity : Activity() {
             val totalBytes = files.sumOf { it.byteCount }
             val imageBytes = files.sumOf { it.imageBytes?.size ?: 0 }
             val imageSummary = if (imageBytes > 0) "\n压缩后图片内容：${imageBytes} 字节（JPEG，最多 3 MiB）" else ""
-            AlertDialog.Builder(this)
+            AlertDialog.Builder(FaarAppearance.dialogContext(this))
                 .setTitle("确认向 AI 服务商发送附件")
                 .setMessage("目标模型：${names[id] ?: id}\n文件数：${files.size}\n原始文件合计：${totalBytes} 字节${imageSummary}\n\n${manifest}\n\n文本/PDF/图片 OCR 文本，以及压缩后的图片内容（如有）将发送给该远程模型服务商。文件仅在本机解析和压缩，不会自动上传。是否仅为本次消息授权？")
                 .setNegativeButton("暂不发送") { _, _ -> try { AuditLog.record(this, "用户", "文件内容外发", "DENIED", "用户拒绝本次批量附件外发") } catch (_: Exception) { } }
@@ -850,7 +850,7 @@ class AiChatActivity : Activity() {
                 latch.countDown()
                 return@runOnUiThread
             }
-            val dialog = AlertDialog.Builder(this)
+            val dialog = AlertDialog.Builder(FaarAppearance.dialogContext(this))
                 .setTitle("AI 请求执行设备操作")
                 .setMessage("操作：$title\n\n$detail\n\n只执行这一次。若拒绝，AI 会收到拒绝结果。")
                 .setPositiveButton("允许这一次") { _, _ ->

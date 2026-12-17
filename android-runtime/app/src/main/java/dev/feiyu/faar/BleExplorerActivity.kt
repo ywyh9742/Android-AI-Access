@@ -125,7 +125,7 @@ class BleExplorerActivity : Activity() {
     private fun openBlueSharkCompanion() {
         val launch = packageManager.getLaunchIntentForPackage("dev.nphil.blueshark")
         if (launch == null) {
-            android.app.AlertDialog.Builder(this)
+            android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
                 .setTitle("BlueShark 尚未安装")
                 .setMessage("BlueShark 是独立的 MIT 许可 BLE 逆向分析工具，可采集厂商 App 的 HCI/GATT 证据并导出 JSON。安装后回到这里打开；导出的 Evidence Bundle 可通过分享或文件选择器交给 FAAR 本机解析。它不会自动安装，也不会把无线控制权交给 AI。")
                 .setNegativeButton("取消", null)
@@ -136,7 +136,7 @@ class BleExplorerActivity : Activity() {
                 .show()
             return
         }
-        android.app.AlertDialog.Builder(this)
+        android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
             .setTitle("切换到 BlueShark")
             .setMessage("为避免两个应用同时占用 BLE 连接，FAAR 将先停止当前扫描并关闭本页 GATT 会话，再打开 BlueShark。采集完成后，请在 BlueShark 导出 Evidence Bundle JSON，再分享给 FAAR。")
             .setNegativeButton("暂不切换", null)

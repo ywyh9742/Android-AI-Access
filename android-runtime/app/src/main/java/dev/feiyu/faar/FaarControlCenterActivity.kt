@@ -791,7 +791,7 @@ class FaarControlCenterActivity : Activity() {
             setTextColor(white)
             setHintTextColor(muted)
         }
-        android.app.AlertDialog.Builder(this)
+        android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
             .setTitle("反馈 FAAR")
             .setView(input)
             .setNegativeButton("取消", null)

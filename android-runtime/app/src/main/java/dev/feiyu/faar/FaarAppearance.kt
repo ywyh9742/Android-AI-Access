@@ -159,6 +159,12 @@ object FaarAppearance {
         )
     }
 
+    fun dialogContext(activity: Activity): Context {
+        val palette = resolve(activity)
+        val style = if (palette.isDark) R.style.Theme_FAAR_Dialog_Dark else R.style.Theme_FAAR_Dialog_Light
+        return android.view.ContextThemeWrapper(activity, style)
+    }
+
     fun applyWindow(activity: Activity, palette: FaarPalette) {
         activity.window.statusBarColor = palette.background
         activity.window.navigationBarColor = palette.background
