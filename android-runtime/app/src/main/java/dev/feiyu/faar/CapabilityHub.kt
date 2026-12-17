@@ -24,7 +24,7 @@ enum class CapabilityAccess { READ, WRITE, READ_WRITE, CONTROL }
 enum class CapabilityAvailability { AVAILABLE, NEEDS_PERMISSION, UNAVAILABLE, NOT_CONNECTED, UNKNOWN }
 enum class RiskLevel { LOW, MODERATE, HIGH, CRITICAL }
 enum class Reversibility { REVERSIBLE, PARTIALLY_REVERSIBLE, IRREVERSIBLE, UNKNOWN }
-enum class ExecutionStatus { COMPLETED, PARTIAL, FAILED, UNVERIFIED, NOT_STARTED }
+enum class ExecutionStatus { COMPLETED, PARTIAL, FAILED, TIMED_OUT, UNVERIFIED, NOT_STARTED }
 
 enum class PermissionKind { RUNTIME, SPECIAL_ACCESS, ACCESSIBILITY_SERVICE, SESSION_CONSENT, OPTIONAL_PRIVILEGED }
 
@@ -352,6 +352,7 @@ object ActionPreviewBuilder {
         CapabilitySource.ANDROID_ACCESSIBILITY -> "Android 无障碍服务"
         CapabilitySource.ANDROID_MEDIA_PROJECTION -> "Android MediaProjection"
         CapabilitySource.ANDROID_BLUETOOTH_GATT -> "Android Bluetooth GATT"
+        CapabilitySource.ANDROID_TEXT_TO_SPEECH -> "Android TextToSpeech"
         CapabilitySource.PLUGIN -> "外部插件"
     }
 }
