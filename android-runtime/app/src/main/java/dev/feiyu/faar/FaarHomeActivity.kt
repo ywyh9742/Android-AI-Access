@@ -27,6 +27,7 @@ class FaarHomeActivity : Activity() {
  private var selectedTheme="system"
  private var darkAppearance=false
  private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
+ private var activeScrollView:ScrollView?=null
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState)
   selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
@@ -67,9 +68,11 @@ class FaarHomeActivity : Activity() {
   }
  }
  private fun show(id:String) {
+  val previousScrollY=if(id==page) activeScrollView?.scrollY ?: 0 else 0
   page=id
   val shell=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setBackgroundColor(bg) }
   val scroll=ScrollView(this).apply { isFillViewport=true; clipToPadding=false }
+  activeScrollView=scroll
   val gutter=dp(FaarAppearance.horizontalGutterDp(this))
   val maxWidth=FaarAppearance.contentMaxWidthDp(this)
   body=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(24)) }
@@ -96,6 +99,7 @@ class FaarHomeActivity : Activity() {
    insets
   }
   shell.requestApplyInsets()
+  scroll.post { scroll.scrollTo(0,previousScrollY) }
   when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) rounded(surface,13) else null; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})

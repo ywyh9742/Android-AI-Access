@@ -36,6 +36,7 @@ class FaarControlCenterActivity : Activity() {
     private lateinit var content: LinearLayout
     private lateinit var shell: LinearLayout
     private var activeScrollView: ScrollView? = null
+    private var activeScrollPage: String? = null
     private var page = "home"
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -140,7 +141,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun render() {
-        val previousScrollY = activeScrollView?.scrollY ?: 0
+        val previousScrollY = if (activeScrollPage == page) activeScrollView?.scrollY ?: 0 else 0
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val maxContentWidth = FaarAppearance.contentMaxWidthDp(this)
         shell = LinearLayout(this).apply {
@@ -183,6 +184,7 @@ class FaarControlCenterActivity : Activity() {
 
         val scroll = ScrollView(this).apply { clipToPadding = false; isFillViewport = true }
         activeScrollView = scroll
+        activeScrollPage = page
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(18))
