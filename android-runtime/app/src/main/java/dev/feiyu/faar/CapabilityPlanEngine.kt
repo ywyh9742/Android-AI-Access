@@ -96,6 +96,15 @@ class CapabilityPlanEngine(
             )
             waveResults.forEach { results[it.taskId] = it }
             ready.forEach { pending.remove(it.task.id) }
+            if (waveResults.any { result -> result.stepResults.any { it.outcomeUnknown } }) {
+                // The device may still be changing. Halt every unrelated branch too;
+                // a caller must reconcile the device before starting another plan.
+                pending.keys.forEach { blocked[it] =
+                    "Not dispatched because a previous operation has an unknown execution outcome."
+                }
+                pending.clear()
+                break
+            }
         }
 
         val completed = results.values.count { it.status == CapabilityTaskStatus.COMPLETED }
