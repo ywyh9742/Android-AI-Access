@@ -37,8 +37,8 @@ class AiProviderHttpClient(
                 else -> if (key.isNotBlank()) setRequestProperty("Authorization", "Bearer $key")
             }
         }
-        onConnectionChanged(connection)
         try {
+            onConnectionChanged(connection)
             checkNotCancelled()
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code = connection.responseCode
@@ -56,7 +56,7 @@ class AiProviderHttpClient(
             return JSONObject(response)
         } finally {
             try { connection.disconnect() } catch (_: Exception) { }
-            onConnectionChanged(null)
+            try { onConnectionChanged(null) } catch (_: Exception) { }
         }
     }
 
@@ -70,7 +70,7 @@ class AiProviderHttpClient(
         val output = java.io.ByteArrayOutputStream()
         val buffer = ByteArray(8192)
         while (true) {
-            if (Thread.currentThread().isInterrupted) throw InterruptedException("AI request cancelled")
+            checkNotCancelled()
             val count = stream.read(buffer)
             if (count < 0) break
             require(output.size() + count <= maxBytes) { "模型响应超过 1 MB，已停止读取" }
