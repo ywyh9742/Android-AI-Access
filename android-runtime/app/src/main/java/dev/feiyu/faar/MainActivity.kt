@@ -265,15 +265,21 @@ class MainActivity:Activity() {
    addView(label("本机连接与配对",18f,primary,true))
    addView(label("视频：127.0.0.1:18765 · H.264\n画面帧：127.0.0.1:18767 · JPEG\n指令：127.0.0.1:18766 · JSON Lines",13f,muted))
    addView(label("配对密钥（仅本机显示）",12f,muted,true))
-   pairingTokenText=label(PairingStore.token(this@MainActivity),13f,primary).apply {
+   val pairingToken=try { PairingStore.token(this@MainActivity) } catch(error:Exception) { null }
+   pairingTokenText=label(pairingToken ?: "暂不可用：Android 安全存储无法读取。若有旧密钥，请粘贴并导入。",13f,if(pairingToken!=null) primary else muted).apply {
     typeface=Typeface.MONOSPACE
     setTextIsSelectable(true)
    }
    addView(pairingTokenText)
    button("复制配对密钥",accent) {
-    val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-    clipboard.setPrimaryClip(ClipData.newPlainText("FAAR pairing token",pairingTokenText.text))
-    statusText.text="配对密钥已复制。请在重装前保存好它。"
+    val value=pairingTokenText.text.toString()
+    if(value.length!=48 || !value.matches(Regex("^[0-9a-fA-F]{48}$"))) {
+     statusTextOrToast("当前配对密钥不可读取；请导入已保存的旧密钥后再复制。")
+    } else {
+     val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+     clipboard.setPrimaryClip(ClipData.newPlainText("FAAR pairing token",value))
+     statusText.text="配对密钥已复制。请在重装前保存好它。"
+    }
    }
    addView(label("迁移旧版本配对密钥",12f,muted,true))
    pairingTokenInput=EditText(this@MainActivity).apply {
@@ -299,7 +305,7 @@ class MainActivity:Activity() {
      pairingTokenInput.text.clear()
      statusText.text="旧配对密钥已导入，原有客户端配对信息无需更换。"
     } else {
-     statusText.text="导入失败：请确认密钥为完整的 48 位十六进制字符。"
+     statusText.text="导入失败：请确认密钥为完整的 48 位十六进制字符，并检查 Android 安全存储是否可用。"
     }
    }
    addView(label("安全提示：三个端口只监听 127.0.0.1，视频、画面与控制接口均须通过配对密钥验证。",12f,muted))
