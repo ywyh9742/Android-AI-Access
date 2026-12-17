@@ -87,7 +87,7 @@ class AiChatActivity : Activity() {
                 val maxWidth = FaarAppearance.contentMaxWidthDp(this@AiChatActivity)
                 val extra = if (maxWidth == Int.MAX_VALUE) 0 else ((widthDp - maxWidth).coerceAtLeast(0) / 2)
                 val side = dp(extra)
-                view.setPadding(maxOf(safe.left, side), safe.top, maxOf(safe.right, side), maxOf(safe.bottom, imeBottom))
+                view.setPadding(maxOf(safeLeft, side), safeTop, maxOf(safeRight, side), maxOf(safeBottom, imeBottom))
                 insets
             }
         }
@@ -99,6 +99,7 @@ class AiChatActivity : Activity() {
         }
         val back = TextView(this).apply {
             text = "‹"
+            contentDescription = "返回"
             textSize = 34f
             gravity = Gravity.CENTER
             setTextColor(primary)
@@ -113,6 +114,8 @@ class AiChatActivity : Activity() {
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         val configure = TextView(this).apply {
             text = "模型设置"
+            contentDescription = "打开模型设置"
+            minWidth = dp(64)
             textSize = 12f
             setTextColor(accent)
             gravity = Gravity.CENTER
@@ -178,7 +181,7 @@ class AiChatActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.BOTTOM
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(if (FaarAppearance.resolve(this@AiChatActivity).isDark) Color.rgb(31,31,31) else Color.rgb(245,245,245))
+                setColor(bg)
                 cornerRadius = dp(20).toFloat()
             }
             setPadding(dp(8), dp(5), dp(6), dp(5))
@@ -204,7 +207,7 @@ class AiChatActivity : Activity() {
             text = "+"
             textSize = 20f
             isAllCaps = false
-            contentDescription = "选择文本、APK、PDF 或图片附件"
+            contentDescription = "添加文本、APK、PDF 或图片附件"
             backgroundTintList = android.content.res.ColorStateList.valueOf(panel)
             setTextColor(accent)
             setOnClickListener { openFilePicker() }
@@ -213,6 +216,7 @@ class AiChatActivity : Activity() {
         composer.addView(input, LinearLayout.LayoutParams(0, -2, 1f))
         send = Button(this).apply {
             text = "↑"
+            contentDescription = "发送消息"
             textSize = 20f
             isAllCaps = false
             backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
