@@ -387,37 +387,6 @@ class FaarControlCenterActivity : Activity() {
         dataRow("应用私有存储可用", v["storageAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: if (snapshotOk) "暂不可读取" else "读取失败", v["storageAvailableBytes"]?.toLongOrNull() != null, "当前统计的是 FAAR 应用私有目录所在分区，不代表整台手机剩余空间")
         dataRow("网络连接", networkTransport(v["networkTransport"]), v["networkTransport"] != null && v["networkTransport"] != "unknown", "读取当前活动网络；未连接网络会明确显示")
         dataRow("屏幕方向", rotation(v["displayRotation"]), v["displayRotation"]?.toIntOrNull() in 0..3, "当前显示方向")
-        section("需要单独授权的设备能力", "点击未连接项目，直接前往对应的 Android 授权界面。")
-        dataRow("屏幕画面采集", if (ProjectionService.isRunning) "运行中" else "未启动", ProjectionService.isRunning,
-            "仅在你启动屏幕会话并通过系统确认后读取画面") {
-            if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
-                toast("请先在大厅开启 FAAR 总开关")
-            } else startActivity(Intent(this, MainActivity::class.java))
-        }
-        val accessibilityEnabled = FaarAccessibilityService.active != null
-        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-        val pairedTouchAllowed = PairedAutomationPolicy.isAllowed(
-            runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
-            highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
-            consentEnabled = prefs.getBoolean("allow_paired_automation", false),
-            accessibilityServiceEnabled = accessibilityEnabled
-        )
-        dataRow("Android 无障碍服务", if (accessibilityEnabled) "已启用" else "未启用",
-            accessibilityEnabled, "这里只表示 Android 系统服务已启用；不代表 FAAR 已允许 Agent 操作") {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        dataRow("配对 Agent 点击与滑动", if (pairedTouchAllowed) "持续授权中" else "未完整授权",
-            pairedTouchAllowed, "需要无障碍服务、FAAR 总开关、高权限模式和单项授权同时开启。开启后授权持续有效，不会为每次触控弹窗；进入敏感页面前请关闭。") {
-            page = "settings"
-            render()
-        }
-        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
-        val batteryAllowed = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
-        dataRow("后台运行保护", if (batteryAllowed) "已允许" else "未设置", batteryAllowed,
-            "减少系统回收后台服务的概率；不影响基础功能") {
-            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
-            catch (_: Exception) { openAppSettings() }
-        }
         fun capabilityDetail(runtimeState: CapabilityRuntimeState): String {
             val capability = runtimeState.capability
             val reason = capability.availabilityReason?.takeIf { it.isNotBlank() }
@@ -495,7 +464,37 @@ class FaarControlCenterActivity : Activity() {
                 dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
             }
         }
-        section("需要授权", "只在你点击对应项目时打开系统授权或 FAAR 设置，不会进入页面就自动弹窗。")
+        section("需要授权", "系统权限、FAAR 单项授权和需要手动启动的会话统一列在这里；点击项目才会打开对应设置或系统确认。")
+        dataRow("屏幕画面采集", if (ProjectionService.isRunning) "运行中" else "未启动", ProjectionService.isRunning,
+            "仅在你启动屏幕会话并通过系统确认后读取画面") {
+            if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
+                toast("请先在大厅开启 FAAR 总开关")
+            } else startActivity(Intent(this, MainActivity::class.java))
+        }
+        val accessibilityEnabled = FaarAccessibilityService.active != null
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+        val pairedTouchAllowed = PairedAutomationPolicy.isAllowed(
+            runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
+            highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
+            consentEnabled = prefs.getBoolean("allow_paired_automation", false),
+            accessibilityServiceEnabled = accessibilityEnabled
+        )
+        dataRow("Android 无障碍服务", if (accessibilityEnabled) "已启用" else "未启用",
+            accessibilityEnabled, "这里只表示 Android 系统服务已启用；不代表 FAAR 已允许 Agent 操作") {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        dataRow("配对 Agent 点击与滑动", if (pairedTouchAllowed) "持续授权中" else "未完整授权",
+            pairedTouchAllowed, "需要无障碍服务、FAAR 总开关、高权限模式和单项授权同时开启。开启后授权持续有效，不会为每次触控弹窗；进入敏感页面前请关闭。") {
+            page = "settings"
+            render()
+        }
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        val batteryAllowed = Build.VERSION.SDK_INT < 23 || pm.isIgnoringBatteryOptimizations(packageName)
+        dataRow("后台运行保护", if (batteryAllowed) "已允许" else "未设置", batteryAllowed,
+            "减少系统回收后台服务的概率；不影响基础功能") {
+            try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+            catch (_: Exception) { openAppSettings() }
+        }
         if (permissionStates.isEmpty()) hint("当前没有等待授权的能力。")
         permissionStates.forEach { state ->
             dataRow(state.capability.title, "需要授权", false, capabilityDetail(state)) {
