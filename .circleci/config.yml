@@ -24,7 +24,7 @@ jobs:
           name: Run bridge tests and Android verification
           command: |
             set +e
-            python3 -m unittest -v discover -s tools/androguard-mcp-bridge -p 'test_*.py'
+            python3 -m unittest discover -v -s tools/androguard-mcp-bridge -p 'test_*.py'
             bridge_status=$?
             cd android-runtime
             chmod +x gradlew
