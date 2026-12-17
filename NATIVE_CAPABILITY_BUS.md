@@ -2,14 +2,14 @@
 
 ## Product direction
 
-FAAR is an Android-native capability runtime, not another screen-clicking wrapper and not an LLM product. Its core value is to expose Android's real capabilities through one stable, permission-aware runtime contract that can be used by different AI models, DSH, local tools and third-party extensions.
+FAAR is an Android-native capability runtime, not another screen-clicking wrapper and not an LLM product. Its core value is to expose Android's real capabilities through one stable, permission-aware runtime contract that can be used by different AI models and optional external clients.
 
 The differentiator is **capability composition across Android subsystems**. A caller should not need a different integration protocol for documents, app-to-app handoff, notifications, device state, accessibility, screen capture, vendor APIs or optional privileged extensions.
 
 ## Architecture
 
 ```text
-AI providers / DSH / local clients / third-party tools
+AI providers / optional local clients / third-party tools
                          |
                  Stable invocation API
                          |
@@ -62,7 +62,7 @@ An adapter may publish multiple related capabilities. The bus owns discovery, id
 - `BluetoothCapabilityAdapter`
   - `android.bluetooth.ble.explore`: exposes the current user-collected BLE exploration snapshot. Scanning, connection, GATT reads and notification subscriptions are initiated in the BLE explorer UI; the initial adapter does not write characteristics.
 
-The adapters call existing Android services and APIs; they do not replace the local DSH bridge. Accessibility control is a CONTROL capability and requires a fresh invocation-bound approval through the bus. Device-state and BLE snapshot operations are read-only.
+The adapters call existing Android services and APIs; the standalone app does not depend on an external bridge. Accessibility control is a CONTROL capability and requires a fresh invocation-bound approval through the bus. Device-state and BLE snapshot operations are read-only.
 
 ## Current implementation and gaps
 
@@ -73,7 +73,7 @@ The adapters call existing Android services and APIs; they do not replace the lo
 - App launch and supported Settings navigation are implemented through `AndroidDeviceAdapter`, but arbitrary Intent dispatch is deliberately not exposed.
 - BLE scanning, connection, GATT enumeration, characteristic reads and notification subscriptions remain user-initiated in `BleExplorerActivity`. AI only receives the already-collected bounded session snapshot; AI-orchestrated BLE actions are not implemented.
 - The AI chat already supports bounded SAF multi-select and Android Share Intent receive for text, PDF and images, with local preview and one-message provider-specific egress approval. Those intake flows are not yet generalized as reusable ContentResolver/document or outbound share adapters on the native capability bus. Notification access and a full sensor adapter remain unimplemented. Optional privileged/vendor adapters and isolated executable-extension hosting remain future work. No official publisher certification, official signer hierarchy or curated plugin catalogue is planned.
-- The DSH plugin is a separate bridge integration for status, latest-frame inspection, tap and swipe; it does not automatically inherit the in-app AI confirmation dialog. Its paired-automation consent is a separate explicit, session-wide gate. The H.264 capture path is treated as primary; JPEG frame snapshots, command bridge and TTS are reported as independent optional services so failure in an auxiliary service does not tear down video capture.
+- The Android app is independently usable without an external agent client. Its local bridge is an optional integration surface; disabling or omitting it does not disable the in-app AI provider connection or native Android capability runtime. The H.264 capture path is treated as primary; JPEG frame snapshots, command bridge and TTS are reported as independent optional services so failure in an auxiliary service does not tear down video capture.
 
 The bus is an architectural foundation, not evidence that every Android subsystem is available. The fixed AI tool layer is a consumer of existing capabilities, not proof of a complete general-purpose action planner. A cloud build and emulator smoke test do not establish hardware verification.
 

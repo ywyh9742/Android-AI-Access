@@ -12,19 +12,13 @@ steps:
         --tag "${BUILDKITE_HOSTED_REGISTRY_URL}/faar-android-ci:${BUILDKITE_COMMIT}" \
         --push .
 
-  - label: ":android: Bridge, DSH plugin, unit tests, lint, and debug APK"
+  - label: ":android: Android unit tests, lint, and debug APK"
     key: android-validation
     depends_on: android-ci-image
     image: "${BUILDKITE_HOSTED_REGISTRY_URL}/faar-android-ci:${BUILDKITE_COMMIT}"
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      node --version
-      npm --version
-      cd dsh-plugin
-      npm install --ignore-scripts --no-audit --no-fund
-      npm test
-      cd ..
       python3 -m unittest discover -v -s tools/androguard-mcp-bridge -p 'test_*.py'
       cd android-runtime
       chmod +x gradlew

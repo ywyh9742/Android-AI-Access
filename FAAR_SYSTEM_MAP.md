@@ -22,7 +22,7 @@ Every capability must distinguish:
 - **Unavailable**: platform, provider or runtime cannot currently provide it.
 - **Planned**: not implemented; never present as available.
 
-A configured model does not grant device permissions. A permission does not mean a capability is currently running. A connected plugin does not inherit another plugin's authorization.
+A configured model does not grant device permissions. A permission does not mean a capability is currently running. An external model connection does not grant Android permissions or inherit unrelated authorization.
 
 ## External ecosystem ownership
 
@@ -48,7 +48,7 @@ The internal capability bus is the authority for Android capability availability
 
 The local audit log retains at most 100 recent events. It records actor, action, timestamp, outcome and limited non-sensitive metadata. It deliberately excludes prompt content, generated speech text, screen images, touch coordinates and API credentials.
 
-Current audit coverage includes direct model chat requests and authenticated paired-agent actions handled by the local bridge. Multi-agent collaboration, external plugins and other internal actions are not yet fully instrumented; the UI must disclose this limitation until those paths emit events.
+Current audit coverage includes direct model chat requests and authenticated external-client actions handled by the optional local bridge. Multi-agent collaboration, external plugins and other internal actions are not yet fully instrumented; the UI must disclose this limitation until those paths emit events.
 
 ## Change rules
 

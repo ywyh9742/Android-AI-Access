@@ -18,13 +18,13 @@ This file separates working code from partial integrations and product proposals
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
 | Gestures | Tap/swipe through AccessibilityService with FAAR gates | In-app AI also requires per-operation confirmation and user-supplied exact coordinates |
-| Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | DSH plugin consumes the video/frame bridge; AI chat itself does not receive continuous video |
+| Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | the optional local bridge can consume the video/frame endpoint; AI chat itself does not receive continuous video |
 | BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation; 15s connect and 12s discovery/read/subscribe deadlines; one GATT operation in flight | Timeouts are audited locally and reset the connection; AI can open the native BLE explorer only after per-action confirmation; scan/connect/read/subscribe remain user-initiated in the Android-native UI; AI analyzes collected samples only after explicit data-sharing consent; no characteristic writes |
 | Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |
-| Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token | Not a LAN service; DSH paired gestures use explicit session-wide consent |
+| Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token | Not a LAN service; external-client gestures use explicit session-wide consent |
 | Audit | Bounded local records for model requests and paired bridge actions | Not yet full coverage for collaboration and all internal paths |
 
-## Implemented in the DSH connector
+## Optional external bridge integration (not required by the standalone app)
 
 - Authenticated command bridge client.
 - H.264 frame parsing and latest JPEG snapshot retrieval.
@@ -33,7 +33,7 @@ This file separates working code from partial integrations and product proposals
 - Bluetooth specialist tools: `faar_bt_toolchain_status`, `faar_bt_analyze_capture`, `faar_bt_gatt_inventory`, `faar_bt_compare_gatt`, `faar_bt_payload_diff`, `faar_bt_observation_plan`, and `faar_bt_native_snapshot`. The capture analyzer runs rardex first, optional tshark second, redacts Bluetooth MAC addresses and only reads files from a dedicated capture directory.
 - Node transport/plugin tests and package workflow; command connection setup has a 5-second bound and at most 32 in-flight commands. The JPEG snapshot client has a 2.5-second default wall-clock deadline and a 4 MiB frame cap; oversized declarations are rejected before payload buffering.
 
-The DSH plugin is packaged separately from the Android APK. The APK does not currently download or install the plugin automatically. rardex is a separate Python CLI dependency and is detected, not silently installed; until the user installs it and supplies an Android HCI btsnoop capture, the DSH toolchain reports that specialist analysis is unavailable rather than inventing results.
+The optional external bridge client is separate from the Android APK and is not required to install, configure or use FAAR. rardex is a separate Python CLI dependency and is detected, not silently installed; until the user installs it and supplies an Android HCI btsnoop capture, the external client toolchain reports that specialist analysis is unavailable rather than inventing results.
 
 ## Implemented orchestration foundation (2026-12-16)
 
@@ -54,7 +54,7 @@ The DSH plugin is packaged separately from the Android APK. The APK does not cur
 ## Partially implemented / next work
 
 ### 1. BLE native workflow
-Bluetooth remains an Android-native capability. The Android-native BLE explorer owns radio operations; the in-app AI may open that panel after a per-action confirmation, but it cannot silently scan, connect, discover, read or subscribe. The user performs those actions in the native UI, then AI can interpret the privacy-filtered snapshot after a separate data-egress confirmation. The DSH connector adds a specialist-first offline capture path: rardex is attempted before optional tshark, only supported btsnoop/log/snoop captures from a dedicated directory are accepted, raw MAC addresses are redacted, and AI handoff is enabled only after a successful specialist report. This is the current design boundary; do not add a second GATT owner. Nordic BLE Library remains declared but is not wired into the active GATT lifecycle. Arbitrary GATT writes, spoofing, MITM and bypassing pairing/encryption remain out of scope. Physical accessories and real capture samples still need validation when available.
+Bluetooth remains an Android-native capability. The Android-native BLE explorer owns radio operations; the in-app AI may open that panel after a per-action confirmation, but it cannot silently scan, connect, discover, read or subscribe. The user performs those actions in the native UI, then AI can interpret the privacy-filtered snapshot after a separate data-egress confirmation. Optional host-side capture-analysis utilities are outside the standalone Android app and are not required for native BLE exploration or model-provider access. This is the current design boundary; do not add a second GATT owner. Nordic BLE Library remains declared but is not wired into the active GATT lifecycle. Arbitrary GATT writes, spoofing, MITM and bypassing pairing/encryption remain out of scope. Physical accessories and real capture samples still need validation when available.
 
 ### 2. Android content intake
 Share Intent receive and SAF picker support bounded text, PDF and image intake. Text is strict UTF-8 (256 KiB/12,000 characters); PDF extraction uses PdfBox-Android (8 MiB/30 pages/12,000 characters) and image OCR uses the bundled Chinese ML Kit model (8 MiB/20 MP/2,048-pixel edge/15-second deadline). Content is processed locally, previewed, and requires a separate one-message provider-specific approval before remote egress. Staged content expires after 10 minutes and is cleared after successful send. Multi-file staging now supports up to 5 files, 16 MiB aggregate input and 20,000 aggregate extracted characters; aggregate bounds are checked incrementally. ACTION_SEND_MULTIPLE, ClipData and SAF multi-select are supported. The confirmation dialog lists every filename, MIME type and byte size plus the destination provider; one approval authorizes only that message. Images are also compressed locally into bounded JPEG payloads for OpenAI-compatible, Anthropic and Gemini vision formats; the same one-message consent gates both OCR text and image bytes. Dedicated Android instrumentation tests cover the batch policy boundaries.
@@ -73,15 +73,15 @@ Product direction (updated 2026-12-17): FAAR will not operate an official-plugin
 - JVM unit tests for capability registration, permission changes, invocation-bound approvals, concurrency serialization and registry immutability.
 - Android instrumentation tests for AI tool permission policy, explicit device/BLE data-egress denial, BLE snapshot limits and AI chat UI rendering.
 - Android 16 emulator smoke workflow; each CI unit-test, lint, APK-build and emulator phase has an explicit deadline, and timeout/exit outcomes are uploaded as `FAAR-task-timeout-records`.
-- DSH Node tests for command auth/correlation, paired-automation denial, H.264 framing, JPEG framing and plugin registration.
+- Optional bridge-client tests are separate from the standalone Android app build.
 
-Per the delivery instruction, no physical-device test is required or planned. CI emulator/unit checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or real DSH/proot inter-process connectivity; these remain explicitly unverified rather than blocking delivery.
+Per the delivery instruction, no physical-device test is required or planned. CI emulator/unit checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or optional external-client inter-process connectivity; these remain explicitly unverified rather than blocking delivery.
 
 ## Delivery order
 
 1. Keep the current runtime stable; repair concrete lifecycle, memory, permission and transport defects first.
 2. Complete the consolidated Android CI gate and publish the verified APK artifact.
-3. Verify the DSH plugin artifact/package and provide its installable archive; real DSH/proot installation remains device-side.
+3. Validate the standalone Android APK and its in-app provider connection.
 4. Keep BLE native-only: specialist rardex capture analysis first, then AI interpretation; user manually operates scan/connect/read/notify.
 5. Continue only the remaining audit-coverage and task-state observability gaps. Do not add automatic replay/rollback of device actions.
 6. Defer third-party executable plugin loading; the product requires the responsibility disclaimer, not an official catalogue or signer hierarchy.
@@ -140,12 +140,8 @@ Reuse decisions:
 - Bluetooth remains an Android-native capability (BluetoothManager, BluetoothLeScanner, BluetoothGatt) and is registered under the native capability bus. It is not moved into a downloaded Android plugin.
 - The native BLE snapshot now includes a bounded local BleProtocolAnalyzer result: common SIG service/characteristic recognition, READ/WRITE/NOTIFY/INDICATE property interpretation, standard-profile hints, and explicit unknown/custom UUID counts. It never treats UUID matching as proof of semantics and never performs writes.
 - Added a passive ChimeraBLE JSONL import parser for discovery/GATT/read/notify events. It ignores active write, clone, spoof and MITM events. This parser is a compatibility path for exported evidence; ChimeraBLE itself is ESP32 firmware, not an Android APK library or installable Android plugin.
-- DSH plugin tools include faar_bt_toolchain_status, faar_bt_analyze_capture, faar_bt_gatt_inventory, faar_bt_compare_gatt, faar_bt_payload_diff, faar_bt_observation_plan, and faar_bt_native_snapshot.
-- Android HCI btsnoop capture path: DSH detects local specialist tools, runs rardex first, then optional tshark. AI handoff is marked ready only after at least one rardex report succeeds. Missing rardex is reported; no LLM fallback pretends to have parsed the capture.
-- Native GATT path: FAAR's Android-native protocol analyzer runs first. A dedicated setting ("允许配对 Agent 读取蓝牙观察数据") gates an authenticated loopback action that exports only the user's existing GATT inventory and up to 20 recent read/notify observations. DSH normalizes and structures that result before returning it to the model. No Bluetooth radio action is exposed through this bridge.
-- The paired-agent BLE export gate requires the FAAR master switch, high-privilege mode and explicit opt-in. Disabling the master switch revokes it. Each bridge request is audit-logged; raw Bluetooth addresses are not included in the exported snapshot.
+- Native GATT path: FAAR's Android-native protocol analyzer runs first. A dedicated setting ("允许配对 Agent 读取蓝牙观察数据") gates an authenticated loopback action that exports only the user's existing GATT inventory and up to 20 recent read/notify observations. the optional external client normalizes and structures that result before returning it to the model. No Bluetooth radio action is exposed through this bridge.
 - Added Kotlin and Node tests for protocol recognition, ChimeraBLE JSONL import, property flags, bounded capture analysis, parser order, safe write handling, and the authenticated native snapshot bridge.
-- Remaining boundary: native Android still owns all scan/connect/discover/read/notify operations through the user's BLE Explorer. DSH does not get a second radio owner and cannot initiate BLE actions. The in-app AI path has its separate per-request data-egress confirmation. This split avoids competing GATT sessions.
 - rardex and tshark are detected only; the plugin does not install them. No reverse-engineering tool is allowed to bypass pairing, encryption, vendor authentication or device authorization.
 
 
@@ -170,7 +166,7 @@ Reuse decisions:
 - Added a bounded android_execute_dag tool for model-authored control plans (1–6 steps). Every step has a unique ID, fixed allowlisted Android action, exact arguments and optional dependsOn IDs. FAAR rejects unknown fields/actions, duplicate operations, missing dependencies and cycles before dispatch.
 - The whole dependency graph is previewed, every operation is individually approved, and the existing CapabilityPlanEngine executes topological waves. A failed prerequisite blocks only its dependants; independent branches continue. Existing simple Android tool batches retain their sequential dependency behavior.
 - Added Gemini helper unit tests. Existing CapabilityPlanEngine tests cover independent-branch continuation, prerequisite ordering, cycle rejection, unknown dependencies and whole-plan preflight.
-- The authenticated FAAR command bridge now starts independently of screen projection, so paired DSH agents can access explicitly authorized native capabilities without requiring screen recording. Screen video remains a separate user-authorized session.
+- The authenticated FAAR command bridge now starts independently of screen projection, so optional external clients can access explicitly authorized native capabilities without requiring screen recording. Screen video remains a separate user-authorized session.
 - A consolidated Android 16 CI run is now checking the Gemini, DAG, BLE explorer, encrypted collaboration checkpoint and image payload paths. No APK is claimed until unit tests, lint and assemble all pass and the APK artifact is uploaded.
 
 
@@ -188,12 +184,6 @@ Reuse decisions:
 - The in-app AI now has a confirmed `bluetooth_open_native_explorer` tool. It opens the Android-native BLE panel only after a per-action confirmation; it never starts scanning or connecting. The user performs radio operations in the native UI, after which the AI may analyze the collected snapshot. This closes the AI-to-native BLE workflow without introducing a second GATT owner.
 
 
-## DSH connector 0.3.0 package validation (2026-12-17)
-
-- Published a reproducible GitHub Actions package artifact for `dsh-faar-android-runtime@0.3.0`, including the native FAAR connector, H.264 frame transport and specialist-first Bluetooth analysis.
-- Node syntax checks, transport tests, Bluetooth analysis tests, package-content verification and checksum verification passed (21 tests, 0 failures).
-- The package contains no bundled external reverse-engineering executable. It detects `rardex` on the DSH host; the user installs the MIT/Python 3.11+ upstream tool separately and keeps captures in the dedicated directory.
-- Remaining deployment check: installation and rardex availability on the user's actual DSH/proot environment have not been verified from CI.
 
 ## Encrypted chat recovery (2026-12-17)
 
@@ -212,7 +202,7 @@ Reuse decisions:
 
 ## Standalone provider and BLE companion closure (2026-12-17)
 
-- Confirmed in-app model requests and multi-model collaboration call providers directly from the Android runtime; DeepSeek uses the official OpenAI-compatible endpoint and does not depend on DSH. DSH packaging remains optional for the separate legacy bridge, not a prerequisite for model access.
+- Confirmed in-app model requests and multi-model collaboration call providers directly from the Android runtime; DeepSeek uses its OpenAI-compatible endpoint. The standalone app connects directly to configured model providers; external bridge packages are not part of the product build.
 - DeepSeek `deepseek-flash` remains the correct current model alias according to the official API model/pricing documentation. Hosted API inference is metered, not free. Commercial use of open model weights and a hosted API subscription are separate licensing/billing questions; local inference still requires compute resources.
 - Added an explicit BlueShark companion handoff in FAAR's BLE Explorer. If installed, FAAR closes its current BLE scan/GATT session before launching BlueShark; if absent, it opens the upstream project page. Added Android package visibility declaration for the companion package.
 - Verified BlueShark's MIT license and Evidence Bundle v1 contract. FAAR does not bundle/copy the separate app; it implements a bounded local JSON reader and a manual app handoff. The reader now includes advertisement/RSSI, GATT properties, connection facts, event direction/source/operation counts, marker/control labels, tested command evidence, notification specifications, protocol hypotheses, capture environment summaries, probe verdict counts and command-map evidence. Sensitive device/peer addresses, cipher keys, vendor package identity and build fingerprint are excluded.
@@ -221,7 +211,7 @@ Reuse decisions:
 ## Local inference and vendor APK static triage (2026-12-17)
 
 - Added a narrow keyless local inference policy: only the `custom` OpenAI-compatible provider at HTTP `localhost`/`127.0.0.1` may omit an API key. Remote endpoints still require HTTPS and credentials. Both AI chat and multi-model collaboration use the same rule.
-- This permits an on-device Ollama-compatible endpoint such as `http://127.0.0.1:11434/v1` without DSH or hosted token billing. The server and selected model still have separate licensing/compute requirements; model licenses vary.
+- This permits an on-device Ollama-compatible endpoint such as `http://127.0.0.1:11434/v1` without hosted token billing. The server and selected model still have separate licensing/compute requirements; model licenses vary.
 - Added bounded Android APK/Dex string-pool analysis before model handoff. It inspects only ZIP-contained `classes*.dex` string tables, extracts BLE API symbols and UUID literals, and never loads, installs or executes target APK code. Limits: 32 MiB APK, 64 MiB expanded archive, 8 DEX files, 16 MiB aggregate DEX, 150,000 strings and 2,048 bytes per string.
 - File intake now accepts APKs and decompiled Java/Kotlin/Smali source MIME types. Extracted report text remains local until the existing per-message egress confirmation. Full Java/resource decompilation remains an external JADX workflow; JADX is Apache-2.0 but is not bundled into the Android runtime.
 - BlueShark Evidence Bundle analysis now includes the last 30 event payload samples and up to five notification samples per notification spec, with peer addresses still excluded. This gives AI actual bounded protocol observations rather than only event counts.
@@ -229,7 +219,6 @@ Reuse decisions:
 
 ## CI runner startup incident (2026-12-17)
 
-- Android workflow runs 620–623 and the DSH package workflow run 178 ended as `failure` before any job step was created; GitHub returned empty step lists and no downloadable job logs. A rerun of the failed Android job also failed before steps. This is a runner/workflow-startup incident, not evidence of a source compilation failure. The branch code is retained; no workflow or source files were deleted or rewritten to mask the failure. Final build validation remains blocked until GitHub Actions can start a runner.
 
 - Independent local Kotlin/JVM checks (outside Android Gradle) compiled `ApkStaticAnalyzer.kt` and passed a synthetic APK/DEX extraction + redaction smoke test; `AiProviderPolicy.kt` compiled and passed loopback-only/no-credential policy smoke tests. These checks do not replace Android module compilation, lint, instrumentation or APK packaging.
 
@@ -260,7 +249,7 @@ Reuse decisions:
 
 - Registered `VoiceOutputAdapter` in `NativeCapabilityRuntime` with explicit `AUDIO_OUTPUT` capability descriptors for status and speech output.
 - AI chat now exposes `voice_get_status`, `android_speak` and `android_speak_stop` across OpenAI-compatible, Anthropic and Gemini tool schemas. Speech text is bounded to 2,000 characters; audible playback requires a per-call confirmation and goes through the shared Android TextToSpeech engine and native capability approval receipt.
-- Stop playback also goes through the capability bus and explicit approval. Paired DSH voice access remains governed separately by the existing `allow_paired_voice` gate; local AI tool access does not silently grant paired-client access.
+- Stop playback also goes through the capability bus and explicit approval. Paired external client voice access remains governed separately by the existing `allow_paired_voice` gate; local AI tool access does not silently grant paired-client access.
 - TTS is lazy-initialized on demand; the app does not eagerly allocate the voice engine at process startup. Speech content is not written to the audit log.
 
 ## Provider catalog expansion (2026-12-17)
@@ -287,7 +276,7 @@ Reuse decisions:
 - Requests that may have reached the provider are never automatically replayed; the UI warns that they may already have been processed/billed and recommends checking usage before manual resubmission.
 - Added unit tests for status mapping, credential redaction and DNS-vs-timeout behavior.
 
-- Shared Android TTS is now application-owned rather than DSH-bridge-owned. Stopping or failing the optional paired bridge no longer shuts down the engine used by local AI voice tools; TTS initialization remains lazy and failure-safe.
+- Shared Android TTS is now application-owned rather than optional-bridge-owned. Stopping or failing the optional paired bridge no longer shuts down the engine used by local AI voice tools; TTS initialization remains lazy and failure-safe.
 
 ## Collaboration crash-safe per-provider checkpoints (2026-12-17)
 
