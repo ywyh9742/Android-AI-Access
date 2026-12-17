@@ -1,6 +1,6 @@
 # Feiyu-Android-Agent-Runtime (FAAR)
 
-FAAR connects selected Android-native capabilities to AI. It provides a permission-aware Android app and a controlled interface through which AI can access supported device functions—such as screen context, accessibility information and Bluetooth data—within clearly defined limits. DSH is an optional integration, not the product's focus or a requirement for FAAR's core purpose.
+FAAR brings selected Android-native capabilities directly into AI workflows. Through an Android application, AI can understand and use supported device functions—such as screen context, accessibility information, Bluetooth and other system capabilities—subject to Android permissions and FAAR's own authorization controls. The product is about connecting Android capabilities to AI; it is not built around any particular automation platform or external runtime.
 
 ## AI-led development
 
@@ -9,15 +9,20 @@ FAAR is built entirely with AI as the primary development executor. AI carries o
 ## Project structure
 
 - `android-runtime/` — Android application, native capability bus, MediaProjection capture, accessibility service, BLE explorer and local bridge.
-- `dsh-plugin/` — optional DSH integration for users who want to connect FAAR with a DSH environment; it is an extension, not the core application.
+- `dsh-plugin/` — a connector retained in the repository for development and compatibility purposes. It does not define FAAR's product direction or core feature set.
 - `FAAR_SYSTEM_MAP.md` — system architecture and UI ownership boundaries.
 - `NATIVE_CAPABILITY_BUS.md` — capability registration, live inspection, approval and invocation contract.
 - `PRODUCT_VISION.md` — product direction and proposed differentiators.
 - `IMPLEMENTATION_STATUS.md` — explicit implemented/partial/planned feature status and next delivery order.
 
-## Internal and external ecosystem boundary
+## Product architecture
 
-FAAR's central purpose is to make selected Android capabilities available to AI in a controlled, permission-aware way. Android-native functions and their permission boundaries belong to FAAR itself; AI providers supply the model intelligence, while integrations such as DSH are optional ways to connect or extend the workflow. FAAR is not a DSH management app and does not depend on DSH to define its product identity.
+FAAR is organized around two essential parts:
+
+- **Android capability layer:** adapts selected Android system and device functions into well-defined capabilities, while enforcing platform permissions, user consent and execution boundaries.
+- **AI layer:** connects to supported model providers so AI can understand context, plan tasks and invoke the capabilities exposed by the Android layer.
+
+The key relationship is Android capabilities → FAAR capability interfaces → AI. External automation platforms are not a product layer or a product direction. Repository utilities and compatibility connectors do not change this architecture.
 
 Third-party extensions are user-selected; FAAR does not run an official certification program, official signer hierarchy or curated catalogue. The first-launch agreement discloses third-party risks and user responsibility. The current runtime does not load arbitrary third-party executable code inside the app: that remains disabled until a genuine isolation boundary and revocation path exist.
 
@@ -46,7 +51,7 @@ Android mobile intake should use system file selection and Android Share Intent 
 
 The Android workflow runs JVM unit tests, Android lint, an Android 16 emulator UI smoke test and uploads a debug APK. Emulator success does not replace physical-device testing for MediaProjection, BLE hardware, OEM power management, audio routing, cross-process DSH/proot connectivity or end-to-end control.
 
-The optional DSH connector workflow runs Node transport/plugin tests, packages the connector and uploads a `.tgz` artifact. This workflow applies only to users who need the DSH integration; it is separate from FAAR's core Android application.
+The repository also contains connector-specific build and test workflows for compatibility and development. They are separate from the core Android application and do not represent a product feature direction.
 
 ## Security and operating limits
 
@@ -66,7 +71,7 @@ FAAR is currently an engineering/debug build, not a Play Store release.
 
 # 中文说明
 
-FAAR（Feiyu-Android-Agent-Runtime）的定位，是**将 Android 的部分原生功能安全、可控地接入 AI**。它通过 Android 应用把屏幕信息、无障碍界面信息、蓝牙数据等受支持的设备能力开放给 AI，并由系统权限和 FAAR 自身的授权机制控制访问范围。DSH 只是可选的外部集成方式，并不是 FAAR 的核心定位，也不是使用其核心能力的前提。
+FAAR（Feiyu-Android-Agent-Runtime）的核心定位，是**把 Android 的部分原生功能接入 AI，让 AI 能够在明确授权和安全边界内理解、调用这些能力**。例如屏幕信息、无障碍界面、蓝牙和其他系统功能，都可以通过 FAAR 统一的能力接口提供给 AI。项目关注的是 Android 原生能力与 AI 之间的连接，不围绕某一种自动化平台或外部运行环境展开。
 
 ## AI 主导开发
 
@@ -77,19 +82,20 @@ FAAR（Feiyu-Android-Agent-Runtime）的定位，是**将 Android 的部分原�
 ## 项目结构
 
 - `android-runtime/`：Android 应用主体，包含原生能力总线、屏幕采集（MediaProjection）、无障碍服务、BLE 探索器和本地桥接服务。
-- `dsh-plugin/`：可选的 DSH 连接插件，供需要将 FAAR 接入 DSH 环境的用户使用；它属于扩展能力，不是应用主体。
+- `dsh-plugin/`：仓库中保留的连接器代码，用于开发联调和兼容性维护；它不代表 FAAR 的产品方向，也不属于核心功能定位。
 - `FAAR_SYSTEM_MAP.md`：系统架构及各界面的职责边界。
 - `NATIVE_CAPABILITY_BUS.md`：原生能力的注册、状态查看、授权与调用规范。
 - `PRODUCT_VISION.md`：产品规划与差异化方向。
 - `IMPLEMENTATION_STATUS.md`：功能实现状态、未完成事项及后续开发顺序。
 
-## 内部能力与外部生态
+## 产品架构
 
-FAAR 的核心工作，是把 Android 原生功能以明确、受控的方式接入 AI。
+FAAR 围绕两个核心部分构建：
 
-- **Android 原生层**负责设备功能适配、权限管理、能力发现、操作授权、执行和结果记录。
-- **AI 模型层**通过 OpenAI 兼容接口、Anthropic 或 Gemini 等服务提供理解与决策能力。
-- **可选扩展层**可以连接 DSH 等外部环境，补充特定工作流，但这些连接器并不决定 FAAR 的产品定位，也不是核心功能运行的必要条件。
+- **Android 原生能力层**：将系统和设备功能封装为边界清晰的能力接口，并负责 Android 权限、用户授权和操作执行约束。
+- **AI 层**：连接受支持的模型服务，使 AI 能够理解设备上下文、规划任务，并调用 Android 能力层开放的功能。
+
+整体关系是：**Android 原生能力 → FAAR 统一能力接口 → AI**。外部自动化平台不属于产品架构层，也不是产品发展方向。仓库中为开发联调或兼容性保留的工具和连接器，不改变这一定位。
 
 第三方扩展由用户自行选择。FAAR 目前尚未建立官方认证体系、官方签名者等级或精选插件目录。首次启动时会说明第三方扩展的风险及用户责任。现阶段，应用不会在内部加载任意第三方可执行代码；在具备可靠的隔离机制和撤销能力之前，这项功能不会开放。
 
@@ -107,7 +113,7 @@ Android AI 聊天目前支持 OpenAI 兼容的 Chat Completions、Anthropic Mess
 - 在相应 FAAR 权限开关已开启的前提下，请求启动应用或打开受支持的 Android 设置页面；每次操作都需要确认。
 - 只有在用户于当前对话中提供准确坐标时，才可以请求点击或滑动；每次操作都需要确认，并受 Android 无障碍权限控制。
 
-作为可选扩展，DSH 插件可以提供经过身份验证的实时 H.264 状态与画面帧查看，以及配对后的点击和滑动操作。配对自动化默认关闭，必须由用户在 FAAR 中主动开启。DSH 手势采用会话级授权，不会像应用内 AI 工具那样对每一次手势都单独弹出确认框。DSH 传输层同时限制连接建立时间和未完成命令的数量。
+
 
 ## BLE 与 Android 原生能力现状
 
@@ -121,7 +127,7 @@ Android 手机上的文件导入应通过系统文件选择器或 Android Share 
 
 Android 工作流包含 JVM 单元测试、Android Lint、Android 16 模拟器界面冒烟测试，并会上传 Debug APK。模拟器测试不能代替真实设备验证。MediaProjection、BLE 硬件、厂商电源管理、音频路由、跨进程 DSH/proot 通信及完整设备控制流程，仍需在实际设备上测试。
 
-可选的 DSH 连接器工作流会运行 Node.js 传输层和插件测试、打包连接器，并上传 `.tgz` 安装包。只有需要 DSH 集成的用户才需要使用这一部分；它与 FAAR 核心 Android 应用的定位和工作流相互独立。
+仓库还包含少量连接器相关的构建与测试流程，用于开发联调和兼容性维护。这些流程独立于核心 Android 应用，不代表产品功能方向。
 
 ## 安全机制与使用限制
 
