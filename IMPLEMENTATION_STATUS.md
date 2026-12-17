@@ -306,7 +306,7 @@ Reuse decisions:
 
 ## Native control action crash recovery (2026-12-17)
 
-- Every approved Android control step in an AI dependency plan now writes a synchronous, durable `IN_FLIGHT` audit marker immediately before obtaining its execution approval and dispatching through `NativeCapabilityBus`.
+- Every approved Android control step in an AI dependency plan now writes a synchronous, durable `IN_FLIGHT` audit marker immediately before obtaining its execution approval and dispatching through `NativeCapabilityBus`. If the durable write fails, FAAR blocks the control operation rather than dispatching without a recovery marker.
 - On the next app process start, unresolved plan markers are converted to `UNKNOWN_OUTCOME`. The app does not replay them; the user must verify the device state before deciding what to do next. Completed/failed markers are left unchanged.
 - Added Robolectric tests for interrupted-action reconciliation, idempotent recovery, and preserving completed results.
 - This closes the missing crash-observation window for native control actions. It does **not** add automatic task resumption, compensating rollback, or universal postcondition verification; those remain intentionally separate work.
