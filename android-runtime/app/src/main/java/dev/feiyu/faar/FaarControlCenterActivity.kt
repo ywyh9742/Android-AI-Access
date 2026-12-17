@@ -280,7 +280,8 @@ class FaarControlCenterActivity : Activity() {
             "进入原生面板查看各字段的实际读取结果；能力初始化不代表每个字段都可读取。",
             if (nativeReady) "已初始化" else "待检测") { page = "native"; render() }
         statusRow("屏幕采集", ProjectionService.isRunning, "读取屏幕画面需要 Android 每次会话授权", if (ProjectionService.isRunning) "运行中" else "未启动") {
-            startActivity(Intent(this, MainActivity::class.java))
+            if (!enabled) toast("请先在大厅开启 FAAR 总开关")
+            else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
         }
         statusRow("Android 无障碍服务", FaarAccessibilityService.active != null, "这里只表示系统无障碍服务状态；Agent 点击/滑动还需要 FAAR 总开关、高权限模式和单项授权", if (FaarAccessibilityService.active != null) "服务已启用" else "未启用") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
