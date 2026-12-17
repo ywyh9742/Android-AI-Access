@@ -7,7 +7,9 @@ import org.junit.Test
 class CapabilityPlanEngineTest {
     private class Adapter(
         private val capabilities: List<AndroidCapability>,
-        private val failCapability: String? = null
+        private val failCapability: String? = null,
+        private val delayCapability: String? = null,
+        private val delayMs: Long = 0L
     ) : NativeCapabilityAdapter {
         val calls = mutableListOf<String>()
         override val info = CapabilityAdapterInfo("plan.test.adapter", "Plan test adapter", "1")
@@ -15,6 +17,7 @@ class CapabilityPlanEngineTest {
         override fun inspect(capabilityId: String) = capabilities.firstOrNull { it.id == capabilityId }
         override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
             calls += invocation.capabilityId
+            if (invocation.capabilityId == delayCapability && delayMs > 0L) Thread.sleep(delayMs)
             return if (invocation.capabilityId == failCapability) {
                 CapabilityInvocationResult(ExecutionStatus.FAILED, "simulated failure", errorCode = "TEST_FAILURE")
             } else {
@@ -67,6 +70,34 @@ class CapabilityPlanEngineTest {
         assertEquals(CapabilityPlanStatus.COMPLETED, result.status)
         assertEquals(listOf("a", "b"), adapter.calls)
         assertEquals(2, result.taskResults.size)
+    }
+
+    @Test
+    fun unknownSideEffectOutcomeStopsUnrelatedPlanBranches() {
+        val slowCapability = capability("slow").copy(access = CapabilityAccess.CONTROL)
+        val adapter = Adapter(
+            listOf(slowCapability, capability("fast"), capability("dependent")),
+            delayCapability = "slow",
+            delayMs = 250L
+        )
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val engine = CapabilityPlanEngine(CapabilityTaskEngine(bus))
+        val plan = CapabilityPlan("unknown-outcome", listOf(
+            CapabilityPlanNode(CapabilityTask(
+                "slow-task",
+                listOf(CapabilityTaskStep("slow-step", CapabilityInvocation("slow", "tap"), timeoutMs = 20L)),
+                timeoutMs = 500L
+            )),
+            CapabilityPlanNode(task("fast-task", "fast")),
+            CapabilityPlanNode(task("dependent-task", "dependent"), setOf("fast-task"))
+        ))
+
+        val result = engine.execute(plan, approvalProvider = { bus.approve(it) })
+
+        assertEquals(CapabilityPlanStatus.FAILED, result.status)
+        assertTrue(result.taskResults.first { it.taskId == "slow-task" }.stepResults.single().outcomeUnknown)
+        assertEquals(listOf("slow"), adapter.calls)
+        assertTrue(result.blockedTaskReasons.containsKey("dependent-task"))
     }
 
     @Test
