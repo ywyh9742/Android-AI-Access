@@ -1,72 +1,86 @@
 package dev.feiyu.faar
 
 import android.content.Context
-import android.media.AudioAttributes
 import android.speech.tts.TextToSpeech
 import java.util.Locale
 
-/** Shared Android TTS engine. Audio follows the system's current output route. */
+/** App-owned shared Android TTS engine for local AI and paired-agent output. */
 object VoiceOutputEngine {
-    @Volatile private var engine: TextToSpeech? = null
-    @Volatile private var ready = false
-    @Volatile private var lastError: String? = null
+    private var engine: TextToSpeech? = null
+    private var ready = false
+    private var lastFailure: String? = null
+    private val readyCallbacks = mutableListOf<(Boolean) -> Unit>()
 
     @Synchronized
-    fun initialize(context: Context) {
+    fun initialize(context: Context, onReady: ((Boolean) -> Unit)? = null) {
+        if (ready) {
+            onReady?.invoke(true)
+            return
+        }
+        if (onReady != null) readyCallbacks += onReady
         if (engine != null) return
+
         try {
             engine = TextToSpeech(context.applicationContext) { status ->
-                synchronized(VoiceOutputEngine) {
-                    val current = engine
-                    if (status == TextToSpeech.SUCCESS && current != null) {
-                        try {
-                            val language = current.setLanguage(Locale.SIMPLIFIED_CHINESE)
-                            ready = language != TextToSpeech.LANG_MISSING_DATA &&
-                                language != TextToSpeech.LANG_NOT_SUPPORTED
-                            if (ready) {
-                                current.setAudioAttributes(
-                                    AudioAttributes.Builder()
-                                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                                        .build()
-                                )
-                                lastError = null
-                            } else {
-                                lastError = "Chinese voice data is unavailable in the selected TTS engine."
-                                engine = null
-                                current.shutdown()
-                            }
-                        } catch (error: Exception) {
-                            ready = false
-                            lastError = "Android TTS setup failed: ${error.message ?: "unknown error"}"
-                            engine = null
-                            try { current.shutdown() } catch (_: Exception) { }
-                        }
+                val callbacks: List<(Boolean) -> Unit>
+                val initialized: Boolean
+                synchronized(this) {
+                    val languageStatus = if (status == TextToSpeech.SUCCESS) {
+                        engine?.setLanguage(Locale.SIMPLIFIED_CHINESE) ?: TextToSpeech.LANG_MISSING_DATA
                     } else {
-                        ready = false
-                        lastError = "Android TextToSpeech initialization failed."
-                        engine = null
-                        try { current?.shutdown() } catch (_: Exception) { }
+                        TextToSpeech.LANG_MISSING_DATA
                     }
+                    initialized = status == TextToSpeech.SUCCESS && languageStatus >= TextToSpeech.LANG_AVAILABLE
+                    ready = initialized
+                    lastFailure = if (initialized) null else when {
+                        status != TextToSpeech.SUCCESS -> "Android TextToSpeech initialization failed (status=$status)."
+                        languageStatus == TextToSpeech.LANG_MISSING_DATA -> "Chinese TTS language data is missing."
+                        else -> "Chinese TTS language is not supported by the installed engine."
+                    }
+                    if (!initialized) {
+                        try { engine?.shutdown() } catch (_: Exception) { }
+                        engine = null
+                    }
+                    callbacks = readyCallbacks.toList()
+                    readyCallbacks.clear()
                 }
+                callbacks.forEach { callback -> try { callback(initialized) } catch (_: Exception) { } }
             }
         } catch (error: Exception) {
-            engine = null
             ready = false
-            lastError = "Android TextToSpeech initialization failed: ${error.message ?: "unknown error"}"
+            lastFailure = error.message ?: "Android TextToSpeech initialization failed."
+            engine = null
+            val callbacks = readyCallbacks.toList()
+            readyCallbacks.clear()
+            callbacks.forEach { callback -> try { callback(false) } catch (_: Exception) { } }
+        }
+    }
+
+    @Synchronized
+    fun isReady(): Boolean = ready && engine != null
+
+    @Synchronized
+    fun lastError(): String? = lastFailure
+
+    fun speakWhenReady(context: Context, text: String, onResult: (Boolean) -> Unit = {}) {
+        if (text.isBlank() || text.length > 2_000) {
+            onResult(false)
+            return
+        }
+        initialize(context) { initialized ->
+            val started = initialized && speak(text)
+            try { onResult(started) } catch (_: Exception) { }
         }
     }
 
     @Synchronized
     fun speak(text: String): Boolean {
-        val phrase = text.trim()
-        if (phrase.isEmpty() || phrase.length > 2000 || !ready) return false
+        if (!ready || text.isBlank() || text.length > 2_000) return false
         val current = engine ?: return false
         return try {
-            current.speak(phrase, TextToSpeech.QUEUE_FLUSH, null, "faar-agent-" + System.nanoTime()) == TextToSpeech.SUCCESS
+            current.speak(text, TextToSpeech.QUEUE_FLUSH, null, "faar-" + System.currentTimeMillis()) == TextToSpeech.SUCCESS
         } catch (error: Exception) {
-            ready = false
-            lastError = "Android TTS request failed: ${error.message ?: "unknown error"}"
+            lastFailure = error.message ?: "TextToSpeech speak failed."
             false
         }
     }
@@ -74,22 +88,22 @@ object VoiceOutputEngine {
     @Synchronized
     fun stop(): Boolean {
         val current = engine ?: return false
-        return try { current.stop() == TextToSpeech.SUCCESS }
-        catch (error: Exception) {
-            lastError = "Android TTS stop failed: ${error.message ?: "unknown error"}"
+        return try {
+            current.stop() == TextToSpeech.SUCCESS
+        } catch (error: Exception) {
+            lastFailure = error.message ?: "TextToSpeech stop failed."
             false
         }
     }
 
-    fun isReady(): Boolean = ready
-    fun error(): String? = lastError
-
     @Synchronized
     fun shutdown() {
-        val current = engine
+        readyCallbacks.toList().forEach { callback -> try { callback(false) } catch (_: Exception) { } }
+        readyCallbacks.clear()
+        try { engine?.stop() } catch (_: Exception) { }
+        try { engine?.shutdown() } catch (_: Exception) { }
         engine = null
         ready = false
-        try { current?.stop() } catch (_: Exception) { }
-        try { current?.shutdown() } catch (_: Exception) { }
+        lastFailure = "TextToSpeech engine stopped."
     }
 }
