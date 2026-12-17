@@ -514,7 +514,8 @@ object AiToolRuntime {
         val compiledByInvocation = compiled.associateBy { it.invocation }
         val planId = "ai-plan-${UUID.randomUUID().toString().take(12)}"
         val auditActionByInvocation = compiled.mapIndexed { index, item ->
-            item.invocation to "plan:$planId:action-${index + 1}"
+            val shortPlanId = planId.removePrefix("ai-plan-")
+            item.invocation to "plan:$shortPlanId:${item.title.take(18)}:${index + 1}"
         }.toMap()
         val nodes = compiled.mapIndexed { index, item ->
             val taskId = "action-${index + 1}"
