@@ -19,6 +19,7 @@ import java.util.Locale
 
 // FAAR visual system: compact launchpad, focused workspaces, and native Android surfaces.
 class FaarHomeActivity : Activity() {
+ private var pendingVoicePreviewCancel: (() -> Unit)? = null
  private var bg=Color.rgb(5,7,12); private var surface=Color.rgb(18,22,30)
  private var blue=Color.rgb(112,178,255); private var white=Color.rgb(222,229,239); private var muted=Color.rgb(139,151,169)
  private var navColor=Color.rgb(10,13,19); private var heroStart=Color.rgb(20,38,61); private var heroEnd=Color.rgb(14,21,33)
@@ -39,7 +40,17 @@ class FaarHomeActivity : Activity() {
     .setCancelable(false).show()
   } else show(intent.getStringExtra("page") ?: "home")
  }
- override fun onDestroy() { super.onDestroy() }
+ private fun previewVoice(text: String) {
+  pendingVoicePreviewCancel?.invoke()
+  var completed = false
+  val cancel = VoiceOutputEngine.speakWhenReady(this, text) { started ->
+   completed = true
+   pendingVoicePreviewCancel = null
+   if(!started && !isFinishing && !isDestroyed) runOnUiThread { dialog("语音引擎不可用", VoiceOutputEngine.lastError() ?: "请检查 Android 系统 TTS 引擎和中文语音数据。") }
+  }
+  pendingVoicePreviewCancel = if (completed) null else cancel
+ }
+ override fun onDestroy() { pendingVoicePreviewCancel?.invoke(); pendingVoicePreviewCancel=null; super.onDestroy() }
  override fun onResume() {
   super.onResume()
   if (::body.isInitialized) {
@@ -200,9 +211,7 @@ class FaarHomeActivity : Activity() {
   info("系统 TTS",if(VoiceOutputEngine.isReady()) "已就绪" else VoiceOutputEngine.error() ?: "正在初始化或缺少中文语音数据")
   info("音频路由","跟随 Android 当前扬声器、耳机或蓝牙音频设备，不强制抢占通话路由。")
   card("测试原生语音","通过共享 TTS 引擎播放一段测试语音","ANDROID TTS"){
-   VoiceOutputEngine.speakWhenReady(this@FaarHomeActivity, "FAAR 原生语音输出已就绪。") { started ->
-    if(!started) runOnUiThread { dialog("语音引擎尚未就绪",VoiceOutputEngine.lastError() ?: "请检查系统 TTS 引擎和中文语音数据。") }
-   }
+   previewVoice("FAAR 原生语音输出已就绪。")
   }
   section("原生操作入口","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
   card("应用与权限详情","打开 FAAR 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
@@ -292,9 +301,7 @@ class FaarHomeActivity : Activity() {
     val speak=android.widget.Button(this).apply { text="朗读"; isAllCaps=false; setOnClickListener {
      val phrase=speech.text.toString().trim()
      if(phrase.isBlank()) { dialog("还没有文字","先输入要朗读的内容。"); return@setOnClickListener }
-     VoiceOutputEngine.speakWhenReady(this@FaarHomeActivity, phrase) { started ->
-      if(!started && !isFinishing && !isDestroyed) runOnUiThread { dialog("语音引擎不可用", VoiceOutputEngine.lastError() ?: "请检查 Android 系统 TTS 引擎和中文语音数据。") }
-     }
+     previewVoice(phrase)
     }}
     val stop=android.widget.Button(this).apply { text="停止"; isAllCaps=false; setOnClickListener{VoiceOutputEngine.stop()} }
     controls.addView(speak,LinearLayout.LayoutParams(0,dp(46),1f).apply{rightMargin=dp(6)})
