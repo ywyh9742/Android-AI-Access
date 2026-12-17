@@ -31,6 +31,29 @@ object AuditLog {
         return try { JSONArray(prefs.getString(KEY_EVENTS, "[]") ?: "[]") } catch (_: Exception) { JSONArray() }
     }
 
+    /**
+     * A control operation recorded as IN_FLIGHT before dispatch may have reached
+     * Android before the process died. Convert only unresolved plan markers to
+     * UNKNOWN_OUTCOME; never replay them automatically.
+     */
+    @Synchronized
+    fun reconcileInFlight(context: Context) {
+        val latest = linkedMapOf<String, String>()
+        val events = read(context)
+        for (index in 0 until events.length()) {
+            val event = events.optJSONObject(index) ?: continue
+            if (event.optString("actor") != "本机 AI") continue
+            val action = event.optString("action")
+            if (action.startsWith("plan:")) latest[action] = event.optString("result")
+        }
+        latest.filterValues { it == "IN_FLIGHT" }.keys.forEach { action ->
+            record(
+                context, "本机 AI", action, "UNKNOWN_OUTCOME",
+                "上次进程中断；操作可能已执行，需先核实状态，禁止自动重放。"
+            )
+        }
+    }
+
     fun clear(context: Context) {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_EVENTS).apply()
     }
