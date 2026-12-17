@@ -43,6 +43,19 @@ class CollaborationSessionStoreTest {
     }
 
     @Test
+    fun unknownProviderOutcomesSurviveEncryptedCheckpointRecovery() {
+        val snapshot = CollaborationSessionSnapshot(
+            "session-unknown-1", "prompt", listOf("deepseek", "gemini"),
+            mapOf("deepseek" to "first answer", "gemini" to "调用结果未知：进程中断，未自动重放。"),
+            mapOf("deepseek" to "复核结果未知：服务商可能已处理并计费。"),
+            "SECOND_ROUND", 123457L
+        )
+        CollaborationSessionStore.save(context, snapshot)
+        val restored = CollaborationSessionStore.load(context)
+        assertNotNull(restored)
+        assertEquals(snapshot, restored)
+    }
+    @Test
     fun clearRemovesOnlyTheCollaborationCheckpoint() {
         CollaborationSessionStore.save(context, CollaborationSessionSnapshot(
             "session-test-2", "prompt", listOf("qwen", "openai"),
