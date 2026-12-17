@@ -114,8 +114,8 @@ class AiChatActivity : Activity() {
         heading.addView(text("ANDROID AGENT RUNTIME", 9f, muted, true))
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         val configure = TextView(this).apply {
-            text = "模型设置"
-            contentDescription = "打开模型设置"
+            text = "模型接入"
+            contentDescription = "打开模型接入设置"
             minWidth = dp(64)
             textSize = 12f
             setTextColor(accent)
@@ -244,7 +244,7 @@ class AiChatActivity : Activity() {
         trimHistory()
         val interruptedPrompt = history.optJSONObject(history.length() - 1)
             ?.takeIf { it.optString("role") == "user" }?.optString("content")
-        if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型设置」，配置服务商、模型 ID 和 API Key。")
+        if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型接入」，配置服务商、模型 ID 和 API Key。")
         else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
