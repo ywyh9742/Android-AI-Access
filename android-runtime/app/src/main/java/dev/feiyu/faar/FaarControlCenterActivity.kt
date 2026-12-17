@@ -385,10 +385,12 @@ class FaarControlCenterActivity : Activity() {
         }
         val accessibilityEnabled = FaarAccessibilityService.active != null
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-        val pairedTouchAllowed = accessibilityEnabled &&
-            prefs.getBoolean("runtime_master_enabled", false) &&
-            prefs.getBoolean("high_privilege_mode", false) &&
-            prefs.getBoolean("allow_paired_automation", false)
+        val pairedTouchAllowed = PairedAutomationPolicy.isAllowed(
+            runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
+            highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
+            consentEnabled = prefs.getBoolean("allow_paired_automation", false),
+            accessibilityServiceEnabled = accessibilityEnabled
+        )
         dataRow("Android 无障碍服务", if (accessibilityEnabled) "已启用" else "未启用",
             accessibilityEnabled, "这里只表示 Android 系统服务已启用；不代表 FAAR 已允许 Agent 操作") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
