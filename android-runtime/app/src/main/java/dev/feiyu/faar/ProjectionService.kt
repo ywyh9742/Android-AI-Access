@@ -185,7 +185,14 @@ class ProjectionService:Service() {
   val info=MediaCodec.BufferInfo()
   while(running.get()) {
    val c=codec ?: break
-   val index=try { c.dequeueOutputBuffer(info,10000) } catch(_:Exception) { break }
+   val index=try { c.dequeueOutputBuffer(info,10000) } catch(error:Exception) {
+    if(running.get()) {
+     AuditLog.record(this,"屏幕采集编码器","输出读取失败",error.message ?: error.javaClass.simpleName)
+     running.set(false)
+     Handler(Looper.getMainLooper()).post { stopSelf() }
+    }
+    break
+   }
    if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
     frameBridge?.configure(c.outputFormat)
    } else if(index>=0) {
