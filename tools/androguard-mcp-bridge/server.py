@@ -297,6 +297,7 @@ def _search_bluetooth_source(args: dict[str, Any]) -> dict[str, Any]:
             continue
         scanned += 1
         if scanned > MAX_SEARCH_FILES:
+            truncated = True
             break
         try:
             size = path.stat().st_size
@@ -312,16 +313,18 @@ def _search_bluetooth_source(args: dict[str, Any]) -> dict[str, Any]:
                         relative = path.relative_to(root).as_posix()
                         matches.append({"path": relative, "line": line_no, "text": line.strip()[:240]})
                         if len(matches) >= MAX_SEARCH_MATCHES:
+                            truncated = True
                             break
         except (OSError, UnicodeError):
             continue
         if len(matches) >= MAX_SEARCH_MATCHES:
+            truncated = True
             break
     text = "\n".join(f'{m["path"]}:{m["line"]}: {m["text"]}' for m in matches)
     if not text:
         text = "未找到匹配项。"
     return _text_result(
-        f"扫描文件数：{scanned}；匹配数：{len(matches)}\n{text}",
+        f"扫描文件数：{scanned}；匹配数：{len(matches)}；读取字节：{bytes_scanned}；结果截断：{truncated}\n{text}",
         {"status": "COMPLETED", "scannedFiles": scanned, "matches": matches, "bytesScanned": bytes_scanned, "truncated": truncated},
     )
 
