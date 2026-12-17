@@ -76,8 +76,11 @@ class FaarControlCenterActivity : Activity() {
                 }, "FAAR-Capability-Refresh").start()
             } catch (error: Exception) {
                 refreshInProgress = false
-                AuditLog.record(applicationContext, "原生能力", "生命周期刷新线程", "FAILED",
-                    (error.message ?: error.javaClass.simpleName).take(240))
+                try {
+                    AuditLog.record(applicationContext, "原生能力", "生命周期刷新线程", "FAILED",
+                        (error.message ?: error.javaClass.simpleName).take(240))
+                } catch (_: Exception) { }
+                if (!isFinishing && !isDestroyed) render()
             }
         }
     }
