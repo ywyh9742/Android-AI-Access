@@ -1,0 +1,69 @@
+# FAAR Engineering Follow-up — 2026-12-18
+
+Scope: follow-up source review and targeted fixes on `feature/faar-android-runtime-apk`. This is not a successful build or device test.
+
+## Findings fixed in this pass
+
+1. **AI connection and chat responsibilities were mixed.**
+   - The primary control center keeps AI provider configuration in the AI connection page and conversation history in the separate chat page.
+   - Device permissions and automation authorization remain outside the provider configuration page.
+   - Existing multi-AI collaboration implementation was retained; no feature or source file was deleted.
+
+2. **Paired-Agent touch authorization was easy to misunderstand.**
+   - The external loopback bridge's tap/swipe path uses a persistent consent gate (runtime master switch + high-privilege mode + Android AccessibilityService + paired-automation switch). It does not display a prompt for each gesture.
+   - The previous high-privilege disclosure could imply that payment/delete/send actions would always receive semantic per-action confirmation. FAAR cannot infer the meaning of a coordinate, so the disclosure now states the actual limitation.
+   - The native capability panel now distinguishes Android AccessibilityService enablement from the complete paired-Agent touch authorization state.
+   - The local AI path remains separately approval-aware and uses invocation-bound bus approvals.
+
+3. **Pairing credentials were stored in plaintext SharedPreferences.**
+   - PairingStore now encrypts the 192-bit token with Android Keystore AES-GCM.
+   - Existing plaintext tokens migrate in place: ciphertext is committed before the legacy preference is removed, preserving the same token and existing paired-client configuration.
+   - Imported tokens use the encrypted store too.
+   - Android instrumentation tests were added for migration, import and plaintext absence. These tests have not yet been executed in a device/emulator run.
+
+4. **Remote AI provider endpoints could be configured as HTTP.**
+   - AiProviderHttpClient now validates the endpoint before opening a connection or attaching the provider credential.
+   - HTTPS is required for remote providers; HTTP is limited to localhost, 127.0.0.1 and ::1.
+   - URLs containing embedded credentials, query strings or fragments are rejected.
+   - MainActivity validates provider URLs before saving configuration.
+   - JVM regression tests cover remote cleartext rejection, loopback allowance and unsafe URL forms. These tests have not yet been executed by CI.
+
+5. **Capability refresh could block the UI.**
+   - MainActivity and the legacy native workspace now initialize/refresh the capability runtime on worker threads and return UI updates to the main thread.
+   - The primary control center already uses guarded asynchronous refresh and exposes the last refresh error/status.
+
+6. **Documentation drift was corrected.**
+   - Root and Android README now describe the current Buildkite pipeline rather than a missing GitHub Actions/CircleCI workflow.
+   - The docs no longer claim an Android 16 emulator smoke test is part of the current pipeline.
+   - Authorization wording now distinguishes per-action local-AI approval from persistent paired-client touch consent.
+   - System map and native capability documentation reflect the current AI connection/chat separation.
+
+## Current verification state
+
+- Current pipeline definition: `.buildkite/pipeline.yml`.
+- Pipeline steps: Python bridge unit tests, Android JVM unit tests, Android lint, debug APK assembly.
+- The current pipeline definition does not include Android emulator smoke tests.
+- The branch does not contain a GitHub Actions workflow for Android APK builds.
+- A CircleCI status previously reported that no project configuration was found. This is an external CI configuration error, not a Kotlin/Gradle diagnostic.
+- A successful Buildkite run for the latest branch state has not been independently confirmed. No APK from this pass is declared verified or deliverable.
+- PairingStore instrumentation tests and the new JVM provider-policy tests are committed as source but remain unexecuted until a runner/device test runs them.
+- No Redmi K80 / Android 16 physical-device test is claimed.
+
+## Remaining work
+
+### Blocking delivery
+1. Obtain a successful Buildkite run for the latest branch head.
+2. Verify the uploaded APK's `BUILD-INFO.txt` commit matches the branch head and verify `SHA256SUMS`.
+3. Only then provide a new APK download artifact.
+
+### Further source and runtime validation
+1. Add/execute tests for loopback bridge authentication, malformed requests, client limits and revocation.
+2. Exercise MediaProjection start/stop/revocation, encoder failure, socket reconnect and repeated service teardown.
+3. Exercise accessibility-service revocation and gesture timeout behavior on an Android emulator/device.
+4. Verify Android Keystore migration and imported-token continuity on a real upgrade path.
+5. Review the legacy `FaarHomeActivity`: the primary launcher is `FaarControlCenterActivity`, and the older workspace remains in the project/manifest. It has not been deleted or silently redirected.
+6. Collaboration implementation remains in the project, but its entry is not part of the primary control-center navigation. Design a dedicated entry before exposing it again; do not place it inside AI connection or ordinary chat.
+
+## Preservation rules
+
+No project files, features, pages, CI definitions or old packages were deleted in this pass. Existing working code was preserved; changes were limited to the issues described above.
