@@ -117,9 +117,14 @@ class CollaborationActivity : Activity() {
                 root.addView(cb,LinearLayout.LayoutParams(-1,-2))
             }
         }
-        if(checks.isEmpty()) {
-            addText("还没有可用模型。请先配置服务商、API 地址、模型 ID 和密钥。",14f,Color.YELLOW)
-            addButton("前往 AI 接入",accent) {
+        if(checks.size < 2) {
+            val message = if (checks.isEmpty()) {
+                "还没有可用模型。请先配置服务商、API 地址、模型 ID 和密钥。"
+            } else {
+                "目前只有 ${checks.size} 个可用模型；多 AI 协作至少需要 2 个。请再配置一个模型。"
+            }
+            addText(message,14f,Color.YELLOW)
+            addButton("前往 AI 接入添加模型",accent) {
                 startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))
             }
         }
