@@ -184,7 +184,7 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
 
         val networkTransport = read("unknown") {
             val network = connectivity?.activeNetwork
-            val caps = network?.let { connectivity.getNetworkCapabilities(it) }
+            val caps = network?.let { connectivity?.getNetworkCapabilities(it) }
             when {
                 caps == null -> "none"
                 caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
@@ -196,7 +196,7 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
         }
         val networkValidated = read("false") {
             val network = connectivity?.activeNetwork
-            (network?.let { connectivity.getNetworkCapabilities(it) }
+            (network?.let { connectivity?.getNetworkCapabilities(it) }
                 ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true).toString()
         }
         val rotation = read(-1) {
