@@ -173,7 +173,7 @@ class CollaborationActivity : Activity() {
                     catch (e: Exception) { if (e is java.io.IOException) "调用失败：" + AiRequestFailureClassifier.networkMessage(e) else "调用失败：${e.message ?: "未知错误"}" }
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = outputs.replace(id, FIRST_IN_FLIGHT, normalized)
-                if (accepted) {
+                if (accepted && !destroyed) {
                     try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("调用失败：") || result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
@@ -249,7 +249,7 @@ class CollaborationActivity : Activity() {
                     catch (e: Exception) { "交叉讨论失败：${e.message ?: "未知错误"}" }
                 val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = reviewOutputs.replace(id, REVIEW_IN_FLIGHT, handoff)
-                if (accepted) {
+                if (accepted && !destroyed) {
                     try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
