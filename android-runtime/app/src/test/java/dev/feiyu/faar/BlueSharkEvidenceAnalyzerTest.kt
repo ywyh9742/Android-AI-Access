@@ -35,7 +35,7 @@ class BlueSharkEvidenceAnalyzerTest {
         assertTrue(result!!.contains("GATT：services=1, characteristics=1"))
         assertTrue(result.contains("MTU=247"))
         assertTrue(result.contains("RSSI(min/avg/max)：-58/-58/-58 dBm"))
-        assertTrue(result.contains("NOTIFY=1"))
+        assertTrue(result.contains("NOTIFICATION=1"))
         assertTrue(result.contains("GATT 特征映射"))
         assertTrue(result.contains("制造商数据[76]"))
         assertTrue(result.contains("preferredWriteType=WITH_RESPONSE"))
