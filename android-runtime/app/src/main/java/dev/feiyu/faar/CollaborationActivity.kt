@@ -165,9 +165,9 @@ class CollaborationActivity : Activity() {
         firstRoundTimeout = firstTimeout
         mainHandler.postDelayed(firstTimeout, 120_000L)
 
+        pending.forEach { id -> outputs.putIfAbsent(id, FIRST_IN_FLIGHT) }
+        if (pending.isNotEmpty()) persistSession()
         pending.forEach { id ->
-            outputs.putIfAbsent(id, FIRST_IN_FLIGHT)
-            persistSession()
             worker.execute {
                 val result = try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
                     catch (e: Exception) { if (e is java.io.IOException) "调用失败：" + AiRequestFailureClassifier.networkMessage(e) else "调用失败：${e.message ?: "未知错误"}" }
@@ -237,9 +237,9 @@ class CollaborationActivity : Activity() {
         }
         reviewTimeout = reviewDeadline
         mainHandler.postDelayed(reviewDeadline, 120_000L)
+        pending.forEach { id -> reviewOutputs.putIfAbsent(id, REVIEW_IN_FLIGHT) }
+        if (pending.isNotEmpty()) persistSession()
         pending.forEach { id ->
-            reviewOutputs.putIfAbsent(id, REVIEW_IN_FLIGHT)
-            persistSession()
             worker.execute {
                 val others = usable.filterKeys { it != id }.entries.joinToString("\n\n") {
                     "【${providerName(it.key)}】\n${it.value}"
