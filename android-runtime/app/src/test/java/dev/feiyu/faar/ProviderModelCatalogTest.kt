@@ -21,6 +21,7 @@ class ProviderModelCatalogTest {
     @Test fun allowsHttpsAndLoopbackButRejectsCleartextRemoteAndCredentials() {
         assertEquals("https://api.deepseek.com/models", ProviderModelCatalog.modelsEndpoint("https://api.deepseek.com").toString())
         assertEquals("http://127.0.0.1:11434/v1/models", ProviderModelCatalog.modelsEndpoint("http://127.0.0.1:11434/v1").toString())
+        assertEquals("http://[::1]:11434/v1/models", ProviderModelCatalog.modelsEndpoint("http://[::1]:11434/v1").toString())
         assertThrows(IllegalArgumentException::class.java) {
             ProviderModelCatalog.modelsEndpoint("http://192.168.1.2:11434/v1")
         }
