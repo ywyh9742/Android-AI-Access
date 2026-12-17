@@ -275,3 +275,5 @@ Reuse decisions:
 - The generic invocation rejects CONTROL capabilities, limits inputs to 20 scalar fields / 2,048 characters each, requires a one-time confirmation, obtains a NativeCapabilityBus approval receipt, and records only operation/status metadata. CONTROL remains on dedicated approval-aware tools or the bounded DAG executor.
 - This gives future built-in adapters a consistent AI discovery/read path without adding ad-hoc provider-specific tools for every native data source.
 
+
+- Follow-up validation after adding Python bridge tests and native TTS/MCP/provider changes: Android Actions run 844 (`49936867958`) and PR run 845 (`49936873589`) also completed as `failure` with a job object but `steps: null` and `logs_url: null`. No source command ran; this remains an external runner-startup block.
