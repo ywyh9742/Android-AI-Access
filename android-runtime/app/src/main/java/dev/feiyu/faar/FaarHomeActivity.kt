@@ -146,7 +146,7 @@ class FaarHomeActivity : Activity() {
   setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
   setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
   setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
-  setupStep(5,"确认本机桥接服务","检查本机接口状态，再从 Agent 侧完成配对",bridgeReady,"查看运行状态"){show("device")}
+  setupStep(5,"检查 AI 能力接口","确认 FAAR 本机能力服务状态；外部 AI 客户端可按需配对",bridgeReady,"查看接口状态"){show("device")}
 
   section("工作区","核心能力与偏好设置")
   dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
@@ -154,7 +154,7 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("AI 能力中心","模型 · 语音 · 感知 · 创作 · Agent","ai")
   dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
   dashboardEntry("AI 活动记录","查看模型请求与 Agent 能力调用结果","activity")
-  dashboardEntry("连接器","DSH · Agent 接入 · 扩展能力","plugins")
+  dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
@@ -245,7 +245,7 @@ class FaarHomeActivity : Activity() {
    orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15)
   }
   panel.addView(t("配对客户端自动化授权",14f,white,true))
-  panel.addView(t("默认关闭。开启后，已通过配对密钥认证的 DSH 等本机客户端可以直接执行点击与滑动，不再逐次弹出确认。请只配对可信客户端。",11f,muted))
+  panel.addView(t("默认关闭。开启后，已通过配对密钥认证的本机 AI 客户端可以直接执行点击与滑动，不再逐次弹出确认。请只配对可信客户端。",11f,muted))
   val toggle=android.widget.Switch(this).apply {
    text="允许免逐次确认的自动控制"
    textSize=13f; setTextColor(white); isChecked=enabled
@@ -378,8 +378,8 @@ class FaarHomeActivity : Activity() {
   info("覆盖范围","多 AI 协作室、第三方插件和尚未接入审计接口的内部操作暂不保证完整记录。")
  }
  private fun plugins() {
-  header("插件与扩展","EXTENSION ECOSYSTEM","让不同 Agent 接入同一套原生能力，而不是把模型写进核心。")
-  card("FAAR for DSH","DSH 适配方向：把屏幕读取与设备运行能力提供给 DSH Agent。","DSH CONNECTOR"){dialog("FAAR for DSH","这是独立连接器方向。此处不代表插件已自动安装或已连接；实际状态以 DSH 端安装与握手结果为准。")}
+  header("外部工具服务","EXTERNAL AI TOOLS","为 AI 接入外部工具；Android 原生能力由 FAAR 直接提供，并统一管理权限与执行边界。")
+  info("FAAR 原生能力","屏幕、无障碍、蓝牙和设备状态等能力由 Android 应用本身提供，不依赖外部 Agent 平台。")
   section("MCP 外部连接器","连接兼容 MCP Streamable HTTP 的外部工具服务；远程地址必须 HTTPS。")
   val mcpId=android.widget.EditText(this).apply { hint="连接器 ID，例如 local-tools"; setSingleLine(true); setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
   val mcpName=android.widget.EditText(this).apply { hint="显示名称"; setSingleLine(true); setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
@@ -417,17 +417,17 @@ class FaarHomeActivity : Activity() {
      .setNegativeButton("取消",null).setPositiveButton("移除"){_,_->McpConnectorStore.remove(this@FaarHomeActivity,connector.id);show("plugins")}.show()
    }
   }
-  section("其他 Agent 连接","统一使用 FAAR 原生能力边界与本机配对协议。")
+  section("外部 AI 客户端","需要由其他 AI 客户端调用 FAAR 时，可使用本机配对接口；这不改变 FAAR 以 Android 原生能力接入 AI 为核心的定位。")
   info("FAAR Agent Bridge",(if(BridgeServer.isRunning()) "本机桥接服务运行中" else "桥接服务待启动") + " · 127.0.0.1:18766 · 配对密钥认证")
-  info("DSH / 自定义 Agent","通过独立适配器或实现 FAAR Bridge 协议接入；模型 API 本身不依赖 DSH。")
-  info("OpenClaw","可通过其 MCP 服务器接入；专用原生适配器仍未完成。")
+  info("自定义 AI 客户端","可通过实现 FAAR Bridge 协议接入本机能力服务；配对身份与操作授权分别管理。")
+  info("MCP 工具服务","可连接兼容 MCP Streamable HTTP 的工具服务；每次调用仍需经过 FAAR 的权限与确认策略。")
   section("扩展安全","外部工具每次调用都需要用户确认；第三方代码不会直接加载进 FAAR 进程。")
   info("MCP 权限边界","只导入工具描述和 JSON Schema；每次工具执行前展示服务器、工具名和参数，并要求确认。")
   info("第三方插件","签名与 SHA-256 校验目前只验证包身份；未验证的代码不执行，第三方原生适配器尚未开放动态加载。")
   info("数据流","MCP 工具参数会发送到所配置的服务器，工具结果会回传给当前 AI 模型；localhost 只代表连接器本地，不代表模型推理也在本机。请只连接可信服务。")
 
-  section("待补齐的专用适配","不把尚未完成的适配器标记为已上线。")
-  info("OpenClaw 专用适配","当前可通过兼容 MCP 的服务端接入；原生专用适配器尚未完成。")
+  section("能力状态说明","仅展示已经接入的能力；尚未完成的 Android 适配不会标记为可用。")
+  info("原生能力扩展","后续工作以 Android 系统能力适配、统一权限声明和可靠执行反馈为主。")
   info("插件动态加载","暂不执行第三方插件代码；后续需完成签名、沙箱、权限隔离和撤销闭环。")
  }
  private fun settings() {
