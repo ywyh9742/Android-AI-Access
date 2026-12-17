@@ -25,9 +25,9 @@ data class CapabilityPlanResult(
 )
 
 /**
- * Executes a bounded dependency graph in topological waves. A failed prerequisite
- * blocks only its dependants; unrelated branches continue. Tasks in a wave are
- * independent and are submitted through CapabilityTaskEngine's bounded batch API.
+ * Executes a bounded dependency graph in topological waves. Ordinary failures
+ * block dependants while unrelated branches continue. An unknown side-effect
+ * outcome is different: all further dispatch is halted until reconciliation.
  */
 class CapabilityPlanEngine(
     private val taskEngine: CapabilityTaskEngine,
