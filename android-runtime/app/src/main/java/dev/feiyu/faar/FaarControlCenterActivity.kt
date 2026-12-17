@@ -279,7 +279,9 @@ class FaarControlCenterActivity : Activity() {
                     }, "FAAR-Capability-Init").start()
                 } catch (error: Exception) {
                     refreshInProgress = false
-                    toast("原生能力初始化线程无法启动：${error.message ?: error.javaClass.simpleName}")
+                    val detail = error.message ?: error.javaClass.simpleName
+                    content.addView(label("初始化未能启动：$detail。请返回后重试。", 12f, muted))
+                    toast("原生能力初始化线程无法启动：$detail")
                 }
             }
             return
