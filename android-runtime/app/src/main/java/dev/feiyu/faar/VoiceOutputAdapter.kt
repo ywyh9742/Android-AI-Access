@@ -110,7 +110,6 @@ class VoiceOutputAdapter(private val context: Context) : NativeCapabilityAdapter
     )
 
     private fun speechCapability(): AndroidCapability = AndroidCapability(
-        return AndroidCapability(
             id = VOICE_OUTPUT,
             title = "安卓原生语音输出",
             description = "通过 Android TextToSpeech 播放用户确认的文本，遵循系统当前扬声器、耳机或蓝牙音频路由。",
