@@ -4,7 +4,7 @@ package dev.feiyu.faar
 object AiRequestFailureClassifier {
     fun networkMessage(error: Throwable): String {
         var root = error
-        repeat(5) { root = root.cause ?: return@repeat }
+        for (depth in 0 until 5) { root = root.cause ?: break }
         return when (root) {
             is java.net.UnknownHostException -> "无法解析 AI 服务商域名。请检查网络/DNS；请求未建立，不会自动重试。"
             is java.net.ConnectException -> "无法连接 AI 服务商。请检查网络和服务状态；请求未建立，不会自动重试。"
