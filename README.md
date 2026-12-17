@@ -8,7 +8,7 @@ FAAR is a standalone Android application and runtime that gives AI models permis
 
 - `android-runtime/` — standalone Android application, AI chat, provider configuration, native capability bus, screen capture, accessibility, BLE explorer and local services.
 - `tools/androguard-mcp-bridge/` — developer-side APK analysis and verification utilities; not required by the installed app.
-- `.buildkite/` and `.circleci/` — build and validation configuration.
+- `.buildkite/` — current Android build and validation pipeline. No CircleCI configuration is present in this branch.
 - `FAAR_SYSTEM_MAP.md` — architecture and UI ownership boundaries.
 - `NATIVE_CAPABILITY_BUS.md` — capability registration, permission, approval and invocation contract.
 - `PRODUCT_VISION.md` — product direction and proposed differentiators.
@@ -18,17 +18,17 @@ FAAR is a standalone Android application and runtime that gives AI models permis
 
 FAAR connects directly from the Android app to the provider configured by the user. Supported integrations include OpenAI-compatible Chat Completions (including DeepSeek's compatible API), Anthropic Messages and Gemini generateContent. Provider support and tool-calling behavior depend on the selected endpoint and model.
 
-The model performs interpretation and planning. FAAR owns Android permissions, capability discovery, consent, execution and result reporting. API keys are stored locally using Android Keystore-backed encryption. Remote model endpoints must use HTTPS, and sensitive device context is sent only after the relevant in-app confirmation.
+The model performs interpretation and planning. FAAR owns Android permissions, capability discovery, consent, execution and result reporting. API keys and the per-install pairing credential are stored using Android Keystore-backed encryption. Remote model endpoints must use HTTPS; plain HTTP is restricted to local loopback inference. Sensitive device context is sent only after the relevant in-app confirmation.
 
 ## Runtime boundary
 
-FAAR exposes a fixed, permission-aware set of Android capabilities. It does not grant the model unrestricted device access, arbitrary shell execution or arbitrary code execution. Screen capture requires Android MediaProjection consent; accessibility actions require the user-enabled AccessibilityService and FAAR authorization. A dispatched gesture is not treated as proof that the target app completed the intended task.
+FAAR exposes a fixed, permission-aware set of Android capabilities. It does not grant the model unrestricted device access, arbitrary shell execution or arbitrary code execution. Screen capture requires Android MediaProjection consent; local-AI control actions use per-action approval. Paired-Agent tap/swipe is different: it requires a persistent, explicit authorization switch and does not prompt for every gesture, so it must be enabled only for trusted clients and disabled before sensitive operations. A dispatched gesture is not treated as proof that the target app completed the intended task.
 
 BLE radio operations remain in the Android-native BLE Explorer and are user initiated. AI can analyze the bounded collected snapshot only after a separate data-sharing confirmation. Android permissions, pairing, encryption, app sandboxing and manufacturer restrictions are not bypassed.
 
 ## Build and validation
 
-The standalone Android workflow runs JVM unit tests, Android lint and a debug APK build. The Python APK-analysis bridge has its own developer-tool tests. Emulator and CI success do not replace physical-device validation for MediaProjection, BLE hardware, OEM power management, audio routing or real-world device behavior.
+The current Buildkite pipeline (`.buildkite/pipeline.yml`) runs Python bridge tests, Android JVM unit tests, Android lint and a debug APK build. It does not currently run an Android emulator smoke test. CI success does not replace physical-device validation for MediaProjection, BLE hardware, OEM power management, audio routing or real-world device behavior.
 
 ## Security and operating limits
 
