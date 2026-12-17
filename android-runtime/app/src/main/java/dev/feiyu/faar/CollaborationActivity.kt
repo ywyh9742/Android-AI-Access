@@ -81,13 +81,13 @@ class CollaborationActivity : Activity() {
         scroll.addView(root,ScrollView.LayoutParams(rootWidth,-2).apply { if(rootWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
         setContentView(scroll)
         scroll.setOnApplyWindowInsetsListener { view, insets ->
-            val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
-                insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val safe = insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
             } else {
                 @Suppress("DEPRECATION")
-                android.graphics.Insets.of(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom)
+                view.setPadding(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom)
             }
-            view.setPadding(safe.left,safe.top,safe.right,safe.bottom)
             insets
         }
         scroll.requestApplyInsets()
