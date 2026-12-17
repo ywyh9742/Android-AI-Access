@@ -65,15 +65,27 @@ class AiChatActivity : Activity() {
         super.onCreate(savedInstanceState)
         applyPalette()
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
+            setOnApplyWindowInsetsListener { view, insets ->
+                val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                } else {
+                    @Suppress("DEPRECATION")
+                    android.graphics.Insets.of(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                        insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+                }
+                view.setPadding(safe.left, 0, safe.right, safe.bottom)
+                insets
+            }
         }
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(9), dp(16), dp(8))
+            setPadding(gutter, dp(9), gutter, dp(8))
         }
         val back = TextView(this).apply {
             text = "‹"
@@ -122,13 +134,13 @@ class AiChatActivity : Activity() {
             if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { names[it] ?: it })
         modelCard.addView(providerSelect)
         root.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply {
-            leftMargin = dp(16); rightMargin = dp(16); bottomMargin = dp(5)
+            leftMargin = gutter; rightMargin = gutter; bottomMargin = dp(5)
         })
 
         messageScroll = ScrollView(this).apply {
             isFillViewport = true
             clipToPadding = false
-            setPadding(dp(14), dp(5), dp(14), dp(8))
+            setPadding(gutter, dp(5), gutter, dp(8))
         }
         messagesView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -139,7 +151,7 @@ class AiChatActivity : Activity() {
 
         val composerShell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(13), dp(9), dp(13), dp(10))
+            setPadding(gutter, dp(9), gutter, dp(10))
             setBackgroundColor(panel)
         }
         val composer = LinearLayout(this).apply {
@@ -191,6 +203,7 @@ class AiChatActivity : Activity() {
         composerShell.addView(composer)
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
+        root.requestApplyInsets()
 
         val restored = ChatHistoryStore.load(this)
         for (index in 0 until restored.length()) {
