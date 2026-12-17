@@ -145,6 +145,40 @@ object FaarAppearance {
         else -> if (dark) Color.rgb(17,17,17) else Color.rgb(245,245,245)
     }
 
+    /** Accent used by the UI, adjusted only as much as needed for readable text contrast. */
+    fun accentFor(style: FaarStyle, dark: Boolean, surface: Int = surfaceFor(style, dark)): Int {
+        val base = when (style.family) {
+            "oled","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
+            else -> style.accent
+        }
+        fun ratio(foreground: Int): Float {
+            val a = Color.luminance(foreground)
+            val b = Color.luminance(surface)
+            return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
+        }
+        if (ratio(base) >= 4.5f) return base
+        val hsv = FloatArray(3)
+        Color.colorToHSV(base, hsv)
+        if (Color.luminance(surface) > 0.5f) {
+            var value = hsv[2]
+            while (value > 0f) {
+                value = (value - 0.02f).coerceAtLeast(0f)
+                hsv[2] = value
+                val candidate = Color.HSVToColor(hsv)
+                if (ratio(candidate) >= 4.5f) return candidate
+            }
+            return Color.BLACK
+        }
+        var value = hsv[2]
+        while (value < 1f) {
+            value = (value + 0.02f).coerceAtMost(1f)
+            hsv[2] = value
+            val candidate = Color.HSVToColor(hsv)
+            if (ratio(candidate) >= 4.5f) return candidate
+        }
+        return Color.WHITE
+    }
+
     fun selectedStyle(context: Context): FaarStyle {
         val id = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).getString("ui_style", "swiss") ?: "swiss"
         return styles.firstOrNull { it.id == id } ?: styles[1]
@@ -159,10 +193,7 @@ object FaarAppearance {
         // Give every declared visual family a deliberate surface treatment rather than
         // silently falling back to the same neutral card color.
         val surface = surfaceFor(style, dark)
-        val accent = when (style.family) {
-            "oled","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
-            else -> style.accent
-        }
+        val accent = accentFor(style, dark, surface)
         return FaarPalette(
             background = if (dark) Color.BLACK else Color.WHITE, surface = surface, accent = accent,
             text = if (dark) Color.WHITE else Color.BLACK,
