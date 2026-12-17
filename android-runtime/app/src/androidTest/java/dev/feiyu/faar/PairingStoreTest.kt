@@ -28,6 +28,27 @@ class PairingStoreTest {
     }
 
     @Test
+    fun corruptedStoredCredentialFailsClosedAndCanBeReplacedByExplicitImport() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prefs = context.getSharedPreferences("faar_pairing", android.content.Context.MODE_PRIVATE)
+        prefs.edit().clear().putString("local_pairing_token_encrypted_v1", "corrupt").commit()
+
+        var failedClosed = false
+        try {
+            PairingStore.token(context)
+        } catch (_: Exception) {
+            failedClosed = true
+        }
+        assertTrue(failedClosed)
+        assertTrue(prefs.contains("local_pairing_token_encrypted_v1"))
+
+        val imported = "fedcba9876543210fedcba9876543210fedcba9876543210"
+        assertTrue(PairingStore.importToken(context, imported))
+        assertEquals(imported, PairingStore.token(context))
+        prefs.edit().clear().commit()
+    }
+
+    @Test
     fun importsOnlyValid192BitTokensAndPersistsThemEncrypted() {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val prefs = context.getSharedPreferences("faar_pairing", android.content.Context.MODE_PRIVATE)
