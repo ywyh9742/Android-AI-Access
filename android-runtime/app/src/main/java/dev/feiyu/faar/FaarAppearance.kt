@@ -35,8 +35,22 @@ object FaarAppearance {
         val metrics = context.resources.displayMetrics
         val available = (metrics.widthPixels / metrics.density).toInt()
         val maxDp = if (available >= 840) 640 else available - horizontalGutterDp(context) * 2
-        return (maxDp.coerceAtLeast(280) * metrics.density).toInt()
+        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(240) * metrics.density).toInt()
     }
+
+    fun dialogHeightPx(context: Context, fraction: Float = 0.82f): Int {
+        val metrics = context.resources.displayMetrics
+        val available = (metrics.heightPixels / metrics.density).toInt()
+        val maxDp = if (context.resources.configuration.screenWidthDp >= 840) 720 else available - 32
+        return (minOf(maxDp, (available * fraction).toInt()).coerceAtLeast(240) * metrics.density).toInt()
+    }
+
+    fun isCompactHeight(context: Context): Boolean =
+        context.resources.configuration.screenHeightDp < 600
+
+    fun isLargeScreen(context: Context): Boolean =
+        context.resources.configuration.screenWidthDp >= 600
+
 
     val styles = listOf(
         FaarStyle("neo-brutalism", "新粗野主义", "neobrutal", 4294929259.toInt(), 0),

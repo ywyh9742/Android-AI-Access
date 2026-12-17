@@ -74,9 +74,10 @@ class BleExplorerActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(18), dp(16), dp(12))
+            setPadding(gutter, dp(16), gutter, dp(12))
             setBackgroundColor(FaarAppearance.resolve(this@BleExplorerActivity).background)
         }
         root.addView(TextView(this).apply {
@@ -99,12 +100,24 @@ class BleExplorerActivity : Activity() {
             setOnClickListener { openBlueSharkCompanion() }
         })
         root.addView(scan)
-        val scroll = ScrollView(this)
+        val scroll = ScrollView(this).apply { isFillViewport = true; clipToPadding = false }
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(Button(this).apply { text = "返回"; setOnClickListener { finish() } })
         setContentView(root)
+        root.setOnApplyWindowInsetsListener { view, insets ->
+            val safe = if (Build.VERSION.SDK_INT >= 30) {
+                insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+            } else {
+                @Suppress("DEPRECATION")
+                android.graphics.Insets.of(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
+            }
+            view.setPadding(maxOf(gutter, safe.left), safe.top, maxOf(gutter, safe.right), safe.bottom)
+            insets
+        }
+        root.requestApplyInsets()
         if (!hasBluetoothPermissions()) requestPermissions(requiredPermissions(), 701)
         else showConnectedSnapshot()
     }

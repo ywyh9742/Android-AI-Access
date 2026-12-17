@@ -77,7 +77,8 @@ class AiChatActivity : Activity() {
                     android.graphics.Insets.of(insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
                         insets.systemWindowInsetRight, insets.systemWindowInsetBottom)
                 }
-                view.setPadding(safe.left, 0, safe.right, safe.bottom)
+                val imeBottom = if (android.os.Build.VERSION.SDK_INT >= 30) insets.getInsets(android.view.WindowInsets.Type.ime()).bottom else 0
+                view.setPadding(safe.left, safe.top, safe.right, maxOf(safe.bottom, imeBottom))
                 insets
             }
         }

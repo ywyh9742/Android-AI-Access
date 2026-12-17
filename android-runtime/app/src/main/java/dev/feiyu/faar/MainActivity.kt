@@ -117,9 +117,13 @@ class MainActivity:Activity() {
  private fun hasAcceptedAgreement():Boolean = getSharedPreferences("faar_legal",Context.MODE_PRIVATE).getString("accepted_version","")==agreementVersion
  private fun newRoot():LinearLayout {
   applyPalette()
-  val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
-  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(20),dp(18),dp(30)) }
-  scroll.addView(root); setContentView(scroll)
+  val gutter=dp(FaarAppearance.horizontalGutterDp(this))
+  val maxWidth=FaarAppearance.contentMaxWidthDp(this)
+  val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
+  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(30)) }
+  val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
+  scroll.addView(root,ScrollView.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
+  setContentView(scroll)
   scroll.setOnApplyWindowInsetsListener { view, insets ->
    val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
     insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
@@ -176,9 +180,12 @@ class MainActivity:Activity() {
   }
  }
  private fun buildDashboard() {
-  val scroll=ScrollView(this).apply { setBackgroundColor(bg) }
-  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(20),dp(22),dp(20),dp(28)) }
-  scroll.addView(root)
+  val gutter=dp(FaarAppearance.horizontalGutterDp(this))
+  val maxWidth=FaarAppearance.contentMaxWidthDp(this)
+  val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
+  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(28)) }
+  val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
+  scroll.addView(root,ScrollView.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   root.addView(label("FAAR",30f,primary,true))
   root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
   card {
