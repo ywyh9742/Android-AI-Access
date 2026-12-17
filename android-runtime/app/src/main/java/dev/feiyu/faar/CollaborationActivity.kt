@@ -73,6 +73,7 @@ class CollaborationActivity : Activity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         applyPalette()
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter=dp(FaarAppearance.horizontalGutterDp(this))
         val maxWidth=FaarAppearance.contentMaxWidthDp(this)
         val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
@@ -102,21 +103,37 @@ class CollaborationActivity : Activity() {
             val model=prefs.getString(id+"_model","") ?: ""
             val key=AiProviderStore.get(this,id)
             if(base.isNotBlank() && model.isNotBlank() && (key.isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(id, base))) {
-                val cb=CheckBox(this).apply { text="${names[id] ?: id} · $model"; setTextColor(primary); buttonTintList=android.content.res.ColorStateList.valueOf(accent) }
-                checks[id]=cb; root.addView(cb)
+                val cb=CheckBox(this).apply {
+                    text="${names[id] ?: id} · $model"
+                    textSize=14f
+                    setTextColor(primary)
+                    buttonTintList=android.content.res.ColorStateList.valueOf(accent)
+                    minHeight=dp(48)
+                    setPadding(dp(8),dp(6),dp(8),dp(6))
+                }
+                checks[id]=cb
+                root.addView(cb,LinearLayout.LayoutParams(-1,-2))
             }
         }
         if(checks.isEmpty()) addText("还没有可用模型。请先到「AI 接入中心」填写 API 地址、模型 ID 和密钥并保存。",14f,Color.YELLOW)
         addText("讨论主题 / 任务",17f,primary,true)
         task=EditText(this).apply {
             hint="例如：设计一个低成本、可落地的开源工具方案"
+            textSize=14f
             setTextColor(primary); setHintTextColor(muted)
-            setBackgroundColor(panel); minLines=4; gravity=android.view.Gravity.TOP
+            background=android.graphics.drawable.GradientDrawable().apply {
+                setColor(panel)
+                cornerRadius=dp(14).toFloat()
+                setStroke(dp(1),Color.argb(24,Color.red(primary),Color.green(primary),Color.blue(primary)))
+            }
+            minLines=4; minHeight=dp(120); gravity=android.view.Gravity.TOP or android.view.Gravity.START
             setPadding(dp(16),dp(14),dp(16),dp(14))
         }
         root.addView(task,LinearLayout.LayoutParams(-1,-2))
         runButton=Button(this).apply {
             text="开始多 AI 讨论"; isAllCaps=false
+            minHeight=dp(48)
+            setPadding(dp(14),dp(8),dp(14),dp(8))
             backgroundTintList=android.content.res.ColorStateList.valueOf(accent)
             setTextColor(FaarAppearance.contentColorFor(accent)); setOnClickListener { startDiscussion() }
         }
@@ -493,7 +510,7 @@ class CollaborationActivity : Activity() {
         setPadding(0,dp(10),0,dp(10)); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
-        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; setTextColor(FaarAppearance.contentColorFor(color)); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
+        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; minHeight=dp(48); setPadding(dp(14),dp(8),dp(14),dp(8)); setTextColor(FaarAppearance.contentColorFor(color)); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
     private fun dp(value:Int)=(value*resources.displayMetrics.density).toInt()
