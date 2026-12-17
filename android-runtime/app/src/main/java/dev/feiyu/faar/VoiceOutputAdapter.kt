@@ -1,7 +1,11 @@
 package dev.feiyu.faar
 
+import android.content.Context
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
 /** Android TextToSpeech behind the same approval-aware native capability bus as BLE and intents. */
-class VoiceOutputAdapter : NativeCapabilityAdapter {
+class VoiceOutputAdapter(private val context: Context) : NativeCapabilityAdapter {
     override val info = CapabilityAdapterInfo(
         id = "faar.android.audio",
         name = "FAAR Android Audio Output",
@@ -30,21 +34,42 @@ class VoiceOutputAdapter : NativeCapabilityAdapter {
             "speak" -> {
                 val text = invocation.input["text"].orEmpty().trim()
                 if (text.isBlank() || text.length > 2000) invalid("Speech text must contain 1-2000 characters.")
-                else if (!VoiceOutputEngine.isReady()) CapabilityInvocationResult(
-                    ExecutionStatus.NOT_STARTED,
-                    VoiceOutputEngine.error() ?: "Android TTS is still initializing.",
-                    errorCode = "VOICE_UNAVAILABLE"
-                )
-                else if (VoiceOutputEngine.speak(text)) CapabilityInvocationResult(
-                    ExecutionStatus.COMPLETED,
-                    "Android native speech was queued on the current system audio route.",
-                    mapOf("queued" to "true", "characterCount" to text.length.toString()),
-                    evidence = listOf("Android TextToSpeech.speak")
-                ) else CapabilityInvocationResult(
-                    ExecutionStatus.FAILED,
-                    VoiceOutputEngine.error() ?: "Android TTS rejected the request.",
-                    errorCode = "VOICE_OUTPUT_FAILED"
-                )
+                else {
+                    val latch = CountDownLatch(1)
+                    var started = false
+                    val cancelPending = VoiceOutputEngine.speakWhenReady(context, text) {
+                        started = it
+                        latch.countDown()
+                    }
+                    val completed = try {
+                        latch.await(13, TimeUnit.SECONDS)
+                    } catch (_: InterruptedException) {
+                        cancelPending()
+                        Thread.currentThread().interrupt()
+                        false
+                    }
+                    when {
+                        !completed -> {
+                            cancelPending()
+                            CapabilityInvocationResult(
+                                ExecutionStatus.TIMED_OUT,
+                                "Android TTS did not become ready within 13 seconds; pending speech was cancelled.",
+                                errorCode = "VOICE_INITIALIZATION_TIMEOUT"
+                            )
+                        }
+                        started -> CapabilityInvocationResult(
+                            ExecutionStatus.COMPLETED,
+                            "Android native speech was queued on the current system audio route.",
+                            mapOf("queued" to "true", "characterCount" to text.length.toString()),
+                            evidence = listOf("Android TextToSpeech.speak")
+                        )
+                        else -> CapabilityInvocationResult(
+                            ExecutionStatus.FAILED,
+                            VoiceOutputEngine.error() ?: "Android TTS rejected the request.",
+                            errorCode = "VOICE_OUTPUT_FAILED"
+                        )
+                    }
+                }
             }
             "stop" -> if (VoiceOutputEngine.stop()) CapabilityInvocationResult(
                 ExecutionStatus.COMPLETED,
@@ -78,20 +103,23 @@ class VoiceOutputAdapter : NativeCapabilityAdapter {
         supportedOutput = "ready, error"
     )
 
-    private fun speechCapability() = AndroidCapability(
-        id = VOICE_OUTPUT,
-        title = "安卓原生语音输出",
-        description = "通过 Android TextToSpeech 播放用户确认的文本，遵循系统当前扬声器、耳机或蓝牙音频路由。",
-        category = CapabilityCategory.AUDIO_OUTPUT,
-        source = CapabilitySource.ANDROID_TEXT_TO_SPEECH,
-        access = CapabilityAccess.CONTROL,
-        risk = RiskLevel.MODERATE,
-        reversibility = Reversibility.REVERSIBLE,
-        availability = if (VoiceOutputEngine.isReady()) CapabilityAvailability.AVAILABLE else CapabilityAvailability.UNAVAILABLE,
-        availabilityReason = if (VoiceOutputEngine.isReady()) null else VoiceOutputEngine.error() ?: "系统语音引擎尚未就绪。",
-        supportedInput = "speak(text <= 2000) | stop",
-        supportedOutput = "queued / stopped"
-    )
+    private fun speechCapability(): AndroidCapability {
+        val available = VoiceOutputEngine.isReady() || VoiceOutputEngine.error() == null
+        return AndroidCapability(
+            id = VOICE_OUTPUT,
+            title = "安卓原生语音输出",
+            description = "通过 Android TextToSpeech 播放用户确认的文本，遵循系统当前扬声器、耳机或蓝牙音频路由。",
+            category = CapabilityCategory.AUDIO_OUTPUT,
+            source = CapabilitySource.ANDROID_TEXT_TO_SPEECH,
+            access = CapabilityAccess.CONTROL,
+            risk = RiskLevel.MODERATE,
+            reversibility = Reversibility.REVERSIBLE,
+            availability = if (available) CapabilityAvailability.AVAILABLE else CapabilityAvailability.UNAVAILABLE,
+            availabilityReason = if (available) null else VoiceOutputEngine.error() ?: "系统语音引擎尚未就绪。",
+            supportedInput = "speak(text <= 2000) | stop",
+            supportedOutput = "queued / stopped"
+        )
+    }
 
     private fun invalid(message: String) = CapabilityInvocationResult(
         ExecutionStatus.NOT_STARTED,
