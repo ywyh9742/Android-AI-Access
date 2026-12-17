@@ -8,10 +8,33 @@ steps:
     command: |
       set -euo pipefail
       IMAGE="faar-android-ci:${BUILDKITE_BUILD_ID}"
-      cleanup() {
+
+      publish_outputs() {
+        status=$?
+        trap - EXIT
+
+        APK="android-runtime/app/build/outputs/apk/debug/app-debug.apk"
+        if [ -f "$APK" ]; then
+          sha256sum "$APK" > android-runtime/app/build/outputs/apk/debug/SHA256SUMS
+          {
+            printf 'commit=%s\n' "$BUILDKITE_COMMIT"
+            printf 'branch=%s\n' "$BUILDKITE_BRANCH"
+            printf 'build_id=%s\n' "$BUILDKITE_BUILD_ID"
+            printf 'apk_sha256=%s\n' "$(cut -d ' ' -f 1 android-runtime/app/build/outputs/apk/debug/SHA256SUMS)"
+          } > android-runtime/app/build/outputs/apk/debug/BUILD-INFO.txt
+          buildkite-agent artifact upload "$APK" || status=1
+          buildkite-agent artifact upload "android-runtime/app/build/outputs/apk/debug/SHA256SUMS" || status=1
+          buildkite-agent artifact upload "android-runtime/app/build/outputs/apk/debug/BUILD-INFO.txt" || status=1
+        fi
+
+        if [ -d android-runtime/app/build/reports ]; then
+          buildkite-agent artifact upload "android-runtime/app/build/reports/**/*" || true
+        fi
+
         docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
+        return "$status"
       }
-      trap cleanup EXIT
+      trap publish_outputs EXIT
 
       docker buildx build \
         --platform linux/amd64 \
@@ -30,6 +53,3 @@ steps:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
         '
-
-      buildkite-agent artifact upload "android-runtime/app/build/outputs/apk/debug/app-debug.apk"
-      buildkite-agent artifact upload "android-runtime/app/build/reports/**/*"
