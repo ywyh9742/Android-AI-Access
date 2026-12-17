@@ -462,7 +462,13 @@ class FaarControlCenterActivity : Activity() {
         section("已就绪", "这些能力当前可以使用；需要用户操作的能力仍会在执行时单独确认。")
         if (readyStates.isEmpty()) hint("当前没有已就绪的能力。")
         readyStates.forEach { state ->
-            dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
+            if (state.capability.id == BluetoothCapabilityAdapter.BLE_EXPLORE) {
+                dataRow(state.capability.title, "已就绪", true, capabilityDetail(state)) {
+                    openCapabilitySetup(state)
+                }
+            } else {
+                dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
+            }
         }
         section("需要授权", "只在你点击对应项目时打开系统授权或 FAAR 设置，不会进入页面就自动弹窗。")
         if (permissionStates.isEmpty()) hint("当前没有等待授权的能力。")
