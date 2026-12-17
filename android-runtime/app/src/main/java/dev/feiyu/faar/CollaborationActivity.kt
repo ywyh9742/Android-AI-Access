@@ -87,7 +87,7 @@ class CollaborationActivity : Activity() {
             insets
         }
         scroll.requestApplyInsets()
-        addText("多 AI 协作室",26f,primary,true)
+        addText("模型交叉验证",26f,primary,true)
         addText("第一轮：各模型独立思考。第二轮：阅读其他模型的观点、提出质疑并修订。每个模型都直接调用你已配置的服务。",14f,muted)
         addText("选择至少两个已配置模型",17f,primary,true)
         val prefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
@@ -118,7 +118,7 @@ class CollaborationActivity : Activity() {
         }
         root.addView(runButton,LinearLayout.LayoutParams(-1,-2))
         rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。中断后可从本机加密检查点继续未完成模型。",13f,muted)
-        addButton("恢复上次协作",Color.rgb(54,73,105)) { restoreLastSession() }
+        addButton("恢复上次验证",Color.rgb(54,73,105)) { restoreLastSession() }
         addButton("返回 FAAR",Color.rgb(54,73,105)) { finish() }
     }
 
@@ -158,7 +158,7 @@ class CollaborationActivity : Activity() {
             if (activeSessionId != callSessionId) return@Runnable
             pending.forEach { id ->
                 if (outputs.replace(id, inFlightMarker, FIRST_TIMEOUT)) {
-                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
+                    try { AuditLog.record(this, "模型交叉验证", "第一轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
             }
             activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
@@ -177,7 +177,7 @@ class CollaborationActivity : Activity() {
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = outputs.replace(id, inFlightMarker, normalized)
                 if (accepted && !destroyed && activeSessionId == callSessionId) {
-                    try { AuditLog.record(this, "多 AI 协作", "第一轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("调用失败：") || result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                    try { AuditLog.record(this, "模型交叉验证", "第一轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("调用失败：") || result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
                 if (accepted && activeSessionId == callSessionId) runOnUiThread {
@@ -208,7 +208,7 @@ class CollaborationActivity : Activity() {
                 if (!destroyed && !isFinishing && !isDestroyed) {
                     runButton.isEnabled = true
                     rounds.text = "可用回答不足两个，无法进行交叉讨论。\n\n" + render(first)
-                    AuditLog.record(this, "多 AI 协作", "交叉讨论", "FAILED", "可用模型不足两个")
+                    AuditLog.record(this, "模型交叉验证", "交叉讨论", "FAILED", "可用模型不足两个")
                 }
             }
             return
@@ -232,7 +232,7 @@ class CollaborationActivity : Activity() {
             if (activeSessionId != callSessionId) return@Runnable
             pending.forEach { id ->
                 if (reviewOutputs.replace(id, reviewInFlightMarker, REVIEW_TIMEOUT)) {
-                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
+                    try { AuditLog.record(this, "模型交叉验证", "第二轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
             }
             activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
@@ -256,7 +256,7 @@ class CollaborationActivity : Activity() {
                 val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = reviewOutputs.replace(id, reviewInFlightMarker, handoff)
                 if (accepted && !destroyed && activeSessionId == callSessionId) {
-                    try { AuditLog.record(this, "多 AI 协作", "第二轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
+                    try { AuditLog.record(this, "模型交叉验证", "第二轮模型任务", if (result.contains("timed out", ignoreCase = true)) "TIMED_OUT" else if (result.startsWith("交叉讨论失败：")) "FAILED" else "COMPLETED", "provider=$id") } catch (_: Exception) { }
                     persistSession()
                 }
                 if (accepted && activeSessionId == callSessionId && reviewParticipants.all { providerId -> reviewOutputs[providerId]?.let { !isInFlight(it) } == true } &&
@@ -285,7 +285,7 @@ class CollaborationActivity : Activity() {
                     " · 第一轮独立观点\n\n" + render(first) +
                     "\n\n第二轮 · 交叉质疑与修订\n\n" + render(reviewOutputs)
                 AuditLog.record(
-                    this, "多 AI 协作", "交叉讨论",
+                    this, "模型交叉验证", "交叉讨论",
                     if (hasIncomplete) "PARTIAL" else "COMPLETED",
                     "参与模型=${activeSelected.size}; 可用模型=$usableCount; 复核完成=${participants.size}"
                 )
@@ -309,18 +309,18 @@ class CollaborationActivity : Activity() {
                 updatedAtEpochMs = System.currentTimeMillis()
             ))
         } catch (error: Exception) {
-            try { AuditLog.record(this, "多 AI 协作", "检查点保存", "FAILED", error.message ?: "encrypted checkpoint unavailable") } catch (_: Exception) { }
+            try { AuditLog.record(this, "模型交叉验证", "检查点保存", "FAILED", error.message ?: "encrypted checkpoint unavailable") } catch (_: Exception) { }
         }
     }
 
     private fun restoreLastSession() {
         if (!runButton.isEnabled) {
-            toast("当前协作仍在运行，请结束后再恢复其他检查点。")
+            toast("当前验证仍在运行，请结束后再恢复其他检查点。")
             return
         }
         val saved = CollaborationSessionStore.load(this)
         if (saved == null) {
-            toast("没有可恢复的本机协作记录。")
+            toast("没有可恢复的本机验证记录。")
             return
         }
         activeSessionId = saved.sessionId
@@ -406,10 +406,10 @@ class CollaborationActivity : Activity() {
             anthropic -> JSONObject()
                 .put("model", p.model)
                 .put("max_tokens", 1024)
-                .put("system", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。")
+                .put("system", "你是参与交叉验证的独立模型。请针对给定问题独立分析，简洁、诚实地给出依据与不确定性，不编造证据。")
                 .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", prompt)))
             gemini -> {
-                val systemText = "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"
+                val systemText = "你是参与交叉验证的独立模型。请针对给定问题独立分析，简洁、诚实地给出依据与不确定性，不编造证据。"
                 val systemPart = JSONObject()
                 systemPart.put("text", systemText)
                 val systemParts = JSONArray()
@@ -433,7 +433,7 @@ class CollaborationActivity : Activity() {
                 .put(
                     "messages",
                     JSONArray()
-                        .put(JSONObject().put("role", "system").put("content", "你是 FAAR 多 AI 协作团队中的独立专家。请简洁、诚实地分析，不编造证据。"))
+                        .put(JSONObject().put("role", "system").put("content", "你是参与交叉验证的独立模型。请针对给定问题独立分析，简洁、诚实地给出依据与不确定性，不编造证据。"))
                         .put(JSONObject().put("role", "user").put("content", prompt))
                 )
         }

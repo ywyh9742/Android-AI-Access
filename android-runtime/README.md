@@ -1,6 +1,6 @@
 # FAAR Android Runtime
 
-Independent Android application for Feiyu Android Agent Runtime, with an on-device dashboard, screen capture, and authenticated local command bridge.
+Independent Android application that exposes selected Android-native capabilities to AI through permission-controlled interfaces, including device context, screen perception, accessibility and connectivity.
 
 ## Implemented
 - First-launch agreement gate: users must open the full user agreement, return to the gate, and explicitly accept the current agreement version before entering the dashboard.
@@ -9,7 +9,7 @@ Independent Android application for Feiyu Android Agent Runtime, with an on-devi
 - Provider profiles include regional endpoint defaults, model ID fields, official console links, and locally encrypted API-key storage backed by Android Keystore.
 - User-approved MediaProjection capture with MediaCodec AVC/H.264 encoding.
 - Pairing-token-authenticated H.264 access units over loopback TCP `127.0.0.1:18765`.
-- Android MediaCodec decodes the same H.264 stream and exposes the newest pairing-token-authenticated JPEG frame on `127.0.0.1:18767` for image-capable DSH tools.
+- Android MediaCodec decodes the same H.264 stream and exposes the newest pairing-token-authenticated JPEG frame on `127.0.0.1:18767` for compatible external AI clients that explicitly pair with FAAR.
 - Authenticated JSON-lines command bridge at `127.0.0.1:18766`, supporting `status`, `tap`, `swipe`, `speak`, `stopSpeech`, `voiceStatus`, and an opt-in, read-only `bluetoothSnapshot` export.
 - Per-install random pairing token shown in the dashboard.
 - Accessibility gestures require explicit Android Settings authorization.
@@ -55,7 +55,7 @@ The BLE capability is registered in the native capability bus and its current se
 The following are planned, not operational in this build:
 - Android Share Intent receive/send and a reviewable import queue.
 - SAF/document picker integration for AI-assisted file inspection.
-- AI-orchestrated BLE scan/connect/read/subscribe workflow (current BLE UI remains user-driven; the DSH bridge intentionally cannot own a second radio session).
+- AI-assisted BLE workflow: the user initiates scanning and connection in the native UI; AI can interpret the collected, authorized session data. The optional compatibility bridge cannot own a second radio session.
 - Notification-listener and sensor adapters.
 - Third-party adapter/plugin loading, signature verification and sandbox isolation.
 - Full audit coverage for collaboration, plugin and all internal execution paths.
@@ -81,7 +81,7 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 - Hosted inference is metered. Local inference avoids hosted per-token charges but still consumes device/host compute, storage and electricity. Check each downloaded model's own license before commercial deployment; an inference server's license does not automatically license every model.
 - File intake accepts vendor APKs for bounded, read-only DEX string-pool triage. It extracts BLE-related API symbols and UUID literals locally, without loading, installing or executing the APK. This is a quick machine-first index, not full Java decompilation.
 - For full source/resource decompilation, use upstream [JADX](https://github.com/skylot/jadx) (Apache-2.0) as an external desktop/CLI specialist. It does not guarantee 100% decompilation and is not bundled into FAAR. Exported `.java`, `.kt`, `.smali` and XML files can be imported into FAAR for local analysis.
-## External MCP connectors
+## Optional external tool connectors
 
 - FAAR includes a stateless MCP Streamable HTTP client for protocol `2026-07-28`. Configure up to five MCP endpoints in the Plugins & Extensions page; each can expose at most 50 cached tools and FAAR exposes at most 40 tools to a model per request.
 - Remote endpoints must use HTTPS. Plain HTTP is allowed only for `localhost` or `127.0.0.1`. Optional bearer tokens are stored through the same Android Keystore AES-GCM secret store as model API keys.

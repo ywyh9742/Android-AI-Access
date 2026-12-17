@@ -411,9 +411,9 @@ class MainActivity:Activity() {
   root.addView(label("选择模型服务商，配置 API 接口。中国大陆平台优先列出；国际服务会明确标注网络限制。",13f,muted))
    root.addView(label("FAAR 直接连接模型 API。托管 API 通常按用量收费；若要零推理费用，可使用自托管且许可允许商用的模型，但需自行提供算力。",12f,muted))
   card {
-   addView(label("多 AI 协作室",18f,primary,true))
+   addView(label("模型交叉验证（实验）",18f,primary,true))
    addView(label("让多个模型独立分析、交叉质疑并修订结论。",13f,muted))
-   button("进入多 AI 协作室",accent) { startActivity(Intent(this@MainActivity,CollaborationActivity::class.java)) }
+   button("开始模型交叉验证",accent) { startActivity(Intent(this@MainActivity,CollaborationActivity::class.java)) }
   }
   card {
    addView(label("中国大陆 · 优先",17f,primary,true))

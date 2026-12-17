@@ -131,7 +131,7 @@ class FaarHomeActivity : Activity() {
    2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
    3 -> "启动屏幕采集，建立实时画面会话。"
    4 -> "配置 AI 服务，让模型开始接入设备能力。"
-   else -> "核心环境已就绪。现在可以进入实时会话，或连接其他 Agent。"
+   else -> "核心环境已就绪。现在可以进入 AI 会话，调用已授权的 Android 原生能力。"
   },12f,muted).apply{setPadding(0,dp(6),0,dp(15))})
   val primary=android.widget.Button(this).apply {
    text=when(next){1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
@@ -153,7 +153,7 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("原生能力中心","设备状态 · 系统入口 · Android 原生能力","native")
   dashboardEntry("AI 能力中心","模型接入 · 设备感知 · 语音 · Android 原生能力调用","ai")
   dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
-  dashboardEntry("AI 活动记录","查看模型请求与 Agent 能力调用结果","activity")
+  dashboardEntry("AI 活动记录","查看模型请求与 Android 能力调用结果","activity")
   dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
@@ -198,7 +198,7 @@ class FaarHomeActivity : Activity() {
  }
 
  private fun nativeCenter() {
-  header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 为 Agent 提供统一的 Android 能力目录；每项能力都会报告权限、可用性与执行边界。")
+  header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
   val bus=NativeCapabilityRuntime.initialize(this)
   val states=bus.refresh()
   val device=states.firstOrNull { it.capability.id==AndroidDeviceAdapter.DEVICE_STATE }
@@ -270,7 +270,7 @@ class FaarHomeActivity : Activity() {
   header("AI 能力中心","AI CAPABILITIES","模型负责思考，能力负责感知、表达与执行；设备权限由独立授权中心管理。")
   card("AI 模型与服务","配置模型供应商、API 地址、模型 ID 与密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
   card("AI 能力目录","语音输出、感知、创作与 Agent 工具的统一入口","CAPABILITY CATALOG"){show("ai_capabilities")}
-  card("多 AI 协作室","多个模型独立分析、交叉质疑，再形成修订结论","MULTI-AGENT"){startActivity(Intent(this,CollaborationActivity::class.java))}
+  card("模型交叉验证（实验）","调用多个模型对同一问题独立分析并比对结论；属于辅助功能，不是设备能力运行主线","MODEL REVIEW"){startActivity(Intent(this,CollaborationActivity::class.java))}
   card("权限与授权","查看 AI 调用设备能力前必须满足的授权条件","PERMISSION CENTER"){show("permissions")}
   section("边界与数据","模型、能力、权限分开管理")
   info("模型服务","只提供推理，不自动获得屏幕、麦克风或设备控制权限。")
@@ -317,9 +317,9 @@ class FaarHomeActivity : Activity() {
   section("感知 · 理解输入","模型能力取决于接入的服务商与设备授权")
   info("图像与视频理解","屏幕采集由 Android 原生能力提供；将画面交给视觉模型的统一适配尚待完善。")
   info("语音识别","尚未接入统一 ASR Provider。")
-  section("思考 · 协作","已存在的功能")
+  section("模型辅助工具","可选功能")
   info("模型接入","支持配置兼容服务与模型。")
-  info("多 AI 协作","可进入多模型协作室；实际可用模型取决于各服务配置。")
+  info("模型交叉验证","可选的多模型结果比对功能；FAAR 的核心仍是 Android 原生能力接入 AI。")
   section("创作与执行","扩展方向，未作为已完成能力展示")
   info("内容生成","图片、音频、视频生成 Provider 尚待接入。")
   info("Agent 工具","通过连接器和原生能力总线扩展；每项调用仍受独立权限策略约束。")
@@ -539,9 +539,9 @@ class FaarHomeActivity : Activity() {
   val name=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(11),0,0,0)}
   name.addView(t("FAAR",21f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME",8f,muted,true))
   row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
-  body.addView(t("DEVICE AGENT PLATFORM",9f,blue,true))
-  body.addView(t("你的 Android Agent 工作台",25f,white,true).apply{setPadding(0,dp(4),0,dp(5))})
-  body.addView(t("把设备能力组织起来，让 AI 与 Android 以清晰、可控的方式协作。",12f,muted))
+  body.addView(t("ANDROID NATIVE CAPABILITY RUNTIME",9f,blue,true))
+  body.addView(t("让 AI 调用 Android 原生能力",25f,white,true).apply{setPadding(0,dp(4),0,dp(5))})
+  body.addView(t("将设备感知与系统功能转化为受权限控制的 AI 接口。",12f,muted))
  }
  private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,9f,blue,true));body.addView(t(title,26f,white,true).apply{setPadding(0,dp(3),0,dp(2))});body.addView(t(desc,12f,muted))}
  private fun section(a:String,b:String){
