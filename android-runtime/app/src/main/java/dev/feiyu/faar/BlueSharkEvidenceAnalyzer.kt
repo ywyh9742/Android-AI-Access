@@ -197,6 +197,25 @@ object BlueSharkEvidenceAnalyzer {
                     .append(" values=").append(hypothesis.optJSONObject("observedValues")?.toString()?.take(160) ?: "{}").append(10.toChar())
             }
         }
+        line("密码方案数量（密钥材料已剔除）：", ciphers.length())
+        for (cipherIndex in 0 until minOf(ciphers.length(), 20)) {
+            val cipher = ciphers.optJSONObject(cipherIndex) ?: continue
+            val range = cipher.optJSONObject("ciphertextRange") ?: JSONObject()
+            val match = cipher.optJSONObject("match") ?: JSONObject()
+            out.append("- cipher ").append(bounded(cipher.optString("name", "unnamed"), 60))
+                .append(" enabled=").append(cipher.optBoolean("enabled", true))
+                .append(" primitive=").append(cipher.optString("primitive", "?"))
+                .append(" derivation=").append(cipher.optString("keyDerivation", "?"))
+                .append(" nonce=").append(byteSourceSummary(cipher.optJSONObject("nonce")))
+                .append(" aad=").append(byteSourceSummary(cipher.optJSONObject("aad")))
+                .append(" tag=").append(byteSourceSummary(cipher.optJSONObject("tag")))
+                .append(" tagLength=").append(cipher.opt("tagLength") ?: "?")
+                .append(" counterLE=").append(cipher.optBoolean("counterLittleEndian", true))
+                .append(" ciphertextRange=").append(range.optInt("offset", 0)).append("+").append(range.optInt("length", -1)).append(" dropEnd=").append(range.optInt("dropFromEnd", 0))
+                .append(" padded=").append(cipher.optBoolean("padded", false)).append(" byteOrder=").append(cipher.optString("byteOrder", "?"))
+                .append(" match=").append(match.optString("characteristicUuid", "?")).append("/").append(match.optString("direction", "?"))
+                .append(" prefix=").append(match.optString("payloadPrefixHex", "").take(32)).append(10.toChar())
+        }
         line("协议假设（未经验证）：", listOf("header=${protocol.optString("headerHex", "?")}", "lengthOffset=${protocol.opt("lengthByteOffset") ?: "?"}", "sequenceOffset=${protocol.opt("sequenceByteOffset") ?: "?"}", "checksum=${bounded(protocol.optString("checksumHypothesis", "?"), 80)}", "framing=${bounded(protocol.optString("framingNotes", ""), 180)}", "encryptionNotes=${bounded(protocol.optString("encryptionNotes", ""), 120)}").joinToString("; "))
         line("捕获环境：", "Android ${environment.optString("androidRelease", "?")} (SDK ${environment.optInt("androidSdk", -1)}), device=${bounded(environment.optString("deviceModel", "?"), 60)}, HCI snoop=${environment.optString("hciSnoopMode", "?")}; vendor package/fingerprint omitted")
         val verdicts = sortedMapOf<String, Int>()
