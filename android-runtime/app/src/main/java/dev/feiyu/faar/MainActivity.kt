@@ -633,11 +633,23 @@ class MainActivity:Activity() {
  @Deprecated("Legacy result callback retained for compatibility")
  override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
   super.onActivityResult(requestCode,resultCode,data)
-  if(requestCode==this.requestCode && resultCode==RESULT_OK && data!=null) {
-   val intent=Intent(this,ProjectionService::class.java).apply {
+  if(requestCode!=this.requestCode) return
+  if(resultCode==RESULT_OK && data!=null) {
+   val serviceIntent=Intent(this,ProjectionService::class.java).apply {
     putExtra(ProjectionService.EXTRA_RESULT_CODE,resultCode); putExtra(ProjectionService.EXTRA_RESULT_DATA,data)
    }
-   startForegroundService(intent); statusText.text="屏幕授权已开启，正在启动视频与控制服务…"; statusTextOrToast("屏幕采集已启动")
+   try {
+    startForegroundService(serviceIntent)
+    if(::statusText.isInitialized) statusText.text="屏幕授权已开启，正在启动视频与控制服务…"
+    statusTextOrToast("屏幕采集已启动")
+   } catch(error:Exception) {
+    val detail=error.message?.take(160) ?: error.javaClass.simpleName
+    if(::statusText.isInitialized) statusText.text="屏幕采集启动失败：$detail"
+    statusTextOrToast("屏幕采集启动失败：$detail")
+   }
+  } else {
+   if(::statusText.isInitialized) statusText.text="你未授予屏幕采集权限，FAAR 未读取屏幕。可返回控制中心后重新启动。"
+   statusTextOrToast("未授权屏幕采集，FAAR 未读取屏幕。")
   }
  }
 }
