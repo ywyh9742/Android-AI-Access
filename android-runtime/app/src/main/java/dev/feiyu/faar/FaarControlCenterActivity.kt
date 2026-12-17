@@ -53,9 +53,20 @@ class FaarControlCenterActivity : Activity() {
         super.onResume()
         applyAppearance()
         applyImmersiveMode()
-        if (::content.isInitialized && legalAccepted()) {
-            NativeCapabilityRuntime.refresh()
-            render()
+        // Adapter discovery may touch Android services and must never block the
+        // Activity's main thread. Share the same guard as the manual refresh.
+        if (::content.isInitialized && legalAccepted() && !refreshInProgress) {
+            refreshInProgress = true
+            Thread({
+                try {
+                    NativeCapabilityRuntime.refresh()
+                } finally {
+                    runOnUiThread {
+                        refreshInProgress = false
+                        if (!isFinishing && !isDestroyed) render()
+                    }
+                }
+            }, "FAAR-Capability-Refresh").start()
         }
     }
 
