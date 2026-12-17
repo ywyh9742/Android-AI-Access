@@ -288,3 +288,10 @@ Reuse decisions:
 - Added unit tests for status mapping, credential redaction and DNS-vs-timeout behavior.
 
 - Shared Android TTS is now application-owned rather than DSH-bridge-owned. Stopping or failing the optional paired bridge no longer shuts down the engine used by local AI voice tools; TTS initialization remains lazy and failure-safe.
+
+## Collaboration crash-safe per-provider checkpoints (2026-12-17)
+
+- Before dispatching each first-round or review model request, FAAR persists an encrypted per-provider `IN_FLIGHT` sentinel. A successful/failed response replaces that exact sentinel; the 120-second deadline converts it to `UNKNOWN_OUTCOME`.
+- On process recovery, leftover in-flight sentinels become unknown outcomes and are never automatically reissued. Unknown/failed providers are excluded from cross-review inputs, and the session is marked PARTIAL with explicit billing/retry guidance.
+- This closes the previous crash window where a request could have reached a provider before a process death but was absent from the checkpoint, causing a potentially billable duplicate on resume.
+- Added instrumentation coverage for encrypted persistence of unknown provider outcomes.
