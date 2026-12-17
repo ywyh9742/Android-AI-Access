@@ -46,7 +46,6 @@ TOOLS = [
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
-    {
         "name": "list_bluetooth_captures",
         "description": "列出下载目录中的 Android HCI btsnoop/log 捕获文件。只读，不连接或控制蓝牙设备。",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
@@ -79,6 +78,7 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
         "name": "inspect_apk",
         "description": "使用 Androguard 本地解析 APK Manifest、包名、版本、权限、Activity 和 DEX 数量；不会执行 APK。",
         "inputSchema": {
@@ -155,7 +155,7 @@ def _safe_apk(apk_name: str) -> Path:
     if candidate.parent != APK_ROOT or not candidate.is_file() or candidate.is_symlink():
         raise FileNotFoundError("APK 不存在于配置的下载目录。")
     if candidate.stat().st_size > MAX_APK_BYTES:
-        raise ValueError("APK 超过 512 MiB 上限。")
+        raise ValueError("APK 超过 256 MiB 上限。")
     return candidate
 
 
