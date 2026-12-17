@@ -303,3 +303,15 @@ Reuse decisions:
 - TTS initialization failures and the 12-second timeout are written to the local audit trail. The shared engine's initialization callbacks are generation-guarded so late callbacks after timeout/shutdown cannot resurrect a stale engine.
 
 - Native TTS control now initializes on demand only after the existing per-action confirmation. The adapter waits at most 13 seconds, cancels pending speech if its task is interrupted/times out, and reports a specific timeout code. Speech is queued rather than silently flushing concurrent output; explicit stop clears playback.
+
+## Native control action crash recovery (2026-12-17)
+
+- Every approved Android control step in an AI dependency plan now writes a synchronous, durable `IN_FLIGHT` audit marker immediately before obtaining its execution approval and dispatching through `NativeCapabilityBus`.
+- On the next app process start, unresolved plan markers are converted to `UNKNOWN_OUTCOME`. The app does not replay them; the user must verify the device state before deciding what to do next. Completed/failed markers are left unchanged.
+- Added Robolectric tests for interrupted-action reconciliation, idempotent recovery, and preserving completed results.
+- This closes the missing crash-observation window for native control actions. It does **not** add automatic task resumption, compensating rollback, or universal postcondition verification; those remain intentionally separate work.
+
+## Validation status after native action recovery changes (2026-12-17)
+
+- The last pre-change Android workflow run (`49941673449`) failed before any workflow step appeared. Its job had no step records and its log download returned `BlobNotFound`; rerunning the job produced the same runner-startup failure. This is an external Actions runner/dispatch failure, not a reported Kotlin or test failure.
+- The recovery implementation and Robolectric tests are committed on `feature/faar-android-runtime-apk`, but no CI run has yet executed against these new commits. Do not treat them as build-verified or release-ready until a runner executes the tests, lint and APK build.
