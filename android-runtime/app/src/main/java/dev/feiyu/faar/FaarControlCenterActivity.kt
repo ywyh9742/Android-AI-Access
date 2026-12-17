@@ -191,7 +191,7 @@ class FaarControlCenterActivity : Activity() {
             setPadding(0, 0, 0, dp(if (compactHeight) 10 else 18))
         }
         val contentWidth = if (maxContentWidth == Int.MAX_VALUE) -1 else dp(maxContentWidth)
-        scroll.addView(content, ScrollView.LayoutParams(contentWidth, -2).apply {
+        scroll.addView(content, android.widget.FrameLayout.LayoutParams(contentWidth, -2).apply {
             if (contentWidth > 0) gravity = Gravity.CENTER_HORIZONTAL
         })
         shell.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -214,7 +214,7 @@ class FaarControlCenterActivity : Activity() {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(0, dp(if (compactHeight) 3 else 5), 0, dp(if (compactHeight) 3 else 5))
-                minHeight = dp(48)
+                minimumHeight = dp(48)
                 background = if (selected) rounded(surfaceAlt, 14) else null
                 isClickable = true
                 isFocusable = true
@@ -505,7 +505,7 @@ class FaarControlCenterActivity : Activity() {
                     addView(list)
                     isFillViewport = false
                 }
-                val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+                val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarControlCenterActivity))
                     .setTitle("选择界面风格")
                     .setView(scroll)
                     .setNegativeButton("关闭", null)
@@ -518,7 +518,7 @@ class FaarControlCenterActivity : Activity() {
                         orientation = LinearLayout.HORIZONTAL
                         gravity = Gravity.CENTER_VERTICAL
                         setPadding(dp(10), dp(9), dp(10), dp(9))
-                        minHeight = dp(48)
+                        minimumHeight = dp(48)
                         isClickable = true
                         isFocusable = true
                         background = if (style.id == current.id) rounded(surfaceAlt, 12) else null
@@ -605,7 +605,7 @@ class FaarControlCenterActivity : Activity() {
         val action = Button(this).apply {
             text = if (enabled) "关闭高权限模式" else "按住 2 秒解锁"
             isAllCaps = false
-            minHeight = dp(48)
+            minimumHeight = dp(48)
             val holdHandler = android.os.Handler(mainLooper)
             var holdTriggered = false
             val unlockPrompt = Runnable {
@@ -617,10 +617,10 @@ class FaarControlCenterActivity : Activity() {
                         text = "我已了解风险，并确认由我承担授权后果"
                         setTextColor(white)
                         textSize = 13f
-                        minHeight = dp(48)
+                        minimumHeight = dp(48)
                         setPadding(dp(12), dp(8), dp(12), dp(8))
                     }
-                    val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+                    val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarControlCenterActivity))
                         .setTitle("解锁高权限模式")
                         .setMessage(
                             "开启后，已单独授权的配对 Agent 可以调用相应操作能力。连续操作可能影响应用或外接设备。\n\n" +
@@ -693,7 +693,7 @@ class FaarControlCenterActivity : Activity() {
         val toggle = Switch(this).apply {
             text = if (allowed) "已允许" else "未允许"
             textSize = 14f
-            minHeight = dp(48)
+            minimumHeight = dp(48)
             setPadding(dp(4), dp(6), dp(4), dp(6))
             setTextColor(white)
             isChecked = allowed
@@ -705,7 +705,7 @@ class FaarControlCenterActivity : Activity() {
                     button.isChecked = false
                     toast("请先解锁高权限模式，再单独授权蓝牙数据读取。")
                 } else if (checked) {
-                    val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+                    val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarControlCenterActivity))
                         .setTitle("确认授权")
                         .setMessage(detail + if (key == "allow_ai_intents") {
                             "\n\n仅供 FAAR 本机 AI 使用；每次实际操作仍需单独确认。"
@@ -814,7 +814,7 @@ class FaarControlCenterActivity : Activity() {
             setTextColor(white)
             setHintTextColor(muted)
         }
-        val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+        val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarControlCenterActivity))
             .setTitle("反馈 FAAR")
             .setView(input)
             .setNegativeButton("取消", null)
