@@ -21,10 +21,10 @@ class CollaborationActivity : Activity() {
     companion object {
         private const val MAX_PARTICIPANTS = 6
         private const val MAX_RESPONSE_BYTES = 256 * 1024
-        private const val FIRST_IN_FLIGHT = "调用进行中：正在等待服务商返回。"
+        private const val FIRST_IN_FLIGHT = "调用进行中："
         private const val FIRST_UNKNOWN = "调用结果未知：进程在请求期间中断，服务商可能已处理并计费；未自动重放。检查用量后请手动发起新协作。"
         private const val FIRST_TIMEOUT = "调用结果未知：超过 120 秒未返回，服务商可能已处理并计费；未自动重放。检查用量后请手动发起新协作。"
-        private const val REVIEW_IN_FLIGHT = "复核进行中：正在等待服务商返回。"
+        private const val REVIEW_IN_FLIGHT = "复核进行中："
         private const val REVIEW_UNKNOWN = "复核结果未知：进程在请求期间中断，服务商可能已处理并计费；未自动重放。"
         private const val REVIEW_TIMEOUT = "复核结果未知：超过 120 秒未返回，服务商可能已处理并计费；未自动重放。"
     }
@@ -62,7 +62,7 @@ class CollaborationActivity : Activity() {
     data class Provider(val id:String,val name:String,val base:String,val model:String,val key:String)
 
     private fun isInFlight(value: String): Boolean =
-        value == FIRST_IN_FLIGHT || value == REVIEW_IN_FLIGHT
+        value.startsWith(FIRST_IN_FLIGHT) || value.startsWith(REVIEW_IN_FLIGHT)
 
     private fun isUnusableResponse(value: String): Boolean =
         value.startsWith("调用失败：") || value.startsWith("调用超时：") ||
@@ -327,10 +327,10 @@ class CollaborationActivity : Activity() {
         reviewOutputs.putAll(saved.secondRound)
         var interruptedCalls = false
         outputs.entries.toList().forEach { entry ->
-            if (entry.value == FIRST_IN_FLIGHT) { outputs[entry.key] = FIRST_UNKNOWN; interruptedCalls = true }
+            if (entry.value.startsWith(FIRST_IN_FLIGHT)) { outputs[entry.key] = FIRST_UNKNOWN; interruptedCalls = true }
         }
         reviewOutputs.entries.toList().forEach { entry ->
-            if (entry.value == REVIEW_IN_FLIGHT) { reviewOutputs[entry.key] = REVIEW_UNKNOWN; interruptedCalls = true }
+            if (entry.value.startsWith(REVIEW_IN_FLIGHT)) { reviewOutputs[entry.key] = REVIEW_UNKNOWN; interruptedCalls = true }
         }
         if (interruptedCalls) persistSession()
         task.setText(saved.prompt)
