@@ -867,18 +867,6 @@ class AiChatActivity : Activity() {
         return completed && approved.get() && !isFinishing && !isDestroyed
     }
 
-    private fun readBounded(stream: java.io.InputStream, maxBytes: Int): String {
-        val output = java.io.ByteArrayOutputStream()
-        val buffer = ByteArray(8192)
-        while (true) {
-            val count = stream.read(buffer)
-            if (count < 0) break
-            require(output.size() + count <= maxBytes) { "模型响应超过 1 MB，已停止读取" }
-            output.write(buffer, 0, count)
-        }
-        return output.toString(Charsets.UTF_8.name())
-    }
-
     private fun trimHistory() {
         fun characterCount(): Int {
             var total = 0
