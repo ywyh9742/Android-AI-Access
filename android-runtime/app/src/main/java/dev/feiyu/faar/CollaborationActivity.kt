@@ -551,15 +551,19 @@ class CollaborationActivity : Activity() {
     private fun dp(value:Int)=(value*resources.displayMetrics.density).toInt()
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
     override fun onDestroy() {
-        persistSession()
-        destroyed=true
-        firstRoundTimeout?.let(mainHandler::removeCallbacks)
-        reviewTimeout?.let(mainHandler::removeCallbacks)
+        // Mark the screen dead before cancelling work so late callbacks cannot
+        // repaint a detached window. Persist first-round progress best-effort.
+        destroyed = true
+        try { persistSession() } catch (_: Exception) { }
+        try { firstRoundTimeout?.let(mainHandler::removeCallbacks) } catch (_: RuntimeException) { }
+        try { reviewTimeout?.let(mainHandler::removeCallbacks) } catch (_: RuntimeException) { }
         firstRoundTimeout = null
         reviewTimeout = null
-        activeConnections.values.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
+        activeConnections.values.toList().forEach {
+            try { it.disconnect() } catch (_: Exception) { }
+        }
         activeConnections.clear()
-        worker.shutdownNow()
+        try { worker.shutdownNow() } catch (_: RuntimeException) { }
         super.onDestroy()
     }
 }
