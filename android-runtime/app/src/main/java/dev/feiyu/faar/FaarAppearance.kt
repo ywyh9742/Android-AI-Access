@@ -79,6 +79,18 @@ object FaarAppearance {
         FaarStyle("dark-oled", "纯粹 OLED", "oled", 4294967295.toInt(), 6)
     )
 
+    fun styleDescription(style: FaarStyle): String = when (style.family) {
+        "minimal" -> "网格留白 · 精密细线"
+        "paper" -> "纸纹底色 · 编辑式分隔线"
+        "terminal" -> "荧光网格 · 终端刻度"
+        "glass" -> "半透渐层 · 高光边缘"
+        "nature" -> "植物曲线 · 柔和层叠"
+        "retro" -> "像素边框 · 方格装饰"
+        "clay" -> "柔陶质感 · 双层柔边"
+        "oled" -> "纯黑画布 · 极细光边"
+        else -> "统一布局 · 专属材质"
+    }
+
     fun styleLabel(style: FaarStyle, dark: Boolean = false): String {
         val actualAccent = accentFor(style, dark, surfaceFor(style, dark))
         val hsv = FloatArray(3)
