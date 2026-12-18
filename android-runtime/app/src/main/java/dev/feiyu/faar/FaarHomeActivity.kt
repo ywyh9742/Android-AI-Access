@@ -591,10 +591,10 @@ class FaarHomeActivity : Activity() {
  private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,9f,blue,true));body.addView(t(title,26f,white,true).apply{setPadding(0,dp(3),0,dp(2))});body.addView(t(desc,12f,muted))}
  private fun section(a:String,b:String){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
-  row.addView(t(a,16f,white,true),LinearLayout.LayoutParams(0,-2,1f))
+  row.addView(t(a,18f,white,true),LinearLayout.LayoutParams(0,-2,1f))
   row.addView(t("FAAR  /  WORKSPACE",8f,muted,true))
   body.addView(row,lp().apply{topMargin=dp(20)})
-  body.addView(t(b,11f,muted).apply{setPadding(0,dp(2),0,dp(4))})
+  body.addView(t(b,13f,muted).apply{setPadding(0,dp(3),0,dp(6))})
  }
  private fun card(a:String,b:String,tag:String,click:()->Unit){
   val box=LinearLayout(this).apply{
@@ -604,8 +604,8 @@ class FaarHomeActivity : Activity() {
    isClickable=true;isFocusable=true;minimumHeight=dp(76);setOnClickListener{click()}
   }
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
-  labels.addView(t(a,14f,white,true))
-  labels.addView(t(b,11f,muted))
+  labels.addView(t(a,16f,white,true))
+  labels.addView(t(b,13f,muted))
   box.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
   box.addView(t("→",17f,muted,true))
   body.addView(box,lp().apply{topMargin=dp(8)})
