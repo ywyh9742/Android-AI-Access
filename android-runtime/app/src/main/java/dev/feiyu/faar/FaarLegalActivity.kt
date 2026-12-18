@@ -298,7 +298,7 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
             text = value
             textSize = size
             setTextColor(color)
-            if (bold) typeface = Typeface.DEFAULT_BOLD
+            typeface = FaarAppearance.typefaceFor(this@FaarLegalActivity, bold)
             includeFontPadding = true
         }
 
