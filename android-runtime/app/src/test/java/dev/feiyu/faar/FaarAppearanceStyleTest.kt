@@ -201,4 +201,14 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun translucentTextCannotPassContrastUsingItsUnblendedRgbValue() {
+        val pale = android.graphics.Color.rgb(246, 240, 230)
+        val translucentWhite = android.graphics.Color.argb(150, 255, 255, 255)
+        val resolved = FaarAppearance.readableTextColorForSurfaces(
+            translucentWhite, listOf(pale)
+        )
+        assertEquals(android.graphics.Color.BLACK, resolved)
+        assertTrue(FaarAppearance.contrastRatio(resolved, pale) >= 4.5f)
+    }
+
 }
