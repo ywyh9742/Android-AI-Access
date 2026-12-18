@@ -133,8 +133,11 @@ class AiChatActivity : Activity() {
             minimumHeight = dp(48)
             setPadding(dp(10), dp(9), dp(10), dp(9))
             setOnClickListener {
-                startActivity(android.content.Intent(this@AiChatActivity, MainActivity::class.java)
-                    .putExtra("open_ai_center", true))
+                startActivityForResult(
+                    android.content.Intent(this@AiChatActivity, MainActivity::class.java)
+                        .putExtra("open_ai_center", true),
+                    providerConfigRequestCode
+                )
             }
         }
         header.addView(configure)
@@ -269,6 +272,24 @@ class AiChatActivity : Activity() {
         handleIncomingShare(intent)
     }
 
+    private val providerConfigRequestCode = 7201
+
+    @Deprecated("Deprecated by Android; retained for broad device compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == providerConfigRequestCode && resultCode == RESULT_OK) {
+            val providerId = data?.getStringExtra("configured_provider_id")
+            refreshProviders(providerId)
+            val visible = providerId != null && ids.contains(providerId)
+            Toast.makeText(
+                this,
+                if (visible) "模型已加入聊天列表：${names[providerId] ?: providerId}"
+                else "配置已返回，但未通过聊天可用性检查。请确认 API Key、Base URL 和模型 ID。",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         expireStagedFileIfNeeded()
@@ -315,7 +336,7 @@ class AiChatActivity : Activity() {
         }
     }
 
-    private fun refreshProviders() {
+    private fun refreshProviders(preferredProviderId: String? = null) {
         val previous = ids.getOrNull(providerSelect.selectedItemPosition)
         ids.clear()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
@@ -334,7 +355,8 @@ class AiChatActivity : Activity() {
                 "${names[id] ?: id} · $modelId"
             }
         )
-        val selected = previous?.let { ids.indexOf(it) } ?: -1
+        val preferred = preferredProviderId?.let { ids.indexOf(it) } ?: -1
+        val selected = if (preferred >= 0) preferred else previous?.let { ids.indexOf(it) } ?: -1
         if (selected >= 0) providerSelect.setSelection(selected)
     }
 
