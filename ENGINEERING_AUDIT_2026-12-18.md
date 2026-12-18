@@ -137,3 +137,7 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - Review found that refresh/unregister had bounded adapter-lock waits, but direct `invoke()` and `approve()` still used an unbounded lock acquisition. A stuck platform adapter could therefore leave a later direct caller waiting indefinitely.
 - Invocation and approval now wait at most two seconds for the adapter lock. A busy invocation returns `NOT_STARTED` with `ADAPTER_BUSY`; an interrupted wait restores the thread interrupt flag and returns a non-dispatched result. Approval fails explicitly rather than issuing a receipt while another operation owns the adapter.
 - Added a JVM regression test proving a second invocation returns the bounded busy result while the first adapter call remains blocked.
+## Shared TTS ownership correction
+
+- The settings page previously called `VoiceOutputEngine.shutdown()` when revoking paired-agent voice consent, disabling high privilege, or turning off the FAAR master switch. The engine is explicitly shared by local AI tools and paired-agent output, so destroying it for a paired-agent-only permission change could interrupt unrelated local AI voice use and force unnecessary reinitialization.
+- These revocation paths now stop active speech but keep the app-owned TTS engine alive. The paired bridge still checks the master/high-privilege/voice-consent gates before every paired-agent voice action.
