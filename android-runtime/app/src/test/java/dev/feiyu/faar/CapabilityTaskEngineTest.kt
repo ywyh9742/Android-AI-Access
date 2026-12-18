@@ -282,3 +282,22 @@ class CapabilityTaskEngineTest {
         assertEquals(1, uncertainAdapter.calls)
         assertEquals(0, laterAdapter.calls)
     }
+
+    @Test
+    fun approvalProviderFailureIsNotReportedAsUserDecline() {
+        val controlled = readCapability().copy(access = CapabilityAccess.CONTROL, risk = RiskLevel.HIGH)
+        val adapter = Adapter(controlled)
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val task = CapabilityTask("approval-provider-failure", listOf(
+            CapabilityTaskStep("controlled", CapabilityInvocation(controlled.id, "control"))
+        ))
+
+        val result = CapabilityTaskEngine(bus).execute(
+            task,
+            approvalProvider = { throw IllegalStateException("adapter is busy") }
+        )
+
+        assertEquals(CapabilityTaskStatus.FAILED, result.status)
+        assertEquals("APPROVAL_PROVIDER_FAILED", result.stepResults.single().errorCode)
+        assertEquals(0, adapter.calls)
+    }
