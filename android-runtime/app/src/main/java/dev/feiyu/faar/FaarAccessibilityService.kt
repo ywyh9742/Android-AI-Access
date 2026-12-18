@@ -154,43 +154,43 @@ class FaarAccessibilityService:AccessibilityService() {
    var dispatchStarted=false
    val gesture=GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path,0,durationMs.coerceIn(1,2000))).build()
    val posted = Handler(Looper.getMainLooper()).post {
-    synchronized(dispatchLock) dispatch@{
+    synchronized(dispatchLock) {
      // A worker timeout may happen while this runnable is still queued. If it
      // has not entered dispatch yet, expire it so it cannot tap later.
      if(expiredBeforeDispatch) {
       latch.countDown()
-      return@dispatch
-     }
-     synchronized(PairedAutomationPolicy) policy@{
-      // Re-check the complete authorization at the dispatch boundary and
-      // serialize it with settings revocation.
-      if (!automationAllowed(service)) {
-       latch.countDown()
-       return@policy
-      }
-      dispatchStarted=true
-      try {
-       outcome.set(GestureDispatchOutcome.UNKNOWN)
-       val queued=service.dispatchGesture(gesture,object:GestureResultCallback() {
-        override fun onCompleted(g:GestureDescription?) {
-         outcome.set(GestureDispatchOutcome.COMPLETED)
-         latch.countDown()
-        }
-        override fun onCancelled(g:GestureDescription?) {
-         // Android may cancel after part of a gesture has already been applied.
+     } else {
+      synchronized(PairedAutomationPolicy) {
+       // Re-check the complete authorization at the dispatch boundary and
+       // serialize it with settings revocation.
+       if (!automationAllowed(service)) {
+        latch.countDown()
+       } else {
+        dispatchStarted=true
+        try {
+         outcome.set(GestureDispatchOutcome.UNKNOWN)
+         val queued=service.dispatchGesture(gesture,object:GestureResultCallback() {
+          override fun onCompleted(g:GestureDescription?) {
+           outcome.set(GestureDispatchOutcome.COMPLETED)
+           latch.countDown()
+          }
+          override fun onCancelled(g:GestureDescription?) {
+           // Android may cancel after part of a gesture has already been applied.
+           outcome.set(GestureDispatchOutcome.UNKNOWN)
+           latch.countDown()
+          }
+         },null)
+         if(!queued) {
+          outcome.set(GestureDispatchOutcome.NOT_DISPATCHED)
+          latch.countDown()
+         }
+        } catch (_: Exception) {
+         // The platform call failed after dispatch was attempted; do not claim
+         // that replaying the gesture is safe.
          outcome.set(GestureDispatchOutcome.UNKNOWN)
          latch.countDown()
         }
-       },null)
-       if(!queued) {
-        outcome.set(GestureDispatchOutcome.NOT_DISPATCHED)
-        latch.countDown()
        }
-      } catch (_: Exception) {
-       // The platform call failed after dispatch was attempted; do not claim
-       // that replaying the gesture is safe.
-       outcome.set(GestureDispatchOutcome.UNKNOWN)
-       latch.countDown()
       }
      }
     }
