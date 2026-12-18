@@ -526,7 +526,7 @@ class CollaborationActivity : Activity() {
                     .optString("content","（模型未返回文本）")
             }
         } finally {
-            activeConnections.remove(requestKey, conn)
+            activeConnections.remove(connectionKey, conn)
             conn.disconnect()
         }
     }
