@@ -217,7 +217,7 @@ object FaarAppearance {
         family = style.family,
         fill = fill,
         accent = accent,
-        radiusPx = radiusDp.coerceAtLeast(0) * context.resources.displayMetrics.displayMetrics.density,
+        radiusPx = radiusDp.coerceAtLeast(0) * context.resources.displayMetrics.density,
         dark = dark
     )
 
