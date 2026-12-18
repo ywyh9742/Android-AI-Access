@@ -164,8 +164,8 @@ class ProjectionService:Service() {
      previous?.close()
      Thread({ writeVideo(next) },"FAAR-H264-Writer").start()
     }
-   } catch(_:Exception) {
-    if(running.get()) stopSelf()
+   } catch(error:Exception) {
+    if(running.get()) failCaptureSession("视频服务异常",error)
    }
   },"FAAR-Video-Loopback").start()
  }
@@ -215,7 +215,7 @@ class ProjectionService:Service() {
     } else {
      val index=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
       if(running.get()) {
-       failEncoder("输出读取失败",error)
+       failCaptureSession("输出读取失败",error)
       }
       null
      }
@@ -228,7 +228,7 @@ class ProjectionService:Service() {
         frameSnapshotAvailable=frameBridge?.decoderReady==true
        } catch(error:Exception) {
         if(running.get()) {
-         failEncoder("输出格式读取失败",error)
+         failCaptureSession("输出格式读取失败",error)
         }
        }
       } else if(index>=0) {
@@ -254,12 +254,12 @@ class ProjectionService:Service() {
         }
        } catch(error:Exception) {
         if(running.get()) {
-         failEncoder("输出帧处理失败",error)
+         failCaptureSession("输出帧处理失败",error)
         }
        } finally {
         try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
          if(running.get()) {
-          failEncoder("输出缓冲区释放失败",error)
+          failCaptureSession("输出缓冲区释放失败",error)
          }
         }
        }
@@ -271,7 +271,7 @@ class ProjectionService:Service() {
    if(!continueLoop) break
   }
  }
- private fun failEncoder(stage:String,error:Exception) {
+ private fun failCaptureSession(stage:String,error:Exception) {
   if(!running.getAndSet(false)) return
   isRunning=false
   frameSnapshotAvailable=false
