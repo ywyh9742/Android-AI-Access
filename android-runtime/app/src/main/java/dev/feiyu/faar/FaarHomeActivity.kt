@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import android.media.AudioManager
 import java.util.Locale
 
