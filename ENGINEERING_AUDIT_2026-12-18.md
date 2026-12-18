@@ -132,3 +132,8 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - Active connections are now keyed by session, round, and provider. Each worker verifies that its exact in-flight marker still belongs to the active session both before creating a connection and immediately after registering it. Timeout handling cancels only the corresponding pending provider requests; replacing a session disconnects its old connections, and Activity teardown closes all remaining connections.
 - Request-body construction is now inside the connection cleanup scope, so malformed Gemini content or other request-building failures cannot leave a registered connection behind.
 - This prevents expired or superseded collaboration jobs from starting late API calls and reduces accidental duplicate provider charges. Network race behavior still needs execution under tests and device conditions.
+## Native capability adapter wait bounds
+
+- Review found that refresh/unregister had bounded adapter-lock waits, but direct `invoke()` and `approve()` still used an unbounded lock acquisition. A stuck platform adapter could therefore leave a later direct caller waiting indefinitely.
+- Invocation and approval now wait at most two seconds for the adapter lock. A busy invocation returns `NOT_STARTED` with `ADAPTER_BUSY`; an interrupted wait restores the thread interrupt flag and returns a non-dispatched result. Approval fails explicitly rather than issuing a receipt while another operation owns the adapter.
+- Added a JVM regression test proving a second invocation returns the bounded busy result while the first adapter call remains blocked.
