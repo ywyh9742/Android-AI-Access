@@ -129,7 +129,7 @@ class CollaborationActivity : Activity() {
             }
         }
         addText("费用提示：每个选中的模型都会发起多轮 API 请求，可能产生服务商费用；开始前请确认模型价格与账户余额。",12f,muted)
-        addText("讨论主题 / 任务",17f,primary,true)
+        addText("讨论主题 / 任务",19f,primary,true)
         task=EditText(this).apply {
             hint="例如：设计一个低成本、可落地的开源工具方案"
             textSize=14f
