@@ -365,3 +365,4 @@ class NativeCapabilityBusTest {
         first.join(2_000)
         assertFalse(first.isAlive)
     }
+}
