@@ -155,8 +155,10 @@ class BridgeServer private constructor(private val context: Context) {
                     val action = request.optString("action")
                     val sendResponse: (JSONObject) -> Unit = { outgoing ->
                         if (action !in setOf("status", "voiceStatus") && outgoing.optString("error") != "unauthorized") {
-                            AuditLog.record(context, "配对 Agent", action, if (outgoing.optBoolean("ok")) "已接受" else "未完成",
-                                outgoing.optString("error").ifBlank { outgoing.optString("message") })
+                            try {
+                                AuditLog.record(context, "配对 Agent", action, if (outgoing.optBoolean("ok")) "已接受" else "未完成",
+                                    outgoing.optString("error").ifBlank { outgoing.optString("message") })
+                            } catch (_: Exception) { }
                         }
                         outgoing.put("requestId", request.optInt("requestId", 0))
                         writer.write(outgoing.toString())
