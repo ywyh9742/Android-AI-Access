@@ -22,7 +22,7 @@ class FaarAppearanceStyleTest {
 
     @Test fun themesUseTheEightApprovedArtDirections() {
         assertEquals(
-            setOf("minimal", "paper", "terminal", "glass", "nature", "retro", "clay", "oled"),
+            setOf("instrument", "paper", "terminal", "glass", "nature", "retro", "clay", "oled"),
             FaarAppearance.styles.map { it.family }.toSet()
         )
     }
