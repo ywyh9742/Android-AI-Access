@@ -122,6 +122,7 @@ class BleExplorerActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(Button(this).apply { text = "返回"; setOnClickListener { finish() } })
         setContentView(root)
+        FaarAppearance.applyTextContrastWhenLaidOut(this, FaarAppearance.resolve(this).background)
         root.setOnApplyWindowInsetsListener { view, insets ->
             val maxWidth = FaarAppearance.contentMaxWidthDp(this@BleExplorerActivity)
             val extra = if (maxWidth == Int.MAX_VALUE) 0 else ((resources.configuration.screenWidthDp - maxWidth).coerceAtLeast(0) / 2)
