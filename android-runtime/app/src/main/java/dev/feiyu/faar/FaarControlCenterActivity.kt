@@ -1101,7 +1101,7 @@ class FaarControlCenterActivity : Activity() {
             this.text = text
             textSize = size
             setTextColor(FaarAppearance.readableTextColor(color, surface))
-            if (bold) typeface = Typeface.DEFAULT_BOLD
+            typeface = FaarAppearance.typefaceFor(this@FaarControlCenterActivity, bold)
             includeFontPadding = true
             setPadding(0, dp(2), 0, dp(2))
         }
