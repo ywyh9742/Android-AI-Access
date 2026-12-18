@@ -40,7 +40,7 @@ class FaarApplication : Application() {
                     appendLine()
                     append(writer.toString())
                 }
-                File(filesDir, CRASH_FILE).writeText(report)
+                persistCrashReport(report)
             } catch (_: Throwable) {
                 // Crash reporting must never replace the original failure.
             }
@@ -66,8 +66,8 @@ class FaarApplication : Application() {
                             crashDialogShown = true
                             try {
                                 showPendingReport(activity)
-                            } catch (_: RuntimeException) {
-                                // A diagnostic UI failure must never crash the app again.
+                            } catch (_: Throwable) {
+                                // Diagnostics must never become a second startup failure.
                                 crashDialogShown = false
                             }
                         }
@@ -79,6 +79,29 @@ class FaarApplication : Application() {
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) {}
         })
+    }
+
+    private fun persistCrashReport(report: String) {
+        val target = File(filesDir, CRASH_FILE)
+        val temporary = File(filesDir, "$CRASH_FILE.tmp")
+        try {
+            FileOutputStream(temporary).use { output ->
+                output.write(report.toByteArray(Charsets.UTF_8))
+                output.fd.sync()
+            }
+            // Rename on the same filesystem so a process death cannot leave a
+            // half-written report at the path used by the next launch.
+            if (!temporary.renameTo(target)) {
+                FileOutputStream(target).use { output ->
+                    output.write(report.toByteArray(Charsets.UTF_8))
+                    output.fd.sync()
+                }
+                temporary.delete()
+            }
+        } catch (_: Throwable) {
+            try { temporary.delete() } catch (_: Throwable) { }
+            // Reporting is best-effort and must not mask the original crash.
+        }
     }
 
     private fun showPendingReport(activity: Activity) {
@@ -100,9 +123,18 @@ class FaarApplication : Application() {
             .setMessage("检测到上一次启动异常。请点「复制诊断信息」，然后把内容发给我。")
             .setView(scroll)
             .setPositiveButton("复制诊断信息") { _, _ ->
-                val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                clipboard.setPrimaryClip(ClipData.newPlainText("FAAR crash report", report))
-                file.delete()
+                val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                if (clipboard != null) {
+                    try {
+                        clipboard.setPrimaryClip(ClipData.newPlainText("FAAR crash report", report))
+                        // Keep the report if clipboard access fails; never discard the only copy.
+                        file.delete()
+                    } catch (_: Throwable) {
+                        crashDialogShown = false
+                    }
+                } else {
+                    crashDialogShown = false
+                }
             }
             .setNegativeButton("暂不处理") { _, _ -> }
             .create()
