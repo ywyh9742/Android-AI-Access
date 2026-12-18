@@ -600,7 +600,7 @@ class FaarHomeActivity : Activity() {
   val box=LinearLayout(this).apply{
    orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
    setPadding(dp(15),dp(15),dp(13),dp(15))
-   background=GradientDrawable().apply{setColor(surface);cornerRadius=dp(14).toFloat();setStroke(dp(1),Color.argb(24,Color.red(white),Color.green(white),Color.blue(white)))}
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue)
    isClickable=true;isFocusable=true;minimumHeight=dp(76);setOnClickListener{click()}
   }
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
@@ -615,7 +615,7 @@ class FaarHomeActivity : Activity() {
  private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
  private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
  private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(c);if(bold)setTypeface(typeface,Typeface.BOLD);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
- private fun rounded(c:Int,r:Int)=GradientDrawable().apply{setColor(c);cornerRadius=dp(r).toFloat()}
+ private fun rounded(c:Int,r:Int):android.graphics.drawable.Drawable=FaarAppearance.artSurface(this,c,r,blue)
  private fun lp()=LinearLayout.LayoutParams(-1,-2)
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
 }
