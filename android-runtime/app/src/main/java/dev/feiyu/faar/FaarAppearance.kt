@@ -75,18 +75,33 @@ object FaarAppearance {
         FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
     )
 
+    fun typefaceFor(context: Context, bold: Boolean = false): android.graphics.Typeface {
+        val family = when (selectedStyle(context).family) {
+            "paper" -> "serif"
+            "terminal", "retro" -> "monospace"
+            "nature", "clay" -> "sans-serif-rounded"
+            "glass" -> "sans-serif-light"
+            "oled" -> "sans-serif-medium"
+            else -> "sans-serif"
+        }
+        return android.graphics.Typeface.create(
+            family,
+            if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
+        )
+    }
+
     fun styleDescription(style: FaarStyle): String = when (style.family) {
         "instrument" -> "清晰层级 · 克制留白 · 精准强调"
-        "paper" -> "纸纹底色 · 编辑式分隔线"
-        "terminal" -> "荧光网格 · 终端刻度"
-        "glass" -> "半透渐层 · 高光边缘"
-        "nature" -> "植物曲线 · 柔和层叠"
+        "paper" -> "衬线排版 · 编辑式留白 · 细线分隔"
+        "terminal" -> "等宽字形 · 高对比状态色 · 紧凑信息层级"
+        "glass" -> "冷色渐层 · 轻边界 · 宽松圆角"
+        "nature" -> "圆润字形 · 苔绿层次 · 柔和边界"
         "ai" -> "深空渐层 · 智能科技蓝"
         "soft" -> "薰衣草雾面 · 柔光紫调"
         "product" -> "石墨结构 · 翡翠效率色"
-        "retro" -> "像素边框 · 方格装饰"
-        "clay" -> "柔陶质感 · 双层柔边"
-        "oled" -> "纯黑画布 · 极细光边"
+        "retro" -> "等宽字形 · 硬朗边框 · 方正几何"
+        "clay" -> "圆润字形 · 暖陶渐层 · 柔和轮廓"
+        "oled" -> "纯黑画布 · 高密度排版 · 极简轮廓"
         else -> "统一布局 · 专属材质"
     }
 
