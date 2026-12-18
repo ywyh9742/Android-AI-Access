@@ -81,7 +81,7 @@ class FaarHomeActivity : Activity() {
   val bodyWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(body,android.widget.FrameLayout.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; setBackgroundColor(navColor); setPadding(dp(5),dp(6),dp(5),dp(6)); elevation=dp(10).toFloat() }
+  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,0,blue); setPadding(dp(8),dp(6),dp(8),dp(6)); elevation=dp(10).toFloat() }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62))); setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
@@ -587,18 +587,19 @@ class FaarHomeActivity : Activity() {
  }
  private fun brand(){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
-  val mark=TextView(this).apply{text="F";textSize=24f;gravity=Gravity.CENTER;setTextColor(Color.WHITE);setTypeface(typeface,Typeface.BOLD);background=rounded(Color.rgb(37,103,180),15)}
-  mark.background=rounded(blue,15); row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
+  val mark=TextView(this).apply{text="F";textSize=21f;gravity=Gravity.CENTER;setTextColor(FaarAppearance.contentColorFor(blue));setTypeface(typeface,Typeface.BOLD);background=rounded(blue,9);elevation=dp(2).toFloat()} row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
   val name=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(11),0,0,0)}
-  name.addView(t("FAAR",21f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME",8f,muted,true))
+  name.addView(t("FAAR",23f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME  /  01",8f,muted,true))
   row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
-  body.addView(t("ANDROID NATIVE CAPABILITY RUNTIME",9f,blue,true))
-  body.addView(t("让 AI 调用 Android 原生能力",25f,white,true).apply{setPadding(0,dp(4),0,dp(5))})
+  body.addView(t("ANDROID NATIVE CAPABILITY RUNTIME   /   SYSTEM 01",9f,blue,true).apply{setPadding(0,dp(10),0,dp(2))})
+  body.addView(t("让 AI 调用 Android 原生能力",27f,white,true).apply{setPadding(0,dp(4),0,dp(7))})
   body.addView(t("将设备感知与系统功能转化为受权限控制的 AI 接口。",12f,muted))
  }
  private fun header(title:String,eyebrow:String,desc:String){body.addView(t(eyebrow,9f,blue,true));body.addView(t(title,26f,white,true).apply{setPadding(0,dp(3),0,dp(2))});body.addView(t(desc,12f,muted))}
  private fun section(a:String,b:String){
-  val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
+  val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(0,dp(4),0,dp(5))}
+  val marker=TextView(this).apply{setBackgroundColor(blue);minimumWidth=dp(3);minimumHeight=dp(22)}
+  row.addView(marker,LinearLayout.LayoutParams(dp(3),dp(22)).apply{rightMargin=dp(10)})
   row.addView(t(a,18f,white,true),LinearLayout.LayoutParams(0,-2,1f))
   row.addView(t("FAAR  /  WORKSPACE",8f,muted,true))
   body.addView(row,lp().apply{topMargin=dp(20)})
@@ -607,19 +608,19 @@ class FaarHomeActivity : Activity() {
  private fun card(a:String,b:String,tag:String,click:()->Unit){
   val box=LinearLayout(this).apply{
    orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL
-   setPadding(dp(15),dp(15),dp(13),dp(15))
-   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue)
+   setPadding(dp(17),dp(17),dp(15),dp(17))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue)
    isClickable=true;isFocusable=true;minimumHeight=dp(76);setOnClickListener{click()}
   }
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   labels.addView(t(a,16f,white,true))
-  labels.addView(t(b,13f,muted))
+  labels.addView(t(b,12f,muted))
   box.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
   box.addView(t("→",17f,muted,true))
   body.addView(box,lp().apply{topMargin=dp(8)})
  }
- private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(14),dp(11),dp(14),dp(11));background=rounded(surface,14)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
- private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(surface,13)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
+ private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(13),dp(16),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
+ private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(12),dp(15),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,9,blue)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
  private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
  private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(FaarAppearance.readableTextColor(c,surface));if(bold)setTypeface(typeface,Typeface.BOLD);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
