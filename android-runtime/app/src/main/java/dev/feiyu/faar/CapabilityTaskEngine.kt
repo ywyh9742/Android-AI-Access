@@ -162,7 +162,13 @@ class CapabilityTaskEngine(
                 } else if (approvalAttempt.errorCode == "TASK_CANCELLED") {
                     stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "Task cancelled while waiting for approval.", "TASK_CANCELLED")
                 } else if (approvalAttempt.errorCode != null) {
-                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Approval worker capacity is unavailable.", approvalAttempt.errorCode)
+                    val message = if (approvalAttempt.errorCode == "WORKER_CAPACITY_EXHAUSTED" ||
+                        approvalAttempt.errorCode == "WORKER_START_FAILED") {
+                        "Approval worker capacity is unavailable."
+                    } else {
+                        "The approval provider failed; no operation was dispatched."
+                    }
+                    stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, message, approvalAttempt.errorCode)
                 } else if (approval == null) {
                     stepResult = CapabilityTaskStepResult(step.id, ExecutionStatus.NOT_STARTED, "The required approval was not granted.", "APPROVAL_REQUIRED")
                 } else if (cancellation.isCancelled()) {
@@ -221,7 +227,7 @@ class CapabilityTaskEngine(
         }
         return try { ApprovalAttempt(future.get(timeoutMs, TimeUnit.MILLISECONDS)) }
         catch (_: TimeoutException) { future.cancel(true); ApprovalAttempt(null, timedOut = true) }
-        catch (_: ExecutionException) { ApprovalAttempt(null) }
+        catch (_: ExecutionException) { ApprovalAttempt(null, errorCode = "APPROVAL_PROVIDER_FAILED") }
         catch (_: InterruptedException) { future.cancel(true); Thread.currentThread().interrupt(); ApprovalAttempt(null, errorCode = "TASK_CANCELLED") }
     }
     private fun runStepWithTimeout(stepId: String, timeoutMs: Long, operation: () -> CapabilityTaskStepResult): CapabilityTaskStepResult {
