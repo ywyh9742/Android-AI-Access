@@ -41,7 +41,17 @@ class FaarAccessibilityService:AccessibilityService() {
    if(Looper.myLooper()==Looper.getMainLooper()) return JSONObject().put("available",false).put("reason","MAIN_THREAD_CALL_NOT_ALLOWED")
    val result=java.util.concurrent.atomic.AtomicReference<JSONObject>()
    val latch=CountDownLatch(1)
+   val readLock=Any()
+   var expiredBeforeRead=false
+   var readStarted=false
    val posted=Handler(Looper.getMainLooper()).post {
+    val shouldRead=synchronized(readLock) {
+     if(expiredBeforeRead) false else { readStarted=true; true }
+    }
+    if(!shouldRead) {
+     latch.countDown()
+     return@post
+    }
     val queue=java.util.ArrayDeque<Triple<AccessibilityNodeInfo,Int,Int>>()
     try {
      val root=service.rootInActiveWindow
@@ -100,7 +110,16 @@ class FaarAccessibilityService:AccessibilityService() {
      result.set(JSONObject().put("available",false).put("reason",error.javaClass.simpleName))
     } finally { latch.countDown() }
    }
-   if(!posted || !latch.await(2500,TimeUnit.MILLISECONDS)) return JSONObject().put("available",false).put("reason","UI_SNAPSHOT_TIMEOUT")
+   if(!posted) return JSONObject().put("available",false).put("reason","UI_SNAPSHOT_TIMEOUT")
+   val completed = try { latch.await(2500,TimeUnit.MILLISECONDS) } catch(_:InterruptedException) {
+    synchronized(readLock) { if(!readStarted) expiredBeforeRead=true }
+    Thread.currentThread().interrupt()
+    false
+   }
+   if(!completed) {
+    synchronized(readLock) { if(!readStarted) expiredBeforeRead=true }
+    return JSONObject().put("available",false).put("reason","UI_SNAPSHOT_TIMEOUT")
+   }
    return result.get() ?: JSONObject().put("available",false).put("reason","UI_SNAPSHOT_UNAVAILABLE")
   }
   fun performTap(x:Float,y:Float,durationMs:Long=80):Boolean =
