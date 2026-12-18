@@ -1004,7 +1004,7 @@ class AiChatActivity : Activity() {
             gravity = if (isUser) Gravity.END else Gravity.START
             setPadding(dp(2), dp(5), dp(2), dp(7))
         }
-        row.addView(text(who, 10f, if (isUser) accent else muted, true))
+        row.addView(text(who, 12f, if (isUser) accent else muted, true))
         val bubbleBackground = if (isUser) accent else panel
         val bubble = TextView(this).apply {
             text = message
@@ -1012,10 +1012,7 @@ class AiChatActivity : Activity() {
             setTextColor(FaarAppearance.contentColorFor(bubbleBackground))
             setLineSpacing(dp(3).toFloat(), 1f)
             setPadding(dp(14), dp(11), dp(14), dp(11))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(bubbleBackground)
-                cornerRadius = dp(17).toFloat()
-            }
+            background = FaarAppearance.artSurface(this@AiChatActivity, bubbleBackground, 17, accent)
         }
         row.addView(bubble, LinearLayout.LayoutParams(
             (resources.displayMetrics.widthPixels * 0.86f).toInt().coerceAtMost(dp(520)), -2
