@@ -18,6 +18,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.Bundle
+import android.view.Surface
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.net.InetAddress
@@ -39,6 +40,7 @@ class ProjectionService:Service() {
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
  private var frameBridge:FrameSnapshotBridge?=null
+ private var encoderSurface:Surface?=null
  private class VideoPeer(val socket:Socket) {
   val packets=ArrayBlockingQueue<ByteArray>(40)
   fun close() { packets.clear(); try { socket.close() } catch (_:Exception) {} }
@@ -46,13 +48,16 @@ class ProjectionService:Service() {
  @Volatile private var videoPeer:VideoPeer?=null
  @Volatile private var codecConfigPackets:List<ByteArray> = emptyList()
  private val running=AtomicBoolean(false)
+ private val codecLock=Any()
  private var width=720; private var height=1280; private var density=1
  private var targetBitrate=2500000; private var targetFps=20
  private var thermalManager:PowerManager?=null
  private val thermalListener=PowerManager.OnThermalStatusChangedListener { status ->
   val reduced=status>=PowerManager.THERMAL_STATUS_SEVERE
   val bitrate=if(reduced) (targetBitrate*0.55f).toInt() else targetBitrate
-  try { codec?.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE,bitrate) }) } catch(_:Exception) {}
+  synchronized(codecLock) {
+   if(running.get()) try { codec?.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE,bitrate) }) } catch(_:Exception) {}
+  }
  }
  override fun onCreate() {
   super.onCreate()
@@ -119,9 +124,26 @@ class ProjectionService:Service() {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
    setInteger(MediaFormat.KEY_BIT_RATE,targetBitrate); setInteger(MediaFormat.KEY_FRAME_RATE,targetFps); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
   }
-  codec=MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
-   configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE); val surface=createInputSurface(); start()
-   display=projection?.createVirtualDisplay("FAAR-H264",width,height,density,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,surface,null,null)
+  val encoder=MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+  try {
+   encoder.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
+   val surface=encoder.createInputSurface()
+   encoderSurface=surface
+   encoder.start()
+   val virtualDisplay=projection?.createVirtualDisplay(
+    "FAAR-H264",width,height,density,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,surface,null,null
+   ) ?: throw IllegalStateException("Android did not create the screen-capture virtual display.")
+   codec=encoder
+   display=virtualDisplay
+  } catch(error:Exception) {
+   try { display?.release() } catch(_:Exception) {}
+   display=null
+   try { encoderSurface?.release() } catch(_:Exception) {}
+   encoderSurface=null
+   try { encoder.stop() } catch(_:Exception) {}
+   try { encoder.release() } catch(_:Exception) {}
+   codec=null
+   throw error
   }
   running.set(true); Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
  }
