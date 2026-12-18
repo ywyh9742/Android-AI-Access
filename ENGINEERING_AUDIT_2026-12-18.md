@@ -106,3 +106,7 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - The bridge exposes decoder readiness only after AVC decoder configuration and start succeed; teardown and configuration failure clear it. ProjectionService no longer reports JPEG snapshots as available merely because the ImageReader/socket listener started; it reports availability only after the decoder is ready.
 - This corrects a misleading capability status and closes a decoder use-after-release race at source level. Encoder/decoder behavior, concurrent stop, and snapshot delivery still need emulator/device execution.
 - A runtime exception from the auxiliary snapshot decoder now clears the ready flag and releases the failed decoder instance. The H.264 encoder/stream continues independently, and the command bridge status no longer reports snapshot readiness after a decoder failure.
+## Consent UI state feedback
+
+- The per-capability consent switches now update their adjacent “已允许/未允许” text immediately after confirmation, cancellation, or revocation. Previously the switch thumb could change while the status text remained stale until the page was reopened.
+- This is a UI consistency fix; the confirmation and permission gates remain unchanged.
