@@ -76,8 +76,11 @@ object FaarAppearance {
         FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
     )
 
-    fun typefaceFor(context: Context, bold: Boolean = false): android.graphics.Typeface {
-        val family = when (selectedStyle(context).family) {
+    fun typefaceFor(context: Context, bold: Boolean = false): android.graphics.Typeface =
+        typefaceFor(selectedStyle(context), bold)
+
+    fun typefaceFor(style: FaarStyle, bold: Boolean = false): android.graphics.Typeface {
+        val family = when (style.family) {
             "paper" -> "serif"
             "terminal", "retro" -> "monospace"
             "nature", "clay" -> "sans-serif-rounded"
