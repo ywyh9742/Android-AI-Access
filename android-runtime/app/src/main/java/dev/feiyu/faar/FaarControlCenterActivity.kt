@@ -58,16 +58,22 @@ class FaarControlCenterActivity : Activity() {
         // Keep first-run consent on the simplest window path; optional styling
         // must never prevent the app from opening.
         if (!legalAccepted()) {
-            try {
+            val legalActivityStarted = try {
                 startActivity(Intent(this, FaarLegalActivity::class.java))
+                true
             } catch (_: Throwable) {
                 setContentView(TextView(this).apply {
                     text = "FAAR\n首次使用需要阅读并确认用户协议与隐私说明。"
                     textSize = 18f
+                    setTextColor(android.graphics.Color.WHITE)
+                    setBackgroundColor(android.graphics.Color.rgb(12, 16, 24))
                     setPadding(32, 48, 32, 48)
                 })
+                false
             }
-            finish()
+            // Finish only after the consent Activity was actually launched.
+            // Otherwise keep this readable fallback on screen instead of exiting.
+            if (legalActivityStarted) finish()
             return
         }
         safeApplyAppearance()
