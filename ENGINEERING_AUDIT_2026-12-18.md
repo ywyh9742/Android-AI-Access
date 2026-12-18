@@ -110,3 +110,8 @@ No project files, features, pages, CI definitions or old packages were deleted i
 
 - The per-capability consent switches now update their adjacent “已允许/未允许” text immediately after confirmation, cancellation, or revocation. Previously the switch thumb could change while the status text remained stale until the page was reopened.
 - This is a UI consistency fix; the confirmation and permission gates remain unchanged.
+## Projection encoder lifecycle hardening
+
+- Encoder startup now retains the newly created MediaCodec and input Surface in local/owned references before subsequent setup steps. If configuration, start, or VirtualDisplay creation fails, partial resources are stopped/released rather than being lost inside a throwing Kotlin apply block.
+- Thermal bitrate updates and encoder dequeue/output-buffer processing now share a codec lock with teardown. The encoder dequeue wait is bounded to 100 ms, allowing service teardown to wait for an in-flight codec operation without the previous 10-second dequeue window. Output-buffer processing/release failures are audited and stop the service instead of silently killing the drain thread while the UI continues to report capture as active.
+- Teardown now marks capture stopped, closes the display/projection, and serializes codec stop/surface release/codec release. These source-level lifecycle changes still require repeated start/stop, MediaProjection revocation, thermal transitions, and OEM device tests.
