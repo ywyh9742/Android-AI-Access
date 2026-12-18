@@ -98,10 +98,11 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                     if (source != null) decoderFormat.setByteBuffer(key, source)
                 }
             }
-            candidate = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
-            candidate.configure(decoderFormat, imageReader?.surface, null, 0)
-            candidate.start()
-            decoder = candidate
+            val created = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            candidate = created
+            created.configure(decoderFormat, imageReader?.surface, null, 0)
+            created.start()
+            decoder = created
             decoderReady = true
         } catch (_: Exception) {
             decoderReady = false
