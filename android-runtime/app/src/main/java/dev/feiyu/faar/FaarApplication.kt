@@ -56,19 +56,28 @@ class FaarApplication : Application() {
             }
         }
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityCreated(activity: Activity, state: Bundle?) {
+            override fun onActivityCreated(activity: Activity, state: Bundle?) {}
+            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityResumed(activity: Activity) {
+                // Never attach a diagnostic window while an Activity is only being
+                // created. Wait until Android has resumed and attached its window.
                 activity.window.decorView.post {
-                    if (!crashDialogShown && !activity.isFinishing && !activity.isDestroyed) {
+                    val decor = activity.window.decorView
+                    if (!crashDialogShown && decor.isAttachedToWindow &&
+                        !activity.isFinishing && !activity.isDestroyed) {
                         val report = File(filesDir, CRASH_FILE)
-                        if (report.exists()) {
+                        if (report.isFile && report.length() > 0L) {
                             crashDialogShown = true
-                            showPendingReport(activity)
+                            try {
+                                showPendingReport(activity)
+                            } catch (_: RuntimeException) {
+                                // A diagnostic UI failure must never crash the app again.
+                                crashDialogShown = false
+                            }
                         }
                     }
                 }
             }
-            override fun onActivityStarted(activity: Activity) {}
-            override fun onActivityResumed(activity: Activity) {}
             override fun onActivityPaused(activity: Activity) {}
             override fun onActivityStopped(activity: Activity) {}
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
