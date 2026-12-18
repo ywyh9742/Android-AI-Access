@@ -395,7 +395,7 @@ class CollaborationActivity : Activity() {
         }
     }
 
-    private fun requestKey(sessionId:String,phase:String,providerId:String) = "$sessionId|$phase|$providerId"
+    private fun connectionKey(sessionId:String,phase:String,providerId:String) = "$sessionId|$phase|$providerId"
 
     private fun isRequestActive(sessionId:String,phase:String,providerId:String):Boolean {
         if (destroyed || isFinishing || isDestroyed || activeSessionId != sessionId) return false
@@ -405,7 +405,7 @@ class CollaborationActivity : Activity() {
     }
 
     private fun cancelRequestConnection(sessionId:String,phase:String,providerId:String) {
-        val key = requestKey(sessionId,phase,providerId)
+        val key = connectionKey(sessionId,phase,providerId)
         activeConnections.remove(key)?.let { try { it.disconnect() } catch (_: Exception) { } }
     }
 
@@ -455,10 +455,10 @@ class CollaborationActivity : Activity() {
                 else -> if (p.key.isNotBlank()) setRequestProperty("Authorization","Bearer ${p.key}")
             }
         }
-        val requestKey = requestKey(sessionId, phase, providerId)
-        activeConnections[requestKey] = conn
+        val connectionKey = connectionKey(sessionId, phase, providerId)
+        activeConnections[connectionKey] = conn
         if (!isRequestActive(sessionId, phase, providerId) || Thread.currentThread().isInterrupted) {
-            activeConnections.remove(requestKey, conn)
+            activeConnections.remove(connectionKey, conn)
             conn.disconnect()
             throw InterruptedException("Collaboration request expired before dispatch")
         }
