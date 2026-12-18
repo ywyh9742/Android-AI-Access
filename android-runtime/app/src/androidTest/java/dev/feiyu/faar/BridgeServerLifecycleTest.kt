@@ -6,6 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,10 +44,11 @@ class BridgeServerLifecycleTest {
             }
 
             val token = PairingStore.token(context)
-            Socket("127.0.0.1", BridgeServer.PORT).use { socket ->
-                socket.soTimeout = 3_000
-                val writer = socket.getOutputStream().bufferedWriter(Charsets.UTF_8)
-                val reader = socket.getInputStream().bufferedReader(Charsets.UTF_8)
+            val activeSocket = Socket("127.0.0.1", BridgeServer.PORT)
+            try {
+                activeSocket.soTimeout = 3_000
+                val writer = activeSocket.getOutputStream().bufferedWriter(Charsets.UTF_8)
+                val reader = activeSocket.getInputStream().bufferedReader(Charsets.UTF_8)
                 writer.write(JSONObject().put("token", token).put("action", "status").put("requestId", 42).toString())
                 writer.newLine()
                 writer.flush()
@@ -54,9 +56,14 @@ class BridgeServerLifecycleTest {
                 assertTrue(accepted.optBoolean("ok"))
                 assertEquals(42, accepted.optInt("requestId"))
                 assertTrue(accepted.optBoolean("commandBridge"))
-            }
 
-            BridgeServer.stop()
+                // Leave the authenticated connection open: stop must close both
+                // the listener and already accepted client sockets.
+                BridgeServer.stop()
+                assertNull("Active command clients must be disconnected on stop", reader.readLine())
+            } finally {
+                try { activeSocket.close() } catch (_: Exception) { }
+            }
             assertFalse("Bridge must stop with its owning capture session", BridgeServer.isRunning())
         } finally {
             BridgeServer.stop()
