@@ -763,9 +763,9 @@ object AiToolRuntime {
             val approval = bus.approve(invocation)
             bus.invoke(invocation, approval)
         } catch (error: IllegalArgumentException) {
-            return approvalFailure(error, "VOICE_CAPABILITY_UNAVAILABLE")
-        } catch (error: IllegalStateException) {
             return resultJson("NOT_STARTED", error.message ?: "Voice operation is not available.", JSONObject(), "VOICE_CAPABILITY_UNAVAILABLE")
+        } catch (error: IllegalStateException) {
+            return approvalFailure(error, "VOICE_CAPABILITY_UNAVAILABLE")
         }
         try { AuditLog.record(context, "本机 AI", toolName, result.status.name, result.errorCode ?: result.summary) } catch (_: Exception) { }
         return resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
@@ -802,7 +802,7 @@ object AiToolRuntime {
                 if (permissionBlocked) "PERMISSION_REQUIRED" else "INVALID_INVOCATION"
             )
         } catch (error: IllegalStateException) {
-            return resultJson("NOT_STARTED", error.message ?: "Permission or capability unavailable.", JSONObject(), "PERMISSION_REQUIRED")
+            return approvalFailure(error, "PERMISSION_REQUIRED")
         }
         try { AuditLog.record(context, "本机 AI", toolName, result.status.name, result.errorCode ?: result.summary) }
         catch (_: Exception) { }
