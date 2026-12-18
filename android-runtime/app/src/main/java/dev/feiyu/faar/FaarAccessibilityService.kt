@@ -146,7 +146,9 @@ class FaarAccessibilityService:AccessibilityService() {
       latch.countDown()
      }
     } catch (_: Exception) {
-     outcome.set(GestureDispatchOutcome.NOT_DISPATCHED)
+     // The platform call failed after dispatch was attempted; do not claim
+     // that replaying the gesture is safe.
+     outcome.set(GestureDispatchOutcome.UNKNOWN)
      latch.countDown()
     }
    }
