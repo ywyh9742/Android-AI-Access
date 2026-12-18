@@ -113,6 +113,16 @@ class AiChatActivity : Activity() {
         heading.addView(text("FAAR 智能助手", 19f, primary, true))
         heading.addView(text("ANDROID AGENT RUNTIME", 9f, muted, true))
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
+        val newChat = TextView(this).apply {
+            text = "新对话"
+            textSize = 12f
+            setTextColor(muted)
+            gravity = Gravity.CENTER
+            minimumHeight = dp(44)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnClickListener { confirmNewConversation() }
+        }
+        header.addView(newChat)
         val configure = TextView(this).apply {
             text = "模型接入"
             contentDescription = "打开模型接入设置"
@@ -155,7 +165,10 @@ class AiChatActivity : Activity() {
             }
         }
         providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
-            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { names[it] ?: it })
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { id ->
+                val modelId = prefs.getString(id + "_model", "") ?: ""
+                "${names[id] ?: id} · $modelId"
+            })
         modelCard.addView(providerSelect)
         root.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply {
             leftMargin = gutter; rightMargin = gutter; bottomMargin = dp(5)
@@ -245,7 +258,7 @@ class AiChatActivity : Activity() {
         val interruptedPrompt = history.optJSONObject(history.length() - 1)
             ?.takeIf { it.optString("role") == "user" }?.optString("content")
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型接入」，配置服务商、模型 ID 和 API Key。")
-        else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${names[ids.first()] ?: ids.first()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
+        else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${currentModelLabel()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
         root.requestApplyInsets()
@@ -260,6 +273,34 @@ class AiChatActivity : Activity() {
         super.onResume()
         expireStagedFileIfNeeded()
         if (::providerSelect.isInitialized) refreshProviders()
+    }
+
+    private fun confirmNewConversation() {
+        if (sending.get()) {
+            Toast.makeText(this, "请等待当前回复完成后再新建对话。", Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(FaarAppearance.dialogContext(this))
+            .setTitle("新建对话")
+            .setMessage("清空当前屏幕中的对话并开始新的会话？已保存的历史记录也会一并清除。")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("新建") { _, _ ->
+                while (history.length() > 0) history.remove(0)
+                ChatHistoryStore.save(this, history)
+                messagesView.removeAllViews()
+                stagedFile = null
+                stagedFiles = emptyList()
+                stagedFileAtElapsedMs = 0L
+                fileEgressApproved = false
+                addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已准备好。当前模型：${currentModelLabel()}。")
+            }.show()
+    }
+
+    private fun currentModelLabel(): String {
+        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: return "未配置"
+        val model = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+            .getString(id + "_model", "").orEmpty()
+        return "${names[id] ?: id} · $model"
     }
 
     private fun expireStagedFileIfNeeded() {
@@ -288,7 +329,10 @@ class AiChatActivity : Activity() {
         providerSelect.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { names[it] ?: it }
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { id ->
+                val modelId = prefs.getString(id + "_model", "") ?: ""
+                "${names[id] ?: id} · $modelId"
+            }
         )
         val selected = previous?.let { ids.indexOf(it) } ?: -1
         if (selected >= 0) providerSelect.setSelection(selected)
