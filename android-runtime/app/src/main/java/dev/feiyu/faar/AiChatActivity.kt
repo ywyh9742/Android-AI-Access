@@ -1038,11 +1038,13 @@ class AiChatActivity : Activity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     override fun onDestroy() {
-        pendingApprovalDialog?.dismiss()
+        // Teardown must be best-effort: a stale dialog/window or a disconnect
+        // callback must not prevent the worker from being stopped.
+        try { pendingApprovalDialog?.dismiss() } catch (_: RuntimeException) { }
         pendingApprovalDialog = null
-        activeConnection?.disconnect()
+        try { activeConnection?.disconnect() } catch (_: RuntimeException) { }
         activeConnection = null
-        worker.shutdownNow()
+        try { worker.shutdownNow() } catch (_: RuntimeException) { }
         super.onDestroy()
     }
 }
