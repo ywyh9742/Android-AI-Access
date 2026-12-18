@@ -4,13 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.Path
-import android.graphics.RectF
-import android.graphics.LinearGradient
-import android.graphics.Shader
-import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
 import android.view.ViewGroup
@@ -254,13 +247,46 @@ object FaarAppearance {
         radiusDp: Int,
         accent: Int,
         dark: Boolean
-    ): Drawable = FaarArtSurfaceDrawable(
-        family = style.family,
-        fill = fill,
-        accent = accent,
-        radiusPx = radiusDp.coerceAtLeast(0) * context.resources.displayMetrics.density,
-        dark = dark
-    )
+    ): Drawable = nativeSurfaceDrawable(context, style.family, fill, accent, radiusDp, dark)
+
+    private fun nativeSurfaceDrawable(context: Context, family: String, fill: Int, accent: Int, radiusDp: Int, dark: Boolean): Drawable {
+        val density = context.resources.displayMetrics.density
+        fun blend(a: Int, b: Int, amount: Float): Int {
+            val t = amount.coerceIn(0f, 1f)
+            return Color.rgb(
+                (Color.red(a) * (1f - t) + Color.red(b) * t).toInt(),
+                (Color.green(a) * (1f - t) + Color.green(b) * t).toInt(),
+                (Color.blue(a) * (1f - t) + Color.blue(b) * t).toInt()
+            )
+        }
+        val colors = when (family) {
+            "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.10f else 0.30f), blend(fill, accent, if (dark) 0.12f else 0.07f), fill)
+            "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.10f else 0.07f), fill)
+            "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.07f else 0.20f), blend(fill, accent, if (dark) 0.08f else 0.06f))
+            else -> intArrayOf(fill)
+        }
+        val orientation = when (family) {
+            "glass", "clay" -> GradientDrawable.Orientation.TL_BR
+            "nature" -> GradientDrawable.Orientation.TOP_BOTTOM
+            else -> GradientDrawable.Orientation.LEFT_RIGHT
+        }
+        return GradientDrawable(orientation, colors).apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusDp.coerceAtLeast(0) * density
+            val edge = when (family) {
+                "paper" -> blend(accent, fill, 0.48f)
+                "terminal" -> blend(accent, fill, if (dark) 0.24f else 0.34f)
+                "glass" -> blend(Color.WHITE, accent, if (dark) 0.35f else 0.18f)
+                "nature" -> blend(accent, fill, 0.52f)
+                "retro" -> blend(accent, Color.BLACK, if (dark) 0.08f else 0.20f)
+                "clay" -> blend(accent, fill, 0.56f)
+                "oled" -> blend(Color.WHITE, fill, if (dark) 0.30f else 0.18f)
+                else -> if (dark) Color.rgb(75, 88, 110) else Color.rgb(218, 224, 234)
+            }
+            val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
+            setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
+        }
+    }
 
     fun dialogContext(activity: Activity): Context {
         val palette = resolve(activity)
@@ -271,7 +297,6 @@ object FaarAppearance {
     /** Resolve solid fills hidden inside common Android background wrappers. */
     private fun drawableSurfaceColor(drawable: Drawable?, fallback: Int): Int = when (drawable) {
         is ColorDrawable -> drawable.color
-        is FaarArtSurfaceDrawable -> drawable.contrastBackground
         is android.graphics.drawable.GradientDrawable ->
             drawable.color?.defaultColor ?: fallback
         is android.graphics.drawable.RippleDrawable ->
@@ -356,183 +381,3 @@ object FaarAppearance {
     }
 }
 
-
-private class FaarArtSurfaceDrawable(
-    private val family: String,
-    private val fill: Int,
-    private val accent: Int,
-    private val radiusPx: Float,
-    private val dark: Boolean
-) : Drawable() {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val boundsRect = RectF()
-    private var alphaValue = 255
-    val contrastBackground: Int get() = fill
-
-    override fun draw(canvas: Canvas) {
-        boundsRect.set(bounds)
-        if (boundsRect.isEmpty) return
-        val radius = radiusPx.coerceAtMost(minOf(boundsRect.width(), boundsRect.height()) / 2f)
-        val clip = Path().apply { addRoundRect(boundsRect, radius, radius, Path.Direction.CW) }
-        val save = canvas.save()
-        canvas.clipPath(clip)
-
-        val base = when (family) {
-            "glass" -> blend(fill, accent, if (dark) 0.16f else 0.10f)
-            "clay" -> blend(fill, accent, if (dark) 0.10f else 0.07f)
-            "nature" -> blend(fill, accent, if (dark) 0.09f else 0.06f)
-            "instrument" -> fill
-            else -> fill
-        }
-        paint.alpha = alphaValue
-        paint.shader = when (family) {
-            "glass" -> LinearGradient(0f, boundsRect.top, boundsRect.right, boundsRect.bottom,
-                blend(base, Color.WHITE, if (dark) 0.08f else 0.42f), base, Shader.TileMode.CLAMP)
-            "clay" -> LinearGradient(0f, boundsRect.top, boundsRect.right, boundsRect.bottom,
-                blend(base, Color.WHITE, if (dark) 0.06f else 0.24f), blend(base, Color.BLACK, 0.035f), Shader.TileMode.CLAMP)
-            "nature" -> LinearGradient(0f, boundsRect.top, 0f, boundsRect.bottom,
-                blend(base, accent, 0.08f), base, Shader.TileMode.CLAMP)
-            "instrument" -> null
-            else -> null
-        }
-        canvas.drawRoundRect(boundsRect, radius, radius, paint)
-        paint.shader = null
-
-        // A restrained material pass gives even the quiet presets real depth:
-        // a soft upper light, a lower falloff and a fine inset rim. Family details
-        // below remain distinctive without reducing text contrast.
-        val materialInset = (boundsRect.width().coerceAtMost(boundsRect.height()) * 0.012f).coerceAtLeast(1f)
-        val highlightAlpha = when (family) {
-            "glass" -> if (dark) 34 else 58
-            "clay" -> if (dark) 28 else 48
-            "instrument" -> if (dark) 0 else 0
-            "paper" -> if (dark) 12 else 20
-            "terminal", "retro" -> if (dark) 18 else 24
-            "oled" -> if (dark) 20 else 12
-            else -> if (dark) 22 else 30
-        }
-        paint.shader = LinearGradient(
-            0f, boundsRect.top, 0f, boundsRect.bottom,
-            intArrayOf(withAlpha(Color.WHITE, highlightAlpha), Color.TRANSPARENT,
-                withAlpha(Color.BLACK, if (dark) 34 else 15)),
-            floatArrayOf(0f, 0.58f, 1f), Shader.TileMode.CLAMP
-        )
-        canvas.drawRoundRect(
-            boundsRect.left + materialInset, boundsRect.top + materialInset,
-            boundsRect.right - materialInset, boundsRect.bottom - materialInset,
-            (radius - materialInset).coerceAtLeast(0f),
-            (radius - materialInset).coerceAtLeast(0f), paint
-        )
-        paint.shader = null
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = if (family == "glass" || family == "clay") 1.35f else 0.8f
-        paint.color = if (family == "instrument") {
-            withAlpha(if (dark) Color.rgb(91, 105, 128) else Color.rgb(218, 223, 231), if (dark) 115 else 210)
-        } else withAlpha(Color.WHITE, if (dark) 24 else 62)
-        canvas.drawRoundRect(
-            boundsRect.left + materialInset, boundsRect.top + materialInset,
-            boundsRect.right - materialInset, boundsRect.bottom - materialInset,
-            (radius - materialInset).coerceAtLeast(0f),
-            (radius - materialInset).coerceAtLeast(0f), paint
-        )
-        paint.style = Paint.Style.FILL
-
-        val unit = (boundsRect.width().coerceAtMost(boundsRect.height()) / 18f).coerceAtLeast(3f)
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = when (family) { "retro" -> 2.2f; "clay" -> 1.8f; else -> 1f }
-        paint.color = when (family) {
-            "paper" -> blend(accent, fill, 0.42f)
-            "instrument" -> blend(if (dark) Color.rgb(91, 105, 128) else Color.rgb(218, 223, 231), fill, 0.45f)
-            "terminal" -> blend(accent, fill, 0.12f)
-            "retro" -> blend(accent, Color.BLACK, if (dark) 0.05f else 0.18f)
-            "clay" -> blend(accent, fill, 0.50f)
-            "oled" -> blend(Color.WHITE, fill, 0.26f)
-            else -> blend(accent, fill, 0.58f)
-        }
-        canvas.drawRoundRect(boundsRect, radius, radius, paint)
-        paint.style = Paint.Style.FILL
-
-        when (family) {
-            "instrument" -> {
-                // Quiet product surfaces: geometry and content do the work, not decorative chrome.
-            }
-            "paper" -> {
-                paint.color = withAlpha(accent, if (dark) 22 else 28)
-                var y = boundsRect.top + unit * 2.2f
-                while (y < boundsRect.bottom) {
-                    canvas.drawLine(boundsRect.left + unit, y, boundsRect.right - unit, y, paint)
-                    y += unit * 3.4f
-                }
-                paint.color = withAlpha(accent, 105)
-                canvas.drawRect(boundsRect.left, boundsRect.top, boundsRect.left + unit * 0.45f, boundsRect.bottom, paint)
-            }
-            "terminal" -> {
-                paint.color = withAlpha(accent, if (dark) 36 else 22)
-                var x = boundsRect.left + unit * 2
-                while (x < boundsRect.right) { canvas.drawLine(x, boundsRect.top, x, boundsRect.bottom, paint); x += unit * 3 }
-                var y = boundsRect.top + unit * 2
-                while (y < boundsRect.bottom) { canvas.drawLine(boundsRect.left, y, boundsRect.right, y, paint); y += unit * 3 }
-                paint.color = accent
-                canvas.drawRect(boundsRect.left, boundsRect.top, boundsRect.right, boundsRect.top + unit * 0.22f, paint)
-            }
-            "glass" -> {
-                paint.color = withAlpha(Color.WHITE, if (dark) 24 else 82)
-                canvas.drawRoundRect(boundsRect.left + unit, boundsRect.top + unit, boundsRect.right - unit, boundsRect.top + unit * 1.4f, unit, unit, paint)
-                paint.color = withAlpha(accent, if (dark) 22 else 32)
-                canvas.drawCircle(boundsRect.right - unit * 1.5f, boundsRect.top + unit * 1.5f, unit * 2.5f, paint)
-            }
-            "nature" -> {
-                paint.color = withAlpha(accent, if (dark) 28 else 32)
-                val path = Path().apply {
-                    moveTo(boundsRect.right - unit * 5, boundsRect.bottom)
-                    cubicTo(boundsRect.right - unit, boundsRect.bottom - unit * 2, boundsRect.right - unit * 6, boundsRect.top + unit * 2, boundsRect.right, boundsRect.top + unit)
-                }
-                stroke.color = paint.color; stroke.strokeWidth = unit * 0.18f
-                canvas.drawPath(path, stroke)
-                canvas.drawCircle(boundsRect.right - unit * 2, boundsRect.bottom - unit * 2, unit * 1.5f, paint)
-            }
-            "retro" -> {
-                val cell = (unit * 0.75f).coerceAtLeast(3f)
-                paint.color = withAlpha(accent, if (dark) 42 else 34)
-                var x = boundsRect.left
-                while (x < boundsRect.right) {
-                    canvas.drawRect(x, boundsRect.top, minOf(x + cell, boundsRect.right), minOf(boundsRect.top + cell, boundsRect.bottom), paint)
-                    x += cell * 2
-                }
-                canvas.drawRect(boundsRect.right - cell * 2, boundsRect.bottom - cell, boundsRect.right, boundsRect.bottom, paint)
-            }
-            "clay" -> {
-                paint.color = withAlpha(Color.WHITE, if (dark) 15 else 70)
-                canvas.drawRoundRect(boundsRect.left + unit, boundsRect.top + unit, boundsRect.right - unit, boundsRect.bottom - unit, radius * 0.8f, radius * 0.8f, paint)
-                paint.color = withAlpha(accent, if (dark) 26 else 22)
-                canvas.drawCircle(boundsRect.right - unit * 2, boundsRect.bottom - unit * 2, unit * 2.2f, paint)
-            }
-            "oled" -> {
-                paint.color = withAlpha(Color.WHITE, if (dark) 38 else 24)
-                canvas.drawRect(boundsRect.left, boundsRect.top, boundsRect.right, boundsRect.top + 1f, paint)
-                canvas.drawRect(boundsRect.left, boundsRect.bottom - 1f, boundsRect.right, boundsRect.bottom, paint)
-            }
-            else -> {
-                paint.color = withAlpha(accent, if (dark) 35 else 28)
-                canvas.drawRect(boundsRect.left, boundsRect.top, boundsRect.right, boundsRect.top + 1.5f, paint)
-                canvas.drawRect(boundsRect.left, boundsRect.top, boundsRect.left + 2f, boundsRect.bottom, paint)
-            }
-        }
-        canvas.restoreToCount(save)
-    }
-
-    private fun blend(a: Int, b: Int, amount: Float): Int {
-        val t = amount.coerceIn(0f, 1f)
-        return Color.rgb(
-            (Color.red(a) * (1f - t) + Color.red(b) * t).toInt(),
-            (Color.green(a) * (1f - t) + Color.green(b) * t).toInt(),
-            (Color.blue(a) * (1f - t) + Color.blue(b) * t).toInt()
-        )
-    }
-    private fun withAlpha(color: Int, alpha: Int): Int = Color.argb(alpha.coerceIn(0, 255), Color.red(color), Color.green(color), Color.blue(color))
-    override fun setAlpha(alpha: Int) { alphaValue = alpha.coerceIn(0, 255); invalidateSelf() }
-    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) { paint.colorFilter = colorFilter; invalidateSelf() }
-    @Deprecated("Deprecated by Android")
-    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
-}
