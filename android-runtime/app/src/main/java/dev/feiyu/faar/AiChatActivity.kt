@@ -96,10 +96,10 @@ class AiChatActivity : Activity() {
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(gutter, dp(if (compactHeight) 4 else 9), gutter, dp(if (compactHeight) 4 else 8))
+            setPadding(gutter, dp(if (compactHeight) 5 else 12), gutter, dp(if (compactHeight) 5 else 10))
         }
         val back = TextView(this).apply {
-            text = "‹"
+            text = "←"
             contentDescription = "返回"
             textSize = 24f
             gravity = Gravity.CENTER
@@ -116,8 +116,9 @@ class AiChatActivity : Activity() {
         val newChat = TextView(this).apply {
             text = "新对话"
             textSize = 12f
-            setTextColor(muted)
+            setTextColor(primary)
             gravity = Gravity.CENTER
+            background = FaarAppearance.artSurface(this@AiChatActivity, panel, 12, accent)
             minimumHeight = dp(44)
             setPadding(dp(8), dp(8), dp(8), dp(8))
             setOnClickListener { confirmNewConversation() }
@@ -1010,18 +1011,18 @@ class AiChatActivity : Activity() {
             gravity = if (isUser) Gravity.END else Gravity.START
             setPadding(dp(2), dp(5), dp(2), dp(7))
         }
-        row.addView(text(who, 12f, if (isUser) accent else muted, true))
+        row.addView(text(if (isUser) "你" else who, 11f, if (isUser) accent else muted, true))
         val bubbleBackground = if (isUser) accent else panel
         val bubble = TextView(this).apply {
             text = message
             textSize = 14f
             setTextColor(FaarAppearance.contentColorFor(bubbleBackground))
             setLineSpacing(dp(3).toFloat(), 1f)
-            setPadding(dp(14), dp(11), dp(14), dp(11))
-            background = FaarAppearance.artSurface(this@AiChatActivity, bubbleBackground, 17, accent)
+            setPadding(dp(16), dp(13), dp(16), dp(13))
+            background = FaarAppearance.artSurface(this@AiChatActivity, bubbleBackground, if (isUser) 18 else 14, accent)
         }
         row.addView(bubble, LinearLayout.LayoutParams(
-            (resources.displayMetrics.widthPixels * 0.86f).toInt().coerceAtMost(dp(520)), -2
+            (resources.displayMetrics.widthPixels * 0.84f).toInt().coerceAtMost(dp(560)), -2
         ))
         messagesView.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
         messageScroll.post { messageScroll.fullScroll(View.FOCUS_DOWN) }

@@ -202,7 +202,7 @@ class FaarControlCenterActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(if (compactHeight) 3 else 7), dp(5), dp(if (compactHeight) 3 else 7))
-            background = rounded(surfaceAlt, 20)
+            background = rounded(surfaceAlt, 18)
         }
         val tabs = listOf(
             Triple("home", "⌂", "大厅"),
@@ -218,7 +218,7 @@ class FaarControlCenterActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(if (compactHeight) 3 else 5), 0, dp(if (compactHeight) 3 else 5))
                 minimumHeight = dp(48)
-                background = if (selected) rounded(surfaceAlt, 14) else null
+                background = if (selected) rounded(if (FaarAppearance.resolve(this@FaarControlCenterActivity).isDark) Color.rgb(43,53,75) else Color.rgb(229,235,250), 12) else null
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { page = key; render() }
@@ -249,8 +249,8 @@ class FaarControlCenterActivity : Activity() {
         section("设备运行", "FAAR 的能力总开关")
         val masterCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(19), dp(18), dp(19), dp(18))
-            background = rounded(surfaceAlt, 18)
+            setPadding(dp(20), dp(19), dp(20), dp(19))
+            background = rounded(surfaceAlt, 20)
         }
         masterCard.addView(label("运行总开关", 18f, white, true))
         masterCard.addView(label(if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用", 13f, muted))
@@ -962,22 +962,22 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun section(title: String, description: String) {
-        content.addView(label(title, 19f, white, true).apply { setPadding(0, dp(17), 0, dp(3)) })
+        content.addView(label(title, 20f, white, true).apply { setPadding(0, dp(22), 0, dp(4)) })
         content.addView(label(description, 13f, muted).apply { setPadding(0, 0, 0, dp(9)) })
     }
 
     private fun card(title: String, description: String, action: () -> Unit) {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(13), dp(14), dp(13))
-            background = rounded(surfaceAlt, 15)
+            setPadding(dp(16), dp(15), dp(16), dp(15))
+            background = rounded(surfaceAlt, 16)
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
         }
         row.addView(label(title, 16f, white, true))
         row.addView(label(description, 13f, muted))
-        row.addView(label("打开  →", 12f, accent, true))
+        row.addView(label("查看详情  →", 12f, accent, true).apply { setPadding(0, dp(7), 0, 0) })
         content.addView(row, itemParams())
     }
 
@@ -1089,7 +1089,7 @@ class FaarControlCenterActivity : Activity() {
             accent
         )
 
-    private fun itemParams() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) }
+    private fun itemParams() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
 }
