@@ -265,7 +265,7 @@ class FaarControlCenterActivity : Activity() {
                         .putBoolean("allow_paired_ble_export", false)
                         .putBoolean("allow_ai_intents", false)
                         .putBoolean("high_privilege_mode", false).apply()
-                    VoiceOutputEngine.shutdown()
+                    VoiceOutputEngine.stop()
                     stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
                 }
                 toast(if (checked) "FAAR 已启用。各项权限仍由你单独控制。" else "FAAR 已关闭。")
@@ -803,7 +803,7 @@ class FaarControlCenterActivity : Activity() {
                         .putBoolean("allow_paired_ble_export", false)
                         .putBoolean("allow_ai_intents", false)
                         .apply()
-                    VoiceOutputEngine.shutdown()
+                    VoiceOutputEngine.stop()
                     render()
                     toast("高权限模式已关闭，所有依赖高权限的单项授权也已撤销；重新开启后需逐项授权。")
                 } else if (!holdTriggered) {
@@ -864,7 +864,7 @@ class FaarControlCenterActivity : Activity() {
                 } else {
                     prefs.edit().putBoolean(key, false).apply()
                     button.text = "未允许"
-                    if (key == "allow_paired_voice") VoiceOutputEngine.shutdown()
+                    if (key == "allow_paired_voice") VoiceOutputEngine.stop()
                 }
             }
         }
