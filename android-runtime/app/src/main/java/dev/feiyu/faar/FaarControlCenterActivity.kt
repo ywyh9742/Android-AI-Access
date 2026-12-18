@@ -171,8 +171,13 @@ class FaarControlCenterActivity : Activity() {
         try { applyImmersiveMode() } catch (_: Throwable) {
             // Vendor/system window API failure: recover to ordinary system bars.
             try {
-                window.setDecorFitsSystemWindows(true)
-                window.insetsController?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                if (Build.VERSION.SDK_INT >= 30) {
+                    window.setDecorFitsSystemWindows(true)
+                    window.insetsController?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                } else {
+                    @Suppress("DEPRECATION")
+                    window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+                }
                 window.statusBarColor = bg
                 window.navigationBarColor = bg
             } catch (_: Throwable) { }
