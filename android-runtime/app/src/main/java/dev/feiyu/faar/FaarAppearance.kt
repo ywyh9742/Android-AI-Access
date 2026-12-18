@@ -116,7 +116,7 @@ object FaarAppearance {
 
     /** A subtle family-specific canvas tint makes the selected preset visible beyond its accent chip. */
     fun backgroundFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(13, 19, 25) else Color.rgb(239, 242, 244)
+        "instrument" -> if (dark) Color.rgb(10, 17, 27) else Color.rgb(241, 244, 248)
         "paper", "eink" -> if (dark) Color.rgb(22, 21, 19) else Color.rgb(246, 243, 235)
         "nature" -> if (dark) Color.rgb(15, 24, 21) else Color.rgb(239, 243, 235)
         "terminal", "oled", "cyberpunk", "hud", "vaporwave", "voice", "retrofuture", "y2k", "kinetic" ->
@@ -131,7 +131,7 @@ object FaarAppearance {
     }
 
     fun surfaceFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(25, 35, 44) else Color.rgb(251, 252, 252)
+        "instrument" -> if (dark) Color.rgb(24, 36, 51) else Color.rgb(252, 253, 255)
         "paper","eink" -> if (dark) Color.rgb(34, 31, 26) else Color.rgb(251, 248, 239)
         "nature" -> if (dark) Color.rgb(26, 39, 32) else Color.rgb(248, 247, 239)
         "terminal","oled","cyberpunk","hud","vaporwave","voice","retrofuture","y2k","kinetic" ->
@@ -148,7 +148,8 @@ object FaarAppearance {
     /** Accent used by the UI, adjusted only as much as needed for readable text contrast. */
     fun accentFor(style: FaarStyle, dark: Boolean, surface: Int = surfaceFor(style, dark)): Int {
         val base = when (style.family) {
-            "oled","instrument","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
+            "oled","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
+            "instrument" -> if (dark) Color.rgb(139, 202, 255) else Color.rgb(35, 82, 151)
             else -> style.accent
         }
         fun ratio(foreground: Int): Float {
@@ -197,7 +198,7 @@ object FaarAppearance {
         return FaarPalette(
             background = backgroundFor(style, dark), surface = surface, accent = accent,
             text = if (dark) Color.WHITE else Color.BLACK,
-            muted = if (dark) Color.rgb(180,180,180) else Color.rgb(82,82,82),
+            muted = if (dark) Color.rgb(169,184,202) else Color.rgb(91,105,123),
             success = if (dark) Color.rgb(91,210,155) else Color.rgb(20,130,82),
             isDark = dark, radiusDp = style.radiusDp
         )
@@ -209,6 +210,9 @@ object FaarAppearance {
      * This deliberately prioritizes legibility over decorative text colors.
      */
     fun readableTextColor(foreground: Int, background: Int, minimumRatio: Float = 4.5f): Int {
+        // Preserve semantic colors when they already meet WCAG AA on the actual surface.
+        // Fall back to neutral black/white only when contrast would otherwise be unsafe.
+        if (contrastRatio(foreground, background) >= minimumRatio) return foreground
         val luminance = Color.luminance(background)
         val blackContrast = (luminance + 0.05f) / 0.05f
         val whiteContrast = 1.05f / (luminance + 0.05f)
@@ -362,7 +366,7 @@ private class FaarArtSurfaceDrawable(
             "glass" -> blend(fill, accent, if (dark) 0.16f else 0.10f)
             "clay" -> blend(fill, accent, if (dark) 0.10f else 0.07f)
             "nature" -> blend(fill, accent, if (dark) 0.09f else 0.06f)
-            "instrument" -> blend(fill, if (dark) Color.WHITE else Color.BLACK, if (dark) 0.035f else 0.025f)
+            "instrument" -> blend(fill, if (dark) Color.rgb(133, 190, 238) else Color.rgb(44, 84, 132), if (dark) 0.055f else 0.035f)
             else -> fill
         }
         paint.alpha = alphaValue
@@ -374,8 +378,8 @@ private class FaarArtSurfaceDrawable(
             "nature" -> LinearGradient(0f, boundsRect.top, 0f, boundsRect.bottom,
                 blend(base, accent, 0.08f), base, Shader.TileMode.CLAMP)
             "instrument" -> LinearGradient(0f, boundsRect.top, 0f, boundsRect.bottom,
-                blend(base, Color.WHITE, if (dark) 0.075f else 0.24f),
-                blend(base, Color.BLACK, if (dark) 0.12f else 0.035f), Shader.TileMode.CLAMP)
+                blend(base, if (dark) Color.rgb(111, 165, 220) else Color.WHITE, if (dark) 0.12f else 0.30f),
+                blend(base, if (dark) Color.BLACK else Color.rgb(196, 207, 220), if (dark) 0.18f else 0.08f), Shader.TileMode.CLAMP)
             else -> null
         }
         canvas.drawRoundRect(boundsRect, radius, radius, paint)
