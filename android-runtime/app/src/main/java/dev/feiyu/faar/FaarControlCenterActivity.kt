@@ -258,16 +258,18 @@ class FaarControlCenterActivity : Activity() {
             setTextColor(white)
             isChecked = enabled
             setOnCheckedChangeListener { _, checked ->
-                prefs.edit().putBoolean("runtime_master_enabled", checked).apply()
-                if (!checked) {
-                    prefs.edit().putBoolean("allow_paired_automation", false)
-                        .putBoolean("allow_paired_voice", false)
-                        .putBoolean("allow_paired_ble_export", false)
-                        .putBoolean("allow_ai_intents", false)
-                        .putBoolean("high_privilege_mode", false).apply()
-                    VoiceOutputEngine.stop()
-                    stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
+                synchronized(PairedAutomationPolicy) {
+                    prefs.edit().putBoolean("runtime_master_enabled", checked).apply()
+                    if (!checked) {
+                        prefs.edit().putBoolean("allow_paired_automation", false)
+                            .putBoolean("allow_paired_voice", false)
+                            .putBoolean("allow_paired_ble_export", false)
+                            .putBoolean("allow_ai_intents", false)
+                            .putBoolean("high_privilege_mode", false).apply()
+                        VoiceOutputEngine.stop()
+                    }
                 }
+                if (!checked) stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
                 toast(if (checked) "FAAR 已启用。各项权限仍由你单独控制。" else "FAAR 已关闭。")
                 render()
             }
@@ -754,13 +756,15 @@ class FaarControlCenterActivity : Activity() {
                             if (acknowledgement.isChecked) {
                                 // Grants made before the high-privilege unlock must not
                                 // silently become active when this master gate is opened.
-                                prefs.edit()
-                                    .putBoolean("high_privilege_mode", true)
-                                    .putBoolean("allow_ai_intents", false)
-                                    .putBoolean("allow_paired_automation", false)
-                                    .putBoolean("allow_paired_voice", false)
-                                    .putBoolean("allow_paired_ble_export", false)
-                                    .apply()
+                                synchronized(PairedAutomationPolicy) {
+                                    prefs.edit()
+                                        .putBoolean("high_privilege_mode", true)
+                                        .putBoolean("allow_ai_intents", false)
+                                        .putBoolean("allow_paired_automation", false)
+                                        .putBoolean("allow_paired_voice", false)
+                                        .putBoolean("allow_paired_ble_export", false)
+                                        .apply()
+                                }
                                 render()
                                 toast("高权限模式已解锁；旧授权已重置，请按需逐项重新授权。")
                             } else {
@@ -796,14 +800,16 @@ class FaarControlCenterActivity : Activity() {
             }
             setOnClickListener {
                 if (enabled) {
-                    prefs.edit()
-                        .putBoolean("high_privilege_mode", false)
-                        .putBoolean("allow_paired_automation", false)
-                        .putBoolean("allow_paired_voice", false)
-                        .putBoolean("allow_paired_ble_export", false)
-                        .putBoolean("allow_ai_intents", false)
-                        .apply()
-                    VoiceOutputEngine.stop()
+                    synchronized(PairedAutomationPolicy) {
+                        prefs.edit()
+                            .putBoolean("high_privilege_mode", false)
+                            .putBoolean("allow_paired_automation", false)
+                            .putBoolean("allow_paired_voice", false)
+                            .putBoolean("allow_paired_ble_export", false)
+                            .putBoolean("allow_ai_intents", false)
+                            .apply()
+                        VoiceOutputEngine.stop()
+                    }
                     render()
                     toast("高权限模式已关闭，所有依赖高权限的单项授权也已撤销；重新开启后需逐项授权。")
                 } else if (!holdTriggered) {
@@ -847,7 +853,9 @@ class FaarControlCenterActivity : Activity() {
                             else -> "\n\n只对已配对且可信的 Agent 生效。"
                         })
                         .setPositiveButton("允许") { _, _ ->
-                            prefs.edit().putBoolean(key, true).apply()
+                            synchronized(PairedAutomationPolicy) {
+                                prefs.edit().putBoolean(key, true).apply()
+                            }
                             button.text = "已允许"
                             if (key == "allow_paired_voice") VoiceOutputEngine.initialize(this@FaarControlCenterActivity)
                         }
@@ -862,9 +870,11 @@ class FaarControlCenterActivity : Activity() {
                         .create()
                     showResponsiveDialog(dialog)
                 } else {
-                    prefs.edit().putBoolean(key, false).apply()
+                    synchronized(PairedAutomationPolicy) {
+                        prefs.edit().putBoolean(key, false).apply()
+                        if (key == "allow_paired_voice") VoiceOutputEngine.stop()
+                    }
                     button.text = "未允许"
-                    if (key == "allow_paired_voice") VoiceOutputEngine.stop()
                 }
             }
         }
