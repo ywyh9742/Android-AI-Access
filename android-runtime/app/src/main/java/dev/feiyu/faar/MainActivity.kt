@@ -436,7 +436,7 @@ class MainActivity:Activity() {
  private data class AiProvider(val id:String,val name:String,val region:String,val baseUrl:String,val model:String,val consoleUrl:String,val protocol:String,val note:String)
  private val aiProviders=listOf(
   AiProvider("deepseek","DeepSeek","中国大陆","https://api.deepseek.com","","https://platform.deepseek.com/api_keys","OpenAI 兼容","通过 HTTPS API 直接连接；模型名称和可用性以控制台为准，托管 API 按服务商政策计费。"),
-  AiProvider("qwen","阿里云百炼 / Qwen","中国大陆","https://dashscope.aliyuncs.com/compatible-mode/v1","qwen-plus","https://bailian.console.aliyun.com/","OpenAI 兼容","北京地域 API Key 与国际地域 Key 不通用。"),
+  AiProvider("qwen","阿里云百炼 / Qwen","中国大陆","https://dashscope.aliyuncs.com/compatible-mode/v1","","https://bailian.console.aliyun.com/","OpenAI 兼容","北京地域 API Key 与国际地域 Key 不通用。"),
   AiProvider("zhipu","智谱 BigModel / GLM","中国大陆","https://open.bigmodel.cn/api/paas/v4","","https://open.bigmodel.cn/","OpenAI 兼容","以智谱控制台当前开放的模型 ID 为准。"),
   AiProvider("moonshot","月之暗面 / Kimi","中国大陆","https://api.moonshot.cn/v1","","https://platform.moonshot.cn/","OpenAI 兼容","大陆站与国际站账号、端点可能不同。"),
   AiProvider("siliconflow","硅基流动 SiliconFlow","中国大陆","https://api.siliconflow.cn/v1","","https://cloud.siliconflow.cn/","OpenAI 兼容","模型 ID 从控制台模型广场复制。"),
