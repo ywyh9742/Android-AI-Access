@@ -1021,8 +1021,12 @@ class FaarControlCenterActivity : Activity() {
     private fun hasAi(): Boolean {
         val p = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         return listOf("deepseek", "qwen", "zhipu", "moonshot", "siliconflow", "volcengine", "tencent", "openai", "anthropic", "gemini", "custom")
-            .any { id -> p.getString(id + "_base", "")?.isNotBlank() == true &&
-                p.getString(id + "_model", "")?.isNotBlank() == true && AiProviderStore.get(this, id).isNotBlank() }
+            .any { id -> AiProviderPolicy.isChatReady(
+                id,
+                p.getString(id + "_base", "").orEmpty(),
+                p.getString(id + "_model", "").orEmpty(),
+                AiProviderStore.get(this, id)
+            ) }
     }
 
     private fun thermal(value: String?): String = when (value) {
