@@ -274,7 +274,8 @@ class FaarHomeActivity : Activity() {
  }
  private fun automationConsent() {
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
-  val enabled=prefs.getBoolean("allow_paired_automation",false)
+  val enabled=prefs.getBoolean("allow_paired_automation",false) &&
+   prefs.getBoolean("runtime_master_enabled",false) && prefs.getBoolean("high_privilege_mode",false)
   val panel=LinearLayout(this).apply {
    orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15)
   }
@@ -284,7 +285,10 @@ class FaarHomeActivity : Activity() {
    text="允许免逐次确认的自动控制"
    textSize=13f; setTextColor(white); isChecked=enabled
    setOnCheckedChangeListener { button, checked ->
-    if(checked) {
+    if(checked && !prefs.getBoolean("high_privilege_mode",false)) {
+     button.isChecked=false
+     Toast.makeText(this@FaarHomeActivity,"请先在权限设置中解锁高权限模式。",Toast.LENGTH_LONG).show()
+    } else if(checked) {
      android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
       .setTitle("启用配对客户端自动控制？")
       .setMessage("启用后，任何持有当前配对密钥的本机客户端都可以通过 FAAR 无障碍服务点击和滑动屏幕。请确保密钥未泄露，并在不需要时关闭。")
@@ -316,9 +320,12 @@ class FaarHomeActivity : Activity() {
     val voicePrefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
     val pairedVoice=android.widget.Switch(this).apply {
      text="允许已配对 Agent 远程调用语音输出"
-     textSize=12f; setTextColor(white); isChecked=voicePrefs.getBoolean("allow_paired_voice",false)
+     textSize=12f; setTextColor(white); isChecked=voicePrefs.getBoolean("allow_paired_voice",false) && voicePrefs.getBoolean("runtime_master_enabled",false) && voicePrefs.getBoolean("high_privilege_mode",false)
      setOnCheckedChangeListener { button, checked ->
-      if(checked) android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
+      if(checked && !voicePrefs.getBoolean("high_privilege_mode",false)) {
+       button.isChecked=false
+       Toast.makeText(this@FaarHomeActivity,"请先在权限设置中解锁高权限模式。",Toast.LENGTH_LONG).show()
+      } else if(checked) android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
        .setTitle("允许 Agent 通过手机说话？")
        .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
        .setPositiveButton("允许") { _, _ -> synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() } }
