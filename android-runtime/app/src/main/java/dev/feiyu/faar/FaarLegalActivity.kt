@@ -67,16 +67,28 @@ class FaarLegalActivity : Activity() {
 
         val consent = CheckBox(this).apply {
             text = "我已阅读并同意用户协议与隐私说明"
-            textSize = 13f
+            textSize = 15f
+            minHeight = dp(58)
             setTextColor(primary)
             buttonTintList = android.content.res.ColorStateList.valueOf(accent)
-            isEnabled = termsViewed && privacyViewed
-            alpha = if (isEnabled) 1f else 0.5f
-            setPadding(0, dp(14), 0, dp(12))
-            setOnCheckedChangeListener { _, isChecked ->
-                checked = isChecked && termsViewed && privacyViewed
+            // Keep the consent instruction fully visible. Explain the prerequisite
+            // on interaction instead of dimming the only actionable label.
+            isEnabled = true
+            alpha = 1f
+            background = rounded(panel, 14)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setOnCheckedChangeListener { view, isChecked ->
+                if (isChecked && !(termsViewed && privacyViewed)) {
+                    view.isChecked = false
+                    android.widget.Toast.makeText(
+                        this@FaarLegalActivity, "请先分别打开并阅读用户协议和隐私说明。",
+                        android.widget.Toast.LENGTH_LONG
+                    ).show()
+                    return@setOnCheckedChangeListener
+                }
+                checked = isChecked
                 acceptButton?.isEnabled = checked
-                acceptButton?.alpha = if (checked) 1f else 0.45f
+                acceptButton?.alpha = if (checked) 1f else 0.55f
             }
         }
         body.addView(consent)
@@ -120,7 +132,13 @@ class FaarLegalActivity : Activity() {
     }
 
     private fun documentButton(parent: LinearLayout, title: String, key: String) {
-        parent.addView(button(title + "  ↗", panel) {
+        val viewed = when (key) {
+            "terms" -> termsViewed
+            "privacy" -> privacyViewed
+            else -> false
+        }
+        val state = if (viewed) "  ✓ 已阅读" else "  阅读并查看  ›"
+        parent.addView(button(title + state, panel) {
             val content = when (key) {
                 "terms" -> termsText
                 "privacy" -> privacyText
