@@ -239,3 +239,46 @@ class CapabilityTaskEngineTest {
         assertFalse(result.stepResults.single().status == ExecutionStatus.COMPLETED)
     }
 }
+
+    @Test
+    fun adapterReportedUnknownOutcomeStopsTheEntireBatch() {
+        val controlled = readCapability("test.gesture").copy(access = CapabilityAccess.CONTROL)
+        val uncertainAdapter = object : NativeCapabilityAdapter {
+            var calls = 0
+            override val info = CapabilityAdapterInfo("task.test.uncertain", "Uncertain gesture adapter", "1")
+            override fun discover() = listOf(controlled)
+            override fun inspect(capabilityId: String) = if (capabilityId == controlled.id) controlled else null
+            override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
+                calls++
+                return CapabilityInvocationResult(
+                    ExecutionStatus.TIMED_OUT,
+                    "Gesture completion was not confirmed; device state must be reconciled.",
+                    output = mapOf("outcome" to "unknown", "retrySafe" to "false"),
+                    errorCode = "GESTURE_OUTCOME_UNKNOWN"
+                )
+            }
+        }
+        val laterAdapter = Adapter(readCapability("test.later"))
+        val bus = NativeCapabilityBus().apply {
+            registerAdapter(uncertainAdapter)
+            registerAdapter(laterAdapter)
+        }
+        val uncertainTask = CapabilityTask("uncertain-task", listOf(
+            CapabilityTaskStep("gesture", CapabilityInvocation(controlled.id, "tap"))
+        ))
+        val laterTask = CapabilityTask("later-task", listOf(
+            CapabilityTaskStep("read", CapabilityInvocation("test.later", "read"))
+        ))
+
+        val results = CapabilityTaskEngine(bus).executeBatch(
+            listOf(uncertainTask, laterTask),
+            approvalProvider = { invocation -> bus.approve(invocation) }
+        )
+
+        assertEquals(CapabilityTaskStatus.TIMED_OUT, results[0].status)
+        assertTrue(results[0].stepResults.single().outcomeUnknown)
+        assertEquals("false", results[0].stepResults.single().output["retrySafe"])
+        assertEquals(CapabilityTaskStatus.CANCELLED, results[1].status)
+        assertEquals(1, uncertainAdapter.calls)
+        assertEquals(0, laterAdapter.calls)
+    }
