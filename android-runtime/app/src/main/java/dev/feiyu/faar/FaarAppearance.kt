@@ -367,7 +367,7 @@ object FaarAppearance {
             if (stops == null || stops.isEmpty()) {
                 listOf(compositeSurfaceColor(drawable.getColor()?.defaultColor ?: fallback, fallback))
             } else {
-                stops!!.map { compositeSurfaceColor(it, fallback) }
+                stops.take(16).map { compositeSurfaceColor(it, fallback) }
             }
         }
         is android.graphics.drawable.RippleDrawable -> {
@@ -382,8 +382,10 @@ object FaarAppearance {
             for (index in 0 until drawable.numberOfLayers) {
                 val layer = drawable.getDrawable(index)
                 samples = samples.flatMap { underlay -> drawableSurfaceColors(layer, underlay) }
+                    .distinct()
+                    .take(32)
             }
-            samples.distinct().ifEmpty { listOf(fallback) }
+            samples.ifEmpty { listOf(fallback) }
         }
         is android.graphics.drawable.InsetDrawable ->
             drawableSurfaceColors(drawable.drawable, fallback)
@@ -391,7 +393,7 @@ object FaarAppearance {
             val states = (0 until drawable.stateCount).flatMap { index ->
                 drawableSurfaceColors(drawable.getStateDrawable(index), fallback)
             }
-            states.ifEmpty { drawableSurfaceColors(drawable.current, fallback) }
+            states.take(32).ifEmpty { drawableSurfaceColors(drawable.current, fallback) }
         }
         else -> listOf(fallback)
     }
@@ -424,13 +426,17 @@ object FaarAppearance {
     private fun applyTextContrast(root: View, inheritedBackgrounds: List<Int>) {
         val fallback = inheritedBackgrounds.firstOrNull() ?: Color.BLACK
         val effectiveBackgrounds = if (root.background == null) inheritedBackgrounds
-            else drawableSurfaceColors(root.background, fallback)
+            else runCatching { drawableSurfaceColors(root.background, fallback) }
+                .getOrDefault(inheritedBackgrounds)
         if (root is android.widget.TextView) {
-            val existingStyle = root.typeface?.style ?: android.graphics.Typeface.NORMAL
-            root.typeface = typefaceFor(root.context, existingStyle)
-            root.setTextColor(readableTextColorForSurfaces(root.currentTextColor, effectiveBackgrounds))
+            // Do not rewrite typefaces during a global contrast pass. Repeated
+            // Typeface creation can invalidate layouts; authored labels set their
+            // selected family when they are created.
+            val readable = readableTextColorForSurfaces(root.currentTextColor, effectiveBackgrounds)
+            if (readable != root.currentTextColor) root.setTextColor(readable)
             if (root is android.widget.EditText) {
-                root.setHintTextColor(readableTextColorForSurfaces(root.currentHintTextColor, effectiveBackgrounds))
+                val readableHint = readableTextColorForSurfaces(root.currentHintTextColor, effectiveBackgrounds)
+                if (readableHint != root.currentHintTextColor) root.setHintTextColor(readableHint)
             }
         }
         if (root is ViewGroup) {
@@ -444,10 +450,6 @@ object FaarAppearance {
         val a = Color.luminance(foreground)
         val b = Color.luminance(background)
         return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
-    }
-
-    private class ContrastGuard(var background: Int) {
-        lateinit var listener: android.view.ViewTreeObserver.OnGlobalLayoutListener
     }
 
     /** Apply the same contrast pass to a Dialog's independent window. Activity decor guards
@@ -472,21 +474,25 @@ object FaarAppearance {
 
     fun applyTextContrastWhenLaidOut(activity: Activity, background: Int) {
         val decor = activity.window.decorView
-        val guard = (decor.getTag() as? ContrastGuard) ?: ContrastGuard(background).also { created ->
-            created.listener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
-                if (decor.width > 0 && decor.height > 0) {
-                    applyTextContrast(decor, created.background)
-                }
-            }
-            decor.setTag(created)
-            decor.viewTreeObserver.addOnGlobalLayoutListener(created.listener)
-        }
-        guard.background = background
-        // Keep the listener for the Activity lifetime: render() and dialogs can replace
-        // the content tree after onCreate/onResume, so a one-shot first-layout pass misses
-        // precisely the controls that users later report as same-color text.
+        // A permanent OnGlobalLayoutListener repeatedly walked the entire view tree
+        // and rewrote TextView typefaces on every layout. That can create a layout /
+        // invalidation feedback loop on real devices. Apply once after the current
+        // render; future renders schedule their own pass from the Activity.
         decor.post {
-            if (decor.width > 0 && decor.height > 0) applyTextContrast(decor, guard.background)
+            if (decor.width > 0 && decor.height > 0) {
+                applyTextContrast(decor, background)
+            } else {
+                val observer = decor.viewTreeObserver
+                val listener = object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+                    override fun onGlobalLayout() {
+                        if (decor.width <= 0 || decor.height <= 0) return
+                        val currentObserver = decor.viewTreeObserver
+                        if (currentObserver.isAlive) currentObserver.removeOnGlobalLayoutListener(this)
+                        applyTextContrast(decor, background)
+                    }
+                }
+                if (observer.isAlive) observer.addOnGlobalLayoutListener(listener)
+            }
         }
     }
 
