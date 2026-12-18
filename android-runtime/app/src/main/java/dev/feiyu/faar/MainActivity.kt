@@ -154,7 +154,7 @@ class MainActivity:Activity() {
   val gutter=dp(FaarAppearance.horizontalGutterDp(this))
   val maxWidth=FaarAppearance.contentMaxWidthDp(this)
   val scroll=ScrollView(this).apply { setBackgroundColor(bg); isFillViewport=true; clipToPadding=false }
-  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(30)) }
+  root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(22),gutter,dp(32)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   setContentView(scroll)
@@ -643,15 +643,15 @@ class MainActivity:Activity() {
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
-  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16)); background=FaarAppearance.artSurface(this@MainActivity,panel,16,accent); content() }
-  root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
+  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(18),dp(18),dp(18)); background=FaarAppearance.artSurface(this@MainActivity,panel,18,accent); content() }
+  root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(11) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,13,accent); setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,14,accent); setOnClickListener { action() } }
   target.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; textSize=14f; setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(13).toFloat() }; setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; isEnabled=enabled; textSize=14f; setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,14,accent); setOnClickListener { action() } }
   root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this@MainActivity).apply {

@@ -108,11 +108,18 @@ class BleExplorerActivity : Activity() {
         })
         val scan = Button(this).apply {
             text = "扫描附近 BLE 设备"
+            isAllCaps = false
+            minHeight = dp(48)
+            background = FaarAppearance.artSurface(this@BleExplorerActivity, FaarAppearance.resolve(this@BleExplorerActivity).accent, 14)
+            setTextColor(FaarAppearance.contentColorFor(FaarAppearance.resolve(this@BleExplorerActivity).accent))
             setOnClickListener { ensurePermissionsAndScan() }
         }
         root.addView(Button(this).apply {
             text = "打开 BlueShark 专业 BLE 采集器"
             isAllCaps = false
+            minHeight = dp(48)
+            background = FaarAppearance.artSurface(this@BleExplorerActivity, FaarAppearance.resolve(this@BleExplorerActivity).surface, 14)
+            setTextColor(FaarAppearance.resolve(this@BleExplorerActivity).text)
             setOnClickListener { openBlueSharkCompanion() }
         })
         root.addView(scan)
@@ -120,7 +127,7 @@ class BleExplorerActivity : Activity() {
         content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scroll.addView(content)
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        root.addView(Button(this).apply { text = "返回"; setOnClickListener { finish() } })
+        root.addView(Button(this).apply { text = "返回"; isAllCaps = false; minHeight = dp(48); background = FaarAppearance.artSurface(this@BleExplorerActivity, FaarAppearance.resolve(this@BleExplorerActivity).surface, 14); setTextColor(FaarAppearance.resolve(this@BleExplorerActivity).text); setOnClickListener { finish() } })
         setContentView(root)
         FaarAppearance.applyTextContrastWhenLaidOut(this, FaarAppearance.resolve(this).background)
         root.setOnApplyWindowInsetsListener { view, insets ->

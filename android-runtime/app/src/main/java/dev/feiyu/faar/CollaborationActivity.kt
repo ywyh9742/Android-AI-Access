@@ -542,11 +542,11 @@ class CollaborationActivity : Activity() {
     private fun render(map:Map<String,String>)=map.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
     private fun addText(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this).apply {
         text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,android.graphics.Typeface.BOLD)
-        setPadding(0,dp(10),0,dp(10)); root.addView(this)
+        setPadding(0,dp(8),0,dp(8)); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
-        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; minHeight=dp(48); setPadding(dp(14),dp(8),dp(14),dp(8)); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@CollaborationActivity,color,14,accent); setOnClickListener { action() } }
-        root.addView(b,LinearLayout.LayoutParams(-1,-2))
+        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; minHeight=dp(48); setPadding(dp(16),dp(9),dp(16),dp(9)); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@CollaborationActivity,color,15,accent); setOnClickListener { action() } }
+        root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(7) })
     }
     private fun dp(value:Int)=(value*resources.displayMetrics.density).toInt()
     private fun toast(s:String)=Toast.makeText(this,s,Toast.LENGTH_LONG).show()
