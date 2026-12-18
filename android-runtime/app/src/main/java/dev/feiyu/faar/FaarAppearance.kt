@@ -201,26 +201,16 @@ object FaarAppearance {
         )
     }
 
-    /** Keep semantic text colors readable on the app's standard card/canvas surfaces. */
+    /**
+     * Forced neutral inversion: every text run is rendered as whichever of pure black
+     * or pure white has the higher WCAG contrast against its actual surface.
+     * This deliberately prioritizes legibility over decorative text colors.
+     */
     fun readableTextColor(foreground: Int, background: Int, minimumRatio: Float = 4.5f): Int {
-        fun ratio(color: Int): Float {
-            val a = Color.luminance(color)
-            val b = Color.luminance(background)
-            return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
-        }
-        if (ratio(foreground) >= minimumRatio) return foreground
-        val hsv = FloatArray(3)
-        Color.colorToHSV(foreground, hsv)
-        val towardWhite = Color.luminance(background) < 0.45f
-        var value = hsv[2]
-        repeat(60) {
-            value = if (towardWhite) (value + 0.025f).coerceAtMost(1f)
-                    else (value - 0.025f).coerceAtLeast(0f)
-            hsv[2] = value
-            val candidate = Color.HSVToColor(hsv)
-            if (ratio(candidate) >= minimumRatio) return candidate
-        }
-        return if (towardWhite) Color.WHITE else Color.BLACK
+        val luminance = Color.luminance(background)
+        val blackContrast = (luminance + 0.05f) / 0.05f
+        val whiteContrast = 1.05f / (luminance + 0.05f)
+        return if (blackContrast >= whiteContrast) Color.BLACK else Color.WHITE
     }
 
     /** Select readable foreground text for a filled control or accent surface. */
@@ -263,32 +253,35 @@ object FaarAppearance {
         return android.view.ContextThemeWrapper(activity, style)
     }
 
+    /** Resolve solid fills hidden inside common Android background wrappers. */
+    private fun drawableSurfaceColor(drawable: Drawable?, fallback: Int): Int = when (drawable) {
+        is ColorDrawable -> drawable.color
+        is FaarArtSurfaceDrawable -> drawable.contrastBackground
+        is android.graphics.drawable.GradientDrawable ->
+            drawable.color?.defaultColor ?: fallback
+        is android.graphics.drawable.LayerDrawable -> {
+            var resolved = fallback
+            for (index in drawable.numberOfLayers - 1 downTo 0) {
+                val candidate = drawableSurfaceColor(drawable.getDrawable(index), resolved)
+                if (candidate != resolved) resolved = candidate
+            }
+            resolved
+        }
+        else -> fallback
+    }
+
     /**
-     * Last-resort contrast guard for native widgets and platform-generated labels.
-     * Explicitly styled text is preserved whenever it already meets WCAG AA contrast.
-     * Backgrounds are inherited through the view tree so transparent children are
-     * checked against the surface they are actually displayed on.
+     * Enforce black/white foregrounds on every native text widget, including controls
+     * added after the first render. Transparent children inherit their real parent fill.
      */
     fun applyTextContrast(root: View, inheritedBackground: Int) {
-        var effectiveBackground = inheritedBackground
-        when (val drawable = root.background) {
-            is ColorDrawable -> effectiveBackground = drawable.color
-            is FaarArtSurfaceDrawable -> effectiveBackground = drawable.contrastBackground
-        }
-
+        val effectiveBackground = drawableSurfaceColor(root.background, inheritedBackground)
         if (root is android.widget.TextView) {
-            val foreground = root.currentTextColor
-            if (contrastRatio(foreground, effectiveBackground) < 4.5f) {
-                root.setTextColor(readableTextColor(foreground, effectiveBackground))
-            }
+            root.setTextColor(readableTextColor(root.currentTextColor, effectiveBackground))
             if (root is android.widget.EditText) {
-                val hint = root.currentHintTextColor
-                if (contrastRatio(hint, effectiveBackground) < 4.5f) {
-                    root.setHintTextColor(readableTextColor(hint, effectiveBackground, 3f))
-                }
+                root.setHintTextColor(readableTextColor(root.currentHintTextColor, effectiveBackground))
             }
         }
-
         if (root is ViewGroup) {
             for (index in 0 until root.childCount) {
                 applyTextContrast(root.getChildAt(index), effectiveBackground)
@@ -302,20 +295,27 @@ object FaarAppearance {
         return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
     }
 
+    private class ContrastGuard(var background: Int) {
+        lateinit var listener: android.view.ViewTreeObserver.OnGlobalLayoutListener
+    }
+
     fun applyTextContrastWhenLaidOut(activity: Activity, background: Int) {
         val decor = activity.window.decorView
-        decor.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
-            override fun onGlobalLayout() {
+        val guard = (decor.getTag() as? ContrastGuard) ?: ContrastGuard(background).also { created ->
+            created.listener = android.view.ViewTreeObserver.OnGlobalLayoutListener {
                 if (decor.width > 0 && decor.height > 0) {
-                    applyTextContrast(decor, background)
-                    if (decor.viewTreeObserver.isAlive) {
-                        decor.viewTreeObserver.removeOnGlobalLayoutListener(this)
-                    }
+                    applyTextContrast(decor, created.background)
                 }
             }
-        })
+            decor.setTag(created)
+            decor.viewTreeObserver.addOnGlobalLayoutListener(created.listener)
+        }
+        guard.background = background
+        // Keep the listener for the Activity lifetime: render() and dialogs can replace
+        // the content tree after onCreate/onResume, so a one-shot first-layout pass misses
+        // precisely the controls that users later report as same-color text.
         decor.post {
-            if (decor.width > 0 && decor.height > 0) applyTextContrast(decor, background)
+            if (decor.width > 0 && decor.height > 0) applyTextContrast(decor, guard.background)
         }
     }
 
