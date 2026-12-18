@@ -157,7 +157,7 @@ object FaarAppearance {
 
     fun selectedStyle(context: Context): FaarStyle {
         val id = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).getString("ui_style", "swiss") ?: "swiss"
-        return styles.firstOrNull { it.id == id } ?: styles[1]
+        return styles.firstOrNull { it.id == id } ?: styles.first()
     }
 
     fun resolve(context: Context): FaarPalette {
