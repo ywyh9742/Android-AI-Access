@@ -519,9 +519,9 @@ class MainActivity:Activity() {
   val savedKey=AiProviderStore.get(this,p.id)
   if(savedKey.isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
   card {
-   addView(label("API Base URL",12f,muted,true)); addView(base,LinearLayout.LayoutParams(-1,-2))
-   addView(label("模型 ID",12f,muted,true)); addView(model,LinearLayout.LayoutParams(-1,-2))
-   addView(label("API Key",12f,muted,true)); addView(key,LinearLayout.LayoutParams(-1,-2))
+   addView(label("API Base URL",14f,muted,true)); addView(base,LinearLayout.LayoutParams(-1,-2))
+   addView(label("模型 ID",14f,muted,true)); addView(model,LinearLayout.LayoutParams(-1,-2))
+   addView(label("API Key",14f,muted,true)); addView(key,LinearLayout.LayoutParams(-1,-2))
    buttonIn(this,"保存配置",accent) {
     val endpoint=base.text.toString().trim()
     val modelId=model.text.toString().trim()
