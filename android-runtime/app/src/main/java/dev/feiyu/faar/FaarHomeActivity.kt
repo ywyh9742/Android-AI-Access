@@ -209,6 +209,13 @@ class FaarHomeActivity : Activity() {
  private fun nativeCenter() {
   val generation=++nativeCenterGeneration
   header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
+  val runtimeEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)
+  if(!runtimeEnabled) {
+   section("设备状态","运行总开关关闭，设备数据读取已暂停")
+   info("当前状态","FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。")
+   info("权限状态","Android 已授予的系统权限仍保留；开启总开关后才会恢复设备数据读取。")
+   return
+  }
   section("设备状态","正在读取 Android 原生能力状态…")
   info("检测状态","正在检测设备能力，请稍候。")
   try {
@@ -614,7 +621,7 @@ class FaarHomeActivity : Activity() {
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(11),dp(13),dp(11));background=rounded(surface,13)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
  private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
- private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(c);if(bold)setTypeface(typeface,Typeface.BOLD);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
+ private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(FaarAppearance.readableTextColor(c,surface));if(bold)setTypeface(typeface,Typeface.BOLD);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
  private fun rounded(c:Int,r:Int):android.graphics.drawable.Drawable=FaarAppearance.artSurface(this,c,r,blue)
  private fun lp()=LinearLayout.LayoutParams(-1,-2)
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
