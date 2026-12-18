@@ -492,8 +492,11 @@ class BleExplorerActivity : Activity() {
         clearDiscoveryTimeout()
         val timeout = Runnable {
             if (target === gatt) {
-                gatt = null; pendingGattOperation = null
-                BleSessionController.updateConnectionState(false)
+                // Invalidate the generation as well as the socket. Merely marking
+                // the session disconnected leaves its generation active, allowing
+                // stale callbacks to race with a later reconnect.
+                invalidateGattSession(activeSessionGeneration)
+                pendingGattOperation = null
                 try { target.disconnect(); target.close() } catch (_: Exception) { }
                 try { AuditLog.record(this@BleExplorerActivity, "BLE", "GATT discovery", "TIMED_OUT", "12-second discovery deadline") } catch (_: Exception) { }
                 addLine("GATT 服务发现超过 12 秒，已记录超时并释放连接。")
