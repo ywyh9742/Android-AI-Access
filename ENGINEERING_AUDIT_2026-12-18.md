@@ -95,3 +95,8 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - ProjectionService.onDestroy() now stops the paired command bridge on every teardown path, including user stop, MediaProjection revocation, encoder failure and service startup failure. A stop failure is recorded without preventing the remaining codec/socket cleanup.
 - This closes the lifecycle ownership gap in source. Repeated start/stop, revocation and authenticated command rejection still require runtime tests and device verification.
 - Added an Android instrumentation test for authenticated loopback command-bridge status requests, invalid-token rejection, request-ID preservation, and clean stop behavior. The test temporarily isolates the runtime/voice preferences and restores their previous values. It is committed but not yet executed on an emulator/device.
+## High-privilege consent sequencing fix
+
+- Found a latent-consent path: the settings UI previously allowed paired-agent and local-AI grants to be switched on while high-privilege mode was still locked. Those stored grants could become effective later when the user unlocked high privilege, without revisiting the individual consent switches.
+- The settings UI now blocks enabling every high-privilege-dependent grant until high-privilege mode is unlocked. Unlocking also resets any grants left over from the pre-unlock state, requiring a fresh, separate opt-in after the disclosure. Existing app-owned TTS initialization is left untouched.
+- This is a source-level policy/UI fix; the Android instrumentation suite and device behavior still need execution.
