@@ -566,6 +566,7 @@ class FaarHomeActivity : Activity() {
  }
 
  private fun applyWindowPalette() {
+  FaarAppearance.applyTextContrastWhenLaidOut(this,bg)
   window.statusBarColor=bg
   window.navigationBarColor=navColor
   val dark=darkAppearance
