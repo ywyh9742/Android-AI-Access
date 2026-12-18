@@ -82,6 +82,17 @@ class FaarControlCenterActivity : Activity() {
             try {
                 Thread({
                     try {
+                        // Start the paired command bridge only after the legal gate and
+                        // only when the user has enabled FAAR's runtime master switch.
+                        // A bridge/keystore/TTS startup problem must not block app launch.
+                        try {
+                            BridgeServer.start(applicationContext)
+                        } catch (bridgeError: Exception) {
+                            try {
+                                AuditLog.record(applicationContext, "命令桥接", "运行时启动", "FAILED",
+                                    (bridgeError.message ?: bridgeError.javaClass.simpleName).take(240))
+                            } catch (_: Exception) { }
+                        }
                         NativeCapabilityRuntime.initialize(applicationContext)
                         NativeCapabilityRuntime.refresh()
                     } catch (error: Exception) {
