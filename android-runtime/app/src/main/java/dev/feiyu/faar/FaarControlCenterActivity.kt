@@ -320,9 +320,13 @@ class FaarControlCenterActivity : Activity() {
         }
         // Each render (including async refresh renders) gets one bounded contrast
         // pass after its complete view hierarchy has been attached.
-        shell.post {
-            if (shell.isAttachedToWindow) {
-                runCatching { FaarAppearance.applyTextContrast(shell, bg) }
+        // Capture this render's root and palette. A later render may replace the
+        // Activity fields before this queued pass runs.
+        val renderedShell = shell
+        val renderedBackground = bg
+        renderedShell.post {
+            if (renderedShell.isAttachedToWindow) {
+                runCatching { FaarAppearance.applyTextContrast(renderedShell, renderedBackground) }
             }
         }
     }
