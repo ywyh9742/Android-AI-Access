@@ -304,7 +304,7 @@ class FaarHomeActivity : Activity() {
       .setPositiveButton("启用") { _, _ -> synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",true).apply() } }
       .setNegativeButton("暂不开启") { _, _ -> button.isChecked=false; synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() } }
       .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() } }
-      .show()
+      .create().also { FaarAppearance.showReadableDialog(it) }
     } else {
      synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() }
     }
@@ -339,7 +339,7 @@ class FaarHomeActivity : Activity() {
        .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
        .setPositiveButton("允许") { _, _ -> synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() } }
        .setNegativeButton("取消") { _, _ -> button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }
-       .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }.show()
+       .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }.let { it.create().also { dialog -> FaarAppearance.showReadableDialog(dialog) } }
       else synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() }
      }
     }
@@ -417,7 +417,7 @@ class FaarHomeActivity : Activity() {
       .setMessage("只清空 FAAR 本机保存的活动记录，不影响模型配置、授权或其他数据。")
       .setNegativeButton("取消",null)
       .setPositiveButton("清空") { _, _ -> AuditLog.clear(this@FaarHomeActivity); show("activity") }
-      .show()
+      .create().also { FaarAppearance.showReadableDialog(it) }
     }
    }
    body.addView(clear,lp().apply{topMargin=dp(10)})
@@ -464,7 +464,7 @@ class FaarHomeActivity : Activity() {
    card(if(connector.enabled) "停用连接器" else "启用连接器","控制此 MCP 服务的工具是否提供给 AI","MCP"){ McpConnectorStore.setEnabled(this,connector.id,!connector.enabled); show("plugins") }
    card("移除 " + connector.name,"删除本机连接配置和加密保存的令牌","REMOVE"){
     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle("移除 MCP 连接器？").setMessage("只移除 FAAR 本机保存的地址、工具缓存和令牌，不会修改远端服务器。")
-     .setNegativeButton("取消",null).setPositiveButton("移除"){_,_->McpConnectorStore.remove(this@FaarHomeActivity,connector.id);show("plugins")}.show()
+     .setNegativeButton("取消",null).setPositiveButton("移除"){_,_->McpConnectorStore.remove(this@FaarHomeActivity,connector.id);show("plugins")}.create().also { FaarAppearance.showReadableDialog(it) }
    }
   }
   section("外部 AI 客户端","需要由其他 AI 客户端调用 FAAR 时，可使用本机配对接口；这不改变 FAAR 以 Android 原生能力接入 AI 为核心的定位。")
@@ -623,7 +623,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(13),dp(16),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue)};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(12),dp(15),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,9,blue)};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
- private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).show()}
+ private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).create().also { FaarAppearance.showReadableDialog(it) }}
  private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
  private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(FaarAppearance.readableTextColor(c,surface));typeface=FaarAppearance.typefaceFor(this@FaarHomeActivity,bold);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
  private fun rounded(c:Int,r:Int):android.graphics.drawable.Drawable=FaarAppearance.artSurface(this,c,r,blue)
