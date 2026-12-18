@@ -334,7 +334,7 @@ class AiChatActivity : Activity() {
                 stagedFileAtElapsedMs = 0L
                 fileEgressApproved = false
                 addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已准备好。当前模型：${currentModelLabel()}。")
-            }.show()
+            }.create().also { FaarAppearance.showReadableDialog(it) }
     }
 
     private fun currentModelLabel(): String {
@@ -509,7 +509,7 @@ class AiChatActivity : Activity() {
                 .setNegativeButton("暂不发送") { _, _ -> try { AuditLog.record(this, "用户", "文件内容外发", "DENIED", "用户拒绝本次批量附件外发") } catch (_: Exception) { } }
                 .setPositiveButton("同意发送本次附件") { _, _ -> fileEgressApproved = true; sendMessage() }
                 .create()
-            dialog.show()
+            FaarAppearance.showReadableDialog(dialog)
             dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
             return
         }
@@ -969,7 +969,7 @@ class AiChatActivity : Activity() {
                 if (pendingApprovalDialog === dialog) pendingApprovalDialog = null
                 latch.countDown()
             }
-            dialog.show()
+            FaarAppearance.showReadableDialog(dialog)
             dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
         }
         val completed = try {
