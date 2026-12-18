@@ -83,6 +83,8 @@ class FaarControlCenterActivity : Activity() {
             setContentView(TextView(this).apply {
                 text = "FAAR 启动遇到界面初始化问题。请重新打开应用或查看启动诊断。"
                 textSize = 16f
+                setTextColor(white)
+                setBackgroundColor(bg)
                 setPadding(32, 48, 32, 48)
             })
         }
