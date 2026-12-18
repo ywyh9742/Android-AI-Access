@@ -17,11 +17,16 @@ class BridgeServerLifecycleTest {
     fun commandBridgeAuthenticatesClientsAndStopsCleanly() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        val hadMasterValue = prefs.contains("runtime_master_enabled")
-        val oldMasterValue = prefs.getBoolean("runtime_master_enabled", false)
+        val keys = listOf("runtime_master_enabled", "high_privilege_mode", "allow_paired_voice")
+        val existed = keys.associateWith { prefs.contains(it) }
+        val oldValues = keys.associateWith { prefs.getBoolean(it, false) }
 
         try {
-            prefs.edit().putBoolean("runtime_master_enabled", true).commit()
+            prefs.edit()
+                .putBoolean("runtime_master_enabled", true)
+                .putBoolean("high_privilege_mode", false)
+                .putBoolean("allow_paired_voice", false)
+                .commit()
             BridgeServer.start(context)
             assertTrue("Bridge should start", BridgeServer.isRunning())
 
@@ -56,8 +61,10 @@ class BridgeServerLifecycleTest {
         } finally {
             BridgeServer.stop()
             val editor = prefs.edit()
-            if (hadMasterValue) editor.putBoolean("runtime_master_enabled", oldMasterValue)
-            else editor.remove("runtime_master_enabled")
+            keys.forEach { key ->
+                if (existed[key] == true) editor.putBoolean(key, oldValues[key] == true)
+                else editor.remove(key)
+            }
             editor.commit()
         }
     }
