@@ -292,11 +292,20 @@ class AiChatActivity : Activity() {
             ).show()
         }
         if (requestCode == filePickerRequestCode && resultCode == RESULT_OK) {
-            val uris = buildList {
-                data?.clipData?.let { clip -> for (index in 0 until clip.itemCount) clip.itemAt(index).uri?.let(::add) }
-                if (isEmpty()) data?.data?.let(::add)
-            }.distinct()
-            if (uris.isNotEmpty()) stageTextFiles(uris, List(uris.size) { data?.type })
+            val uris = mutableListOf<Uri>()
+            val clip = data?.clipData
+            if (clip != null) {
+                for (index in 0 until clip.itemCount) {
+                    clip.getItemAt(index).uri?.let { uri -> uris.add(uri) }
+                }
+            }
+            if (uris.isEmpty()) {
+                data?.data?.let { uri -> uris.add(uri) }
+            }
+            val uniqueUris = uris.distinct()
+            if (uniqueUris.isNotEmpty()) {
+                stageTextFiles(uniqueUris, List(uniqueUris.size) { data?.type })
+            }
         }
     }
 
