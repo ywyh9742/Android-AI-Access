@@ -306,7 +306,7 @@ object FaarAppearance {
         val decor = activity.window.decorView
         decor.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
             override fun onGlobalLayout() {
-                if (decor.width > 0 && decor.height > 0 && decor.childCount > 0) {
+                if (decor.width > 0 && decor.height > 0) {
                     applyTextContrast(decor, background)
                     if (decor.viewTreeObserver.isAlive) {
                         decor.viewTreeObserver.removeOnGlobalLayoutListener(this)
