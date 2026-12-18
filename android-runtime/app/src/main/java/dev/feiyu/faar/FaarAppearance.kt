@@ -349,19 +349,53 @@ object FaarAppearance {
      * Enforce black/white foregrounds on every native text widget, including controls
      * added after the first render. Transparent children inherit their real parent fill.
      */
+    /** Return every known solid/gradient stop that can appear beneath a text widget. */
+    internal fun drawableSurfaceColors(drawable: Drawable?, fallback: Int): List<Int> = when (drawable) {
+        is ColorDrawable -> listOf(drawable.color)
+        is GradientDrawable -> {
+            val stops = drawable.colors
+            if (stops.isNullOrEmpty()) listOf(drawable.color?.defaultColor ?: fallback)
+            else stops.toList()
+        }
+        is android.graphics.drawable.RippleDrawable ->
+            drawableSurfaceColors(drawable.getDrawable(0), fallback)
+        is LayerDrawable -> {
+            val samples = mutableListOf<Int>()
+            for (index in 0 until drawable.numberOfLayers) {
+                samples += drawableSurfaceColors(drawable.getDrawable(index), fallback)
+            }
+            samples.distinct().ifEmpty { listOf(fallback) }
+        }
+        is android.graphics.drawable.InsetDrawable ->
+            drawableSurfaceColors(drawable.drawable, fallback)
+        is android.graphics.drawable.StateListDrawable ->
+            drawableSurfaceColors(drawable.current, fallback)
+        else -> listOf(fallback)
+    }
+
+    /** Choose a foreground that contrasts with every sampled stop, not just a gradient's base. */
+    fun readableTextColorForSurfaces(foreground: Int, backgrounds: List<Int>, minimumRatio: Float = 4.5f): Int {
+        val samples = backgrounds.ifEmpty { listOf(Color.BLACK) }
+        if (samples.all { contrastRatio(foreground, it) >= minimumRatio }) return foreground
+        val blackWorst = samples.minOf { contrastRatio(Color.BLACK, it) }
+        val whiteWorst = samples.minOf { contrastRatio(Color.WHITE, it) }
+        return if (blackWorst >= whiteWorst) Color.BLACK else Color.WHITE
+    }
+
     fun applyTextContrast(root: View, inheritedBackground: Int) {
-        val effectiveBackground = drawableSurfaceColor(root.background, inheritedBackground)
+        val effectiveBackgrounds = drawableSurfaceColors(root.background, inheritedBackground)
         if (root is android.widget.TextView) {
             val existingStyle = root.typeface?.style ?: android.graphics.Typeface.NORMAL
             root.typeface = typefaceFor(root.context, existingStyle)
-            root.setTextColor(readableTextColor(root.currentTextColor, effectiveBackground))
+            root.setTextColor(readableTextColorForSurfaces(root.currentTextColor, effectiveBackgrounds))
             if (root is android.widget.EditText) {
-                root.setHintTextColor(readableTextColor(root.currentHintTextColor, effectiveBackground))
+                root.setHintTextColor(readableTextColorForSurfaces(root.currentHintTextColor, effectiveBackgrounds))
             }
         }
+        // Children with transparent backgrounds inherit all possible parent gradient stops.
         if (root is ViewGroup) {
             for (index in 0 until root.childCount) {
-                applyTextContrast(root.getChildAt(index), effectiveBackground)
+                applyTextContrast(root.getChildAt(index), effectiveBackgrounds.firstOrNull() ?: inheritedBackground)
             }
         }
     }
