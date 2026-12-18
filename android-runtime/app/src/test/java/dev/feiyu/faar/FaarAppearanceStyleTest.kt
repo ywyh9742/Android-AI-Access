@@ -201,6 +201,28 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun dialogWindowContrastIsCorrectedAfterTheDialogIsShown() {
+        val activity = org.robolectric.Robolectric
+            .buildActivity(android.app.Activity::class.java)
+            .setup()
+            .get()
+        val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(activity))
+            .setMessage("Dialog contrast check")
+            .setPositiveButton("确认", null)
+            .create()
+        dialog.show()
+        val message = dialog.findViewById<TextView>(android.R.id.message)!!
+        message.setTextColor(android.graphics.Color.WHITE)
+        FaarAppearance.applyDialogTextContrast(dialog)
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertTrue(
+            "Dialog message must remain readable on its own window surface",
+            FaarAppearance.contrastRatio(message.currentTextColor, android.graphics.Color.WHITE) >= 4.5f
+        )
+        dialog.dismiss()
+        activity.finish()
+    }
+
     @Test fun translucentTextCannotPassContrastUsingItsUnblendedRgbValue() {
         val pale = android.graphics.Color.rgb(246, 240, 230)
         val translucentWhite = android.graphics.Color.argb(150, 255, 255, 255)
