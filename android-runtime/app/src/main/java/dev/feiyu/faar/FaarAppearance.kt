@@ -70,15 +70,21 @@ object FaarAppearance {
 
     // Eight curated visual skins share the same component geometry and interaction model.
     // Presets change only the art direction: palette, surface treatment and accent.
+    // 12 curated theme families. Each family has deliberately paired light/dark
+    // surfaces and accents; text is resolved independently by contrast guard.
     val styles = listOf(
-        FaarStyle("swiss", "现代产品", "instrument", 4281489919.toInt(), 14),
-        FaarStyle("japanese-editorial", "纸感编辑", "paper", 4290225434.toInt(), 8),
-        FaarStyle("terminal", "终端暗色", "terminal", 4292869888.toInt(), 6),
-        FaarStyle("glass-retro", "玻璃未来", "glass", 4280571135.toInt(), 18),
-        FaarStyle("biophilic", "自然柔和", "nature", 4285237854.toInt(), 16),
-        FaarStyle("retro-95", "复古像素", "retro", 4278222976.toInt(), 4),
-        FaarStyle("clay", "柔软材质", "clay", 4290805840.toInt(), 22),
-        FaarStyle("dark-oled", "纯粹 OLED", "oled", 4294967295.toInt(), 6)
+        FaarStyle("swiss", "瑞士极简", "instrument", Color.rgb(49, 86, 224), 14),
+        FaarStyle("japanese-editorial", "纸感编辑", "paper", Color.rgb(151, 83, 48), 8),
+        FaarStyle("terminal", "终端绿", "terminal", Color.rgb(34, 196, 130), 6),
+        FaarStyle("glass-retro", "极光玻璃", "glass", Color.rgb(91, 125, 255), 18),
+        FaarStyle("biophilic", "森境自然", "nature", Color.rgb(54, 139, 94), 16),
+        FaarStyle("retro-95", "复古像素", "retro", Color.rgb(214, 78, 62), 4),
+        FaarStyle("clay", "柔陶暖调", "clay", Color.rgb(193, 112, 64), 22),
+        FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6),
+        FaarStyle("midnight", "午夜星海", "ai", Color.rgb(69, 160, 255), 16),
+        FaarStyle("lavender", "晨雾薰衣草", "soft", Color.rgb(119, 86, 194), 18),
+        FaarStyle("graphite", "石墨翡翠", "product", Color.rgb(42, 174, 133), 10),
+        FaarStyle("amber", "琥珀暖光", "paper", Color.rgb(174, 104, 26), 14)
     )
 
     fun styleDescription(style: FaarStyle): String = when (style.family) {
