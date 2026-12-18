@@ -100,3 +100,8 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - Found a latent-consent path: the settings UI previously allowed paired-agent and local-AI grants to be switched on while high-privilege mode was still locked. Those stored grants could become effective later when the user unlocked high privilege, without revisiting the individual consent switches.
 - The settings UI now blocks enabling every high-privilege-dependent grant until high-privilege mode is unlocked. Unlocking also resets any grants left over from the pre-unlock state, requiring a fresh, separate opt-in after the disclosure. Existing app-owned TTS initialization is left untouched.
 - This is a source-level policy/UI fix; the Android instrumentation suite and device behavior still need execution.
+## Snapshot decoder lifecycle and readiness follow-up
+
+- FrameSnapshotBridge.configure(), offer(), stop(), and start() now share the same monitor. This prevents the encoder thread from queueing/dequeuing against a MediaCodec decoder while service teardown concurrently stops/releases that decoder. Snapshot decoding remains auxiliary and does not block the primary H.264 path beyond the existing non-blocking codec buffer operations.
+- The bridge exposes decoder readiness only after AVC decoder configuration and start succeed; teardown and configuration failure clear it. ProjectionService no longer reports JPEG snapshots as available merely because the ImageReader/socket listener started; it reports availability only after the decoder is ready.
+- This corrects a misleading capability status and closes a decoder use-after-release race at source level. Encoder/decoder behavior, concurrent stop, and snapshot delivery still need emulator/device execution.
