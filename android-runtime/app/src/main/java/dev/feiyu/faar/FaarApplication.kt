@@ -20,13 +20,8 @@ class FaarApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        try { AuditLog.reconcileInFlight(this) } catch (_: Exception) { }
-        // The authenticated loopback command bridge serves native capabilities
-        // independently of screen projection; video capture remains optional.
-        try { BridgeServer.start(this) }
-        catch (error: Exception) {
-            try { AuditLog.record(this, "命令桥接", "应用启动", "FAILED", error.message ?: error.javaClass.simpleName) } catch (_: Exception) { }
-        }
+        // Install diagnostics before any app-owned initialization so early startup
+        // failures (including agreement-gate launches) are captured as well.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             try {
@@ -55,6 +50,7 @@ class FaarApplication : Application() {
                 kotlin.system.exitProcess(10)
             }
         }
+        try { AuditLog.reconcileInFlight(this) } catch (_: Exception) { }
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityCreated(activity: Activity, state: Bundle?) {}
             override fun onActivityStarted(activity: Activity) {}
