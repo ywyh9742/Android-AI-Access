@@ -3,7 +3,10 @@ package dev.feiyu.faar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
 
+@RunWith(RobolectricTestRunner::class)
 class FaarAppearanceStyleTest {
     @Test fun curatedThemesHaveUniqueIdsAndMaterialFamilies() {
         assertEquals(8, FaarAppearance.styles.size)
