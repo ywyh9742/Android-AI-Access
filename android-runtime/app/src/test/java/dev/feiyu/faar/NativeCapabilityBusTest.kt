@@ -334,3 +334,34 @@ class NativeCapabilityBusTest {
         assertFalse(registry.snapshot().capabilities.isEmpty())
     }
 }
+
+    @Test
+    fun invocationReturnsBoundedBusyResultInsteadOfWaitingIndefinitely() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val capability = controlCapability().copy(access = CapabilityAccess.READ, risk = RiskLevel.LOW)
+        val adapter = object : NativeCapabilityAdapter {
+            override val info = CapabilityAdapterInfo("test.busy", "Busy adapter", "1")
+            override fun discover() = listOf(capability)
+            override fun inspect(capabilityId: String) = if (capabilityId == capability.id) capability else null
+            override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult {
+                entered.countDown()
+                release.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                return CapabilityInvocationResult(ExecutionStatus.COMPLETED, "released")
+            }
+        }
+        val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val first = Thread { bus.invoke(CapabilityInvocation(capability.id, "read")) }
+        first.start()
+        assertTrue("first invocation did not acquire adapter", entered.await(1, java.util.concurrent.TimeUnit.SECONDS))
+
+        val startedAt = System.nanoTime()
+        val second = bus.invoke(CapabilityInvocation(capability.id, "read"))
+        val elapsedMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)
+        assertEquals("ADAPTER_BUSY", second.errorCode)
+        assertTrue("busy wait should remain bounded", elapsedMs < 3_000L)
+
+        release.countDown()
+        first.join(2_000)
+        assertFalse(first.isAlive)
+    }
