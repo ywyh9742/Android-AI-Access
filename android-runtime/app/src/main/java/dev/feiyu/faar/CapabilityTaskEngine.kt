@@ -135,9 +135,14 @@ class CapabilityTaskEngine(
                 if (remaining <= 0L) return CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Step time limit reached before dispatch.", "STEP_TIMEOUT")
                 return runStepWithTimeout(step.id, remaining) {
                     val invocationResult = bus.invoke(step.invocation, approval)
+                    val output = invocationResult.output.toMap()
+                    val outcomeUnknown = invocationResult.status == ExecutionStatus.TIMED_OUT ||
+                        output["outcome"] == "unknown" || output["retrySafe"] == "false"
                     CapabilityTaskStepResult(
                         step.id, invocationResult.status, invocationResult.summary, invocationResult.errorCode,
-                        output = invocationResult.output.toMap(), evidence = invocationResult.evidence.toList()
+                        output = if (outcomeUnknown) output + mapOf("outcome" to "unknown", "retrySafe" to "false") else output,
+                        evidence = invocationResult.evidence.toList(),
+                        outcomeUnknown = outcomeUnknown
                     )
                 }
             }
@@ -179,9 +184,9 @@ class CapabilityTaskEngine(
             results += stepResult
             safelyNotify(onStepResult, stepResult)
             if (stepResult.status != ExecutionStatus.COMPLETED) {
-                val status = when (stepResult.errorCode) {
-                    "TASK_CANCELLED" -> CapabilityTaskStatus.CANCELLED
-                    "STEP_TIMEOUT" -> CapabilityTaskStatus.TIMED_OUT
+                val status = when {
+                    stepResult.errorCode == "TASK_CANCELLED" -> CapabilityTaskStatus.CANCELLED
+                    stepResult.errorCode == "STEP_TIMEOUT" || stepResult.outcomeUnknown -> CapabilityTaskStatus.TIMED_OUT
                     else -> terminalStatus(results)
                 }
                 return result(stableTask, status, results, "Task stopped after a step did not complete.")
