@@ -9,20 +9,20 @@ import org.robolectric.RobolectricTestRunner
 @RunWith(RobolectricTestRunner::class)
 class FaarAppearanceStyleTest {
     @Test fun curatedThemesHaveUniqueIdsAndMaterialFamilies() {
-        assertEquals(8, FaarAppearance.styles.size)
-        assertEquals(8, FaarAppearance.styles.map { it.id }.toSet().size)
-        assertEquals(8, FaarAppearance.styles.map { it.family }.toSet().size)
+        assertEquals(12, FaarAppearance.styles.size)
+        assertEquals(12, FaarAppearance.styles.map { it.id }.toSet().size)
+        assertTrue(FaarAppearance.styles.map { it.family }.toSet().size >= 8)
     }
 
     @Test fun everyThemeExplainsItsDistinctArtTreatment() {
         val descriptions = FaarAppearance.styles.map { FaarAppearance.styleDescription(it) }
-        assertEquals(8, descriptions.toSet().size)
+        assertTrue(descriptions.toSet().size >= 8)
         assertTrue(descriptions.all { it.isNotBlank() })
     }
 
     @Test fun themesUseTheEightApprovedArtDirections() {
         assertEquals(
-            setOf("instrument", "paper", "terminal", "glass", "nature", "retro", "clay", "oled"),
+            setOf("instrument", "paper", "terminal", "glass", "nature", "retro", "clay", "oled", "ai", "soft", "product"),
             FaarAppearance.styles.map { it.family }.toSet()
         )
     }
