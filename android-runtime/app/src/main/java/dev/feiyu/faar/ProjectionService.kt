@@ -112,7 +112,9 @@ class ProjectionService:Service() {
    AuditLog.record(this,"帧快照桥接","启动失败",error.message ?: error.javaClass.simpleName)
    null
   }
-  frameSnapshotAvailable=frameBridge!=null
+  // A listener can start even when the AVC decoder cannot be configured.
+  // Advertise snapshots only after the decoder itself becomes ready.
+  frameSnapshotAvailable=false
   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
    setInteger(MediaFormat.KEY_BIT_RATE,targetBitrate); setInteger(MediaFormat.KEY_FRAME_RATE,targetFps); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
@@ -195,6 +197,7 @@ class ProjectionService:Service() {
    }
    if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
     frameBridge?.configure(c.outputFormat)
+    frameSnapshotAvailable=frameBridge?.decoderReady==true
    } else if(index>=0) {
     val buffer=c.getOutputBuffer(index)
     if(buffer!=null && info.size>0) {
