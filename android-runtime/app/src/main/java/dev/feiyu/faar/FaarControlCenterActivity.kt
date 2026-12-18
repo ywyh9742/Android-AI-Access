@@ -752,12 +752,18 @@ class FaarControlCenterActivity : Activity() {
                         .setView(acknowledgement)
                         .setPositiveButton("确认解锁") { _, _ ->
                             if (acknowledgement.isChecked) {
-                                prefs.edit().putBoolean("high_privilege_mode", true).apply()
-                                if (prefs.getBoolean("allow_paired_voice", false)) {
-                                    VoiceOutputEngine.initialize(this@FaarControlCenterActivity)
-                                }
+                                // Grants made before the high-privilege unlock must not
+                                // silently become active when this master gate is opened.
+                                prefs.edit()
+                                    .putBoolean("high_privilege_mode", true)
+                                    .putBoolean("allow_ai_intents", false)
+                                    .putBoolean("allow_paired_automation", false)
+                                    .putBoolean("allow_paired_voice", false)
+                                    .putBoolean("allow_paired_ble_export", false)
+                                    .apply()
+                                VoiceOutputEngine.shutdown()
                                 render()
-                                toast("高权限模式已解锁。")
+                                toast("高权限模式已解锁；旧授权已重置，请按需逐项重新授权。")
                             } else {
                                 toast("请先勾选风险确认")
                             }
@@ -830,9 +836,9 @@ class FaarControlCenterActivity : Activity() {
                 if (checked && !prefs.getBoolean("runtime_master_enabled", false)) {
                     button.isChecked = false
                     toast("请先在大厅开启 FAAR 总开关")
-                } else if (checked && key == "allow_paired_ble_export" && !prefs.getBoolean("high_privilege_mode", false)) {
+                } else if (checked && !prefs.getBoolean("high_privilege_mode", false)) {
                     button.isChecked = false
-                    toast("请先解锁高权限模式，再单独授权蓝牙数据读取。")
+                    toast("请先解锁高权限模式，再单独授权这项能力。")
                 } else if (checked) {
                     val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarControlCenterActivity))
                         .setTitle("确认授权")
