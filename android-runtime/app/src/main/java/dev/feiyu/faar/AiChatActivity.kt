@@ -286,7 +286,7 @@ class AiChatActivity : Activity() {
             val visible = providerId != null && ids.contains(providerId)
             Toast.makeText(
                 this,
-                if (visible) "模型已加入聊天列表：${names[providerId] ?: providerId}"
+                if (visible) "模型已加入聊天列表：${providerId?.let { names[it] ?: it } ?: "模型"}"
                 else "配置已返回，但未通过聊天可用性检查。请确认 API Key、Base URL 和模型 ID。",
                 Toast.LENGTH_LONG
             ).show()
