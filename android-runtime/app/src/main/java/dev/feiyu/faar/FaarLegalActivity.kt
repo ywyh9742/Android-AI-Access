@@ -96,8 +96,19 @@ class FaarLegalActivity : Activity() {
         root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
         acceptButton = button("同意并进入", accent) {
             if (!checked) return@button
-            getSharedPreferences("faar_legal", MODE_PRIVATE).edit()
-                .putString("accepted_version", agreementVersion).apply()
+            // Persist consent before handing control to the launcher Activity.
+            // apply() updates the in-memory preference immediately, but a process
+            // death during the Activity transition could otherwise lose the durable
+            // acceptance and send the user back through the consent gate.
+            val persisted = getSharedPreferences("faar_legal", MODE_PRIVATE).edit()
+                .putString("accepted_version", agreementVersion).commit()
+            if (!persisted) {
+                android.widget.Toast.makeText(
+                    this, "无法保存协议确认，请检查设备存储空间后重试。",
+                    android.widget.Toast.LENGTH_LONG
+                ).show()
+                return@button
+            }
             startActivity(Intent(this, FaarControlCenterActivity::class.java))
             finish()
         }.apply { isEnabled = checked && termsViewed && privacyViewed; alpha = if (isEnabled) 1f else 0.45f }
