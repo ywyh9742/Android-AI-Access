@@ -568,7 +568,7 @@ class FaarControlCenterActivity : Activity() {
         appearanceOption("跟随系统", "system")
         appearanceOption("深色模式", "dark")
         appearanceOption("浅色模式", "light")
-        section("界面风格", "从 50 种设计语言中选择，立即应用到 FAAR 控制界面。")
+        section("界面风格", "从 8 种视觉主题中选择；页面结构、控件位置与操作方式保持一致。")
         stylePickerRow()
         section("全屏显示", "控制状态栏和导航栏是否自动隐藏。")
         val immersive = prefs.getBoolean("immersive_console", true)
@@ -677,7 +677,7 @@ class FaarControlCenterActivity : Activity() {
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label(FaarAppearance.styleLabel(current, FaarAppearance.resolve(this).isDark), 13f, white, true))
-        labels.addView(label("50 种设计风格 · 每项均显示配色预览", 10f, muted))
+        labels.addView(label("8 种视觉主题 · 统一布局与交互", 10f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         val currentDark = FaarAppearance.resolve(this).isDark
         val currentSurface = FaarAppearance.surfaceFor(current, currentDark)
