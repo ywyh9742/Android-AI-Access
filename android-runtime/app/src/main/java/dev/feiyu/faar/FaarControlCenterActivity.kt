@@ -38,6 +38,20 @@ class FaarControlCenterActivity : Activity() {
     private var activeScrollView: ScrollView? = null
     private var activeScrollPage: String? = null
     private var page = "home"
+    // Rebuild the visible hierarchy when the user changes light/dark mode or skin.
+    // Updating palette fields alone leaves already-created native views with stale colors.
+    private var renderedAppearanceKey: String? = null
+
+    private fun appearanceKey(): String {
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+        val palette = FaarAppearance.resolve(this)
+        return listOf(
+            prefs.getString("appearance", "system"),
+            prefs.getString("ui_style", "swiss"),
+            resources.configuration.uiMode,
+            palette.background, palette.surface, palette.accent, palette.text, palette.muted
+        ).joinToString("|")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -56,6 +70,9 @@ class FaarControlCenterActivity : Activity() {
         super.onResume()
         applyAppearance()
         applyImmersiveMode()
+        if (::content.isInitialized && renderedAppearanceKey != appearanceKey()) {
+            render()
+        }
         // Adapter discovery may touch Android services and must never block the
         // Activity's main thread. Share the same guard as the manual refresh.
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
@@ -231,6 +248,7 @@ class FaarControlCenterActivity : Activity() {
         }
         shell.addView(nav, LinearLayout.LayoutParams(-1, -2))
         setContentView(shell)
+        renderedAppearanceKey = appearanceKey()
         scroll.post { scroll.scrollTo(0, previousScrollY) }
         shell.requestApplyInsets()
 
