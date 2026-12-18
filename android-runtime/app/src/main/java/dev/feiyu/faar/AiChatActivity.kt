@@ -398,6 +398,9 @@ class AiChatActivity : Activity() {
     }
 
     private fun sendMessage() {
+        // Enforce the in-memory attachment TTL at the point of use as well as
+        // on resume; an activity can remain foregrounded beyond the TTL.
+        expireStagedFileIfNeeded()
         val typedPrompt = input.text.toString().trim()
         val files = stagedFiles.ifEmpty { listOfNotNull(stagedFile) }
         if (typedPrompt.isBlank() && files.isEmpty()) return
