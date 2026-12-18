@@ -129,7 +129,11 @@ class CapabilityTaskEngine(
 
         for (step in stableTask.steps) {
             if (cancellation.isCancelled()) return result(stableTask, CapabilityTaskStatus.CANCELLED, results, "Task cancelled before the next step.")
-            val stepDeadline = minOf(deadline, clock() + step.timeoutMs)
+            val stepDeadline = try {
+                minOf(deadline, Math.addExact(clock(), step.timeoutMs))
+            } catch (_: ArithmeticException) {
+                deadline
+            }
             fun invokeWithinBudget(approval: CapabilityApproval?): CapabilityTaskStepResult {
                 val remaining = stepDeadline - clock()
                 if (remaining <= 0L) return CapabilityTaskStepResult(step.id, ExecutionStatus.FAILED, "Step time limit reached before dispatch.", "STEP_TIMEOUT")
