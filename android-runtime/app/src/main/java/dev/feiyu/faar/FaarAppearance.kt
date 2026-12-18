@@ -371,9 +371,9 @@ object FaarAppearance {
             }
         }
         is android.graphics.drawable.RippleDrawable -> {
-            val content = drawableSurfaceColors(drawable.getDrawable(0), fallback)
-            val ripple = drawable.getColor()?.defaultColor
-            if (ripple == null) content else content + content.map { compositeSurfaceColor(ripple, it) }
+            // The ripple is a transient touch-state overlay. Sample its stable content
+            // instead of relying on platform color accessors that vary across SDK stubs.
+            drawableSurfaceColors(drawable.getDrawable(0), fallback)
         }
         is LayerDrawable -> {
             // Composite each layer over the already-rendered layers beneath it; sampling
