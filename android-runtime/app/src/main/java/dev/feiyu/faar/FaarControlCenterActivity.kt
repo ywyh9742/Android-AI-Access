@@ -54,7 +54,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate()
+        super.onCreate(savedInstanceState)
         // Keep first-run consent on the simplest window path; optional styling
         // must never prevent the app from opening.
         if (!legalAccepted()) {
