@@ -140,12 +140,12 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
                 errorCode = "ACCESSIBILITY_NOT_ENABLED"
             )
 
-        val success = when (invocation.operation) {
+        val outcome = when (invocation.operation) {
             "tap" -> {
                 val x = invocation.input.floatValue("x") ?: return invalid("tap requires finite x and y.")
                 val y = invocation.input.floatValue("y") ?: return invalid("tap requires finite x and y.")
                 if (x < 0f || y < 0f) return invalid("Coordinates must not be negative.")
-                FaarAccessibilityService.performTap(x, y)
+                FaarAccessibilityService.performTapOutcome(x, y)
             }
             "swipe" -> {
                 val x1 = invocation.input.floatValue("x1") ?: return invalid("swipe requires finite x1,y1,x2,y2.")
@@ -157,23 +157,29 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
                 val duration = if (durationRaw == null) 350L else
                     durationRaw.toLongOrNull()?.takeIf { it in 80L..2000L }
                         ?: return invalid("durationMs must be an integer between 80 and 2000.")
-                FaarAccessibilityService.performSwipe(x1, y1, x2, y2, duration)
+                FaarAccessibilityService.performSwipeOutcome(x1, y1, x2, y2, duration)
             }
             else -> return invalid("Accessibility supports tap and swipe operations.")
         }
 
-        return if (success) {
-            CapabilityInvocationResult(
+        return when (outcome) {
+            GestureDispatchOutcome.COMPLETED -> CapabilityInvocationResult(
                 ExecutionStatus.COMPLETED,
                 "Android accepted and completed the accessibility gesture callback.",
-                output = mapOf("operation" to invocation.operation),
+                output = mapOf("operation" to invocation.operation, "outcome" to "completed"),
                 evidence = listOf("AccessibilityService.GestureResultCallback.onCompleted")
             )
-        } else {
-            CapabilityInvocationResult(
+            GestureDispatchOutcome.NOT_DISPATCHED -> CapabilityInvocationResult(
                 ExecutionStatus.FAILED,
-                "The accessibility gesture was not completed.",
-                errorCode = "GESTURE_NOT_COMPLETED"
+                "The accessibility gesture was not dispatched.",
+                output = mapOf("outcome" to "not_dispatched", "retrySafe" to "true"),
+                errorCode = "GESTURE_NOT_DISPATCHED"
+            )
+            GestureDispatchOutcome.UNKNOWN -> CapabilityInvocationResult(
+                ExecutionStatus.TIMED_OUT,
+                "Android may have partially or fully applied the gesture, but completion was not confirmed. Reconcile the screen before retrying.",
+                output = mapOf("outcome" to "unknown", "retrySafe" to "false"),
+                errorCode = "GESTURE_OUTCOME_UNKNOWN"
             )
         }
     }
