@@ -572,14 +572,22 @@ class BleExplorerActivity : Activity() {
     private fun addLine(value: String) {
   content.addView(TextView(this).apply {
    text = value
-   textSize = 12f
+   textSize = 13f
    setTextColor(FaarAppearance.resolve(this@BleExplorerActivity).text)
-   setPadding(dp(4), dp(7), dp(4), dp(7))
+   setPadding(dp(12), dp(9), dp(12), dp(9))
+   background = FaarAppearance.artSurface(this@BleExplorerActivity,
+       FaarAppearance.resolve(this@BleExplorerActivity).surface, 12)
    setTextIsSelectable(true)
   })
  }
     private fun addButton(value: String, action: () -> Unit) {
-        content.addView(Button(this).apply { text = value; isAllCaps = false; setOnClickListener { action() } })
+        content.addView(Button(this).apply {
+            text = value; isAllCaps = false; minHeight = dp(48)
+            background = FaarAppearance.artSurface(this@BleExplorerActivity,
+                FaarAppearance.resolve(this@BleExplorerActivity).accent, 12)
+            setTextColor(FaarAppearance.contentColorFor(FaarAppearance.resolve(this@BleExplorerActivity).accent))
+            setOnClickListener { action() }
+        })
     }
     private fun toast(value: String) = Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
