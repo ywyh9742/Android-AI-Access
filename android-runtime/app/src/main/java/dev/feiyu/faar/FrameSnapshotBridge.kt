@@ -42,7 +42,10 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     @Volatile private var latestJpeg: ByteArray? = null
     @Volatile private var latestTimestampMs: Long = 0
     @Volatile private var lastEncodedAtMs: Long = 0
+    @Volatile var decoderReady: Boolean = false
+        private set
 
+    @Synchronized
     fun start() {
         if (!running.compareAndSet(false, true)) return
         try {
@@ -98,12 +101,15 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                 configure(decoderFormat, imageReader?.surface, null, 0)
                 start()
             }
+            decoderReady = true
         } catch (_: Exception) {
+            decoderReady = false
             try { decoder?.release() } catch (_: Exception) { }
             decoder = null
         }
     }
 
+    @Synchronized
     fun offer(data: ByteArray, ptsUs: Long, flags: Int) {
         val d = decoder ?: return
         if (!running.get() || (flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) return
@@ -251,6 +257,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         return out
     }
 
+    @Synchronized
     fun stop() {
         if (!running.compareAndSet(true, false)) return
         try { server?.close() } catch (_: Exception) { }
@@ -260,6 +267,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         try { decoder?.stop() } catch (_: Exception) { }
         try { decoder?.release() } catch (_: Exception) { }
         decoder = null
+        decoderReady = false
         try { imageReader?.close() } catch (_: Exception) { }
         imageReader = null
         try { imageThread.quitSafely() } catch (_: Exception) { }
