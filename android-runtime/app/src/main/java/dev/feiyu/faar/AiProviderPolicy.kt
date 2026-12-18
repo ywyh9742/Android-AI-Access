@@ -21,6 +21,10 @@ object AiProviderPolicy {
         }
     }
 
+    fun isChatReady(providerId: String, base: String, modelId: String, apiKey: String): Boolean =
+        base.isNotBlank() && modelId.isNotBlank() &&
+            (apiKey.isNotBlank() || allowsEmptyApiKey(providerId, base))
+
     fun allowsEmptyApiKey(providerId: String, base: String): Boolean {
         if (providerId != "custom") return false
         return try {
