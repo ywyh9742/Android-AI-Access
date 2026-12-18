@@ -206,6 +206,8 @@ class FaarAppearanceStyleTest {
             .buildActivity(android.app.Activity::class.java)
             .setup()
             .get()
+        activity.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
+            .edit().putString("appearance", "light").commit()
         val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(activity))
             .setMessage("Dialog contrast check")
             .setPositiveButton("确认", null)
