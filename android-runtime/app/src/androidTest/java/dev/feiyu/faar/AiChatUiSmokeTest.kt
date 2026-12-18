@@ -25,7 +25,7 @@ class AiChatUiSmokeTest {
             scenario.onActivity { activity ->
                 val content = activity.findViewById<ViewGroup>(android.R.id.content)
                 assertTrue("Chat title should be visible", containsText(content, "FAAR 智能助手"))
-                assertTrue("Model settings entry should be visible", containsText(content, "模型设置"))
+                assertTrue("Model access entry should be visible", containsText(content, "模型接入"))
                 assertTrue("Composer should contain an EditText", containsView(content, EditText::class.java))
                 assertTrue("Composer should contain a send Button", containsView(content, Button::class.java))
                 assertTrue("Empty-model guidance should be visible", containsText(content, "还没有可用模型"))
