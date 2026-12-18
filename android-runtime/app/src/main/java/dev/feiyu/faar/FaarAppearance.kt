@@ -71,7 +71,7 @@ object FaarAppearance {
     // Eight curated visual skins share the same component geometry and interaction model.
     // Presets change only the art direction: palette, surface treatment and accent.
     val styles = listOf(
-        FaarStyle("swiss", "清晰现代", "instrument", 4279900698.toInt(), 10),
+        FaarStyle("swiss", "现代产品", "instrument", 4281489919.toInt(), 14),
         FaarStyle("japanese-editorial", "纸感编辑", "paper", 4290225434.toInt(), 8),
         FaarStyle("terminal", "终端暗色", "terminal", 4292869888.toInt(), 6),
         FaarStyle("glass-retro", "玻璃未来", "glass", 4280571135.toInt(), 18),
@@ -82,7 +82,7 @@ object FaarAppearance {
     )
 
     fun styleDescription(style: FaarStyle): String = when (style.family) {
-        "instrument" -> "仪表级排版 · 石墨与金属层次"
+        "instrument" -> "清晰层级 · 克制留白 · 精准强调"
         "paper" -> "纸纹底色 · 编辑式分隔线"
         "terminal" -> "荧光网格 · 终端刻度"
         "glass" -> "半透渐层 · 高光边缘"
@@ -116,7 +116,7 @@ object FaarAppearance {
 
     /** A subtle family-specific canvas tint makes the selected preset visible beyond its accent chip. */
     fun backgroundFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(10, 17, 27) else Color.rgb(241, 244, 248)
+        "instrument" -> if (dark) Color.rgb(12, 15, 21) else Color.rgb(245, 246, 248)
         "paper", "eink" -> if (dark) Color.rgb(22, 21, 19) else Color.rgb(246, 243, 235)
         "nature" -> if (dark) Color.rgb(15, 24, 21) else Color.rgb(239, 243, 235)
         "terminal", "oled", "cyberpunk", "hud", "vaporwave", "voice", "retrofuture", "y2k", "kinetic" ->
@@ -131,7 +131,7 @@ object FaarAppearance {
     }
 
     fun surfaceFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(24, 36, 51) else Color.rgb(252, 253, 255)
+        "instrument" -> if (dark) Color.rgb(25, 30, 39) else Color.rgb(255, 255, 255)
         "paper","eink" -> if (dark) Color.rgb(34, 31, 26) else Color.rgb(251, 248, 239)
         "nature" -> if (dark) Color.rgb(26, 39, 32) else Color.rgb(248, 247, 239)
         "terminal","oled","cyberpunk","hud","vaporwave","voice","retrofuture","y2k","kinetic" ->
@@ -149,7 +149,7 @@ object FaarAppearance {
     fun accentFor(style: FaarStyle, dark: Boolean, surface: Int = surfaceFor(style, dark)): Int {
         val base = when (style.family) {
             "oled","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
-            "instrument" -> if (dark) Color.rgb(139, 202, 255) else Color.rgb(35, 82, 151)
+            "instrument" -> if (dark) Color.rgb(169, 187, 255) else Color.rgb(49, 86, 224)
             else -> style.accent
         }
         fun ratio(foreground: Int): Float {
@@ -198,8 +198,8 @@ object FaarAppearance {
         return FaarPalette(
             background = backgroundFor(style, dark), surface = surface, accent = accent,
             text = if (dark) Color.WHITE else Color.BLACK,
-            muted = if (dark) Color.rgb(169,184,202) else Color.rgb(91,105,123),
-            success = if (dark) Color.rgb(91,210,155) else Color.rgb(20,130,82),
+            muted = if (dark) Color.rgb(177,186,201) else Color.rgb(91,99,112),
+            success = if (dark) Color.rgb(89,211,151) else Color.rgb(18,132,83),
             isDark = dark, radiusDp = style.radiusDp
         )
     }
@@ -366,7 +366,7 @@ private class FaarArtSurfaceDrawable(
             "glass" -> blend(fill, accent, if (dark) 0.16f else 0.10f)
             "clay" -> blend(fill, accent, if (dark) 0.10f else 0.07f)
             "nature" -> blend(fill, accent, if (dark) 0.09f else 0.06f)
-            "instrument" -> blend(fill, if (dark) Color.rgb(133, 190, 238) else Color.rgb(44, 84, 132), if (dark) 0.055f else 0.035f)
+            "instrument" -> fill
             else -> fill
         }
         paint.alpha = alphaValue
@@ -377,9 +377,7 @@ private class FaarArtSurfaceDrawable(
                 blend(base, Color.WHITE, if (dark) 0.06f else 0.24f), blend(base, Color.BLACK, 0.035f), Shader.TileMode.CLAMP)
             "nature" -> LinearGradient(0f, boundsRect.top, 0f, boundsRect.bottom,
                 blend(base, accent, 0.08f), base, Shader.TileMode.CLAMP)
-            "instrument" -> LinearGradient(0f, boundsRect.top, 0f, boundsRect.bottom,
-                blend(base, if (dark) Color.rgb(111, 165, 220) else Color.WHITE, if (dark) 0.12f else 0.30f),
-                blend(base, if (dark) Color.BLACK else Color.rgb(196, 207, 220), if (dark) 0.18f else 0.08f), Shader.TileMode.CLAMP)
+            "instrument" -> null
             else -> null
         }
         canvas.drawRoundRect(boundsRect, radius, radius, paint)
@@ -392,7 +390,7 @@ private class FaarArtSurfaceDrawable(
         val highlightAlpha = when (family) {
             "glass" -> if (dark) 34 else 58
             "clay" -> if (dark) 28 else 48
-            "instrument" -> if (dark) 42 else 54
+            "instrument" -> if (dark) 0 else 0
             "paper" -> if (dark) 12 else 20
             "terminal", "retro" -> if (dark) 18 else 24
             "oled" -> if (dark) 20 else 12
@@ -413,7 +411,9 @@ private class FaarArtSurfaceDrawable(
         paint.shader = null
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = if (family == "glass" || family == "clay") 1.35f else 0.8f
-        paint.color = withAlpha(Color.WHITE, if (dark) 24 else 62)
+        paint.color = if (family == "instrument") {
+            withAlpha(if (dark) Color.rgb(91, 105, 128) else Color.rgb(218, 223, 231), if (dark) 115 else 210)
+        } else withAlpha(Color.WHITE, if (dark) 24 else 62)
         canvas.drawRoundRect(
             boundsRect.left + materialInset, boundsRect.top + materialInset,
             boundsRect.right - materialInset, boundsRect.bottom - materialInset,
@@ -427,7 +427,7 @@ private class FaarArtSurfaceDrawable(
         paint.strokeWidth = when (family) { "retro" -> 2.2f; "clay" -> 1.8f; else -> 1f }
         paint.color = when (family) {
             "paper" -> blend(accent, fill, 0.42f)
-            "instrument" -> blend(if (dark) Color.WHITE else Color.BLACK, fill, 0.48f)
+            "instrument" -> blend(if (dark) Color.rgb(91, 105, 128) else Color.rgb(218, 223, 231), fill, 0.45f)
             "terminal" -> blend(accent, fill, 0.12f)
             "retro" -> blend(accent, Color.BLACK, if (dark) 0.05f else 0.18f)
             "clay" -> blend(accent, fill, 0.50f)
@@ -439,21 +439,7 @@ private class FaarArtSurfaceDrawable(
 
         when (family) {
             "instrument" -> {
-                paint.color = withAlpha(if (dark) Color.WHITE else Color.BLACK, if (dark) 20 else 18)
-                val tick = (unit * 0.7f).coerceAtLeast(2f)
-                val inset = unit * 1.5f
-                canvas.drawRect(boundsRect.left + inset, boundsRect.top + inset,
-                    boundsRect.right - inset, boundsRect.top + inset + 1f, paint)
-                canvas.drawRect(boundsRect.left + inset, boundsRect.bottom - inset - 1f,
-                    boundsRect.right - inset, boundsRect.bottom - inset, paint)
-                var x = boundsRect.left + inset
-                while (x < boundsRect.right - inset) {
-                    canvas.drawLine(x, boundsRect.top + inset, x, boundsRect.top + inset + tick, paint)
-                    x += unit * 2.4f
-                }
-                paint.color = withAlpha(accent, if (dark) 78 else 92)
-                canvas.drawRect(boundsRect.left + inset, boundsRect.top + inset,
-                    boundsRect.left + inset + unit * 0.22f, boundsRect.bottom - inset, paint)
+                // Quiet product surfaces: geometry and content do the work, not decorative chrome.
             }
             "paper" -> {
                 paint.color = withAlpha(accent, if (dark) 22 else 28)
