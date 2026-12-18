@@ -72,7 +72,7 @@ class FaarAppearanceStyleTest {
     }
 
     @Test fun contrastGuardCorrectsTextThatMatchesItsOwnBackground() {
-        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val context = RuntimeEnvironment.getApplication()
         val label = TextView(context).apply {
             text = "FAAR contrast check"
             setTextColor(android.graphics.Color.WHITE)
@@ -127,7 +127,7 @@ class FaarAppearanceStyleTest {
     }
 
     @Test fun everyPresetUsesNativeDrawableSurfacesInBothColorModes() {
-        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val context = RuntimeEnvironment.getApplication()
         FaarAppearance.styles.forEach { style ->
             listOf(false, true).forEach { dark ->
                 val surface = FaarAppearance.surfaceFor(style, dark)
@@ -153,7 +153,7 @@ class FaarAppearanceStyleTest {
     }
 
     @Test fun textContrastCoversEveryGradientStopForAllEightStyles() {
-        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val context = RuntimeEnvironment.getApplication()
         FaarAppearance.styles.forEach { style ->
             listOf(false, true).forEach { dark ->
                 val fill = FaarAppearance.surfaceFor(style, dark)
@@ -179,7 +179,7 @@ class FaarAppearanceStyleTest {
     }
 
     @Test fun transparentNestedTextInheritsAllParentGradientStops() {
-        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val context = RuntimeEnvironment.getApplication()
         val light = android.graphics.Color.rgb(246, 240, 230)
         val mid = android.graphics.Color.rgb(220, 205, 184)
         val root = android.widget.LinearLayout(context).apply {
