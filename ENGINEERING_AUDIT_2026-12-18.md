@@ -88,3 +88,9 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - These changes have not yet been run through the Android build or on physical devices.
 
 - **Chat UI smoke-test assertion drift:** the instrumentation test still expected the old “模型设置” label after the UI had been renamed to “模型接入”. Updated the assertion to the current visible label. This is a test-source correction; it has not yet been executed on an emulator.
+
+## Projection-session teardown follow-up
+
+- **Paired command bridge outlived the screen-capture session:** BridgeServer.start() was called by ProjectionService, but the service teardown path did not call the already-implemented BridgeServer.stop(). Stopping screen capture could therefore leave the authenticated loopback command listener alive for the remainder of the app process.
+- ProjectionService.onDestroy() now stops the paired command bridge on every teardown path, including user stop, MediaProjection revocation, encoder failure and service startup failure. A stop failure is recorded without preventing the remaining codec/socket cleanup.
+- This closes the lifecycle ownership gap in source. Repeated start/stop, revocation and authenticated command rejection still require runtime tests and device verification.
