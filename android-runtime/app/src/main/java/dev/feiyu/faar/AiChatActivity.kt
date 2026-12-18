@@ -159,7 +159,8 @@ class AiChatActivity : Activity() {
                 cornerRadius = dp(15).toFloat()
             }
         }
-        modelCard.addView(text("当前模型", 10f, muted, true))
+        modelCard.background = FaarAppearance.artSurface(this, panel, 15, accent)
+        modelCard.addView(text("当前模型", 13f, primary, true))
         providerSelect = Spinner(this).apply {
             if (android.os.Build.VERSION.SDK_INT >= 16) {
                 setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(
@@ -192,7 +193,7 @@ class AiChatActivity : Activity() {
         val composerShell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(gutter, dp(if (compactHeight) 5 else 9), gutter, dp(if (compactHeight) 5 else 10))
-            setBackgroundColor(panel)
+            background = FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent)
         }
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -201,6 +202,7 @@ class AiChatActivity : Activity() {
                 setColor(bg)
                 cornerRadius = dp(20).toFloat()
             }
+            background = FaarAppearance.artSurface(this@AiChatActivity, bg, 20, accent)
             setPadding(dp(8), dp(5), dp(6), dp(5))
         }
         input = EditText(this).apply {
