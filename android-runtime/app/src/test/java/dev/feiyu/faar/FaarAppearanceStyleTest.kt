@@ -5,6 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import android.graphics.drawable.ColorDrawable
+import android.widget.TextView
 
 @RunWith(RobolectricTestRunner::class)
 class FaarAppearanceStyleTest {
@@ -45,6 +48,40 @@ class FaarAppearanceStyleTest {
                     FaarAppearance.contrastRatio(muted, surface) >= 4.5f)
             }
         }
+    }
+
+    @Test fun everyPresetUsesDistinctCanvasAndSurfaceInBothColorModes() {
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val canvas = FaarAppearance.backgroundFor(style, dark)
+                val surface = FaarAppearance.surfaceFor(style, dark)
+                assertTrue("${style.id} canvas and surface must be visibly distinct dark=$dark", canvas != surface)
+                val primary = if (dark) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+                val muted = if (dark) android.graphics.Color.rgb(177, 186, 201)
+                    else android.graphics.Color.rgb(91, 99, 112)
+                assertTrue("${style.id} primary/canvas dark=$dark",
+                    FaarAppearance.contrastRatio(primary, canvas) >= 4.5f)
+                assertTrue("${style.id} primary/surface dark=$dark",
+                    FaarAppearance.contrastRatio(primary, surface) >= 4.5f)
+                assertTrue("${style.id} muted/canvas dark=$dark",
+                    FaarAppearance.contrastRatio(muted, canvas) >= 4.5f)
+                assertTrue("${style.id} muted/surface dark=$dark",
+                    FaarAppearance.contrastRatio(muted, surface) >= 4.5f)
+            }
+        }
+    }
+
+    @Test fun contrastGuardCorrectsTextThatMatchesItsOwnBackground() {
+        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val label = TextView(context).apply {
+            text = "FAAR contrast check"
+            setTextColor(android.graphics.Color.WHITE)
+            background = ColorDrawable(android.graphics.Color.WHITE)
+        }
+        FaarAppearance.applyTextContrast(label, android.graphics.Color.WHITE)
+        assertTrue(
+            FaarAppearance.contrastRatio(label.currentTextColor, android.graphics.Color.WHITE) >= 4.5f
+        )
     }
 
     @Test fun lowContrastForegroundIsCorrectedAgainstItsActualSurface() {
