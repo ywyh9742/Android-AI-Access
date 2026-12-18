@@ -390,10 +390,17 @@ object FaarAppearance {
         is android.graphics.drawable.InsetDrawable ->
             drawableSurfaceColors(drawable.drawable, fallback)
         is android.graphics.drawable.StateListDrawable -> {
-            val states = (0 until drawable.stateCount).flatMap { index ->
-                drawableSurfaceColors(drawable.getStateDrawable(index), fallback)
+            // Bound work while collecting, not after flatMap has already allocated
+            // every state/sample combination.
+            val states = ArrayList<Int>(32)
+            for (index in 0 until drawable.stateCount) {
+                for (color in drawableSurfaceColors(drawable.getStateDrawable(index), fallback)) {
+                    if (color !in states) states.add(color)
+                    if (states.size >= 32) break
+                }
+                if (states.size >= 32) break
             }
-            states.take(32).ifEmpty { drawableSurfaceColors(drawable.current, fallback) }
+            states.ifEmpty { drawableSurfaceColors(drawable.current, fallback) }
         }
         else -> listOf(fallback)
     }
