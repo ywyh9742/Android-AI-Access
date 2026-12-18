@@ -333,7 +333,7 @@ class NativeCapabilityBusTest {
         assertEquals(1, stored!!.permissionRequirements.size)
         assertFalse(registry.snapshot().capabilities.isEmpty())
     }
-}
+
 
     @Test
     fun invocationReturnsBoundedBusyResultInsteadOfWaitingIndefinitely() {
