@@ -12,6 +12,8 @@ import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.ColorDrawable
+import android.view.ViewGroup
 import android.os.Build
 import android.view.View
 
@@ -261,7 +263,60 @@ object FaarAppearance {
         return android.view.ContextThemeWrapper(activity, style)
     }
 
+    /**
+     * Last-resort contrast guard for native widgets and platform-generated labels.
+     * Explicitly styled text is preserved whenever it already meets WCAG AA contrast.
+     * Backgrounds are inherited through the view tree so transparent children are
+     * checked against the surface they are actually displayed on.
+     */
+    fun applyTextContrast(root: View, inheritedBackground: Int) {
+        var effectiveBackground = inheritedBackground
+        when (val drawable = root.background) {
+            is ColorDrawable -> effectiveBackground = drawable.color
+            is FaarArtSurfaceDrawable -> effectiveBackground = drawable.contrastBackground
+        }
+
+        if (root is android.widget.TextView) {
+            val foreground = root.currentTextColor
+            if (contrastRatio(foreground, effectiveBackground) < 4.5f) {
+                root.setTextColor(readableTextColor(foreground, effectiveBackground))
+            }
+            if (root is android.widget.EditText) {
+                val hint = root.currentHintTextColor
+                if (contrastRatio(hint, effectiveBackground) < 4.5f) {
+                    root.setHintTextColor(readableTextColor(hint, effectiveBackground, 3f))
+                }
+            }
+        }
+
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                applyTextContrast(root.getChildAt(index), effectiveBackground)
+            }
+        }
+    }
+
+    fun contrastRatio(foreground: Int, background: Int): Float {
+        val a = Color.luminance(foreground)
+        val b = Color.luminance(background)
+        return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
+    }
+
     fun applyWindow(activity: Activity, palette: FaarPalette) {
+        val decor = activity.window.decorView
+        decor.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
+            override fun onGlobalLayout() {
+                if (decor.width > 0 && decor.height > 0 && decor.childCount > 0) {
+                    applyTextContrast(decor, palette.background)
+                    if (decor.viewTreeObserver.isAlive) {
+                        decor.viewTreeObserver.removeOnGlobalLayoutListener(this)
+                    }
+                }
+            }
+        })
+        decor.post {
+            if (decor.width > 0 && decor.height > 0) applyTextContrast(decor, palette.background)
+        }
         activity.window.statusBarColor = palette.background
         activity.window.navigationBarColor = palette.background
         @Suppress("DEPRECATION")
@@ -287,6 +342,7 @@ private class FaarArtSurfaceDrawable(
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val boundsRect = RectF()
     private var alphaValue = 255
+    val contrastBackground: Int get() = fill
 
     override fun draw(canvas: Canvas) {
         boundsRect.set(bounds)
