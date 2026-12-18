@@ -647,7 +647,7 @@ class MainActivity:Activity() {
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=dp(13).toFloat() }; setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,13,accent); setOnClickListener { action() } }
   target.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
