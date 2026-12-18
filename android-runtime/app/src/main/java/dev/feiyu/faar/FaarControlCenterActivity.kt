@@ -698,7 +698,7 @@ class FaarControlCenterActivity : Activity() {
                     val preview = TextView(this@FaarControlCenterActivity).apply {
                         text = "Aa"
                         textSize = 15f
-                        typeface = Typeface.DEFAULT_BOLD
+                        typeface = FaarAppearance.typefaceFor(style, true)
                         gravity = Gravity.CENTER
                         setTextColor(FaarAppearance.contentColorFor(previewAccent))
                         background = FaarAppearance.artSurface(
@@ -711,14 +711,14 @@ class FaarControlCenterActivity : Activity() {
                         addView(label(
                             FaarAppearance.styleLabel(style, previewDark), 13f,
                             FaarAppearance.contentColorFor(previewSurface), style.id == current.id
-                        ))
+                        ).apply { typeface = FaarAppearance.typefaceFor(style, style.id == current.id) })
                         addView(label(
                             FaarAppearance.styleDescription(style), 11f,
                             Color.argb(190,
                                 Color.red(FaarAppearance.contentColorFor(previewSurface)),
                                 Color.green(FaarAppearance.contentColorFor(previewSurface)),
                                 Color.blue(FaarAppearance.contentColorFor(previewSurface)))
-                        ))
+                        ).apply { typeface = FaarAppearance.typefaceFor(style) })
                     }
                     item.addView(styleText, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
                     item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 11f,
