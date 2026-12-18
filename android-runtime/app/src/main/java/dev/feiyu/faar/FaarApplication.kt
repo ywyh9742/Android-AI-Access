@@ -5,7 +5,6 @@ import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.graphics.Color
 import android.os.Bundle
 import android.widget.ScrollView
 import android.widget.TextView
@@ -113,7 +112,6 @@ class FaarApplication : Application() {
         val body = TextView(activity).apply {
             text = report
             textSize = 12f
-            setTextColor(Color.rgb(220, 228, 239))
             setPadding(28, 20, 28, 20)
             setTextIsSelectable(true)
         }
