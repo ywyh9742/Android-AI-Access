@@ -587,7 +587,8 @@ class FaarHomeActivity : Activity() {
  }
  private fun brand(){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
-  val mark=TextView(this).apply{text="F";textSize=21f;gravity=Gravity.CENTER;setTextColor(FaarAppearance.contentColorFor(blue));setTypeface(typeface,Typeface.BOLD);background=rounded(blue,9);elevation=dp(2).toFloat()} row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
+  val mark=TextView(this).apply{text="F";textSize=21f;gravity=Gravity.CENTER;setTextColor(FaarAppearance.contentColorFor(blue));setTypeface(typeface,Typeface.BOLD);background=rounded(blue,9);elevation=dp(2).toFloat()}
+  row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
   val name=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(11),0,0,0)}
   name.addView(t("FAAR",23f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME  /  01",8f,muted,true))
   row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
