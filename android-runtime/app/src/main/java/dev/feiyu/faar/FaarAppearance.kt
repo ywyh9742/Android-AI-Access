@@ -350,26 +350,49 @@ object FaarAppearance {
      * added after the first render. Transparent children inherit their real parent fill.
      */
     /** Return every known solid/gradient stop that can appear beneath a text widget. */
+    private fun compositeSurfaceColor(foreground: Int, background: Int): Int {
+        val alpha = Color.alpha(foreground) / 255f
+        if (alpha >= 1f) return foreground
+        return Color.rgb(
+            (Color.red(foreground) * alpha + Color.red(background) * (1f - alpha)).toInt(),
+            (Color.green(foreground) * alpha + Color.green(background) * (1f - alpha)).toInt(),
+            (Color.blue(foreground) * alpha + Color.blue(background) * (1f - alpha)).toInt()
+        )
+    }
+
     internal fun drawableSurfaceColors(drawable: Drawable?, fallback: Int): List<Int> = when (drawable) {
-        is ColorDrawable -> listOf(drawable.color)
+        is ColorDrawable -> listOf(compositeSurfaceColor(drawable.color, fallback))
         is GradientDrawable -> {
             val stops = drawable.colors
-            if (stops.isNullOrEmpty()) listOf(drawable.color?.defaultColor ?: fallback)
-            else stops.toList()
+            if (stops.isNullOrEmpty()) {
+                listOf(compositeSurfaceColor(drawable.color?.defaultColor ?: fallback, fallback))
+            } else {
+                stops.map { compositeSurfaceColor(it, fallback) }
+            }
         }
-        is android.graphics.drawable.RippleDrawable ->
-            drawableSurfaceColors(drawable.getDrawable(0), fallback)
+        is android.graphics.drawable.RippleDrawable -> {
+            val content = drawableSurfaceColors(drawable.getDrawable(0), fallback)
+            val ripple = drawable.color?.defaultColor
+            if (ripple == null) content else content + content.map { compositeSurfaceColor(ripple, it) }
+        }
         is LayerDrawable -> {
-            val samples = mutableListOf<Int>()
+            // Composite each layer over the already-rendered layers beneath it; sampling
+            // each layer as an independent opaque surface misjudges translucent overlays.
+            var samples = listOf(fallback)
             for (index in 0 until drawable.numberOfLayers) {
-                samples += drawableSurfaceColors(drawable.getDrawable(index), fallback)
+                val layer = drawable.getDrawable(index)
+                samples = samples.flatMap { underlay -> drawableSurfaceColors(layer, underlay) }
             }
             samples.distinct().ifEmpty { listOf(fallback) }
         }
         is android.graphics.drawable.InsetDrawable ->
             drawableSurfaceColors(drawable.drawable, fallback)
-        is android.graphics.drawable.StateListDrawable ->
-            drawableSurfaceColors(drawable.current, fallback)
+        is android.graphics.drawable.StateListDrawable -> {
+            val states = (0 until drawable.stateCount).flatMap { index ->
+                drawableSurfaceColors(drawable.getStateDrawable(index), fallback)
+            }
+            states.ifEmpty { drawableSurfaceColors(drawable.current, fallback) }
+        }
         else -> listOf(fallback)
     }
 
