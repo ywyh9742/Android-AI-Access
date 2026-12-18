@@ -186,17 +186,23 @@ class FaarAccessibilityService:AccessibilityService() {
    if (!posted) return GestureDispatchOutcome.NOT_DISPATCHED
    return try {
     if(latch.await(3,TimeUnit.SECONDS)) outcome.get() else {
-     synchronized(dispatchLock) {
-      if(!dispatchStarted) expiredBeforeDispatch=true
+     val finalOutcome=synchronized(dispatchLock) {
+      if(!dispatchStarted) {
+       expiredBeforeDispatch=true
+       GestureDispatchOutcome.NOT_DISPATCHED
+      } else outcome.get()
      }
-     GestureDispatchOutcome.UNKNOWN
+     if(finalOutcome==GestureDispatchOutcome.UNKNOWN) GestureDispatchOutcome.UNKNOWN else finalOutcome
     }
    } catch(_:InterruptedException) {
-    synchronized(dispatchLock) {
-     if(!dispatchStarted) expiredBeforeDispatch=true
+    val finalOutcome=synchronized(dispatchLock) {
+     if(!dispatchStarted) {
+      expiredBeforeDispatch=true
+      GestureDispatchOutcome.NOT_DISPATCHED
+     } else outcome.get()
     }
     Thread.currentThread().interrupt()
-    GestureDispatchOutcome.UNKNOWN
+    if(finalOutcome==GestureDispatchOutcome.UNKNOWN) GestureDispatchOutcome.UNKNOWN else finalOutcome
    }
   }
  }
