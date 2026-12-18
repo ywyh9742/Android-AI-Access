@@ -138,9 +138,9 @@ class ProjectionService:Service() {
   } catch(error:Exception) {
    try { display?.release() } catch(_:Exception) {}
    display=null
+   try { encoder.stop() } catch(_:Exception) {}
    try { encoderSurface?.release() } catch(_:Exception) {}
    encoderSurface=null
-   try { encoder.stop() } catch(_:Exception) {}
    try { encoder.release() } catch(_:Exception) {}
    codec=null
    throw error
@@ -225,8 +225,16 @@ class ProjectionService:Service() {
       false
      } else {
       if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-       frameBridge?.configure(current.outputFormat)
-       frameSnapshotAvailable=frameBridge?.decoderReady==true
+       try {
+        frameBridge?.configure(current.outputFormat)
+        frameSnapshotAvailable=frameBridge?.decoderReady==true
+       } catch(error:Exception) {
+        if(running.get()) {
+         AuditLog.record(this,"屏幕采集编码器","输出格式读取失败",error.message ?: error.javaClass.simpleName)
+         running.set(false)
+         Handler(Looper.getMainLooper()).post { stopSelf() }
+        }
+       }
       } else if(index>=0) {
        try {
         val buffer=current.getOutputBuffer(index)
@@ -288,8 +296,9 @@ class ProjectionService:Service() {
   try { display?.release() } catch(_:Exception) {}; display=null
   try { projection?.stop() } catch(_:Exception) {}; projection=null
   synchronized(codecLock) {
+   try { codec?.stop() } catch(_:Exception) {}
    try { encoderSurface?.release() } catch(_:Exception) {}; encoderSurface=null
-   try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}; codec=null
+   try { codec?.release() } catch(_:Exception) {}; codec=null
   }
   super.onDestroy()
  }
