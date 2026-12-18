@@ -240,7 +240,7 @@ class BridgeServer private constructor(private val context: Context) {
                 val y1 = request.optDouble("y1", Double.NaN).toFloat()
                 val x2 = request.optDouble("x2", Double.NaN).toFloat()
                 val y2 = request.optDouble("y2", Double.NaN).toFloat()
-                val duration = parseGestureDuration(request)
+                val duration = GestureRequestPolicy.durationMs(request.opt("durationMs"), request.has("durationMs"))
                 when {
                     listOf(x1, y1, x2, y2).any { !it.isFinite() || it < 0 } ->
                         JSONObject().put("ok", false).put("error", "invalid_coordinates")
@@ -252,17 +252,6 @@ class BridgeServer private constructor(private val context: Context) {
             }
             else -> JSONObject().put("ok", false).put("error", "unsupported_action")
         }
-    }
-
-    private fun parseGestureDuration(request: JSONObject): Long? {
-        if (!request.has("durationMs")) return 350L
-        val raw = request.opt("durationMs") ?: return null
-        val value = when (raw) {
-            is Number -> raw.toDouble().takeIf { it.isFinite() && it % 1.0 == 0.0 }?.toLong()
-            is String -> raw.toLongOrNull()
-            else -> null
-        } ?: return null
-        return value.takeIf { it in 80L..2000L }
     }
 
     private fun gestureResponse(action: String, outcome: GestureDispatchOutcome): JSONObject = when (outcome) {
