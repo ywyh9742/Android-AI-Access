@@ -11,7 +11,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
+
+enum class GestureDispatchOutcome { COMPLETED, NOT_DISPATCHED, UNKNOWN }
 
 class FaarAccessibilityService:AccessibilityService() {
  companion object {
@@ -101,14 +103,23 @@ class FaarAccessibilityService:AccessibilityService() {
    if(!posted || !latch.await(2500,TimeUnit.MILLISECONDS)) return JSONObject().put("available",false).put("reason","UI_SNAPSHOT_TIMEOUT")
    return result.get() ?: JSONObject().put("available",false).put("reason","UI_SNAPSHOT_UNAVAILABLE")
   }
-  fun performTap(x:Float,y:Float,durationMs:Long=80)=if(insideScreen(x,y)) dispatch(Path().apply { moveTo(x,y) },durationMs) else false
-  fun performSwipe(x1:Float,y1:Float,x2:Float,y2:Float,durationMs:Long)=if(insideScreen(x1,y1)&&insideScreen(x2,y2)) dispatch(Path().apply { moveTo(x1,y1); lineTo(x2,y2) },durationMs) else false
-  private fun dispatch(path:Path,durationMs:Long):Boolean {
-   val service=active ?: return false
+  fun performTap(x:Float,y:Float,durationMs:Long=80):Boolean =
+   performTapOutcome(x,y,durationMs)==GestureDispatchOutcome.COMPLETED
+  fun performSwipe(x1:Float,y1:Float,x2:Float,y2:Float,durationMs:Long):Boolean =
+   performSwipeOutcome(x1,y1,x2,y2,durationMs)==GestureDispatchOutcome.COMPLETED
+  fun performTapOutcome(x:Float,y:Float,durationMs:Long=80):GestureDispatchOutcome =
+   if(insideScreen(x,y)) dispatch(Path().apply { moveTo(x,y) },durationMs) else GestureDispatchOutcome.NOT_DISPATCHED
+  fun performSwipeOutcome(x1:Float,y1:Float,x2:Float,y2:Float,durationMs:Long):GestureDispatchOutcome =
+   if(insideScreen(x1,y1)&&insideScreen(x2,y2)) dispatch(Path().apply { moveTo(x1,y1); lineTo(x2,y2) },durationMs)
+   else GestureDispatchOutcome.NOT_DISPATCHED
+
+  private fun dispatch(path:Path,durationMs:Long):GestureDispatchOutcome {
+   val service=active ?: return GestureDispatchOutcome.NOT_DISPATCHED
    // This synchronous bridge is called from worker threads; waiting on the main
    // thread would deadlock the callback that completes the gesture.
-   if(Looper.myLooper()==Looper.getMainLooper()) return false
-   val latch=CountDownLatch(1); val completed=AtomicBoolean(false)
+   if(Looper.myLooper()==Looper.getMainLooper()) return GestureDispatchOutcome.NOT_DISPATCHED
+   val latch=CountDownLatch(1)
+   val outcome=AtomicReference(GestureDispatchOutcome.NOT_DISPATCHED)
    val gesture=GestureDescription.Builder().addStroke(GestureDescription.StrokeDescription(path,0,durationMs.coerceIn(1,2000))).build()
    val posted = Handler(Looper.getMainLooper()).post {
     // Re-check the complete authorization at the dispatch boundary. The
@@ -118,19 +129,33 @@ class FaarAccessibilityService:AccessibilityService() {
      return@post
     }
     try {
+     outcome.set(GestureDispatchOutcome.UNKNOWN)
      val queued=service.dispatchGesture(gesture,object:GestureResultCallback() {
-      override fun onCompleted(g:GestureDescription?) { completed.set(true); latch.countDown() }
-      override fun onCancelled(g:GestureDescription?) { latch.countDown() }
+      override fun onCompleted(g:GestureDescription?) {
+       outcome.set(GestureDispatchOutcome.COMPLETED)
+       latch.countDown()
+      }
+      override fun onCancelled(g:GestureDescription?) {
+       // Android may cancel after part of a gesture has already been applied.
+       outcome.set(GestureDispatchOutcome.UNKNOWN)
+       latch.countDown()
+      }
      },null)
-     if(!queued) latch.countDown()
+     if(!queued) {
+      outcome.set(GestureDispatchOutcome.NOT_DISPATCHED)
+      latch.countDown()
+     }
     } catch (_: Exception) {
+     outcome.set(GestureDispatchOutcome.NOT_DISPATCHED)
      latch.countDown()
     }
    }
-   if (!posted) return false
-   return try { latch.await(3,TimeUnit.SECONDS) && completed.get() } catch(_:InterruptedException) {
+   if (!posted) return GestureDispatchOutcome.NOT_DISPATCHED
+   return try {
+    if(latch.await(3,TimeUnit.SECONDS)) outcome.get() else GestureDispatchOutcome.UNKNOWN
+   } catch(_:InterruptedException) {
     Thread.currentThread().interrupt()
-    false
+    GestureDispatchOutcome.UNKNOWN
    }
   }
  }
