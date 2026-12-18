@@ -145,11 +145,12 @@ class AiChatActivity : Activity() {
 
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         ids.addAll(names.keys.filter { id ->
-            (prefs.getString(id + "_base", "") ?: "").let { base ->
-                base.isNotBlank() &&
-                    (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
-                    (AiProviderStore.get(this, id).isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(id, base))
-            }
+            AiProviderPolicy.isChatReady(
+                id,
+                prefs.getString(id + "_base", "").orEmpty(),
+                prefs.getString(id + "_model", "").orEmpty(),
+                AiProviderStore.get(this, id)
+            )
         })
         val modelCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -343,11 +344,12 @@ class AiChatActivity : Activity() {
         ids.clear()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         ids.addAll(names.keys.filter { id ->
-            (prefs.getString(id + "_base", "") ?: "").let { base ->
-                base.isNotBlank() &&
-                    (prefs.getString(id + "_model", "") ?: "").isNotBlank() &&
-                    (AiProviderStore.get(this, id).isNotBlank() || AiProviderPolicy.allowsEmptyApiKey(id, base))
-            }
+            AiProviderPolicy.isChatReady(
+                id,
+                prefs.getString(id + "_base", "").orEmpty(),
+                prefs.getString(id + "_model", "").orEmpty(),
+                AiProviderStore.get(this, id)
+            )
         })
         providerSelect.adapter = ArrayAdapter(
             this,
