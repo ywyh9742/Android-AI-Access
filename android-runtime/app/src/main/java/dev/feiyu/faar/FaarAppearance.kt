@@ -80,11 +80,7 @@ object FaarAppearance {
         FaarStyle("biophilic", "森境自然", "nature", Color.rgb(54, 139, 94), 16),
         FaarStyle("retro-95", "复古像素", "retro", Color.rgb(214, 78, 62), 4),
         FaarStyle("clay", "柔陶暖调", "clay", Color.rgb(193, 112, 64), 22),
-        FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6),
-        FaarStyle("midnight", "午夜星海", "ai", Color.rgb(69, 160, 255), 16),
-        FaarStyle("lavender", "晨雾薰衣草", "soft", Color.rgb(119, 86, 194), 18),
-        FaarStyle("graphite", "石墨翡翠", "product", Color.rgb(42, 174, 133), 10),
-        FaarStyle("amber", "琥珀暖光", "paper", Color.rgb(174, 104, 26), 14)
+        FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
     )
 
     fun styleDescription(style: FaarStyle): String = when (style.family) {
@@ -190,7 +186,15 @@ object FaarAppearance {
     }
 
     fun selectedStyle(context: Context): FaarStyle {
-        val id = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).getString("ui_style", "swiss") ?: "swiss"
+        val storedId = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getString("ui_style", "swiss") ?: "swiss"
+        // Preserve existing installations when the curated preset list is reduced.
+        val id = when (storedId) {
+            "midnight" -> "glass-retro"
+            "lavender", "amber" -> "japanese-editorial"
+            "graphite" -> "swiss"
+            else -> storedId
+        }
         return styles.firstOrNull { it.id == id } ?: styles.first()
     }
 
