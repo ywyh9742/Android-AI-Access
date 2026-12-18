@@ -153,14 +153,27 @@ class BridgeServer private constructor(private val context: Context) {
                         JSONObject().put("ok", false).put("error", t.message ?: "invalid_request")
                     }
                     val action = request.optString("action")
-                    if (action !in setOf("status", "voiceStatus") && response.optString("error") != "unauthorized") {
-                        AuditLog.record(context, "配对 Agent", action, if (response.optBoolean("ok")) "已接受" else "未完成",
-                            response.optString("error").ifBlank { response.optString("message") })
+                    val sendResponse: (JSONObject) -> Unit = { outgoing ->
+                        if (action !in setOf("status", "voiceStatus") && outgoing.optString("error") != "unauthorized") {
+                            AuditLog.record(context, "配对 Agent", action, if (outgoing.optBoolean("ok")) "已接受" else "未完成",
+                                outgoing.optString("error").ifBlank { outgoing.optString("message") })
+                        }
+                        outgoing.put("requestId", request.optInt("requestId", 0))
+                        writer.write(outgoing.toString())
+                        writer.newLine()
+                        writer.flush()
                     }
-                    response.put("requestId", request.optInt("requestId", 0))
-                    writer.write(response.toString())
-                    writer.newLine()
-                    writer.flush()
+                    if (action == "bluetoothSnapshot") {
+                        // Keep consent locked through the actual socket write. If the
+                        // user revoked export after snapshot creation, discard the payload.
+                        synchronized(PairedAutomationPolicy) {
+                            val outgoing = if (bluetoothExportAllowed()) response else
+                                JSONObject().put("ok", false).put("error", "bluetooth_export_consent_required")
+                            sendResponse(outgoing)
+                        }
+                    } else {
+                        sendResponse(response)
+                    }
                 }
             } catch (_: Exception) { }
         }
