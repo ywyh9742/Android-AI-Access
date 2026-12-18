@@ -208,35 +208,66 @@ class ProjectionService:Service() {
  private fun drainEncoder() {
   val info=MediaCodec.BufferInfo()
   while(running.get()) {
-   val c=codec ?: break
-   val index=try { c.dequeueOutputBuffer(info,10000) } catch(error:Exception) {
-    if(running.get()) {
-     AuditLog.record(this,"屏幕采集编码器","输出读取失败",error.message ?: error.javaClass.simpleName)
-     running.set(false)
-     Handler(Looper.getMainLooper()).post { stopSelf() }
-    }
-    break
-   }
-   if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-    frameBridge?.configure(c.outputFormat)
-    frameSnapshotAvailable=frameBridge?.decoderReady==true
-   } else if(index>=0) {
-    val buffer=c.getOutputBuffer(index)
-    if(buffer!=null && info.size>0) {
-     buffer.position(info.offset); buffer.limit(info.offset+info.size); val bytes=ByteArray(info.size); buffer.get(bytes)
-     frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
-     val packet=ByteBuffer.allocate(16+bytes.size).putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
-     if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) codecConfigPackets=(codecConfigPackets+packet).takeLast(4)
-     val peer=videoPeer
-     if(peer!=null) {
-      if(!peer.packets.offer(packet)) {
-       if(videoPeer===peer) videoPeer=null
-       peer.close()
+   val current=codec ?: break
+   val continueLoop=synchronized(codecLock) {
+    if(!running.get() || codec!==current) {
+     false
+    } else {
+     val index=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
+      if(running.get()) {
+       AuditLog.record(this,"屏幕采集编码器","输出读取失败",error.message ?: error.javaClass.simpleName)
+       running.set(false)
+       Handler(Looper.getMainLooper()).post { stopSelf() }
       }
+      null
+     }
+     if(index==null) {
+      false
+     } else {
+      if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+       frameBridge?.configure(current.outputFormat)
+       frameSnapshotAvailable=frameBridge?.decoderReady==true
+      } else if(index>=0) {
+       try {
+        val buffer=current.getOutputBuffer(index)
+        if(buffer!=null && info.size>0) {
+         buffer.position(info.offset)
+         buffer.limit(info.offset+info.size)
+         val bytes=ByteArray(info.size)
+         buffer.get(bytes)
+         frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
+         val packet=ByteBuffer.allocate(16+bytes.size)
+          .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
+         if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {
+          codecConfigPackets=(codecConfigPackets+packet).takeLast(4)
+         }
+         val peer=videoPeer
+         if(peer!=null && !peer.packets.offer(packet)) {
+          if(videoPeer===peer) videoPeer=null
+          peer.close()
+         }
+        }
+       } catch(error:Exception) {
+        if(running.get()) {
+         AuditLog.record(this,"屏幕采集编码器","输出帧处理失败",error.message ?: error.javaClass.simpleName)
+         running.set(false)
+         Handler(Looper.getMainLooper()).post { stopSelf() }
+        }
+       } finally {
+        try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
+         if(running.get()) {
+          AuditLog.record(this,"屏幕采集编码器","输出缓冲区释放失败",error.message ?: error.javaClass.simpleName)
+          running.set(false)
+          Handler(Looper.getMainLooper()).post { stopSelf() }
+         }
+        }
+       }
+      }
+      running.get()
      }
     }
-    c.releaseOutputBuffer(index,false)
    }
+   if(!continueLoop) break
   }
  }
  private fun createChannel() {
@@ -253,9 +284,13 @@ class ProjectionService:Service() {
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
   isRunning=false; frameSnapshotAvailable=false; running.set(false); frameBridge?.stop(); frameBridge=null
-  videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}
-  try { display?.release() } catch(_:Exception) {}; try { projection?.stop() } catch(_:Exception) {}
-  try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}
+  videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}; server=null
+  try { display?.release() } catch(_:Exception) {}; display=null
+  try { projection?.stop() } catch(_:Exception) {}; projection=null
+  synchronized(codecLock) {
+   try { encoderSurface?.release() } catch(_:Exception) {}; encoderSurface=null
+   try { codec?.stop() } catch(_:Exception) {}; try { codec?.release() } catch(_:Exception) {}; codec=null
+  }
   super.onDestroy()
  }
  override fun onBind(intent:Intent?)=null
