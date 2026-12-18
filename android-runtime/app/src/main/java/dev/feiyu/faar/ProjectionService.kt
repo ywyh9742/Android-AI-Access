@@ -215,9 +215,7 @@ class ProjectionService:Service() {
     } else {
      val index=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
       if(running.get()) {
-       AuditLog.record(this,"屏幕采集编码器","输出读取失败",error.message ?: error.javaClass.simpleName)
-       running.set(false)
-       Handler(Looper.getMainLooper()).post { stopSelf() }
+       failEncoder("输出读取失败",error)
       }
       null
      }
@@ -230,9 +228,7 @@ class ProjectionService:Service() {
         frameSnapshotAvailable=frameBridge?.decoderReady==true
        } catch(error:Exception) {
         if(running.get()) {
-         AuditLog.record(this,"屏幕采集编码器","输出格式读取失败",error.message ?: error.javaClass.simpleName)
-         running.set(false)
-         Handler(Looper.getMainLooper()).post { stopSelf() }
+         failEncoder("输出格式读取失败",error)
         }
        }
       } else if(index>=0) {
@@ -258,16 +254,12 @@ class ProjectionService:Service() {
         }
        } catch(error:Exception) {
         if(running.get()) {
-         AuditLog.record(this,"屏幕采集编码器","输出帧处理失败",error.message ?: error.javaClass.simpleName)
-         running.set(false)
-         Handler(Looper.getMainLooper()).post { stopSelf() }
+         failEncoder("输出帧处理失败",error)
         }
        } finally {
         try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
          if(running.get()) {
-          AuditLog.record(this,"屏幕采集编码器","输出缓冲区释放失败",error.message ?: error.javaClass.simpleName)
-          running.set(false)
-          Handler(Looper.getMainLooper()).post { stopSelf() }
+          failEncoder("输出缓冲区释放失败",error)
          }
         }
        }
@@ -278,6 +270,13 @@ class ProjectionService:Service() {
    }
    if(!continueLoop) break
   }
+ }
+ private fun failEncoder(stage:String,error:Exception) {
+  if(!running.getAndSet(false)) return
+  isRunning=false
+  frameSnapshotAvailable=false
+  try { AuditLog.record(this,"屏幕采集编码器",stage,error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
+  Handler(Looper.getMainLooper()).post { stopSelf() }
  }
  private fun createChannel() {
   val manager=getSystemService(NOTIFICATION_SERVICE) as NotificationManager
