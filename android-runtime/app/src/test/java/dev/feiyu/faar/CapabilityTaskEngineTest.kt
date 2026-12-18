@@ -238,7 +238,7 @@ class CapabilityTaskEngineTest {
         assertEquals(0, adapter.calls)
         assertFalse(result.stepResults.single().status == ExecutionStatus.COMPLETED)
     }
-}
+
 
     @Test
     fun adapterReportedUnknownOutcomeStopsTheEntireBatch() {
