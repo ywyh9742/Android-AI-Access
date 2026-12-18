@@ -527,18 +527,34 @@ class MainActivity:Activity() {
     val modelId=model.text.toString().trim()
     val secret=key.text.toString()
     val endpointError=if(endpoint.isBlank()) null else runCatching { AiProviderPolicy.validateEndpoint(URL(endpoint)) }.exceptionOrNull()
-    if(p.id!="baidu" && p.id!="tencent" && endpoint.isBlank()) {
+    val existingKey=AiProviderStore.get(this@MainActivity,p.id)
+    val effectiveKey=secret.ifBlank { existingKey }
+    val localEmptyKeyAllowed=runCatching {
+     AiProviderPolicy.allowsEmptyApiKey(p.id, endpoint)
+    }.getOrDefault(false)
+    if(endpoint.isBlank()) {
      statusTextOrToast("请填写 API Base URL")
+    } else if(modelId.isBlank()) {
+     statusTextOrToast("请填写模型 ID；可使用“模型发现”读取服务商提供的可用型号。")
     } else if(endpointError!=null) {
      statusTextOrToast(endpointError.message ?: "API 地址不符合安全要求")
+    } else if(effectiveKey.isBlank() && !localEmptyKeyAllowed) {
+     statusTextOrToast("请填写 API Key；只有本机 localhost 模型服务允许留空。")
     } else if(secret.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,secret)) {
      statusTextOrToast("密钥加密保存失败，请检查系统安全存储")
     } else {
-     getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE).edit()
-      .putString(p.id+"_base",endpoint).putString(p.id+"_model",modelId).apply()
-     key.text.clear()
-     statusTextOrToast("配置已保存，正在返回 AI 聊天。")
-     if(intent.getBooleanExtra("open_ai_center",false)) finish()
+     val saved=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE).edit()
+      .putString(p.id+"_base",endpoint).putString(p.id+"_model",modelId).commit()
+     if(!saved) {
+      statusTextOrToast("配置写入失败，请检查设备存储空间后重试。")
+     } else {
+      key.text.clear()
+      statusTextOrToast("配置已保存，正在返回 AI 聊天。")
+      if(intent.getBooleanExtra("open_ai_center",false)) {
+       setResult(RESULT_OK, Intent().putExtra("configured_provider_id",p.id))
+       finish()
+      }
+     }
     }
    }
   }
