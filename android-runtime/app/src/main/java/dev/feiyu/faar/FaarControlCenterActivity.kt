@@ -848,14 +848,22 @@ class FaarControlCenterActivity : Activity() {
                         })
                         .setPositiveButton("允许") { _, _ ->
                             prefs.edit().putBoolean(key, true).apply()
+                            button.text = "已允许"
                             if (key == "allow_paired_voice") VoiceOutputEngine.initialize(this@FaarControlCenterActivity)
                         }
-                        .setNegativeButton("取消") { _, _ -> button.isChecked = false }
-                        .setOnCancelListener { button.isChecked = false }
+                        .setNegativeButton("取消") { _, _ ->
+                            button.isChecked = false
+                            button.text = "未允许"
+                        }
+                        .setOnCancelListener {
+                            button.isChecked = false
+                            button.text = "未允许"
+                        }
                         .create()
                     showResponsiveDialog(dialog)
                 } else {
                     prefs.edit().putBoolean(key, false).apply()
+                    button.text = "未允许"
                     if (key == "allow_paired_voice") VoiceOutputEngine.shutdown()
                 }
             }
