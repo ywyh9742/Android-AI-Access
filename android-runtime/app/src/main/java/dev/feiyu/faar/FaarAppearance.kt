@@ -302,12 +302,12 @@ object FaarAppearance {
         return (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f)
     }
 
-    fun applyWindow(activity: Activity, palette: FaarPalette) {
+    fun applyTextContrastWhenLaidOut(activity: Activity, background: Int) {
         val decor = activity.window.decorView
         decor.viewTreeObserver.addOnGlobalLayoutListener(object : android.view.ViewTreeObserver.OnGlobalLayoutListener {
             override fun onGlobalLayout() {
                 if (decor.width > 0 && decor.height > 0 && decor.childCount > 0) {
-                    applyTextContrast(decor, palette.background)
+                    applyTextContrast(decor, background)
                     if (decor.viewTreeObserver.isAlive) {
                         decor.viewTreeObserver.removeOnGlobalLayoutListener(this)
                     }
@@ -315,8 +315,12 @@ object FaarAppearance {
             }
         })
         decor.post {
-            if (decor.width > 0 && decor.height > 0) applyTextContrast(decor, palette.background)
+            if (decor.width > 0 && decor.height > 0) applyTextContrast(decor, background)
         }
+    }
+
+    fun applyWindow(activity: Activity, palette: FaarPalette) {
+        applyTextContrastWhenLaidOut(activity, palette.background)
         activity.window.statusBarColor = palette.background
         activity.window.navigationBarColor = palette.background
         @Suppress("DEPRECATION")
