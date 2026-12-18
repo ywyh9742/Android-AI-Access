@@ -269,7 +269,14 @@ class BleExplorerActivity : Activity() {
             }
             gatt = connectedGatt
             armConnectionTimeout(connectedGatt)
-        } catch (e: Exception) { connectingSession = false; addLine("连接失败：${e.message}") }
+        } catch (e: Exception) {
+            val failedGeneration = activeSessionGeneration
+            connectingSession = false
+            if (failedGeneration >= 0L) invalidateGattSession(failedGeneration)
+            try { gatt?.disconnect(); gatt?.close() } catch (_: Exception) { }
+            gatt = null
+            addLine("连接失败：${e.message ?: e.javaClass.simpleName}；已释放本次连接状态，请重试。")
+        }
     }
 
     private fun isCurrentGatt(candidate: BluetoothGatt, expectedGeneration: Long = activeSessionGeneration): Boolean =
