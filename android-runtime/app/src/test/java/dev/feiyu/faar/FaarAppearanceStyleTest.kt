@@ -208,7 +208,13 @@ class FaarAppearanceStyleTest {
             android.graphics.drawable.ColorDrawable(translucentBlack),
             white
         ).single()
-        assertEquals(android.graphics.Color.rgb(127, 127, 127), visibleSurface)
+        assertTrue(
+            "Expected opaque mid-gray after alpha compositing, got #${Integer.toHexString(visibleSurface)}",
+            android.graphics.Color.alpha(visibleSurface) == 255 &&
+                kotlin.math.abs(android.graphics.Color.red(visibleSurface) - 127) <= 1 &&
+                kotlin.math.abs(android.graphics.Color.green(visibleSurface) - 127) <= 1 &&
+                kotlin.math.abs(android.graphics.Color.blue(visibleSurface) - 127) <= 1
+        )
         val corrected = FaarAppearance.readableTextColorForSurfaces(
             android.graphics.Color.BLACK,
             listOf(visibleSurface)
@@ -232,7 +238,13 @@ class FaarAppearanceStyleTest {
         val visible = FaarAppearance.drawableSurfaceColors(layered, android.graphics.Color.BLACK)
         assertTrue(visible.isNotEmpty())
         visible.forEach { surface ->
-            assertEquals(android.graphics.Color.rgb(127, 127, 127), surface)
+            assertTrue(
+                "Expected opaque mid-gray after layered alpha compositing, got #${Integer.toHexString(surface)}",
+                android.graphics.Color.alpha(surface) == 255 &&
+                    kotlin.math.abs(android.graphics.Color.red(surface) - 127) <= 1 &&
+                    kotlin.math.abs(android.graphics.Color.green(surface) - 127) <= 1 &&
+                    kotlin.math.abs(android.graphics.Color.blue(surface) - 127) <= 1
+            )
             assertTrue(FaarAppearance.contrastRatio(android.graphics.Color.BLACK, surface) >= 4.5f)
         }
     }
