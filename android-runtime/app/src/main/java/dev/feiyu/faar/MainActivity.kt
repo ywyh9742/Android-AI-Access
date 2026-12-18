@@ -647,7 +647,7 @@ class MainActivity:Activity() {
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(11) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,14,accent); setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; typeface=FaarAppearance.typefaceFor(this@MainActivity); setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,14,accent); setOnClickListener { action() } }
   target.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
@@ -655,7 +655,7 @@ class MainActivity:Activity() {
   root.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun label(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this@MainActivity).apply {
-  text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,Typeface.BOLD); setPadding(0,dp(5),0,dp(5)); letterSpacing=if(size<=12f) 0.015f else 0f
+  text=value; textSize=size; setTextColor(color); typeface=FaarAppearance.typefaceFor(this@MainActivity,bold); setPadding(0,dp(5),0,dp(5)); letterSpacing=if(size<=12f) 0.015f else 0f
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
  @Deprecated("Legacy result callback retained for compatibility")
