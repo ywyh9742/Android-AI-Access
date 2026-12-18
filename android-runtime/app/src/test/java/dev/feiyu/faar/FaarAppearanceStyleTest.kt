@@ -23,4 +23,49 @@ class FaarAppearanceStyleTest {
             FaarAppearance.styles.map { it.family }.toSet()
         )
     }
+
+    @Test fun textColorsMeetWcagAaAcrossEveryCuratedTheme() {
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val background = FaarAppearance.backgroundFor(style, dark)
+                val surface = FaarAppearance.surfaceFor(style, dark)
+                val primary = if (dark) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+                val muted = if (dark) android.graphics.Color.rgb(180, 180, 180)
+                    else android.graphics.Color.rgb(82, 82, 82)
+                assertTrue("${style.id} primary/background dark=$dark",
+                    FaarAppearance.contrastRatio(primary, background) >= 4.5f)
+                assertTrue("${style.id} primary/surface dark=$dark",
+                    FaarAppearance.contrastRatio(primary, surface) >= 4.5f)
+                assertTrue("${style.id} muted/background dark=$dark",
+                    FaarAppearance.contrastRatio(muted, background) >= 4.5f)
+                assertTrue("${style.id} muted/surface dark=$dark",
+                    FaarAppearance.contrastRatio(muted, surface) >= 4.5f)
+            }
+        }
+    }
+
+    @Test fun lowContrastForegroundIsCorrectedAgainstItsActualSurface() {
+        val lightBackground = android.graphics.Color.WHITE
+        val darkBackground = android.graphics.Color.BLACK
+        val correctedOnLight = FaarAppearance.readableTextColor(
+            android.graphics.Color.rgb(245, 245, 245), lightBackground
+        )
+        val correctedOnDark = FaarAppearance.readableTextColor(
+            android.graphics.Color.rgb(8, 8, 8), darkBackground
+        )
+        assertTrue(FaarAppearance.contrastRatio(correctedOnLight, lightBackground) >= 4.5f)
+        assertTrue(FaarAppearance.contrastRatio(correctedOnDark, darkBackground) >= 4.5f)
+    }
+
+    @Test fun filledControlChoosesTheHigherContrastNeutralForeground() {
+        val light = android.graphics.Color.rgb(220, 230, 245)
+        val dark = android.graphics.Color.rgb(20, 28, 40)
+        assertTrue(FaarAppearance.contrastRatio(
+            FaarAppearance.contentColorFor(light), light
+        ) >= 4.5f)
+        assertTrue(FaarAppearance.contrastRatio(
+            FaarAppearance.contentColorFor(dark), dark
+        ) >= 4.5f)
+    }
+
 }
