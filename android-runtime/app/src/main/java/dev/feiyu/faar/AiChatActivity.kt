@@ -1032,7 +1032,7 @@ class AiChatActivity : Activity() {
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value; textSize = size; setTextColor(color)
-            if (bold) typeface = android.graphics.Typeface.DEFAULT_BOLD
+            typeface = FaarAppearance.typefaceFor(this@AiChatActivity, bold)
             setPadding(0, dp(5), 0, dp(5))
         }
 
