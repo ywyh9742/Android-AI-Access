@@ -247,15 +247,26 @@ class FaarControlCenterActivity : Activity() {
         section("设备运行", "FAAR 的能力总开关")
         val masterCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(15), dp(13), dp(15), dp(13))
-            background = rounded(surfaceAlt, 16)
+            setPadding(dp(19), dp(18), dp(19), dp(18))
+            background = rounded(surfaceAlt, 18)
         }
-        masterCard.addView(label("运行总开关", 14f, white, true))
-        masterCard.addView(label(if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用", 11f, muted))
+        masterCard.addView(label("运行总开关", 18f, white, true))
+        masterCard.addView(label(if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用", 13f, muted))
         val masterToggle = Switch(this).apply {
-            text = if (enabled) "FAAR 已启用" else "启用 FAAR"
-            textSize = 13f
+            text = if (enabled) "FAAR 已启用" else "点击启用 FAAR"
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
+            minHeight = dp(68)
+            minimumWidth = dp(220)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            if (Build.VERSION.SDK_INT >= 21) {
+                thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) accent else muted)
+                trackTintList = android.content.res.ColorStateList.valueOf(
+                    if (enabled) Color.argb(150, Color.red(accent), Color.green(accent), Color.blue(accent))
+                    else Color.argb(100, Color.red(muted), Color.green(muted), Color.blue(muted))
+                )
+            }
             isChecked = enabled
             setOnCheckedChangeListener { _, checked ->
                 synchronized(PairedAutomationPolicy) {
