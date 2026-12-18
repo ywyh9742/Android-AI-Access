@@ -397,7 +397,7 @@ class CollaborationActivity : Activity() {
         val p=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
         return Provider(id,providerName(id),p.getString(id+"_base","") ?: "",p.getString(id+"_model","") ?: "",AiProviderStore.get(this,id))
     }
-    private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","baidu" to "百度千帆","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
+    private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","baidu" to "百度千帆","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","anthropic" to "Claude","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
 
     private fun callModel(p:Provider,prompt:String):String {
         if (destroyed || isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
