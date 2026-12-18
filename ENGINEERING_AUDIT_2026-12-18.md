@@ -123,3 +123,4 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - This prevents unsafe blind replay at the application orchestration layer. Android gesture callback timing and real device cancellation behavior still require instrumentation/device testing.
 - AccessibilityService now clears its active-instance reference on both system unbind and destruction, so permission revocation cannot leave the UI/bridge reporting a stale active service.
 - Paired swipe requests now reject non-integral or out-of-range durations instead of silently clamping them to a different gesture. A pure JVM policy helper and regression tests cover omitted defaults, valid boundaries, fractional values, malformed values and invalid types.
+- ProjectionService also refreshes the published snapshot-availability flag after each decoder offer, so a decoder that fails during streaming is no longer reported as ready after its initial configuration.
