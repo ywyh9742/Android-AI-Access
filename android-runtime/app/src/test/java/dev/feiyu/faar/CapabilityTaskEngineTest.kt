@@ -301,3 +301,4 @@ class CapabilityTaskEngineTest {
         assertEquals("APPROVAL_PROVIDER_FAILED", result.stepResults.single().errorCode)
         assertEquals(0, adapter.calls)
     }
+}
