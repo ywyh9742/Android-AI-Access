@@ -700,10 +700,13 @@ class FaarControlCenterActivity : Activity() {
                         textSize = 15f
                         typeface = FaarAppearance.typefaceFor(style, true)
                         gravity = Gravity.CENTER
-                        setTextColor(FaarAppearance.contentColorFor(previewAccent))
                         background = FaarAppearance.artSurface(
                             this@FaarControlCenterActivity, style, previewAccent, 9, previewAccent, previewDark
                         )
+                        setTextColor(FaarAppearance.readableTextColorForSurfaces(
+                            FaarAppearance.contentColorFor(previewAccent),
+                            FaarAppearance.drawableSurfaceColors(background, previewAccent)
+                        ))
                     }
                     item.addView(preview, LinearLayout.LayoutParams(dp(48), dp(36)))
                     val previewBackgrounds = FaarAppearance.drawableSurfaceColors(item.background, previewSurface)
@@ -729,11 +732,14 @@ class FaarControlCenterActivity : Activity() {
                         })
                     }
                     item.addView(styleText, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
-                    item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 11f,
-                        if (style.id == current.id) previewAccent else Color.argb(190,
-                            Color.red(FaarAppearance.contentColorFor(previewSurface)),
-                            Color.green(FaarAppearance.contentColorFor(previewSurface)),
-                            Color.blue(FaarAppearance.contentColorFor(previewSurface))), true))
+                    item.addView(label(
+                        if (style.id == current.id) "✓ 当前" else "预览", 11f, Color.WHITE, true
+                    ).apply {
+                        val intended = if (style.id == current.id) previewAccent
+                            else FaarAppearance.contentColorFor(previewSurface)
+                        setTextColor(FaarAppearance.readableTextColorForSurfaces(intended, previewBackgrounds))
+                        typeface = FaarAppearance.typefaceFor(style, true)
+                    })
                     list.addView(item, LinearLayout.LayoutParams(-1, -2))
                 }
                 dialog.show()
