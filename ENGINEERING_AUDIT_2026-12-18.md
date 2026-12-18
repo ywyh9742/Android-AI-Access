@@ -74,3 +74,9 @@ Scope: follow-up source review and targeted fixes on `feature/faar-android-runti
 ## Preservation rules
 
 No project files, features, pages, CI definitions or old packages were deleted in this pass. Existing working code was preserved; changes were limited to the issues described above.
+
+## Additional BLE lifecycle fixes
+
+- GATT service-discovery timeout now invalidates the active session generation through the shared cleanup path, rather than only marking the connection disconnected. This prevents callbacks from the timed-out connection from being treated as current during a later reconnect while retaining the last user-collected snapshot.
+- A synchronous exception while creating a GATT connection now invalidates the just-created session generation, closes any partially assigned GATT handle, and reports that the connection state was released.
+- These are source changes only. The latest Buildkite pipeline and physical-device BLE behavior still require validation.
