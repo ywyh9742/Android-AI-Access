@@ -164,7 +164,7 @@ class BleExplorerActivity : Activity() {
                     try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/nphil/BlueShark"))) }
                     catch (_: Exception) { toast("无法打开浏览器") }
                 }
-                .show()
+                .create().also { FaarAppearance.showReadableDialog(it) }
             return
         }
         android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
@@ -182,7 +182,7 @@ class BleExplorerActivity : Activity() {
                 if (generation >= 0L) BleSessionController.endSession(generation)
                 try { startActivity(launch) } catch (_: Exception) { toast("无法启动 BlueShark") }
             }
-            .show()
+            .create().also { FaarAppearance.showReadableDialog(it) }
     }
     private fun requiredPermissions(): Array<String> = if (Build.VERSION.SDK_INT >= 31) arrayOf(
         Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT
