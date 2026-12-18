@@ -937,8 +937,8 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun section(title: String, description: String) {
-        content.addView(label(title, 17f, white, true).apply { setPadding(0, dp(15), 0, dp(2)) })
-        content.addView(label(description, 11f, muted).apply { setPadding(0, 0, 0, dp(7)) })
+        content.addView(label(title, 19f, white, true).apply { setPadding(0, dp(17), 0, dp(3)) })
+        content.addView(label(description, 13f, muted).apply { setPadding(0, 0, 0, dp(9)) })
     }
 
     private fun card(title: String, description: String, action: () -> Unit) {
@@ -1052,11 +1052,13 @@ class FaarControlCenterActivity : Activity() {
             setPadding(0, dp(2), 0, dp(2))
         }
 
-    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
-        setColor(color)
-        cornerRadius = dp(if (cardRadiusScale == 0f) 0 else (radius * cardRadiusScale).toInt()).toFloat()
-        setStroke(dp(1), Color.argb(18, Color.red(accent), Color.green(accent), Color.blue(accent)))
-    }
+    private fun rounded(color: Int, radius: Int): android.graphics.drawable.Drawable =
+        FaarAppearance.artSurface(
+            this,
+            color,
+            if (cardRadiusScale == 0f) 0 else (radius * cardRadiusScale).toInt(),
+            accent
+        )
 
     private fun itemParams() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(7) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
