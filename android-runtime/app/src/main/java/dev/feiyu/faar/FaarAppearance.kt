@@ -373,10 +373,23 @@ object FaarAppearance {
         else -> listOf(fallback)
     }
 
-    /** Choose a foreground that contrasts with every sampled stop, not just a gradient's base. */
+    private fun visibleForegroundOn(foreground: Int, background: Int): Int {
+        val alpha = Color.alpha(foreground) / 255f
+        if (alpha >= 1f) return foreground
+        return Color.rgb(
+            (Color.red(foreground) * alpha + Color.red(background) * (1f - alpha)).toInt(),
+            (Color.green(foreground) * alpha + Color.green(background) * (1f - alpha)).toInt(),
+            (Color.blue(foreground) * alpha + Color.blue(background) * (1f - alpha)).toInt()
+        )
+    }
+
+    private fun visibleContrastRatio(foreground: Int, background: Int): Float =
+        contrastRatio(visibleForegroundOn(foreground, background), background)
+
+    /** Choose a foreground that contrasts with every sampled stop, including alpha blending. */
     fun readableTextColorForSurfaces(foreground: Int, backgrounds: List<Int>, minimumRatio: Float = 4.5f): Int {
         val samples = backgrounds.ifEmpty { listOf(Color.BLACK) }
-        if (samples.all { contrastRatio(foreground, it) >= minimumRatio }) return foreground
+        if (samples.all { visibleContrastRatio(foreground, it) >= minimumRatio }) return foreground
         val blackWorst = samples.minOf { contrastRatio(Color.BLACK, it) }
         val whiteWorst = samples.minOf { contrastRatio(Color.WHITE, it) }
         return if (blackWorst >= whiteWorst) Color.BLACK else Color.WHITE
