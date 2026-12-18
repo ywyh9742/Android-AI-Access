@@ -134,11 +134,7 @@ class CollaborationActivity : Activity() {
             hint="例如：设计一个低成本、可落地的开源工具方案"
             textSize=14f
             setTextColor(primary); setHintTextColor(muted)
-            background=android.graphics.drawable.GradientDrawable().apply {
-                setColor(panel)
-                cornerRadius=dp(14).toFloat()
-                setStroke(dp(1),Color.argb(24,Color.red(primary),Color.green(primary),Color.blue(primary)))
-            }
+            background=FaarAppearance.artSurface(this@CollaborationActivity,panel,14,accent)
             minLines=4; minHeight=dp(120); gravity=android.view.Gravity.TOP or android.view.Gravity.START
             setPadding(dp(16),dp(14),dp(16),dp(14))
         }
@@ -549,7 +545,7 @@ class CollaborationActivity : Activity() {
         setPadding(0,dp(10),0,dp(10)); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
-        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; minHeight=dp(48); setPadding(dp(14),dp(8),dp(14),dp(8)); setTextColor(FaarAppearance.contentColorFor(color)); background=android.graphics.drawable.GradientDrawable().apply { setColor(color); cornerRadius=14f * resources.displayMetrics.density }; setOnClickListener { action() } }
+        val b=Button(this).apply { text=value; isAllCaps=false; textSize=14f; minHeight=dp(48); setPadding(dp(14),dp(8),dp(14),dp(8)); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@CollaborationActivity,color,14,accent); setOnClickListener { action() } }
         root.addView(b,LinearLayout.LayoutParams(-1,-2))
     }
     private fun dp(value:Int)=(value*resources.displayMetrics.density).toInt()
