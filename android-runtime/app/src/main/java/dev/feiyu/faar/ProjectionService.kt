@@ -219,6 +219,12 @@ class ProjectionService:Service() {
   manager.createNotificationChannel(NotificationChannel(CHANNEL,"FAAR 屏幕采集",NotificationManager.IMPORTANCE_LOW))
  }
  override fun onDestroy() {
+  // The command bridge is owned by this capture session. Always close it when
+  // projection ends (user stop, OS revocation, encoder failure, or service teardown)
+  // so a stale loopback socket cannot continue accepting paired-agent commands.
+  try { BridgeServer.stop() } catch (error: Exception) {
+   try { AuditLog.record(this, "命令桥接", "停止失败", error.message ?: error.javaClass.simpleName) } catch (_: Exception) { }
+  }
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
   isRunning=false; frameSnapshotAvailable=false; running.set(false); frameBridge?.stop(); frameBridge=null
