@@ -315,6 +315,42 @@ private class FaarArtSurfaceDrawable(
         canvas.drawRoundRect(boundsRect, radius, radius, paint)
         paint.shader = null
 
+        // A restrained material pass gives even the quiet presets real depth:
+        // a soft upper light, a lower falloff and a fine inset rim. Family details
+        // below remain distinctive without reducing text contrast.
+        val materialInset = (boundsRect.width().coerceAtMost(boundsRect.height()) * 0.012f).coerceAtLeast(1f)
+        val highlightAlpha = when (family) {
+            "glass" -> if (dark) 34 else 58
+            "clay" -> if (dark) 28 else 48
+            "paper" -> if (dark) 12 else 20
+            "terminal", "retro" -> if (dark) 18 else 24
+            "oled" -> if (dark) 20 else 12
+            else -> if (dark) 22 else 30
+        }
+        paint.shader = LinearGradient(
+            0f, boundsRect.top, 0f, boundsRect.bottom,
+            intArrayOf(withAlpha(Color.WHITE, highlightAlpha), Color.TRANSPARENT,
+                withAlpha(Color.BLACK, if (dark) 34 else 15)),
+            floatArrayOf(0f, 0.58f, 1f), Shader.TileMode.CLAMP
+        )
+        canvas.drawRoundRect(
+            boundsRect.left + materialInset, boundsRect.top + materialInset,
+            boundsRect.right - materialInset, boundsRect.bottom - materialInset,
+            (radius - materialInset).coerceAtLeast(0f),
+            (radius - materialInset).coerceAtLeast(0f), paint
+        )
+        paint.shader = null
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = if (family == "glass" || family == "clay") 1.35f else 0.8f
+        paint.color = withAlpha(Color.WHITE, if (dark) 24 else 62)
+        canvas.drawRoundRect(
+            boundsRect.left + materialInset, boundsRect.top + materialInset,
+            boundsRect.right - materialInset, boundsRect.bottom - materialInset,
+            (radius - materialInset).coerceAtLeast(0f),
+            (radius - materialInset).coerceAtLeast(0f), paint
+        )
+        paint.style = Paint.Style.FILL
+
         val unit = (boundsRect.width().coerceAtMost(boundsRect.height()) / 18f).coerceAtLeast(3f)
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = when (family) { "retro" -> 2.2f; "clay" -> 1.8f; else -> 1f }
