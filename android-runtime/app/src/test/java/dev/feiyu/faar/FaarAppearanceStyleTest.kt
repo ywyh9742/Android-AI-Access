@@ -152,4 +152,53 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun textContrastCoversEveryGradientStopForAllEightStyles() {
+        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val fill = FaarAppearance.surfaceFor(style, dark)
+                val accent = FaarAppearance.accentFor(style, dark, fill)
+                val root = android.widget.LinearLayout(context).apply {
+                    background = FaarAppearance.artSurface(context, style, fill, style.radiusDp, accent, dark)
+                }
+                val text = TextView(context).apply {
+                    setTextColor(android.graphics.Color.WHITE)
+                    text = style.title
+                }
+                root.addView(text)
+                FaarAppearance.applyTextContrast(root, FaarAppearance.backgroundFor(style, dark))
+                val samples = FaarAppearance.drawableSurfaceColors(root.background, fill)
+                samples.forEach { stop ->
+                    assertTrue(
+                        "${style.id} text contrast below AA in dark=$dark against stop=$stop",
+                        FaarAppearance.contrastRatio(text.currentTextColor, stop) >= 4.5f
+                    )
+                }
+            }
+        }
+    }
+
+    @Test fun transparentNestedTextInheritsAllParentGradientStops() {
+        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        val light = android.graphics.Color.rgb(246, 240, 230)
+        val mid = android.graphics.Color.rgb(220, 205, 184)
+        val root = android.widget.LinearLayout(context).apply {
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(light, mid)
+            )
+        }
+        val child = TextView(context).apply {
+            text = "Readable text"
+            setTextColor(light)
+        }
+        root.addView(child)
+        FaarAppearance.applyTextContrast(root, android.graphics.Color.WHITE)
+        listOf(light, mid).forEach { stop ->
+            assertTrue(
+                FaarAppearance.contrastRatio(child.currentTextColor, stop) >= 4.5f
+            )
+        }
+    }
+
 }
