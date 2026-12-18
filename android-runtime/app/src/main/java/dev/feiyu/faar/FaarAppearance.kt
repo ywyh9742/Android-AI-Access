@@ -188,8 +188,12 @@ object FaarAppearance {
     }
 
     /** Select readable foreground text for a filled control or accent surface. */
-    fun contentColorFor(background: Int): Int =
-        if (Color.luminance(background) >= 0.42f) Color.BLACK else Color.WHITE
+    fun contentColorFor(background: Int): Int {
+        val luminance = Color.luminance(background)
+        val blackContrast = (luminance + 0.05f) / 0.05f
+        val whiteContrast = 1.05f / (luminance + 0.05f)
+        return if (blackContrast >= whiteContrast) Color.BLACK else Color.WHITE
+    }
 
     /**
      * A shared art-direction surface. Every preset keeps the same layout and content,
@@ -199,14 +203,23 @@ object FaarAppearance {
     fun artSurface(context: Context, fill: Int, radiusDp: Int, accentOverride: Int? = null): Drawable {
         val style = selectedStyle(context)
         val palette = resolve(context)
-        return FaarArtSurfaceDrawable(
-            family = style.family,
-            fill = fill,
-            accent = accentOverride ?: palette.accent,
-            radiusPx = radiusDp.coerceAtLeast(0) * context.resources.displayMetrics.density,
-            dark = palette.isDark
-        )
+        return artSurface(context, style, fill, radiusDp, accentOverride ?: palette.accent, palette.isDark)
     }
+
+    fun artSurface(
+        context: Context,
+        style: FaarStyle,
+        fill: Int,
+        radiusDp: Int,
+        accent: Int,
+        dark: Boolean
+    ): Drawable = FaarArtSurfaceDrawable(
+        family = style.family,
+        fill = fill,
+        accent = accent,
+        radiusPx = radiusDp.coerceAtLeast(0) * context.resources.displayMetrics.displayMetrics.density,
+        dark = dark
+    )
 
     fun dialogContext(activity: Activity): Context {
         val palette = resolve(activity)
