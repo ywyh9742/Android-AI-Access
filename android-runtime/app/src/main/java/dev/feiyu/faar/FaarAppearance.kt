@@ -275,6 +275,7 @@ object FaarAppearance {
         is android.graphics.drawable.GradientDrawable ->
             drawable.color?.defaultColor ?: fallback
         is android.graphics.drawable.LayerDrawable -> {
+            // The topmost opaque layer is the visible fill for our button/card surfaces.
             var resolved = fallback
             for (index in drawable.numberOfLayers - 1 downTo 0) {
                 val candidate = drawableSurfaceColor(drawable.getDrawable(index), resolved)
@@ -282,6 +283,12 @@ object FaarAppearance {
             }
             resolved
         }
+        is android.graphics.drawable.RippleDrawable ->
+            drawableSurfaceColor(drawable.getDrawable(0), fallback)
+        is android.graphics.drawable.InsetDrawable ->
+            drawableSurfaceColor(drawable.drawable, fallback)
+        is android.graphics.drawable.StateListDrawable ->
+            drawableSurfaceColor(drawable.current, fallback)
         else -> fallback
     }
 
