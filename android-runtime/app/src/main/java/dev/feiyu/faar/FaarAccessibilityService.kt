@@ -202,7 +202,7 @@ class FaarAccessibilityService:AccessibilityService() {
      } else outcome.get()
     }
     Thread.currentThread().interrupt()
-    if(finalOutcome==GestureDispatchOutcome.UNKNOWN) GestureDispatchOutcome.UNKNOWN else finalOutcome
+    finalOutcome
    }
   }
  }
