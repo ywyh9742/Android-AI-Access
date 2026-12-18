@@ -154,3 +154,7 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - Accessibility gesture dispatch now serializes its final policy check and Android dispatch call with the same monitor. The primary settings page and retained legacy workspace both update paired automation/voice consent under that monitor; voice revocation stops queued speech without destroying the shared TTS engine.
 - This closes the known check-then-act window for paired touch, voice and BLE export at the app boundary. Android-side in-flight gesture behavior and socket revocation timing still need instrumentation/device testing.
 - The retained legacy workspace now displays paired automation/voice switches according to effective master/high-privilege gates and blocks new paired grants until high privilege is unlocked, matching the primary settings page.
+## Final consent-state presentation pass
+
+- The primary settings page now renders each consent switch from its effective state (stored grant plus active FAAR master and high-privilege gates), rather than showing a saved-but-inactive legacy grant as currently allowed.
+- The retained legacy workspace also reflects effective master/high-privilege state and blocks new paired grants while high privilege is locked. All paired consent mutation paths remain serialized with command execution and revocation.
