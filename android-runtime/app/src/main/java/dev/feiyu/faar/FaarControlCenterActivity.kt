@@ -648,7 +648,9 @@ class FaarControlCenterActivity : Activity() {
                         minimumHeight = dp(48)
                         isClickable = true
                         isFocusable = true
-                        background = if (style.id == current.id) rounded(surfaceAlt, 12) else null
+                        background = FaarAppearance.artSurface(
+                            this@FaarControlCenterActivity, style, previewSurface, 12, previewAccent, previewDark
+                        )
                         setOnClickListener {
                             getSharedPreferences("faar_settings", MODE_PRIVATE).edit()
                                 .putString("ui_style", style.id).commit()
@@ -659,22 +661,21 @@ class FaarControlCenterActivity : Activity() {
                             toast("已切换为：${FaarAppearance.styleLabel(style, previewDark)}")
                         }
                     }
-                    val swatches = LinearLayout(this@FaarControlCenterActivity).apply {
-                        orientation = LinearLayout.VERTICAL
+                    val preview = TextView(this@FaarControlCenterActivity).apply {
+                        text = "Aa"
+                        textSize = 15f
+                        typeface = Typeface.DEFAULT_BOLD
                         gravity = Gravity.CENTER
+                        setTextColor(FaarAppearance.contentColorFor(previewAccent))
+                        background = FaarAppearance.artSurface(
+                            this@FaarControlCenterActivity, style, previewAccent, 9, previewAccent, previewDark
+                        )
                     }
-                    swatches.addView(View(this@FaarControlCenterActivity).apply {
-                        background = rounded(previewBackground, 5)
-                    }, LinearLayout.LayoutParams(dp(34), dp(9)))
-                    swatches.addView(View(this@FaarControlCenterActivity).apply {
-                        background = rounded(previewSurface, 5)
-                    }, LinearLayout.LayoutParams(dp(34), dp(9)).apply { topMargin = dp(2) })
-                    swatches.addView(View(this@FaarControlCenterActivity).apply {
-                        background = rounded(previewAccent, 5)
-                    }, LinearLayout.LayoutParams(dp(34), dp(9)).apply { topMargin = dp(2) })
-                    item.addView(swatches)
-                    item.addView(label(FaarAppearance.styleLabel(style, previewDark), 12f, white, style.id == current.id),
-                        LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
+                    item.addView(preview, LinearLayout.LayoutParams(dp(48), dp(36)))
+                    item.addView(label(
+                        FaarAppearance.styleLabel(style, previewDark), 13f,
+                        FaarAppearance.contentColorFor(previewSurface), style.id == current.id
+                    ), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
                     item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 10f,
                         if (style.id == current.id) accent else muted, true))
                     list.addView(item, LinearLayout.LayoutParams(-1, -2))
