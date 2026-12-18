@@ -17,7 +17,10 @@ class FaarAppearanceStyleTest {
         assertTrue(descriptions.all { it.isNotBlank() })
     }
 
-    @Test fun everyThemeHasAStableFallbackForUnknownLegacyIds() {
-        assertEquals(FaarAppearance.styles.first(), FaarAppearance.styles.firstOrNull { it.id == "legacy-unknown" } ?: FaarAppearance.styles.first())
+    @Test fun themesUseTheEightApprovedArtDirections() {
+        assertEquals(
+            setOf("minimal", "paper", "terminal", "glass", "nature", "retro", "clay", "oled"),
+            FaarAppearance.styles.map { it.family }.toSet()
+        )
     }
 }
