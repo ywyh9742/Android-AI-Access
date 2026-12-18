@@ -184,7 +184,7 @@ class MainActivity:Activity() {
    button("查看用户协议",accent) { buildAgreementDocument() }
    button("我已阅读并同意，继续",accent) {
     if (!agreementViewed) {
-     android.app.AlertDialog.Builder(this)
+     android.app.AlertDialog.Builder(this@MainActivity)
       .setTitle("请先阅读用户协议")
       .setMessage("请先点击“查看用户协议”，阅读完毕后返回，再确认同意。")
       .setPositiveButton("知道了", null).show()
