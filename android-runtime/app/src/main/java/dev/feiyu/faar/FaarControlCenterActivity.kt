@@ -706,19 +706,27 @@ class FaarControlCenterActivity : Activity() {
                         )
                     }
                     item.addView(preview, LinearLayout.LayoutParams(dp(48), dp(36)))
+                    val previewBackgrounds = FaarAppearance.drawableSurfaceColors(item.background, previewSurface)
                     val styleText = LinearLayout(this@FaarControlCenterActivity).apply {
                         orientation = LinearLayout.VERTICAL
                         addView(label(
                             FaarAppearance.styleLabel(style, previewDark), 13f,
                             FaarAppearance.contentColorFor(previewSurface), style.id == current.id
-                        ).apply { typeface = FaarAppearance.typefaceFor(style, style.id == current.id) })
+                        ).apply {
+                            setTextColor(FaarAppearance.readableTextColorForSurfaces(
+                                currentTextColor, previewBackgrounds
+                            ))
+                            typeface = FaarAppearance.typefaceFor(style, style.id == current.id)
+                        })
                         addView(label(
                             FaarAppearance.styleDescription(style), 11f,
-                            Color.argb(190,
-                                Color.red(FaarAppearance.contentColorFor(previewSurface)),
-                                Color.green(FaarAppearance.contentColorFor(previewSurface)),
-                                Color.blue(FaarAppearance.contentColorFor(previewSurface)))
-                        ).apply { typeface = FaarAppearance.typefaceFor(style) })
+                            FaarAppearance.contentColorFor(previewSurface)
+                        ).apply {
+                            setTextColor(FaarAppearance.readableTextColorForSurfaces(
+                                currentTextColor, previewBackgrounds
+                            ))
+                            typeface = FaarAppearance.typefaceFor(style)
+                        })
                     }
                     item.addView(styleText, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
                     item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 11f,
