@@ -81,7 +81,7 @@ class FaarHomeActivity : Activity() {
   val bodyWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(body,android.widget.FrameLayout.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,0,blue); setPadding(dp(8),dp(6),dp(8),dp(6)); elevation=dp(10).toFloat() }
+  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue); setPadding(dp(8),dp(5),dp(8),dp(5)) }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62))); setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
@@ -100,7 +100,7 @@ class FaarHomeActivity : Activity() {
   scroll.post { scroll.scrollTo(0,previousScrollY) }
   when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "collaboration"->startActivity(Intent(this,CollaborationActivity::class.java)); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
-   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(37,58,79) else Color.rgb(255,255,255),13,blue) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
+   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
  }
  private fun overview() {
@@ -131,8 +131,9 @@ class FaarHomeActivity : Activity() {
   brand.addView(t("让 AI 安全地理解并操作 Android。",13f,muted).apply{setPadding(0,dp(8),0,0)})
   body.addView(brand,lp().apply{bottomMargin=dp(25)})
 
-  val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,surface,heroEnd)).apply{cornerRadius=dp(22).toFloat();setStroke(dp(1),Color.argb(if(darkAppearance) 72 else 88,Color.red(blue),Color.green(blue),Color.blue(blue)))}}
-  hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",19f,white,true))
+  val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,22,blue)}
+  hero.addView(t("FAAR  /  GETTING STARTED",9f,blue,true).apply{setPadding(0,0,0,dp(8))})
+  hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",22f,white,true))
   hero.addView(t(when(next) {
    1 -> "先启用无障碍服务。经你逐次确认后，FAAR 可读取可访问的界面结构并执行授权交互。"
    2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
@@ -167,7 +168,7 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
-  val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(12),dp(12),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);elevation=dp(1).toFloat();isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);isClickable=true;isFocusable=true;setOnClickListener{click()}}
   val marker=TextView(this).apply{text=if(ready) "✓" else number.toString();textSize=13f;gravity=Gravity.CENTER;setTextColor(if(ready) Color.rgb(91,190,145) else blue);typeface=Typeface.DEFAULT_BOLD;background=rounded(navColor,10)}
   item.addView(marker,LinearLayout.LayoutParams(dp(34),dp(34)))
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),0,dp(6),0)}
@@ -179,8 +180,8 @@ class FaarHomeActivity : Activity() {
  }
  private fun dashboardEntry(title:String,detail:String,target:String) {
   val item=LinearLayout(this).apply {
-   orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(14),dp(12),dp(14))
-   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);elevation=dp(1).toFloat()
+   orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(15),dp(14),dp(15))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue)
    isClickable=true;isFocusable=true;setOnClickListener{show(target)}
   }
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
@@ -581,9 +582,9 @@ class FaarHomeActivity : Activity() {
   blue=palette.accent
   white=palette.text
   muted=palette.muted
-  navColor=if(palette.isDark) Color.rgb(12,20,31) else Color.rgb(232,238,246)
-  heroStart=if(palette.isDark) Color.rgb(35,62,88) else Color.rgb(224,235,248)
-  heroEnd=if(palette.isDark) Color.rgb(17,29,44) else Color.rgb(249,251,254)
+  navColor=if(palette.isDark) Color.rgb(22,27,36) else Color.rgb(235,237,242)
+  heroStart=if(palette.isDark) Color.rgb(30,40,58) else Color.rgb(231,237,249)
+  heroEnd=if(palette.isDark) Color.rgb(22,27,36) else Color.rgb(250,251,253)
  }
  private fun brand(){
   val row=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
@@ -592,7 +593,7 @@ class FaarHomeActivity : Activity() {
   val name=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(11),0,0,0)}
   name.addView(t("FAAR",23f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME  /  01",8f,muted,true))
   row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
-  body.addView(t("ANDROID NATIVE CAPABILITY RUNTIME   /   SYSTEM 01",9f,blue,true).apply{setPadding(0,dp(10),0,dp(2))})
+  body.addView(t("ANDROID NATIVE CAPABILITY RUNTIME",9f,blue,true).apply{setPadding(0,dp(10),0,dp(2))})
   body.addView(t("让 AI 调用 Android 原生能力",27f,white,true).apply{setPadding(0,dp(4),0,dp(7))})
   body.addView(t("将设备感知与系统功能转化为受权限控制的 AI 接口。",12f,muted))
  }
