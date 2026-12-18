@@ -76,23 +76,26 @@ object FaarAppearance {
         FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
     )
 
-    fun typefaceFor(context: Context, bold: Boolean = false): android.graphics.Typeface =
-        typefaceFor(selectedStyle(context), bold)
+    private fun typefaceFamily(style: FaarStyle): String = when (style.family) {
+        "paper" -> "serif"
+        "terminal", "retro" -> "monospace"
+        "nature", "clay" -> "sans-serif-rounded"
+        "glass" -> "sans-serif-light"
+        "oled" -> "sans-serif-medium"
+        else -> "sans-serif"
+    }
 
-    fun typefaceFor(style: FaarStyle, bold: Boolean = false): android.graphics.Typeface {
-        val family = when (style.family) {
-            "paper" -> "serif"
-            "terminal", "retro" -> "monospace"
-            "nature", "clay" -> "sans-serif-rounded"
-            "glass" -> "sans-serif-light"
-            "oled" -> "sans-serif-medium"
-            else -> "sans-serif"
-        }
-        return android.graphics.Typeface.create(
-            family,
+    fun typefaceFor(context: Context, bold: Boolean = false): android.graphics.Typeface =
+        typefaceFor(context, if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+
+    fun typefaceFor(context: Context, textStyle: Int): android.graphics.Typeface =
+        android.graphics.Typeface.create(typefaceFamily(selectedStyle(context)), textStyle)
+
+    fun typefaceFor(style: FaarStyle, bold: Boolean = false): android.graphics.Typeface =
+        android.graphics.Typeface.create(
+            typefaceFamily(style),
             if (bold) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL
         )
-    }
 
     fun styleDescription(style: FaarStyle): String = when (style.family) {
         "instrument" -> "清晰层级 · 克制留白 · 精准强调"
@@ -343,6 +346,8 @@ object FaarAppearance {
     fun applyTextContrast(root: View, inheritedBackground: Int) {
         val effectiveBackground = drawableSurfaceColor(root.background, inheritedBackground)
         if (root is android.widget.TextView) {
+            val existingStyle = root.typeface?.style ?: android.graphics.Typeface.NORMAL
+            root.typeface = typefaceFor(root.context, existingStyle)
             root.setTextColor(readableTextColor(root.currentTextColor, effectiveBackground))
             if (root is android.widget.EditText) {
                 root.setHintTextColor(readableTextColor(root.currentHintTextColor, effectiveBackground))
