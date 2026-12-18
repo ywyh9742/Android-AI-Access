@@ -382,8 +382,13 @@ object FaarAppearance {
         return if (blackWorst >= whiteWorst) Color.BLACK else Color.WHITE
     }
 
-    fun applyTextContrast(root: View, inheritedBackground: Int) {
-        val effectiveBackgrounds = drawableSurfaceColors(root.background, inheritedBackground)
+    fun applyTextContrast(root: View, inheritedBackground: Int) =
+        applyTextContrast(root, listOf(inheritedBackground))
+
+    private fun applyTextContrast(root: View, inheritedBackgrounds: List<Int>) {
+        val fallback = inheritedBackgrounds.firstOrNull() ?: Color.BLACK
+        val effectiveBackgrounds = if (root.background == null) inheritedBackgrounds
+            else drawableSurfaceColors(root.background, fallback)
         if (root is android.widget.TextView) {
             val existingStyle = root.typeface?.style ?: android.graphics.Typeface.NORMAL
             root.typeface = typefaceFor(root.context, existingStyle)
@@ -392,10 +397,9 @@ object FaarAppearance {
                 root.setHintTextColor(readableTextColorForSurfaces(root.currentHintTextColor, effectiveBackgrounds))
             }
         }
-        // Children with transparent backgrounds inherit all possible parent gradient stops.
         if (root is ViewGroup) {
             for (index in 0 until root.childCount) {
-                applyTextContrast(root.getChildAt(index), effectiveBackgrounds.firstOrNull() ?: inheritedBackground)
+                applyTextContrast(root.getChildAt(index), effectiveBackgrounds)
             }
         }
     }
