@@ -126,4 +126,19 @@ class FaarAppearanceStyleTest {
         ) >= 4.5f)
     }
 
+    @Test fun everyPresetUsesNativeDrawableSurfacesInBothColorModes() {
+        val context = RuntimeEnvironment.getApplication<android.app.Application>()
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val surface = FaarAppearance.surfaceFor(style, dark)
+                val drawable = FaarAppearance.artSurface(
+                    context, style, surface, style.radiusDp,
+                    FaarAppearance.accentFor(style, dark, surface), dark
+                )
+                assertTrue("${style.id} must use a native drawable in dark=$dark",
+                    drawable is android.graphics.drawable.GradientDrawable)
+            }
+        }
+    }
+
 }
