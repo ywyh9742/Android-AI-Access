@@ -339,7 +339,7 @@ class FaarHomeActivity : Activity() {
        .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
        .setPositiveButton("允许") { _, _ -> synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() } }
        .setNegativeButton("取消") { _, _ -> button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }
-       .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }.let { it.create().also { dialog -> FaarAppearance.showReadableDialog(dialog) } }
+       .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }.create().also { FaarAppearance.showReadableDialog(it) }
       else synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() }
      }
     }
