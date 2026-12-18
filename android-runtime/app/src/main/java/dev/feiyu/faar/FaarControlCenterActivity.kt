@@ -742,7 +742,7 @@ class FaarControlCenterActivity : Activity() {
                     })
                     list.addView(item, LinearLayout.LayoutParams(-1, -2))
                 }
-                dialog.show()
+                FaarAppearance.showReadableDialog(dialog)
                 dialog.window?.setBackgroundDrawable(rounded(surfaceAlt, 18))
                 dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setTextColor(accent)
                 dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this@FaarControlCenterActivity, 0.92f),
@@ -1062,7 +1062,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun showResponsiveDialog(dialog: android.app.AlertDialog) {
-        dialog.show()
+        FaarAppearance.showReadableDialog(dialog)
         dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
     }
 
