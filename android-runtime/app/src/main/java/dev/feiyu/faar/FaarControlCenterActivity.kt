@@ -235,13 +235,20 @@ class FaarControlCenterActivity : Activity() {
                 gravity = Gravity.CENTER
                 setPadding(0, dp(if (compactHeight) 3 else 5), 0, dp(if (compactHeight) 3 else 5))
                 minimumHeight = dp(48)
-                background = if (selected) rounded(if (FaarAppearance.resolve(this@FaarControlCenterActivity).isDark) Color.rgb(43,53,75) else Color.rgb(229,235,250), 12) else null
+                // Avoid five chunky button tiles: selection is communicated by type,
+                // color and a quiet underline, like a compact native navigation rail.
+                background = null
                 isClickable = true
                 isFocusable = true
                 setOnClickListener { page = key; render() }
             }
             item.addView(label(glyph, 19f, if (selected) accent else muted, true).apply { gravity = Gravity.CENTER })
-            item.addView(label(title, 10f, if (selected) white else muted, selected).apply { gravity = Gravity.CENTER })
+            item.addView(label(title, 10.5f, if (selected) white else muted, selected).apply { gravity = Gravity.CENTER })
+            item.addView(View(this).apply {
+                setBackgroundColor(if (selected) accent else Color.TRANSPARENT)
+            }, LinearLayout.LayoutParams(dp(if (selected) 20 else 8), dp(2)).apply {
+                topMargin = dp(4)
+            })
             nav.addView(item, LinearLayout.LayoutParams(0, -2, 1f).apply {
                 leftMargin = dp(3); rightMargin = dp(3)
             })
