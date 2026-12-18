@@ -187,39 +187,44 @@ class BridgeServer private constructor(private val context: Context) {
                 .put("masterEnabled", masterEnabled())
                 .put("voiceAllowed", voiceAllowed())
                 .put("voiceReady", VoiceOutputEngine.isReady())
-            "speak" -> {
-                if (!voiceAllowed()) return JSONObject().put("ok", false).put("error", "voice_consent_required")
-                val text = request.optString("text").trim()
-                if (text.isEmpty() || text.length > 2000) JSONObject().put("ok", false).put("error", "invalid_text")
-                else {
-                    // Voice consent may be enabled after screen capture starts.
-                    // Lazily initialize TTS so users do not need to restart capture.
-                    if (!VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
-                    if (!VoiceOutputEngine.speak(text)) JSONObject().put("ok", false)
-                        .put("error", if (VoiceOutputEngine.error() == null) "voice_engine_initializing" else "voice_engine_not_ready")
-                        .put("message", VoiceOutputEngine.error() ?: "Android TTS is initializing; retry shortly.")
-                    else JSONObject().put("ok", true).put("action", "speak").put("queued", true)
+            "speak" -> synchronized(PairedAutomationPolicy) {
+                if (!voiceAllowed()) {
+                    JSONObject().put("ok", false).put("error", "voice_consent_required")
+                } else {
+                    val text = request.optString("text").trim()
+                    if (text.isEmpty() || text.length > 2000) JSONObject().put("ok", false).put("error", "invalid_text")
+                    else {
+                        // Serialize the final consent check and queue operation with
+                        // settings revocation so speech cannot start after revocation.
+                        if (!VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
+                        if (!voiceAllowed()) JSONObject().put("ok", false).put("error", "voice_consent_required")
+                        else if (!VoiceOutputEngine.speak(text)) JSONObject().put("ok", false)
+                            .put("error", if (VoiceOutputEngine.error() == null) "voice_engine_initializing" else "voice_engine_not_ready")
+                            .put("message", VoiceOutputEngine.error() ?: "Android TTS is initializing; retry shortly.")
+                        else JSONObject().put("ok", true).put("action", "speak").put("queued", true)
+                    }
                 }
             }
-            "stopSpeech" -> {
-                if (!voiceAllowed()) return JSONObject().put("ok", false).put("error", "voice_consent_required")
-                JSONObject().put("ok", VoiceOutputEngine.stop()).put("action", "stopSpeech")
+            "stopSpeech" -> synchronized(PairedAutomationPolicy) {
+                if (!voiceAllowed()) JSONObject().put("ok", false).put("error", "voice_consent_required")
+                else JSONObject().put("ok", VoiceOutputEngine.stop()).put("action", "stopSpeech")
             }
-            "voiceStatus" -> {
+            "voiceStatus" -> synchronized(PairedAutomationPolicy) {
                 val allowed = voiceAllowed()
                 if (allowed && !VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
                 JSONObject().put("ok", true).put("allowed", allowed)
                     .put("ready", VoiceOutputEngine.isReady()).put("error", VoiceOutputEngine.error())
             }
-            "bluetoothSnapshot" -> {
+            "bluetoothSnapshot" -> synchronized(PairedAutomationPolicy) {
                 if (!bluetoothExportAllowed()) {
-                    return JSONObject().put("ok", false).put("error", "bluetooth_export_consent_required")
+                    JSONObject().put("ok", false).put("error", "bluetooth_export_consent_required")
                         .put("message", "Enable FAAR high-privilege mode and explicitly allow paired-agent Bluetooth observation export in FAAR > Settings.")
+                } else {
+                    val snapshot = BleSessionController.snapshot(20)
+                    JSONObject().put("ok", true).put("action", "bluetoothSnapshot")
+                        .put("snapshot", snapshot)
+                        .put("readOnly", true)
                 }
-                val snapshot = BleSessionController.snapshot(20)
-                JSONObject().put("ok", true).put("action", "bluetoothSnapshot")
-                    .put("snapshot", snapshot)
-                    .put("readOnly", true)
             }
             "tap" -> {
                 automationBlockReason()?.let { reason ->
