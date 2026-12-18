@@ -288,12 +288,12 @@ class FaarHomeActivity : Activity() {
      android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
       .setTitle("启用配对客户端自动控制？")
       .setMessage("启用后，任何持有当前配对密钥的本机客户端都可以通过 FAAR 无障碍服务点击和滑动屏幕。请确保密钥未泄露，并在不需要时关闭。")
-      .setPositiveButton("启用") { _, _ -> prefs.edit().putBoolean("allow_paired_automation",true).apply() }
-      .setNegativeButton("暂不开启") { _, _ -> button.isChecked=false; prefs.edit().putBoolean("allow_paired_automation",false).apply() }
-      .setOnCancelListener { button.isChecked=false; prefs.edit().putBoolean("allow_paired_automation",false).apply() }
+      .setPositiveButton("启用") { _, _ -> synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",true).apply() } }
+      .setNegativeButton("暂不开启") { _, _ -> button.isChecked=false; synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() } }
+      .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() } }
       .show()
     } else {
-     prefs.edit().putBoolean("allow_paired_automation",false).apply()
+     synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() }
     }
    }
   }
@@ -321,10 +321,10 @@ class FaarHomeActivity : Activity() {
       if(checked) android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
        .setTitle("允许 Agent 通过手机说话？")
        .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
-       .setPositiveButton("允许") { _, _ -> voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() }
-       .setNegativeButton("取消") { _, _ -> button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }
-       .setOnCancelListener { button.isChecked=false; voicePrefs.edit().putBoolean("allow_paired_voice",false).apply() }.show()
-      else voicePrefs.edit().putBoolean("allow_paired_voice",false).apply()
+       .setPositiveButton("允许") { _, _ -> synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() } }
+       .setNegativeButton("取消") { _, _ -> button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }
+       .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }.show()
+      else synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() }
      }
     }
     body.addView(pairedVoice,lp().apply{topMargin=dp(8)})
