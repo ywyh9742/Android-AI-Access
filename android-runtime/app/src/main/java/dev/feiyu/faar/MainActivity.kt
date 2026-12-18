@@ -184,10 +184,10 @@ class MainActivity:Activity() {
    button("查看用户协议",accent) { buildAgreementDocument() }
    button("我已阅读并同意，继续",accent) {
     if (!agreementViewed) {
-     android.app.AlertDialog.Builder(this@MainActivity)
+     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
       .setTitle("请先阅读用户协议")
       .setMessage("请先点击“查看用户协议”，阅读完毕后返回，再确认同意。")
-      .setPositiveButton("知道了", null).show()
+      .setPositiveButton("知道了", null).create().also { FaarAppearance.showReadableDialog(it) }
     } else {
      acceptAgreementAndContinue()
     }
@@ -204,10 +204,10 @@ class MainActivity:Activity() {
  }
  private fun acceptAgreementAndContinue() {
   if (!agreementViewed) {
-   android.app.AlertDialog.Builder(this)
+   android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
     .setTitle("请先阅读用户协议")
     .setMessage("请先打开并阅读用户协议，再确认同意。")
-    .setPositiveButton("知道了", null).show()
+    .setPositiveButton("知道了", null).create().also { FaarAppearance.showReadableDialog(it) }
    return
   }
   getSharedPreferences("faar_legal",Context.MODE_PRIVATE).edit()
@@ -588,7 +588,7 @@ class MainActivity:Activity() {
              .setTitle(title)
              .setItems(models.toTypedArray()) { _, selected -> model.setText(models[selected]) }
              .setMessage(catalog.error?.let { "本次刷新失败，以下为上次成功的模型列表：$it" })
-             .setNegativeButton("关闭",null).show()
+             .setNegativeButton("关闭",null).create().also { FaarAppearance.showReadableDialog(it) }
            }
           }
          }
