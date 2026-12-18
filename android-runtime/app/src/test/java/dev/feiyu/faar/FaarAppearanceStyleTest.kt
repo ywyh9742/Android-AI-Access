@@ -201,6 +201,42 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun translucentSurfaceBackgroundIsCompositedOverItsParentBeforeContrastCheck() {
+        val white = android.graphics.Color.WHITE
+        val translucentBlack = android.graphics.Color.argb(128, 0, 0, 0)
+        val visibleSurface = FaarAppearance.drawableSurfaceColors(
+            android.graphics.drawable.ColorDrawable(translucentBlack),
+            white
+        ).single()
+        assertEquals(android.graphics.Color.rgb(127, 127, 127), visibleSurface)
+        val corrected = FaarAppearance.readableTextColorForSurfaces(
+            android.graphics.Color.BLACK,
+            listOf(visibleSurface)
+        )
+        assertEquals(android.graphics.Color.BLACK, corrected)
+        assertTrue(FaarAppearance.contrastRatio(corrected, visibleSurface) >= 4.5f)
+    }
+
+    @Test fun translucentGradientLayerIsCompositedOverTheLayerBelowIt() {
+        val white = android.graphics.Color.WHITE
+        val translucentGradient = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+            intArrayOf(
+                android.graphics.Color.argb(128, 0, 0, 0),
+                android.graphics.Color.argb(128, 0, 0, 0)
+            )
+        )
+        val layered = android.graphics.drawable.LayerDrawable(
+            arrayOf(android.graphics.drawable.ColorDrawable(white), translucentGradient)
+        )
+        val visible = FaarAppearance.drawableSurfaceColors(layered, android.graphics.Color.BLACK)
+        assertTrue(visible.isNotEmpty())
+        visible.forEach { surface ->
+            assertEquals(android.graphics.Color.rgb(127, 127, 127), surface)
+            assertTrue(FaarAppearance.contrastRatio(android.graphics.Color.BLACK, surface) >= 4.5f)
+        }
+    }
+
     @Test fun dialogWindowContrastIsCorrectedAfterTheDialogIsShown() {
         val activity = org.robolectric.Robolectric
             .buildActivity(android.app.Activity::class.java)
