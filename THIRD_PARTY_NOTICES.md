@@ -37,3 +37,18 @@ AndroidX, Kotlin and Android Gradle Plugin transitive components retain their ow
 - Google ML Kit is a no-cost SDK under Google's terms, not a blanket open-source grant. Its use is subject to those terms and applicable privacy-disclosure obligations.
 - Hosted model APIs are separate services and may charge for inference. Open-source server software does not make every model weight free for commercial use.
 - No third-party tool can guarantee that a reverse-engineered device protocol, firmware, app, logo, trademark or captured data is free of third-party rights. Only analyze devices and applications that the operator owns or is authorized to inspect; obtain permission before redistributing device-specific protocol definitions or vendor materials.
+
+## Visual asset sources approved for FAAR UI
+
+The following libraries are approved sources for future packaged visual materials. Their assets are not yet bundled in the Android APK; each selected file must be recorded with its exact source page, asset identifier, license, and checksum before inclusion.
+
+| Source | Asset scope | License | Commercial use / attribution |
+|---|---|---|---|
+| [Poly Haven](https://polyhaven.com/) | PBR surface textures and material maps | CC0 | Commercial use and redistribution permitted; attribution not required. |
+| [ambientCG](https://ambientcg.com/) | Seamless surface textures, PBR maps and material previews | CC0 1.0 Universal | Commercial use and redistribution permitted; attribution not required. |
+
+Official license references:
+- Poly Haven: https://polyhaven.com/license
+- ambientCG: https://docs.ambientcg.com/license/
+
+Do not treat website logos, site branding, creator profile images, or unrelated preview artwork as covered by the asset license. Only the specific downloadable asset files are eligible. Prefer locally packaged, optimized assets over runtime downloads so the UI remains available offline and builds remain reproducible.
