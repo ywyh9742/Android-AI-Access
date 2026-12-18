@@ -364,15 +364,15 @@ object FaarAppearance {
         is ColorDrawable -> listOf(compositeSurfaceColor(drawable.color, fallback))
         is GradientDrawable -> {
             val stops = drawable.colors
-            if (stops.isNullOrEmpty()) {
-                listOf(compositeSurfaceColor(drawable.color?.defaultColor ?: fallback, fallback))
+            if (stops == null || stops.isEmpty()) {
+                listOf(compositeSurfaceColor(drawable.getColor()?.defaultColor ?: fallback, fallback))
             } else {
-                stops.map { compositeSurfaceColor(it, fallback) }
+                stops!!.map { compositeSurfaceColor(it, fallback) }
             }
         }
         is android.graphics.drawable.RippleDrawable -> {
             val content = drawableSurfaceColors(drawable.getDrawable(0), fallback)
-            val ripple = drawable.color?.defaultColor
+            val ripple = drawable.getColor()?.defaultColor
             if (ripple == null) content else content + content.map { compositeSurfaceColor(ripple, it) }
         }
         is LayerDrawable -> {
