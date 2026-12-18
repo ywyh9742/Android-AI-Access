@@ -135,8 +135,19 @@ class FaarAppearanceStyleTest {
                     context, style, surface, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, surface), dark
                 )
-                assertTrue("${style.id} must use a native drawable in dark=$dark",
-                    drawable is android.graphics.drawable.GradientDrawable)
+                assertTrue("${style.id} must use native Android drawables in dark=$dark",
+                    drawable is android.graphics.drawable.GradientDrawable ||
+                        drawable is android.graphics.drawable.LayerDrawable)
+                val label = TextView(context).apply {
+                    setTextColor(android.graphics.Color.WHITE)
+                    background = drawable
+                }
+                FaarAppearance.applyTextContrast(
+                    label,
+                    if (dark) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+                )
+                assertTrue("${style.id} text must contrast with its real surface in dark=$dark",
+                    FaarAppearance.contrastRatio(label.currentTextColor, surface) >= 4.5f)
             }
         }
     }
