@@ -638,7 +638,6 @@ class FaarControlCenterActivity : Activity() {
                     .create()
                 val previewDark = FaarAppearance.resolve(this@FaarControlCenterActivity).isDark
                 styles.forEach { style ->
-                    val previewBackground = FaarAppearance.backgroundFor(style, previewDark)
                     val previewSurface = FaarAppearance.surfaceFor(style, previewDark)
                     val previewAccent = FaarAppearance.accentFor(style, previewDark, previewSurface)
                     val item = LinearLayout(this@FaarControlCenterActivity).apply {
