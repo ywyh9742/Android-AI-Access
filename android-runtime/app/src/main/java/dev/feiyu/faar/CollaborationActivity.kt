@@ -43,7 +43,7 @@ class CollaborationActivity : Activity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var firstRoundTimeout: Runnable? = null
     private var reviewTimeout: Runnable? = null
-    private val activeConnections = ConcurrentHashMap.newKeySet<HttpURLConnection>()
+    private val activeConnections = ConcurrentHashMap<String, HttpURLConnection>()
     @Volatile private var destroyed = false
     private lateinit var root: LinearLayout
     private lateinit var task: EditText
@@ -164,7 +164,9 @@ class CollaborationActivity : Activity() {
         if (selected.size < 2) { toast("至少选择两个已配置模型"); return }
         if (selected.size > MAX_PARTICIPANTS) { toast("单次最多选择 $MAX_PARTICIPANTS 个模型，避免并发费用失控"); return }
 
+        val previousSessionId = activeSessionId
         activeSessionId = UUID.randomUUID().toString()
+        if (previousSessionId != null) cancelSessionConnections(previousSessionId)
         activePrompt = prompt
         activeSelected = selected
         activeStage = "FIRST_ROUND"
@@ -194,8 +196,8 @@ class CollaborationActivity : Activity() {
                 if (outputs.replace(id, inFlightMarker, FIRST_TIMEOUT)) {
                     try { AuditLog.record(this, "模型交叉验证", "第一轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
+                cancelRequestConnection(callSessionId, "first", id)
             }
-            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
             persistSession()
             if (reviewStarted.compareAndSet(false, true)) beginReview(selected, prompt)
         }
@@ -206,7 +208,7 @@ class CollaborationActivity : Activity() {
         if (pending.isNotEmpty()) persistSession()
         pending.forEach { id ->
             worker.execute {
-                val result = try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt)) }
+                val result = try { callModel(provider(id), CollaborationEvidence.firstRoundPrompt(prompt), callSessionId, "first", id) }
                     catch (e: Exception) { if (e is java.io.IOException) "调用失败：" + AiRequestFailureClassifier.networkMessage(e) else "调用失败：${e.message ?: "未知错误"}" }
                 val normalized = if (result.startsWith("调用失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = outputs.replace(id, inFlightMarker, normalized)
@@ -268,8 +270,8 @@ class CollaborationActivity : Activity() {
                 if (reviewOutputs.replace(id, reviewInFlightMarker, REVIEW_TIMEOUT)) {
                     try { AuditLog.record(this, "模型交叉验证", "第二轮模型任务", "UNKNOWN_OUTCOME", "provider=$id; deadline=120s; no automatic replay") } catch (_: Exception) { }
                 }
+                cancelRequestConnection(callSessionId, "review", id)
             }
-            activeConnections.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
             persistSession()
             if (reviewParticipants.all { providerId -> reviewOutputs[providerId]?.let { !isInFlight(it) } == true } && reviewFinished.compareAndSet(false, true)) {
                 finishReview(first, usable.size, reviewParticipants, partial = true)
@@ -285,7 +287,7 @@ class CollaborationActivity : Activity() {
                     "【${providerName(it.key)}】\n${it.value}"
                 }
                 val reviewPrompt = CollaborationEvidence.reviewPrompt(prompt, others)
-                val result = try { callModel(provider(id), reviewPrompt) }
+                val result = try { callModel(provider(id), reviewPrompt, callSessionId, "review", id) }
                     catch (e: Exception) { if (e is java.io.IOException) "交叉讨论失败：" + AiRequestFailureClassifier.networkMessage(e) else "交叉讨论失败：${e.message ?: "未知错误"}" }
                 val handoff = if (result.startsWith("交叉讨论失败：")) result else CollaborationEvidence.normalizeResponse(result)
                 val accepted = reviewOutputs.replace(id, reviewInFlightMarker, handoff)
@@ -393,14 +395,37 @@ class CollaborationActivity : Activity() {
         }
     }
 
+    private fun requestKey(sessionId:String,phase:String,providerId:String) = "$sessionId|$phase|$providerId"
+
+    private fun isRequestActive(sessionId:String,phase:String,providerId:String):Boolean {
+        if (destroyed || isFinishing || isDestroyed || activeSessionId != sessionId) return false
+        val marker = if (phase == "first") outputs[providerId] else if (phase == "review") reviewOutputs[providerId] else null
+        val expected = if (phase == "first") FIRST_IN_FLIGHT + sessionId else REVIEW_IN_FLIGHT + sessionId
+        return marker == expected
+    }
+
+    private fun cancelRequestConnection(sessionId:String,phase:String,providerId:String) {
+        val key = requestKey(sessionId,phase,providerId)
+        activeConnections.remove(key)?.let { try { it.disconnect() } catch (_: Exception) { } }
+    }
+
+    private fun cancelSessionConnections(sessionId:String) {
+        val prefix = "$sessionId|"
+        activeConnections.entries.toList().filter { it.key.startsWith(prefix) }.forEach { entry ->
+            if (activeConnections.remove(entry.key,entry.value)) {
+                try { entry.value.disconnect() } catch (_: Exception) { }
+            }
+        }
+    }
+
     private fun provider(id:String):Provider {
         val p=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
         return Provider(id,providerName(id),p.getString(id+"_base","") ?: "",p.getString(id+"_model","") ?: "",AiProviderStore.get(this,id))
     }
     private fun providerName(id:String)=mapOf("deepseek" to "DeepSeek","qwen" to "Qwen","baidu" to "百度千帆","zhipu" to "GLM","moonshot" to "Kimi","siliconflow" to "SiliconFlow","volcengine" to "火山引擎","tencent" to "腾讯混元","openai" to "OpenAI","anthropic" to "Claude","gemini" to "Gemini","custom" to "自定义模型")[id] ?: id
 
-    private fun callModel(p:Provider,prompt:String):String {
-        if (destroyed || isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
+    private fun callModel(p:Provider,prompt:String,sessionId:String,phase:String,providerId:String):String {
+        if (!isRequestActive(sessionId, phase, providerId) || Thread.currentThread().isInterrupted) {
             throw InterruptedException("Collaboration cancelled")
         }
         val parsedBase=try { URL(p.base.trim()) } catch (_:Exception) { throw IllegalArgumentException("API 地址无效") }
@@ -430,11 +455,12 @@ class CollaborationActivity : Activity() {
                 else -> if (p.key.isNotBlank()) setRequestProperty("Authorization","Bearer ${p.key}")
             }
         }
-        activeConnections.add(conn)
-        if (destroyed || isFinishing || isDestroyed || Thread.currentThread().isInterrupted) {
-            activeConnections.remove(conn)
+        val requestKey = requestKey(sessionId, phase, providerId)
+        activeConnections[requestKey] = conn
+        if (!isRequestActive(sessionId, phase, providerId) || Thread.currentThread().isInterrupted) {
+            activeConnections.remove(requestKey, conn)
             conn.disconnect()
-            throw InterruptedException("Collaboration cancelled")
+            throw InterruptedException("Collaboration request expired before dispatch")
         }
         val body = when {
             anthropic -> JSONObject()
@@ -500,7 +526,7 @@ class CollaborationActivity : Activity() {
                     .optString("content","（模型未返回文本）")
             }
         } finally {
-            activeConnections.remove(conn)
+            activeConnections.remove(requestKey, conn)
             conn.disconnect()
         }
     }
@@ -535,7 +561,8 @@ class CollaborationActivity : Activity() {
         reviewTimeout?.let(mainHandler::removeCallbacks)
         firstRoundTimeout = null
         reviewTimeout = null
-        activeConnections.toList().forEach { it.disconnect() }
+        activeConnections.values.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
+        activeConnections.clear()
         activeConnections.clear()
         worker.shutdownNow()
         super.onDestroy()
