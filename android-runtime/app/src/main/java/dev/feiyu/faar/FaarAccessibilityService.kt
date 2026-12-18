@@ -192,7 +192,7 @@ class FaarAccessibilityService:AccessibilityService() {
        GestureDispatchOutcome.NOT_DISPATCHED
       } else outcome.get()
      }
-     if(finalOutcome==GestureDispatchOutcome.UNKNOWN) GestureDispatchOutcome.UNKNOWN else finalOutcome
+     finalOutcome
     }
    } catch(_:InterruptedException) {
     val finalOutcome=synchronized(dispatchLock) {
