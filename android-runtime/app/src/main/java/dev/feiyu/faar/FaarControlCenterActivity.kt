@@ -823,7 +823,9 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun consentRow(title: String, detail: String, key: String, prefs: android.content.SharedPreferences) {
-        val allowed = prefs.getBoolean(key, false)
+        val allowed = prefs.getBoolean(key, false) &&
+            prefs.getBoolean("runtime_master_enabled", false) &&
+            prefs.getBoolean("high_privilege_mode", false)
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(10))
