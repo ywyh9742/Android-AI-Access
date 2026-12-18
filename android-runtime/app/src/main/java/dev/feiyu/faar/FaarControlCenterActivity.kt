@@ -676,8 +676,11 @@ class FaarControlCenterActivity : Activity() {
                         FaarAppearance.styleLabel(style, previewDark), 13f,
                         FaarAppearance.contentColorFor(previewSurface), style.id == current.id
                     ), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
-                    item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 10f,
-                        if (style.id == current.id) accent else muted, true))
+                    item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 11f,
+                        if (style.id == current.id) previewAccent else Color.argb(190,
+                            Color.red(FaarAppearance.contentColorFor(previewSurface)),
+                            Color.green(FaarAppearance.contentColorFor(previewSurface)),
+                            Color.blue(FaarAppearance.contentColorFor(previewSurface))), true))
                     list.addView(item, LinearLayout.LayoutParams(-1, -2))
                 }
                 dialog.show()
