@@ -672,10 +672,21 @@ class FaarControlCenterActivity : Activity() {
                         )
                     }
                     item.addView(preview, LinearLayout.LayoutParams(dp(48), dp(36)))
-                    item.addView(label(
-                        FaarAppearance.styleLabel(style, previewDark), 13f,
-                        FaarAppearance.contentColorFor(previewSurface), style.id == current.id
-                    ), LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
+                    val styleText = LinearLayout(this@FaarControlCenterActivity).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(label(
+                            FaarAppearance.styleLabel(style, previewDark), 13f,
+                            FaarAppearance.contentColorFor(previewSurface), style.id == current.id
+                        ))
+                        addView(label(
+                            FaarAppearance.styleDescription(style), 11f,
+                            Color.argb(190,
+                                Color.red(FaarAppearance.contentColorFor(previewSurface)),
+                                Color.green(FaarAppearance.contentColorFor(previewSurface)),
+                                Color.blue(FaarAppearance.contentColorFor(previewSurface)))
+                        ))
+                    }
+                    item.addView(styleText, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
                     item.addView(label(if (style.id == current.id) "✓ 当前" else "预览", 11f,
                         if (style.id == current.id) previewAccent else Color.argb(190,
                             Color.red(FaarAppearance.contentColorFor(previewSurface)),
@@ -692,6 +703,7 @@ class FaarControlCenterActivity : Activity() {
         }
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label(FaarAppearance.styleLabel(current, FaarAppearance.resolve(this).isDark), 13f, white, true))
+        labels.addView(label(FaarAppearance.styleDescription(current), 11f, muted))
         labels.addView(label("8 种视觉主题 · 统一布局与交互", 10f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         val currentDark = FaarAppearance.resolve(this).isDark
