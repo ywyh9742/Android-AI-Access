@@ -26,6 +26,9 @@ class BridgeServer private constructor(private val context: Context) {
             if (instance?.running?.get() == true) return
             val server = BridgeServer(context.applicationContext)
             try {
+                // Validate the encrypted pairing credential before opening a
+                // listener that would otherwise accept clients but reject every request.
+                PairingStore.token(context.applicationContext)
                 if (server.voiceAllowed()) {
                     try { VoiceOutputEngine.initialize(context.applicationContext) }
                     catch (error: Exception) {
