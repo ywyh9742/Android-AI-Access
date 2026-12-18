@@ -431,6 +431,10 @@ object FaarAppearance {
      * do not cover AlertDialog windows, which otherwise keep platform-default text colors. */
     fun showReadableDialog(dialog: android.app.Dialog) {
         dialog.show()
+        applyDialogTextContrast(dialog)
+    }
+
+    fun applyDialogTextContrast(dialog: android.app.Dialog) {
         val window = dialog.window ?: return
         val decor = window.decorView
         val fallback = run {
