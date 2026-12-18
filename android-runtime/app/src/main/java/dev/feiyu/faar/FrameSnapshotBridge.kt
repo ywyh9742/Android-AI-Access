@@ -89,6 +89,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     @Synchronized
     fun configure(format: MediaFormat) {
         if (!running.get() || decoder != null) return
+        var candidate: MediaCodec? = null
         try {
             val decoderFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
             for (key in listOf("csd-0", "csd-1", "csd-2")) {
@@ -97,14 +98,15 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                     if (source != null) decoderFormat.setByteBuffer(key, source)
                 }
             }
-            decoder = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
-                configure(decoderFormat, imageReader?.surface, null, 0)
-                start()
-            }
+            candidate = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            candidate.configure(decoderFormat, imageReader?.surface, null, 0)
+            candidate.start()
+            decoder = candidate
             decoderReady = true
         } catch (_: Exception) {
             decoderReady = false
-            try { decoder?.release() } catch (_: Exception) { }
+            try { candidate?.stop() } catch (_: Exception) { }
+            try { candidate?.release() } catch (_: Exception) { }
             decoder = null
         }
     }
