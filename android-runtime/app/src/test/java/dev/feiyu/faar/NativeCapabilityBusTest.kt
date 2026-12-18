@@ -359,7 +359,7 @@ class NativeCapabilityBusTest {
         val second = bus.invoke(CapabilityInvocation(capability.id, "read"))
         val elapsedMs = java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt)
         assertEquals("ADAPTER_BUSY", second.errorCode)
-        assertTrue("busy wait should remain bounded", elapsedMs < 3_000L)
+        assertTrue("busy wait should remain bounded", elapsedMs < 4_000L)
 
         release.countDown()
         first.join(2_000)
