@@ -58,7 +58,9 @@ class FaarControlCenterActivity : Activity() {
         applyImmersiveMode()
         // Adapter discovery may touch Android services and must never block the
         // Activity's main thread. Share the same guard as the manual refresh.
-        if (::content.isInitialized && legalAccepted() && !refreshInProgress) {
+        val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
+            .getBoolean("runtime_master_enabled", false)
+        if (runtimeEnabled && ::content.isInitialized && legalAccepted() && !refreshInProgress) {
             refreshInProgress = true
             try {
                 Thread({
@@ -308,6 +310,14 @@ class FaarControlCenterActivity : Activity() {
 
     private fun nativePanel() {
         section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
+        val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
+            .getBoolean("runtime_master_enabled", false)
+        if (!runtimeEnabled) {
+            content.addView(label("原生数据读取已暂停", 17f, white, true))
+            content.addView(label("运行总开关关闭期间，FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。", 13f, muted))
+            content.addView(label("Android 系统权限仍保留；重新开启总开关后，才可手动刷新设备数据。", 12f, muted))
+            return
+        }
         if (!NativeCapabilityRuntime.isInitialized()) {
             content.addView(label(
                 if (refreshInProgress) "正在初始化原生能力…" else "原生能力尚未初始化，正在准备后台检测…",
@@ -1065,7 +1075,7 @@ class FaarControlCenterActivity : Activity() {
         TextView(this).apply {
             this.text = text
             textSize = size
-            setTextColor(color)
+            setTextColor(FaarAppearance.readableTextColor(color, surface))
             if (bold) typeface = Typeface.DEFAULT_BOLD
             includeFontPadding = true
             setPadding(0, dp(2), 0, dp(2))
