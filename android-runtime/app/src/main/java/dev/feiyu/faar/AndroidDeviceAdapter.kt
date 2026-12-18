@@ -37,14 +37,24 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
     }
 
     override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult = when (invocation.capabilityId) {
-        DEVICE_STATE -> if (invocation.operation == "snapshot") {
-            CapabilityInvocationResult(
-                ExecutionStatus.COMPLETED,
-                "Current Android device state was read.",
-                output = deviceSnapshot(),
-                evidence = listOf("BatteryManager", "PowerManager", "ActivityManager", "ConnectivityManager", "WindowManager")
-            )
-        } else invalid("Device state supports only snapshot.")
+        DEVICE_STATE -> {
+            val enabled = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                .getBoolean("runtime_master_enabled", false)
+            if (!enabled) {
+                CapabilityInvocationResult(
+                    ExecutionStatus.NOT_STARTED,
+                    "FAAR master switch is disabled; device data collection is paused.",
+                    errorCode = "FAAR_MASTER_SWITCH_DISABLED"
+                )
+            } else if (invocation.operation == "snapshot") {
+                CapabilityInvocationResult(
+                    ExecutionStatus.COMPLETED,
+                    "Current Android device state was read.",
+                    output = deviceSnapshot(),
+                    evidence = listOf("BatteryManager", "PowerManager", "ActivityManager", "ConnectivityManager", "WindowManager")
+                )
+            } else invalid("Device state supports only snapshot.")
+        }
         APP_LAUNCH -> launchApp(invocation)
         SETTINGS_INTENT -> openSettings(invocation)
         else -> CapabilityInvocationResult(ExecutionStatus.FAILED, "Unsupported capability.", errorCode = "CAPABILITY_NOT_FOUND")
