@@ -541,7 +541,7 @@ class CollaborationActivity : Activity() {
 
     private fun render(map:Map<String,String>)=map.entries.joinToString("\n\n") { (k,v) -> "【${providerName(k)}】\n$v" }
     private fun addText(value:String,size:Float,color:Int,bold:Boolean=false)=TextView(this).apply {
-        text=value; textSize=size; setTextColor(color); if(bold) setTypeface(typeface,android.graphics.Typeface.BOLD)
+        text=value; textSize=size; setTextColor(color); typeface=FaarAppearance.typefaceFor(this@CollaborationActivity,bold)
         setPadding(0,dp(8),0,dp(8)); root.addView(this)
     }
     private fun addButton(value:String,color:Int,action:()->Unit) {
