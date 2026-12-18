@@ -427,6 +427,22 @@ object FaarAppearance {
         lateinit var listener: android.view.ViewTreeObserver.OnGlobalLayoutListener
     }
 
+    /** Apply the same contrast pass to a Dialog's independent window. Activity decor guards
+     * do not cover AlertDialog windows, which otherwise keep platform-default text colors. */
+    fun showReadableDialog(dialog: android.app.Dialog) {
+        dialog.show()
+        val window = dialog.window ?: return
+        val decor = window.decorView
+        val fallback = run {
+            val value = android.util.TypedValue()
+            if (dialog.context.theme.resolveAttribute(android.R.attr.colorBackground, value, true) &&
+                value.type in android.util.TypedValue.TYPE_FIRST_COLOR_INT..android.util.TypedValue.TYPE_LAST_COLOR_INT
+            ) value.data else resolve(dialog.context).surface
+        }
+        // Post after show() so AlertDialog has installed its message, buttons and custom view.
+        decor.post { applyTextContrast(decor, fallback) }
+    }
+
     fun applyTextContrastWhenLaidOut(activity: Activity, background: Int) {
         val decor = activity.window.decorView
         val guard = (decor.getTag() as? ContrastGuard) ?: ContrastGuard(background).also { created ->
