@@ -18,6 +18,15 @@ class AiProviderPolicyTest {
         assertFalse(AiProviderPolicy.allowsEmptyApiKey("custom", "http://127.0.0.2:11434/v1"))
     }
 
+    @Test fun chatReadinessRequiresEndpointModelAndCredentialsOrLocalOllama() {
+        assertTrue(AiProviderPolicy.isChatReady("deepseek", "https://api.deepseek.com/v1", "deepseek-chat", "secret"))
+        assertTrue(AiProviderPolicy.isChatReady("custom", "http://127.0.0.1:11434/v1", "llama3", ""))
+        assertFalse(AiProviderPolicy.isChatReady("deepseek", "https://api.deepseek.com/v1", "deepseek-chat", ""))
+        assertFalse(AiProviderPolicy.isChatReady("custom", "https://api.example.com/v1", "model-a", ""))
+        assertFalse(AiProviderPolicy.isChatReady("custom", "https://api.example.com/v1", "", "secret"))
+        assertFalse(AiProviderPolicy.isChatReady("custom", "", "model-a", "secret"))
+    }
+
     @Test fun providerTransportAllowsHttpsAndOnlyLocalHttp() {
         AiProviderPolicy.validateEndpoint(URL("https://api.example.com/v1/chat"))
         AiProviderPolicy.validateEndpoint(URL("http://127.0.0.1:11434/v1/chat"))
