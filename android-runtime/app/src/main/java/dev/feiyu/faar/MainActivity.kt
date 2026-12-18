@@ -643,7 +643,7 @@ class MainActivity:Activity() {
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
-  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16)); setBackgroundColor(panel); content() }
+  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(16),dp(16),dp(16),dp(16)); background=FaarAppearance.artSurface(this@MainActivity,panel,16,accent); content() }
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(14) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
