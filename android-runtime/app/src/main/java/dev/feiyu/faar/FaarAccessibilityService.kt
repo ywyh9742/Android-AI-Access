@@ -66,7 +66,17 @@ class FaarAccessibilityService:AccessibilityService() {
        val entry=queue.removeFirst(); val node=entry.first; val index=visited++
        try {
         val bounds=Rect(); node.getBoundsInScreen(bounds)
-        val editable=node.isEditable; val password=node.isPassword || (node.inputType and 0x80)!=0
+        val editable=node.isEditable
+        val inputClass=node.inputType and android.text.InputType.TYPE_MASK_CLASS
+        val inputVariation=node.inputType and android.text.InputType.TYPE_MASK_VARIATION
+        val password=node.isPassword ||
+         (inputClass==android.text.InputType.TYPE_CLASS_TEXT && inputVariation in setOf(
+          android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD,
+          android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+          android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+         )) ||
+         (inputClass==android.text.InputType.TYPE_CLASS_NUMBER &&
+          inputVariation==android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD)
         val item=JSONObject().put("id",index).put("parentId",entry.second).put("depth",entry.third)
          .put("className",node.className?.toString()?.take(100) ?: "")
          .put("packageName",node.packageName?.toString()?.take(120) ?: "")
