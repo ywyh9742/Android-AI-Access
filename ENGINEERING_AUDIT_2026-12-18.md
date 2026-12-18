@@ -86,3 +86,5 @@ No project files, features, pages, CI definitions or old packages were deleted i
 - Attachment staging expiry is now checked immediately before sending, not only when the Activity resumes. This prevents an attachment held in the foreground for more than the 10-minute in-memory TTL from being sent without first being cleared and reselected.
 - Collaboration result labels now map the Anthropic provider to the user-facing name “Claude”.
 - These changes have not yet been run through the Android build or on physical devices.
+
+- **Chat UI smoke-test assertion drift:** the instrumentation test still expected the old “模型设置” label after the UI had been renamed to “模型接入”. Updated the assertion to the current visible label. This is a test-source correction; it has not yet been executed on an emulator.
