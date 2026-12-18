@@ -318,6 +318,13 @@ class FaarControlCenterActivity : Activity() {
             "settings" -> settingsPanel()
             else -> lobbyPanel()
         }
+        // Each render (including async refresh renders) gets one bounded contrast
+        // pass after its complete view hierarchy has been attached.
+        shell.post {
+            if (shell.isAttachedToWindow) {
+                runCatching { FaarAppearance.applyTextContrast(shell, bg) }
+            }
+        }
     }
 
     private fun lobbyPanel() {
