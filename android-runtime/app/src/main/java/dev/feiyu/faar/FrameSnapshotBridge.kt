@@ -132,7 +132,12 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                 d.releaseOutputBuffer(outputIndex, true)
             }
         } catch (_: Exception) {
-            // Snapshot decoding is auxiliary; never interrupt the primary H.264 stream.
+            // A decoder runtime failure invalidates snapshot readiness. Release the
+            // broken auxiliary decoder, but never interrupt the primary H.264 stream.
+            decoderReady = false
+            try { d.stop() } catch (_: Exception) { }
+            try { d.release() } catch (_: Exception) { }
+            if (decoder === d) decoder = null
         }
     }
 
