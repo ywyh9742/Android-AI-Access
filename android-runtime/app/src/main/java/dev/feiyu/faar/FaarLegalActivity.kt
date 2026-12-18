@@ -273,11 +273,8 @@ FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的
             includeFontPadding = true
         }
 
-    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
-        setColor(color)
-        cornerRadius = dp(radius).toFloat()
-        setStroke(dp(1), Color.argb(25, 140, 170, 210))
-    }
+    private fun rounded(color: Int, radius: Int): android.graphics.drawable.Drawable =
+        FaarAppearance.artSurface(this, color, radius)
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
