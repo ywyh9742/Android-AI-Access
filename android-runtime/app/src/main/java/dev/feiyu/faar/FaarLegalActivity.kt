@@ -19,9 +19,23 @@ class FaarLegalActivity : Activity() {
     private var muted = Color.rgb(180, 180, 180)
     private var primary = Color.WHITE
     private fun applyPalette() {
-        val p = FaarAppearance.resolve(this)
-        bg = p.background; panel = p.surface; accent = p.accent; muted = p.muted; primary = p.text
-        FaarAppearance.applyWindow(this, p)
+        try {
+            val p = FaarAppearance.resolve(this)
+            bg = p.background; panel = p.surface; accent = p.accent; muted = p.muted; primary = p.text
+            try { FaarAppearance.applyWindow(this, p) } catch (_: Throwable) {
+                // Keep first-run consent usable if optional window styling fails.
+                try { window.statusBarColor = bg; window.navigationBarColor = bg } catch (_: Throwable) { }
+            }
+        } catch (_: Throwable) {
+            // Consent is the first screen on a fresh install; use a plain,
+            // high-contrast palette rather than letting appearance code block startup.
+            bg = Color.rgb(12, 16, 24)
+            panel = Color.rgb(28, 34, 44)
+            accent = Color.rgb(112, 177, 245)
+            muted = Color.rgb(190, 198, 210)
+            primary = Color.WHITE
+            try { window.statusBarColor = bg; window.navigationBarColor = bg } catch (_: Throwable) { }
+        }
     }
     private val agreementVersion = "4.3.0"
     private var checked = false
