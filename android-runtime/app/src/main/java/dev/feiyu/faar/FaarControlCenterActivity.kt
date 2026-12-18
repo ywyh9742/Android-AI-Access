@@ -761,7 +761,6 @@ class FaarControlCenterActivity : Activity() {
                                     .putBoolean("allow_paired_voice", false)
                                     .putBoolean("allow_paired_ble_export", false)
                                     .apply()
-                                VoiceOutputEngine.shutdown()
                                 render()
                                 toast("高权限模式已解锁；旧授权已重置，请按需逐项重新授权。")
                             } else {
