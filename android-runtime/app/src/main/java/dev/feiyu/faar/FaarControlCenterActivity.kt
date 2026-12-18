@@ -965,9 +965,9 @@ class FaarControlCenterActivity : Activity() {
             isFocusable = true
             setOnClickListener { action() }
         }
-        row.addView(label(title, 14f, white, true))
-        row.addView(label(description, 11f, muted))
-        row.addView(label("打开  →", 10f, accent, true))
+        row.addView(label(title, 16f, white, true))
+        row.addView(label(description, 13f, muted))
+        row.addView(label("打开  →", 12f, accent, true))
         content.addView(row, itemParams())
     }
 
