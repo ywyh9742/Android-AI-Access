@@ -248,7 +248,13 @@ class NativeCapabilityBus(
                 ?: throw IllegalStateException("Capability execution lock is unavailable: $owner")
             Triple(adapter, executionLock, generation)
         }
-        return registration.second.withLock {
+        val acquired = try { registration.second.tryLock(2, TimeUnit.SECONDS) }
+            catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw IllegalStateException("Capability approval was interrupted while waiting for the adapter.")
+            }
+        check(acquired) { "Capability adapter is busy; approval was not started." }
+        return try {
             val stillCurrent = lock.read {
                 generation == registration.third &&
                     owners[safeInvocation.capabilityId] == registration.first.info.id &&
@@ -274,6 +280,8 @@ class NativeCapabilityBus(
                 currentGeneration,
                 Math.addExact(clock(), approvalTtlMs)
             )
+        } finally {
+            registration.second.unlock()
         }
     }
 
@@ -292,13 +300,27 @@ class NativeCapabilityBus(
             ExecutionStatus.FAILED, "Capability is not registered.", errorCode = "CAPABILITY_NOT_FOUND"
         )
 
-        return registration.second.withLock {
+        val acquired = try { registration.second.tryLock(2, TimeUnit.SECONDS) }
+            catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+                return CapabilityInvocationResult(
+                    ExecutionStatus.NOT_STARTED,
+                    "Capability invocation was interrupted while waiting for the adapter.",
+                    errorCode = "ADAPTER_WAIT_INTERRUPTED"
+                )
+            }
+        if (!acquired) return CapabilityInvocationResult(
+            ExecutionStatus.NOT_STARTED,
+            "Capability adapter is busy; no operation was dispatched.",
+            errorCode = "ADAPTER_BUSY"
+        )
+        return try {
             val current = lock.read {
                 generation == registration.third &&
                     owners[safeInvocation.capabilityId] == registration.first.info.id &&
                     adapters[registration.first.info.id] === registration.first
             }
-            if (!current) return@withLock CapabilityInvocationResult(
+            if (!current) return CapabilityInvocationResult(
                 ExecutionStatus.NOT_STARTED,
                 "Capability registry changed before execution; refresh and request approval again.",
                 errorCode = "STALE_CAPABILITY_STATE"
@@ -307,23 +329,23 @@ class NativeCapabilityBus(
             val live = try {
                 registration.first.inspect(safeInvocation.capabilityId)
             } catch (error: SecurityException) {
-                return@withLock CapabilityInvocationResult(
+                return CapabilityInvocationResult(
                     ExecutionStatus.FAILED,
                     "Android denied capability inspection: ${error.message ?: "permission restriction"}.",
                     errorCode = "PLATFORM_SECURITY_EXCEPTION"
                 )
             } catch (error: Exception) {
-                return@withLock CapabilityInvocationResult(
+                return CapabilityInvocationResult(
                     ExecutionStatus.FAILED,
                     error.message ?: "Capability inspection failed.",
                     errorCode = "CAPABILITY_INSPECTION_FAILED"
                 )
-            } ?: return@withLock CapabilityInvocationResult(
+            } ?: return CapabilityInvocationResult(
                 ExecutionStatus.FAILED, "Adapter no longer exposes this capability.", errorCode = "CAPABILITY_GONE"
             )
 
             if (live.id != safeInvocation.capabilityId) {
-                return@withLock CapabilityInvocationResult(
+                return CapabilityInvocationResult(
                     ExecutionStatus.FAILED,
                     "Adapter returned a mismatched capability identity; execution was blocked.",
                     errorCode = "CAPABILITY_IDENTITY_MISMATCH"
@@ -332,7 +354,7 @@ class NativeCapabilityBus(
 
             val error = validationError(live, safeInvocation)
             if (error != null) {
-                return@withLock CapabilityInvocationResult(
+                return CapabilityInvocationResult(
                     ExecutionStatus.NOT_STARTED, error.second, errorCode = error.first
                 )
             }
@@ -341,7 +363,7 @@ class NativeCapabilityBus(
                 if (generation != registration.third ||
                     owners[safeInvocation.capabilityId] != registration.first.info.id) null
                 else generation
-            } ?: return@withLock CapabilityInvocationResult(
+            } ?: return CapabilityInvocationResult(
                 ExecutionStatus.NOT_STARTED,
                 "Capability registry changed during inspection; operation was not dispatched.",
                 errorCode = "STALE_CAPABILITY_STATE"
@@ -354,7 +376,7 @@ class NativeCapabilityBus(
                     approval.fingerprint != fingerprint(safeInvocation, currentGeneration) ||
                     !approval.consume()
                 ) {
-                    return@withLock CapabilityInvocationResult(
+                    return CapabilityInvocationResult(
                         ExecutionStatus.NOT_STARTED,
                         "This exact operation requires a fresh user approval.",
                         errorCode = "APPROVAL_REQUIRED"
@@ -383,6 +405,8 @@ class NativeCapabilityBus(
                     errorCode = "ADAPTER_FAILURE"
                 )
             }
+        } finally {
+            registration.second.unlock()
         }
     }
 
