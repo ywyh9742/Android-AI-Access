@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.ColorDrawable
 import android.view.ViewGroup
 import android.os.Build
@@ -292,7 +293,7 @@ object FaarAppearance {
             "nature" -> GradientDrawable.Orientation.TOP_BOTTOM
             else -> GradientDrawable.Orientation.LEFT_RIGHT
         }
-        return GradientDrawable(orientation, colors).apply {
+        val surfaceDrawable = GradientDrawable(orientation, colors).apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radiusDp.coerceAtLeast(0) * density
             val edge = when (family) {
@@ -308,6 +309,11 @@ object FaarAppearance {
             val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
             setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
         }
+        // Keep the real base fill inspectable so contrast correction sees the control's
+        // actual color instead of inheriting the page canvas behind a gradient.
+        return if (colors.size > 1) {
+            LayerDrawable(arrayOf(ColorDrawable(fill), surfaceDrawable))
+        } else surfaceDrawable
     }
 
     fun dialogContext(activity: Activity): Context {
