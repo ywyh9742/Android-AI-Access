@@ -60,6 +60,24 @@ class FaarAppearanceStyleTest {
         assertTrue(FaarAppearance.contrastRatio(correctedOnDark, darkBackground) >= 4.5f)
     }
 
+    @Test fun instrumentThemeHasDistinctLightAndDarkBrandPalettes() {
+        val style = FaarAppearance.styles.first { it.id == "swiss" }
+        val lightBackground = FaarAppearance.backgroundFor(style, false)
+        val darkBackground = FaarAppearance.backgroundFor(style, true)
+        val lightAccent = FaarAppearance.accentFor(style, false)
+        val darkAccent = FaarAppearance.accentFor(style, true)
+        assertTrue(lightBackground != darkBackground)
+        assertTrue(lightAccent != darkAccent)
+        assertTrue(FaarAppearance.contrastRatio(lightAccent, FaarAppearance.surfaceFor(style, false)) >= 4.5f)
+        assertTrue(FaarAppearance.contrastRatio(darkAccent, FaarAppearance.surfaceFor(style, true)) >= 4.5f)
+    }
+
+    @Test fun readableTextPreservesAccessibleSemanticColors() {
+        val accent = android.graphics.Color.rgb(35, 82, 151)
+        val surface = android.graphics.Color.rgb(252, 253, 255)
+        assertEquals(accent, FaarAppearance.readableTextColor(accent, surface))
+    }
+
     @Test fun filledControlChoosesTheHigherContrastNeutralForeground() {
         val light = android.graphics.Color.rgb(220, 230, 245)
         val dark = android.graphics.Color.rgb(20, 28, 40)
