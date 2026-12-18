@@ -54,24 +54,42 @@ class FaarControlCenterActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        applyAppearance()
-        applyImmersiveMode()
+        super.onCreate()
+        // Keep first-run consent on the simplest window path; optional styling
+        // must never prevent the app from opening.
         if (!legalAccepted()) {
-            startActivity(Intent(this, FaarLegalActivity::class.java))
+            try {
+                startActivity(Intent(this, FaarLegalActivity::class.java))
+            } catch (_: Throwable) {
+                setContentView(TextView(this).apply {
+                    text = "FAAR\n首次使用需要阅读并确认用户协议与隐私说明。"
+                    textSize = 18f
+                    setPadding(32, 48, 32, 48)
+                })
+            }
             finish()
             return
         }
+        safeApplyAppearance()
+        safeApplyImmersiveMode()
         page = intent.getStringExtra("page") ?: "home"
-        render()
+        try { render() } catch (_: Throwable) {
+            setContentView(TextView(this).apply {
+                text = "FAAR 启动遇到界面初始化问题。请重新打开应用或查看启动诊断。"
+                textSize = 16f
+                setPadding(32, 48, 32, 48)
+            })
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        applyAppearance()
-        applyImmersiveMode()
-        if (::content.isInitialized && renderedAppearanceKey != appearanceKey()) {
-            render()
+        if (legalAccepted()) {
+            safeApplyAppearance()
+            safeApplyImmersiveMode()
+        }
+        if (::content.isInitialized && runCatching { renderedAppearanceKey != appearanceKey() }.getOrDefault(false)) {
+            try { render() } catch (_: Throwable) { /* Preserve the last working view. */ }
         }
         // Adapter discovery may touch Android services and must never block the
         // Activity's main thread. Share the same guard as the manual refresh.
@@ -82,9 +100,6 @@ class FaarControlCenterActivity : Activity() {
             try {
                 Thread({
                     try {
-                        // Start the paired command bridge only after the legal gate and
-                        // only when the user has enabled FAAR's runtime master switch.
-                        // A bridge/keystore/TTS startup problem must not block app launch.
                         try {
                             BridgeServer.start(applicationContext)
                         } catch (bridgeError: Exception) {
@@ -103,7 +118,7 @@ class FaarControlCenterActivity : Activity() {
                     } finally {
                         runOnUiThread {
                             refreshInProgress = false
-                            if (!isFinishing && !isDestroyed) render()
+                            if (!isFinishing && !isDestroyed) try { render() } catch (_: Throwable) { }
                         }
                     }
                 }, "FAAR-Capability-Refresh").start()
@@ -113,7 +128,6 @@ class FaarControlCenterActivity : Activity() {
                     AuditLog.record(applicationContext, "原生能力", "生命周期刷新线程", "FAILED",
                         (error.message ?: error.javaClass.simpleName).take(240))
                 } catch (_: Exception) { }
-                if (!isFinishing && !isDestroyed) render()
             }
         }
     }
@@ -122,6 +136,21 @@ class FaarControlCenterActivity : Activity() {
         getSharedPreferences("faar_legal", MODE_PRIVATE).getString("accepted_version", "") == "4.3.0"
 
     private var cardRadiusScale = 1f
+
+    private fun safeApplyAppearance() {
+        try { applyAppearance() } catch (_: Throwable) {
+            // Fall back to a plain high-contrast palette if style resolution fails.
+            bg = Color.rgb(12, 16, 24)
+            surface = Color.rgb(28, 34, 44)
+            surfaceAlt = surface
+            accent = Color.rgb(112, 177, 245)
+            white = Color.WHITE
+            muted = Color.rgb(190, 198, 210)
+            green = Color.rgb(35, 170, 112)
+            cardRadiusScale = 1f
+            try { window.statusBarColor = bg; window.navigationBarColor = bg } catch (_: Throwable) { }
+        }
+    }
 
     private fun applyAppearance() {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
@@ -136,6 +165,18 @@ class FaarControlCenterActivity : Activity() {
         green = palette.success
         cardRadiusScale = if (palette.radiusDp <= 0) 0f else palette.radiusDp / 14f
         FaarAppearance.applyWindow(this, palette)
+    }
+
+    private fun safeApplyImmersiveMode() {
+        try { applyImmersiveMode() } catch (_: Throwable) {
+            // Vendor/system window API failure: recover to ordinary system bars.
+            try {
+                window.setDecorFitsSystemWindows(true)
+                window.insetsController?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                window.statusBarColor = bg
+                window.navigationBarColor = bg
+            } catch (_: Throwable) { }
+        }
     }
 
     private fun applyImmersiveMode() {
