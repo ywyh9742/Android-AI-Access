@@ -68,10 +68,9 @@ object FaarAppearance {
         context.resources.configuration.screenWidthDp >= 600
 
 
-    // Eight curated visual skins share the same component geometry and interaction model.
-    // Presets change only the art direction: palette, surface treatment and accent.
-    // 12 curated theme families. Each family has deliberately paired light/dark
-    // surfaces and accents; text is resolved independently by contrast guard.
+    // Eight curated visual systems share interaction geometry, not visual identity.
+    // Each has a distinct canvas, surface material, accent behavior and signature artwork.
+    // Text contrast is enforced against the actual rendered surface at layout time.
     val styles = listOf(
         FaarStyle("swiss", "瑞士极简", "instrument", Color.rgb(49, 86, 224), 14),
         FaarStyle("japanese-editorial", "纸感编辑", "paper", Color.rgb(151, 83, 48), 8),
@@ -119,35 +118,32 @@ object FaarAppearance {
         return "${style.title} · ${colorName}"
     }
 
-    /** A subtle family-specific canvas tint makes the selected preset visible beyond its accent chip. */
+    /**
+     * Deliberately separated canvases: the eight presets must remain recognizable
+     * at a glance, including in light mode where near-white palettes used to blur together.
+     */
     fun backgroundFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(12, 15, 21) else Color.rgb(245, 246, 248)
-        "paper", "eink" -> if (dark) Color.rgb(22, 21, 19) else Color.rgb(246, 243, 235)
-        "nature" -> if (dark) Color.rgb(15, 24, 21) else Color.rgb(239, 243, 235)
-        "terminal", "oled", "cyberpunk", "hud", "vaporwave", "voice", "retrofuture", "y2k", "kinetic" ->
-            if (dark) Color.rgb(5, 9, 12) else Color.rgb(236, 242, 243)
-        "glass", "aurora", "ai", "cursor" -> if (dark) Color.rgb(12, 17, 29) else Color.rgb(239, 242, 249)
-        "clay", "soft", "tactile" -> if (dark) Color.rgb(27, 23, 21) else Color.rgb(246, 237, 226)
-        "bento", "product", "dimensional", "voxel", "flat", "motion" ->
-            if (dark) Color.rgb(15, 18, 22) else Color.rgb(243, 245, 247)
-        "neobrutal", "vibrant", "memphis", "genz", "retro", "raw" ->
-            if (dark) Color.rgb(20, 19, 18) else Color.rgb(249, 246, 237)
-        else -> if (dark) Color.rgb(12, 15, 18) else Color.rgb(242, 244, 246)
+        "instrument" -> if (dark) Color.rgb(13, 18, 28) else Color.rgb(244, 246, 250)
+        "paper" -> if (dark) Color.rgb(29, 25, 21) else Color.rgb(244, 237, 222)
+        "terminal" -> if (dark) Color.rgb(4, 15, 14) else Color.rgb(222, 237, 232)
+        "glass" -> if (dark) Color.rgb(12, 17, 34) else Color.rgb(230, 236, 250)
+        "nature" -> if (dark) Color.rgb(14, 27, 22) else Color.rgb(231, 239, 228)
+        "retro" -> if (dark) Color.rgb(26, 19, 20) else Color.rgb(244, 230, 216)
+        "clay" -> if (dark) Color.rgb(31, 23, 20) else Color.rgb(244, 225, 210)
+        "oled" -> if (dark) Color.BLACK else Color.rgb(232, 236, 240)
+        else -> if (dark) Color.rgb(13, 18, 28) else Color.rgb(244, 246, 250)
     }
 
     fun surfaceFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(25, 30, 39) else Color.rgb(255, 255, 255)
-        "paper","eink" -> if (dark) Color.rgb(34, 31, 26) else Color.rgb(251, 248, 239)
-        "nature" -> if (dark) Color.rgb(26, 39, 32) else Color.rgb(248, 247, 239)
-        "terminal","oled","cyberpunk","hud","vaporwave","voice","retrofuture","y2k","kinetic" ->
-            if (dark) Color.rgb(11, 17, 20) else Color.rgb(247, 250, 249)
-        "glass","aurora","ai","cursor" -> if (dark) Color.rgb(22, 30, 46) else Color.rgb(249, 250, 253)
-        "clay","soft","tactile" -> if (dark) Color.rgb(43, 35, 30) else Color.rgb(250, 239, 224)
-        "bento","product","dimensional","voxel","flat","motion" ->
-            if (dark) Color.rgb(26, 31, 37) else Color.rgb(251, 252, 253)
-        "neobrutal","vibrant","memphis","genz","retro","raw" ->
-            if (dark) Color.rgb(34, 31, 28) else Color.rgb(255, 252, 243)
-        else -> if (dark) Color.rgb(20, 25, 30) else Color.rgb(250, 251, 252)
+        "instrument" -> if (dark) Color.rgb(25, 32, 45) else Color.WHITE
+        "paper" -> if (dark) Color.rgb(38, 31, 25) else Color.rgb(252, 247, 235)
+        "terminal" -> if (dark) Color.rgb(9, 24, 22) else Color.rgb(241, 249, 245)
+        "glass" -> if (dark) Color.rgb(24, 34, 56) else Color.rgb(247, 249, 255)
+        "nature" -> if (dark) Color.rgb(25, 41, 33) else Color.rgb(246, 249, 239)
+        "retro" -> if (dark) Color.rgb(43, 30, 29) else Color.rgb(255, 244, 230)
+        "clay" -> if (dark) Color.rgb(48, 36, 29) else Color.rgb(251, 237, 222)
+        "oled" -> if (dark) Color.rgb(7, 9, 12) else Color.rgb(247, 249, 251)
+        else -> if (dark) Color.rgb(25, 32, 45) else Color.WHITE
     }
 
     /** Accent used by the UI, adjusted only as much as needed for readable text contrast. */
