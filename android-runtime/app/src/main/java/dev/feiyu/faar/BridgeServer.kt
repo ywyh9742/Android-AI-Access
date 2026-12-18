@@ -228,8 +228,7 @@ class BridgeServer private constructor(private val context: Context) {
                 if (!x.isFinite() || !y.isFinite() || x < 0 || y < 0) {
                     JSONObject().put("ok", false).put("error", "invalid_coordinates")
                 } else {
-                    val ok = FaarAccessibilityService.performTap(x, y)
-                    JSONObject().put("ok", ok).put("action", "tap")
+                    gestureResponse("tap", FaarAccessibilityService.performTapOutcome(x, y))
                 }
             }
             "swipe" -> {
@@ -245,12 +244,22 @@ class BridgeServer private constructor(private val context: Context) {
                 if (listOf(x1, y1, x2, y2).any { !it.isFinite() || it < 0 }) {
                     JSONObject().put("ok", false).put("error", "invalid_coordinates")
                 } else {
-                    val ok = FaarAccessibilityService.performSwipe(x1, y1, x2, y2, duration)
-                    JSONObject().put("ok", ok).put("action", "swipe")
+                    gestureResponse("swipe", FaarAccessibilityService.performSwipeOutcome(x1, y1, x2, y2, duration))
                 }
             }
             else -> JSONObject().put("ok", false).put("error", "unsupported_action")
         }
+    }
+
+    private fun gestureResponse(action: String, outcome: GestureDispatchOutcome): JSONObject = when (outcome) {
+        GestureDispatchOutcome.COMPLETED -> JSONObject().put("ok", true).put("action", action)
+            .put("outcome", "completed")
+        GestureDispatchOutcome.NOT_DISPATCHED -> JSONObject().put("ok", false).put("action", action)
+            .put("error", "gesture_not_dispatched").put("outcome", "not_dispatched").put("retrySafe", true)
+        GestureDispatchOutcome.UNKNOWN -> JSONObject().put("ok", false).put("action", action)
+            .put("error", "gesture_outcome_unknown")
+            .put("message", "Android may have partially or fully applied the gesture. Reconcile the screen before retrying.")
+            .put("outcome", "unknown").put("retrySafe", false)
     }
 
     private fun masterEnabled(): Boolean =
