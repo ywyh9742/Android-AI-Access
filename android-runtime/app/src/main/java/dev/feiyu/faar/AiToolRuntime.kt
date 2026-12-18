@@ -217,7 +217,9 @@ object AiToolRuntime {
                                     resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
                                 } catch (error: Exception) {
                                     try { AuditLog.record(context, "本机 AI", "native_capability_invoke", "FAILED", capabilityId) } catch (_: Exception) { }
-                                    resultJson("NOT_STARTED", error.message ?: "Native capability invocation failed.", JSONObject(), "CAPABILITY_INVOCATION_FAILED")
+                                    val busy = error.message?.contains("adapter is busy", ignoreCase = true) == true
+                                    resultJson("NOT_STARTED", error.message ?: "Native capability invocation failed.", JSONObject(),
+                                        if (busy) "ADAPTER_BUSY" else "CAPABILITY_INVOCATION_FAILED")
                                 }
                             }
                         }
@@ -715,7 +717,7 @@ object AiToolRuntime {
                 detailMessage.contains("not available", true)
             return resultJson("NOT_STARTED", detailMessage, JSONObject(), if (permissionBlocked) "PERMISSION_REQUIRED" else "INVALID_INVOCATION")
         } catch (error: IllegalStateException) {
-            return resultJson("NOT_STARTED", error.message ?: "Permission or capability unavailable.", JSONObject(), "PERMISSION_REQUIRED")
+            return approvalFailure(error, "PERMISSION_REQUIRED")
         }
         try { AuditLog.record(context, "本机 AI", "android_$operation", result.status.name, result.errorCode ?: result.summary) }
         catch (_: Exception) { }
@@ -761,7 +763,7 @@ object AiToolRuntime {
             val approval = bus.approve(invocation)
             bus.invoke(invocation, approval)
         } catch (error: IllegalArgumentException) {
-            return resultJson("NOT_STARTED", error.message ?: "Voice operation is not available.", JSONObject(), "VOICE_CAPABILITY_UNAVAILABLE")
+            return approvalFailure(error, "VOICE_CAPABILITY_UNAVAILABLE")
         } catch (error: IllegalStateException) {
             return resultJson("NOT_STARTED", error.message ?: "Voice operation is not available.", JSONObject(), "VOICE_CAPABILITY_UNAVAILABLE")
         }
@@ -805,6 +807,12 @@ object AiToolRuntime {
         try { AuditLog.record(context, "本机 AI", toolName, result.status.name, result.errorCode ?: result.summary) }
         catch (_: Exception) { }
         return resultJson(result.status.name, result.summary, JSONObject(result.output), result.errorCode)
+    }
+
+    private fun approvalFailure(error: IllegalStateException, fallbackCode: String): JSONObject {
+        val message = error.message ?: "Capability approval is unavailable."
+        val code = if (message.contains("adapter is busy", ignoreCase = true)) "ADAPTER_BUSY" else fallbackCode
+        return resultJson("NOT_STARTED", message, JSONObject(), code)
     }
 
     private fun resultJson(status: String, summary: String, output: JSONObject, errorCode: String? = null) =
