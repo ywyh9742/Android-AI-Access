@@ -462,7 +462,8 @@ class CollaborationActivity : Activity() {
             conn.disconnect()
             throw InterruptedException("Collaboration request expired before dispatch")
         }
-        val body = when {
+        return try {
+            val body = when {
             anthropic -> JSONObject()
                 .put("model", p.model)
                 .put("max_tokens", 1024)
@@ -497,7 +498,6 @@ class CollaborationActivity : Activity() {
                         .put(JSONObject().put("role", "user").put("content", prompt))
                 )
         }
-        return try {
             conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
             val code=conn.responseCode
             val stream=if(code in 200..299) conn.inputStream else conn.errorStream
@@ -562,7 +562,6 @@ class CollaborationActivity : Activity() {
         firstRoundTimeout = null
         reviewTimeout = null
         activeConnections.values.toList().forEach { try { it.disconnect() } catch (_: Exception) { } }
-        activeConnections.clear()
         activeConnections.clear()
         worker.shutdownNow()
         super.onDestroy()
