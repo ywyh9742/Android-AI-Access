@@ -81,14 +81,21 @@ class ProjectionService:Service() {
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
   if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) { stopSelf(); return START_NOT_STICKY }
   if(isRunning) return START_NOT_STICKY
-  val n=Notification.Builder(this,CHANNEL).setContentTitle("FAAR 屏幕视频服务运行中")
-   .setContentText("H.264 18765 · JPEG 帧 18767 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
-  startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-  val code=intent?.getIntExtra(EXTRA_RESULT_CODE,0) ?: 0
-  val data=if(Build.VERSION.SDK_INT>=33) intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
-   else @Suppress("DEPRECATION") (intent?.getParcelableExtra(EXTRA_RESULT_DATA) as? Intent)
-  if(data==null || code==0) { stopSelf(); return START_NOT_STICKY }
   try {
+   // startForeground() can throw on Android 14+ when mediaProjection
+   // foreground-service prerequisites are not satisfied. Keep it inside
+   // this startup boundary so rejection is audited and stopped cleanly.
+   val n=Notification.Builder(this,CHANNEL).setContentTitle("FAAR 屏幕视频服务运行中")
+    .setContentText("H.264 18765 · JPEG 帧 18767 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
+   startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+   val code=intent?.getIntExtra(EXTRA_RESULT_CODE,0) ?: 0
+   val data=if(Build.VERSION.SDK_INT>=33) intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
+    else @Suppress("DEPRECATION") (intent?.getParcelableExtra(EXTRA_RESULT_DATA) as? Intent)
+   if(data==null || code==0) {
+    stopForeground(STOP_FOREGROUND_REMOVE)
+    stopSelf()
+    return START_NOT_STICKY
+   }
    val manager=getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
    projection=manager.getMediaProjection(code,data)
    projection?.registerCallback(object:MediaProjection.Callback() {
@@ -104,7 +111,11 @@ class ProjectionService:Service() {
    }
    isRunning=true
   } catch(error:Exception) {
-   AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName)
+   isRunning=false
+   frameSnapshotAvailable=false
+   running.set(false)
+   try { AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
+   try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
    stopSelf()
   }
   return START_NOT_STICKY
