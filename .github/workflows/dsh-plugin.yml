@@ -3,7 +3,7 @@ name: Build and release FAAR DSH plugin
 on:
   workflow_dispatch:
   push:
-    branches: ['**']
+    branches: [main]
     paths:
       - 'dsh-plugin/**'
       - '.github/workflows/dsh-plugin.yml'
