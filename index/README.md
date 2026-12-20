@@ -30,7 +30,8 @@
 | Android 工程内部结构与测试分类 | [STRUCTURE.md](../development/android/STRUCTURE.md) |
 | 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
-| 历史 APK、构建编号和下载查询 | [release/INDEX.md](../release/INDEX.md) |
+| 正式发行版、维修发行版、APK 与构建追溯 | [release/INDEX.md](../release/INDEX.md) |
+| 维修过程、缺陷原因、修复 Commit 与验证证据 | [修复登记总账](../fixes/REPAIR-LEDGER.md) |
 | 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
 | 当前文件导航 | [完整文件目录](FILE-CATALOG.md) |
 | 配置速查 | [CONFIGURATION-INDEX.md](history/docs/CONFIGURATION-INDEX.md) |
@@ -46,7 +47,7 @@
 | `fixes/` | 工程审计与修复记录 |
 | `index/` | 项目导航、架构、实现状态和管理文档 |
 | `insurance/` | 已归档的重要二进制产物及校验材料 |
-| `release/` | 构建来源记录、版本清单和溯源资料 |
+| `release/` | 正式发行版本与独立维修发行版本；保存版本包、发行配置、构建来源和版本清单。维修过程记录仍归 `fixes/`。 |
 | `trash/` | 暂存保留区，不自动视为可删除内容 |
 
 **工具归类已完成：** Python APK 分析 MCP 服务位于 `tools/android-analysis/androguard-mcp-bridge/`；Node.js 外部客户端位于 `tools/client-integrations/faar-local-client.mjs`。
