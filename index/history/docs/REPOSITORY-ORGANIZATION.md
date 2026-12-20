@@ -8,8 +8,8 @@
 |---|---|---|
 | `development/android/` | 完整 Android 应用开发工程 | Kotlin 源码、资源、Manifest、Gradle、应用测试、Android instrumentation tests、本地构建脚本和工程文档 |
 | `config/` | 仓库级构建与维护配置 | Buildkite、CI Dockerfile、Dependabot 参考副本、Git 忽略规则参考副本 |
-| `tools/` | 独立开发、分析和测试工具 | 当前仅有分类索引；迁移候选见 `tools/README.md` |
-| `experiments/` | 技术研究、实验方案和探索性资料 | 原生能力总线研究、研究工具差异化；另有一个待迁出的独立 APK 分析工具 |
+| `tools/` | 独立开发、分析和测试工具 | APK 静态分析 MCP 服务、Node.js 外部客户端及分类索引 |
+| `experiments/` | 技术研究、实验方案和探索性资料 | 原生能力总线研究、研究工具差异化 |
 | `fixes/` | 工程审计、可靠性问题和修复记录 | 按日期记录的审计及可靠性分析 |
 | `index/` | 项目入口、状态、架构和管理文档 | 当前导航、系统地图、实现状态、历史索引 |
 | `insurance/` | 重要原始产物及完整性证据 | 已归档 APK、机器校验清单、第三方声明 |
@@ -18,12 +18,10 @@
 
 **分类边界：** Android 工程内部包含 Gradle、Manifest 等配置文件，但完整工程仍属于开发工程，不属于 `config/`。独立辅助工具即使服务于 Android，也不等于 Android App 源码。
 
-## 已识别的路径错位（尚未移动）
+## 已完成的路径归类
 
-1. `experiments/development-and-testing/androguard-mcp-bridge/`：Python MCP APK 静态分析服务，含依赖、许可证和测试。职责属于 `tools/android-analysis/`。当前被 `development/android/ci/run-local-validation.sh` 与 `config/.buildkite/pipeline.yml` 调用，移动前必须同步更新这两处及所有文档引用。
-2. `development/android/adapters/faar-local-client.mjs`：Node.js 外部客户端，连接 Android App 的 loopback 视频/帧/命令接口；它不是 Android Gradle 源码，职责更接近 `tools/client-integrations/`。移动前必须核对所有引用和发布/打包入口。
-
-以上只确定目标分类，不代表目标路径已经存在，也不代表文件已经移动。
+1. `tools/android-analysis/androguard-mcp-bridge/`：Python MCP APK 静态分析服务，含依赖、许可证和测试；本地验证脚本与 Buildkite 均已更新到新路径。
+2. `tools/client-integrations/faar-local-client.mjs`：Node.js 外部客户端，连接 Android App 的 loopback 视频/帧/命令接口；它不是 Android Gradle 源码，已从 Android 工程目录独立归类到客户端集成工具。
 
 ## 分支命名
 
