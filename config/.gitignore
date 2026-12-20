@@ -1,3 +1,4 @@
+# Reference copy only. Git reads the repository-root /.gitignore; this file is not an active ignore entry point.
 node_modules/
 *.tgz
 *.log
