@@ -2,7 +2,7 @@
 
 > **用途：** 这是仓库的单一完整目录入口。即使没有此前对话或项目背景，也可以从这里识别 FAAR、按任务找到文档/源码/测试/构建配置/历史产物记录。
 >
-> **扫描基准：** `main` 分支，Git Tree `cc1a7dd0e55621ce412fad6b0a3e0240a526b07a`；GitHub 返回 `truncated=false`，初次递归扫描得到 150 个既有文件；本索引文件随后一并纳入清单，当前共登记 **152 个文件**。本索引只登记 Git 仓库当前可见文件，不代表外部 Buildkite 二进制仍可下载，也不包含未提交到 Git 的本地文件。
+> **扫描基准：** `main` 分支，GitHub 递归文件树返回 `truncated=false`。当前共登记 **156 个文件**，包含新增的 AI 入口与三份索引文档。本索引只登记 Git 仓库当前可见文件，不代表外部 Buildkite 二进制仍可下载，也不包含未提交到 Git 的本地文件。
 
 ## 从零开始：先看这 6 项
 
@@ -333,3 +333,11 @@ APK 静态分析 MCP 工具及测试。
 - [Docs 目录](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/tree/main/docs)
 
 **阅读原则：** README/索引负责定位；技术规范负责解释接口；源码才是实现本身；测试只证明其覆盖范围内的行为；状态文档不能替代测试证据。若索引描述与当前源码不一致，以当前 `main` 文件为准，并更新本索引。新增文件后应同步登记到此索引。
+
+
+### AI 入口与索引
+
+- [`AGENTS.md`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/AGENTS.md) — AI 首次进入仓库时阅读的项目概况与核心规则。
+- [`索引/说明/项目概览.md`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/索引/说明/项目概览.md) — 项目组成、技术边界和核心关系。
+- [`索引/导航/总索引.md`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/索引/导航/总索引.md) — 按任务定位文件的快速导航。
+- [`索引/规范/开发规则.md`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/索引/规范/开发规则.md) — 修改、删除、路径保护和验证规则。
