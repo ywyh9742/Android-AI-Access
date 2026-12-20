@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-21｜R-20261221-006 Manifest 主题资源引用修复** — 修改 `development/android/app/src/main/AndroidManifest.xml`，将不存在的 `@style/Theme.Android AI Access` 改为 `styles.xml` 已定义的 `@style/Theme.FAAR`；根因由 Buildkite #3 的 AAPT 错误确认。源码资源名已交叉核对；修复后构建/APK/测试/Lint/模拟器/实机均待执行。无 APK，未建立维修发行版；Buildkite #3 失败记录保留作审计证据。代码提交：`be80519289a410356e9ac6dd352107948d180728`。详见 `fixes/REPAIR-LEDGER.md`。
+
 - **2026-12-21｜补充维修发行版 APK 交付门槛** — 更新 `index/AGENTS.md`、`index/README.md`、`index/FILE-CATALOG.md`；规定最终没有可确认 APK Artifact 时维修发行版不成立，清理本次维修在 `release/` 的临时版本目录/登记并同步索引；保留 `fixes/` 中真实维修过程、Repair ID、Commit 和失败构建审计证据。仅更新规则，未清理现有文件、未创建版本目录、未生成 APK、未改运行代码。验证：待提交后回读规则和索引。
 
 - **2026-12-21｜确立正式发行版与维修发行版分离规则** — 更新 `index/README.md`、`index/AGENTS.md`、`index/FILE-CATALOG.md`；明确正式版本保留、维修版本独立归档于 `release/repair-version/`、维修过程留在 `fixes/`，并要求发行配置/Commit/构建号/Artifact/SHA-256/验证状态可追溯。仅更新规则与导航，未创建发行目录、未生成 APK、未改运行代码、未删除文件。验证：提交后回读索引与规则，待核对实际链接和新规则一致性。
