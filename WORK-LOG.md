@@ -6,7 +6,11 @@
 
 ## 最近记录
 
-- **2026-12-21｜屏幕接入与视觉回归第一阶段修复** — 在 `fixes/screen-visual-regression-2026-12-21` 分支更新 `ProjectionService.kt`、`FrameSnapshotBridge.kt`、`MainActivity.kt`、`FaarAppearance.kt`、`FaarControlCenterActivity.kt`、`FaarAppearanceStyleTest.kt`，并更新缺陷记录；新增采集状态/错误回传与启动确认轮询、JPEG 解码器初始化/运行时错误反馈，统一页面背景/卡片/字体/圆角，保留 8 个强调色入口并增加一致性回归断言。源码回读核对：启动成功/失败状态、JPEG 解码异常传递、预览错误展示、UI 轮询引用和主题测试断言一致；未执行 Android 构建、单测、Lint、模拟器或 Redmi K80 实机测试。风险：H.264 实际帧、JPEG 首帧和 DSH 客户端接收仍待设备验证；不得视为端到端修复。最新代码提交：`22d274c71e4cdebc4c9b6463eb0a15d26072a6eb`。
+- **2026-12-21｜R-20261221-001 屏幕采集状态与启动反馈** — 修改 `ProjectionService.kt`、`MainActivity.kt`；状态持久化、失败原因回传、重复启动保护、启动确认轮询；源码回读，未执行构建/测试/Lint/模拟器/实机。代码提交：`017bd9bb`、`2a6da761`、`ba8a5bf1`、`115e04ad`、`2365c41a`、`6077ee4b`。状态：待验证。详见 `fixes/REPAIR-LEDGER.md`。
+- **2026-12-21｜R-20261221-002 统一视觉材质与主题行为** — 修改 `FaarAppearance.kt`、`FaarControlCenterActivity.kt`；统一视觉家族，保留 8 种强调色；源码回读，未执行构建/UI 对比/实机验收。代码提交：`f80efb35`、`1bb958f4`、`1fc9768e`、`43b0f5d1`。状态：待逐页验收。详见 `fixes/REPAIR-LEDGER.md`。
+- **2026-12-21｜R-20261221-003 JPEG 快照错误可观测性** — 修改 `FrameSnapshotBridge.kt`、`ProjectionService.kt`、`MainActivity.kt`；透传解码器初始化/运行错误并在预览显示；源码回读，未执行构建/设备故障注入。代码提交：`30d5f6af`、`15135f3e`、`7e429f44`、`c8b513ed`、`a3e412d0`、`8020ba4c`。状态：待实机验证。详见 `fixes/REPAIR-LEDGER.md`。
+- **2026-12-21｜R-20261221-004 视觉一致性回归测试** — 修改 `FaarAppearanceStyleTest.kt`；增加统一视觉家族、背景/表面/圆角/强调色断言；源码回读，JUnit/Robolectric 未执行。代码提交：`c5919da1`、`1b886642`、`21de1c3a`。状态：测试待运行。详见 `fixes/REPAIR-LEDGER.md`。
+- **2026-12-21｜R-20261221-005 屏幕状态代码格式整理** — 修改 `ProjectionService.kt`，只整理缩进、不改变功能；源码回读，未编译。提交：`22d274c7`。详见 `fixes/REPAIR-LEDGER.md`。
 
 - **2026-12-21｜屏幕接入与视觉回归首轮审查** — 新增 `fixes/SCREEN_AND_VISUAL_REGRESSION_2026-12-21.md`；确认视觉系统存在多套风格并行、全局对比度修正可能覆盖语义色；确认屏幕服务启动后立即提示成功、未等待服务确认，真实采集失败根因仍待设备日志。未改运行代码、未删除文件。验证：只读核对 main 源码/Manifest/状态文档；未执行 Android 构建、单测、Lint、模拟器或实机测试。待办：补齐服务状态反馈并实测 H.264/JPEG 两条链路。审查记录提交：`87eab033e92a4a6096f63dab48f2963a0438987c`。
 - **2026-12-21｜建立统一 AI 入口** — 新增 `AI-START-HERE.md`；更新根 README、index 导航、工作规则和两份文件索引。验证：入口与索引核对、完整 Git tree 未截断；未执行 Android 构建/测试/Lint/实机验证。提交：`677f8a0a913d04df5cf3079e5f9f852aebd4093b`。
