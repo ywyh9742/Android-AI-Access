@@ -2,7 +2,7 @@
 
 > **项目入口：先看这里。** Android AI Access 是将 Android 原生能力通过受控接口提供给 AI 使用的 Android 项目。本文档是仓库导航；功能是否完成，以实现状态文档和实际测试证据为准。
 
-> **AI 首次进入仓库：先读 [AGENTS.md](AGENTS.md)。** 项目概览、文件定位和开发规则分别见 [索引/说明](history/index/说明/项目概览.md)、[索引/导航](history/index/导航/总索引.md)、[索引/规范](history/index/规范/开发规则.md)。
+> **AI 首次进入仓库：先读 [AGENTS.md](AGENTS.md)。** 项目概览、文件定位和开发规则分别见 [索引/说明](history/index/overview/project-overview.md)、[索引/导航](history/index/navigation/master-index.md)、[索引/规范](history/index/standards/development-rules.md)。
 
 ## 快速导航
 
