@@ -4,7 +4,7 @@
 
 - 仓库：`ywyh9742/Android-AI-Access`
 - 核验规则：文件数量与路径以每次更新时重新读取的 `main` Git tree 为准，不把固定 tree SHA 当作永久基准。
-- Git tree：192 项（包含目录节点）；文件：144 项
+- Git tree：189 项（包含目录节点）；文件：143 项；目录：46 项
 - 二进制文件仅登记路径、类别和关联元数据，不把二进制内容伪装成可读源码。
 
 ## 按任务查找
@@ -55,14 +55,6 @@
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
 - `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
-
-### config/.github
-
-- `config/.github/dependabot.yml` — Dependabot 配置参考副本；GitHub 实际入口在根目录 .github/。
-
-### config
-
-- `config/.gitignore` — 忽略规则参考副本；Git 实际入口在仓库根目录。
 
 ### development/android
 
@@ -272,28 +264,6 @@
 ### tools/client-integrations
 
 - `tools/client-integrations/faar-local-client.mjs` — Node.js 外部客户端，连接 FAAR loopback 视频帧和命令桥。
-
-### trash
-
-- `trash/.gitkeep` — 保留空暂存目录的 Git 占位文件。
-
-## 文件关系与判读规则
-
-- `development/android/app/src/main/java/dev/feiyu/faar/` 是 Android Kotlin 主实现；同名 `app/src/test/` 文件是 JVM 单元测试，同名 `app/src/androidTest/` 文件是 Android instrumentation 测试。测试文件验证其覆盖范围，不自动证明真实设备行为。
-- `development/android/app/src/main/res/` 与 `AndroidManifest.xml`、Gradle 模块配置共同构成可安装应用；不能把其中单个配置文件视作完整工程。
-- `tools/client-integrations/faar-local-client.mjs` 消费 Android App 暴露的本地桥接协议；协议定义见 `development/android/PROTOCOL.md`，实现入口见 `development/android/app/src/main/java/dev/feiyu/faar/BridgeServer.kt` 与 `FrameSnapshotBridge.kt`。
-- `tools/android-analysis/androguard-mcp-bridge/server.py` 是独立主机侧 APK/DEX 分析工具，不属于 Android APK 的运行时源码。
-- `.github/dependabot.yml` 和根 `.gitignore` 是仓库实际入口；`config/.github/dependabot.yml` 与 `config/.gitignore` 是参考副本。Buildkite 配置位于 `config/.buildkite/`。
-- `insurance/Build-021-app-debug.apk` 是归档 APK；`insurance/Build-021-manifest.json` 与 `release/` 记录提供追溯信息。APK 本身不等于源码，Build 编号也不等于应用版本。
-- `index/history/` 下文档明确作为历史快照保留，可能包含旧项目名、旧路径或旧目录结构；当前路径以本文件和 GitHub `main` 实际 tree 为准。
-
-## 维护规则
-
-1. 新增文件：在本目录登记准确路径、用途、所属模块和关联入口。
-2. 移动/改名：同步更新本文、相关 README、构建脚本和所有路径引用；核验旧路径引用为零。
-3. 删除：必须先说明具体对象与原因，并取得用户明确同意；本索引不得用来默许删除。
-4. 源码职责不确定时，先读文件内容与调用方，不根据文件名臆测；此处描述是导航摘要，不替代实现事实。
-5. 二进制、Artifact 和来源记录应标清类型；不可将其误认为源码或可直接构建的工程。
 
 
 ### 仓库根目录（AI 统一入口）
