@@ -35,7 +35,7 @@
 | `release/` | 构建来源记录、版本清单和溯源资料 |
 | `trash/` | 暂存保留区，不自动视为可删除内容 |
 
-**当前存在两处待迁移错位：** Python APK 分析 MCP 工具仍位于 `experiments/development-and-testing/`；Node.js 外部客户端仍位于 `development/android/adapters/`。两者的目标分类和迁移约束见 [tools 索引](../tools/README.md)。在实际迁移前，原路径仍是唯一有效路径。
+**工具归类已完成：** Python APK 分析 MCP 服务位于 `tools/android-analysis/androguard-mcp-bridge/`；Node.js 外部客户端位于 `tools/client-integrations/faar-local-client.mjs`。
 
 ## 产品定位
 
