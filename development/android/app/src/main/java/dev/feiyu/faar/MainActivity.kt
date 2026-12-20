@@ -638,8 +638,18 @@ class MainActivity:Activity() {
    append(if(BridgeServer.isRunning()) "已监听" else "未监听")
    append("\n配对 Agent 点击/滑动：")
    append(if(pairedTouchAllowed) "持续授权中（不会逐次弹窗）" else "未完整授权")
-   if(video) append("\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
-   else append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+   if(video) {
+    append("\nH.264 视频服务：运行中 · 端口 18765")
+    append(if(ProjectionService.frameSnapshotAvailable) "\nJPEG 快照解码器：就绪 · 端口 18767" else "\nJPEG 快照解码器：等待编码格式/解码器就绪")
+   } else {
+    val captureState=prefs.getString(ProjectionService.PREF_CAPTURE_STATE,ProjectionService.STATE_STOPPED)
+    val captureError=prefs.getString(ProjectionService.PREF_CAPTURE_ERROR,"").orEmpty()
+    when(captureState) {
+     ProjectionService.STATE_STARTING -> append("\n屏幕采集：正在启动…")
+     ProjectionService.STATE_FAILED -> append("\n屏幕采集失败："+captureError)
+     else -> append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+    }
+   }
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
@@ -668,8 +678,12 @@ class MainActivity:Activity() {
    }
    try {
     startForegroundService(serviceIntent)
-    if(::statusText.isInitialized) statusText.text="屏幕授权已开启，正在启动视频与控制服务…"
-    statusTextOrToast("屏幕采集已启动")
+    if(::statusText.isInitialized) {
+     statusText.text="屏幕授权已提交，正在等待采集服务确认…"
+     captureStartupPollAttempts=0
+     mainHandler.removeCallbacks(captureStartupPoll)
+     mainHandler.post(captureStartupPoll)
+    }
    } catch(error:Exception) {
     val detail=error.message?.take(160) ?: error.javaClass.simpleName
     if(::statusText.isInitialized) statusText.text="屏幕采集启动失败：$detail"
