@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
   "archive_root": "release/",
-  "description": "Traceability manifest for preserved Buildkite APK lookup records. APK binaries are not stored in this repository; each build has an adjacent stable API lookup record.",
+  "description": "Traceability manifest for 12 uniquely verified Buildkite APK artifacts and their per-build lookup records.",
   "groups": [
     {
       "id": "initial-version",
@@ -12,7 +12,7 @@
       "builds": [
         21
       ],
-      "archive_status": "link-records-created; artifact lookup pending authenticated verification",
+      "archive_status": "source-artifacts-uniquely-verified; APK binaries not mirrored to GitHub",
       "files": [
         {
           "id": "faar-bk-21-apk",
@@ -27,10 +27,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 21,
-            "artifact_id": null,
+            "artifact_id": "01a2870f-cb31-455c-8df0-8b5f7dd7f56c",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/21/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/21/artifacts",
+            "job_id": "01a2870c-9ffc-4f43-abaf-0c8453038e5c",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/21/jobs/01a2870c-9ffc-4f43-abaf-0c8453038e5c/artifacts/01a2870f-cb31-455c-8df0-8b5f7dd7f56c",
+            "buildkite_sha1": "0ac24dfe0747d94d9ab49e947d86acf25ba78678"
           },
           "role": "Buildkite #21 原始 APK 的稳定查询入口",
           "parent": "release/initial-version/",
@@ -44,8 +47,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67593852；Artifact 01a2870f-cb31-455c-8df0-8b5f7dd7f56c；Job 01a2870c-9ffc-4f43-abaf-0c8453038e5c；Buildkite SHA-1 0ac24dfe0747d94d9ab49e947d86acf25ba78678。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json"
         }
       ]
     },
@@ -66,7 +71,7 @@
         39,
         40
       ],
-      "archive_status": "link-records-created; artifact lookup pending authenticated verification",
+      "archive_status": "source-artifacts-uniquely-verified; APK binaries not mirrored to GitHub",
       "files": [
         {
           "id": "faar-bk-24-apk",
@@ -82,10 +87,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 24,
-            "artifact_id": null,
+            "artifact_id": "01a2875c-08dc-431a-9a61-4c79f8a104d4",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-024-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/24/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/24/artifacts",
+            "job_id": "01a28759-04ed-4456-aa31-b62e14496b96",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/24/jobs/01a28759-04ed-4456-aa31-b62e14496b96/artifacts/01a2875c-08dc-431a-9a61-4c79f8a104d4",
+            "buildkite_sha1": "9dabdec09629de533f4124de0b0eb0845f399c22"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -99,8 +107,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67593852；Artifact 01a2875c-08dc-431a-9a61-4c79f8a104d4；Job 01a28759-04ed-4456-aa31-b62e14496b96；Buildkite SHA-1 9dabdec09629de533f4124de0b0eb0845f399c22。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-024-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-26-apk",
@@ -116,10 +126,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 26,
-            "artifact_id": null,
+            "artifact_id": "01a28775-b55f-4f68-a117-3ce1695a07a0",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-026-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/26/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/26/artifacts",
+            "job_id": "01a28772-bc61-495f-8a42-0682e8911344",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/26/jobs/01a28772-bc61-495f-8a42-0682e8911344/artifacts/01a28775-b55f-4f68-a117-3ce1695a07a0",
+            "buildkite_sha1": "5a7eeb0ccce0593448b5ea19b8daf888be34d97b"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -133,8 +146,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a28775-b55f-4f68-a117-3ce1695a07a0；Job 01a28772-bc61-495f-8a42-0682e8911344；Buildkite SHA-1 5a7eeb0ccce0593448b5ea19b8daf888be34d97b。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-026-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-27-apk",
@@ -150,10 +165,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 27,
-            "artifact_id": null,
+            "artifact_id": "01a28781-da6e-48e1-9874-f0b423e5ff1d",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-027-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/27/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/27/artifacts",
+            "job_id": "01a2877f-14ba-485e-892d-4085144185ab",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/27/jobs/01a2877f-14ba-485e-892d-4085144185ab/artifacts/01a28781-da6e-48e1-9874-f0b423e5ff1d",
+            "buildkite_sha1": "8ef5ece16861018bc67b6b19bc74b843abbf227b"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -167,8 +185,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a28781-da6e-48e1-9874-f0b423e5ff1d；Job 01a2877f-14ba-485e-892d-4085144185ab；Buildkite SHA-1 8ef5ece16861018bc67b6b19bc74b843abbf227b。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-027-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-28-apk",
@@ -184,10 +204,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 28,
-            "artifact_id": null,
+            "artifact_id": "01a28787-78b6-4dc8-9cee-758e8b6aaa13",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-028-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/28/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/28/artifacts",
+            "job_id": "01a28784-89a5-4a18-bbc9-5502ad2f00ed",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/28/jobs/01a28784-89a5-4a18-bbc9-5502ad2f00ed/artifacts/01a28787-78b6-4dc8-9cee-758e8b6aaa13",
+            "buildkite_sha1": "2229de33f179431a7cf9cd40edc93dc4dd241ffe"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -201,8 +224,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a28787-78b6-4dc8-9cee-758e8b6aaa13；Job 01a28784-89a5-4a18-bbc9-5502ad2f00ed；Buildkite SHA-1 2229de33f179431a7cf9cd40edc93dc4dd241ffe。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-028-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-29-apk",
@@ -218,10 +243,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 29,
-            "artifact_id": null,
+            "artifact_id": "01a287a2-b48b-4bdd-973c-5d7e92ea6026",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-029-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/29/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/29/artifacts",
+            "job_id": "01a2879f-d4e1-48dc-ab95-cdcf25bf4b89",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/29/jobs/01a2879f-d4e1-48dc-ab95-cdcf25bf4b89/artifacts/01a287a2-b48b-4bdd-973c-5d7e92ea6026",
+            "buildkite_sha1": "dc12ee7561b772f06493a7370491d8293888e981"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -235,8 +263,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a287a2-b48b-4bdd-973c-5d7e92ea6026；Job 01a2879f-d4e1-48dc-ab95-cdcf25bf4b89；Buildkite SHA-1 dc12ee7561b772f06493a7370491d8293888e981。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-029-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-30-apk",
@@ -252,10 +282,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 30,
-            "artifact_id": null,
+            "artifact_id": "01a287b3-2071-47d8-b331-9fcb07204363",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-030-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/30/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/30/artifacts",
+            "job_id": "01a287b0-39d0-4a8d-ba70-77d73353d675",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/30/jobs/01a287b0-39d0-4a8d-ba70-77d73353d675/artifacts/01a287b3-2071-47d8-b331-9fcb07204363",
+            "buildkite_sha1": "5692fc035a28ecd8b421f843dd413a9e58f901c4"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -269,8 +302,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a287b3-2071-47d8-b331-9fcb07204363；Job 01a287b0-39d0-4a8d-ba70-77d73353d675；Buildkite SHA-1 5692fc035a28ecd8b421f843dd413a9e58f901c4。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-030-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-31-apk",
@@ -286,10 +321,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 31,
-            "artifact_id": null,
+            "artifact_id": "01a287c1-c49c-41f9-a2be-594b7118a499",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-031-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/31/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/31/artifacts",
+            "job_id": "01a287be-e2d2-4332-9964-46ed45b819d0",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/31/jobs/01a287be-e2d2-4332-9964-46ed45b819d0/artifacts/01a287c1-c49c-41f9-a2be-594b7118a499",
+            "buildkite_sha1": "8f182aa87988c71a13b877d6d8931961afdb1693"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -303,8 +341,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a287c1-c49c-41f9-a2be-594b7118a499；Job 01a287be-e2d2-4332-9964-46ed45b819d0；Buildkite SHA-1 8f182aa87988c71a13b877d6d8931961afdb1693。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-031-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-32-apk",
@@ -320,10 +360,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 32,
-            "artifact_id": null,
+            "artifact_id": "01a287db-9c0f-4ace-adb4-7e70fed39cd5",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-032-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/32/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/32/artifacts",
+            "job_id": "01a287d7-dfeb-45db-94e3-744e25f9158d",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/32/jobs/01a287d7-dfeb-45db-94e3-744e25f9158d/artifacts/01a287db-9c0f-4ace-adb4-7e70fed39cd5",
+            "buildkite_sha1": "9e94d279610122975393bee342129f8110c73c61"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -337,8 +380,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a287db-9c0f-4ace-adb4-7e70fed39cd5；Job 01a287d7-dfeb-45db-94e3-744e25f9158d；Buildkite SHA-1 9e94d279610122975393bee342129f8110c73c61。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-032-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-37-apk",
@@ -354,10 +399,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 37,
-            "artifact_id": null,
+            "artifact_id": "01a2884e-c9db-4c9a-adbe-984da2551104",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-037-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/37/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/37/artifacts",
+            "job_id": "01a2884b-c8c4-48af-a0d2-5558e1ef6416",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/37/jobs/01a2884b-c8c4-48af-a0d2-5558e1ef6416/artifacts/01a2884e-c9db-4c9a-adbe-984da2551104",
+            "buildkite_sha1": "390e6476d1d350e328497f22354eca901ba2d093"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -371,8 +419,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a2884e-c9db-4c9a-adbe-984da2551104；Job 01a2884b-c8c4-48af-a0d2-5558e1ef6416；Buildkite SHA-1 390e6476d1d350e328497f22354eca901ba2d093。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-037-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-39-apk",
@@ -388,10 +438,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 39,
-            "artifact_id": null,
+            "artifact_id": "01a28988-54dd-4c88-a163-9a450d9eaeef",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-039-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/39/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/39/artifacts",
+            "job_id": "01a28985-5915-469a-82cb-4fa5fccd7616",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/39/jobs/01a28985-5915-469a-82cb-4fa5fccd7616/artifacts/01a28988-54dd-4c88-a163-9a450d9eaeef",
+            "buildkite_sha1": "e6d6f600db1a650b22fc0c7dbb6828b78df44b8e"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -405,8 +458,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a28988-54dd-4c88-a163-9a450d9eaeef；Job 01a28985-5915-469a-82cb-4fa5fccd7616；Buildkite SHA-1 e6d6f600db1a650b22fc0c7dbb6828b78df44b8e。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-039-app-debug.apk.link.json"
         },
         {
           "id": "faar-bk-40-apk",
@@ -422,10 +477,13 @@
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
             "build_number": 40,
-            "artifact_id": null,
+            "artifact_id": "01a28bb2-d82f-4f0c-b3ed-53238869e41a",
             "original_filename": "app-debug.apk",
             "lookup_record": "release/initial-error-versions/Build-040-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/40/artifacts"
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/40/artifacts",
+            "job_id": "01a28baf-bedf-4089-aacb-26e4d46a77af",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/40/jobs/01a28baf-bedf-4089-aacb-26e4d46a77af/artifacts/01a28bb2-d82f-4f0c-b3ed-53238869e41a",
+            "buildkite_sha1": "070754c680727b881339e2668c081bb1995f2a90"
           },
           "role": "历史 APK 的稳定查询入口；错误版本分类不代表已确认闪退",
           "parent": "release/initial-error-versions/",
@@ -439,8 +497,10 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "固定 API 查询入口已记录；Artifact ID、Job ID 和直接下载链接必须通过 read_artifacts 权限的认证查询按文件名及字节数唯一匹配后补齐。",
-          "archive_status": "lookup-pending"
+          "notes": "唯一匹配 app-debug.apk；字节数 67610236；Artifact 01a28bb2-d82f-4f0c-b3ed-53238869e41a；Job 01a28baf-bedf-4089-aacb-26e4d46a77af；Buildkite SHA-1 070754c680727b881339e2668c081bb1995f2a90。",
+          "archive_status": "source-artifact-verified",
+          "artifact_state": "finished",
+          "lookup_record": "release/initial-error-versions/Build-040-app-debug.apk.link.json"
         }
       ]
     }
@@ -585,5 +645,19 @@
       "status": "archived",
       "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
     }
-  ]
+  ],
+  "verification_summary": {
+    "builds_checked": 12,
+    "unique_matches": 12,
+    "unresolved": 0,
+    "matching_fields": [
+      "filename",
+      "file_size"
+    ],
+    "artifact_state": "finished",
+    "verified_from": "user-provided authenticated Buildkite API responses",
+    "verified_at": "2026-12-20",
+    "download_urls_saved": false,
+    "reason": "固定 Artifact API 入口已记录；临时签名下载地址不作为永久链接。"
+  }
 }
