@@ -63,8 +63,8 @@ object FaarAppearance {
         context.resources.configuration.screenWidthDp >= 600
 
 
-    // Eight curated visual systems share interaction geometry, not visual identity.
-    // Each has a distinct canvas, surface material, accent behavior and signature artwork.
+    // One consistent visual system: stable canvas, surfaces, typography and spacing.
+    // Presets vary only the accent color so pages retain one product identity.
     // Text contrast is enforced against the actual rendered surface at layout time.
     val styles = listOf(
         FaarStyle("swiss", "标准蓝", "instrument", Color.rgb(49, 86, 224), 16),
