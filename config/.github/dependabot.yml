@@ -1,7 +1,8 @@
+# Reference copy only. GitHub Dependabot reads /.github/dependabot.yml; this file is not an active Dependabot entry point.
 version: 2
 updates:
   - package-ecosystem: "gradle"
-    directory: "/android-runtime"
+    directory: "/development/android"
     schedule:
       interval: "weekly"
       day: "monday"
