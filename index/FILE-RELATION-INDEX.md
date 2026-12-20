@@ -41,13 +41,13 @@
 - 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/config/.buildkite/pipeline.yml)
 - 相关记录： [`index/history/docs/CONFIGURATION-INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/history/docs/CONFIGURATION-INDEX.md)（配置入口与生效位置记录）； [`index/history/docs/REPOSITORY-ORGANIZATION.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/history/docs/REPOSITORY-ORGANIZATION.md)（配置分类与维护规则）； [`development/android/BUILDING.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/development/android/BUILDING.md)（构建配置使用说明）
 
-### `config/.github/dependabot.yml`
+### 
 
 - 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/config/.github/dependabot.yml)
 - 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/config/.github/dependabot.yml)
 - 相关记录： [`index/history/docs/CONFIGURATION-INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/history/docs/CONFIGURATION-INDEX.md)（配置入口与生效位置记录）； [`index/history/docs/REPOSITORY-ORGANIZATION.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/history/docs/REPOSITORY-ORGANIZATION.md)（配置分类与维护规则）； [`development/android/BUILDING.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/development/android/BUILDING.md)（构建配置使用说明）
 
-### `config/.gitignore`
+### 
 
 - 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/config/.gitignore)
 - 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/config/.gitignore)
