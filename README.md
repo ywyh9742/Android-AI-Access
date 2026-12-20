@@ -22,7 +22,6 @@
 
 ---
 
-# Feiyu-Android-Agent-Runtime (FAAR)
 
 FAAR brings selected Android-native capabilities directly into AI workflows. Through an Android application, AI can understand and use supported device functions—such as screen context, accessibility information, Bluetooth and other system capabilities—subject to Android permissions and FAAR's own authorization controls. The product is about connecting Android capabilities to AI; it is not built around any particular automation platform or external runtime.
 
