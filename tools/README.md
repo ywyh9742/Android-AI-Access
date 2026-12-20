@@ -14,7 +14,7 @@
 
 | 当前路径 | 类型 | 用途 | 入口 |
 |---|---|---|---|
-| `android-analysis/androguard-mcp-bridge/` | Python MCP 服务 | APK/DEX 静态分析、JADX 解编排、离线蓝牙捕获分析；含单元测试和 MIT 许可证 | `README.md`、`server.py` |
+| `android-analysis/androguard-mcp-bridge/` | Python MCP 服务 | APK/DEX 静态分析、JADX 反编译、离线蓝牙捕获分析；含单元测试和 MIT 许可证 | `README.md`、`server.py` |
 | `client-integrations/faar-local-client.mjs` | Node.js 客户端 | 连接 Android App 的 loopback H.264、JPEG 帧和 JSON 命令桥接接口 | `faar-local-client.mjs` |
 
 **当前状态：** 两项工具均已从原目录迁入本目录；Android App 本身不依赖它们才能独立运行。
