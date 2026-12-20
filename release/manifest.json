@@ -437,5 +437,137 @@
     "build_number_is_not_app_version": true,
     "crash_mapping_requires_evidence": true,
     "do_not_delete_source_builds": true
-  }
+  },
+  "documentation_files": [
+    {
+      "id": "doc-release-README-md",
+      "path": "release/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "size_bytes": null,
+      "sha256": null,
+      "git_blob_sha": "f6abb8af9a164230285d0ff5526a161352c7a740",
+      "source": {
+        "platform": "GitHub",
+        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "branch": "main"
+      },
+      "role": "归档导航/溯源规范文档",
+      "parent": "release/",
+      "children": [],
+      "derived_from": "FAAR release archive documentation",
+      "contained_in": null,
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived",
+      "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
+    },
+    {
+      "id": "doc-release-INDEX-md",
+      "path": "release/INDEX.md",
+      "filename": "INDEX.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "size_bytes": null,
+      "sha256": null,
+      "git_blob_sha": "c0359d020d96b20e7d52ab1d0a6eccf3c264fa98",
+      "source": {
+        "platform": "GitHub",
+        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "branch": "main"
+      },
+      "role": "归档导航/溯源规范文档",
+      "parent": "release/",
+      "children": [],
+      "derived_from": "FAAR release archive documentation",
+      "contained_in": null,
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived",
+      "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
+    },
+    {
+      "id": "doc-release-TRACEABILITY-md",
+      "path": "release/TRACEABILITY.md",
+      "filename": "TRACEABILITY.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "size_bytes": null,
+      "sha256": null,
+      "git_blob_sha": "d500a32ab8e3c16b109ac35520a99c4104fb422b",
+      "source": {
+        "platform": "GitHub",
+        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "branch": "main"
+      },
+      "role": "归档导航/溯源规范文档",
+      "parent": "release/",
+      "children": [],
+      "derived_from": "FAAR release archive documentation",
+      "contained_in": null,
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived",
+      "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
+    },
+    {
+      "id": "doc-release-initial-version-README-md",
+      "path": "release/initial-version/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "size_bytes": null,
+      "sha256": null,
+      "git_blob_sha": "33b37ffaf9740eb72f109152edb6cc8a9441111f",
+      "source": {
+        "platform": "GitHub",
+        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "branch": "main"
+      },
+      "role": "归档导航/溯源规范文档",
+      "parent": "release/initial-version/",
+      "children": [],
+      "derived_from": "FAAR release archive documentation",
+      "contained_in": null,
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived",
+      "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
+    },
+    {
+      "id": "doc-release-initial-error-versions-README-md",
+      "path": "release/initial-error-versions/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "size_bytes": null,
+      "sha256": null,
+      "git_blob_sha": "92c8078e469d448cb6e20806d70d420ff066f322",
+      "source": {
+        "platform": "GitHub",
+        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "branch": "main"
+      },
+      "role": "归档导航/溯源规范文档",
+      "parent": "release/initial-error-versions/",
+      "children": [],
+      "derived_from": "FAAR release archive documentation",
+      "contained_in": null,
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived",
+      "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
+    }
+  ]
 }
