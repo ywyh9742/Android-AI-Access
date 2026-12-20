@@ -5,7 +5,7 @@
 ## 按任务查找
 | 要做什么 | 直接查看 |
 |---|---|
-| 快速了解项目 | `AGENTS.md`、`索引/说明/项目概览.md` |
+| 快速了解项目 | `AGENTS.md`、`history/index/overview/project-overview.md` |
 | 看整体架构、模块边界 | `FAAR_SYSTEM_MAP.md` |
 | 找原生能力接口和调用约定 | `NATIVE_CAPABILITY_BUS.md` |
 | 判断功能是否完成 | `IMPLEMENTATION_STATUS.md` |
@@ -21,14 +21,14 @@
 | 查工程问题和审计 | `ENGINEERING_AUDIT_2026-12-18.md`、`ENGINEERING_AUDIT_2026-12-17.md` |
 | 查可靠性与刷新机制 | `RELIABILITY_AND_REFRESH.md` |
 | 查构建、自动化和依赖配置 | `.github/`、`.buildkite/`、`workflows/` |
-| 查全部文件的详细清单 | `docs/REPOSITORY-INDEX.md` |
-| 查配置细节 | `docs/CONFIGURATION-INDEX.md` |
+| 查全部文件的详细清单 | `history/docs/REPOSITORY-INDEX.md` |
+| 查配置细节 | `history/docs/CONFIGURATION-INDEX.md` |
 | 查第三方许可 | `THIRD_PARTY_NOTICES.md` |
 
 ## 七类内容归属
 | 分类 | 现有内容位置 |
 |---|---|
-| 索引 | `AGENTS.md`、`索引/`、现有项目说明文档、`docs/` |
+| 索引 | `AGENTS.md`、`history/index/`、现有项目说明文档、`docs/` |
 | 发行 | `release/` |
 | 试验 | `android-runtime/`、`dsh-plugin/`、`tools/` |
 | 修复 | 根目录工程审计和各工程测试 |
@@ -37,4 +37,4 @@
 | 垃圾 | 暂无自动归档；未经确认的内容不得移入或删除 |
 
 ## 路径保护
-上表是逻辑分类和查找入口，不代表现有目录已经迁移。Android 工程、插件工程、自动化平台固定目录及其相对路径暂时保持原样。完整文件路径以 `docs/REPOSITORY-INDEX.md` 和当前 Git 树为准。
+上表是逻辑分类和查找入口，不代表现有目录已经迁移。Android 工程、插件工程、自动化平台固定目录及其相对路径暂时保持原样。完整文件路径以 `history/docs/REPOSITORY-INDEX.md` 和当前 Git 树为准。
