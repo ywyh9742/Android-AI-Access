@@ -4,14 +4,13 @@
 
 - 仓库：`ywyh9742/Android-AI-Access`
 - 核验规则：文件数量与路径以每次更新时重新读取的 `main` Git tree 为准，不把固定 tree SHA 当作永久基准。
-- Git tree：189 项（包含目录节点）；文件：143 项；目录：46 项
+- Git tree 数量以最新 main 分支递归树核验结果为准，避免手工维护过期计数。
 - 二进制文件仅登记路径、类别和关联元数据，不把二进制内容伪装成可读源码。
 
 ## 按任务查找
 
 | 任务 | 直接打开 |
 |---|---|
-| 查任意文件的关联源码、测试、架构/审计/构建记录及修改历史 | [文件关联与记录索引](FILE-RELATION-INDEX.md) |
 
 | 任务 | 入口 |
 |---|---|
@@ -34,14 +33,12 @@
 - `index/WORKING-GUIDE.md` — 无历史上下文时的完整工作指南：解释系统工作方式、目录职责、代码入口、任务导航、构建验证、安全边界和重新进入工作流程。
 
 - `index/FILE-CATALOG.md` — 当前完整逐文件用途目录。
-- `index/FILE-RELATION-INDEX.md` — 每个文件的内容入口、Git 提交历史和相关记录交叉索引。
 
 ## 逐文件目录
 
 ### 仓库根目录
 
 - `README.md` — GitHub 仓库首页入口；说明项目定位、核心架构、目录导航和验证命令，并指向完整工作指南。
-
 
 ### .github
 
@@ -243,7 +240,6 @@
 - `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯说明。
 - `release/manifest.json` — 发行/构建产物机器可读清单。
 
-
 ### release/initial-version
 
 - `release/initial-version/Build-021-app-debug.apk.link.json` — 初始版本 Build #21 Artifact 引用元数据；用于历史产物追溯。
@@ -265,11 +261,9 @@
 
 - `tools/client-integrations/faar-local-client.mjs` — Node.js 外部客户端，连接 FAAR loopback 视频帧和命令桥。
 
-
 ### 仓库根目录（AI 统一入口）
 
 - `AI-START-HERE.md` — AI 与新开发者的唯一首要入口；集中说明项目定位、仓库目录、统一工作规则、安全边界、任务导航、验证流程和信息可信顺序。
-
 
 ### 仓库根目录（持续维护记录）
 
