@@ -36,7 +36,7 @@ AI providers supply reasoning; Android AI Access supplies controlled Android int
 - `experiments/`: research and proposals, not proof of implementation.
 - `fixes/`: engineering audit and repair records.
 - `index/`: architecture, status, onboarding and file indexes.
-- `insurance/` and `release/`: archived artifacts, integrity evidence and build provenance.
+- `insurance/` and `release/`: retained starting APK, integrity evidence and build provenance.
 
 ## Validate changes
 
