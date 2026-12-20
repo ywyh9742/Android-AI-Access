@@ -99,7 +99,7 @@ object FaarAppearance {
         )
 
     fun styleDescription(style: FaarStyle): String = when (style.family) {
-        "instrument" -> "清晰层级 · 克制留白 · 精准强调"
+        "instrument" -> "统一背景 · 统一卡片 · 主题强调色"
         "paper" -> "衬线排版 · 编辑式留白 · 细线分隔"
         "terminal" -> "等宽字形 · 高对比状态色 · 紧凑信息层级"
         "glass" -> "冷色渐层 · 轻边界 · 宽松圆角"
