@@ -34,3 +34,11 @@
 - [机器清单](manifest.json)
 - [初始版本说明](initial-version/README.md)
 - [初始错误版本说明](initial-error-versions/README.md)
+
+## 核验结果（2026-12-20）
+
+- Buildkite API 已对 #21、#24、#26–#32、#37、#39、#40 完成认证查询。
+- 12/12 均以 `app-debug.apk` 文件名和预期字节数唯一匹配，Artifact 状态均为 `finished`。
+- 每个构建的独立 `.link.json` 已记录 Artifact ID、Job ID、固定 Artifact API 地址和 Buildkite SHA-1；`manifest.json` 同步登记。
+- GitHub 回读核验：12/12 独立记录均包含唯一匹配状态和 Artifact/Job ID。
+- APK 二进制尚未复制进 GitHub；Buildkite 的临时签名下载 URL 未保存，下载时需重新认证获取。
