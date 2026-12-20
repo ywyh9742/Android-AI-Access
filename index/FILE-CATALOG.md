@@ -251,20 +251,6 @@
 - `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯说明。
 - `release/manifest.json` — 发行/构建产物机器可读清单。
 
-### release/initial-error-versions
-
-- `release/initial-error-versions/Build-024-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-026-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-027-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-028-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-029-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-030-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-031-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-032-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-037-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-039-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/Build-040-app-debug.apk.link.json` — 历史错误版本 Buildkite Artifact 引用元数据；记录构建编号和产物定位，不是 APK 本体。
-- `release/initial-error-versions/README.md` — 历史错误版本构建记录说明。
 
 ### release/initial-version
 

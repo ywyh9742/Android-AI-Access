@@ -1,5 +1,7 @@
 # FAAR 仓库完整导航与文件索引
 
+> 历史快照说明：本文保留用于理解旧仓库结构与架构演进；其中旧目录路径和链接不代表当前 main 的实际布局。当前文件位置以根目录 README、index/WORKING-GUIDE.md、FILE-CATALOG.md 和 FILE-RELATION-INDEX.md 为准。
+
 > **历史快照警告（2026-12-21）：** 本文件保留旧仓库布局下生成的历史文件清单，路径、文件数量、项目名称和 GitHub URL 均可能过期。**不要将下方旧路径当作当前导航或构建依据。** 当前入口请使用 [仓库总索引](../../README.md)；当前 Android 工程位于 [development/android/](../../../development/android/)，仓库级配置位于 [config/](../../../config/)。
 >
 > **用途：** 这是仓库的单一完整目录入口。即使没有此前对话或项目背景，也可以从这里识别 FAAR、按任务找到文档/源码/测试/构建配置/历史产物记录。
@@ -285,22 +287,6 @@ DSH 插件蓝牙研究模块。
 - [`TRACEABILITY.md`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/TRACEABILITY.md)
 - [`manifest.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/manifest.json)
 
-### release/initial-error-versions
-
-历史构建 #24、#26–#32、#37、#39、#40 的 Artifact 引用记录。
-
-- [`Build-024-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-024-app-debug.apk.link.json)
-- [`Build-026-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-026-app-debug.apk.link.json)
-- [`Build-027-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-027-app-debug.apk.link.json)
-- [`Build-028-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-028-app-debug.apk.link.json)
-- [`Build-029-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-029-app-debug.apk.link.json)
-- [`Build-030-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-030-app-debug.apk.link.json)
-- [`Build-031-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-031-app-debug.apk.link.json)
-- [`Build-032-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-032-app-debug.apk.link.json)
-- [`Build-037-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-037-app-debug.apk.link.json)
-- [`Build-039-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-039-app-debug.apk.link.json)
-- [`Build-040-app-debug.apk.link.json`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/Build-040-app-debug.apk.link.json)
-- [`README.md`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/release/initial-error-versions/README.md)
 
 ### release/initial-version
 

@@ -803,77 +803,17 @@
 - 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/TRACEABILITY.md)
 - 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
 
-### `release/initial-error-versions/Build-024-app-debug.apk.link.json`
 
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-024-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-024-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
 
-### `release/initial-error-versions/Build-026-app-debug.apk.link.json`
 
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-026-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-026-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
 
-### `release/initial-error-versions/Build-027-app-debug.apk.link.json`
 
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-027-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-027-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
 
-### `release/initial-error-versions/Build-028-app-debug.apk.link.json`
 
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-028-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-028-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
 
-### `release/initial-error-versions/Build-029-app-debug.apk.link.json`
 
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-029-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-029-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
 
-### `release/initial-error-versions/Build-030-app-debug.apk.link.json`
 
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-030-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-030-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
-
-### `release/initial-error-versions/Build-031-app-debug.apk.link.json`
-
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-031-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-031-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
-
-### `release/initial-error-versions/Build-032-app-debug.apk.link.json`
-
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-032-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-032-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
-
-### `release/initial-error-versions/Build-037-app-debug.apk.link.json`
-
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-037-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-037-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
-
-### `release/initial-error-versions/Build-039-app-debug.apk.link.json`
-
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-039-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-039-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
-
-### `release/initial-error-versions/Build-040-app-debug.apk.link.json`
-
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/Build-040-app-debug.apk.link.json)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/Build-040-app-debug.apk.link.json)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
-
-### `release/initial-error-versions/README.md`
-
-- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/initial-error-versions/README.md)
-- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/release/initial-error-versions/README.md)
-- 相关记录： [`release/INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/INDEX.md)（构建与产物导航）； [`release/TRACEABILITY.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/TRACEABILITY.md)（来源追溯）； [`release/manifest.json`](https://github.com/ywyh9742/Android-AI-Access/blob/main/release/manifest.json)（机器可读清单）； [`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（源码状态与验证限制）
 
 ### `release/initial-version/Build-021-app-debug.apk.link.json`
 
