@@ -14,7 +14,6 @@ Android AI Access is an Android application and runtime that exposes selected An
 - [System map](index/ANDROID_AI_ACCESS_SYSTEM_MAP.md) — UI ownership, capability and integration boundaries.
 - [Implementation status](index/IMPLEMENTATION_STATUS.md) — documented feature status and limitations.
 - [Complete file catalog](index/FILE-CATALOG.md) — find any tracked file by path and purpose.
-- [File relationship/history index](index/FILE-RELATION-INDEX.md) — related source, tests, records and Git history.
 - [Android project](development/android/) — complete Gradle application.
 - [Build and validation](development/android/BUILDING.md) — local validation and CI behavior.
 
