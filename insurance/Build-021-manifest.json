@@ -1,0 +1,19 @@
+{
+  "archive": "Build #21",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "build_number": 21,
+    "artifact_id": "01a2870f-cb31-455c-8df0-8b5f7dd7f56c",
+    "job_id": "01a2870c-9ffc-4f43-abaf-0c8453038e5c",
+    "original_filename": "app-debug.apk"
+  },
+  "file": {
+    "filename": "Build-021-app-debug.apk",
+    "size_bytes": 67593852,
+    "sha1": "0ac24dfe0747d94d9ab49e947d86acf25ba78678",
+    "sha256": "fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb"
+  },
+  "source_commit": "待从 Buildkite Build #21 记录确认",
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/main/insurance/Build-021-app-debug.apk"
+}
