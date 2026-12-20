@@ -48,7 +48,7 @@ steps:
         "$$IMAGE" \
         bash -lc '
           set -euo pipefail
-          python3 -m unittest discover -v -s experiments/development-and-testing/androguard-mcp-bridge -p "test_*.py"
+          python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
           cd development/android
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
