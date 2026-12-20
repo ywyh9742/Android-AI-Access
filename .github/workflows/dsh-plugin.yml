@@ -44,7 +44,7 @@ jobs:
           tar -tzf "$ARCHIVE"
           tar -xOf "$ARCHIVE" package/index.js | grep -F "parameters: objectOutput({})"
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: FAAR-DSH-plugin
           path: dsh-plugin/*.tgz
