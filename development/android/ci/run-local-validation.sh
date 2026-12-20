@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-ANDROID_DIR="$ROOT_DIR/android-runtime"
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+ANDROID_DIR="$ROOT_DIR/development/android"
 
 if ! command -v java >/dev/null 2>&1; then
   echo "Java 17+ is required. Install a JDK and set JAVA_HOME." >&2
