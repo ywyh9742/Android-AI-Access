@@ -1,5 +1,7 @@
 # Android AI Access
 
+> 仓库总入口。当前目录结构以 GitHub `main` 实际路径为准；不把历史路径或规划路径当作现存目录。
+
 > **项目入口：先看这里。** Android AI Access 是将 Android 原生能力通过受控接口提供给 AI 使用的 Android 项目。本文档是仓库导航；功能是否完成，以实现状态文档和实际测试证据为准。
 
 > **AI 首次进入仓库：先读 [AGENTS.md](AGENTS.md)。** 项目概览、文件定位和开发规则分别见 [索引/说明](history/index/overview/project-overview.md)、[索引/导航](history/index/navigation/master-index.md)、[索引/规范](history/index/standards/development-rules.md)。
@@ -11,7 +13,7 @@
 | 项目功能完成到哪里 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
 | 系统架构与模块关系 | [ANDROID_AI_ACCESS_SYSTEM_MAP.md](ANDROID_AI_ACCESS_SYSTEM_MAP.md) |
 | 产品定位与规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
-| Android 应用源码与说明 | [android/](android/) |
+| Android 应用源码与说明 | 以仓库当前实际源码目录为准（本索引不假定存在 `android/` 根目录） |
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](release/INDEX.md) |
 | 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
 | **全部文件与完整导航（无上下文入口）** | [history/docs/REPOSITORY-INDEX.md](history/docs/REPOSITORY-INDEX.md) |
@@ -34,12 +36,9 @@ Android AI Access is built entirely with AI as the primary development executor.
 
 ## Project structure
 
-- `android/` — Android application, native capability bus, MediaProjection capture, accessibility service, BLE explorer and local bridge.
-- `` — a connector retained in the repository for development and compatibility purposes. It does not define Android AI Access's product direction or core feature set.
-- `ANDROID_AI_ACCESS_SYSTEM_MAP.md` — system architecture and UI ownership boundaries.
-- `NATIVE_CAPABILITY_BUS.md` — capability registration, live inspection, approval and invocation contract.
-- `PRODUCT_VISION.md` — product direction and proposed differentiators.
-- `IMPLEMENTATION_STATUS.md` — explicit implemented/partial/planned feature status and next delivery order.
+The current top-level management areas are `config/` (build and repository configuration), `experiments/` (research and experimental designs), `fixes/` (engineering audits and reliability/fix records), `index/` (project navigation and status documents), `insurance/` (preserved artifacts and integrity/third-party records), `release/` (build lookup records and release manifests), and `trash/` (reserved holding area; contents are not assumed disposable).
+
+Do not infer that a directory or source tree exists from older documentation. Source-code paths must be taken from the current Git tree and verified before being indexed.
 
 ## Product architecture
 
@@ -170,4 +169,4 @@ Android AI Access 目前仍是工程调试版本，尚未作为正式应用发�
 
 ## Repository management
 
-The repository uses five fixed management areas: `docs/` (说明), `release/` (发行), `experiment/` (试验), `fix/` (修复), and `config/` (配置). `main` remains the only permanent development trunk. See [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) for branch naming, release tags, and history-preservation rules.
+The current repository uses `config/`, `experiments/`, `fixes/`, `index/`, `insurance/`, `release/`, and `trash/` as its top-level management areas. `main` remains the only permanent development trunk. See [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) for branch naming, release tags, and history-preservation rules.
