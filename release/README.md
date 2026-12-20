@@ -1,18 +1,19 @@
-# FAAR 发布归档与历史 APK 查询
+# FAAR 历史 APK 归档
 
-本目录保存历史 APK 的可检索来源记录，不保存 APK 二进制本体。请从 [INDEX.md](INDEX.md) 查找构建，再打开对应分组中的单文件 `.link.json`。
+本目录保存 Buildkite 历史 APK 的**来源查询记录**，不保存 APK 文件本体。
 
-## 查找规则
+## 从哪里开始
 
-- 每个 Buildkite 构建均有一份独立查询记录，包含该构建专属的稳定 REST API artifacts 列表入口。
-- 固定 API 入口不会像签名下载地址那样短时失效，但查询需要有效 token 和 `read_artifacts` 权限，且 Buildkite 产物可能因保留策略而过期或被删除。
-- Buildkite 下载接口返回的签名下载地址是临时地址，不作为长期链接。
-- 只有当 API 返回的 artifact 同时满足原始文件名和预期字节数，且唯一命中时，才可确认对应关系。
-- Artifact ID、Job ID、SHA-256 和实机测试结果未知时明确留空或标记 pending，不填猜测值。
+- **找构建、找 APK 记录：** [INDEX.md](INDEX.md)
+- **机器读取全部记录：** [manifest.json](manifest.json)
+- **字段和溯源规则：** [TRACEABILITY.md](TRACEABILITY.md)
 
-## 文件
-- [总索引](INDEX.md)
-- [溯源规范](TRACEABILITY.md)
-- [机器清单](manifest.json)
-- [Build #21 初始版本](initial-version/README.md)
-- [11 个历史错误版本](initial-error-versions/README.md)
+## 当前归档状态
+
+- 共 12 个构建：#21、#24、#26–#32、#37、#39、#40。
+- 12/12 个 Artifact 已按文件名和文件大小唯一匹配，状态均为 `finished`。
+- 每个构建有独立的 `.link.json`，记录 Artifact ID、Job ID、SHA-1 和固定 API 查询入口。
+- APK 二进制没有上传到 GitHub；下载需要 Buildkite token（至少 `read_artifacts` 权限）。
+- 固定 API 地址是查询入口，不是公开直链；实际下载地址需认证后重新获取，且为临时地址。
+
+**注意：** “初始错误版本”只是归档分类，不代表已确认闪退。实机测试状态仍为 unknown，闪退归因为 unconfirmed。
