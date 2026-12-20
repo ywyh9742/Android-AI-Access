@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Traceability manifest for the retained Build #21 APK artifact; the APK binary is mirrored in insurance/.",
+  "description": "Traceability manifest for the retained Build #21 APK artifact; no other build-specific records are retained.",
   "groups": [
     {
       "id": "initial-version",
@@ -77,10 +77,10 @@
       "media_type": "text/markdown",
       "size_bytes": null,
       "sha256": null,
-      "git_blob_sha": "f6abb8af9a164230285d0ff5526a161352c7a740",
+      "git_blob_sha": "7e7a0a2a5eebd7dd41827687b89febd1df6725be",
       "source": {
         "platform": "GitHub",
-        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "repository": "ywyh9742/Android-AI-Access",
         "branch": "main"
       },
       "role": "归档导航/溯源规范文档",
@@ -103,10 +103,10 @@
       "media_type": "text/markdown",
       "size_bytes": null,
       "sha256": null,
-      "git_blob_sha": "c0359d020d96b20e7d52ab1d0a6eccf3c264fa98",
+      "git_blob_sha": "80566001af92d97346d6bea4f92f041a8d5748a4",
       "source": {
         "platform": "GitHub",
-        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "repository": "ywyh9742/Android-AI-Access",
         "branch": "main"
       },
       "role": "归档导航/溯源规范文档",
@@ -132,7 +132,7 @@
       "git_blob_sha": "d500a32ab8e3c16b109ac35520a99c4104fb422b",
       "source": {
         "platform": "GitHub",
-        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "repository": "ywyh9742/Android-AI-Access",
         "branch": "main"
       },
       "role": "归档导航/溯源规范文档",
@@ -155,10 +155,10 @@
       "media_type": "text/markdown",
       "size_bytes": null,
       "sha256": null,
-      "git_blob_sha": "33b37ffaf9740eb72f109152edb6cc8a9441111f",
+      "git_blob_sha": "5be3cb879a1cbe210eb902ff0807e32c64ba0431",
       "source": {
         "platform": "GitHub",
-        "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+        "repository": "ywyh9742/Android-AI-Access",
         "branch": "main"
       },
       "role": "归档导航/溯源规范文档",
@@ -175,17 +175,17 @@
     }
   ],
   "verification_summary": {
-    "builds_checked": 12,
-    "unique_matches": 12,
+    "builds_checked": 1,
+    "unique_matches": 1,
     "unresolved": 0,
     "matching_fields": [
       "filename",
       "file_size"
     ],
     "artifact_state": "finished",
-    "verified_from": "user-provided authenticated Buildkite API responses",
+    "verified_from": "user-provided authenticated Buildkite API response for retained Build #21",
     "verified_at": "2026-12-20",
     "download_urls_saved": false,
-    "reason": "固定 Artifact API 入口已记录；临时签名下载地址不作为永久链接。"
+    "reason": "仅保留 Build #21 的唯一 Artifact 匹配记录；其他构建的专属版本记录已从当前仓库清除。"
   }
 }
