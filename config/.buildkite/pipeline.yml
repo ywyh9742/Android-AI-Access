@@ -7,28 +7,28 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      IMAGE="faar-android-ci:$${BUILDKITE_BUILD_ID}"
+      IMAGE="android-ai-access-ci:$${BUILDKITE_BUILD_ID}"
 
       publish_outputs() {
-        status=$?
+        status=$$?
         trap - EXIT
 
-        APK="android/app/build/outputs/apk/debug/app-debug.apk"
+        APK="development/android/app/build/outputs/apk/debug/app-debug.apk"
         if [ -f "$$APK" ]; then
-          sha256sum "$$APK" > android/app/build/outputs/apk/debug/SHA256SUMS
+          sha256sum "$$APK" > development/android/app/build/outputs/apk/debug/SHA256SUMS
           {
             printf 'commit=%s\n' "$$BUILDKITE_COMMIT"
             printf 'branch=%s\n' "$$BUILDKITE_BRANCH"
             printf 'build_id=%s\n' "$$BUILDKITE_BUILD_ID"
-            printf 'apk_sha256=%s\n' "$$(cut -d ' ' -f 1 android/app/build/outputs/apk/debug/SHA256SUMS)"
-          } > android/app/build/outputs/apk/debug/BUILD-INFO.txt
+            printf 'apk_sha256=%s\n' "$$(cut -d ' ' -f 1 development/android/app/build/outputs/apk/debug/SHA256SUMS)"
+          } > development/android/app/build/outputs/apk/debug/BUILD-INFO.txt
           buildkite-agent artifact upload "$$APK" || status=1
-          buildkite-agent artifact upload "android/app/build/outputs/apk/debug/SHA256SUMS" || status=1
-          buildkite-agent artifact upload "android/app/build/outputs/apk/debug/BUILD-INFO.txt" || status=1
+          buildkite-agent artifact upload "development/android/app/build/outputs/apk/debug/SHA256SUMS" || status=1
+          buildkite-agent artifact upload "development/android/app/build/outputs/apk/debug/BUILD-INFO.txt" || status=1
         fi
 
-        if [ -d android/app/build/reports ]; then
-          buildkite-agent artifact upload "android/app/build/reports/**/*" || true
+        if [ -d development/android/app/build/reports ]; then
+          buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
         docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
@@ -38,7 +38,7 @@ steps:
 
       docker buildx build \
         --platform linux/amd64 \
-        --file .buildkite/Dockerfile.android \
+        --file config/.buildkite/Dockerfile.android \
         --tag "$$IMAGE" \
         --load .
 
@@ -48,8 +48,8 @@ steps:
         "$$IMAGE" \
         bash -lc '
           set -euo pipefail
-          python3 -m unittest discover -v -s dev/androguard-mcp-bridge -p "test_*.py"
-          cd android-runtime
+          python3 -m unittest discover -v -s tools/androguard-mcp-bridge -p "test_*.py"
+          cd development/android
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
         '
