@@ -1,4 +1,4 @@
-# Building and validating FAAR Android Runtime
+# Building Android AI Access
 
 ## Local validation (Linux / macOS / Termux)
 
@@ -6,25 +6,28 @@ Requirements:
 
 - JDK 17 or newer.
 - Android SDK with `platforms;android-36` and `build-tools;36.0.0`.
-- `curl`, `unzip`, and a SHA-256 utility (`sha256sum` or `shasum`) for the first Gradle bootstrap.
-- Python 3 for the Android reverse-engineering bridge tests.
+- Python 3 for the optional local analysis bridge tests.
 
-Set `ANDROID_HOME` (or `ANDROID_SDK_ROOT`) to the SDK directory, then run from the repository root:
+From the repository root, run:
 
 ```sh
-./android-runtime/ci/run-local-validation.sh
+./development/android/ci/run-local-validation.sh
 ```
 
-The runner executes the Python bridge unit tests, Android JVM unit tests, Android Lint, and a debug APK build. The expected APK is:
+The runner executes the Python bridge unit tests, Android JVM unit tests, Android Lint, and debug APK assembly.
 
-`android-runtime/app/build/outputs/apk/debug/app-debug.apk`
+Expected APK:
 
-The first invocation downloads the pinned Gradle 8.11.1 binary distribution from the official Gradle distribution host and verifies its published SHA-256 before executing it. The distribution is cached under `$GRADLE_USER_HOME/faar-bootstrap`.
+`development/android/app/build/outputs/apk/debug/app-debug.apk`
 
-## Gradle launcher note
+The first invocation may download the pinned Gradle 8.11.1 distribution and verifies its published SHA-256 before use.
 
-`android-runtime/gradlew` is a small FAAR bootstrap launcher, not the standard Gradle Wrapper JAR distribution. It deliberately supports Linux, macOS, and Termux only; the pinned distribution URL and checksum live in `gradle/wrapper/gradle-wrapper.properties`. The current Buildkite container uses the same pinned Gradle launcher after installing JDK 17 and Android SDK 36. No GitHub Actions workflow file is present in this branch.
+## Build configuration
 
-## What this local runner does not prove
+The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`.
 
-A successful local run proves source compilation, JVM unit tests, lint, and debug APK packaging in that environment. It does not replace Android emulator or physical-device tests for BLE hardware, MediaProjection, accessibility service behavior, background execution, or OEM-specific Android 16 behavior.
+The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
+
+## What local validation does not prove
+
+A successful run proves compilation, JVM tests, lint, and debug APK packaging in that environment. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior.
