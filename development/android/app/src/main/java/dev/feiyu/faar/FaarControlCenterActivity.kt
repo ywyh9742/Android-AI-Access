@@ -828,7 +828,7 @@ class FaarControlCenterActivity : Activity() {
         val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         labels.addView(label(FaarAppearance.styleLabel(current, FaarAppearance.resolve(this).isDark), 13f, white, true))
         labels.addView(label(FaarAppearance.styleDescription(current), 11f, muted))
-        labels.addView(label("8 种视觉主题 · 统一布局与交互", 10f, muted))
+        labels.addView(label("统一视觉系统 · 8 种强调色", 10f, muted))
         row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
         val currentDark = FaarAppearance.resolve(this).isDark
         val currentSurface = FaarAppearance.surfaceFor(current, currentDark)
