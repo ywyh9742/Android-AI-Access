@@ -42,6 +42,7 @@ class ProjectionService:Service() {
   private const val CHANNEL="faar_projection"; private const val PORT=18765
   @Volatile var isRunning=false; private set
   @Volatile var frameSnapshotAvailable=false; private set
+  @Volatile var frameSnapshotError:String?=null; private set
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -141,9 +142,11 @@ class ProjectionService:Service() {
   return START_NOT_STICKY
  }
  private fun startEncoder() {
+  frameSnapshotError=null
   frameBridge=try {
    FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
   } catch(error:Exception) {
+   frameSnapshotError=(error.message ?: error.javaClass.simpleName).take(200)
    // JPEG snapshots are auxiliary to the primary H.264 stream.
    AuditLog.record(this,"帧快照桥接","启动失败",error.message ?: error.javaClass.simpleName)
    null
@@ -257,6 +260,7 @@ class ProjectionService:Service() {
        try {
         frameBridge?.configure(current.outputFormat)
         frameSnapshotAvailable=frameBridge?.decoderReady==true
+        frameSnapshotError=frameBridge?.decoderError ?: frameSnapshotError
        } catch(error:Exception) {
         if(running.get()) {
          failCaptureSession("输出格式读取失败",error)
