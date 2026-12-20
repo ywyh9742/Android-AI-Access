@@ -4,7 +4,7 @@
 
 - 仓库：`ywyh9742/Android-AI-Access`
 - 本次生成依据 Git tree：`224eb0d6a61986227052c4cdd004f1015d15cc95`
-- 当前已登记文件：154（含本索引自身）
+- 当前已登记文件：156（含本索引自身）
 - 说明：关联项是导航关系，不代表测试已通过或文档内容自动证明实现。
 
 ## 如何使用
@@ -941,3 +941,14 @@
 - 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/trash/.gitkeep)
 - 相关记录：暂无已识别的直接关联记录；请从所属目录 README/结构文档追踪。
 
+### `README.md`
+
+- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/README.md)
+- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/README.md)
+- 相关记录：[`index/WORKING-GUIDE.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/WORKING-GUIDE.md)（完整仓库工作指南）；[`index/README.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/README.md)（文档导航）；[`development/android/BUILDING.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/development/android/BUILDING.md)（构建验证入口）
+
+### `index/WORKING-GUIDE.md`
+
+- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/WORKING-GUIDE.md)
+- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/index/WORKING-GUIDE.md)
+- 相关记录：[`index/AGENTS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/AGENTS.md)（AI 工作约束）；[`index/README.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/README.md)（项目文档入口）；[`index/ANDROID_AI_ACCESS_SYSTEM_MAP.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/ANDROID_AI_ACCESS_SYSTEM_MAP.md)（架构与模块边界）；[`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（功能状态）；[`development/android/BUILDING.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/development/android/BUILDING.md)（构建验证）；[`index/FILE-CATALOG.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/FILE-CATALOG.md)（逐文件目录）；[`index/FILE-RELATION-INDEX.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/FILE-RELATION-INDEX.md)（文件关系与历史追溯）
