@@ -1,5 +1,7 @@
 # Android AI Access
 
+工程目录结构与源码/测试分类见 [STRUCTURE.md](STRUCTURE.md)。
+
 Independent Android application that exposes selected Android-native capabilities to AI through permission-controlled interfaces, including device context, screen perception, accessibility and connectivity.
 
 ## Implemented
