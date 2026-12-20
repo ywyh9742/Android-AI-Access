@@ -30,7 +30,7 @@
 | Android 工程内部结构与测试分类 | [STRUCTURE.md](../development/android/STRUCTURE.md) |
 | 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
-| 正式发行版、维修发行版、APK 与构建追溯 | [release/INDEX.md](../release/INDEX.md) |
+| 正式发行版、维修发行版、APK 与构建追溯（维修版必须有 APK 才成立） | [release/INDEX.md](../release/INDEX.md)；规则见 [AI 工作规则](AGENTS.md) |
 | 维修过程、缺陷原因、修复 Commit 与验证证据 | [修复登记总账](../fixes/REPAIR-LEDGER.md) |
 | 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
 | 当前文件导航 | [完整文件目录](FILE-CATALOG.md) |
