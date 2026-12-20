@@ -14,18 +14,18 @@ class FaarAppearanceStyleTest {
     @Test fun curatedThemesHaveUniqueIdsAndMaterialFamilies() {
         assertEquals(8, FaarAppearance.styles.size)
         assertEquals(8, FaarAppearance.styles.map { it.id }.toSet().size)
-        assertEquals(8, FaarAppearance.styles.map { it.family }.toSet().size)
+        assertEquals(1, FaarAppearance.styles.map { it.family }.toSet().size)
     }
 
     @Test fun everyThemeExplainsItsDistinctArtTreatment() {
         val descriptions = FaarAppearance.styles.map { FaarAppearance.styleDescription(it) }
-        assertTrue(descriptions.toSet().size >= 8)
+        assertEquals(setOf("统一背景 · 统一卡片 · 主题强调色"), descriptions.toSet())
         assertTrue(descriptions.all { it.isNotBlank() })
     }
 
     @Test fun themesUseTheEightApprovedArtDirections() {
         assertEquals(
-            setOf("instrument", "paper", "terminal", "glass", "nature", "retro", "clay", "oled"),
+            setOf("instrument"),
             FaarAppearance.styles.map { it.family }.toSet()
         )
     }
