@@ -1,30 +1,30 @@
-# FAAR Product Vision
+# Android AI Access — Product Vision
 
 **Product direction:** Connect selected Android-native capabilities to AI  
-**Core project:** Feiyu Android Agent Runtime (FAAR)  
+**Core project:** Android AI Access (Android AI Access)  
 **Development model:** AI-led development  
 **Status:** Product definition and capability roadmap; not a claim that every capability is implemented.
 
 ## 1. Product definition
 
-FAAR is an Android application and runtime whose purpose is to make selected Android system and device capabilities available to AI through clear, permission-aware interfaces.
+Android AI Access is an Android application and runtime whose purpose is to make selected Android system and device capabilities available to AI through clear, permission-aware interfaces.
 
-It allows an AI model to receive approved device context, understand what the device can currently provide, and invoke supported actions through FAAR. Android remains the source of the underlying capabilities and permission decisions. FAAR does not replace Android's security model and does not promise unrestricted device control.
+It allows an AI model to receive approved device context, understand what the device can currently provide, and invoke supported actions through Android AI Access. Android remains the source of the underlying capabilities and permission decisions. Android AI Access does not replace Android's security model and does not promise unrestricted device control.
 
-The product is not an agent marketplace, multi-agent collaboration workspace, external automation hub, or runtime built around a particular third-party platform. Model providers are interchangeable sources of AI reasoning; the defining product value is the Android capability layer that FAAR exposes to AI.
+The product is not an agent marketplace, multi-agent collaboration workspace, external automation hub, or runtime built around a particular third-party platform. Model providers are interchangeable sources of AI reasoning; the defining product value is the Android capability layer that Android AI Access exposes to AI.
 
 ## 2. Core architecture
 
 The intended relationship is:
 
-**Android system and device functions → FAAR native capability adapters → capability and permission bus → AI model**
+**Android system and device functions → Android AI Access native capability adapters → capability and permission bus → AI model**
 
 - **Android capability layer:** accesses supported Android APIs and device interfaces, subject to OS version, hardware, manufacturer behavior and user-granted permissions.
-- **FAAR capability bus:** describes available functions, validates inputs, checks permissions and consent, invokes adapters, records outcomes and reports failures.
-- **AI integration layer:** connects to user-selected model providers, supplies only approved context, translates supported model tool calls into FAAR capability invocations, and returns observed results.
+- **Android AI Access capability bus:** describes available functions, validates inputs, checks permissions and consent, invokes adapters, records outcomes and reports failures.
+- **AI integration layer:** connects to user-selected model providers, supplies only approved context, translates supported model tool calls into Android AI Access capability invocations, and returns observed results.
 - **User control layer:** makes permissions, data sharing, high-impact actions, current sessions and revocation paths visible and understandable.
 
-The AI model does not receive unrestricted access to Android. It can use only the capabilities FAAR explicitly registers and authorizes.
+The AI model does not receive unrestricted access to Android. It can use only the capabilities Android AI Access explicitly registers and authorizes.
 
 ## 3. Capability areas
 
@@ -52,8 +52,8 @@ A capability must be marked unavailable, partial or planned whenever its impleme
 ## 4. Product principles
 
 1. **Android-first:** prioritize Android system APIs and native device capabilities rather than dependence on an external automation platform.
-2. **AI as the consumer of capabilities:** AI interprets context, plans and selects tools; FAAR provides the actual device interfaces and enforces their boundaries.
-3. **Permission-aware by design:** distinguish Android permissions, FAAR authorization, user confirmation and capability availability.
+2. **AI as the consumer of capabilities:** AI interprets context, plans and selects tools; Android AI Access provides the actual device interfaces and enforces their boundaries.
+3. **Permission-aware by design:** distinguish Android permissions, Android AI Access authorization, user confirmation and capability availability.
 4. **Capability honesty:** expose only implemented functions; clearly report partial support, unsupported hardware and failed operations.
 5. **Provider-neutral AI:** support multiple model APIs without binding the Android capability layer to one model vendor.
 6. **Local-first device access:** keep device interaction on the Android device where practical; clearly disclose when data is sent to a remote model or external service.
@@ -62,7 +62,7 @@ A capability must be marked unavailable, partial or planned whenever its impleme
 
 ## 5. AI-led development
 
-FAAR is developed with AI performing the engineering work across product and architecture design, code implementation, UI development, testing support and documentation. The project maintainer provides goals and requirements, reviews changes, supplies feedback and makes final product decisions.
+Android AI Access is developed with AI performing the engineering work across product and architecture design, code implementation, UI development, testing support and documentation. The project maintainer provides goals and requirements, reviews changes, supplies feedback and makes final product decisions.
 
 AI-generated implementation is not automatically verified. Each capability must have appropriate unit tests, integration tests and—where hardware or Android system behavior is involved—real-device validation. Documentation must distinguish implemented, partially implemented, planned and experimentally verified behavior.
 
@@ -90,4 +90,4 @@ The repository's implementation-status document is the source of truth for per-f
 
 ## 8. Product promise
 
-**FAAR gives AI a clear, permission-aware way to understand and use selected Android capabilities—while Android and the user remain in control of what can be accessed and what actions can be performed.**
+**Android AI Access gives AI a clear, permission-aware way to understand and use selected Android capabilities—while Android and the user remain in control of what can be accessed and what actions can be performed.**
