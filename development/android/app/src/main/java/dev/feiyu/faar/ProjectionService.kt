@@ -33,6 +33,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 class ProjectionService:Service() {
  companion object {
   const val EXTRA_RESULT_CODE="result_code"; const val EXTRA_RESULT_DATA="result_data"
+  const val PREF_CAPTURE_STATE="projection_state"
+  const val PREF_CAPTURE_ERROR="projection_error"
+  const val STATE_STARTING="starting"
+  const val STATE_RUNNING="running"
+  const val STATE_FAILED="failed"
+  const val STATE_STOPPED="stopped"
   private const val CHANNEL="faar_projection"; private const val PORT=18765
   @Volatile var isRunning=false; private set
   @Volatile var frameSnapshotAvailable=false; private set
@@ -78,8 +84,18 @@ class ProjectionService:Service() {
   }
   createChannel()
  }
+ private fun updateCaptureState(state:String,error:String?=null) {
+  getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
+   .putString(PREF_CAPTURE_STATE,state)
+   .putString(PREF_CAPTURE_ERROR,error.orEmpty())
+   .commit()
+ }
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
-  if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) { stopSelf(); return START_NOT_STICKY }
+  if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
+   updateCaptureState(STATE_FAILED,"请先开启 FAAR 总开关。")
+   stopSelf(); return START_NOT_STICKY
+  }
+  updateCaptureState(STATE_STARTING)
   if(isRunning) return START_NOT_STICKY
   try {
    // startForeground() can throw on Android 14+ when mediaProjection
@@ -92,6 +108,7 @@ class ProjectionService:Service() {
    val data=if(Build.VERSION.SDK_INT>=33) intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
     else @Suppress("DEPRECATION") (intent?.getParcelableExtra(EXTRA_RESULT_DATA) as? Intent)
    if(data==null || code==0) {
+    updateCaptureState(STATE_FAILED,"未收到有效的屏幕录制授权数据。")
     stopForeground(STOP_FOREGROUND_REMOVE)
     stopSelf()
     return START_NOT_STICKY
@@ -286,6 +303,7 @@ class ProjectionService:Service() {
   if(!running.getAndSet(false)) return
   isRunning=false
   frameSnapshotAvailable=false
+  updateCaptureState(STATE_FAILED,stage + "：" + (error.message ?: error.javaClass.simpleName).take(240))
   try { AuditLog.record(this,"屏幕采集编码器",stage,error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
   Handler(Looper.getMainLooper()).post { stopSelf() }
  }
@@ -302,7 +320,10 @@ class ProjectionService:Service() {
   }
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
-  isRunning=false; frameSnapshotAvailable=false; running.set(false); frameBridge?.stop(); frameBridge=null
+  isRunning=false; frameSnapshotAvailable=false; running.set(false)
+  val currentState=getSharedPreferences("faar_settings",MODE_PRIVATE).getString(PREF_CAPTURE_STATE,STATE_STOPPED)
+  if(currentState!=STATE_FAILED) updateCaptureState(STATE_STOPPED)
+  frameBridge?.stop(); frameBridge=null
   videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}; server=null
   try { display?.release() } catch(_:Exception) {}; display=null
   try { projection?.stop() } catch(_:Exception) {}; projection=null
