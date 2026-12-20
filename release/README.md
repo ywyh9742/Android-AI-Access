@@ -1,23 +1,18 @@
-# FAAR Release Archive
+# FAAR 发布归档与历史 APK 查询
 
-本目录是 FAAR 在 Git 仓库中的发布归档入口。所有归档文件必须可定位来源、版本、上下级目录、依赖/作用关系及文件属性。
+本目录保存历史 APK 的可检索来源记录，不保存 APK 二进制本体。请从 [INDEX.md](INDEX.md) 查找构建，再打开对应分组中的单文件 `.link.json`。
 
-## 目录导航
+## 查找规则
 
-- `initial-version/`：Buildkite #21，单独保存的初始版本。
-- `initial-error-versions/`：Buildkite #24、#26–#32、#37、#39、#40 的历史错误/待核验版本合集。
-- `INDEX.md`：总索引、上下级关系与查阅入口。
-- `manifest.json`：机器可读的逐文件溯源清单。
-- `TRACEABILITY.md`：文件属性、来源证据、关系字段和更新规则。
+- 每个 Buildkite 构建均有一份独立查询记录，包含该构建专属的稳定 REST API artifacts 列表入口。
+- 固定 API 入口不会像签名下载地址那样短时失效，但查询需要有效 token 和 `read_artifacts` 权限，且 Buildkite 产物可能因保留策略而过期或被删除。
+- Buildkite 下载接口返回的签名下载地址是临时地址，不作为长期链接。
+- 只有当 API 返回的 artifact 同时满足原始文件名和预期字节数，且唯一命中时，才可确认对应关系。
+- Artifact ID、Job ID、SHA-256 和实机测试结果未知时明确留空或标记 pending，不填猜测值。
 
-## 重要提示
-
-1. 目录名“初始错误版本”是用户指定的历史归档分类，不代表其中每个 APK 均已被实机证实闪退。
-2. Buildkite 构建编号是来源标识，不等同于应用语义版本号。
-3. SHA-256 必须从实际归档文件计算；未计算前不得填写猜测值。
-4. 原始 Buildkite 构建记录及共享缓存不在本目录内，也不会因归档而删除。
-5. APK 尚未实际上传前，索引会明确标记为待归档，不得误认为文件已经存在。
-
-## 更新要求
-
-新增、替换或移动任何文件时，必须同步更新 `INDEX.md`、`manifest.json` 和对应目录说明；保留来源构建编号、原始文件名、字节数、SHA-256、归档时间、状态及上下级关系。
+## 文件
+- [总索引](INDEX.md)
+- [溯源规范](TRACEABILITY.md)
+- [机器清单](manifest.json)
+- [Build #21 初始版本](initial-version/README.md)
+- [11 个历史错误版本](initial-error-versions/README.md)
