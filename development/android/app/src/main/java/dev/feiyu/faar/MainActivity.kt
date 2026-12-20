@@ -74,6 +74,29 @@ class MainActivity:Activity() {
    mainHandler.postDelayed(this,1000)
   }
  }
+ private var captureStartupPollAttempts=0
+ private val captureStartupPoll=object:Runnable {
+  override fun run() {
+   if(!::statusText.isInitialized || isFinishing || isDestroyed) return
+   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+   when(prefs.getString(ProjectionService.PREF_CAPTURE_STATE,ProjectionService.STATE_STOPPED)) {
+    ProjectionService.STATE_RUNNING -> {
+     refreshStatus()
+     statusTextOrToast("屏幕采集服务已确认运行。")
+    }
+    ProjectionService.STATE_FAILED -> {
+     val detail=prefs.getString(ProjectionService.PREF_CAPTURE_ERROR,"").orEmpty()
+     statusText.text="屏幕采集启动失败："+detail
+     statusTextOrToast("屏幕采集启动失败："+detail)
+    }
+    else -> {
+     captureStartupPollAttempts++
+     if(captureStartupPollAttempts<40) mainHandler.postDelayed(this,250)
+     else statusText.text="屏幕授权已提交，但服务状态尚未确认。请查看本机审计记录后重试。"
+    }
+   }
+  }
+ }
  private val requestCode=4101
  private val agreementVersion="4.3.0"
  private var agreementViewed=false
