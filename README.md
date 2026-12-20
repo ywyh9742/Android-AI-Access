@@ -2,7 +2,7 @@
 
 > **项目入口：先看这里。** FAAR 是将 Android 原生能力通过受控接口提供给 AI 使用的 Android 项目。本文档是仓库导航；功能是否完成，以实现状态文档和实际测试证据为准。
 
-> **AI 首次进入仓库：先读 [AGENTS.md](AGENTS.md)。** 项目概览、文件定位和开发规则分别见 [索引/说明](索引/说明/项目概览.md)、[索引/导航](索引/导航/总索引.md)、[索引/规范](索引/规范/开发规则.md)。
+> **AI 首次进入仓库：先读 [AGENTS.md](AGENTS.md)。** 项目概览、文件定位和开发规则分别见 [索引/说明](history/index/说明/项目概览.md)、[索引/导航](history/index/导航/总索引.md)、[索引/规范](history/index/规范/开发规则.md)。
 
 ## 快速导航
 
@@ -11,17 +11,16 @@
 | 项目功能完成到哪里 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
 | 系统架构与模块关系 | [FAAR_SYSTEM_MAP.md](FAAR_SYSTEM_MAP.md) |
 | 产品定位与规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
-| Android 应用源码与说明 | [android-runtime/](android-runtime/) |
-| DSH 连接器源码与说明 | [dsh-plugin/](dsh-plugin/) |
+| Android 应用源码与说明 | [android/](android/) |
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](release/INDEX.md) |
-| 仓库目录与管理规则 | [docs/REPOSITORY-ORGANIZATION.md](docs/REPOSITORY-ORGANIZATION.md) |
-| **全部文件与完整导航（无上下文入口）** | [docs/REPOSITORY-INDEX.md](docs/REPOSITORY-INDEX.md) |
-| **所有配置速查（含运行时设置）** | [docs/CONFIGURATION-INDEX.md](docs/CONFIGURATION-INDEX.md) |
+| 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
+| **全部文件与完整导航（无上下文入口）** | [history/docs/REPOSITORY-INDEX.md](history/docs/REPOSITORY-INDEX.md) |
+| **所有配置速查（含运行时设置）** | [history/docs/CONFIGURATION-INDEX.md](history/docs/CONFIGURATION-INDEX.md) |
 
 ## 三条快速识别规则
 
 - **项目名称：** FAAR，全称 Feiyu Android Agent Runtime。
-- **核心方向：** Android 原生能力 → FAAR 能力接口 → AI；DSH 连接器不是产品核心。
+- **核心方向：** Android 原生能力 → FAAR 能力接口 → AI；
 - **状态判断：** 设计文档不等于功能已实现；以实现状态和可复核测试结果为准。
 
 ---
@@ -35,8 +34,8 @@ FAAR is built entirely with AI as the primary development executor. AI carries o
 
 ## Project structure
 
-- `android-runtime/` — Android application, native capability bus, MediaProjection capture, accessibility service, BLE explorer and local bridge.
-- `dsh-plugin/` — a connector retained in the repository for development and compatibility purposes. It does not define FAAR's product direction or core feature set.
+- `android/` — Android application, native capability bus, MediaProjection capture, accessibility service, BLE explorer and local bridge.
+- `` — a connector retained in the repository for development and compatibility purposes. It does not define FAAR's product direction or core feature set.
 - `FAAR_SYSTEM_MAP.md` — system architecture and UI ownership boundaries.
 - `NATIVE_CAPABILITY_BUS.md` — capability registration, live inspection, approval and invocation contract.
 - `PRODUCT_VISION.md` — product direction and proposed differentiators.
@@ -108,8 +107,8 @@ FAAR（Feiyu-Android-Agent-Runtime）的核心定位，是**把 Android 的部�
 
 ## 项目结构
 
-- `android-runtime/`：Android 应用主体，包含原生能力总线、屏幕采集（MediaProjection）、无障碍服务、BLE 探索器和本地桥接服务。
-- `dsh-plugin/`：仓库中保留的连接器代码，用于开发联调和兼容性维护；它不代表 FAAR 的产品方向，也不属于核心功能定位。
+- `android/`：Android 应用主体，包含原生能力总线、屏幕采集（MediaProjection）、无障碍服务、BLE 探索器和本地桥接服务。
+- ``：仓库中保留的连接器代码，用于开发联调和兼容性维护；它不代表 FAAR 的产品方向，也不属于核心功能定位。
 - `FAAR_SYSTEM_MAP.md`：系统架构及各界面的职责边界。
 - `NATIVE_CAPABILITY_BUS.md`：原生能力的注册、状态查看、授权与调用规范。
 - `PRODUCT_VISION.md`：产品规划与差异化方向。
@@ -171,4 +170,4 @@ FAAR 目前仍是工程调试版本，尚未作为正式应用发布到 Google P
 
 ## Repository management
 
-The repository uses five fixed management areas: `docs/` (说明), `release/` (发行), `experiment/` (试验), `fix/` (修复), and `config/` (配置). `main` remains the only permanent development trunk. See [docs/REPOSITORY-ORGANIZATION.md](docs/REPOSITORY-ORGANIZATION.md) for branch naming, release tags, and history-preservation rules.
+The repository uses five fixed management areas: `docs/` (说明), `release/` (发行), `experiment/` (试验), `fix/` (修复), and `config/` (配置). `main` remains the only permanent development trunk. See [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) for branch naming, release tags, and history-preservation rules.

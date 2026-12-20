@@ -13,22 +13,22 @@ steps:
         status=$?
         trap - EXIT
 
-        APK="android-runtime/app/build/outputs/apk/debug/app-debug.apk"
+        APK="android/app/build/outputs/apk/debug/app-debug.apk"
         if [ -f "$$APK" ]; then
-          sha256sum "$$APK" > android-runtime/app/build/outputs/apk/debug/SHA256SUMS
+          sha256sum "$$APK" > android/app/build/outputs/apk/debug/SHA256SUMS
           {
             printf 'commit=%s\n' "$$BUILDKITE_COMMIT"
             printf 'branch=%s\n' "$$BUILDKITE_BRANCH"
             printf 'build_id=%s\n' "$$BUILDKITE_BUILD_ID"
-            printf 'apk_sha256=%s\n' "$$(cut -d ' ' -f 1 android-runtime/app/build/outputs/apk/debug/SHA256SUMS)"
-          } > android-runtime/app/build/outputs/apk/debug/BUILD-INFO.txt
+            printf 'apk_sha256=%s\n' "$$(cut -d ' ' -f 1 android/app/build/outputs/apk/debug/SHA256SUMS)"
+          } > android/app/build/outputs/apk/debug/BUILD-INFO.txt
           buildkite-agent artifact upload "$$APK" || status=1
-          buildkite-agent artifact upload "android-runtime/app/build/outputs/apk/debug/SHA256SUMS" || status=1
-          buildkite-agent artifact upload "android-runtime/app/build/outputs/apk/debug/BUILD-INFO.txt" || status=1
+          buildkite-agent artifact upload "android/app/build/outputs/apk/debug/SHA256SUMS" || status=1
+          buildkite-agent artifact upload "android/app/build/outputs/apk/debug/BUILD-INFO.txt" || status=1
         fi
 
-        if [ -d android-runtime/app/build/reports ]; then
-          buildkite-agent artifact upload "android-runtime/app/build/reports/**/*" || true
+        if [ -d android/app/build/reports ]; then
+          buildkite-agent artifact upload "android/app/build/reports/**/*" || true
         fi
 
         docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
@@ -48,7 +48,7 @@ steps:
         "$$IMAGE" \
         bash -lc '
           set -euo pipefail
-          python3 -m unittest discover -v -s tools/androguard-mcp-bridge -p "test_*.py"
+          python3 -m unittest discover -v -s dev/androguard-mcp-bridge -p "test_*.py"
           cd android-runtime
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
