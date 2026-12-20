@@ -6,34 +6,34 @@
 
 | 用途 | 文件 |
 |---|---|
-| Buildkite Android 流水线 | [config/.buildkite/pipeline.yml](../../config/.buildkite/pipeline.yml) |
-| Android CI 容器 | [config/.buildkite/Dockerfile.android](../../config/.buildkite/Dockerfile.android) |
-| Dependabot | [config/.github/dependabot.yml](../../config/.github/dependabot.yml) |
-| Git 忽略规则 | [config/.gitignore](../../config/.gitignore) |
+| Buildkite Android 流水线 | [config/.buildkite/pipeline.yml](../../../config/.buildkite/pipeline.yml) |
+| Android CI 容器 | [config/.buildkite/Dockerfile.android](../../../config/.buildkite/Dockerfile.android) |
+| Dependabot | [config/.github/dependabot.yml](../../../config/.github/dependabot.yml) |
+| Git 忽略规则 | [config/.gitignore](../../../config/.gitignore) |
 
 ## Android 工程构建配置
 
 | 用途 | 文件 |
 |---|---|
-| 工程级 Gradle 插件配置 | [build.gradle.kts](../../development/android/build.gradle.kts) |
-| Gradle Wrapper 版本与校验 | [gradle-wrapper.properties](../../development/android/gradle/wrapper/gradle-wrapper.properties) |
-| Gradle JVM/并发设置 | [gradle.properties](../../development/android/gradle.properties) |
-| 模块与仓库源 | [settings.gradle.kts](../../development/android/settings.gradle.kts) |
-| 应用模块、SDK、依赖和版本 | [app/build.gradle.kts](../../development/android/app/build.gradle.kts) |
-| 本地构建与单元测试 | [run-local-validation.sh](../../development/android/ci/run-local-validation.sh) |
-| 模拟器 UI Smoke Test | [run-emulator-smoke.sh](../../development/android/ci/run-emulator-smoke.sh) |
+| 工程级 Gradle 插件配置 | [build.gradle.kts](../../../development/android/build.gradle.kts) |
+| Gradle Wrapper 版本与校验 | [gradle-wrapper.properties](../../../development/android/gradle/wrapper/gradle-wrapper.properties) |
+| Gradle JVM/并发设置 | [gradle.properties](../../../development/android/gradle.properties) |
+| 模块与仓库源 | [settings.gradle.kts](../../../development/android/settings.gradle.kts) |
+| 应用模块、SDK、依赖和版本 | [app/build.gradle.kts](../../../development/android/app/build.gradle.kts) |
+| 本地构建与单元测试 | [run-local-validation.sh](../../../development/android/ci/run-local-validation.sh) |
+| 模拟器 UI Smoke Test | [run-emulator-smoke.sh](../../../development/android/ci/run-emulator-smoke.sh) |
 
 ## Android 权限、服务和资源
 
 | 用途 | 文件 |
 |---|---|
-| 权限、组件和硬件声明 | [AndroidManifest.xml](../../development/android/app/src/main/AndroidManifest.xml) |
-| 网络安全策略 | [network_security_config.xml](../../development/android/app/src/main/res/xml/network_security_config.xml) |
-| 无障碍服务声明 | [faar_accessibility_service.xml](../../development/android/app/src/main/res/xml/faar_accessibility_service.xml) |
-| 数据提取规则 | [data_extraction_rules.xml](../../development/android/app/src/main/res/xml/data_extraction_rules.xml) |
-| 应用名称和无障碍文案 | [strings.xml](../../development/android/app/src/main/res/values/strings.xml) |
-| 主题样式 | [styles.xml](../../development/android/app/src/main/res/values/styles.xml) |
-| 资源颜色 | [colors.xml](../../development/android/app/src/main/res/values/colors.xml) |
+| 权限、组件和硬件声明 | [AndroidManifest.xml](../../../development/android/app/src/main/AndroidManifest.xml) |
+| 网络安全策略 | [network_security_config.xml](../../../development/android/app/src/main/res/xml/network_security_config.xml) |
+| 无障碍服务声明 | [faar_accessibility_service.xml](../../../development/android/app/src/main/res/xml/faar_accessibility_service.xml) |
+| 数据提取规则 | [data_extraction_rules.xml](../../../development/android/app/src/main/res/xml/data_extraction_rules.xml) |
+| 应用名称和无障碍文案 | [strings.xml](../../../development/android/app/src/main/res/values/strings.xml) |
+| 主题样式 | [styles.xml](../../../development/android/app/src/main/res/values/styles.xml) |
+| 资源颜色 | [colors.xml](../../../development/android/app/src/main/res/values/colors.xml) |
 
 ## Android 运行时策略与配置
 
