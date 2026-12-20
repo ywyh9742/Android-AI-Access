@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-21｜确立正式发行版与维修发行版分离规则** — 更新 `index/README.md`、`index/AGENTS.md`、`index/FILE-CATALOG.md`；明确正式版本保留、维修版本独立归档于 `release/repair-version/`、维修过程留在 `fixes/`，并要求发行配置/Commit/构建号/Artifact/SHA-256/验证状态可追溯。仅更新规则与导航，未创建发行目录、未生成 APK、未改运行代码、未删除文件。验证：提交后回读索引与规则，待核对实际链接和新规则一致性。
+
 - **2026-12-21｜R-20261221-001 屏幕采集状态与启动反馈** — 修改 `ProjectionService.kt`、`MainActivity.kt`；状态持久化、失败原因回传、重复启动保护、启动确认轮询；源码回读，未执行构建/测试/Lint/模拟器/实机。代码提交：`017bd9bb`、`2a6da761`、`ba8a5bf1`、`115e04ad`、`2365c41a`、`6077ee4b`。状态：待验证。详见 `fixes/REPAIR-LEDGER.md`。
 - **2026-12-21｜R-20261221-002 统一视觉材质与主题行为** — 修改 `FaarAppearance.kt`、`FaarControlCenterActivity.kt`；统一视觉家族，保留 8 种强调色；源码回读，未执行构建/UI 对比/实机验收。代码提交：`f80efb35`、`1bb958f4`、`1fc9768e`、`43b0f5d1`。状态：待逐页验收。详见 `fixes/REPAIR-LEDGER.md`。
 - **2026-12-21｜R-20261221-003 JPEG 快照错误可观测性** — 修改 `FrameSnapshotBridge.kt`、`ProjectionService.kt`、`MainActivity.kt`；透传解码器初始化/运行错误并在预览显示；源码回读，未执行构建/设备故障注入。代码提交：`30d5f6af`、`15135f3e`、`7e429f44`、`c8b513ed`、`a3e412d0`、`8020ba4c`。状态：待实机验证。详见 `fixes/REPAIR-LEDGER.md`。
