@@ -31,7 +31,7 @@
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](../release/INDEX.md) |
 | 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
-| 当前文件导航（历史索引有旧路径） | [历史完整索引及警告](history/docs/REPOSITORY-INDEX.md) |
+| 当前文件导航 | [完整文件目录](FILE-CATALOG.md) |
 | 配置速查 | [CONFIGURATION-INDEX.md](history/docs/CONFIGURATION-INDEX.md) |
 
 ## 目录分类
