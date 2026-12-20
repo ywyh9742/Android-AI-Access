@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "Buildkite artifact lookup link",
+  "archive_id": "faar-bk-39-apk",
+  "project": "FAAR",
+  "source": {
+    "platform": "Buildkite",
+    "organization_slug": "ywyh9742",
+    "pipeline_slug": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+    "build_number": 39,
+    "original_filename": "app-debug.apk",
+    "expected_file_size_bytes": 67610236
+  },
+  "stable_lookup": {
+    "type": "Buildkite REST API list-artifacts endpoint",
+    "url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/39/artifacts",
+    "method": "GET",
+    "authorization": "Bearer token with read_artifacts scope",
+    "url_lifetime": "Stable API endpoint; access still depends on token permissions and artifact retention."
+  },
+  "artifact": {
+    "id": null,
+    "job_id": null,
+    "canonical_api_url": null,
+    "download_url": null,
+    "state": "not-yet-queried"
+  },
+  "matching_rule": {
+    "filename": "app-debug.apk",
+    "file_size_bytes": 67610236,
+    "required_match_count": 1,
+    "if_zero_or_multiple": "mark unresolved; do not guess"
+  },
+  "verification": {
+    "status": "pending-authenticated-lookup",
+    "verified_at": null,
+    "matched_artifact_id": null,
+    "matched_job_id": null,
+    "notes": "The artifact list endpoint has not yet been queried with the user's Buildkite token. No artifact ID or direct download URL is fabricated."
+  },
+  "notes": "The API listing URL is a durable lookup entry, not a permanent direct-download URL. Buildkite signed download URLs are temporary; request a fresh download URL when needed."
+}
