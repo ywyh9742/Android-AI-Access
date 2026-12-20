@@ -23,7 +23,7 @@ The bridge does not install, launch, patch, re-sign, modify or execute the targe
 3. Install Androguard:
 
 ```bash
-cd tools/androguard-mcp-bridge
+cd experiments/development-and-testing/androguard-mcp-bridge
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
