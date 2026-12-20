@@ -1,4 +1,4 @@
-# FAAR System Map
+# Android AI Access System Map
 
 This document defines the ownership boundaries for the Android runtime UI and capability system.
 
@@ -7,7 +7,7 @@ This document defines the ownership boundaries for the Android runtime UI and ca
 | Page / domain | Owns | Must not own |
 |---|---|---|
 | 原生能力中心 | Android framework adapters, device state, screen capture, accessibility, BLE and native audio capability status | AI provider credentials or chat history |
-| 权限与授权 | Android permission state, FAAR consent switches, paired-agent scope and revocation guidance | Model configuration or capability implementation |
+| 权限与授权 | Android permission state, Android AI Access consent switches, paired-agent scope and revocation guidance | Model configuration or capability implementation |
 | AI 接入 | Provider selection, API endpoint, model ID, encrypted API key and connection/model discovery | Chat history, screen capture, device permissions or automation |
 | AI 聊天 | Conversation history, file intake, provider requests and per-request AI tool approvals | Provider credential storage or direct Android permission management |
 | 设置 | Appearance, display behavior, legal information, system settings links and authorization controls | Duplicate provider or chat configuration |
@@ -19,7 +19,7 @@ The multi-AI collaboration implementation is retained and exposed as a distinct 
 Every capability must distinguish:
 - **Available**: implementation and runtime dependency are present.
 - **Needs configuration**: provider or local configuration is missing.
-- **Needs permission**: Android or FAAR authorization is absent.
+- **Needs permission**: Android or Android AI Access authorization is absent.
 - **Enabled**: user has explicitly enabled the relevant capability.
 - **Running**: a session or invocation is currently active.
 - **Unavailable**: platform, provider or runtime cannot currently provide it.
@@ -33,8 +33,8 @@ External integrations are consumers of the same bounded runtime, not owners of A
 
 | External participant | Current connection | Responsibility boundary |
 |---|---|---|
-| AI model providers | OpenAI-compatible Chat Completions, Anthropic Messages, native Gemini generateContent | Receive only the content the user has approved for that request; provider tool calls are translated into FAAR's fixed allowlist |
-| External AI clients | Authenticated local FAAR capability bridge, when a user chooses to connect one | Can invoke only explicitly exposed capabilities; cannot grant Android permissions or bypass FAAR authorization |
+| AI model providers | OpenAI-compatible Chat Completions, Anthropic Messages, native Gemini generateContent | Receive only the content the user has approved for that request; provider tool calls are translated into Android AI Access's fixed allowlist |
+| External AI clients | Authenticated local Android AI Access capability bridge, when a user chooses to connect one | Can invoke only explicitly exposed capabilities; cannot grant Android permissions or bypass Android AI Access authorization |
 | Bluetooth analysis utilities | Host-side offline parsers such as `rardex` or optional `tshark` | Analyze user-provided captures only; no radio ownership, pairing bypass or inferred command semantics |
 | Third-party extensions | User-selected packages/connectors with a first-launch responsibility and security disclosure | No official certification or signer hierarchy; arbitrary in-process executable extensions remain disabled until isolation, scoped permissions and revocation exist |
 
