@@ -7,6 +7,7 @@ Android AI Access is an Android application and runtime that exposes selected An
 ## Quick entry points
 
 - [AI Work Entry Guide](AI-START-HERE.md) — the single entry point for project context, rules, security boundaries and task navigation.
+- [Work Log](WORK-LOG.md) — append-only handoff notes after repository work.
 - [Repository Working Guide](index/WORKING-GUIDE.md) — compatibility link to the unified entry.
 - [Project index](index/README.md) — documentation and navigation.
 - [AI work rules](index/AGENTS.md) — constraints for contributors and coding agents.

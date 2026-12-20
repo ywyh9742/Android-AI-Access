@@ -899,3 +899,10 @@
 - 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/AI-START-HERE.md)
 - 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/AI-START-HERE.md)
 - 相关记录：[`index/AGENTS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/AGENTS.md)（规则入口指向统一文档）；[`index/WORKING-GUIDE.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/WORKING-GUIDE.md)（兼容入口）；[`index/ANDROID_AI_ACCESS_SYSTEM_MAP.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/ANDROID_AI_ACCESS_SYSTEM_MAP.md)（专项架构）；[`index/IMPLEMENTATION_STATUS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/IMPLEMENTATION_STATUS.md)（实现状态）；[`development/android/BUILDING.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/development/android/BUILDING.md)（构建验证）。
+
+
+### `WORK-LOG.md`
+
+- 文件内容：[打开文件](https://github.com/ywyh9742/Android-AI-Access/blob/main/WORK-LOG.md)
+- 修改记录：[查看该文件的 Git 提交历史](https://github.com/ywyh9742/Android-AI-Access/commits/main/WORK-LOG.md)
+- 相关文件：[`AI-START-HERE.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/AI-START-HERE.md)（规定每次工作后追加记录）；[`index/AGENTS.md`](https://github.com/ywyh9742/Android-AI-Access/blob/main/index/AGENTS.md)（简明执行规则）。
