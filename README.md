@@ -14,6 +14,7 @@
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](release/INDEX.md) |
 | 仓库目录与管理规则 | [docs/REPOSITORY-ORGANIZATION.md](docs/REPOSITORY-ORGANIZATION.md) |
 | **全部文件与完整导航（无上下文入口）** | [docs/REPOSITORY-INDEX.md](docs/REPOSITORY-INDEX.md) |
+| **所有配置速查（含运行时设置）** | [docs/CONFIGURATION-INDEX.md](docs/CONFIGURATION-INDEX.md) |
 
 ## 三条快速识别规则
 
