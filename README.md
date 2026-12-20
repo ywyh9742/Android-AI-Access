@@ -141,3 +141,7 @@ Android 工作流包含 JVM 单元测试、Android Lint、Android 16 模拟器�
 - AI 对设备通信协议的分析结果，在得到独立验证之前都只能视为推测，不能直接当作已确认的设备能力。
 
 FAAR 目前仍是工程调试版本，尚未作为正式应用发布到 Google Play。
+
+## Repository management
+
+The repository uses five fixed management areas: `docs/` (说明), `release/` (发行), `experiment/` (试验), `fix/` (修复), and `config/` (配置). `main` remains the only permanent development trunk. See [docs/REPOSITORY-ORGANIZATION.md](docs/REPOSITORY-ORGANIZATION.md) for branch naming, release tags, and history-preservation rules.
