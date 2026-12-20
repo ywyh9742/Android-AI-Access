@@ -13,7 +13,7 @@
 | 项目功能完成到哪里 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
 | 系统架构与模块关系 | [ANDROID_AI_ACCESS_SYSTEM_MAP.md](ANDROID_AI_ACCESS_SYSTEM_MAP.md) |
 | 产品定位与规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
-| Android 应用源码与说明 | 以仓库当前实际源码目录为准（本索引不假定存在 `android/` 根目录） |
+| Android 应用源码与说明 | [development/android/](../development/android/) |
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](release/INDEX.md) |
 | 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
 | **全部文件与完整导航（无上下文入口）** | [history/docs/REPOSITORY-INDEX.md](history/docs/REPOSITORY-INDEX.md) |
@@ -36,9 +36,9 @@ Android AI Access is built entirely with AI as the primary development executor.
 
 ## Project structure
 
-The current top-level management areas are `config/` (build and repository configuration), `experiments/` (research and experimental designs), `fixes/` (engineering audits and reliability/fix records), `index/` (project navigation and status documents), `insurance/` (preserved artifacts and integrity/third-party records), `release/` (build lookup records and release manifests), and `trash/` (reserved holding area; contents are not assumed disposable).
+The current top-level areas are `development/` (the complete Android application project), `config/` (build and repository configuration), `experiments/` (research and experimental designs), `fixes/` (engineering audits and reliability/fix records), `index/` (project navigation and status documents), `insurance/` (preserved artifacts and integrity/third-party records), `release/` (build lookup records and release manifests), `tools/` (standalone developer utilities, when present), and `trash/` (reserved holding area; contents are not assumed disposable).
 
-Do not infer that a directory or source tree exists from older documentation. Source-code paths must be taken from the current Git tree and verified before being indexed.
+The complete Android application project is located at `development/android/`. Its source, resources, Gradle project files, tests and local validation runner belong together. `config/` contains repository/build configuration, not the application itself. Do not infer other paths from older documentation; verify them against the current Git tree.
 
 ## Product architecture
 
@@ -106,7 +106,7 @@ Android AI Access（Android AI Access）的核心定位，是**把 Android 的�
 
 ## 项目结构
 
-- `android/`：Android 应用主体，包含原生能力总线、屏幕采集（MediaProjection）、无障碍服务、BLE 探索器和本地桥接服务。
+- `development/android/`：完整 Android 应用开发工程，包含源码、资源、Gradle 构建文件、测试及本地验证脚本。
 - ``：仓库中保留的连接器代码，用于开发联调和兼容性维护；它不代表 Android AI Access 的产品方向，也不属于核心功能定位。
 - `ANDROID_AI_ACCESS_SYSTEM_MAP.md`：系统架构及各界面的职责边界。
 - `NATIVE_CAPABILITY_BUS.md`：原生能力的注册、状态查看、授权与调用规范。
