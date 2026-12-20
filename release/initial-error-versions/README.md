@@ -1,41 +1,21 @@
-# 初始错误版本合集
+# 初始错误版本：Buildkite 历史 APK 查询记录
 
-本目录用于集中保存 Buildkite #24、#26–#32、#37、#39、#40，共 11 个历史 APK。按用户要求压缩为一个 ZIP，目标文件名：
+本目录逐个登记以下 11 个构建，每个构建的查询 JSON 与其对应，不合并成 ZIP：
 
-`FAAR-Initial-Error-Versions.zip`
+| 构建 | 预期大小 | 独立查询记录 |
+|---:|---:|---|
+| #24 | 67,593,852 bytes | [Build-024-app-debug.apk.link.json](Build-024-app-debug.apk.link.json) |
+| #26 | 67,610,236 bytes | [Build-026-app-debug.apk.link.json](Build-026-app-debug.apk.link.json) |
+| #27 | 67,610,236 bytes | [Build-027-app-debug.apk.link.json](Build-027-app-debug.apk.link.json) |
+| #28 | 67,610,236 bytes | [Build-028-app-debug.apk.link.json](Build-028-app-debug.apk.link.json) |
+| #29 | 67,610,236 bytes | [Build-029-app-debug.apk.link.json](Build-029-app-debug.apk.link.json) |
+| #30 | 67,610,236 bytes | [Build-030-app-debug.apk.link.json](Build-030-app-debug.apk.link.json) |
+| #31 | 67,610,236 bytes | [Build-031-app-debug.apk.link.json](Build-031-app-debug.apk.link.json) |
+| #32 | 67,610,236 bytes | [Build-032-app-debug.apk.link.json](Build-032-app-debug.apk.link.json) |
+| #37 | 67,610,236 bytes | [Build-037-app-debug.apk.link.json](Build-037-app-debug.apk.link.json) |
+| #39 | 67,610,236 bytes | [Build-039-app-debug.apk.link.json](Build-039-app-debug.apk.link.json) |
+| #40 | 67,610,236 bytes | [Build-040-app-debug.apk.link.json](Build-040-app-debug.apk.link.json) |
 
-## 重要状态提示
+“初始错误版本”只是归档分组名，不表示这些构建均已被实机确认闪退。当前每条记录的测试状态为 unknown、闪退归因为 unconfirmed。
 
-“初始错误版本”是历史归档分组名称，不表示这 11 个构建均已被实机确认闪退。当前历史聊天只能证明 2026-12-15 曾有约 2.7–2.77 MB 的 FAAR Debug 安装包闪退反馈，尚未将这些反馈精确映射到本组 Buildkite 构建编号。
-
-## ZIP 内部结构
-
-```text
-FAAR-Initial-Error-Versions.zip
-├── MANIFEST.json
-├── README.md
-├── Build-024/
-│   └── app-debug.apk
-├── Build-026/
-│   └── app-debug.apk
-...
-└── Build-040/
-    └── app-debug.apk
-```
-
-实际目录只包含清单列出的 11 个构建；不应虚构不存在的构建。每个 APK 保留构建号，避免同名覆盖。
-
-## 已知来源属性
-
-- #24：67,593,852 字节
-- #26–#32、#37、#39、#40：每个 67,610,236 字节
-- 原始文件名均为 `app-debug.apk`
-- SHA-256 和 ZIP 内部校验值：待取得实际文件后计算
-
-## 溯源入口
-
-- 总索引：`../INDEX.md`
-- 机器清单：`../manifest.json`
-- 字段规范：`../TRACEABILITY.md`
-
-每个成员均须在 ZIP 内的 `MANIFEST.json` 记录来源构建、原始文件名、字节数、SHA-256、测试状态、归档成员路径和说明。
+每条 JSON 保存稳定的 Buildkite artifacts 列表 API 入口、文件名和预期字节数。必须通过认证查询唯一匹配文件名与大小后，才能填写 Artifact ID 和 Job ID。没有唯一命中时不得猜测。
