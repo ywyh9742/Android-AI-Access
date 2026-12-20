@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
   "archive_root": "release/",
-  "description": "Traceability manifest for 12 uniquely verified Buildkite APK artifacts and their per-build lookup records.",
+  "description": "Traceability manifest for 12 uniquely verified Buildkite APK artifacts; Build #21 binary is additionally mirrored in insurance/.",
   "groups": [
     {
       "id": "initial-version",
@@ -12,7 +12,7 @@
       "builds": [
         21
       ],
-      "archive_status": "source-artifacts-uniquely-verified; APK binaries not mirrored to GitHub",
+      "archive_status": "source-artifact-verified; APK binary mirrored to insurance/",
       "files": [
         {
           "id": "faar-bk-21-apk",
@@ -47,10 +47,14 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "唯一匹配 app-debug.apk；字节数 67593852；Artifact 01a2870f-cb31-455c-8df0-8b5f7dd7f56c；Job 01a2870c-9ffc-4f43-abaf-0c8453038e5c；Buildkite SHA-1 0ac24dfe0747d94d9ab49e947d86acf25ba78678。",
-          "archive_status": "source-artifact-verified",
+          "notes": "唯一匹配 app-debug.apk；字节数 67593852；Artifact 01a2870f-cb31-455c-8df0-8b5f7dd7f56c；Job 01a2870c-9ffc-4f43-abaf-0c8453038e5c；Buildkite SHA-1 0ac24dfe0747d94d9ab49e947d86acf25ba78678。 APK 本体已另存于 insurance/Build-021-app-debug.apk；SHA-256 fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb。",
+          "archive_status": "source-artifact-verified; binary-mirrored",
           "artifact_state": "finished",
-          "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json"
+          "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json",
+          "related_to": [
+            "insurance/Build-021-app-debug.apk",
+            "insurance/Build-021-manifest.json"
+          ]
         }
       ]
     },
