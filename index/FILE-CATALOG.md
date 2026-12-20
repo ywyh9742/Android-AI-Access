@@ -25,6 +25,8 @@
 | 查 Node 外部客户端 | `tools/client-integrations/faar-local-client.mjs` |
 | 查研究/实验 | `experiments/` |
 | 查审计和修复 | `fixes/`；逐项修复总账 `fixes/REPAIR-LEDGER.md` |
+| 查正式发行版与维修发行版 | `release/INDEX.md`；正式版本与维修版本分开归档，维修版本规则见 `index/AGENTS.md` 的“发行版本与维修版本规则” |
+| 查维修过程、缺陷、Commit 和验证证据 | `fixes/REPAIR-LEDGER.md` |
 | 查 APK 和构建追溯 | `insurance/`、`release/` |
 | 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
 
@@ -233,7 +235,8 @@
 
 ### release
 
-- `release/INDEX.md` — 构建产物、版本和来源记录导航。
+- `release/` — 正式发行版与维修发行版的归档根目录；正式版本不得被维修版本覆盖。维修版本按 `release/repair-version/<基础版本>-repair/` 约定单独归档（仅在实际创建后登记具体文件）。维修过程与修复证据仍以 `fixes/` 为准。
+- `release/INDEX.md` — 构建产物、正式版本、维修版本和来源记录导航。
 - `release/README.md` — Release 目录用途和记录约定。
 - `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯说明。
 - `release/manifest.json` — 发行/构建产物机器可读清单。
