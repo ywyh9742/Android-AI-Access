@@ -106,8 +106,10 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
             created.start()
             decoder = created
             decoderReady = true
-        } catch (_: Exception) {
+            decoderError = null
+        } catch (error: Exception) {
             decoderReady = false
+            decoderError = (error.message ?: error.javaClass.simpleName).take(200)
             try { candidate?.stop() } catch (_: Exception) { }
             try { candidate?.release() } catch (_: Exception) { }
             decoder = null
