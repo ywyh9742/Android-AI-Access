@@ -19,11 +19,11 @@
     "url_lifetime": "Stable API endpoint; access still depends on token permissions and artifact retention."
   },
   "artifact": {
-    "id": null,
-    "job_id": null,
-    "canonical_api_url": null,
+    "id": "01a287c1-c49c-41f9-a2be-594b7118a499",
+    "job_id": "01a287be-e2d2-4332-9964-46ed45b819d0",
+    "canonical_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/31/jobs/01a287be-e2d2-4332-9964-46ed45b819d0/artifacts/01a287c1-c49c-41f9-a2be-594b7118a499",
     "download_url": null,
-    "state": "not-yet-queried"
+    "state": "finished"
   },
   "matching_rule": {
     "filename": "app-debug.apk",
@@ -32,11 +32,17 @@
     "if_zero_or_multiple": "mark unresolved; do not guess"
   },
   "verification": {
-    "status": "pending-authenticated-lookup",
-    "verified_at": null,
-    "matched_artifact_id": null,
-    "matched_job_id": null,
-    "notes": "The artifact list endpoint has not yet been queried with the user's Buildkite token. No artifact ID or direct download URL is fabricated."
+    "status": "uniquely-matched",
+    "verified_at": "2026-12-20",
+    "matched_artifact_id": "01a287c1-c49c-41f9-a2be-594b7118a499",
+    "matched_job_id": "01a287be-e2d2-4332-9964-46ed45b819d0",
+    "match_count": 1,
+    "match_criteria": {
+      "filename": "app-debug.apk",
+      "file_size_bytes": 67610236
+    },
+    "buildkite_sha1": "8f182aa87988c71a13b877d6d8931961afdb1693",
+    "notes": "来自用户提供的认证 Buildkite API 返回；文件名与字节数唯一匹配。"
   },
-  "notes": "The API listing URL is a durable lookup entry, not a permanent direct-download URL. Buildkite signed download URLs are temporary; request a fresh download URL when needed."
+  "notes": "Artifact API 固定入口已核实；下载需认证并按需获取临时下载 URL。"
 }
