@@ -25,7 +25,6 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 - **安全优先：** 不绕过 Android 权限、沙箱、蓝牙配对/加密或厂商限制；屏幕采集、数据外发和高影响操作遵守授权/确认机制。密钥、令牌、凭据和个人数据不得进入仓库、日志或报告；本地配对桥接端口不得暴露公网/局域网；协议变更同时检查 Android 端与客户端；失败、超时或结果未知的操作不可盲目重放。
 - **持续维护：** 工作时检查相关文档、索引、死链、过期说明和目录归属；确认问题后小范围修正，不制造无意义分类或重构。
 - **每次工作留痕：** 每次实际仓库工作结束，在根目录 `WORK-LOG.md` 末尾追加日期、目标、改动路径、验证结果、待办/风险和提交 SHA。只追加、不覆盖；未执行的验证写明“未执行”。纯问答且无仓库操作不必记录。发现重要待办可记录，但不可写成已修复。
-- **索引同步：** 新增、移动或改名文件后，更新 `index/FILE-CATALOG.md`、`index/FILE-RELATION-INDEX.md`，检查受影响链接。
 - **任务收尾必须整理，不只是追加：** 每次任务完成后，检查日志是否重复/含糊，更新受影响的权威文档与索引，清理过期状态但保留必要历史；记录写短、写事实，不复制整段聊天或大段命令输出。当前状态只保留一份权威来源，其他文档链接过去。
 - **日志防膨胀：** `WORK-LOG.md` 只保留最近 20 条任务记录；超过 20 条时，将更早记录原样迁入 `index/history/work-logs/WORK-LOG-YYYY.md`（按年份归档），并在主日志保留归档链接。归档只移动、不丢弃、不改写事实。按主题合并重复说明，不能合并掉不同任务的提交号或验证证据。
 
@@ -55,7 +54,6 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 - 构建、测试、CI：[BUILDING.md](development/android/BUILDING.md)
 - 本地视频、帧与命令桥：[PROTOCOL.md](development/android/PROTOCOL.md)
 - 文件用途与路径：[文件目录](index/FILE-CATALOG.md)
-- 文件关联与历史：[关系索引](index/FILE-RELATION-INDEX.md)
 - 目录、分支、配置约定：[仓库组织规范](index/history/docs/REPOSITORY-ORGANIZATION.md)
 - 研究与工具：[experiments](experiments/README.md)、[tools](tools/README.md)
 - APK 与构建追溯：[release](release/INDEX.md)
