@@ -44,6 +44,8 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     @Volatile private var lastEncodedAtMs: Long = 0
     @Volatile var decoderReady: Boolean = false
         private set
+    @Volatile var decoderError: String? = null
+        private set
 
     @Synchronized
     fun start() {
@@ -134,7 +136,8 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                 if (outputIndex < 0) break
                 d.releaseOutputBuffer(outputIndex, true)
             }
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            decoderError = (error.message ?: error.javaClass.simpleName).take(200)
             // A decoder runtime failure invalidates snapshot readiness. Release the
             // broken auxiliary decoder, but never interrupt the primary H.264 stream.
             decoderReady = false
