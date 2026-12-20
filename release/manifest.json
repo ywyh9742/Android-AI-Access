@@ -1,0 +1,441 @@
+{
+  "schema_version": "1.0.0",
+  "project": "FAAR",
+  "repository": "ywyh9742/Feiyu-Android-Agent-Runtime",
+  "archive_root": "release/",
+  "description": "Traceability manifest for preserved Buildkite APK artifacts.",
+  "groups": [
+    {
+      "id": "initial-version",
+      "path": "release/initial-version/",
+      "label": "初始版本",
+      "builds": [
+        21
+      ],
+      "archive_status": "pending-upload",
+      "files": [
+        {
+          "id": "faar-bk-21-apk",
+          "path": "release/initial-version/Build-021-app-debug.apk",
+          "filename": "app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67593852,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 21,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "单独保留的初始构建 APK",
+          "parent": "release/initial-version/",
+          "children": [],
+          "derived_from": "Buildkite build #21",
+          "contained_in": null,
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "构建号不等于应用语义版本号；尚未取得二进制计算 SHA-256。"
+        }
+      ]
+    },
+    {
+      "id": "initial-error-versions",
+      "path": "release/initial-error-versions/",
+      "label": "初始错误版本",
+      "builds": [
+        24,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        37,
+        39,
+        40
+      ],
+      "archive_status": "pending-upload",
+      "archive_file": {
+        "id": "faar-initial-error-versions-zip",
+        "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+        "media_type": "application/zip",
+        "size_bytes": null,
+        "sha256": null,
+        "git_blob_sha": null,
+        "role": "收纳 11 个历史 APK 的单一压缩合集",
+        "contains_builds": [
+          24,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          37,
+          39,
+          40
+        ],
+        "internal_manifest": "MANIFEST.json",
+        "status": "pending-upload"
+      },
+      "files": [
+        {
+          "id": "faar-bk-24-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-24/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-24/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67593852,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 24,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #24",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-26-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-26/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-26/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 26,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #26",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-27-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-27/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-27/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 27,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #27",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-28-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-28/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-28/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 28,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #28",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-29-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-29/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-29/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 29,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #29",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-30-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-30/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-30/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 30,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #30",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-31-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-31/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-31/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 31,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #31",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-32-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-32/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-32/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 32,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #32",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-37-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-37/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-37/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 37,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #37",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-39-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-39/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-39/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 39,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #39",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        },
+        {
+          "id": "faar-bk-40-apk",
+          "path": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip::Build-40/app-debug.apk",
+          "filename": "app-debug.apk",
+          "archive_member": "Build-40/app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610236,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+            "build_number": 40,
+            "artifact_id": null,
+            "original_filename": "app-debug.apk"
+          },
+          "role": "历史构建 APK；纳入错误版本归档组，闪退归因待核验",
+          "parent": "FAAR-Initial-Error-Versions.zip",
+          "children": [],
+          "derived_from": "Buildkite build #40",
+          "contained_in": "release/initial-error-versions/FAAR-Initial-Error-Versions.zip",
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "FAAR-Initial-Error-Versions.zip::MANIFEST.json"
+          ],
+          "test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "当前只有构建编号和文件大小证据，不能据此认定该构建已在设备上闪退。"
+        }
+      ]
+    }
+  ],
+  "global_rules": {
+    "never_infer_sha256": true,
+    "build_number_is_not_app_version": true,
+    "crash_mapping_requires_evidence": true,
+    "do_not_delete_source_builds": true
+  }
+}
