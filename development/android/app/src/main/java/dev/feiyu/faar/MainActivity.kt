@@ -62,6 +62,8 @@ class MainActivity:Activity() {
          previewImage.setImageBitmap(bitmap)
          previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
         }
+       } else if(ProjectionService.frameSnapshotError!=null && previewActive) {
+        mainHandler.post { previewText.text="JPEG 快照不可用："+ProjectionService.frameSnapshotError }
        }
       }
      } catch(_:Exception) {
