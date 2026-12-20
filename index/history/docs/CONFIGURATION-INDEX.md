@@ -8,8 +8,10 @@
 |---|---|
 | Buildkite Android 流水线 | [config/.buildkite/pipeline.yml](../../../config/.buildkite/pipeline.yml) |
 | Android CI 容器 | [config/.buildkite/Dockerfile.android](../../../config/.buildkite/Dockerfile.android) |
-| Dependabot | [config/.github/dependabot.yml](../../../config/.github/dependabot.yml) |
-| Git 忽略规则 | [config/.gitignore](../../../config/.gitignore) |
+| Dependabot（GitHub 实际读取入口） | [/.github/dependabot.yml](../../../.github/dependabot.yml) |
+| Dependabot 参考副本（非生效入口） | [config/.github/dependabot.yml](../../../config/.github/dependabot.yml) |
+| Git 忽略规则（Git 实际读取入口） | [/.gitignore](../../../.gitignore) |
+| Git 忽略规则参考副本（非生效入口） | [config/.gitignore](../../../config/.gitignore) |
 
 ## Android 工程构建配置
 
