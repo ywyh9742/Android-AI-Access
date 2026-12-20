@@ -14,6 +14,7 @@
 | 系统架构与模块关系 | [ANDROID_AI_ACCESS_SYSTEM_MAP.md](ANDROID_AI_ACCESS_SYSTEM_MAP.md) |
 | 产品定位与规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
 | Android 完整应用工程 | [development/android/](../development/android/) |
+| Android 工程内部结构与测试分类 | [STRUCTURE.md](../development/android/STRUCTURE.md) |
 | 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](../release/INDEX.md) |
