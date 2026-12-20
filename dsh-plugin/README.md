@@ -1,69 +1,74 @@
-# SkyPilot — background Android visual agent tools for DSH
+# DSH FAAR Android Runtime
 
-SkyPilot connects DSH to an Android device over an already-authorized ADB Wireless debugging connection. It does not install an APK.
+A native DeepSeek Harness plugin that exposes FAAR Android screen status and AccessibilityService gestures as model-callable tools. The connector runs in the DSH Node process on the **same Android device**. FAAR binds to loopback only (127.0.0.1); this is not a LAN or remote connector.
 
-## Autonomous mode (0.7.0)
+## Tools exposed to the agent
 
-The current DSH root Agent can be driven through the public `ctx.agents.currentInitiator()` and `agent.followup()` APIs. `skypilot_autopilot_start` captures that exact live Agent and schedules bounded follow-up turns. The selected backend determines which Android control tools are used and whether SkyPilot's own touch input is unlocked. Each turn is instructed to inspect recent buffered frames, perform at most one small reversible action, and verify the result. The default is 20 cycles with a 6-second pause; limits are 1–120 cycles and 3–30 seconds. The loop stops and relocks touch input on a stop request, iteration limit, plugin error, or unload. Use `skypilot_autopilot_status` to inspect it and `skypilot_autopilot_stop` as an emergency stop.
+- `faar_status`: capture state, AccessibilityService state, paired-automation authorization, H.264 socket state, and received-frame counters.
+- `faar_look`: fetch the newest frame decoded from the continuous H.264 stream and attach it as a durable image for an image-capable model.
+- `faar_tap`: tap physical screen coordinates through Android AccessibilityService.
+- `faar_swipe`: swipe physical screen coordinates through Android AccessibilityService.
 
-## Unified Android backend (0.7.0)
+Tools are registered through the native DSH `ctx.tools.register(defineTool(...))` API. They are model-callable; control gestures should only be invoked when the agent has a grounded reason to interact. A successful Android gesture callback does not prove that the target app accepted the action.
 
-`skypilot_autopilot_start` accepts `controlBackend`:
+## Install and configure
 
-- `auto` (default): prefer the already-installed `dsha-computer-use-android` MCP tools for the physical main display; fall back to SkyPilot's own ADB observer and input tools only when those DSH tools are unavailable in the active Agent session.
-- `dsha`: use the existing DSH Android tools only. SkyPilot's own ADB touch input remains locked.
-- `adb`: use the standalone SkyPilot ADB implementation.
+The package includes a `dsh.bundle.patch` manifest pointing to `cordis.patch.yml`. Install it into the intended profile with the normal DSH plugin manager. The bundle patch inserts the plugin and its default ports.
 
-The DSH-native route asks the Agent to use the registered `mcp__dsha-android__android_screenshot`, `android_get_state`, `android_node`, `android_click`, and `android_swipe` tools with their live schemas. It deliberately does not use `dsh-tool-vscreen`, because the current game workflow is defined around the physical main display. No private DSHA HTTP endpoint is guessed or called by this integration. The DSH-native route depends on those tools being loaded into the same Agent session; it is not yet a merged package containing the Android-control plugin itself.
+Before using gesture tools, open **设置 → AI 操作权限** in FAAR and enable **允许 Agent 自动点击与滑动**. It is off by default; without this explicit opt-in, `faar_tap` and `faar_swipe` are rejected with `user_consent_required`. This is a session-wide consent switch, not per-gesture approval. Replace the empty `token` value in that profile's `cordis.patch.yml` with the per-install 48-character pairing token shown in the FAAR dashboard. The connector sends this token as a newline-terminated handshake before opening either video or JPEG data, and includes it in every command. Keep the token local; do not commit it, paste it into public chat, or expose the bridge ports outside loopback.
 
-The stop tool halts future SkyPilot cycles and locks SkyPilot's own ADB input. It cannot revoke a separate DSHA MCP tool call already running inside the current Agent turn. The DSH-native path therefore asks the Agent to close its phone-control task after the current turn becomes idle; do not treat this as a hard interrupt for an in-flight DSHA action.
+Configuration fields:
 
+- `token`: required FAAR pairing token
+- `videoPort`: default `18765`
+- `commandPort`: default `18766`
+- `framePort`: default `18767`
+- `commandTimeoutMs`: default `5000`
 
-This is a bounded agent loop, not a guarantee of unattended success: the selected DSH model must support vision and have the SkyPilot tools available. The model decides whether to act. Keep the phone awake and ADB connected. Stop immediately if the UI enters an unexpected or sensitive state.
+## Bluetooth research: specialist parser first, AI second
 
-## Full engineering diagnostic (0.7.0)\n\nRun `skypilot_full_diagnostic` before relying on screen capture. It checks ADB binary availability, authorized device state, actual screenshot capture, PNG validation and bounds, DSH `saveImages` normalization, and the actual returned attachment media type. It never assumes the requested MIME type is the stored MIME type. The report labels unsupported DSHA entity-screen and MediaProjection routes explicitly instead of guessing private endpoints or silently pretending they work. A `POLICY_BLOCKED` response is reported as a platform restriction and is never bypassed. The diagnostic is read-only and leaves touch locked. Passing simulated CI tests is not a substitute for this on-device diagnostic. This diagnostic does not certify Agent API semantics, Android background survival, game compatibility, or long-duration stability; those require host integration and real-device soak tests.\n\n## Expanded engineering checks (0.7.0)\n\nThe read-only `skypilot_full_diagnostic` now additionally checks the Node runtime/platform, PNG decoder and encoder availability, worker file presence, temporary-directory write/read/delete capability, memory telemetry, touch pre-unlock environment, and explicit device-selection configuration. Screenshot and rolling-frame attachment paths validate the actual returned MIME type and dimensions rather than trusting the requested input metadata. The diagnostic is deliberately non-destructive: it does not clear old cache directories, change Android permissions, kill unrelated processes, or unlock touch. Checks that depend on an actual device or DSH host are reported as skipped/unavailable when they cannot be verified.\n\n## Main workflow
+Bluetooth transport remains a native Android FAAR capability. The DSH connector adds a separate, offline analysis stage; it does not replace Android's Bluetooth stack or silently connect to nearby devices.
 
-1. `skypilot_connect` — connect to the paired Android device endpoint.
-2. `skypilot_device_status` — verify the device is online.
-3. `skypilot_watch_start` — start a detached background screen observer.
-4. `skypilot_watch_analyze` — attach the newest sampled frames in chronological order for vision analysis.
-5. For one-shot assistance, the vision model interprets frames and may call `skypilot_tap` or `skypilot_swipe`. For bounded autonomous operation, call `skypilot_autopilot_start`; inspect with `skypilot_autopilot_status` and stop with `skypilot_autopilot_stop`.
-6. `skypilot_watch_status` — inspect capture health and buffered frame count.
-7. `skypilot_watch_stop` — stop capture; the last frames remain available for analysis.
+Available tools:
+- `faar_bt_native_snapshot`: retrieve the Android-native user's existing GATT inventory and up to 20 recent read/notify observations through the authenticated loopback bridge, then normalize the evidence locally before model interpretation. Requires FAAR master switch, high-privilege mode, and the explicit "允许配对 Agent 读取蓝牙观察数据" permission. It does not start any radio operation.
+- `faar_bt_toolchain_status`: detect `rardex`, `tshark`, JADX, apktool, binwalk, Ghidra and btmon on the DSH host.
+- `faar_bt_analyze_capture`: run `rardex` first against a user-supplied Android HCI btsnoop capture, then run `tshark` as an optional independent pass. AI handoff is marked ready only after at least one specialist rardex report succeeds.
+- `faar_bt_gatt_inventory`: normalize a supplied native GATT inventory before model interpretation.
+- `faar_bt_compare_gatt` and `faar_bt_payload_diff`: compare two observations or payload samples without inventing command meanings.
+- `faar_bt_observation_plan`: propose read/notify experiments; writable characteristics are marked manual-review-only.
 
-Screenshot attachments are converted to clean RGB PNG (without an alpha channel) and bounded to 3.8 megapixels, 8192 pixels per side, and 3.5 MiB. This keeps the PNG eligible for DSH's pass-through normalization path instead of letting the attachment store convert opaque screenshots to JPEG or alpha screenshots to WebP, which conflicts with DSH tool image-output validation that requires PNG. Larger screenshots are proportionally downscaled with bilinear sampling before storage. Source decoding is capped at 16 megapixels to avoid excessive memory use. Observer process checks verify the actual worker command line before reporting or terminating a PID, preventing stale PID files from targeting an unrelated process. Plugin unload also stops its background observer. The observer defaults to one screenshot per second and a rolling buffer of 12 frames. The interval can be set from 500 to 5000 ms and the buffer from 3 to 30 frames. It runs as a detached Node child process, so it continues after the start tool returns. Capture is sampled PNG screenshots, not a native real-time video stream.
-
-## Touch control and safety
-
-Touch input starts locked unless `SKYPILOT_ALLOW_INPUT=1` is present in the DSH process environment. Alternatively, call `skypilot_input_unlock` after the user explicitly requests device control; this unlock lasts only for the current plugin process. Call `skypilot_input_lock` to lock it immediately. Tap and swipe coordinates are validated against current screen dimensions. Always analyze recent frames before acting, use short bounded gestures, and re-check the screen after each action.
-
-SkyPilot does not run a separate model process. Autonomous mode repeatedly wakes the existing DSH Agent through its public Agent API; each turn is still executed by the configured DSH model and tool loop.
-
-## Android setup
-
-1. Enable Developer options and Wireless debugging on Android.
-2. Pair using `adb pair HOST:PAIR_PORT PAIRING_CODE` in the environment where DSH can reach ADB.
-3. Connect with `skypilot_connect` using the separate device connection endpoint (not the pairing port).
-4. Verify with `skypilot_device_status`.
-
-Set `SKYPILOT_ADB` if ADB is not on PATH. Set `SKYPILOT_DEVICE_SERIAL` when multiple devices are connected.
-
-## Limitations
-
-- Wireless debugging can disconnect; Android may suspend or restrict capture when the screen is locked.
-- ADB screenshot sampling is not full-motion video and may be too slow for fast game scenes.
-- This plugin does not request Accessibility or MediaProjection permissions.
-- Some games restrict automation; check their current rules. No ban-safety guarantee is made.
-- Do not use unattended control where an incorrect touch could cause purchases, deletion, account changes, or other irreversible actions.
-
-## Install
-
-The GitHub Actions workflow tests, packs, and publishes a versioned `.tgz` release when plugin files change. Download the newest release asset and install it into the intended DSH profile:
+Primary parser: [orbitratechnology/rardex](https://github.com/orbitratechnology/rardex) (MIT, Python 3.11+, no mandatory dependencies). It runs on the DSH host, not inside the Android APK. On a Linux DSH host, install it in an isolated virtual environment from its upstream repository:
 
 ```sh
-dsh plugin --profile <your-profile> add /absolute/path/to/dsh-skypilot-<version>.tgz
+git clone https://github.com/orbitratechnology/rardex.git
+cd rardex
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e .
 ```
 
-Restart that DSH profile after updating.
+Then ensure the virtual environment's bin directory is on the DSH process PATH so `which rardex` can find it.
 
-Engineering release: `0.7.0` adds selectable DSH-native/ADB gameplay backends while retaining the existing read-only diagnostics and standalone ADB workflow.
+Place captures in the dedicated directory before analysis:
+
+```sh
+mkdir -p ~/.dsh/faar/bluetooth-captures
+cp /path/to/your/capture.btsnoop ~/.dsh/faar/bluetooth-captures/
+```
+
+The analyzer refuses paths outside this directory (including symlinks escaping it). Set `FAAR_BT_CAPTURE_DIR` only if you deliberately want another dedicated folder. This prevents an AI tool call from reading arbitrary files elsewhere on the DSH host.
+
+The plugin never installs external tools automatically. Missing `rardex` is reported as unavailable; it is not replaced by an LLM guess. Capture analysis is offline and read-only. It does not scan, pair, connect, write, clone, spoof, or MITM a device. Only analyze captures and devices you own or are authorized to inspect.
+
+## Video transport boundary
+
+The plugin consumes FAAR's original framed H.264 access units from TCP 18765 and counts incoming frames. It emits each original frame on the DSH context as `faar/video-frame` with `{ ptsUs, flags, data }`, where `data` is a Node Buffer. The APK also decodes the same H.264 stream with Android MediaCodec and exposes the newest decoded JPEG frame on loopback TCP 18767. `faar_look` stores that frame through `ctx.attachments` and returns a native image content block to the model.
+
+**Important:** the continuous source remains H.264 video, not a screenshot sequence. `faar_look` samples the newest decoded frame from that stream because current model routes generally accept image blocks rather than a native live-video block. The selected model route must support image input; generic text-only models cannot inspect the frame.
+
+## Build
+
+GitHub Actions runs syntax checks, transport tests, DSH tool-registration tests, npm packaging, and artifact upload. Each `.tgz` artifact is accompanied by a SHA-256 checksum for transfer-integrity verification. The checksum detects accidental corruption; it is not an official certification or publisher signature. FAAR does not operate an official plugin catalogue or signing hierarchy. DSH plugins execute in the DSH host environment, so install only packages and code you personally trust.
+
+
+The command bridge is started by FAAR independently of screen projection. This means native BLE observation export does not require the user to start screen recording; video streaming remains a separate, user-authorized session. If the BLE export permission is disabled, the native snapshot tool is denied by FAAR itself.

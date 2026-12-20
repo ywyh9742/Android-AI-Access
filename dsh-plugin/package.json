@@ -1,28 +1,40 @@
 {
-  "name": "dsh-skypilot",
-  "version": "0.7.0",
-  "description": "Unified DSH Android gameplay automation using native DSH control tools or standalone ADB",
+  "name": "dsh-faar-android-runtime",
+  "version": "0.3.0",
+  "description": "DSH connector for FAAR Android native capabilities, H.264 screen video, and specialist-first Bluetooth protocol analysis",
   "type": "module",
   "main": "index.js",
+  "exports": "./index.js",
   "files": [
     "index.js",
-    "watch-worker.js",
+    "faar-local-client.mjs",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "bluetooth/"
   ],
-  "license": "MIT",
   "engines": {
-    "dsh": ">=0.2.2-rc.1 <0.3.0"
+    "node": ">=20"
+  },
+  "keywords": [
+    "dsh",
+    "android",
+    "screen-stream",
+    "h264",
+    "accessibility",
+    "faar",
+    "bluetooth"
+  ],
+  "scripts": {
+    "test": "node --test test.mjs bluetooth.test.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/cordis": "latest",
+    "@deepseek-ai/dsh-tools": "latest",
+    "@deepseek-ai/schemastery": "latest"
   },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
-  },
-  "scripts": {
-    "test": "node --test"
-  },
-  "dependencies": {
-    "pngjs": "^7.0.0"
   }
 }
