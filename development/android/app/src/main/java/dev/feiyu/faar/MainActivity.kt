@@ -65,7 +65,7 @@ class MainActivity:Activity() {
        }
       }
      } catch(_:Exception) {
-      if(previewActive) mainHandler.post { previewText.text="等待首帧解码…" }
+      if(previewActive) mainHandler.post { previewText.text=ProjectionService.frameSnapshotError?.let { "JPEG 快照不可用："+it } ?: "等待首帧解码…" }
      } finally { previewBusy.set(false) }
     }
    } else if(!ProjectionService.isRunning) {
@@ -663,7 +663,7 @@ class MainActivity:Activity() {
    append(if(pairedTouchAllowed) "持续授权中（不会逐次弹窗）" else "未完整授权")
    if(video) {
     append("\nH.264 视频服务：运行中 · 端口 18765")
-    append(if(ProjectionService.frameSnapshotAvailable) "\nJPEG 快照解码器：就绪 · 端口 18767" else "\nJPEG 快照解码器：等待编码格式/解码器就绪")
+    append(if(ProjectionService.frameSnapshotAvailable) "\nJPEG 快照解码器：就绪 · 端口 18767" else ProjectionService.frameSnapshotError?.let { "\nJPEG 快照不可用："+it } ?: "\nJPEG 快照解码器：等待编码格式/解码器就绪")
    } else {
     val captureState=prefs.getString(ProjectionService.PREF_CAPTURE_STATE,ProjectionService.STATE_STOPPED)
     val captureError=prefs.getString(ProjectionService.PREF_CAPTURE_ERROR,"").orEmpty()
