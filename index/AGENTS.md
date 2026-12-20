@@ -6,8 +6,8 @@ Android AI Access 将经过授权的 Android 原生能力，通过受控接口�
 
 - `development/android/`：完整 Android 应用工程，包含 Kotlin 源码、资源、Gradle、应用测试、instrumentation tests 和构建脚本。
 - `config/`：仓库级构建和维护配置。
-- `tools/`：独立开发、分析和测试工具；当前有分类索引和待迁移清单，详见 `tools/README.md`。
-- `experiments/`：研究文档和实验方案；当前有一个独立 APK 分析工具仍暂存于此，详见 `experiments/README.md`。
+- `tools/`：独立开发、分析和测试工具；包含 `android-analysis/androguard-mcp-bridge/` 与 `client-integrations/faar-local-client.mjs`，详见 `tools/README.md`。
+- `experiments/`：研究文档和实验方案；独立 APK 分析工具已迁出，详见 `experiments/README.md`。
 - `fixes/`：工程审计、可靠性问题与修复记录。
 - `index/`：项目入口、系统地图、实现状态和导航索引。
 - `insurance/`：重要原始产物、校验清单及第三方声明；不得与普通历史查询记录混放。
