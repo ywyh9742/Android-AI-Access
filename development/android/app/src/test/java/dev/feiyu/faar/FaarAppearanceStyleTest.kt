@@ -30,6 +30,18 @@ class FaarAppearanceStyleTest {
         )
     }
 
+    @Test fun accentPresetsShareOneCanvasSurfaceAndGeometry() {
+        val baseline = FaarAppearance.styles.first()
+        FaarAppearance.styles.drop(1).forEach { style ->
+            listOf(false, true).forEach { dark ->
+                assertEquals(FaarAppearance.backgroundFor(baseline, dark), FaarAppearance.backgroundFor(style, dark))
+                assertEquals(FaarAppearance.surfaceFor(baseline, dark), FaarAppearance.surfaceFor(style, dark))
+            }
+            assertEquals(baseline.radiusDp, style.radiusDp)
+        }
+        assertEquals(8, FaarAppearance.styles.map { it.accent }.toSet().size)
+    }
+
     @Test fun textColorsMeetWcagAaAcrossEveryCuratedTheme() {
         FaarAppearance.styles.forEach { style ->
             listOf(false, true).forEach { dark ->
