@@ -23,3 +23,5 @@
 - **2026-12-21｜清理冗余占位与配置副本** — 删除 `config/.github/dependabot.yml`、`config/.gitignore`、`trash/.gitkeep`；保留根目录实际生效配置。验证：删除后重新读取完整 Git tree（未截断），共 189 项；未执行 Android 构建/测试/Lint。提交：`b230fcda5e75170f2730fdb4acdbd1f24014c733`。
 
 - **2026-12-21｜清理过期索引与重复文档** — 删除 `index/history/docs/REPOSITORY-INDEX.md`、`index/history/index/navigation/master-index.md`、`index/history/index/overview/project-overview.md`、`index/history/index/standards/development-rules.md`、`index/FILE-RELATION-INDEX.md`；同步移除失效引用，保留当前目录清单与 GitHub 提交历史作为导航/追溯入口。未改运行代码。验证：最新 Git tree 未截断，共 180 项（138 文件、42 目录）；8 个已确认删除路径均不存在；未执行 Android 构建/测试/Lint/实机验证。
+
+- **2026-12-21｜修复记录制度与入口索引完善** — 新增 `fixes/REPAIR-LEDGER.md`，将首轮修复拆为 R-001～R-005；同步在根 `README.md`、`AI-START-HERE.md`、`index/README.md`、`index/AGENTS.md`、`index/FILE-CATALOG.md` 增加修复总账入口和逐项留痕规则，并在缺陷记录中加入总账链接。验证：逐项回读入口和索引文本、核对相对链接目标及 Repair ID；未执行 Android 构建/测试/Lint/模拟器/实机。文档提交：`4c9f20cb`（总账）、`f0ecdab7`（缺陷页链接）、`84cd1375`、`37878ddb`、`f159ec92`、`0d404fe6`、`b49921fc`（入口与索引）。状态：文档与规则已提交；后续每项修复按唯一编号持续追加。
