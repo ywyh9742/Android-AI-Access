@@ -24,7 +24,7 @@
 | 查独立 APK 分析工具 | `tools/android-analysis/androguard-mcp-bridge/` |
 | 查 Node 外部客户端 | `tools/client-integrations/faar-local-client.mjs` |
 | 查研究/实验 | `experiments/` |
-| 查审计和修复 | `fixes/` |
+| 查审计和修复 | `fixes/`；逐项修复总账 `fixes/REPAIR-LEDGER.md` |
 | 查 APK 和构建追溯 | `insurance/`、`release/` |
 | 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
 
@@ -197,6 +197,8 @@
 
 ### fixes
 
+- `fixes/REPAIR-LEDGER.md` — 逐项修复权威总账：唯一 Repair ID、问题/原因、涉及文件、Commit SHA、验证证据、状态与后续补丁历史。
+- `fixes/SCREEN_AND_VISUAL_REGRESSION_2026-12-21.md` — 屏幕接入与视觉回归缺陷分析、修复阶段和未验证风险。
 - `fixes/ENGINEERING_AUDIT_2026-12-17.md` — 2026-12-17 工程审计记录。
 - `fixes/ENGINEERING_AUDIT_2026-12-18.md` — 2026-12-18 工程审计记录。
 - `fixes/RELIABILITY_AND_REFRESH.md` — 可靠性、状态刷新和生命周期问题分析。
@@ -263,4 +265,4 @@
 
 ### 仓库根目录（持续维护记录）
 
-- `WORK-LOG.md` — 追加式工作日志；记录每次仓库工作的目标、改动路径、验证结果、待办风险和提交号，供后续 AI 无上下文接手。
+- `WORK-LOG.md` — 追加式任务日志；记录每次仓库工作的目标、改动路径、验证结果、待办风险和提交号。逐项修复证据以 `fixes/REPAIR-LEDGER.md` 为准。
