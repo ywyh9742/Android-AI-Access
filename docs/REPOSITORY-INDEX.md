@@ -2,7 +2,7 @@
 
 > **用途：** 这是仓库的单一完整目录入口。即使没有此前对话或项目背景，也可以从这里识别 FAAR、按任务找到文档/源码/测试/构建配置/历史产物记录。
 >
-> **扫描基准：** `main` 分支，Git Tree `cc1a7dd0e55621ce412fad6b0a3e0240a526b07a`；GitHub 返回 `truncated=false`，初次递归扫描得到 150 个既有文件；本索引文件随后一并纳入清单，当前共登记 **151 个文件**。本索引只登记 Git 仓库当前可见文件，不代表外部 Buildkite 二进制仍可下载，也不包含未提交到 Git 的本地文件。
+> **扫描基准：** `main` 分支，Git Tree `cc1a7dd0e55621ce412fad6b0a3e0240a526b07a`；GitHub 返回 `truncated=false`，初次递归扫描得到 150 个既有文件；本索引文件随后一并纳入清单，当前共登记 **152 个文件**。本索引只登记 Git 仓库当前可见文件，不代表外部 Buildkite 二进制仍可下载，也不包含未提交到 Git 的本地文件。
 
 ## 从零开始：先看这 6 项
 
@@ -16,6 +16,7 @@
 ## 按任务找内容
 
 | 你要做什么 | 从这里进入 |
+| 查找任何配置：Gradle、Android 权限、网络、端口、AI、MCP、DSH、CI、应用内设置 | [CONFIGURATION-INDEX.md](CONFIGURATION-INDEX.md) |
 |---|---|
 | 了解项目是什么、如何理解仓库 | [根 README](../README.md) |
 | 判断某项功能是否真的完成 | [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md) |
@@ -249,6 +250,7 @@ Gradle Wrapper 配置。
 
 仓库组织、导航与维护规则。
 
+- [CONFIGURATION-INDEX.md](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/docs/CONFIGURATION-INDEX.md) — 所有配置入口速查。
 - [REPOSITORY-INDEX.md](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/docs/REPOSITORY-INDEX.md) — 本完整索引自身。
 - [`REPOSITORY-ORGANIZATION.md`](https://github.com/ywyh9742/Feiyu-Android-Agent-Runtime/blob/main/docs/REPOSITORY-ORGANIZATION.md)
 
