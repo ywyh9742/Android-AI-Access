@@ -67,14 +67,14 @@ object FaarAppearance {
     // Each has a distinct canvas, surface material, accent behavior and signature artwork.
     // Text contrast is enforced against the actual rendered surface at layout time.
     val styles = listOf(
-        FaarStyle("swiss", "瑞士极简", "instrument", Color.rgb(49, 86, 224), 14),
-        FaarStyle("japanese-editorial", "纸感编辑", "paper", Color.rgb(151, 83, 48), 8),
-        FaarStyle("terminal", "终端绿", "terminal", Color.rgb(34, 196, 130), 6),
-        FaarStyle("glass-retro", "极光玻璃", "glass", Color.rgb(91, 125, 255), 18),
-        FaarStyle("biophilic", "森境自然", "nature", Color.rgb(54, 139, 94), 16),
-        FaarStyle("retro-95", "复古像素", "retro", Color.rgb(214, 78, 62), 4),
-        FaarStyle("clay", "柔陶暖调", "clay", Color.rgb(193, 112, 64), 22),
-        FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
+        FaarStyle("swiss", "标准蓝", "instrument", Color.rgb(49, 86, 224), 16),
+        FaarStyle("japanese-editorial", "暖棕", "instrument", Color.rgb(151, 83, 48), 16),
+        FaarStyle("terminal", "翡翠绿", "instrument", Color.rgb(24, 145, 105), 16),
+        FaarStyle("glass-retro", "极光蓝", "instrument", Color.rgb(91, 125, 255), 16),
+        FaarStyle("biophilic", "森林绿", "instrument", Color.rgb(54, 139, 94), 16),
+        FaarStyle("retro-95", "珊瑚红", "instrument", Color.rgb(190, 68, 62), 16),
+        FaarStyle("clay", "陶土橙", "instrument", Color.rgb(170, 91, 48), 16),
+        FaarStyle("dark-oled", "黑曜白", "instrument", Color.rgb(91, 112, 150), 16)
     )
 
     private fun typefaceFamily(style: FaarStyle): String = when (style.family) {
@@ -110,7 +110,7 @@ object FaarAppearance {
         "retro" -> "等宽字形 · 硬朗边框 · 方正几何"
         "clay" -> "圆润字形 · 暖陶渐层 · 柔和轮廓"
         "oled" -> "纯黑画布 · 高密度排版 · 极简轮廓"
-        else -> "统一布局 · 专属材质"
+        else -> "统一背景 · 统一卡片 · 主题强调色"
     }
 
     fun styleLabel(style: FaarStyle, dark: Boolean = false): String {
@@ -166,7 +166,7 @@ object FaarAppearance {
     fun accentFor(style: FaarStyle, dark: Boolean, surface: Int = surfaceFor(style, dark)): Int {
         val base = when (style.family) {
             "oled","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
-            "instrument" -> if (dark) Color.rgb(169, 187, 255) else Color.rgb(49, 86, 224)
+            "instrument" -> style.accent
             else -> style.accent
         }
         fun ratio(foreground: Int): Float {
