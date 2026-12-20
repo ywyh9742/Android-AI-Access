@@ -25,7 +25,7 @@
 | 查 Node 外部客户端 | `tools/client-integrations/faar-local-client.mjs` |
 | 查研究/实验 | `experiments/` |
 | 查审计和修复 | `fixes/`；逐项修复总账 `fixes/REPAIR-LEDGER.md` |
-| 查正式发行版与维修发行版 | `release/INDEX.md`；正式版本与维修版本分开归档，维修版本规则见 `index/AGENTS.md` 的“发行版本与维修版本规则” |
+| 查正式发行版与维修发行版 | `release/INDEX.md`；维修版必须有可确认的 APK Artifact 才成立；无 APK 时清理本次维修的临时发行侧记录，保留 `fixes/` 审计历史；详见 `index/AGENTS.md` 的“发行版本与维修版本规则” |
 | 查维修过程、缺陷、Commit 和验证证据 | `fixes/REPAIR-LEDGER.md` |
 | 查 APK 和构建追溯 | `insurance/`、`release/` |
 | 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
