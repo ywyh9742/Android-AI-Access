@@ -23,7 +23,7 @@ class FaarAppearanceStyleTest {
         assertTrue(descriptions.all { it.isNotBlank() })
     }
 
-    @Test fun themesUseTheEightApprovedArtDirections() {
+    @Test fun themesUseOneApprovedVisualSystem() {
         assertEquals(
             setOf("instrument"),
             FaarAppearance.styles.map { it.family }.toSet()
