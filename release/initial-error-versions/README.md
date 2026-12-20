@@ -1,21 +1,21 @@
-# 初始错误版本：Buildkite 历史 APK 查询记录
+# 初始错误版本归档
 
-本目录逐个登记以下 11 个构建，每个构建的查询 JSON 与其对应，不合并成 ZIP：
+本目录收录以下 11 个 Buildkite 构建的独立 APK 来源记录：
 
-| 构建 | 预期大小 | 独立查询记录 |
-|---:|---:|---|
-| #24 | 67,593,852 bytes | [Build-024-app-debug.apk.link.json](Build-024-app-debug.apk.link.json) |
-| #26 | 67,610,236 bytes | [Build-026-app-debug.apk.link.json](Build-026-app-debug.apk.link.json) |
-| #27 | 67,610,236 bytes | [Build-027-app-debug.apk.link.json](Build-027-app-debug.apk.link.json) |
-| #28 | 67,610,236 bytes | [Build-028-app-debug.apk.link.json](Build-028-app-debug.apk.link.json) |
-| #29 | 67,610,236 bytes | [Build-029-app-debug.apk.link.json](Build-029-app-debug.apk.link.json) |
-| #30 | 67,610,236 bytes | [Build-030-app-debug.apk.link.json](Build-030-app-debug.apk.link.json) |
-| #31 | 67,610,236 bytes | [Build-031-app-debug.apk.link.json](Build-031-app-debug.apk.link.json) |
-| #32 | 67,610,236 bytes | [Build-032-app-debug.apk.link.json](Build-032-app-debug.apk.link.json) |
-| #37 | 67,610,236 bytes | [Build-037-app-debug.apk.link.json](Build-037-app-debug.apk.link.json) |
-| #39 | 67,610,236 bytes | [Build-039-app-debug.apk.link.json](Build-039-app-debug.apk.link.json) |
-| #40 | 67,610,236 bytes | [Build-040-app-debug.apk.link.json](Build-040-app-debug.apk.link.json) |
+| 构建 | 查询记录 |
+|---:|---|
+| #24 | [Build-024](Build-024-app-debug.apk.link.json) |
+| #26 | [Build-026](Build-026-app-debug.apk.link.json) |
+| #27 | [Build-027](Build-027-app-debug.apk.link.json) |
+| #28 | [Build-028](Build-028-app-debug.apk.link.json) |
+| #29 | [Build-029](Build-029-app-debug.apk.link.json) |
+| #30 | [Build-030](Build-030-app-debug.apk.link.json) |
+| #31 | [Build-031](Build-031-app-debug.apk.link.json) |
+| #32 | [Build-032](Build-032-app-debug.apk.link.json) |
+| #37 | [Build-037](Build-037-app-debug.apk.link.json) |
+| #39 | [Build-039](Build-039-app-debug.apk.link.json) |
+| #40 | [Build-040](Build-040-app-debug.apk.link.json) |
 
-“初始错误版本”只是归档分组名，不表示这些构建均已被实机确认闪退。当前每条记录的测试状态为 unknown、闪退归因为 unconfirmed。
+[返回全部历史 APK 索引](../INDEX.md)
 
-每条 JSON 保存稳定的 Buildkite artifacts 列表 API 入口、文件名和预期字节数。必须通过认证查询唯一匹配文件名与大小后，才能填写 Artifact ID 和 Job ID。没有唯一命中时不得猜测。
+**核验状态：** 11/11 个 Artifact 已唯一匹配，状态均为 `finished`。本目录名称只是归档分类，不代表已确认闪退；实机测试未知，闪退归因为 unconfirmed。APK 本体未存入 GitHub，下载需 Buildkite 认证。
