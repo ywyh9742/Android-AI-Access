@@ -44,7 +44,7 @@ else
 fi
 
 echo "Running Python bridge tests..."
-python3 -m unittest discover -s "$ROOT_DIR/experiments/development-and-testing/androguard-mcp-bridge" -p 'test_*.py'
+python3 -m unittest discover -s "$ROOT_DIR/tools/android-analysis/androguard-mcp-bridge" -p 'test_*.py'
 
 echo "Running Android unit tests, lint, and debug APK build..."
 "${GRADLE_CMD[@]}" -p "$ANDROID_DIR" --no-daemon \
