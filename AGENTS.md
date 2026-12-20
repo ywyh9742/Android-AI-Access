@@ -11,7 +11,7 @@ FAAR 是面向 Android 的 AI Agent 运行环境：把经过授权的屏幕、�
 - `.github/`、`.buildkite/`、`workflows/`：自动化与构建配置。
 
 ## 开始任务
-1. 按任务阅读 `索引/说明/`、`索引/导航/`、`索引/规范/`。
+1. 按任务阅读 `history/index/overview/`、`history/index/navigation/`、`history/index/standards/`。
 2. 先查现有实现、接口和调用方，再制定最小改动方案。
 3. 以代码和可复核测试判断实现状态，不把规划文档当作已实现证明。
 
