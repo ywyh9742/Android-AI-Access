@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "record_id": "faar-build-014-repair-apk",
+  "project": "FAAR",
+  "build_number": 14,
+  "build_number_is_app_version": false,
+  "artifact": {
+    "filename": "app-debug.apk",
+    "media_type": "application/vnd.android.package-archive",
+    "displayed_size": "64.5 MB",
+    "size_bytes": null,
+    "sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a9",
+    "download_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/14/jobs/01a295de-dcc5-458e-8241-69c9363b21c1/artifacts/01a295e1-eaff-4206-9645-454e77e0872e",
+    "artifact_id": "01a295e1-eaff-4206-9645-454e77e0872e",
+    "job_id": "01a295de-dcc5-458e-8241-69c9363b21c1"
+  },
+  "source": {
+    "platform": "Buildkite",
+    "pipeline": "ywyh9742/android-ai-access",
+    "branch": "fixes/screen-visual-regression-2026-12-21",
+    "build_result": "passed",
+    "duration": "3m 24s",
+    "build_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
+    "application_code_fix_commit": "be80519289a410356e9ac6dd352107948d180728"
+  },
+  "ci_checks": {
+    "python_android_analysis_bridge_unit_tests": "passed",
+    "gradle_testDebugUnitTest": "passed",
+    "gradle_lintDebug": "passed",
+    "gradle_assembleDebug": "passed"
+  },
+  "device_verification": {
+    "emulator": "pending",
+    "redmi_k80_android_16": "pending",
+    "screen_capture_end_to_end": "pending"
+  },
+  "notes": [
+    "The APK is hosted by Buildkite; this repository stores a stable artifact endpoint, not a binary copy.",
+    "The displayed size is rounded; exact byte count was not supplied.",
+    "Buildkite build number 14 is not the Android application version.",
+    "Build #13 and #14 records remain preserved in Buildkite history."
+  ]
+}

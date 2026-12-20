@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Traceability manifest for the retained Build #21 APK artifact; no other build-specific records are retained.",
+  "description": "Traceability manifest for the retained Build #21 starting-point artifact and confirmed repair Build #14 APK.",
   "groups": [
     {
       "id": "initial-version",
@@ -57,6 +57,60 @@
           ]
         }
       ]
+    },
+    {
+      "id": "build-014-repair",
+      "path": "release/repair-version/build-014/",
+      "label": "维修版本 Build #14",
+      "builds": [
+        14
+      ],
+      "archive_status": "artifact-link-recorded; source APK retained on Buildkite; device verification pending",
+      "files": [
+        {
+          "id": "faar-bk-14-repair-apk",
+          "path": "release/repair-version/build-014/Build-014-app-debug.apk.link.json",
+          "filename": "Build-014-app-debug.apk.link.json",
+          "extension": ".json",
+          "media_type": "application/json",
+          "size_bytes": null,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "ywyh9742/android-ai-access",
+            "build_number": 14,
+            "job_id": "01a295de-dcc5-458e-8241-69c9363b21c1",
+            "artifact_id": "01a295e1-eaff-4206-9645-454e77e0872e",
+            "original_filename": "app-debug.apk",
+            "artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/14/jobs/01a295de-dcc5-458e-8241-69c9363b21c1/artifacts/01a295e1-eaff-4206-9645-454e77e0872e",
+            "source_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
+            "application_code_fix_commit": "be80519289a410356e9ac6dd352107948d180728",
+            "apk_sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a9",
+            "displayed_size": "64.5 MB"
+          },
+          "role": "Buildkite #14 修复版 APK 的固定 Artifact 下载入口及来源记录",
+          "parent": "release/repair-version/build-014/",
+          "children": [],
+          "derived_from": "Buildkite build #14",
+          "contained_in": null,
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "release/repair-version/build-014/README.md"
+          ],
+          "test_status": "CI passed: Python bridge unit tests, Android :app:testDebugUnitTest, :app:lintDebug, :app:assembleDebug",
+          "crash_status": "unconfirmed",
+          "notes": "Buildkite #14 显示 Passed（3m 24s），Artifact app-debug.apk 已生成；SHA-256 按 Buildkite Artifact 列表显示值记录。64.5 MB 为页面显示大小，精确字节数未提供。Build number 14 不是 Android app version。模拟器和 Redmi K80 实机验证仍待执行。",
+          "archive_status": "source-artifact-verified; external-buildkite-artifact",
+          "artifact_state": "finished",
+          "lookup_record": "release/repair-version/build-014/Build-014-app-debug.apk.link.json",
+          "related_to": [
+            "fixes/REPAIR-LEDGER.md#R-20261221-006",
+            "91086cbaa0dbc66c9d3554119e405058fc47f35e"
+          ]
+        }
+      ]
     }
   ],
   "global_rules": {
@@ -77,7 +131,7 @@
       "media_type": "text/markdown",
       "size_bytes": null,
       "sha256": null,
-      "git_blob_sha": "7e7a0a2a5eebd7dd41827687b89febd1df6725be",
+      "git_blob_sha": "1886f7b2a3fa84039a6dc5d0127eb0e3a282b1dd",
       "source": {
         "platform": "GitHub",
         "repository": "ywyh9742/Android-AI-Access",
@@ -103,7 +157,7 @@
       "media_type": "text/markdown",
       "size_bytes": null,
       "sha256": null,
-      "git_blob_sha": "80566001af92d97346d6bea4f92f041a8d5748a4",
+      "git_blob_sha": "8a7137a7ce07e5bd2265fcec2299a0a4070d4f5e",
       "source": {
         "platform": "GitHub",
         "repository": "ywyh9742/Android-AI-Access",
@@ -172,6 +226,34 @@
       ],
       "status": "archived",
       "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
+    },
+    {
+      "id": "doc-build-014-repair-README-md",
+      "path": "release/repair-version/build-014/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "size_bytes": null,
+      "sha256": null,
+      "git_blob_sha": "6b93e1ffdfb14310658f4a8d19a6b67303ad454d",
+      "source": {
+        "platform": "GitHub",
+        "repository": "ywyh9742/Android-AI-Access",
+        "branch": "fixes/screen-visual-regression-2026-12-21"
+      },
+      "role": "Buildkite #14 维修版 APK 下载、来源与验证说明",
+      "parent": "release/repair-version/build-014/",
+      "children": [
+        "Build-014-app-debug.apk.link.json"
+      ],
+      "derived_from": "Buildkite build #14 artifact record",
+      "contained_in": null,
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived",
+      "notes": "Artifact 仍托管于 Buildkite；本文件保存固定链接和验证边界。"
     }
   ],
   "verification_summary": {

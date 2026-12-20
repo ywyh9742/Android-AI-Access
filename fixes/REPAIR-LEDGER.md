@@ -87,15 +87,17 @@
 - **处理**：仅将 Manifest 的主题引用改为现存的 `@style/Theme.FAAR`，不改主题实现和其他运行逻辑。
 - **涉及文件**：`development/android/app/src/main/AndroidManifest.xml`
 - **代码提交**：`be80519289a410356e9ac6dd352107948d180728`
-- **验证**：已对照 Manifest 与 `res/values/styles.xml` 确认资源名一致；Buildkite #3 的失败日志作为问题证据。修复后的 Gradle 构建、APK Artifact、测试、Lint、模拟器和实机验证均待执行。
-- **状态**：源码引用已修正；下一次构建待触发，尚无 APK，不构成维修发行版。
+- **初始验证记录**：提交代码时已对照 Manifest 与 `res/values/styles.xml` 确认资源名一致；当时修复后的构建与 APK 尚待执行。
+- **后续验证（Buildkite #14）**：Build #14（Commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`）显示 Passed，耗时 3m 24s；执行 Python bridge 单测、`:app:testDebugUnitTest`、`:app:lintDebug`、`:app:assembleDebug`。APK Artifact `app-debug.apk` 已生成，页面显示 64.5 MB，SHA-256 `af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a9`。固定下载入口登记于 `release/repair-version/build-014/Build-014-app-debug.apk.link.json`；Buildkite Job `01a295de-dcc5-458e-8241-69c9363b21c1`，Artifact `01a295e1-eaff-4206-9645-454e77e0872e`。
+- **验证边界**：CI 构建/单测/Lint 通过；模拟器、Redmi K80 实机、屏幕采集连续帧及 DSH 客户端端到端验证仍待执行。Build #14 是构建编号，不是 Android app version。
+- **状态**：维修版 APK 已产出并登记；设备验收待完成。Build #13（Repair Ledger 记录提交）与 Build #14（Work Log 记录提交）均保留为原始审计记录，不覆盖、不删除。
 
 ## 本轮总体验证边界
 
-- 未执行 Android Gradle 构建、JVM/Robolectric 测试、Lint。
+- Buildkite #14 已执行 Android Gradle 构建、JVM/Robolectric 单测和 Lint，并全部通过。
 - 未执行模拟器测试或 Redmi K80 / Android 16 实机测试。
 - 未验证 H.264 连续帧、JPEG 首帧、配对认证和 DSH 客户端消费。
-- 因此本轮是**代码修复已提交、验证未完成**，不是端到端修复完成，也不是正式版本发布。
+- 因此当前状态是**CI 构建/单测/Lint 通过，真实设备与端到端验证未完成**；Build #14 作为维修版 APK 归档，不代表正式版本发布。
 
 ## 后续登记要求
 

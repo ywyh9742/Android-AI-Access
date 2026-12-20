@@ -1,6 +1,6 @@
 # Release archive
 
-This directory contains the retained Build #21 starting-point artifact record and general traceability documentation.
+This directory contains the retained Build #21 starting-point artifact record, the Build #14 repair APK download record, and general traceability documentation.
 
 ## Retained archive
 
@@ -8,10 +8,14 @@ This directory contains the retained Build #21 starting-point artifact record an
 - `../insurance/Build-021-app-debug.apk`: archived APK binary.
 - `../insurance/Build-021-manifest.json`: APK integrity and build metadata.
 
+## Repair build
+
+- `repair-version/build-014/`: Buildkite #14 repair APK record and fixed artifact download link. The APK remains hosted by Buildkite; the repository records its source URL, build/job/artifact IDs, commit and SHA-256. Build #14 is a CI build number, not the Android app version. Device verification is still pending.
+
 ## General documentation
 
 - `INDEX.md`: retained archive index.
 - `TRACEABILITY.md`: artifact provenance and traceability conventions.
 - `manifest.json`: machine-readable metadata for the retained Build #21 artifact.
 
-Only the Build #21 archive is retained as the repository's starting point. This does not imply that the artifact has passed device testing; consult the recorded verification evidence.
+Build #21 remains the retained starting-point archive. Build #14 is separately recorded as a repair build; its successful CI result does not imply real-device verification. Consult each build's evidence.
