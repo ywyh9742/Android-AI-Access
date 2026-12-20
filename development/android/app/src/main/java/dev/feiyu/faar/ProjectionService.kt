@@ -128,13 +128,13 @@ class ProjectionService:Service() {
     AuditLog.record(this,"命令桥接","启动失败",error.message ?: error.javaClass.simpleName)
    }
    isRunning=true
-    updateCaptureState(STATE_RUNNING)
+   updateCaptureState(STATE_RUNNING)
   } catch(error:Exception) {
    isRunning=false
    frameSnapshotAvailable=false
    running.set(false)
-    val detail=(error.message ?: error.javaClass.simpleName).take(240)
-    updateCaptureState(STATE_FAILED,detail)
+   val detail=(error.message ?: error.javaClass.simpleName).take(240)
+   updateCaptureState(STATE_FAILED,detail)
    try { AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
    try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
    stopSelf()
