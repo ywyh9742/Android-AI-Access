@@ -42,7 +42,7 @@
       "file_size_bytes": 67610236
     },
     "buildkite_sha1": "2229de33f179431a7cf9cd40edc93dc4dd241ffe",
-    "notes": "用户从带认证的 Buildkite artifacts API 查询返回结果；文件名与字节数唯一匹配，state=finished。未保存临时签名下载 URL。"
+    "notes": "来自用户提供的认证 Buildkite API 返回；文件名与字节数唯一匹配。"
   },
-  "notes": "已通过认证查询唯一匹配 Artifact ID、Job ID、文件名、字节数与 finished 状态。canonical_api_url 是可重复请求的 artifact API 入口；下载时需认证并按需获取临时下载 URL。"
+  "notes": "Artifact API 固定入口已核实；下载需认证并按需获取临时下载 URL。"
 }
