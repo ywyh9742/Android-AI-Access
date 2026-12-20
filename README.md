@@ -1,3 +1,27 @@
+# FAAR（Feiyu Android Agent Runtime）
+
+> **项目入口：先看这里。** FAAR 是将 Android 原生能力通过受控接口提供给 AI 使用的 Android 项目。本文档是仓库导航；功能是否完成，以实现状态文档和实际测试证据为准。
+
+## 快速导航
+
+| 想了解什么 | 直接打开 |
+|---|---|
+| 项目功能完成到哪里 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
+| 系统架构与模块关系 | [FAAR_SYSTEM_MAP.md](FAAR_SYSTEM_MAP.md) |
+| 产品定位与规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
+| Android 应用源码与说明 | [android-runtime/](android-runtime/) |
+| DSH 连接器源码与说明 | [dsh-plugin/](dsh-plugin/) |
+| 历史 APK、构建编号和下载查询 | [release/INDEX.md](release/INDEX.md) |
+| 仓库目录与管理规则 | [docs/REPOSITORY-ORGANIZATION.md](docs/REPOSITORY-ORGANIZATION.md) |
+
+## 三条快速识别规则
+
+- **项目名称：** FAAR，全称 Feiyu Android Agent Runtime。
+- **核心方向：** Android 原生能力 → FAAR 能力接口 → AI；DSH 连接器不是产品核心。
+- **状态判断：** 设计文档不等于功能已实现；以实现状态和可复核测试结果为准。
+
+---
+
 # Feiyu-Android-Agent-Runtime (FAAR)
 
 FAAR brings selected Android-native capabilities directly into AI workflows. Through an Android application, AI can understand and use supported device functions—such as screen context, accessibility information, Bluetooth and other system capabilities—subject to Android permissions and FAAR's own authorization controls. The product is about connecting Android capabilities to AI; it is not built around any particular automation platform or external runtime.
