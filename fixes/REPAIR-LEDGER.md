@@ -79,6 +79,17 @@
 - **验证**：源码回读；未执行编译。
 - **状态**：格式整理已提交。
 
+
+### R-20261221-006｜修复 Android Manifest 中不存在的主题资源引用
+
+- **问题**：Buildkite 新仓库 Build #3 在 `:app:processDebugResources` 阶段失败，AAPT 报告 Manifest 引用的 `@style/Theme.Android AI Access` 不存在。
+- **根因**：`AndroidManifest.xml` 将应用主题写成带空格的资源名；实际 `styles.xml` 中定义的主题资源为 `Theme.FAAR`。
+- **处理**：仅将 Manifest 的主题引用改为现存的 `@style/Theme.FAAR`，不改主题实现和其他运行逻辑。
+- **涉及文件**：`development/android/app/src/main/AndroidManifest.xml`
+- **代码提交**：`be80519289a410356e9ac6dd352107948d180728`
+- **验证**：已对照 Manifest 与 `res/values/styles.xml` 确认资源名一致；Buildkite #3 的失败日志作为问题证据。修复后的 Gradle 构建、APK Artifact、测试、Lint、模拟器和实机验证均待执行。
+- **状态**：源码引用已修正；下一次构建待触发，尚无 APK，不构成维修发行版。
+
 ## 本轮总体验证边界
 
 - 未执行 Android Gradle 构建、JVM/Robolectric 测试、Lint。
