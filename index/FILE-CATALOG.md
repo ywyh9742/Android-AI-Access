@@ -212,20 +212,16 @@
 ### index/history/docs
 
 - `index/history/docs/CONFIGURATION-INDEX.md` — 历史配置索引；用于配置入口追溯，路径须以当前 main 为准。
-- `index/history/docs/REPOSITORY-INDEX.md` — 历史完整仓库索引快照；含旧仓库名/路径，不能作为当前路径依据。
 - `index/history/docs/REPOSITORY-ORGANIZATION.md` — 目录分类、分支治理和配置管理规则记录。
 
 ### index/history/index/navigation
 
-- `index/history/index/navigation/master-index.md` — 历史总导航快照；引用路径可能过期，需对照当前索引。
 
 ### index/history/index/overview
 
-- `index/history/index/overview/project-overview.md` — 历史项目概览快照；仅供背景追溯。
 
 ### index/history/index/standards
 
-- `index/history/index/standards/development-rules.md` — 历史开发规则快照；当前规则以 index/AGENTS.md 为准。
 
 ### insurance
 
