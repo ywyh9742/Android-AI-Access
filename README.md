@@ -2,11 +2,12 @@
 
 Android AI Access is an Android application and runtime that exposes selected Android-native capabilities to AI through explicit, permission-aware interfaces. Android remains in control of platform permissions; the app exposes only bounded capabilities that are implemented and authorized.
 
-**New here? Start with the [Repository Working Guide](index/WORKING-GUIDE.md).** It explains the architecture, repository layout, task entry points, local build/test workflow, security boundaries and how to resume work without prior chat context.
+**AI and new contributors: start with the single [AI Work Entry Guide](AI-START-HERE.md).** It explains the architecture, repository layout, task entry points, local build/test workflow, security boundaries and how to resume work without prior chat context.
 
 ## Quick entry points
 
-- [Repository Working Guide](index/WORKING-GUIDE.md) — understand the whole repository and start work.
+- [AI Work Entry Guide](AI-START-HERE.md) — the single entry point for project context, rules, security boundaries and task navigation.
+- [Repository Working Guide](index/WORKING-GUIDE.md) — compatibility link to the unified entry.
 - [Project index](index/README.md) — documentation and navigation.
 - [AI work rules](index/AGENTS.md) — constraints for contributors and coding agents.
 - [System map](index/ANDROID_AI_ACCESS_SYSTEM_MAP.md) — UI ownership, capability and integration boundaries.
