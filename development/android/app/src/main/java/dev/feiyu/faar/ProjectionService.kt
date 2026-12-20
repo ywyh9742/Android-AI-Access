@@ -95,8 +95,8 @@ class ProjectionService:Service() {
    updateCaptureState(STATE_FAILED,"请先开启 FAAR 总开关。")
    stopSelf(); return START_NOT_STICKY
   }
+  if(isRunning) { updateCaptureState(STATE_RUNNING); return START_NOT_STICKY }
   updateCaptureState(STATE_STARTING)
-  if(isRunning) return START_NOT_STICKY
   try {
    // startForeground() can throw on Android 14+ when mediaProjection
    // foreground-service prerequisites are not satisfied. Keep it inside
