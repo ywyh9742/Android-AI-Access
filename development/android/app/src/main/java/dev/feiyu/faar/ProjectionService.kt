@@ -127,6 +127,7 @@ class ProjectionService:Service() {
     AuditLog.record(this,"命令桥接","启动失败",error.message ?: error.javaClass.simpleName)
    }
    isRunning=true
+    updateCaptureState(STATE_RUNNING)
   } catch(error:Exception) {
    isRunning=false
    frameSnapshotAvailable=false
