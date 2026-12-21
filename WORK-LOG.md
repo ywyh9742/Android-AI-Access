@@ -6,7 +6,7 @@
 
 ## 最近记录
 
-- **2026-12-21｜修复 Build #70 实机反馈并启动 0.2.3 测试构建** — 修改 Android Manifest/应用标题、OLED 默认主题、圆角裁切、首页运行状态面板、更多权限与 AI 操作权限二级页、屏幕采集启动/解码诊断、Provider 模型目录 30 分钟缓存；版本升至 0.2.3（versionCode 5）。Buildkite #89 对应 5fb7624f53d3b25ec2605898909bf66b2035405e，状态 pending；本地构建/单测/Lint 与实机复测未执行。单模型全局限制语义待确认。代码提交：5fb7624f53d3b25ec2605898909bf66b2035405e。
+- **2026-12-21｜修复 Build #70 实机反馈并启动 0.2.3 测试构建** — 修改 Android Manifest/应用标题、OLED 默认主题、圆角裁切、首页运行状态面板、更多权限与 AI 操作权限二级页、屏幕采集启动/解码诊断、Provider 模型目录 30 分钟缓存；版本升至 0.2.3（versionCode 5）。Buildkite #96 对应最终代码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165，状态 pending；本地构建/单测/Lint 与实机复测未执行。单模型全局限制语义待确认。代码提交：5fb7624f53d3b25ec2605898909bf66b2035405e。
 
 - **2026-12-21｜归档 Build #70 实机反馈与安装包定位地址** — 新增 `fixes/DEVICE-FIELD-TEST-2026-12-21.md`；更新 `release/INDEX.md`、`release/README.md`、Build #70 Artifact/保险记录及索引。验证：用户实测确认可打开、未观察到闪退；449 项 Git tree 未截断；JSON/路径/索引已随提交核对。APK 二进制镜像与本地 SHA-256 复算仍待完成。归档内容提交：`6a0d33348a679c7626cc4ba3d13cebddef4e05fd`。
 
