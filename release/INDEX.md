@@ -2,6 +2,14 @@
 
 发行区分为两类：**安装包归档**与**源码归档**。两者按版本对应，互不混放。
 
+## 当前测试构建（待验证）
+
+- **Buildkite #67**：正在执行 Android 单测、Lint 与 Debug APK 构建；[查看构建状态](https://buildkite.com/ywyh9742/android-ai-access/builds/67)。
+- 源码分支：`fix/android-theme-resource-linking`；提交：`76730e69b07d65d6af4e9257c88f5a0ce9256b55`。
+- 应用版本：`0.2.2`（`versionCode=4`；来自 `development/android/app/build.gradle.kts`）。Buildkite 编号 `67` 不代表应用版本号。
+- 当前状态：**pending / 构建结果未确认**。尚未确认单测、Lint、APK 产物、SHA-256、设备安装与启动结果。
+- 本条仅为进行中的构建导航，不是已发布版本或正式归档。CI 完成后，须按 `TRACEABILITY.md` 核验构建来源和 Artifact；证据齐全后再登记安装包与源码快照。不得提前生成或猜测 APK、校验值及源码快照。
+
 ## 安装包归档
 
 - 初始版本 Build #21：Artifact 记录 [Build-021-app-debug.apk.link.json](initial-version/Build-021-app-debug.apk.link.json)
