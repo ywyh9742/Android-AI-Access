@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; Buildkite validation pending)  
+Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; Buildkite #182 failed on one mismatched test assertion, corrected; rerun pending)  
 Branch: feature/0.2.5-ui-permissions-chat
 
 ## 0.2.5 UI and permission redesign
@@ -14,7 +14,7 @@ Branch: feature/0.2.5-ui-permissions-chat
 
 ## Current 0.2.5 validation
 
-- Buildkite #177 was scheduled for this branch; final test, lint and APK assembly results are pending. Do not treat the candidate as build-verified or release-ready until a successful run completes.
+- Buildkite #182 ran 123 Android unit tests; one test failed because its expected clay-theme description (“陶土暖调”) did not match the implementation text (“暖陶渐层”). The test assertion has been corrected without changing production code. CI rerun is pending; do not treat the candidate as build-verified or release-ready until a successful run completes.
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
