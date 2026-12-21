@@ -1,5 +1,14 @@
 # Release 归档索引
 
+## 最新成功测试候选：Buildkite #187（0.2.5）
+
+- <badge>passed</badge> **Buildkite #187**：Python 分析桥单测、Android 单测、Lint、Debug APK 组装全部通过；耗时 4 分 07 秒。[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/187)。
+- 应用版本：`0.2.5`（`versionCode=8`）；分支 `feature/0.2.5-ui-permissions-chat`；提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`。这是 CI 通过的测试候选，尚非正式发布。
+- APK Artifact：64.5 MB，[Buildkite 下载入口](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)。Buildkite 页面显示摘要 `92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`；本地 SHA-256 尚未独立复算。
+- 仓库归档目标：`insurance/Build-187-app-debug.apk`；来源与完整性状态见 [Build-187-manifest.json](../insurance/Build-187-manifest.json)。APK 字节尚未写入 Git tree，不能标记为已归档；设备安装验收待做。
+- 稳定 Artifact 查询记录：[Build-187-app-debug.apk.link.json](next-version/Build-187-app-debug.apk.link.json)。
+
+
 发行区分为两类：**安装包归档**与**源码归档**。两者按版本对应，互不混放。
 
 ## 最新成功测试构建：Buildkite #138（0.2.3 测试版）
