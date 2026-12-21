@@ -2,15 +2,15 @@ package dev.feiyu.faar
 
 import org.json.JSONArray
 
-/** One selectable model; a provider may expose many independently added model IDs. */
+/** One selectable model; each provider may expose a complete model catalogue. */
 data class AiModelChoice(
     val providerId: String,
     val modelId: String
 )
 
 /**
- * Reads the provider's model list and migrates the legacy single-model setting.
- * Each add operation appends exactly one model ID; duplicates are ignored.
+ * Reads a provider's complete model list and migrates legacy single-model settings.
+ * Catalogue imports merge all valid IDs in one operation while preserving existing choices.
  */
 object AiModelSelectionStore {
     fun read(encodedModels: String?, legacyModel: String? = null): List<String> {
@@ -20,25 +20,37 @@ object AiModelSelectionStore {
                 val array = JSONArray(encodedModels)
                 for (index in 0 until array.length()) {
                     val model = array.optString(index).trim()
-                    if (model.isNotEmpty()) result.add(model)
+                    if (isValidModelId(model)) result.add(model)
                 }
             } catch (_: Exception) {
                 // Fall back to the legacy single-model setting below.
             }
         }
         if (result.isEmpty()) {
-            legacyModel?.trim()?.takeIf { it.isNotEmpty() }?.let(result::add)
+            legacyModel?.trim()?.takeIf { isValidModelId(it) }?.let(result::add)
         }
         return result.toList()
     }
 
-    fun addOne(existing: List<String>, modelId: String): List<String> {
-        val model = modelId.trim()
-        require(model.isNotEmpty()) { "模型 ID 不能为空。" }
-        require(model.length <= 160 && model.none { it.isISOControl() }) { "模型 ID 格式无效。" }
-        require(existing.none { it == model }) { "这个模型已经添加过了。" }
-        return (existing + model).distinct()
+    /** Merge a provider's full catalogue in one operation; existing IDs remain unchanged. */
+    fun mergeCatalog(existing: List<String>, discovered: List<String>): List<String> {
+        val result = linkedSetOf<String>()
+        existing.forEach { model ->
+            val normalized = model.trim()
+            require(isValidModelId(normalized)) { "现有模型 ID 格式无效。" }
+            result.add(normalized)
+        }
+        discovered.forEach { model ->
+            val normalized = model.trim()
+            require(isValidModelId(normalized)) { "服务商返回了无效模型 ID。" }
+            result.add(normalized)
+        }
+        require(result.isNotEmpty()) { "服务商没有返回可用模型。" }
+        return result.toList()
     }
+
+    private fun isValidModelId(model: String): Boolean =
+        model.isNotEmpty() && model.length <= 160 && model.none { it.isISOControl() }
 
     fun encode(models: List<String>): String = JSONArray(models.distinct()).toString()
 }
