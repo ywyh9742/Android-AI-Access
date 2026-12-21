@@ -1,7 +1,20 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-21 (Buildkite #138 passed; 0.2.3 test APK uploaded)  
-Branch: fix/android-theme-resource-linking
+Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; Buildkite validation pending)  
+Branch: feature/0.2.5-ui-permissions-chat
+
+## 0.2.5 UI and permission redesign
+
+- Candidate app version: `0.2.5`, `versionCode=8`; this is a development branch, not a published release.
+- Restored the eight original Build 18 material families, including the glass, nature and clay multi-stop gradient treatments. Gradient drawables retain the safe single-color constructor, thin borders and rounded clipping; added tests for material-family mapping and gradient stops.
+- Lobby runtime status groups every registered capability under the expandable “可配置项” panel; screen capture is no longer a standalone status item. The lobby now has an inline AI message composer that transfers a draft into the full chat without auto-sending.
+- Native data page separates “原生数据状态”, “可配置项状态” and “可配置项授权”. The authorization foldout includes Android system grants and capability-specific missing grants; native TTS is no longer a standalone native-data section.
+- Removed the “更多权限” entry from lobby and Settings. The AI operation permissions page documents persistent consent switches and the per-action/step confirmations for device reads, screen/UI access, BLE data egress, native controls/DAG, voice, MCP tools and attachments.
+- Core device-control adapters and authorization enforcement were not intentionally changed. The UI is not yet considered delivery-ready until CI passes and the target Android device is tested.
+
+## Current 0.2.5 validation
+
+- Buildkite #177 was scheduled for this branch; final test, lint and APK assembly results are pending. Do not treat the candidate as build-verified or release-ready until a successful run completes.
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
