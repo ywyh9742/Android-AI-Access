@@ -14,6 +14,8 @@ Branch: feature/0.2.5-ui-permissions-chat
 
 ## Current 0.2.5 validation
 
+- **APK 归档自动化处理规则（2026-12-22）：** 既有构建并非都需要用户手动上传 APK。Buildkite #138 已由流水线自动发布 APK、`BUILD-INFO.txt` 与 `SHA256SUMS` 到 GitHub Release；历史 #119 也有自动发布记录。处理新构建（包括 #187）时，必须先核对并复用现有 Buildkite 发布/Artifact 转存流程，确认自动发布是否已发生、是否可按既有机制补发或镜像；在完成这项检查前，不得直接要求用户重新下载并上传。GitHub Release asset、Buildkite Artifact 与 Git tree 普通文件是不同存储位置，不能混称为“已入库”；只有确认目标二进制确实缺失且自动通道不可用后，才向用户说明必要的人工步骤。
+
 - Buildkite #186 ran 123 Android unit tests and exposed `CapabilityPlanEngineTest.unknownSideEffectOutcomeStopsUnrelatedPlanBranches`: the plan engine submitted all ready tasks as one batch, so an unknown side-effect outcome did not prevent the rest of that batch from being submitted. Updated `CapabilityPlanEngine` to dispatch ready tasks individually and stop immediately after an unknown outcome, marking all remaining tasks blocked. Fix commit: `92660c3390a3655ea8e76cc92121ae3cf15daa91`.
 - Buildkite #187 (same fix commit) **Passed in 4m07s**. Python analysis-bridge unit tests, Android `testDebugUnitTest`, `lintDebug`, and `assembleDebug` all passed. Artifacts include `app-debug.apk` (64.5 MB), `SHA256SUMS`, `BUILD-INFO.txt`, unit-test reports and lint reports. Source lookup and archive records are indexed in `insurance/Build-187-manifest.json`, `release/next-version/Build-187-app-debug.apk.link.json`, `insurance/README.md`, `release/INDEX.md`, `release/README.md` and `release/manifest.json`. The APK bytes could not be downloaded in this session, so the binary itself is not yet in the Git tree; independent SHA-256/size verification and Redmi K80 installation remain pending. 0.2.5 is a CI-passed test candidate, not a published release.
 
