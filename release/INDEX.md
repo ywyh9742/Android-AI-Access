@@ -2,7 +2,7 @@
 
 发行区分为两类：**安装包归档**与**源码归档**。两者按版本对应，互不混放。
 
-## 最新测试构建：Buildkite #70
+## 最新已通过测试构建：Buildkite #70
 
 - <badge>passed</badge> **Buildkite #70**：Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装均随流水线通过；[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/70)。耗时 3 分 44 秒。
 - 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`4a4cfb64fa94c14370eaf2f86310b421a2534f58`；实际资源修复提交：`7f95c12ff146112797700f296e37117c94ccc4d8`。
