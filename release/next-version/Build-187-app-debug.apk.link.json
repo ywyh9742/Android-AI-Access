@@ -1,0 +1,22 @@
+{
+  "archive": "Build #187 APK artifact lookup",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 187,
+    "job_id": "01a299f4-7750-4712-83fc-0a0af213a74c",
+    "artifact_id": "01a299f8-265c-4c4d-b955-ec6b881011e5",
+    "original_filename": "app-debug.apk",
+    "build_status": "passed",
+    "commit": "92660c3390a3655ea8e76cc92121ae3cf15daa91",
+    "branch": "feature/0.2.5-ui-permissions-chat"
+  },
+  "artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5",
+  "planned_repository_path": "insurance/Build-187-app-debug.apk",
+  "manifest_path": "insurance/Build-187-manifest.json",
+  "displayed_size": "64.5 MB",
+  "displayed_digest": "92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
+  "status": "artifact_uploaded_to_buildkite; repository_binary_mirror_pending",
+  "note": "This JSON is a stable source lookup record, not the APK binary."
+}
