@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Traceability manifest for the retained Build #21 APK artifact; no other build-specific records are retained.",
+  "description": "Traceability manifest for release installables and immutable source snapshots.",
   "groups": [
     {
       "id": "initial-version",
@@ -172,6 +172,34 @@
       ],
       "status": "archived",
       "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
+    },
+    {
+      "id": "doc-release-source-code-README-md",
+      "path": "release/source-code/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "源码归档总导航",
+      "parent": "release/source-code/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived"
+    },
+    {
+      "id": "doc-release-source-code-build-014-README-md",
+      "path": "release/source-code/repair-version/build-014/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "Build #14 源码快照说明",
+      "parent": "release/source-code/repair-version/build-014/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived"
     }
   ],
   "verification_summary": {
@@ -187,5 +215,28 @@
     "verified_at": "2026-12-20",
     "download_urls_saved": false,
     "reason": "仅保留 Build #21 的唯一 Artifact 匹配记录；其他构建的专属版本记录已从当前仓库清除。"
-  }
+  },
+  "source_archives": [
+    {
+      "id": "build-021-original-source",
+      "path": "release/source-code/initial-version/build-021/",
+      "build_number": 21,
+      "variant": "initial-version",
+      "status": "pending-source-commit-verification",
+      "source_commit": null,
+      "notes": "Build #21 APK and artifact identity are retained, but the Buildkite source commit has not yet been recovered. No guessed source snapshot is stored."
+    },
+    {
+      "id": "build-014-repair-source",
+      "path": "release/source-code/repair-version/build-014/",
+      "build_number": 14,
+      "variant": "repair-version",
+      "status": "archived",
+      "source_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
+      "application_code_fix_commit": "be80519289a410356e9ac6dd352107948d180728",
+      "snapshot_root": "release/source-code/repair-version/build-014/development/android/",
+      "file_count": 100,
+      "notes": "Exact Git blob snapshot of development/android at recorded Build #14 source commit."
+    }
+  ]
 }
