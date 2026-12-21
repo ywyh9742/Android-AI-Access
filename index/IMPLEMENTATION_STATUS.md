@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; #182 test assertion corrected; #185 Gradle daemon disappeared during packaging; memory tuning committed, rerun pending)  
+Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; #182 assertion fixed; #185 daemon disappeared; #186 exposed plan-dispatch bug; fix committed, rerun pending)  
 Branch: feature/0.2.5-ui-permissions-chat
 
 ## 0.2.5 UI and permission redesign
@@ -13,6 +13,8 @@ Branch: feature/0.2.5-ui-permissions-chat
 - Core device-control adapters and authorization enforcement were not intentionally changed. The UI is not yet considered delivery-ready until CI passes and the target Android device is tested.
 
 ## Current 0.2.5 validation
+
+- Buildkite #186 executed 123 Android unit tests and failed only `CapabilityPlanEngineTest.unknownSideEffectOutcomeStopsUnrelatedPlanBranches`. The plan engine submitted all ready tasks as one batch; when the first control task timed out with an unknown side-effect outcome, later undispatched tasks were returned as cancelled task results rather than being recorded as blocked plan nodes. Updated `CapabilityPlanEngine` to dispatch ready tasks one at a time and immediately halt/mark all remaining tasks blocked after an unknown outcome. Fix commit: `92660c3390a3655ea8e76cc92121ae3cf15daa91`. No post-fix CI has run yet; 0.2.5 remains unverified.
 
 - Buildkite #182 ran 123 Android unit tests; one test failed because its expected clay-theme description (“陶土暖调”) did not match the implementation text (“暖陶渐层”). The test assertion was corrected without changing production code.
 - Buildkite #185 passed the previous assertion point and generated the Lint report, but the Gradle daemon disappeared during `:app:packageDebug`. The job ran on a 4GB `linux-small` agent; the log does not prove the exact termination cause. Gradle memory settings were reduced and Kotlin compilation moved in-process to lower peak JVM usage. Awaiting CI rerun; do not treat the candidate as build-verified or release-ready until all tasks pass and the APK is verified.
