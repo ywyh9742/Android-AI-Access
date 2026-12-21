@@ -273,6 +273,14 @@ class AiChatActivity : Activity() {
         if (!interruptedPrompt.isNullOrBlank()) {
             input.setText(interruptedPrompt)
             addMessage("FAAR", "检测到上次请求未收到模型回复，已恢复为可编辑草稿。请先检查远端状态再决定是否手动重发：模型请求可能已计费，MCP 外部工具可能已产生副作用；FAAR 不会自动重放。附件图片需重新选择。")
+        } else {
+            intent.getStringExtra("draft_prompt")?.trim()
+                ?.takeIf { it.isNotBlank() }
+                ?.take(20_000)
+                ?.let { draft ->
+                    input.setText(draft)
+                    input.setSelection(input.text.length)
+                }
         }
         handleIncomingShare(intent)
     }
