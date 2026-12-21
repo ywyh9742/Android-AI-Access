@@ -51,7 +51,7 @@
 ### 本轮测试构建
 
 - 目标版本：0.2.3（versionCode=5）。
-- Buildkite #89 对应代码提交 5fb7624f53d3b25ec2605898909bf66b2035405e，当前为 pending；尚未取得构建成功/失败结果或 APK Artifact。
+- Buildkite #96 对应代码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165，当前为 pending；尚未取得构建成功/失败结果或 APK Artifact。
 - 本轮未执行本地 Android 构建、单测、Lint 或实机复测。
 
 ## 三、Build #70 安装包定位地址
