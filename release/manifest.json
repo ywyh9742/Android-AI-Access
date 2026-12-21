@@ -396,7 +396,10 @@
       "size_bytes": 67626608,
       "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
       "github_release_asset_id": 916836318,
-      "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk"
+      "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk",
+      "repository_path": "insurance/Build-138-app-debug.apk",
+      "repository_manifest_path": "insurance/Build-138-manifest.json",
+      "repository_mirror_status": "pending"
     },
     "github_release": {
       "tag": "v0.2.3-test",
@@ -408,6 +411,6 @@
     },
     "device_verification": "pending",
     "repository_tree_mirror": false,
-    "notes": "GitHub Release API 已确认 APK、BUILD-INFO.txt 与 SHA256SUMS 三个资产均已上传。此为 Release asset，不是 Git tree 中的 insurance/ 文件；未验证仓库树二进制镜像。"
+    "notes": "GitHub Release API 已确认 APK、BUILD-INFO.txt 与 SHA256SUMS 三个资产均已上传；下一步由 Buildkite 的无重编译镜像任务下载、校验后提交到 insurance/Build-138-app-debug.apk。当前普通 Git tree 镜像尚未完成。"
   }
 }
