@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-21｜归档 Build #70 实机反馈与安装包定位地址** — 新增 `fixes/DEVICE-FIELD-TEST-2026-12-21.md`；更新 `release/INDEX.md`、`release/README.md`、Build #70 Artifact/保险记录及索引。验证：用户实测确认可打开、未观察到闪退；449 项 Git tree 未截断；JSON/路径/索引已随提交核对。APK 二进制镜像与本地 SHA-256 复算仍待完成。归档内容提交：`6a0d33348a679c7626cc4ba3d13cebddef4e05fd`。
+
 - **2026-12-21｜归档 Buildkite #70 成功测试构建** — 更新 `release/INDEX.md`、`release/README.md`、`release/manifest.json`、源码归档导航、`index/FILE-CATALOG.md`；新增 Build #70 Artifact 来源记录、保险清单及 100 文件精确 Android 源码快照。验证：Buildkite #70 页面显示 Passed（3m 44s），Python/Android 单测、Lint、Debug APK 组装流水线完成；来源提交与 100 个 Git blob/文件模式核对。APK 二进制尚未下载镜像，实机安装/启动未执行。 归档内容提交：`864f354928fabc44199a3c7af561da76a235abcd`。
 
 
