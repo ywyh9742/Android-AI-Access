@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-21 (提供商完整模型目录批量导入；Buildkite status pending verification)  
+Last reviewed: 2026-12-21 (Buildkite #109 passed; 0.2.3 test APK uploaded)  
 Branch: fix/android-theme-resource-linking
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -12,7 +12,7 @@ This file separates working code from partial integrations and product proposals
 - 圆角容器增加背景轮廓裁切，覆盖控制中心卡片及主界面卡片/按钮。
 - 屏幕采集启动不再立即乐观提示成功：等待服务状态，展示启动异常；画面解码失败会提供具体错误信息。此改动改善诊断与反馈，不等同于已证明目标设备的采集/识屏问题解决。
 - Provider 模型目录按服务商连接持久缓存 24 小时，支持分页读取（最多 20 页/1,000 个模型，超过上限明确报错，不静默截断）；添加提供商时一次性导入该目录中的全部模型，刷新时合并新增模型并去重，保留已有选择；旧版单模型设置会迁移为列表。百度千帆的专用目录/鉴权接口尚未适配，不会被误报为已完成自动导入。
-- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。此前 Buildkite #100 对应旧代码候选，不能代表本次完整目录批量导入改动；本次代码改动触发 Buildkite #101/#102（失败，具体原因尚未从日志核实）、#103（最近核验仍 pending）；最新模型目录刷新逻辑提交 `fcc2fe1` 对应 Buildkite #109（最近核验为 scheduled）；此前文档同步 Buildkite #108 仍待完成。构建、单测、Lint 和 APK 产物均未据此宣称通过。
+- 当前测试版为 versionName=0.2.3、versionCode=6。Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`）已 Passed（3 分 59 秒）：Python 分析桥单测、Android JVM 单测、Lint、Debug APK 组装全部通过，64.5 MB APK Artifact 已上传，SHA-256 为 `26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。此包登记为测试版，尚未升级为正式版，也尚未记录本轮实机安装验证。Buildkite #96（versionCode=5）失败且产物状态未核实，编号不复用；百度千帆专用模型目录接口仍未适配。
 
 ## Implemented in the Android app
 
@@ -98,7 +98,7 @@ Product direction (updated 2026-12-17): FAAR will not operate an official-plugin
 
 - JVM unit tests for capability registration, permission changes, invocation-bound approvals, concurrency serialization and registry immutability.
 - Android instrumentation tests for AI tool permission policy, explicit device/BLE data-egress denial, BLE snapshot limits and AI chat UI rendering.
-- Current Buildkite pipeline (.buildkite/pipeline.yml): Python bridge tests, Android JVM unit tests, lint and debug APK assembly. It does not run an Android emulator smoke test. The latest branch changes do not yet have a confirmed green Buildkite result or verified APK artifact.
+- Current Buildkite pipeline (.buildkite/pipeline.yml): Python bridge tests, Android JVM unit tests, lint and debug APK assembly. Buildkite #109 passed all these stages and uploaded the 0.2.3 test APK. It does not run an Android emulator or physical-device smoke test.
 - Optional bridge-client tests are separate from the standalone Android app build.
 
 Per the delivery instruction, no physical-device test is required or planned. CI emulator/unit checks do not validate physical BLE accessories, MIUI/HyperOS background behavior, MediaProjection on the target handset, audio routing, or optional external-client inter-process connectivity; these remain explicitly unverified rather than blocking delivery.
@@ -106,7 +106,7 @@ Per the delivery instruction, no physical-device test is required or planned. CI
 ## Delivery order
 
 1. Keep the current runtime stable; repair concrete lifecycle, memory, permission and transport defects first.
-2. Obtain a confirmed green Buildkite run for the latest branch commit, then verify its APK, BUILD-INFO.txt and SHA256SUMS before delivery.
+2. Install and test the Buildkite #109 0.2.3 test APK on the target device; keep it marked as a test build until that verification and release review are complete.
 3. Validate the standalone Android APK and its in-app provider connection.
 4. Keep BLE native-only: specialist rardex capture analysis first, then AI interpretation; user manually operates scan/connect/read/notify.
 5. Continue only the remaining audit-coverage and task-state observability gaps. Do not add automatic replay/rollback of device actions.
