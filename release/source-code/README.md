@@ -1,12 +1,17 @@
 # Source Code Archives
 
-This directory stores immutable source snapshots corresponding to released Android builds.
-
-The source archive is kept separate from the release-package records under `release/`. Each build directory must contain the complete Android project source used for that build, its exact Git commit SHA, and build provenance. Do not copy the current development tree and label it as a historical build unless the source revision has been verified.
+This directory stores immutable Android project source snapshots corresponding to released builds. It is separate from the installable APK and artifact records elsewhere under `release/`.
 
 ## Layout
 
-- `initial-version/build-021/` — original Build #21 source snapshot.
-- `repair-version/build-014/` — repair Build #14 source snapshot.
+- `initial-version/build-021/` — original Build #21 source. **Pending**: exact Buildkite source commit has not yet been verified; do not substitute the current development tree.
+- `repair-version/build-014/` — Build #14 repair source. **Archived**: 100 Android project files copied blob-for-blob from source commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
 
-The original Build #21 source commit is still being traced. Until verified, its directory contains only an archive note, not a claimed source snapshot.
+## Archive rules
+
+1. Each build directory is immutable after verification.
+2. Record the exact source commit, build number, artifact identity, and snapshot file count.
+3. Never label a guessed or merely nearby commit as the build's source.
+4. Continue development in `development/android/`; release snapshots remain independent.
+
+See [release index](../INDEX.md) and [machine-readable manifest](../manifest.json).
