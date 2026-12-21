@@ -37,9 +37,9 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是
 ## 版本与构建编号
 
 - `versionName` 是应用显示版本；`versionCode` 是 Android 安装更新使用的递增编号。
-- Buildkite #21、#70、#109 等是 CI 运行编号，不是应用版本号。
+- Buildkite #21、#70、#109、#138 等是 CI 运行编号，不是应用版本号。
 - Buildkite #96（versionCode=5）失败；由于产物是否上传未核实，versionCode=5 不复用。
-- #138 是当前最新成功测试构建；不是正式发布声明。
+- #138 是当前最新成功测试构建；不是正式发布声明。普通仓库文件目标为 `insurance/Build-138-app-debug.apk`，镜像尚待执行。
 
 ## 源码快照
 
