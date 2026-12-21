@@ -2,15 +2,15 @@
 
 发行区分为两类：**安装包归档**与**源码归档**。两者按版本对应，互不混放。
 
-## 最新成功测试构建：Buildkite #109（0.2.3 测试版）
+## 最新成功测试构建：Buildkite #138（0.2.3 测试版）
 
-- <badge>passed</badge> **Buildkite #109**：Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装全部通过；耗时 3 分 59 秒。该构建正式登记为当前 **0.2.3 测试版**，不是正式发布版；[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。
-- 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`。
+- <badge>passed</badge> **Buildkite #138**：Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装全部通过；耗时 3 分 59 秒。该构建正式登记为当前 **0.2.3 测试版**，不是正式发布版；[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/138)。
+- 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`d68e84831906c5933dd006dfeea279b74e01bfcc`。
 - 应用版本：`0.2.3`（`versionCode=6`），状态：测试版。Buildkite 编号 `109` 不代表应用版本号。此前 `0.2.2`（`versionCode=4`，Build #70）保留为上一已验证版本。
-- APK：64.5 MB，Buildkite Artifact 已上传；SHA-256：`26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。 [下载 0.2.3 测试 APK](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29942-fce3-4fbb-9b62-07f77a73cc11)；[Build #109 构建信息](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29943-018c-4cba-a740-fe63ab5cc065)。
+- APK：67,626,608 bytes (约 64.5 MiB)，GitHub Release 资产已上传；SHA-256：`35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`。 [下载 0.2.3 测试 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)；[Build #109 构建信息](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
 - 源码快照：Build #109 对应源码提交尚未单独归档；当前已有的 Build #70 快照属于上一代 0.2.2，不能代替 #109。现存快照见 [Build #70 源码快照](source-code/repair-version/build-070/)。
 - 设备安装与启动：Build #109 APK 尚未完成新一轮实机安装验证；此前 Build #70（0.2.2）已通过用户实测。
-- Buildkite Artifact 页面是安装包定位入口，不是永久免登录直链；Artifact 保留策略及访问权限仍适用。
+- GitHub Release 是安装包下载入口，不是永久免登录直链；Artifact 保留策略及访问权限仍适用。
 
 ### 较早的测试运行
 
@@ -28,7 +28,7 @@
 
 - 目标应用版本：0.2.3（versionCode=6），源码分支 `fix/android-theme-resource-linking`。
 - 模型管理（当前源码候选）：添加提供商时自动读取并一次性导入完整分页模型目录；刷新时合并新增模型、去重并保留已有模型；聊天页按服务商和模型 ID 选择；兼容旧版单模型设置迁移。百度千帆专用目录接口尚未适配。
-- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新代码候选为 Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`；已 Passed，APK Artifact 已上传）；[查看 Build #109](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。#101、#102 已失败（失败原因尚未从构建日志核实）；#109 已通过单测、Lint、APK 组装并上传安装包，现为最新成功测试构建；Build #70 是上一代 0.2.2 测试包。
+- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新代码候选为 Buildkite #138（提交 `d68e84831906c5933dd006dfeea279b74e01bfcc`；已 Passed，APK Artifact 已上传）；[查看 Build #109](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。#101、#102 已失败（失败原因尚未从构建日志核实）；#109 已通过单测、Lint、APK 组装并上传安装包，现为最新成功测试构建；Build #70 是上一代 0.2.2 测试包。
 
 ## 安装包归档
 
