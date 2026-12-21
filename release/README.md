@@ -11,11 +11,11 @@
 - **下载入口：** [0.2.3 测试 APK 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)；[构建信息](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
 - **设备验证：** Build #138 APK 尚无新一轮实机安装验证记录；不要把 CI 通过等同于实机验证通过。
 
-GitHub Release 资产已上传至 `v0.2.3-test`；这是仓库 Release 附件，不是 Git 文件树中的 APK 文件。
+GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是 Git 文件树中的 APK 文件。普通仓库文件的固定位置沿用现有规则：`insurance/Build-138-app-debug.apk`，元数据位于 `insurance/Build-138-manifest.json`；当前状态为 pending，尚未声称镜像完成。
 
 ## 自动归档机制
 
-当前 Buildkite 流水线在测试、Lint 与 APK 组装全部成功后，调用 `config/.buildkite/publish-github-release.sh`，将同一次构建产生的 APK、`BUILD-INFO.txt` 和 `SHA256SUMS` 上传为 GitHub Release assets。Build #138 的 Release API 已确认三个附件均为 `uploaded`。这一步不需要再次编译；它与把 APK 作为普通文件提交到 `insurance/` 是两种不同的归档方式。
+当前 Buildkite 流水线在测试、Lint 与 APK 组装全部成功后，调用 `config/.buildkite/publish-github-release.sh` 上传 Release assets。另新增 `config/.buildkite/mirror-github-release-apk.sh`：可通过 `MIRROR_EXISTING_RELEASE_TAG=v0.2.3-test` 进入独立镜像分支，从 Release 下载现有 APK、核对 BUILD-INFO 与 SHA256SUMS，再提交到 `insurance/Build-138-app-debug.apk`；此分支在 Docker/Gradle 构建之前退出，不会重新编译。镜像提交使用 `[skip ci]`，并拒绝覆盖同名但摘要不同的 APK。
 
 ## 历史测试构建
 
