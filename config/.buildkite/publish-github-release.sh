@@ -13,9 +13,14 @@ if [[ ! -s "$APK" || ! -s "$BUILD_INFO" ]]; then
 fi
 
 VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' "$VERSION_FILE" | head -n 1)"
-if [[ -z "$VERSION" ]]; then
-  echo "Unable to read Android versionName." >&2
+VERSION_CODE="$(sed -n 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$VERSION_FILE" | head -n 1)"
+if [[ -z "$VERSION" || -z "$VERSION_CODE" ]]; then
+  echo "Unable to read Android versionName/versionCode." >&2
   exit 1
+fi
+if (( VERSION_CODE < 6 )); then
+  echo "GitHub test release skipped: versionCode $VERSION_CODE predates the 0.2.3 test candidate."
+  exit 0
 fi
 
 TAG="v${VERSION}-test"
