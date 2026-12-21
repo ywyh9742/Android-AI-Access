@@ -1,11 +1,18 @@
 # Source Code Archives
 
-This directory stores immutable Android project source snapshots corresponding to released builds. It is separate from the installable APK and artifact records elsewhere under `release/`.
+This directory stores immutable Android project source snapshots corresponding to builds. It is separate from installable APK and artifact records elsewhere under `release/`.
 
 ## Layout
 
-- `initial-version/build-021/` — original Build #21 source. **Pending**: exact Buildkite source commit has not yet been verified; do not substitute the current development tree.
+- `initial-version/build-021/` — Build #21 initial-build test candidate. **Pending**: exact Buildkite source commit has not been verified; do not substitute the current development tree. Build #21 remains in the test track until the user completes on-device acceptance.
 - `repair-version/build-014/` — Build #14 repair source. **Archived**: 100 Android project files copied blob-for-blob from source commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
+
+## Version classification
+
+- Build #12 — official version (user-confirmed; APK/Artifact record is not currently present in the release index).
+- Build #14 — test track, repair build.
+- Build #18 — test track, automated CI build; no manual device acceptance evidence found.
+- Build #21 — test track, initial build; awaiting user acceptance.
 
 ## Archive rules
 
