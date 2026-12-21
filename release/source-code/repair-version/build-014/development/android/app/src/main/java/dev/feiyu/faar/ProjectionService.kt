@@ -1,0 +1,346 @@
+package dev.feiyu.faar
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.hardware.display.DisplayManager
+import android.hardware.display.VirtualDisplay
+import android.media.MediaCodec
+import android.media.MediaCodecInfo
+import android.media.MediaFormat
+import android.media.projection.MediaProjection
+import android.media.projection.MediaProjectionManager
+import android.os.Build
+import android.os.IBinder
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.os.Bundle
+import android.view.Surface
+import java.io.ByteArrayOutputStream
+import java.security.MessageDigest
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.nio.ByteBuffer
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+
+class ProjectionService:Service() {
+ companion object {
+  const val EXTRA_RESULT_CODE="result_code"; const val EXTRA_RESULT_DATA="result_data"
+  const val PREF_CAPTURE_STATE="projection_state"
+  const val PREF_CAPTURE_ERROR="projection_error"
+  const val STATE_STARTING="starting"
+  const val STATE_RUNNING="running"
+  const val STATE_FAILED="failed"
+  const val STATE_STOPPED="stopped"
+  private const val CHANNEL="faar_projection"; private const val PORT=18765
+  @Volatile var isRunning=false; private set
+  @Volatile var frameSnapshotAvailable=false; private set
+  @Volatile var frameSnapshotError:String?=null; private set
+ }
+ private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
+ private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
+ private var frameBridge:FrameSnapshotBridge?=null
+ private var encoderSurface:Surface?=null
+ private class VideoPeer(val socket:Socket) {
+  val packets=ArrayBlockingQueue<ByteArray>(40)
+  fun close() { packets.clear(); try { socket.close() } catch (_:Exception) {} }
+ }
+ @Volatile private var videoPeer:VideoPeer?=null
+ @Volatile private var codecConfigPackets:List<ByteArray> = emptyList()
+ private val running=AtomicBoolean(false)
+ private val codecLock=Any()
+ private var width=720; private var height=1280; private var density=1
+ private var targetBitrate=2500000; private var targetFps=20
+ private var thermalManager:PowerManager?=null
+ private val thermalListener=PowerManager.OnThermalStatusChangedListener { status ->
+  val reduced=status>=PowerManager.THERMAL_STATUS_SEVERE
+  val bitrate=if(reduced) (targetBitrate*0.55f).toInt() else targetBitrate
+  synchronized(codecLock) {
+   if(running.get()) try { codec?.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE,bitrate) }) } catch(_:Exception) {}
+  }
+ }
+ override fun onCreate() {
+  super.onCreate()
+  val m=resources.displayMetrics; density=m.densityDpi
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  when(prefs.getString("video_profile","balanced")) {
+   "economy" -> { targetBitrate=1200000; targetFps=15 }
+   "quality" -> { targetBitrate=5000000; targetFps=30 }
+   else -> { targetBitrate=2500000; targetFps=20 }
+  }
+  val ratio=m.widthPixels.toFloat()/m.heightPixels.toFloat()
+  val maxLong=if(prefs.getString("video_profile","balanced")=="quality") 1920 else 1280
+  if(ratio>1f) { width=maxLong; height=(maxLong/ratio).toInt() } else { height=maxLong; width=(maxLong*ratio).toInt() }
+  width=(width/2)*2; height=(height/2)*2
+  if(Build.VERSION.SDK_INT>=29) {
+   thermalManager=getSystemService(POWER_SERVICE) as PowerManager
+   try { thermalManager?.addThermalStatusListener(thermalListener) } catch(_:Exception) {}
+  }
+  createChannel()
+ }
+ private fun updateCaptureState(state:String,error:String?=null) {
+  getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
+   .putString(PREF_CAPTURE_STATE,state)
+   .putString(PREF_CAPTURE_ERROR,error.orEmpty())
+   .commit()
+ }
+ override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
+  if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
+   updateCaptureState(STATE_FAILED,"请先开启 FAAR 总开关。")
+   stopSelf(); return START_NOT_STICKY
+  }
+  if(isRunning) { updateCaptureState(STATE_RUNNING); return START_NOT_STICKY }
+  updateCaptureState(STATE_STARTING)
+  try {
+   // startForeground() can throw on Android 14+ when mediaProjection
+   // foreground-service prerequisites are not satisfied. Keep it inside
+   // this startup boundary so rejection is audited and stopped cleanly.
+   val n=Notification.Builder(this,CHANNEL).setContentTitle("FAAR 屏幕视频服务运行中")
+    .setContentText("H.264 18765 · JPEG 帧 18767 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
+   startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+   val code=intent?.getIntExtra(EXTRA_RESULT_CODE,0) ?: 0
+   val data=if(Build.VERSION.SDK_INT>=33) intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
+    else @Suppress("DEPRECATION") (intent?.getParcelableExtra(EXTRA_RESULT_DATA) as? Intent)
+   if(data==null || code==0) {
+    updateCaptureState(STATE_FAILED,"未收到有效的屏幕录制授权数据。")
+    stopForeground(STOP_FOREGROUND_REMOVE)
+    stopSelf()
+    return START_NOT_STICKY
+   }
+   val manager=getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+   projection=manager.getMediaProjection(code,data)
+   projection?.registerCallback(object:MediaProjection.Callback() {
+    override fun onStop() { stopSelf() }
+   },Handler(Looper.getMainLooper()))
+   startEncoder()
+   startVideoServer()
+   try { BridgeServer.start(this) }
+   catch (error: Exception) {
+    // The command bridge is an auxiliary integration; preserve the primary
+    // H.264 capture session and report its degraded state instead of crashing.
+    AuditLog.record(this,"命令桥接","启动失败",error.message ?: error.javaClass.simpleName)
+   }
+   isRunning=true
+   updateCaptureState(STATE_RUNNING)
+  } catch(error:Exception) {
+   isRunning=false
+   frameSnapshotAvailable=false
+   running.set(false)
+   val detail=(error.message ?: error.javaClass.simpleName).take(240)
+   updateCaptureState(STATE_FAILED,detail)
+   try { AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
+   try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
+   stopSelf()
+  }
+  return START_NOT_STICKY
+ }
+ private fun startEncoder() {
+  frameSnapshotError=null
+  frameBridge=try {
+   FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
+  } catch(error:Exception) {
+   frameSnapshotError=(error.message ?: error.javaClass.simpleName).take(200)
+   // JPEG snapshots are auxiliary to the primary H.264 stream.
+   AuditLog.record(this,"帧快照桥接","启动失败",error.message ?: error.javaClass.simpleName)
+   null
+  }
+  // A listener can start even when the AVC decoder cannot be configured.
+  // Advertise snapshots only after the decoder itself becomes ready.
+  frameSnapshotAvailable=false
+  val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
+   setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
+   setInteger(MediaFormat.KEY_BIT_RATE,targetBitrate); setInteger(MediaFormat.KEY_FRAME_RATE,targetFps); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
+  }
+  val encoder=MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+  try {
+   encoder.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
+   val surface=encoder.createInputSurface()
+   encoderSurface=surface
+   encoder.start()
+   val virtualDisplay=projection?.createVirtualDisplay(
+    "FAAR-H264",width,height,density,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,surface,null,null
+   ) ?: throw IllegalStateException("Android did not create the screen-capture virtual display.")
+   codec=encoder
+   display=virtualDisplay
+  } catch(error:Exception) {
+   try { display?.release() } catch(_:Exception) {}
+   display=null
+   try { encoder.stop() } catch(_:Exception) {}
+   try { encoderSurface?.release() } catch(_:Exception) {}
+   encoderSurface=null
+   try { encoder.release() } catch(_:Exception) {}
+   codec=null
+   throw error
+  }
+  running.set(true); Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
+ }
+ private fun startVideoServer() {
+  val listener=ServerSocket()
+  listener.reuseAddress=true
+  listener.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"),PORT))
+  server=listener
+  Thread({
+   try {
+    while(running.get()) {
+     val incoming=listener.accept()
+     if (!authenticateVideoClient(incoming)) { try { incoming.close() } catch (_:Exception) {}; continue }
+     val next=VideoPeer(incoming)
+     val previous=videoPeer
+     videoPeer=next
+     codecConfigPackets.forEach { next.packets.offer(it) }
+     previous?.close()
+     Thread({ writeVideo(next) },"FAAR-H264-Writer").start()
+    }
+   } catch(error:Exception) {
+    if(running.get()) failCaptureSession("视频服务异常",error)
+   }
+  },"FAAR-Video-Loopback").start()
+ }
+ private fun authenticateVideoClient(socket:Socket):Boolean {
+  return try {
+   socket.soTimeout=2000
+   val bytes=ByteArrayOutputStream()
+   val input=socket.getInputStream()
+   val deadlineNanos=System.nanoTime()+TimeUnit.SECONDS.toNanos(2)
+   while(bytes.size()<128) {
+    val remainingNanos=deadlineNanos-System.nanoTime()
+    if(remainingNanos<=0L) return false
+    socket.soTimeout=maxOf(1,(remainingNanos/1_000_000L).coerceAtMost(2000L).toInt())
+    val value=input.read()
+    if(value<0) return false
+    if(value==10) break
+    bytes.write(value)
+   }
+   val supplied=bytes.toString(Charsets.UTF_8.name()).removeSuffix("\r")
+   val expected=PairingStore.token(this)
+   val valid=MessageDigest.isEqual(supplied.toByteArray(Charsets.UTF_8),expected.toByteArray(Charsets.UTF_8))
+   if(valid) socket.soTimeout=0
+   valid
+  } catch(_:Exception) { false }
+ }
+ private fun writeVideo(peer:VideoPeer) {
+  try {
+   val output=peer.socket.getOutputStream()
+   while(running.get() && videoPeer===peer && !peer.socket.isClosed) {
+    val packet=peer.packets.poll(1,TimeUnit.SECONDS) ?: continue
+    output.write(packet)
+    output.flush()
+   }
+  } catch(_:Exception) {
+  } finally {
+   if(videoPeer===peer) videoPeer=null
+   peer.close()
+  }
+ }
+ private fun drainEncoder() {
+  val info=MediaCodec.BufferInfo()
+  while(running.get()) {
+   val current=codec ?: break
+   val continueLoop=synchronized(codecLock) {
+    if(!running.get() || codec!==current) {
+     false
+    } else {
+     val index=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
+      if(running.get()) {
+       failCaptureSession("输出读取失败",error)
+      }
+      null
+     }
+     if(index==null) {
+      false
+     } else {
+      if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+       try {
+        frameBridge?.configure(current.outputFormat)
+        frameSnapshotAvailable=frameBridge?.decoderReady==true
+        frameSnapshotError=frameBridge?.decoderError ?: frameSnapshotError
+       } catch(error:Exception) {
+        if(running.get()) {
+         failCaptureSession("输出格式读取失败",error)
+        }
+       }
+      } else if(index>=0) {
+       try {
+        val buffer=current.getOutputBuffer(index)
+        if(buffer!=null && info.size>0) {
+         buffer.position(info.offset)
+         buffer.limit(info.offset+info.size)
+         val bytes=ByteArray(info.size)
+         buffer.get(bytes)
+         frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
+         frameSnapshotAvailable=frameBridge?.decoderReady==true
+          frameSnapshotError=frameBridge?.decoderError ?: frameSnapshotError
+         val packet=ByteBuffer.allocate(16+bytes.size)
+          .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
+         if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {
+          codecConfigPackets=(codecConfigPackets+packet).takeLast(4)
+         }
+         val peer=videoPeer
+         if(peer!=null && !peer.packets.offer(packet)) {
+          if(videoPeer===peer) videoPeer=null
+          peer.close()
+         }
+        }
+       } catch(error:Exception) {
+        if(running.get()) {
+         failCaptureSession("输出帧处理失败",error)
+        }
+       } finally {
+        try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
+         if(running.get()) {
+          failCaptureSession("输出缓冲区释放失败",error)
+         }
+        }
+       }
+      }
+      running.get()
+     }
+    }
+   }
+   if(!continueLoop) break
+  }
+ }
+ private fun failCaptureSession(stage:String,error:Exception) {
+  if(!running.getAndSet(false)) return
+  isRunning=false
+  frameSnapshotAvailable=false
+  updateCaptureState(STATE_FAILED,stage + "：" + (error.message ?: error.javaClass.simpleName).take(240))
+  try { AuditLog.record(this,"屏幕采集编码器",stage,error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
+  Handler(Looper.getMainLooper()).post { stopSelf() }
+ }
+ private fun createChannel() {
+  val manager=getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+  manager.createNotificationChannel(NotificationChannel(CHANNEL,"FAAR 屏幕采集",NotificationManager.IMPORTANCE_LOW))
+ }
+ override fun onDestroy() {
+  // The command bridge is owned by this capture session. Always close it when
+  // projection ends (user stop, OS revocation, encoder failure, or service teardown)
+  // so a stale loopback socket cannot continue accepting paired-agent commands.
+  try { BridgeServer.stop() } catch (error: Exception) {
+   try { AuditLog.record(this, "命令桥接", "停止失败", error.message ?: error.javaClass.simpleName) } catch (_: Exception) { }
+  }
+  if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
+  thermalManager=null
+  isRunning=false; frameSnapshotAvailable=false; running.set(false)
+  val currentState=getSharedPreferences("faar_settings",MODE_PRIVATE).getString(PREF_CAPTURE_STATE,STATE_STOPPED)
+  if(currentState!=STATE_FAILED) updateCaptureState(STATE_STOPPED)
+  frameBridge?.stop(); frameBridge=null
+  videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}; server=null
+  try { display?.release() } catch(_:Exception) {}; display=null
+  try { projection?.stop() } catch(_:Exception) {}; projection=null
+  synchronized(codecLock) {
+   try { codec?.stop() } catch(_:Exception) {}
+   try { encoderSurface?.release() } catch(_:Exception) {}; encoderSurface=null
+   try { codec?.release() } catch(_:Exception) {}; codec=null
+  }
+  super.onDestroy()
+ }
+ override fun onBind(intent:Intent?)=null
+}
