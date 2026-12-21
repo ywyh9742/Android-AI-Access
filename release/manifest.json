@@ -142,7 +142,7 @@
       "media_type": "text/markdown",
       "size_bytes": null,
       "sha256": null,
-      "git_blob_sha": "7e7a0a2a5eebd7dd41827687b89febd1df6725be",
+      "git_blob_sha": "d1f7a90144dbfc28e56e4cc6a041356ab8148510",
       "source": {
         "platform": "GitHub",
         "repository": "ywyh9742/Android-AI-Access",
@@ -168,7 +168,7 @@
       "media_type": "text/markdown",
       "size_bytes": null,
       "sha256": null,
-      "git_blob_sha": "80566001af92d97346d6bea4f92f041a8d5748a4",
+      "git_blob_sha": "ab47139b12528cd1307c07b87ee45e728f978b1c",
       "source": {
         "platform": "GitHub",
         "repository": "ywyh9742/Android-AI-Access",
@@ -250,7 +250,8 @@
         "release/INDEX.md",
         "release/manifest.json"
       ],
-      "status": "archived"
+      "status": "archived",
+      "git_blob_sha": "951c8994273a5d22a5c6cf8c9231128d64e0a8dd"
     },
     {
       "id": "doc-release-source-code-build-014-README-md",
@@ -278,7 +279,8 @@
         "release/INDEX.md",
         "release/manifest.json"
       ],
-      "status": "repair-recorded; build-pending"
+      "status": "repair-recorded; build-pending",
+      "git_blob_sha": "2691977132ac27028f9ce5c8aa7947cbf32ae151"
     },
     {
       "id": "doc-release-source-code-build-015-REPAIR-RECORD-md",
@@ -292,7 +294,8 @@
         "release/INDEX.md",
         "release/manifest.json"
       ],
-      "status": "repair-recorded; validation-pending"
+      "status": "repair-recorded; validation-pending",
+      "git_blob_sha": "9aa182524d31be11909d015888e6e71a864b4de8"
     }
   ],
   "verification_summary": {
