@@ -47,9 +47,10 @@ APK_ASSET_ID="${ids[0]}"
 INFO_ASSET_ID="${ids[1]}"
 SUMS_ASSET_ID="${ids[2]}"
 
-curl -fLsS "${API}/repos/${REPO}/releases/assets/${APK_ASSET_ID}" "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/app.apk"
-curl -fLsS "${API}/repos/${REPO}/releases/assets/${INFO_ASSET_ID}" "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/BUILD-INFO.txt"
-curl -fLsS "${API}/repos/${REPO}/releases/assets/${SUMS_ASSET_ID}" "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/SHA256SUMS"
+asset_auth=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/octet-stream" -H "X-GitHub-Api-Version: 2022-11-28")
+curl -fLsS "${API}/repos/${REPO}/releases/assets/${APK_ASSET_ID}" "${asset_auth[@]}" -o "$tmp/app.apk"
+curl -fLsS "${API}/repos/${REPO}/releases/assets/${INFO_ASSET_ID}" "${asset_auth[@]}" -o "$tmp/BUILD-INFO.txt"
+curl -fLsS "${API}/repos/${REPO}/releases/assets/${SUMS_ASSET_ID}" "${asset_auth[@]}" -o "$tmp/SHA256SUMS"
 
 EXPECTED="$(sed -n 's/^apk_sha256=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
 ACTUAL="$(sha256sum "$tmp/app.apk" | cut -d ' ' -f 1)"
@@ -112,7 +113,7 @@ data={
   },
   "download_url":f"https://raw.githubusercontent.com/{repo}/"+branch+"/"+repo_path
 }
-with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\\n")
+with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\n")
 PY
 
 git config user.name "github-actions[bot]"
