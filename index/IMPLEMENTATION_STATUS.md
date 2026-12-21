@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; #182 assertion fixed; #185 daemon disappeared; #186 exposed plan-dispatch bug; fix committed, rerun pending)  
+Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; Buildkite #187 passed; APK awaits independent hash verification and Redmi K80 install test)  
 Branch: feature/0.2.5-ui-permissions-chat
 
 ## 0.2.5 UI and permission redesign
@@ -14,7 +14,8 @@ Branch: feature/0.2.5-ui-permissions-chat
 
 ## Current 0.2.5 validation
 
-- Buildkite #186 executed 123 Android unit tests and failed only `CapabilityPlanEngineTest.unknownSideEffectOutcomeStopsUnrelatedPlanBranches`. The plan engine submitted all ready tasks as one batch; when the first control task timed out with an unknown side-effect outcome, later undispatched tasks were returned as cancelled task results rather than being recorded as blocked plan nodes. Updated `CapabilityPlanEngine` to dispatch ready tasks one at a time and immediately halt/mark all remaining tasks blocked after an unknown outcome. Fix commit: `92660c3390a3655ea8e76cc92121ae3cf15daa91`. No post-fix CI has run yet; 0.2.5 remains unverified.
+- Buildkite #186 ran 123 Android unit tests and exposed `CapabilityPlanEngineTest.unknownSideEffectOutcomeStopsUnrelatedPlanBranches`: the plan engine submitted all ready tasks as one batch, so an unknown side-effect outcome did not prevent the rest of that batch from being submitted. Updated `CapabilityPlanEngine` to dispatch ready tasks individually and stop immediately after an unknown outcome, marking all remaining tasks blocked. Fix commit: `92660c3390a3655ea8e76cc92121ae3cf15daa91`.
+- Buildkite #187 (same fix commit) **Passed in 4m07s**. Python analysis-bridge unit tests, Android `testDebugUnitTest`, `lintDebug`, and `assembleDebug` all passed. Artifacts include `app-debug.apk` (64.5 MB), `SHA256SUMS`, `BUILD-INFO.txt`, unit-test reports and lint reports. The APK has not yet been downloaded for independent SHA-256 verification and has not been installed/tested on the Redmi K80; 0.2.5 remains a CI-passed test candidate, not a published release.
 
 - Buildkite #182 ran 123 Android unit tests; one test failed because its expected clay-theme description (“陶土暖调”) did not match the implementation text (“暖陶渐层”). The test assertion was corrected without changing production code.
 - Buildkite #185 passed the previous assertion point and generated the Lint report, but the Gradle daemon disappeared during `:app:packageDebug`. The job ran on a 4GB `linux-small` agent; the log does not prove the exact termination cause. Gradle memory settings were reduced and Kotlin compilation moved in-process to lower peak JVM usage. Awaiting CI rerun; do not treat the candidate as build-verified or release-ready until all tasks pass and the APK is verified.
