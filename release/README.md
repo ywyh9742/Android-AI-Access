@@ -1,5 +1,14 @@
 # Release archive
 
+## 最新成功测试候选：Buildkite #187 — 0.2.5
+
+- **CI：Passed**，耗时 4 分 07 秒；Python 分析桥单测、Android 单测、Lint、Debug APK 组装全部通过。
+- **版本：** `0.2.5`，`versionCode=8`；分支 `feature/0.2.5-ui-permissions-chat`，提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`。仅为 CI 通过的测试候选，尚未发布 Release。
+- **APK Artifact：** 64.5 MB；[Buildkite 下载](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)。页面显示摘要 `92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`，尚未独立下载复算。
+- **仓库目标：** `insurance/Build-187-app-debug.apk`；[来源/完整性清单](../insurance/Build-187-manifest.json)。APK 本体尚未进入 Git tree，镜像状态仍为 pending。
+- **来源查询记录：** [Build-187-app-debug.apk.link.json](next-version/Build-187-app-debug.apk.link.json)。设备安装验收待做。
+
+
 本目录负责记录 Android 安装包的构建来源、版本关系和源码快照。**APK 本体、Buildkite Artifact 查询记录、源码快照是三种不同内容，不互相替代。**
 
 ## 当前最新成功测试构建：Buildkite #138
@@ -36,10 +45,11 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是
 
 ## 版本与构建编号
 
+- Buildkite #187 是当前最新成功测试候选（0.2.5 / code 8）；其 APK 仍待写入 `insurance/` 普通文件，详见上方记录。Build #138（0.2.3 / code 6）为上一成功测试构建。
 - `versionName` 是应用显示版本；`versionCode` 是 Android 安装更新使用的递增编号。
 - Buildkite #21、#70、#109、#138 等是 CI 运行编号，不是应用版本号。
 - Buildkite #96（versionCode=5）失败；由于产物是否上传未核实，versionCode=5 不复用。
-- #138 是当前最新成功测试构建；不是正式发布声明。普通仓库文件目标为 `insurance/Build-138-app-debug.apk`，镜像尚待执行。
+- #187 是当前最新成功测试候选；不是正式发布声明。普通仓库文件目标为 `insurance/Build-187-app-debug.apk`，镜像尚待执行。
 
 ## 源码快照
 
