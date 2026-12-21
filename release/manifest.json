@@ -57,6 +57,71 @@
           ]
         }
       ]
+    },
+    {
+      "id": "repair-version-build-015",
+      "path": "release/source-code/repair-version/build-015/",
+      "label": "修复版本 Build 015（FAAR 0.2.2）",
+      "builds": [],
+      "archive_status": "repair-recorded; build-validation-artifacts-and-full-source-snapshot-pending",
+      "files": [
+        {
+          "id": "faar-build-015-readme",
+          "path": "release/source-code/repair-version/build-015/README.md",
+          "filename": "README.md",
+          "extension": ".md",
+          "media_type": "text/markdown",
+          "size_bytes": null,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "GitHub",
+            "repository": "ywyh9742/Android-AI-Access",
+            "branch": "main",
+            "source_commit": "694713a39ff3d9a32af61928231248d897131955"
+          },
+          "role": "Build 015 修复版本归档说明",
+          "parent": "release/source-code/repair-version/build-015/",
+          "children": [],
+          "derived_from": "FAAR source commit 694713a39ff3d9a32af61928231248d897131955",
+          "contained_in": null,
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json"
+          ],
+          "status": "repair-recorded; build-pending",
+          "test_status": "pending",
+          "notes": "此处 Build 015 为修复版本标识，不是已确认的 Buildkite build number。"
+        },
+        {
+          "id": "faar-build-015-repair-record",
+          "path": "release/source-code/repair-version/build-015/REPAIR-RECORD.md",
+          "filename": "REPAIR-RECORD.md",
+          "extension": ".md",
+          "media_type": "text/markdown",
+          "size_bytes": null,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "GitHub",
+            "repository": "ywyh9742/Android-AI-Access",
+            "branch": "main",
+            "source_commit": "694713a39ff3d9a32af61928231248d897131955"
+          },
+          "role": "Build 015 根因、修改提交和测试状态记录",
+          "parent": "release/source-code/repair-version/build-015/",
+          "children": [],
+          "derived_from": "FAAR source commit 694713a39ff3d9a32af61928231248d897131955",
+          "contained_in": null,
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json"
+          ],
+          "status": "repair-recorded; validation-pending",
+          "test_status": "pending",
+          "notes": "Build 014 runs #7/#8 是问题来源；Build 015 回归测试尚未执行。"
+        }
+      ]
     }
   ],
   "global_rules": {
@@ -200,6 +265,34 @@
         "release/manifest.json"
       ],
       "status": "archived"
+    },
+    {
+      "id": "doc-release-source-code-build-015-README-md",
+      "path": "release/source-code/repair-version/build-015/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "Build 015 修复版本归档说明",
+      "parent": "release/source-code/repair-version/build-015/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "repair-recorded; build-pending"
+    },
+    {
+      "id": "doc-release-source-code-build-015-REPAIR-RECORD-md",
+      "path": "release/source-code/repair-version/build-015/REPAIR-RECORD.md",
+      "filename": "REPAIR-RECORD.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "Build 015 修复与测试记录",
+      "parent": "release/source-code/repair-version/build-015/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "repair-recorded; validation-pending"
     }
   ],
   "verification_summary": {
@@ -237,6 +330,29 @@
       "snapshot_root": "release/source-code/repair-version/build-014/development/android/",
       "file_count": 100,
       "notes": "Exact Git blob snapshot of development/android at recorded Build #14 source commit."
+    },
+    {
+      "id": "build-015-repair-source",
+      "path": "release/source-code/repair-version/build-015/",
+      "repair_version": "Build 015",
+      "application_version": "0.2.2",
+      "version_code": 4,
+      "variant": "repair-version",
+      "status": "repair-recorded-source-snapshot-pending",
+      "source_commit": "694713a39ff3d9a32af61928231248d897131955",
+      "source_branch": "fixes/build-015-gradient-drawable-startup-crash",
+      "buildkite_build_number": null,
+      "buildkite_job_id": null,
+      "artifact_id": null,
+      "apk_path": null,
+      "apk_sha256": null,
+      "validation_status": "pending",
+      "related_to": [
+        "release/source-code/repair-version/build-014/",
+        "https://github.com/ywyh9742/APK-Test-Warning/actions/runs/50793584438",
+        "https://github.com/ywyh9742/APK-Test-Warning/actions/runs/50797779442"
+      ],
+      "notes": "记录 Build 015 单色主题 GradientDrawable 崩溃修复；回归测试已提交但未执行。Buildkite pipeline execution、APK artifacts、hashes、emulator/device verification and blob-identical full source snapshot are pending. Build 015 is a repair-version label, not a confirmed Buildkite build number."
     }
   ]
 }
