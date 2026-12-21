@@ -589,8 +589,8 @@ class MainActivity:Activity() {
    if(p.protocol.contains("OpenAI 兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") {
     card {
      addView(label("模型发现",15f,primary,true))
-     addView(label("从服务商的模型目录接口读取可用模型 ID，不会保存或显示 API Key。",12f,muted))
-     buttonIn(this,"测试连接并获取模型列表",accent) {
+     addView(label("每个服务商的模型目录按连接信息缓存 30 分钟；缓存有效时直接复用，不会每次进入配置页都重复请求。",12f,muted))
+     buttonIn(this,"读取可用模型（优先使用缓存）",accent) {
       val endpoint=base.text.toString().trim()
       val secret=key.text.toString().ifBlank { savedKey }
       if(endpoint.isBlank()) {
@@ -599,7 +599,8 @@ class MainActivity:Activity() {
        statusTextOrToast("正在连接模型服务…")
        Thread({
         try {
-         val catalog=ProviderModelCatalog.refreshCached(p.id,endpoint,secret) {
+         val cached=ProviderModelCatalog.cached(p.id,endpoint,secret)
+         val catalog=cached?.takeUnless { it.stale } ?: ProviderModelCatalog.refreshCached(p.id,endpoint,secret) {
           when(p.id) {
            "anthropic" -> ProviderModelCatalog.fetchAnthropic(endpoint,secret)
            "gemini" -> ProviderModelCatalog.fetchGemini(endpoint,secret)
