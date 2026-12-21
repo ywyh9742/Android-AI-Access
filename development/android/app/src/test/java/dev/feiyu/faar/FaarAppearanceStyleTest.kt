@@ -11,6 +11,31 @@ import android.widget.TextView
 
 @RunWith(RobolectricTestRunner::class)
 class FaarAppearanceStyleTest {
+    @Test fun freshInstallDefaultsToPureBlackOledAppearance() {
+        val context = RuntimeEnvironment.getApplication()
+        val preferences = context.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
+        val original = preferences.all
+        preferences.edit().clear().commit()
+        try {
+            assertEquals("dark-oled", FaarAppearance.selectedStyle(context).id)
+            assertEquals(android.graphics.Color.BLACK, FaarAppearance.resolve(context).background)
+            assertTrue(FaarAppearance.resolve(context).isDark)
+        } finally {
+            preferences.edit().clear().commit()
+            original.forEach { (key, value) ->
+                @Suppress("UNCHECKED_CAST")
+                when (value) {
+                    is String -> preferences.edit().putString(key, value).apply()
+                    is Boolean -> preferences.edit().putBoolean(key, value).apply()
+                    is Int -> preferences.edit().putInt(key, value).apply()
+                    is Long -> preferences.edit().putLong(key, value).apply()
+                    is Float -> preferences.edit().putFloat(key, value).apply()
+                    is Set<*> -> preferences.edit().putStringSet(key, value as Set<String>).apply()
+                }
+            }
+        }
+    }
+
     @Test fun curatedThemesHaveUniqueIdsAndMaterialFamilies() {
         assertEquals(8, FaarAppearance.styles.size)
         assertEquals(8, FaarAppearance.styles.map { it.id }.toSet().size)
