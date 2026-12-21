@@ -405,11 +405,12 @@ class FaarControlCenterActivity : Activity() {
         masterCard.addView(masterToggle)
         content.addView(masterCard, itemParams())
         runtimeStatusPanel(enabled)
-        card("更多权限", "集中查看 Android 系统权限、特殊访问与需要单次确认的屏幕采集会话。") {
-            page = "permissions"; render()
-        }
         card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
             startActivity(Intent(this, CollaborationActivity::class.java))
+        }
+        card("AI 聊天", if (hasAi()) "打开 FAAR 智能助手，与当前模型继续对话。" else "先配置模型服务，再开始 AI 对话。") {
+            if (hasAi()) startActivity(Intent(this, AiChatActivity::class.java))
+            else { page = "ai"; render() }
         }
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
     }
@@ -586,58 +587,63 @@ class FaarControlCenterActivity : Activity() {
         val disconnectedStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NOT_CONNECTED }
         val unknownStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNKNOWN }
         val unavailableStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNAVAILABLE }
-        section("能力状态总览", "在同一状态区内查看已就绪、需授权、等待连接和暂不可用的原生能力。")
-        subsection("已就绪")
-        if (readyStates.isEmpty()) hint("当前没有已就绪的能力。")
-        readyStates.forEach { state ->
-            if (state.capability.id == BluetoothCapabilityAdapter.BLE_EXPLORE) {
-                dataRow(state.capability.title, "已就绪", true, capabilityDetail(state)) {
-                    openCapabilitySetup(state)
-                }
+        section("原生数据状态", "以下内容反映设备读取结果；功能配置与系统授权分别在折叠面板中管理。")
+        foldPanel("可配置项状态", "查看每项原生能力当前的配置、连接与可用状态。") { panel ->
+            if (listedStates.isEmpty()) {
+                panel.addView(label("原生能力目录尚未返回项目；请重新检测。", 11f, muted))
             } else {
-                dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
+                listedStates.forEach { item ->
+                    val status = when (item.capability.availability) {
+                        CapabilityAvailability.AVAILABLE -> "可用"
+                        CapabilityAvailability.NEEDS_PERMISSION -> "缺少授权"
+                        CapabilityAvailability.NOT_CONNECTED -> "未连接"
+                        CapabilityAvailability.UNAVAILABLE -> "不支持"
+                        CapabilityAvailability.UNKNOWN -> "待检测"
+                    }
+                    addPanelDataRow(panel, item.capability.title, status, capabilityDetail(item),
+                        item.capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
+                }
+            }
+            addPanelDataRow(panel, "屏幕采集会话",
+                if (ProjectionService.isRunning) "采集中" else "未启动",
+                "MediaProjection 为单次会话授权；只有用户确认后才开始采集。",
+                ProjectionService.isRunning) {
+                if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
+                    toast("请先在大厅开启 FAAR 总开关")
+                } else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
             }
         }
-        subsection("权限与会话")
-        dataRow("屏幕画面采集", if (ProjectionService.isRunning) "运行中" else "未启动", ProjectionService.isRunning,
-            "仅在你启动屏幕会话并通过系统确认后读取画面") {
-            if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
-                toast("请先在大厅开启 FAAR 总开关")
-            } else startActivity(Intent(this, MainActivity::class.java)
-                .putExtra("open_screen_capture", true))
-        }
-        // System-level permissions and persistent Agent consents are managed in
-        // Settings. Keep this panel focused on device capabilities and live sessions.
-        if (permissionStates.isEmpty()) hint("当前没有其他原生能力等待系统授权。")
-        permissionStates.forEach { state ->
-            dataRow(state.capability.title, "需要授权", false, capabilityDetail(state)) {
-                openCapabilitySetup(state)
+        foldPanel("可配置项授权", "集中查看 Android 系统授权、特殊访问和需要单次确认的会话。") { panel ->
+            val accessibilityEnabled = FaarAccessibilityService.active != null
+            addPanelDataRow(panel, "无障碍服务", if (accessibilityEnabled) "已授权" else "需要授权",
+                "用于读取可访问的界面结构及执行受控点击、滑动。", accessibilityEnabled) {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            addPanelDataRow(panel, "通知权限", if (notificationsGranted) "已授权" else "需要授权",
+                "用于显示前台运行服务通知。", notificationsGranted) {
+                if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) else openAppSettings()
+            }
+            val ignoresBattery = Build.VERSION.SDK_INT < 23 ||
+                (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
+            addPanelDataRow(panel, "后台运行", if (ignoresBattery) "不受限制" else "系统管理",
+                "电池优化策略由 Android 系统决定。", ignoresBattery) {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+            addPanelDataRow(panel, "屏幕采集会话", if (ProjectionService.isRunning) "本次已授权" else "每次启动确认",
+                "Android MediaProjection 不提供永久授权；每次开始采集都由系统弹窗确认。", ProjectionService.isRunning) {
+                if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
+                else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
+            }
+            addPanelDataRow(panel, "应用权限", "系统管理",
+                "查看 Android 为 FAAR 提供的应用权限。", true) { openAppSettings() }
+            addPanelDataRow(panel, "蓝牙设备", "按需授权",
+                "扫描和连接时由 Android 按需申请附近设备权限。", true) {
+                startActivity(Intent(this, BleExplorerActivity::class.java))
             }
         }
-        subsection("等待连接或启动")
-        if (disconnectedStates.isEmpty()) hint("当前没有等待连接的能力。")
-        disconnectedStates.forEach { state ->
-            dataRow(state.capability.title, "等待连接", false, capabilityDetail(state)) {
-                openCapabilitySetup(state)
-            }
-        }
-        if (unknownStates.isNotEmpty()) {
-            subsection("状态暂不明确")
-            unknownStates.forEach { state ->
-                dataRow(state.capability.title, "待重新检测", false, capabilityDetail(state))
-            }
-        }
-        if (unavailableStates.isNotEmpty()) {
-            subsection("本机不支持")
-            unavailableStates.forEach { state ->
-                dataRow(state.capability.title, "本机不支持", false, capabilityDetail(state))
-            }
-        }
-        section("原生语音输出", "使用 Android 系统 TextToSpeech；测试语音只在本机播放，不会发送给 AI。")
-        val ttsReady = VoiceOutputEngine.isReady()
-        statusRow("Android TextToSpeech", ttsReady,
-            VoiceOutputEngine.error() ?: if (ttsReady) "系统语音引擎已就绪。" else "尚未初始化；首次测试会按需初始化并检查中文语音数据。",
-            if (ttsReady) "已就绪" else "待初始化") { testNativeVoice() }
     }
 
     private fun testNativeVoice() {
@@ -668,7 +674,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun permissionsPanel() {
-        section("更多权限", "这里只列出 Android 系统实际提供的授权入口；部分授权需要每次启动会话时重新确认。")
+        section("可配置项授权", "系统授权统一在原生页面管理；此兼容入口保留给旧版页面深链。")
         statusRow("应用权限", true, "查看 Android 为 Android AI Access 提供的全部应用权限。", "系统设置") { openAppSettings() }
         val accessibilityEnabled = FaarAccessibilityService.active != null
         statusRow("无障碍服务", accessibilityEnabled, "用于读取可访问的界面结构及执行受控点击、滑动。", if (accessibilityEnabled) "已启用" else "需要授权") {
@@ -704,6 +710,14 @@ class FaarControlCenterActivity : Activity() {
         consentRow("允许配对 Agent 直接点击与滑动", "这是持续有效的操作授权：已配对且持有本机密钥的客户端可在授权期间直接执行屏幕点击与滑动，不会为每次点击弹出确认框。FAAR 无法仅凭坐标判断某次点击是否涉及支付、删除或发送。仅对你完全信任的客户端开启；进入敏感页面前请关闭。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。实际调用还要求 FAAR 总开关和高权限模式同时开启。", "allow_paired_voice", prefs)
         consentRow("允许配对 AI 客户端读取蓝牙观察数据", "允许已配对的 AI 客户端读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本。仅提供已采集的数据，不允许客户端自行扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
+        subsection("按次确认的 AI 操作")
+        statusRow("读取设备与原生能力数据", true, "设备快照、能力目录与只读能力调用；涉及数据读取时按操作弹出确认。", "每次确认") {}
+        statusRow("读取屏幕与界面结构", true, "屏幕会话由 Android 单次授权；界面结构读取需要无障碍服务并逐次确认，密码与可编辑字段会脱敏。", "每次确认") {}
+        statusRow("蓝牙观察数据外发", true, "仅可将 FAAR 已采集的 BLE 服务和有限观察样本交给当前 AI 服务商；每次外发均需确认。", "每次确认") {}
+        statusRow("原生控制与自动化计划", true, "启动应用、打开设置、点击、滑动和依赖计划均受运行总开关、高权限模式、无障碍状态及逐步确认约束。", "逐步确认") {}
+        statusRow("AI 语音输出与停止", true, "本机 TTS 每次朗读或停止均需确认；配对 Agent 另受独立语音授权开关控制。", "每次确认") {}
+        statusRow("MCP 外部工具调用", true, "连接器工具调用会展示服务器、工具名称和参数，并在执行前要求确认；连接器密钥单独加密保存。", "每次确认") {}
+        statusRow("附件与内容发送", true, "聊天附件和外部模型数据发送按当前会话的明确授权流程处理；附件采用临时暂存并自动过期。", "按次确认") {}
         card("返回设置", "返回设置首页。") { page = "settings"; render() }
     }
 
@@ -728,17 +742,34 @@ class FaarControlCenterActivity : Activity() {
         }
         state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行。")
         state("原生能力服务", if (NativeCapabilityRuntime.isInitialized()) "已初始化" else "待初始化", "初始化状态不代表所有设备能力均可用。")
-        state("屏幕采集", if (ProjectionService.isRunning) "采集中" else "未启动", "屏幕画面仅在用户确认的会话内读取。")
         state("AI 模型连接", if (hasAi()) "已配置" else "未配置", "已配置不代表网络连接测试已通过。")
+        val capabilityStates = if (NativeCapabilityRuntime.isInitialized()) NativeCapabilityRuntime.bus().snapshot() else emptyList()
+        foldPanel("可配置项", "展开查看各项能力当前的实时状态。") { list ->
+            if (capabilityStates.isEmpty()) {
+                addPanelDataRow(list, "原生能力目录", "待初始化", "开启运行总开关后会初始化并刷新能力状态。", false)
+            } else {
+                capabilityStates.forEach { item ->
+                    val status = when (item.capability.availability) {
+                        CapabilityAvailability.AVAILABLE -> "可用"
+                        CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
+                        CapabilityAvailability.NOT_CONNECTED -> "未连接"
+                        CapabilityAvailability.UNAVAILABLE -> "不支持"
+                        CapabilityAvailability.UNKNOWN -> "待检测"
+                    }
+                    addPanelDataRow(list, item.capability.title, status,
+                        item.capability.availabilityReason ?: item.capability.description,
+                        item.capability.availability == CapabilityAvailability.AVAILABLE)
+                }
+            }
+            addPanelDataRow(list, "屏幕采集", if (ProjectionService.isRunning) "采集中" else "未启动",
+                "只在用户确认的会话内读取画面。", ProjectionService.isRunning)
+        }
         content.addView(panel, itemParams())
     }
 
     private fun settingsPanel() {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         section("设置", "权限与 AI 操作授权分别进入独立页面管理。")
-        card("更多权限", "管理 Android 运行权限、无障碍、通知、后台运行和屏幕采集会话。") {
-            page = "permissions"; render()
-        }
         card("AI 操作权限", "单独管理高权限模式，以及本机 AI 和配对 Agent 的操作授权。") {
             page = "ai_permissions"; render()
         }
@@ -1146,6 +1177,63 @@ class FaarControlCenterActivity : Activity() {
         content.addView(label(title, 13f, accent, true).apply {
             setPadding(0, dp(13), 0, dp(5))
         })
+    }
+
+    private fun foldPanel(title: String, description: String, build: (LinearLayout) -> Unit) {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(13), dp(12), dp(13), dp(12))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 16, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true
+            isFocusable = true
+        }
+        header.addView(label(title, 15f, white, true))
+        header.addView(label(description, 10f, muted))
+        header.addView(label("点击展开 / 收起  ⌄", 10f, accent, true).apply { setPadding(0, dp(5), 0, 0) })
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPadding(0, dp(8), 0, 0)
+        }
+        build(body)
+        header.setOnClickListener {
+            body.visibility = if (body.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+        }
+        card.addView(header)
+        card.addView(body)
+        content.addView(card, itemParams())
+    }
+
+    private fun addPanelDataRow(
+        parent: LinearLayout,
+        title: String,
+        value: String,
+        detail: String,
+        ready: Boolean,
+        click: (() -> Unit)? = null
+    ) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(11), dp(9), dp(11), dp(9))
+            background = rounded(surface, 12)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            if (click != null) {
+                isClickable = true
+                isFocusable = true
+                setOnClickListener { click() }
+            }
+        }
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        top.addView(label(title, 12f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(label(value, 10f, if (ready) green else accent, true))
+        row.addView(top)
+        row.addView(label(detail, 10f, muted))
+        if (click != null) row.addView(label("打开设置  →", 10f, accent, true))
+        parent.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(5) })
     }
 
     private fun section(title: String, description: String) {
