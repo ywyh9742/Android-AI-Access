@@ -32,7 +32,7 @@ steps:
         fi
 
         if [ "$$status" -eq 0 ] && { [ "$BUILDKITE_BRANCH" = "main" ] || [ "$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ]; }; then
-          bash config/.buildkite/upload-github-apk.sh || status=1
+          bash config/.buildkite/publish-github-release.sh || status=1
         fi
 
         docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
