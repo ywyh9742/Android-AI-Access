@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜0.2.5 候选通过 CI** — Buildkite #187（提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`）Passed，耗时 4m07s；Python 分析桥单测、Android `testDebugUnitTest`、`lintDebug`、`assembleDebug` 全部通过。Buildkite 已上传 `app-debug.apk`（64.5 MB）、`SHA256SUMS`、`BUILD-INFO.txt` 及测试/Lint 报告。APK 尚未下载并独立核验 SHA-256，也未进行 Redmi K80 实机安装验收；因此为 CI 通过的 0.2.5 测试候选，不等于正式发布。Buildkite：`https://buildkite.com/ywyh9742/android-ai-access/builds/187`。
+
 - **2026-12-22｜修复 0.2.5 未知副作用后的计划派发** — Buildkite #186 的 123 项 Android 单测中，`unknownSideEffectOutcomeStopsUnrelatedPlanBranches` 失败：计划执行器把同一就绪波次整体交给批处理器，首个控制任务结果未知后，后续未派发任务被记为取消结果而非计划阻断。改为逐个派发就绪任务，遇到 `outcomeUnknown` 立即停止并将所有未派发任务登记为阻断；未修改测试断言。Build #186 仍为失败；修复后 CI 尚未运行。提交：`92660c3390a3655ea8e76cc92121ae3cf15daa91`。
 
 - **2026-12-22｜修正 0.2.5 材质描述测试断言** — Buildkite #182 已执行 123 个 Android 单元测试，其中仅 `everyThemeExplainsItsRestoredBuild18MaterialTreatment` 失败；根因是测试断言使用“陶土暖调”，而 `FaarAppearance.styleDescription()` 的实际文案为“暖陶渐层”。仅修正 `FaarAppearanceStyleTest.kt` 的断言，不改生产代码；待重新运行 CI 验证。
