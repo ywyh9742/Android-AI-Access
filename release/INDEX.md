@@ -6,7 +6,7 @@
 
 - <badge>passed</badge> **Buildkite #119**：Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装全部通过；该构建为当前 **0.2.3 测试版**，不是正式发布版；[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/119)。
 - 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`0299220963d710fb89ea4da7b80ded75fab841b5`。
-- 应用版本：`0.2.3`（`versionCode=6`），状态：测试版。Buildkite 编号 `109` 不代表应用版本号。此前 `0.2.2`（`versionCode=4`，Build #70）保留为上一已验证版本。
+- 应用版本：`0.2.3`（`versionCode=6`），状态：测试版。Buildkite 编号 `119` 不代表应用版本号。此前 `0.2.2`（`versionCode=4`，Build #70）保留为上一已验证版本。
 - APK：67,626,608 bytes；原误建 GitHub Release 中的 APK SHA-256 为 `a26c9984d9b92c0e0fb35029aa44e8d7ee1a6c74415c6a1597c63a51d482e9eb`。新流水线会先将 Build #119 APK 镜像到 `insurance/Build-119-app-debug.apk`，核验成功后再删除误建 Release 与标签。
 - 源码快照：已按构建提交归档 100 个 `development/android/` 文件，见 [Build #70 源码快照](source-code/repair-version/build-070/)。
 - 设备安装与启动：Build #109 APK 尚未完成新一轮实机安装验证；此前 Build #70（0.2.2）已通过用户实测。
