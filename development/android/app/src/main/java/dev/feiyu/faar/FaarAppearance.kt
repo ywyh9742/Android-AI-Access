@@ -199,7 +199,7 @@ object FaarAppearance {
 
     fun selectedStyle(context: Context): FaarStyle {
         val storedId = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-            .getString("ui_style", "swiss") ?: "swiss"
+            .getString("ui_style", "dark-oled") ?: "swiss"
         // Preserve existing installations when the curated preset list is reduced.
         val id = when (storedId) {
             "midnight" -> "glass-retro"
@@ -212,7 +212,7 @@ object FaarAppearance {
 
     fun resolve(context: Context): FaarPalette {
         val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        val selected = prefs.getString("appearance", "system") ?: "system"
+        val selected = prefs.getString("appearance", "dark") ?: "system"
         val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val dark = when (selected) { "dark" -> true; "light" -> false; else -> systemDark }
         val style = selectedStyle(context)
