@@ -1,5 +1,7 @@
 package dev.feiyu.faar
 
+import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -19,7 +21,8 @@ object ProviderModelCatalog {
     private const val MAX_RESPONSE_BYTES = 256 * 1024
     private const val MAX_MODELS = 1_000
     private const val MAX_CATALOG_PAGES = 20
-    private const val CACHE_TTL_MS = 30 * 60 * 1000L
+    private const val CACHE_TTL_MS = 24 * 60 * 60 * 1000L
+    private const val PERSISTENT_CACHE_STORE = "faar_ai_model_catalog_cache"
     private val cache = ConcurrentHashMap<String, ModelCatalogSnapshot>()
 
     fun modelsEndpoint(base: String): URL {
@@ -132,6 +135,70 @@ object ProviderModelCatalog {
         val snapshot = cache[sha256(identity)] ?: return null
         return if (System.currentTimeMillis() - snapshot.refreshedAtEpochMs <= CACHE_TTL_MS) snapshot
         else snapshot.copy(stale = true)
+    }
+
+    /**
+     * Persistent catalog cache survives app restarts. Only model IDs and a timestamp
+     * are stored; provider secrets are represented only by a one-way cache-key hash.
+     */
+    fun cached(context: Context, providerId: String, base: String, apiKey: String): ModelCatalogSnapshot? {
+        cached(providerId, base, apiKey)?.let { return it }
+        val key = persistentCacheKey(providerId, base, apiKey)
+        val raw = context.getSharedPreferences(PERSISTENT_CACHE_STORE, Context.MODE_PRIVATE)
+            .getString(key, null) ?: return null
+        return try {
+            val stored = JSONObject(raw)
+            val refreshedAt = stored.optLong("refreshedAtEpochMs", 0L)
+            val array = stored.optJSONArray("models") ?: return null
+            val models = linkedSetOf<String>()
+            for (index in 0 until array.length()) {
+                val model = array.optString(index).trim()
+                if (validModelId(model)) models.add(model)
+            }
+            if (models.isEmpty() || refreshedAt <= 0L) return null
+            val snapshot = ModelCatalogSnapshot(models.toList(), refreshedAt)
+            cache[key] = snapshot
+            snapshot.copy(stale = System.currentTimeMillis() - refreshedAt > CACHE_TTL_MS)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    fun refreshCached(
+        context: Context,
+        providerId: String,
+        base: String,
+        apiKey: String,
+        timeoutMs: Int = 8_000,
+        fetcher: () -> List<String>
+    ): ModelCatalogSnapshot {
+        val previous = cached(context, providerId, base, apiKey)
+        val refreshed = refreshCached(providerId, base, apiKey, timeoutMs, fetcher)
+        if (!refreshed.stale && refreshed.models.isNotEmpty()) {
+            val key = persistentCacheKey(providerId, base, apiKey)
+            val stored = JSONObject()
+                .put("refreshedAtEpochMs", refreshed.refreshedAtEpochMs)
+                .put("models", JSONArray(refreshed.models))
+            context.getSharedPreferences(PERSISTENT_CACHE_STORE, Context.MODE_PRIVATE)
+                .edit().putString(key, stored.toString()).apply()
+            return refreshed
+        }
+        if (previous != null && previous.models.isNotEmpty()) {
+            return previous.copy(
+                stale = true,
+                error = refreshed.error ?: "模型目录刷新失败，正在使用上次成功的列表。"
+            ).also { cache[persistentCacheKey(providerId, base, apiKey)] = it }
+        }
+        return refreshed
+    }
+
+    private fun persistentCacheKey(providerId: String, base: String, apiKey: String): String {
+        val identity = providerId + "|" + base.trim().trimEnd('/') + "|" + sha256(apiKey)
+        return sha256(identity)
+    }
+
+    internal fun clearMemoryCacheForTests() {
+        cache.clear()
     }
 
     private fun sha256(value: String): String = MessageDigest.getInstance("SHA-256")
