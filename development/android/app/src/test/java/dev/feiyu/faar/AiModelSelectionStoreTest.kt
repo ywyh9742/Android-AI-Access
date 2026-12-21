@@ -13,24 +13,32 @@ class AiModelSelectionStoreTest {
         )
     }
 
-    @Test fun eachAddOperationAddsExactlyOneModel() {
-        val first = AiModelSelectionStore.addOne(emptyList(), "model-a")
-        assertEquals(listOf("model-a"), first)
-        val second = AiModelSelectionStore.addOne(first, "model-b")
-        assertEquals(listOf("model-a", "model-b"), second)
+    @Test fun importsTheCompleteCatalogueInOneOperation() {
+        val imported = AiModelSelectionStore.mergeCatalog(
+            emptyList(), listOf("model-a", "model-b", "model-c")
+        )
+        assertEquals(listOf("model-a", "model-b", "model-c"), imported)
     }
 
-    @Test fun rejectsDuplicateOrInvalidModelIds() {
+    @Test fun refreshAddsNewModelsAndPreservesExistingSelectionsWithoutDuplicates() {
+        val merged = AiModelSelectionStore.mergeCatalog(
+            listOf("legacy-model", "model-a"),
+            listOf("model-a", "model-b", "model-c")
+        )
+        assertEquals(listOf("legacy-model", "model-a", "model-b", "model-c"), merged)
+    }
+
+    @Test fun rejectsEmptyOrInvalidCatalogEntries() {
         assertThrows(IllegalArgumentException::class.java) {
-            AiModelSelectionStore.addOne(listOf("model-a"), "model-a")
+            AiModelSelectionStore.mergeCatalog(emptyList(), emptyList())
         }
         assertThrows(IllegalArgumentException::class.java) {
-            AiModelSelectionStore.addOne(emptyList(), " ")
+            AiModelSelectionStore.mergeCatalog(emptyList(), listOf("model-a", "bad\nmodel"))
         }
     }
 
-    @Test fun encodesAndReadsTheProviderModelList() {
-        val encoded = AiModelSelectionStore.encode(listOf("model-a", "model-b"))
-        assertEquals(listOf("model-a", "model-b"), AiModelSelectionStore.read(encoded))
+    @Test fun encodesAndReadsTheEntireProviderModelList() {
+        val encoded = AiModelSelectionStore.encode(listOf("model-a", "model-b", "model-c"))
+        assertEquals(listOf("model-a", "model-b", "model-c"), AiModelSelectionStore.read(encoded))
     }
 }
