@@ -23,12 +23,12 @@ Build #187（0.2.5 / code 8）已通过完整 CI，APK 为 64.5 MB：[Buildkite 
 
 ## 历史 Buildkite Artifact 无重编译归档
 
-已新增 `config/.buildkite/archive-buildkite-apks.sh`，并在 `config/.buildkite/pipeline.yml` 增加独立归档入口。手动运行 Buildkite 时设置 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=70,187`，任务会在 Docker/Gradle 之前退出，只下载指定构建的原始 APK、`BUILD-INFO.txt` 与 `SHA256SUMS`，核对 Buildkite 已登记摘要及两个校验文件，再将 APK 和 manifest 提交到当前目标分支。已有文件只有在 SHA-256 完全一致时才跳过；不同则拒绝覆盖。
+已新增 `config/.buildkite/archive-buildkite-apks.sh`，并在 `config/.buildkite/pipeline.yml` 增加独立归档入口。手动运行 Buildkite 时可一次设置 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=70,187` 与 `ARCHIVE_EXISTING_RELEASE_TAG=v0.2.3-test`，同一归档任务会在 Docker/Gradle 之前退出：先下载 #70/#187 的原始 APK、`BUILD-INFO.txt` 与 `SHA256SUMS` 并核验，再镜像 #138 的既有 GitHub Release APK；三个版本都提交到当前目标分支。已有文件只有在 SHA-256 完全一致时才跳过；不同则拒绝覆盖。
 
 该入口需要 Buildkite Secret `BUILDKITE_API_TOKEN`（仅需 `read_artifacts`）以及现有 GitHub Secret `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`（用于推送归档提交）。不要把 Token 写入仓库或发到聊天中。该任务不会安装 APK，也不会重新编译。
 
-当前 0.2.5 分支后续成功构建已纳入现有自动发布/镜像分支条件：构建通过后自动更新测试版 Release 并将本次 Build 编号 APK 镜像进 `insurance/`。历史 #70/#187 仍须运行一次上述无重编译归档入口；#138 继续使用下方 Release 镜像入口。
+当前 0.2.5 分支后续成功构建已纳入现有自动发布/镜像分支条件：构建通过后自动更新测试版 Release 并将本次 Build 编号 APK 镜像进 `insurance/`。历史 #70/#138/#187 可在同一次无重编译归档任务中完成；#138 的 Release 来源分支仍会在 manifest 中如实记录，归档文件可提交到当前目标分支。
 
 ## 无重编译镜像
 
-Build #138 的镜像脚本：`config/.buildkite/mirror-github-release-apk.sh`。在 Buildkite 的 `android-ai-access` Pipeline 中，选择分支 `fix/android-theme-resource-linking`，新建一次 Build 并设置环境变量 `MIRROR_EXISTING_RELEASE_TAG=v0.2.3-test`。该分支只下载已发布 APK、核验 `BUILD-INFO.txt` 与 `SHA256SUMS`、提交到本目录；会在 Docker/Gradle 之前退出，不会重新编译。镜像提交带 `[skip ci]`，不会再次触发构建。
+单独镜像 #138 时仍可使用 `MIRROR_EXISTING_RELEASE_TAG=v0.2.3-test`。与 #70/#187 合并处理时，使用上面的 `ARCHIVE_EXISTING_RELEASE_TAG` 变量。Build #138 的镜像脚本：`config/.buildkite/mirror-github-release-apk.sh`。在 Buildkite 的 `android-ai-access` Pipeline 中，选择分支 `fix/android-theme-resource-linking`，新建一次 Build 并设置环境变量 `MIRROR_EXISTING_RELEASE_TAG=v0.2.3-test`。该分支只下载已发布 APK、核验 `BUILD-INFO.txt` 与 `SHA256SUMS`、提交到本目录；会在 Docker/Gradle 之前退出，不会重新编译。镜像提交带 `[skip ci]`，不会再次触发构建。
