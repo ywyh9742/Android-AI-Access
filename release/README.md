@@ -9,7 +9,7 @@ This directory separates release installables from immutable source snapshots.
 - Build #14 repair package records: `repair-version/`
 
 ## Historical build / usage record
-- Buildkite #18: Passed; source commit `62d92e4` (short SHA as recorded); debug APK approx. 64.5 MB; SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`. The build included `BUILD-INFO.txt` and `SHA256SUMS`. This is a historical traceability record, not a replacement for the Build #14 repair archive or a claim about the current main build.
+- Buildkite #18 experiment record: Passed in 3m23s; associated commit `62d92e4` has the message “Buildkite #14 APK unable to open” (a documentation commit recording the #14 issue, not proof of the #18 APK source revision). CI ran `androguard-mcp-bridge` unittest, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`. Debug APK approx. 64.5 MB; SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`; included `BUILD-INFO.txt` and `SHA256SUMS`. Recovered evidence confirms automated CI/build checks only; no manual APK install/open/device-operation result was found.
 
 ## Source archives
 - Source archive index: `source-code/README.md`
