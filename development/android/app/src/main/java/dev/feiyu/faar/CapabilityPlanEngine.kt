@@ -89,18 +89,26 @@ class CapabilityPlanEngine(
                 break
             }
 
-            val wave = ready.map { it.task }
-            val waveResults = taskEngine.executeBatch(
-                wave,
-                cancellation = cancellation,
-                approvalProvider = approvalProvider,
-                verifier = verifier,
-                onTaskResult = onTaskResult
-            )
-            waveResults.forEach { results[it.taskId] = it }
-            ready.forEach { pending.remove(it.task.id) }
-            if (waveResults.any { result -> result.stepResults.any { it.outcomeUnknown } }) {
-                // The device may still be changing. Halt every unrelated branch too;
+            var unknownOutcome = false
+            // Dispatch ready tasks individually so an unknown side-effect outcome
+            // can stop the plan before another independent branch is submitted.
+            for (node in ready) {
+                val taskResult = taskEngine.executeBatch(
+                    listOf(node.task),
+                    cancellation = cancellation,
+                    approvalProvider = approvalProvider,
+                    verifier = verifier,
+                    onTaskResult = onTaskResult
+                ).single()
+                results[taskResult.taskId] = taskResult
+                pending.remove(node.task.id)
+                if (taskResult.stepResults.any { it.outcomeUnknown }) {
+                    unknownOutcome = true
+                    break
+                }
+            }
+            if (unknownOutcome) {
+                // The device may still be changing. Halt every undispatched task;
                 // a caller must reconcile the device before starting another plan.
                 pending.keys.forEach { blocked[it] =
                     "Not dispatched because a previous operation has an unknown execution outcome."
