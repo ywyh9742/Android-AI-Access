@@ -602,7 +602,7 @@ class MainActivity:Activity() {
    if(p.protocol.contains("兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") {
     card {
      addView(label("模型发现",15f,primary,true))
-     addView(label("读取服务商完整模型目录并在本机缓存 24 小时。每次选择并添加一个模型；可重复操作，逐个加入聊天列表。",12f,muted))
+     addView(label("首次读取服务商完整模型目录后在本机缓存 24 小时；后续添加直接复用目录，每次只添加当前选中的一个模型。",12f,muted))
      buttonIn(this,"获取服务商全部可用模型",accent) {
       val endpoint=base.text.toString().trim()
       val secret=key.text.toString().ifBlank { AiProviderStore.get(this@MainActivity,p.id) }
