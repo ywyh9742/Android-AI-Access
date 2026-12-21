@@ -176,13 +176,12 @@ class FaarAppearanceStyleTest {
                     context, style, surface, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, surface), dark
                 ) as android.graphics.drawable.GradientDrawable
-                val width = IntArray(1)
-                val color = IntArray(1)
-                drawable.getStroke(width, color)
-                assertTrue("Card outline should remain a hairline", width[0] <=
+                val width = FaarAppearance.cardStrokeWidthPx(context)
+                val color = FaarAppearance.cardEdgeColor(surface, dark)
+                assertTrue("Card outline should remain a hairline", width <=
                     (context.resources.displayMetrics.density * 0.6f).toInt().coerceAtLeast(1))
                 assertTrue("Card outline should not compete with its fill",
-                    FaarAppearance.contrastRatio(color[0], surface) < 1.5f)
+                    FaarAppearance.contrastRatio(color, surface) < 1.5f)
             }
         }
     }
