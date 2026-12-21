@@ -2,12 +2,12 @@
 
 发行区分为两类：**安装包归档**与**源码归档**。两者按版本对应，互不混放。
 
-## 最新成功测试构建：Buildkite #109（0.2.3 测试版）
+## 最新已知成功构建：Buildkite #119（0.2.3 测试版；仓库镜像待本次流水线执行）
 
-- <badge>passed</badge> **Buildkite #109**：Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装全部通过；耗时 3 分 59 秒。该构建正式登记为当前 **0.2.3 测试版**，不是正式发布版；[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。
-- 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`。
+- <badge>passed</badge> **Buildkite #119**：Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装全部通过；该构建为当前 **0.2.3 测试版**，不是正式发布版；[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/119)。
+- 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`0299220963d710fb89ea4da7b80ded75fab841b5`。
 - 应用版本：`0.2.3`（`versionCode=6`），状态：测试版。Buildkite 编号 `109` 不代表应用版本号。此前 `0.2.2`（`versionCode=4`，Build #70）保留为上一已验证版本。
-- APK：64.5 MB，Buildkite Artifact 已上传；SHA-256：`26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。 [下载 0.2.3 测试 APK](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29942-fce3-4fbb-9b62-07f77a73cc11)；[Build #109 构建信息](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29943-018c-4cba-a740-fe63ab5cc065)。
+- APK：67,626,608 bytes；原误建 GitHub Release 中的 APK SHA-256 为 `a26c9984d9b92c0e0fb35029aa44e8d7ee1a6c74415c6a1597c63a51d482e9eb`。新流水线会先将 Build #119 APK 镜像到 `insurance/Build-119-app-debug.apk`，核验成功后再删除误建 Release 与标签。
 - 源码快照：已按构建提交归档 100 个 `development/android/` 文件，见 [Build #70 源码快照](source-code/repair-version/build-070/)。
 - 设备安装与启动：Build #109 APK 尚未完成新一轮实机安装验证；此前 Build #70（0.2.2）已通过用户实测。
 - Buildkite Artifact 页面是安装包定位入口，不是永久免登录直链；Artifact 保留策略及访问权限仍适用。
@@ -28,9 +28,13 @@
 
 - 目标应用版本：0.2.3（versionCode=6），源码分支 `fix/android-theme-resource-linking`。
 - 模型管理（当前源码候选）：添加提供商时自动读取并一次性导入完整分页模型目录；刷新时合并新增模型、去重并保留已有模型；聊天页按服务商和模型 ID 选择；兼容旧版单模型设置迁移。百度千帆专用目录接口尚未适配。
-- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新代码候选为 Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`；已 Passed，APK Artifact 已上传）；[查看 Build #109](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。#101、#102 已失败（失败原因尚未从构建日志核实）；#109 已通过单测、Lint、APK 组装并上传安装包，现为最新成功测试构建；Build #70 是上一代 0.2.2 测试包。
+- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新应用代码构建为 Buildkite #119（提交 `0299220963d710fb89ea4da7b80ded75fab841b5`；已 Passed，APK 已生成）；#101、#102 已失败（失败原因尚未从构建日志核实）；Build #70 是上一代 0.2.2 测试包。
 
 ## 安装包归档
+
+- **统一 APK 二进制目录：** [`insurance/`](../insurance/README.md)。Build #21 已入库；Build #70、#109、#119 将由新的成功构建流水线尝试补齐；以后每个成功构建按 Buildkite 编号归档 APK 与独立 manifest。
+- **下载方式：** 从仓库 `insurance/` 打开对应 APK 文件下载；manifest 提供 SHA-256、Git blob SHA 和 raw 文件地址。私有仓库仍要求访问权限。
+- **不再创建 GitHub Release：** Buildkite Artifact 保留作构建追溯副本，仓库 APK 文件作为稳定的版本下载入口。
 
 - 初始版本 Build #21：Artifact 记录 [Build-021-app-debug.apk.link.json](initial-version/Build-021-app-debug.apk.link.json)
 - Build #21 APK：[insurance/Build-021-app-debug.apk](../insurance/Build-021-app-debug.apk)
