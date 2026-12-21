@@ -6,6 +6,9 @@
 
 ## 最近记录
 
+- **2026-12-22｜建立历史 APK 无重编译归档入口并接入 0.2.5 后续自动归档** — 新增 `config/.buildkite/archive-buildkite-apks.sh`，支持按 Build 编号下载 Buildkite 原始 APK、BUILD-INFO 与 SHA256SUMS，核验三方 SHA-256 后写入 `insurance/` 并更新 manifest；`config/.buildkite/pipeline.yml` 增加 `ARCHIVE_EXISTING_BUILDKITE_BUILDS` 早退入口，并将 0.2.5 开发分支纳入后续成功构建的自动 Release/镜像条件；更新 `insurance/README.md`。本次仅提交脚本、流水线配置和文档；未执行归档任务、未下载或提交 APK 二进制、未安装 APK。历史归档待用户在 Buildkite 配置 `BUILDKITE_API_TOKEN`（`read_artifacts`）后手动运行一次；#138 仍使用既有 Release 镜像入口。
+
+
 - **2026-12-22｜补充 APK 自动发布与转存优先规则** — 更新 `index/IMPLEMENTATION_STATUS.md`、`release/INDEX.md`、`insurance/README.md`：明确历史 Buildkite #138 已由流水线自动发布 APK 及校验附件到 GitHub Release（#119 亦有自动发布记录）；处理 #187 等新构建时，先检查并复用现有自动发布/转存流程，不得未经核查就要求用户手动下载上传。区分 Buildkite Artifact、GitHub Release asset 与 Git tree 普通文件；未改代码、未触发 CI、未上传或删除二进制。
 
 - **2026-12-22｜整理 0.2.5 / Buildkite #187 安装包归档记录** — 新建 `insurance/Build-187-manifest.json` 与 `release/next-version/Build-187-app-debug.apk.link.json`；更新 `insurance/README.md`、`release/INDEX.md`、`release/README.md`、`release/manifest.json`，登记版本 `0.2.5 / versionCode=8`、来源提交、Buildkite job/artifact ID、Artifact 入口及目标路径 `insurance/Build-187-app-debug.apk`。Buildkite #187 CI Passed，APK Artifact 页面显示 64.5 MB；本会话下载 Artifact 字节失败，因此 APK 本体尚未写入 Git tree，精确字节数、独立 SHA-256 与 Git blob SHA 留空，状态明确标为 mirror pending。未创建 Release、未触发 CI、未删除或覆盖任何文件。
