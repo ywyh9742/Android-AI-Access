@@ -47,7 +47,7 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "本条 path 指向 2,279-byte JSON 查询元数据文件（Git blob SHA 2811cc7cdab721217fa940dd731097a9cc0b2cbb），不是 APK 本体。被引用的 Build #21 APK 位于 insurance/Build-021-app-debug.apk，大小 67,593,852 bytes，SHA-256 fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb；详情见 insurance/Build-021-manifest.json。",
+          "notes": "本条 path 指向 2,279-byte JSON 查询元数据文件（Git blob SHA 2811cc7cdab721217fa940dd731097a9cc0b2cbb），不是 APK 本体。被引用的 Build #21 APK 位于 insurance/Build-021-app-debug.apk，大小 67,593,852 bytes，SHA-256 fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb；详情见 insurance/Build-021-manifest.json。 用户实机反馈及后续 UI 调整要求见 release/INDEX.md。",
           "archive_status": "source-artifact-verified; binary-mirrored",
           "artifact_state": "finished",
           "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json",
@@ -334,7 +334,7 @@
       "status": "awaiting-user-acceptance",
       "artifact_record": "release/initial-version/Build-021-app-debug.apk.link.json",
       "binary": "insurance/Build-021-app-debug.apk",
-      "notes": "用户决定先作为测试版使用，之后再决定是否转为正式版。"
+      "notes": "用户实机反馈：部分文字与背景同色/对比不足，导致文字不可见；后续 UI 显示以 Build #18 的 UI 为基准，保留布局与结构，仅轻微调整 UI 背景色、弱化边框和圆角的突出感，并确保文字对比度。待修正及重新实机验收；当前仍为测试版。"
     }
   ]
 }
