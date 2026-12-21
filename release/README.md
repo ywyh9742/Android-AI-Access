@@ -14,6 +14,14 @@ This directory separates release installables from immutable source snapshots.
 ### Earlier test run
 Buildkite #67 is retained as the earlier CI run for the resource fix. Build #70 is the successful run against the final indexed source commit: [Build #67](https://buildkite.com/ywyh9742/android-ai-access/builds/67).
 
+## Current test candidate
+
+- App version: `0.2.3` (`versionCode=6`).
+- Provider model discovery reads paginated catalogs where the provider endpoint supports it. Each add action stores exactly one model; multiple models from the same provider are independent chat choices. Legacy single-model settings migrate automatically.
+- Buildkite #96 failed; because artifact presence was not verified, `versionCode=5` is reserved and not reused.
+- Buildkite #97 started for the model-selection source/test commit. Buildkite #98 is the latest run, started for commit `7b3d833bfcd9b41a3001745a0f4776393fc2a113`, which includes the same application source and version configuration. Both runs are pending.
+- Buildkite run numbers are CI sequence numbers, not Android app versions. See [versioning policy](../development/android/BUILDING.md#app-version-numbering).
+
 ## Install packages
 - Build #21 original APK artifact lookup: `initial-version/Build-021-app-debug.apk.link.json`
 - Mirrored Build #21 APK: `../insurance/Build-021-app-debug.apk`
