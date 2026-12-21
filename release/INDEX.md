@@ -32,7 +32,7 @@
 
 ## 安装包归档
 
-- **统一 APK 二进制目录：** [`insurance/`](../insurance/README.md)。Build #21 已入库；Build #70、#109、#119 将由新的成功构建流水线尝试补齐；以后每个成功构建按 Buildkite 编号归档 APK 与独立 manifest。
+- **统一 APK 二进制目录：** [`insurance/`](../insurance/README.md)。历史补档目标为 Build #70（0.2.2）与 #109、#119（0.2.3）；Build #21 APK 与 manifest 已入库。#70/#109 从原始 Buildkite Artifact 取回，#119 从误建 Release 资产镜像；均须实际下载并校验后才标记完成。以后每个成功构建按 Buildkite 编号归档 APK 与独立 manifest。
 - **下载方式：** 从仓库 `insurance/` 打开对应 APK 文件下载；manifest 提供 SHA-256、Git blob SHA 和 raw 文件地址。私有仓库仍要求访问权限。
 - **不再创建 GitHub Release：** Buildkite Artifact 保留作构建追溯副本，仓库 APK 文件作为稳定的版本下载入口。
 
