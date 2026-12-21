@@ -6,7 +6,7 @@
 
 ## 最近记录
 
-- **2026-12-22｜补录 Buildkite #18 历史使用记录** — 更新 `release/INDEX.md`、`release/README.md`、`release/manifest.json`；记录 Passed、提交短号 `62d92e4`、Debug APK 约 64.5 MB、SHA-256 与随包清单。未改源码/运行代码；未执行新构建或安装测试；完整提交号、Artifact ID、原始文件名和下载地址仍待原始 Buildkite 记录补齐。
+- **2026-12-22｜补全 Buildkite #18 实验记录** — 更新 `release/INDEX.md`、`release/README.md`、`release/manifest.json`；补录 CI 实际执行的 androguard-mcp-bridge unittest、`:app:testDebugUnitTest`、`:app:lintDebug`、`:app:assembleDebug`，以及 Passed、运行时长 3m23s、APK 约 64.5 MB 和 SHA-256。#18 对应提交 `62d92e4` 的说明是“Buildkite #14 APK unable to open”，不能把该提交误写成 APK 源码版本；未找到 #18 APK 的人工安装/打开/实机操作记录。未改源码/运行代码；未触发新构建。
 
 - **2026-12-21｜清理未构建的 Build 015 测试归档** — 删除 `release/source-code/repair-version/build-015/` 下两份记录；同步清理 `release/INDEX.md`、`release/README.md`、`release/source-code/README.md` 与 `release/manifest.json`。保留 `development/android/` 修复源码、修复分支与 Git 历史；保留 Build #14/#21 归档。验证：待提交后复核完整 Git tree、索引与 JSON。归档清理提交：`5e5b9b8a25fc3da2686bb321307f40b6d655c259`。
 
