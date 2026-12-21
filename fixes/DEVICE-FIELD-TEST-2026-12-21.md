@@ -51,7 +51,7 @@
 ### 本轮测试构建
 
 - 目标版本：0.2.3（versionCode=6）。Buildkite #96 的 versionCode=5 候选失败，产物是否已上传未核实，因此不复用该编号。
-- Buildkite #96 对应代码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165，已失败（3 分 22 秒）；Buildkite #98 已启动，对应提交 7b3d833bfcd9b41a3001745a0f4776393fc2a113（包含相同源码与版本配置）；尚未取得构建结果或 APK Artifact。
+- Buildkite #96 对应代码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165，已失败（3 分 22 秒）；Buildkite #99 已启动，对应最新模型目录持久缓存与测试提交 7cc90ca3fd083d6a61201d47b4d39ef939c687b6；尚未取得构建结果或 APK Artifact。
 - 本轮未执行本地 Android 构建、单测、Lint 或实机复测。
 
 ## 三、Build #70 安装包定位地址
