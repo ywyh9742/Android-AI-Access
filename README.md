@@ -1,3 +1,3 @@
-# AA
+# Android AI Access
 
-AA 是一个将 AI 接入安卓的软件。
+Android AI Access 是一个将 AI 接入安卓的软件。
