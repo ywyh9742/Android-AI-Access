@@ -236,6 +236,10 @@
 - `release/README.md` — Release 目录用途和记录约定。
 - `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯说明。
 - `release/manifest.json` — 发行/构建产物机器可读清单。
+- `release/repair-version/README.md` — 修复版本构建归档导航。
+- `release/repair-version/Build-070-app-debug.apk.link.json` — Build #70 APK 的 Buildkite Artifact 来源与稳定查询记录。
+- `release/source-code/README.md` — 不可变 Android 源码快照总导航。
+- `release/source-code/repair-version/build-070/README.md` — Build #70 精确源码快照说明（100 个 Android 工程文件）。
 
 ### release/initial-version
 

@@ -307,18 +307,20 @@
     }
   ],
   "verification_summary": {
-    "builds_checked": 1,
-    "unique_matches": 1,
+    "builds_checked": 2,
+    "unique_matches": 2,
     "unresolved": 0,
     "matching_fields": [
-      "filename",
-      "file_size"
+      "build_number",
+      "job_id",
+      "artifact_id",
+      "filename"
     ],
     "artifact_state": "finished",
-    "verified_from": "user-provided authenticated Buildkite API response for retained Build #21",
-    "verified_at": "2026-12-20",
+    "verified_from": "Buildkite artifact records: Build #21 retained authenticated lookup evidence; Build #70 artifact IDs and displayed checksums supplied from its completed build page.",
+    "verified_at": "2026-12-21",
     "download_urls_saved": false,
-    "reason": "仅保留 Build #21 的唯一 Artifact 匹配记录；其他构建的专属版本记录已从当前仓库清除。"
+    "reason": "Build #21 and #70 each have retained artifact identity records. Build #70 APK binary is not yet mirrored locally; device verification remains pending."
   },
   "source_archives": [
     {
