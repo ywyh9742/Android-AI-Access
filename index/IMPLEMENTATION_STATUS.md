@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-21 (逐项添加多模型；Buildkite #96 失败，#97 候选待验证)  
+Last reviewed: 2026-12-21 (逐项添加多模型；Buildkite #96 失败，#98 候选待验证)  
 Branch: fix/android-theme-resource-linking
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -12,7 +12,7 @@ This file separates working code from partial integrations and product proposals
 - 圆角容器增加背景轮廓裁切，覆盖控制中心卡片及主界面卡片/按钮。
 - 屏幕采集启动不再立即乐观提示成功：等待服务状态，展示启动异常；画面解码失败会提供具体错误信息。此改动改善诊断与反馈，不等同于已证明目标设备的采集/识屏问题解决。
 - Provider 模型目录按服务商连接缓存 30 分钟，支持分页读取（最多 20 页/1,000 个模型，超过上限明确报错，不静默截断）；每次添加操作只加入一个模型，同一服务商可逐个添加多个模型。旧版单模型设置会迁移为列表。
-- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。Buildkite #97 为当前候选，构建验证尚未完成。
+- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。Buildkite #98 为当前候选，构建验证尚未完成。
 
 ## Implemented in the Android app
 
@@ -60,7 +60,7 @@ The optional external bridge client is separate from the Android APK and is not 
 - .buildkite/pipeline.yml defines Python bridge tests, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug.
 - No Android emulator smoke phase is defined in the current Buildkite pipeline.
 - The repository branch contains no GitHub Actions workflow file for the Android APK. A CircleCI status previously reported that no project configuration was found; this is not a source-code test result.
-- Buildkite #96 for commit 2d620b7dbc4a0edb37f30af1bb6aa009055c6165 failed after 3m22s. The current candidate is Buildkite #97 on the updated branch head; build, unit tests, lint and APK packaging remain unverified until that run completes. The current source remains unverified for compilation, unit tests, lint and APK packaging until the run completes. No physical-device retest has been performed.
+- Buildkite #96 for commit 2d620b7dbc4a0edb37f30af1bb6aa009055c6165 failed after 3m22s. The current candidate is Buildkite #98 on the updated branch head; build, unit tests, lint and APK packaging remain unverified until that run completes. The current source remains unverified for compilation, unit tests, lint and APK packaging until the run completes. No physical-device retest has been performed.
 ## Implemented orchestration foundation (2026-12-16)
 
 - `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), a per-step deadline (default 15 seconds, configurable up to 2 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
