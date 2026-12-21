@@ -11,15 +11,21 @@ import android.widget.TextView
 
 @RunWith(RobolectricTestRunner::class)
 class FaarAppearanceStyleTest {
-    @Test fun freshInstallDefaultsToPureBlackOledAppearance() {
+    @Test fun freshInstallDefaultsToBuild18SwissAppearanceAndSystemMode() {
         val context = RuntimeEnvironment.getApplication()
         val preferences = context.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
         val original = preferences.all
         preferences.edit().clear().commit()
         try {
-            assertEquals("dark-oled", FaarAppearance.selectedStyle(context).id)
-            assertEquals(android.graphics.Color.BLACK, FaarAppearance.resolve(context).background)
-            assertTrue(FaarAppearance.resolve(context).isDark)
+            val systemDark = (context.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+            assertEquals("swiss", FaarAppearance.selectedStyle(context).id)
+            assertEquals("system", preferences.getString("appearance", "system"))
+            assertEquals(
+                FaarAppearance.backgroundFor(FaarAppearance.styles.first(), systemDark),
+                FaarAppearance.resolve(context).background
+            )
         } finally {
             preferences.edit().clear().commit()
             original.forEach { (key, value) ->
@@ -36,23 +42,32 @@ class FaarAppearanceStyleTest {
         }
     }
 
-    @Test fun curatedThemesHaveUniqueIdsAndMaterialFamilies() {
+    @Test fun curatedThemesHaveUniqueIdsAndShareOneMaterialFamily() {
         assertEquals(8, FaarAppearance.styles.size)
         assertEquals(8, FaarAppearance.styles.map { it.id }.toSet().size)
-        assertEquals(8, FaarAppearance.styles.map { it.family }.toSet().size)
+        assertEquals(setOf("instrument"), FaarAppearance.styles.map { it.family }.toSet())
     }
 
-    @Test fun everyThemeExplainsItsDistinctArtTreatment() {
+    @Test fun everyThemeExplainsTheSharedBuild18VisualTreatment() {
         val descriptions = FaarAppearance.styles.map { FaarAppearance.styleDescription(it) }
-        assertTrue(descriptions.toSet().size >= 8)
+        assertEquals(setOf("统一背景 · 统一卡片 · 主题强调色"), descriptions.toSet())
         assertTrue(descriptions.all { it.isNotBlank() })
     }
 
-    @Test fun themesUseTheEightApprovedArtDirections() {
-        assertEquals(
-            setOf("instrument", "paper", "terminal", "glass", "nature", "retro", "clay", "oled"),
-            FaarAppearance.styles.map { it.family }.toSet()
-        )
+    @Test fun themesUseTheBuild18InstrumentVisualSystem() {
+        assertEquals(setOf("instrument"), FaarAppearance.styles.map { it.family }.toSet())
+    }
+
+    @Test fun accentPresetsShareOneCanvasSurfaceAndGeometry() {
+        val baseline = FaarAppearance.styles.first()
+        FaarAppearance.styles.drop(1).forEach { style ->
+            listOf(false, true).forEach { dark ->
+                assertEquals(FaarAppearance.backgroundFor(baseline, dark), FaarAppearance.backgroundFor(style, dark))
+                assertEquals(FaarAppearance.surfaceFor(baseline, dark), FaarAppearance.surfaceFor(style, dark))
+            }
+            assertEquals(baseline.radiusDp, style.radiusDp)
+        }
+        assertEquals(8, FaarAppearance.styles.map { it.accent }.toSet().size)
     }
 
     @Test fun textColorsMeetWcagAaAcrossEveryCuratedTheme() {
@@ -149,6 +164,27 @@ class FaarAppearanceStyleTest {
         assertTrue(FaarAppearance.contrastRatio(
             FaarAppearance.contentColorFor(dark), dark
         ) >= 4.5f)
+    }
+
+
+    @Test fun cardEdgesStaySubtleInBothColorModes() {
+        val context = RuntimeEnvironment.getApplication()
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val surface = FaarAppearance.surfaceFor(style, dark)
+                val drawable = FaarAppearance.artSurface(
+                    context, style, surface, style.radiusDp,
+                    FaarAppearance.accentFor(style, dark, surface), dark
+                ) as android.graphics.drawable.GradientDrawable
+                val width = IntArray(1)
+                val color = IntArray(1)
+                drawable.getStroke(width, color)
+                assertTrue("Card outline should remain a hairline", width[0] <=
+                    (context.resources.displayMetrics.density * 0.6f).toInt().coerceAtLeast(1))
+                assertTrue("Card outline should not compete with its fill",
+                    FaarAppearance.contrastRatio(color[0], surface) < 1.5f)
+            }
+        }
     }
 
     @Test fun everyPresetUsesNativeDrawableSurfacesInBothColorModes() {

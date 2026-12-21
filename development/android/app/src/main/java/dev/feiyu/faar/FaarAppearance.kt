@@ -63,18 +63,18 @@ object FaarAppearance {
         context.resources.configuration.screenWidthDp >= 600
 
 
-    // Eight curated visual systems share interaction geometry, not visual identity.
-    // Each has a distinct canvas, surface material, accent behavior and signature artwork.
+    // Build #18 visual system: one shared canvas, card surface, typography and geometry.
+    // The eight choices vary only by accent color; layout and surface treatment stay stable.
     // Text contrast is enforced against the actual rendered surface at layout time.
     val styles = listOf(
-        FaarStyle("swiss", "瑞士极简", "instrument", Color.rgb(49, 86, 224), 14),
-        FaarStyle("japanese-editorial", "纸感编辑", "paper", Color.rgb(151, 83, 48), 8),
-        FaarStyle("terminal", "终端绿", "terminal", Color.rgb(34, 196, 130), 6),
-        FaarStyle("glass-retro", "极光玻璃", "glass", Color.rgb(91, 125, 255), 18),
-        FaarStyle("biophilic", "森境自然", "nature", Color.rgb(54, 139, 94), 16),
-        FaarStyle("retro-95", "复古像素", "retro", Color.rgb(214, 78, 62), 4),
-        FaarStyle("clay", "柔陶暖调", "clay", Color.rgb(193, 112, 64), 22),
-        FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
+        FaarStyle("swiss", "标准蓝", "instrument", Color.rgb(49, 86, 224), 16),
+        FaarStyle("japanese-editorial", "暖棕", "instrument", Color.rgb(151, 83, 48), 16),
+        FaarStyle("terminal", "翡翠绿", "instrument", Color.rgb(24, 145, 105), 16),
+        FaarStyle("glass-retro", "极光蓝", "instrument", Color.rgb(91, 125, 255), 16),
+        FaarStyle("biophilic", "森林绿", "instrument", Color.rgb(54, 139, 94), 16),
+        FaarStyle("retro-95", "珊瑚红", "instrument", Color.rgb(190, 68, 62), 16),
+        FaarStyle("clay", "陶土橙", "instrument", Color.rgb(170, 91, 48), 16),
+        FaarStyle("dark-oled", "黑曜白", "instrument", Color.rgb(91, 112, 150), 16)
     )
 
     private fun typefaceFamily(style: FaarStyle): String = when (style.family) {
@@ -99,7 +99,7 @@ object FaarAppearance {
         )
 
     fun styleDescription(style: FaarStyle): String = when (style.family) {
-        "instrument" -> "清晰层级 · 克制留白 · 精准强调"
+        "instrument" -> "统一背景 · 统一卡片 · 主题强调色"
         "paper" -> "衬线排版 · 编辑式留白 · 细线分隔"
         "terminal" -> "等宽字形 · 高对比状态色 · 紧凑信息层级"
         "glass" -> "冷色渐层 · 轻边界 · 宽松圆角"
@@ -110,7 +110,7 @@ object FaarAppearance {
         "retro" -> "等宽字形 · 硬朗边框 · 方正几何"
         "clay" -> "圆润字形 · 暖陶渐层 · 柔和轮廓"
         "oled" -> "纯黑画布 · 高密度排版 · 极简轮廓"
-        else -> "统一布局 · 专属材质"
+        else -> "统一背景 · 统一卡片 · 主题强调色"
     }
 
     fun styleLabel(style: FaarStyle, dark: Boolean = false): String {
@@ -135,11 +135,11 @@ object FaarAppearance {
     }
 
     /**
-     * Deliberately separated canvases: the eight presets must remain recognizable
-     * at a glance, including in light mode where near-white palettes used to blur together.
+     * Keep the Build #18 canvas consistent; only make a restrained color adjustment
+     * so cards sit quietly on the page without emphasizing their rounded outlines.
      */
     fun backgroundFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(13, 18, 28) else Color.rgb(244, 246, 250)
+        "instrument" -> if (dark) Color.rgb(15, 21, 31) else Color.rgb(246, 247, 249)
         "paper" -> if (dark) Color.rgb(29, 25, 21) else Color.rgb(244, 237, 222)
         "terminal" -> if (dark) Color.rgb(4, 15, 14) else Color.rgb(222, 237, 232)
         "glass" -> if (dark) Color.rgb(12, 17, 34) else Color.rgb(230, 236, 250)
@@ -166,7 +166,7 @@ object FaarAppearance {
     fun accentFor(style: FaarStyle, dark: Boolean, surface: Int = surfaceFor(style, dark)): Int {
         val base = when (style.family) {
             "oled","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
-            "instrument" -> if (dark) Color.rgb(169, 187, 255) else Color.rgb(49, 86, 224)
+            "instrument" -> style.accent
             else -> style.accent
         }
         fun ratio(foreground: Int): Float {
@@ -199,7 +199,7 @@ object FaarAppearance {
 
     fun selectedStyle(context: Context): FaarStyle {
         val storedId = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-            .getString("ui_style", "dark-oled") ?: "swiss"
+            .getString("ui_style", "swiss") ?: "swiss"
         // Preserve existing installations when the curated preset list is reduced.
         val id = when (storedId) {
             "midnight" -> "glass-retro"
@@ -212,12 +212,11 @@ object FaarAppearance {
 
     fun resolve(context: Context): FaarPalette {
         val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        val selected = prefs.getString("appearance", "dark") ?: "system"
+        val selected = prefs.getString("appearance", "system") ?: "system"
         val systemDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         val dark = when (selected) { "dark" -> true; "light" -> false; else -> systemDark }
         val style = selectedStyle(context)
-        // Give every declared visual family a deliberate surface treatment rather than
-        // silently falling back to the same neutral card color.
+        // Preserve the shared Build #18 surface; the selected preset changes only its accent.
         val surface = surfaceFor(style, dark)
         val accent = accentFor(style, dark, surface)
         return FaarPalette(
@@ -310,9 +309,10 @@ object FaarAppearance {
                 "retro" -> blend(accent, Color.BLACK, if (dark) 0.08f else 0.20f)
                 "clay" -> blend(accent, fill, 0.56f)
                 "oled" -> blend(Color.WHITE, fill, if (dark) 0.30f else 0.18f)
-                else -> if (dark) Color.rgb(75, 88, 110) else Color.rgb(218, 224, 234)
+                else -> blend(fill, if (dark) Color.WHITE else Color.BLACK, if (dark) 0.08f else 0.035f)
             }
-            val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
+            // A hairline close to the card fill keeps the radius from becoming a visual frame.
+            val strokeDp = 0.5f
             setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
         }
         // Keep the real base fill inspectable so contrast correction sees the control's
