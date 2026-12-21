@@ -42,32 +42,42 @@ class FaarAppearanceStyleTest {
         }
     }
 
-    @Test fun curatedThemesHaveUniqueIdsAndShareOneMaterialFamily() {
+    @Test fun curatedThemesRestoreAllEightBuild18MaterialFamilies() {
         assertEquals(8, FaarAppearance.styles.size)
         assertEquals(8, FaarAppearance.styles.map { it.id }.toSet().size)
-        assertEquals(setOf("instrument"), FaarAppearance.styles.map { it.family }.toSet())
+        assertEquals(
+            mapOf(
+                "swiss" to "instrument",
+                "japanese-editorial" to "paper",
+                "terminal" to "terminal",
+                "glass-retro" to "glass",
+                "biophilic" to "nature",
+                "retro-95" to "retro",
+                "clay" to "clay",
+                "dark-oled" to "oled"
+            ),
+            FaarAppearance.styles.associate { it.id to it.family }
+        )
     }
 
-    @Test fun everyThemeExplainsTheSharedBuild18VisualTreatment() {
+    @Test fun everyThemeExplainsItsRestoredBuild18MaterialTreatment() {
         val descriptions = FaarAppearance.styles.map { FaarAppearance.styleDescription(it) }
-        assertEquals(setOf("统一背景 · 统一卡片 · 主题强调色"), descriptions.toSet())
+        assertEquals(8, descriptions.toSet().size)
+        assertTrue(descriptions.any { it.contains("冷色渐层") })
+        assertTrue(descriptions.any { it.contains("苔绿层次") })
+        assertTrue(descriptions.any { it.contains("柔陶暖调") })
         assertTrue(descriptions.all { it.isNotBlank() })
     }
 
-    @Test fun themesUseTheBuild18InstrumentVisualSystem() {
-        assertEquals(setOf("instrument"), FaarAppearance.styles.map { it.family }.toSet())
-    }
-
-    @Test fun accentPresetsShareOneCanvasSurfaceAndGeometry() {
-        val baseline = FaarAppearance.styles.first()
-        FaarAppearance.styles.drop(1).forEach { style ->
-            listOf(false, true).forEach { dark ->
-                assertEquals(FaarAppearance.backgroundFor(baseline, dark), FaarAppearance.backgroundFor(style, dark))
-                assertEquals(FaarAppearance.surfaceFor(baseline, dark), FaarAppearance.surfaceFor(style, dark))
-            }
-            assertEquals(baseline.radiusDp, style.radiusDp)
+    @Test fun gradientMaterialFamiliesHaveDistinctCanvasesSurfacesAndAccents() {
+        listOf(false, true).forEach { dark ->
+            assertEquals(8, FaarAppearance.styles.map { FaarAppearance.backgroundFor(it, dark) }.toSet().size)
+            assertEquals(8, FaarAppearance.styles.map { FaarAppearance.surfaceFor(it, dark) }.toSet().size)
         }
         assertEquals(8, FaarAppearance.styles.map { it.accent }.toSet().size)
+        assertTrue(FaarAppearance.styles.first { it.id == "glass-retro" }.family == "glass")
+        assertTrue(FaarAppearance.styles.first { it.id == "biophilic" }.family == "nature")
+        assertTrue(FaarAppearance.styles.first { it.id == "clay" }.family == "clay")
     }
 
     @Test fun textColorsMeetWcagAaAcrossEveryCuratedTheme() {
@@ -175,7 +185,9 @@ class FaarAppearanceStyleTest {
                 val drawable = FaarAppearance.artSurface(
                     context, style, surface, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, surface), dark
-                ) as android.graphics.drawable.GradientDrawable
+                )
+                assertTrue(drawable is android.graphics.drawable.GradientDrawable ||
+                    drawable is android.graphics.drawable.LayerDrawable)
                 val width = FaarAppearance.cardStrokeWidthPx(context)
                 val color = FaarAppearance.cardEdgeColor(surface, dark)
                 assertTrue("Card outline should remain a hairline", width <=
