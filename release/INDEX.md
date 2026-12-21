@@ -17,11 +17,18 @@
 - Buildkite #67：同一资源修复提交的较早 CI 运行；后续 #70 已在最终登记提交 `4a4cfb6` 上通过。保留 [Build #67 构建记录](https://buildkite.com/ywyh9742/android-ai-access/builds/67) 作为历史运行，不作为当前归档版本。
 
 
-## 下一测试构建候选
+## 应用版本与 CI 编号规则
 
-- 目标应用版本：0.2.3（versionCode=5），源码分支 fix/android-theme-resource-linking。
-- Buildkite #96 已由分支提交触发，当前状态 pending；构建源码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165。
-- 在 Buildkite 明确通过并取得 APK Artifact 前，Build #70 仍是最新可确认测试安装包；不得把 #89 记为已完成或提供虚构下载地址。
+- 当前测试候选应用版本：**0.2.3**，`versionCode=6`。
+- `versionName` 是面向用户的版本显示；`versionCode` 是 Android 安装更新用的递增编号。当前版本名保持 0.2.3，本轮新候选使用 code 6。
+- Buildkite `#70`、`#89`、`#93`、`#96`、`#97` 是流水线运行序号，不是应用版本号；同一个应用版本可有多次构建。
+- Buildkite #96（versionCode=5）已失败；因产物是否曾上传尚未核实，versionCode=5 不复用。当前版本使用 versionCode=6。
+
+## 当前测试构建候选
+
+- 目标应用版本：0.2.3（versionCode=6），源码分支 `fix/android-theme-resource-linking`。
+- 模型管理：读取服务商完整分页目录；每次添加只加入一个模型；同一服务商可逐个添加多个模型；聊天页按服务商和模型 ID 选择；兼容旧版单模型设置迁移。
+- 当前代码尚待新 Buildkite 验证；在构建通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
 
 ## 安装包归档
 
