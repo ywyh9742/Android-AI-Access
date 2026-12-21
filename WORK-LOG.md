@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜建立 APK 普通文件无重编译镜像通道** — 沿用 `insurance/Build-<编号>-app-debug.apk` 与同目录 manifest 约定；新增 `config/.buildkite/mirror-github-release-apk.sh`，下载已有 Release APK 并校验 BUILD-INFO/SHA256SUMS 后提交到保险目录；Buildkite pipeline 增加 `MIRROR_EXISTING_RELEASE_TAG` 分支，在 Docker/Gradle 之前退出，不重新编译。登记 Build #138 目标路径与 pending 状态，更新 `insurance/README.md`、`insurance/Build-138-manifest.json`、release manifest、发布索引和文件目录。当前会话无法直接读取私有 Release 二进制，因此 APK 本体尚未入 Git tree；需在 Buildkite 手动触发镜像分支。未修改 APK、Android 源码或版本号；所有提交使用 `[skip ci]`，未触发构建或测试。
+
 - **2026-12-22｜核对 GitHub Release 并纠正最新构建记录** — GitHub Release API 确认 `v0.2.3-test` 当前 APK 为 Buildkite #138；核对流水线发现其在构建成功后已自动执行 `publish-github-release.sh`，上传 APK 与校验附件（commit `d68e848`），大小 67,626,608 bytes，SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`；APK、BUILD-INFO.txt、SHA256SUMS 均已作为 Release assets 上传。同步更新 manifest、发布索引、README 与实现状态；明确 Release asset 不等于 Git tree 内普通文件。未改 APK、Android 工程或构建流水线；文档提交使用 `[skip ci]`，未执行 Android 测试。
 
 - **2026-12-22｜补齐最新构建机器索引并校正分支工作规则** — `release/manifest.json` 登记已核实的最新 Buildkite #138 Release 资产、来源与 SHA-256；`release/INDEX.md` 明确 #138 源码快照尚未归档，Build #70 快照不可替代；`AI-START-HERE.md` 改为按目标分支工作，默认 main。未改 Android 源码、Gradle、APK 或构建流水线；未触发构建（提交使用 `[skip ci]`）；未执行 Android 测试。
