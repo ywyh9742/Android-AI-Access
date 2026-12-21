@@ -89,7 +89,7 @@
 
 - `development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — AI 聊天界面、对话流程及模型工具调用入口；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiImagePayloadBuilder.kt` — 图片输入载荷构造；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiModelSelectionStore.kt` — Provider 多模型列表、旧单模型配置迁移及单次添加一项；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiModelSelectionStore.kt` — Provider 完整模型目录批量导入、刷新去重合并及旧单模型配置迁移；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiProviderHttpClient.kt` — AI Provider HTTP 请求传输；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiProviderPolicy.kt` — Provider endpoint 与连接安全策略；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt` — Provider 配置与凭据持久化；所属主应用源码模块。
