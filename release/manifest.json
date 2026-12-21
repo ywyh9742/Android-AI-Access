@@ -381,5 +381,31 @@
       "file_count": 100,
       "notes": "Buildkite #70 exact source commit; 100 tracked Android project blobs and original file modes copied without content changes."
     }
-  ]
+  ],
+  "latest_successful_build": {
+    "platform": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 109,
+    "status": "passed",
+    "app_version": "0.2.3",
+    "version_code": 6,
+    "branch": "fix/android-theme-resource-linking",
+    "source_commit": "fcc2fe1d29ff1cdb84dacadea8fc49b075702aac",
+    "apk": {
+      "filename": "app-debug.apk",
+      "displayed_size": "64.5 MB",
+      "sha256": "26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056",
+      "artifact_id": "01a29942-fce3-4fbb-9b62-07f77a73cc11",
+      "job_id": "01a2993f-6a20-4708-9cf9-22cc257a0326",
+      "artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29942-fce3-4fbb-9b62-07f77a73cc11"
+    },
+    "build_info_artifact": {
+      "artifact_id": "01a29943-018c-4cba-a740-fe63ab5cc065",
+      "job_id": "01a2993f-6a20-4708-9cf9-22cc257a0326",
+      "artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29943-018c-4cba-a740-fe63ab5cc065"
+    },
+    "device_verification": "pending",
+    "repository_tree_mirror": "not_verified",
+    "notes": "记录最新成功构建的来源和 Artifact 身份；此条不计入 groups 中 Build #21/#70 的历史 Artifact 唯一匹配统计。"
+  }
 }
