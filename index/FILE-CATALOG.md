@@ -181,6 +181,7 @@
 - `development/android/app/src/test/java/dev/feiyu/faar/NativeCapabilityBusTest.kt` — JVM 单元测试：NativeCapabilityBus；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/PairedAutomationPolicyTest.kt` — JVM 单元测试：PairedAutomationPolicy；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/ProviderModelCatalogTest.kt` — JVM 单元测试：ProviderModelCatalog；验证对应逻辑与策略。
+- `development/android/app/src/test/java/dev/feiyu/faar/ProviderModelCatalogPersistenceTest.kt` — Robolectric 单元测试：模型目录缓存持久化、凭据不落盘及刷新失败回退。
 
 ### development/android/ci
 
