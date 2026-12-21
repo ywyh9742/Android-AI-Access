@@ -65,7 +65,7 @@ class FaarAppearanceStyleTest {
         assertEquals(8, descriptions.toSet().size)
         assertTrue(descriptions.any { it.contains("冷色渐层") })
         assertTrue(descriptions.any { it.contains("苔绿层次") })
-        assertTrue(descriptions.any { it.contains("柔陶暖调") })
+        assertTrue(descriptions.any { it.contains("陶土暖调") })
         assertTrue(descriptions.all { it.isNotBlank() })
     }
 
