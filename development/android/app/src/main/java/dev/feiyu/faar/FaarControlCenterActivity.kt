@@ -47,7 +47,7 @@ class FaarControlCenterActivity : Activity() {
         val palette = FaarAppearance.resolve(this)
         return listOf(
             prefs.getString("appearance", "dark"),
-            prefs.getString("ui_style", "swiss"),
+            prefs.getString("ui_style", "dark-oled"),
             resources.configuration.uiMode,
             palette.background, palette.surface, palette.accent, palette.text, palette.muted
         ).joinToString("|")
