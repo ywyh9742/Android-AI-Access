@@ -7,7 +7,12 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      if [ -n "$MIRROR_EXISTING_RELEASE_TAG" ]; then\n        bash config/.buildkite/mirror-github-release-apk.sh "$MIRROR_EXISTING_RELEASE_TAG"\n        exit 0\n      fi\n\n      IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
+      if [ -n "${MIRROR_EXISTING_RELEASE_TAG:-}" ]; then
+        bash config/.buildkite/mirror-github-release-apk.sh "$MIRROR_EXISTING_RELEASE_TAG"
+        exit 0
+      fi
+
+      IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
 
       publish_outputs() {
         status=$$?
