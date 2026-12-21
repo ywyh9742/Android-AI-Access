@@ -127,8 +127,7 @@ done
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-git add insurance/Build-070-app-debug.apk insurance/Build-070-manifest.json \
-        insurance/Build-187-app-debug.apk insurance/Build-187-manifest.json
+git add "${ARCHIVE_FILES[@]}"
 if git diff --cached --quiet; then
   echo "Requested APKs already exist with matching bytes; no commit required."
   exit 0
