@@ -52,7 +52,7 @@
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
 - `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
-- `config/.buildkite/publish-github-release.sh` — Buildkite 成功后处理当前 APK 发布入口；发布行为以脚本当前内容为准。
+- `config/.buildkite/publish-github-release.sh` — Buildkite 成功后将当前 APK 发布为 GitHub Release assets。\n- `config/.buildkite/mirror-github-release-apk.sh` — 下载已发布 Release APK、校验摘要并提交到 `insurance/`；不运行 Gradle、不重新编译。
 
 ### development/android
 
@@ -232,7 +232,7 @@
 
 - `insurance/Build-021-app-debug.apk` — Build #21 原始 APK 归档；二进制产物，不是源码。
 - `insurance/Build-021-manifest.json` — Build #21 APK 的构建/完整性元数据。
-- `insurance/Build-070-manifest.json` — Build #70 APK 来源、Buildkite 摘要与二进制镜像待办记录；不代表 APK 本体已入库。
+- `insurance/Build-070-manifest.json` — Build #70 APK 来源、Buildkite 摘要与二进制镜像待办记录；不代表 APK 本体已入库。\n- `insurance/Build-138-manifest.json` — Build #138（0.2.3 / versionCode 6）APK 来源、Release 资产校验值与普通文件归档目标；镜像完成前状态为 pending。\n- `insurance/README.md` — APK 普通文件归档目录说明与逐构建状态索引。
 - `insurance/THIRD_PARTY_NOTICES.md` — 第三方组件、许可证和声明汇总。
 
 ### release
