@@ -294,7 +294,7 @@ class FaarControlCenterActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(dp(5), dp(if (compactHeight) 3 else 7), dp(5), dp(if (compactHeight) 3 else 7))
-            background = rounded(surfaceAlt, 18)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 18, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         val tabs = listOf(
@@ -364,7 +364,7 @@ class FaarControlCenterActivity : Activity() {
         val masterCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(19), dp(20), dp(19))
-            background = rounded(surfaceAlt, 20)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 20, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         masterCard.addView(label("运行总开关", 18f, white, true))
@@ -732,7 +732,7 @@ class FaarControlCenterActivity : Activity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(15), dp(16), dp(15))
-            background = rounded(surfaceAlt, 18)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 18, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
@@ -793,7 +793,7 @@ class FaarControlCenterActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
-            background = rounded(surface, 14)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 14, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         val immersiveLabels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -947,7 +947,7 @@ class FaarControlCenterActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(11), dp(14), dp(11))
-            background = rounded(surface, 13)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 13, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
             isClickable = true
             isFocusable = true
@@ -968,7 +968,7 @@ class FaarControlCenterActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(13), dp(14), dp(12))
-            background = rounded(surfaceAlt, 16)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 16, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         row.addView(label("高权限模式", 14f, white, true))
@@ -1140,7 +1140,7 @@ class FaarControlCenterActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(11), dp(14), dp(11))
-            background = rounded(surface, 14)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 14, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
             if (click != null) {
                 isClickable = true
@@ -1161,7 +1161,7 @@ class FaarControlCenterActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(13), dp(10), dp(13), dp(10))
-            background = rounded(surface, 13)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 13, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
             if (click != null) {
                 isClickable = true
@@ -1288,7 +1288,7 @@ class FaarControlCenterActivity : Activity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(15), dp(16), dp(15))
-            background = rounded(surfaceAlt, 16)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 16, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
             isClickable = true
             isFocusable = true
@@ -1306,7 +1306,7 @@ class FaarControlCenterActivity : Activity() {
             textSize = 11f
             setTextColor(muted)
             setPadding(dp(13), dp(12), dp(13), dp(12))
-            background = rounded(surface, 13)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 13, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         content.addView(box, itemParams())
