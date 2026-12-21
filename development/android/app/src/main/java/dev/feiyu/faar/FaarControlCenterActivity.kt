@@ -586,7 +586,8 @@ class FaarControlCenterActivity : Activity() {
         val disconnectedStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NOT_CONNECTED }
         val unknownStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNKNOWN }
         val unavailableStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNAVAILABLE }
-        section("已就绪", "这些能力当前可以使用；需要用户操作的能力仍会在执行时单独确认。")
+        section("能力状态总览", "在同一状态区内查看已就绪、需授权、等待连接和暂不可用的原生能力。")
+        subsection("已就绪")
         if (readyStates.isEmpty()) hint("当前没有已就绪的能力。")
         readyStates.forEach { state ->
             if (state.capability.id == BluetoothCapabilityAdapter.BLE_EXPLORE) {
@@ -597,7 +598,7 @@ class FaarControlCenterActivity : Activity() {
                 dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
             }
         }
-        section("权限与会话", "查看原生能力所需的系统授权，以及需要你主动启动的设备会话。")
+        subsection("权限与会话")
         dataRow("屏幕画面采集", if (ProjectionService.isRunning) "运行中" else "未启动", ProjectionService.isRunning,
             "仅在你启动屏幕会话并通过系统确认后读取画面") {
             if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
@@ -613,7 +614,7 @@ class FaarControlCenterActivity : Activity() {
                 openCapabilitySetup(state)
             }
         }
-        section("等待连接或启动", "能力本身受支持，但需要打开设备、建立连接或由你启动一次会话。")
+        subsection("等待连接或启动")
         if (disconnectedStates.isEmpty()) hint("当前没有等待连接的能力。")
         disconnectedStates.forEach { state ->
             dataRow(state.capability.title, "等待连接", false, capabilityDetail(state)) {
@@ -621,13 +622,13 @@ class FaarControlCenterActivity : Activity() {
             }
         }
         if (unknownStates.isNotEmpty()) {
-            section("状态暂不明确", "这是检测结果未知，不等于手机不支持。")
+            subsection("状态暂不明确")
             unknownStates.forEach { state ->
                 dataRow(state.capability.title, "待重新检测", false, capabilityDetail(state))
             }
         }
         if (unavailableStates.isNotEmpty()) {
-            section("本机不支持", "以下项目已放在底部：当前设备或系统没有提供对应硬件/接口。")
+            subsection("本机不支持")
             unavailableStates.forEach { state ->
                 dataRow(state.capability.title, "本机不支持", false, capabilityDetail(state))
             }
