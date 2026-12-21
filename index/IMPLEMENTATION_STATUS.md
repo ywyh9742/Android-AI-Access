@@ -12,7 +12,7 @@ This file separates working code from partial integrations and product proposals
 - 圆角容器增加背景轮廓裁切，覆盖控制中心卡片及主界面卡片/按钮。
 - 屏幕采集启动不再立即乐观提示成功：等待服务状态，展示启动异常；画面解码失败会提供具体错误信息。此改动改善诊断与反馈，不等同于已证明目标设备的采集/识屏问题解决。
 - Provider 模型目录按服务商连接缓存 30 分钟，支持分页读取（最多 20 页/1,000 个模型，超过上限明确报错，不静默截断）；每次添加操作只加入一个模型，同一服务商可逐个添加多个模型。旧版单模型设置会迁移为列表。
-- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。Buildkite #97 已启动，对应代码提交 aafdc5adc10e69a135d1c8afe7fd2f6c5a64684e；构建、单测、Lint 和 APK 产物仍待结果。
+- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。Buildkite #98 已启动，对应提交 7b3d833bfcd9b41a3001745a0f4776393fc2a113（包含相同源码与版本配置）；构建、单测、Lint 和 APK 产物仍待结果。
 
 ## Implemented in the Android app
 
