@@ -28,6 +28,13 @@ The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`;
 
 The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
+## App version numbering
+
+- Android `versionName` is the user-facing semantic version (for example, `0.2.3`). Change it for a meaningful app release, not for every commit or CI retry.
+- Android `versionCode` is the monotonically increasing install-package code. Never reuse a code once a candidate APK may have been emitted.
+- Buildkite build numbers (for example, `#70`, `#96`, `#97`) identify CI runs only; they are not app versions and do not belong in `versionName` or `versionCode`.
+- Current candidate: `versionName=0.2.3`, `versionCode=6`. Build #96 failed; because its artifact presence was not verified, code 5 is reserved and not reused. CI retries and source/documentation commits do not change `versionName`; increment `versionCode` only when preparing a new distributable APK candidate.
+
 ## What local validation does not prove
 
 A successful run proves compilation, JVM tests, lint, and debug APK packaging in that environment. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior.
