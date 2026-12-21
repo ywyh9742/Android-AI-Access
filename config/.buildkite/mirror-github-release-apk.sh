@@ -79,7 +79,12 @@ BUILD_ID="$(sed -n 's/^build_id=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
   exit 1
 }
 
-[[ "${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}" == "$SOURCE_BRANCH" ]] || { echo "Mirror build must run on the APK source branch ($SOURCE_BRANCH)." >&2; exit 1; }
+BUILD_BRANCH="${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}"
+TARGET_BRANCH="${ARCHIVE_TARGET_BRANCH:-$BUILD_BRANCH}"
+if [[ -z "${ARCHIVE_TARGET_BRANCH:-}" && "$BUILD_BRANCH" != "$SOURCE_BRANCH" ]]; then
+  echo "Mirror build must run on the APK source branch ($SOURCE_BRANCH), unless an explicit archive target branch is set." >&2
+  exit 1
+fi
 
 APK_NAME="Build-$(printf '%03d' "$BUILD_NUMBER")-app-debug.apk"
 APK_PATH="insurance/$APK_NAME"
@@ -130,5 +135,5 @@ if git diff --cached --quiet; then
 fi
 git commit -m "archive: mirror Build #${BUILD_NUMBER} APK [skip ci]"
 AUTH="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-git -c "http.extraheader=AUTHORIZATION: basic $AUTH" push origin "HEAD:refs/heads/${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}"
+git -c "http.extraheader=AUTHORIZATION: basic $AUTH" push origin "HEAD:refs/heads/$TARGET_BRANCH"
 echo "Mirrored $APK_PATH (SHA-256 $ACTUAL) without rebuilding."
