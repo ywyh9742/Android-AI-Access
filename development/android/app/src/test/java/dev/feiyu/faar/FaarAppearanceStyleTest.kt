@@ -80,6 +80,24 @@ class FaarAppearanceStyleTest {
         assertTrue(FaarAppearance.styles.first { it.id == "clay" }.family == "clay")
     }
 
+    @Test fun glassNatureAndClayRestoreMultiStopGradientDrawables() {
+        val context = RuntimeEnvironment.getApplication()
+        val gradientStyles = FaarAppearance.styles.filter { it.family in setOf("glass", "nature", "clay") }
+        assertEquals(setOf("glass", "nature", "clay"), gradientStyles.map { it.family }.toSet())
+        gradientStyles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val fill = FaarAppearance.surfaceFor(style, dark)
+                val drawable = FaarAppearance.artSurface(
+                    context, style, fill, style.radiusDp,
+                    FaarAppearance.accentFor(style, dark, fill), dark
+                )
+                assertTrue("${style.id} must keep its gradient layers", drawable is android.graphics.drawable.LayerDrawable)
+                val stops = FaarAppearance.drawableSurfaceColors(drawable, fill)
+                assertTrue("${style.id} must expose more than one rendered color stop", stops.size > 1)
+            }
+        }
+    }
+
     @Test fun textColorsMeetWcagAaAcrossEveryCuratedTheme() {
         FaarAppearance.styles.forEach { style ->
             listOf(false, true).forEach { dark ->
