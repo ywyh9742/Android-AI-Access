@@ -7,6 +7,10 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
+      if [ -n "${ARCHIVE_EXISTING_BUILDKITE_BUILDS:-}" ]; then
+        bash config/.buildkite/archive-buildkite-apks.sh "$ARCHIVE_EXISTING_BUILDKITE_BUILDS"
+        exit 0
+      fi
       if [ -n "${MIRROR_EXISTING_RELEASE_TAG:-}" ]; then
         bash config/.buildkite/mirror-github-release-apk.sh "$MIRROR_EXISTING_RELEASE_TAG"
         exit 0
