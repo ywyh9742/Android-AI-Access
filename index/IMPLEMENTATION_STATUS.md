@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-21 (Build #70 实机反馈修复；Buildkite #96 待验证)  
+Last reviewed: 2026-12-21 (逐项添加多模型；Buildkite #96 失败，#97 候选待验证)  
 Branch: fix/android-theme-resource-linking
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -11,9 +11,8 @@ This file separates working code from partial integrations and product proposals
 - 控制中心首页已整合为单一运行状态面板；权限入口移入“更多权限”二级页，AI 操作授权移入独立二级页。运行状态与权限授权不再混列。
 - 圆角容器增加背景轮廓裁切，覆盖控制中心卡片及主界面卡片/按钮。
 - 屏幕采集启动不再立即乐观提示成功：等待服务状态，展示启动异常；画面解码失败会提供具体错误信息。此改动改善诊断与反馈，不等同于已证明目标设备的采集/识屏问题解决。
-- Provider 模型目录在同一连接信息下复用 30 分钟缓存；DeepSeek、Qwen、GLM、Kimi、SiliconFlow、火山方舟、OpenAI 兼容端点、Anthropic 与 Gemini 继续使用对应目录协议。平台专用/未配置端点不虚构模型 ID。
-- 应用版本已调整为 0.2.3（versionCode=5）。Buildkite #96 对应代码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165，当前状态为 pending；编译、单测、Lint 和 APK 产物尚未确认。
-- “只允许添加一个模型”仍需确认是全局仅一个模型，还是每个服务商连接仅一个模型；在确认前未改变现有多 Provider 配置行为。
+- Provider 模型目录按服务商连接缓存 30 分钟，支持分页读取（最多 20 页/1,000 个模型，超过上限明确报错，不静默截断）；每次添加操作只加入一个模型，同一服务商可逐个添加多个模型。旧版单模型设置会迁移为列表。
+- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。Buildkite #97 为当前候选，构建验证尚未完成。
 
 ## Implemented in the Android app
 
@@ -22,7 +21,7 @@ This file separates working code from partial integrations and product proposals
 | Area | Current verified scope | Boundary |
 |---|---|---|
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
-| AI providers | Stored provider profiles, Android Keystore-backed API key storage and 30-minute per-connection model-catalog cache | Endpoint compatibility varies; one-model-only semantics remain unresolved |
+| AI providers | Stored provider profiles, Android Keystore-backed API key storage, paginated 30-minute model-catalog cache, and multiple individually-added models per provider | Provider catalog APIs vary; catalogs above the explicit safety bound are rejected rather than silently truncated |
 | AI chat | OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent; 180s overall request deadline; one-time file-content egress approval | Tool calling only when provider supports the matching protocol |
 | AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; provider tool batches run sequentially and model-authored 1–6-step Android DAGs run through the dependency-aware planner | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
@@ -61,7 +60,7 @@ The optional external bridge client is separate from the Android APK and is not 
 - .buildkite/pipeline.yml defines Python bridge tests, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug.
 - No Android emulator smoke phase is defined in the current Buildkite pipeline.
 - The repository branch contains no GitHub Actions workflow file for the Android APK. A CircleCI status previously reported that no project configuration was found; this is not a source-code test result.
-- Buildkite #96 was created for commit 2d620b7dbc4a0edb37f30af1bb6aa009055c6165 and is currently pending. The current source remains unverified for compilation, unit tests, lint and APK packaging until the run completes. No physical-device retest has been performed.
+- Buildkite #96 for commit 2d620b7dbc4a0edb37f30af1bb6aa009055c6165 failed after 3m22s. The current candidate is Buildkite #97 on the updated branch head; build, unit tests, lint and APK packaging remain unverified until that run completes. The current source remains unverified for compilation, unit tests, lint and APK packaging until the run completes. No physical-device retest has been performed.
 ## Implemented orchestration foundation (2026-12-16)
 
 - `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), a per-step deadline (default 15 seconds, configurable up to 2 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
