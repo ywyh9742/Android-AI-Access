@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜整理 0.2.5 / Buildkite #187 安装包归档记录** — 新建 `insurance/Build-187-manifest.json` 与 `release/next-version/Build-187-app-debug.apk.link.json`；更新 `insurance/README.md`、`release/INDEX.md`、`release/README.md`、`release/manifest.json`，登记版本 `0.2.5 / versionCode=8`、来源提交、Buildkite job/artifact ID、Artifact 入口及目标路径 `insurance/Build-187-app-debug.apk`。Buildkite #187 CI Passed，APK Artifact 页面显示 64.5 MB；本会话下载 Artifact 字节失败，因此 APK 本体尚未写入 Git tree，精确字节数、独立 SHA-256 与 Git blob SHA 留空，状态明确标为 mirror pending。未创建 Release、未触发 CI、未删除或覆盖任何文件。
+
 - **2026-12-22｜0.2.5 候选通过 CI** — Buildkite #187（提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`）Passed，耗时 4m07s；Python 分析桥单测、Android `testDebugUnitTest`、`lintDebug`、`assembleDebug` 全部通过。Buildkite 已上传 `app-debug.apk`（64.5 MB）、`SHA256SUMS`、`BUILD-INFO.txt` 及测试/Lint 报告。APK 尚未下载并独立核验 SHA-256，也未进行 Redmi K80 实机安装验收；因此为 CI 通过的 0.2.5 测试候选，不等于正式发布。Buildkite：`https://buildkite.com/ywyh9742/android-ai-access/builds/187`。
 
 - **2026-12-22｜修复 0.2.5 未知副作用后的计划派发** — Buildkite #186 的 123 项 Android 单测中，`unknownSideEffectOutcomeStopsUnrelatedPlanBranches` 失败：计划执行器把同一就绪波次整体交给批处理器，首个控制任务结果未知后，后续未派发任务被记为取消结果而非计划阻断。改为逐个派发就绪任务，遇到 `outcomeUnknown` 立即停止并将所有未派发任务登记为阻断；未修改测试断言。Build #186 仍为失败；修复后 CI 尚未运行。提交：`92660c3390a3655ea8e76cc92121ae3cf15daa91`。
