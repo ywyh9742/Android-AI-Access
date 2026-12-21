@@ -92,10 +92,12 @@ with open(path,"w") as out:
     json.dump(data,out,ensure_ascii=False,indent=2)
     out.write("\n")
 PY
+  ARCHIVE_FILES+=("$repo_apk" "$manifest")
   echo "Verified Build #$build: $repo_apk ($size bytes, SHA-256 $actual)"
 }
 
 mkdir -p insurance
+ARCHIVE_FILES=()
 IFS=',' read -r -a requested <<< "$BUILDS"
 for raw in "${requested[@]}"; do
   build="$(printf '%s' "$raw" | tr -d '[:space:]')"
