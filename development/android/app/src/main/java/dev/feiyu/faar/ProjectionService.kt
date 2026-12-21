@@ -36,6 +36,8 @@ class ProjectionService:Service() {
   private const val CHANNEL="faar_projection"; private const val PORT=18765
   @Volatile var isRunning=false; private set
   @Volatile var frameSnapshotAvailable=false; private set
+  @Volatile var lastStartupError: String? = null; private set
+  @Volatile var frameSnapshotError: String? = null; private set
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -81,6 +83,8 @@ class ProjectionService:Service() {
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
   if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) { stopSelf(); return START_NOT_STICKY }
   if(isRunning) return START_NOT_STICKY
+  lastStartupError = null
+  frameSnapshotError = null
   try {
    // startForeground() can throw on Android 14+ when mediaProjection
    // foreground-service prerequisites are not satisfied. Keep it inside
@@ -92,6 +96,7 @@ class ProjectionService:Service() {
    val data=if(Build.VERSION.SDK_INT>=33) intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
     else @Suppress("DEPRECATION") (intent?.getParcelableExtra(EXTRA_RESULT_DATA) as? Intent)
    if(data==null || code==0) {
+    lastStartupError = "未收到有效的 Android 屏幕采集授权结果。"
     stopForeground(STOP_FOREGROUND_REMOVE)
     stopSelf()
     return START_NOT_STICKY
@@ -113,6 +118,7 @@ class ProjectionService:Service() {
   } catch(error:Exception) {
    isRunning=false
    frameSnapshotAvailable=false
+   lastStartupError = (error.message ?: error.javaClass.simpleName).take(220)
    running.set(false)
    try { AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
    try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
@@ -125,6 +131,7 @@ class ProjectionService:Service() {
    FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
   } catch(error:Exception) {
    // JPEG snapshots are auxiliary to the primary H.264 stream.
+   frameSnapshotError = (error.message ?: error.javaClass.simpleName).take(200)
    AuditLog.record(this,"帧快照桥接","启动失败",error.message ?: error.javaClass.simpleName)
    null
   }
@@ -237,6 +244,7 @@ class ProjectionService:Service() {
        try {
         frameBridge?.configure(current.outputFormat)
         frameSnapshotAvailable=frameBridge?.decoderReady==true
+        frameSnapshotError=frameBridge?.decoderError
        } catch(error:Exception) {
         if(running.get()) {
          failCaptureSession("输出格式读取失败",error)
