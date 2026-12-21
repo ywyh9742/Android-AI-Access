@@ -1,9 +1,19 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-18 (AI panel separation, paired-agent authorization disclosure, encrypted pairing credentials and provider transport policy)  
-Branch: feature/faar-android-runtime-apk
+Last reviewed: 2026-12-21 (Build #70 实机反馈修复；Buildkite #89 待验证)  
+Branch: fix/android-theme-resource-linking
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
+
+## 实机反馈修复进展（2026-12-21）
+
+- 应用显示标签统一引用 @string/app_name（Android AI Access）；新安装默认采用纯黑 OLED 外观。用户已有的显式外观选择继续保留。
+- 控制中心首页已整合为单一运行状态面板；权限入口移入“更多权限”二级页，AI 操作授权移入独立二级页。运行状态与权限授权不再混列。
+- 圆角容器增加背景轮廓裁切，覆盖控制中心卡片及主界面卡片/按钮。
+- 屏幕采集启动不再立即乐观提示成功：等待服务状态，展示启动异常；画面解码失败会提供具体错误信息。此改动改善诊断与反馈，不等同于已证明目标设备的采集/识屏问题解决。
+- Provider 模型目录在同一连接信息下复用 30 分钟缓存；DeepSeek、Qwen、GLM、Kimi、SiliconFlow、火山方舟、OpenAI 兼容端点、Anthropic 与 Gemini 继续使用对应目录协议。平台专用/未配置端点不虚构模型 ID。
+- 应用版本已调整为 0.2.3（versionCode=5）。Buildkite #89 对应代码提交 5fb7624f53d3b25ec2605898909bf66b2035405e，当前状态为 pending；编译、单测、Lint 和 APK 产物尚未确认。
+- “只允许添加一个模型”仍需确认是全局仅一个模型，还是每个服务商连接仅一个模型；在确认前未改变现有多 Provider 配置行为。
 
 ## Implemented in the Android app
 
@@ -12,13 +22,13 @@ This file separates working code from partial integrations and product proposals
 | Area | Current verified scope | Boundary |
 |---|---|---|
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
-| AI providers | Stored provider profiles and Android Keystore-backed API key storage | Endpoint compatibility varies |
+| AI providers | Stored provider profiles, Android Keystore-backed API key storage and 30-minute per-connection model-catalog cache | Endpoint compatibility varies; one-model-only semantics remain unresolved |
 | AI chat | OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent; 180s overall request deadline; one-time file-content egress approval | Tool calling only when provider supports the matching protocol |
 | AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; provider tool batches run sequentially and model-authored 1–6-step Android DAGs run through the dependency-aware planner | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
 | Gestures | Tap/swipe through AccessibilityService with FAAR gates | Local AI requires per-operation confirmation and user-supplied exact coordinates; paired external clients use a persistent session-wide consent switch, not per-gesture prompts |
-| Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | the optional local bridge can consume the video/frame endpoint; AI chat itself does not receive continuous video |
+| Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint; startup and decoder failures are surfaced to the UI | Decoder/stream readiness and real-device recognition still require Buildkite and physical-device verification |
 | BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation; 15s connect and 12s discovery/read/subscribe deadlines; one GATT operation in flight | Timeouts are audited locally and reset the connection; AI can open the native BLE explorer only after per-action confirmation; scan/connect/read/subscribe remain user-initiated in the Android-native UI; AI analyzes collected samples only after explicit data-sharing consent; no characteristic writes |
 | Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |
 | Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token encrypted by Android Keystore; legacy plaintext tokens migrate in place | Not a LAN service; external-client gestures use explicit session-wide consent |
@@ -51,7 +61,7 @@ The optional external bridge client is separate from the Android APK and is not 
 - .buildkite/pipeline.yml defines Python bridge tests, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug.
 - No Android emulator smoke phase is defined in the current Buildkite pipeline.
 - The repository branch contains no GitHub Actions workflow file for the Android APK. A CircleCI status previously reported that no project configuration was found; this is not a source-code test result.
-- A green Buildkite result for the latest branch head has not been independently confirmed. The current source must therefore remain marked unverified for compilation, lint and APK packaging until that run is available.
+- Buildkite #89 was created for commit 5fb7624f53d3b25ec2605898909bf66b2035405e and is currently pending. The current source remains unverified for compilation, unit tests, lint and APK packaging until the run completes. No physical-device retest has been performed.
 ## Implemented orchestration foundation (2026-12-16)
 
 - `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), a per-step deadline (default 15 seconds, configurable up to 2 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
