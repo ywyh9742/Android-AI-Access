@@ -260,7 +260,8 @@
         "included_files": [
           "BUILD-INFO.txt",
           "SHA256SUMS"
-        ]
+        ],
+        "ci_duration": "3m23s"
       },
       "verification": {
         "build_status": "passed",
@@ -268,7 +269,34 @@
         "install_test": "unknown",
         "runtime_test": "unknown"
       },
-      "notes": "Historical Buildkite #18 usage/build record recovered from the user's prior authenticated build report. Exact full commit SHA, artifact ID, original filename and direct download URL are not present in the recovered record; do not infer them. This record is not Build #14 and does not replace the Build #14 repair archive."
+      "notes": "Recovered from the prior authenticated Buildkite report and conversation history. Build #18 ran against triggering commit 62d92e4, whose commit message is 'docs(release): mark Buildkite #14 APK unable to open'; this is a documentation commit describing the #14 issue, not verified APK source provenance. CI executed androguard-mcp-bridge unittest, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug and passed in 3m23s. No manual install, app launch, screen capture/control or other on-device use result was found. Exact full commit SHA, artifact ID, original filename and direct download URL are not present; do not infer them.",
+      "commit_role": "build-triggering-commit",
+      "commit_message": "docs(release): mark Buildkite #14 APK unable to open",
+      "experiment": {
+        "type": "automated-ci",
+        "result": "passed",
+        "checks": [
+          {
+            "name": "androguard-mcp-bridge unittest",
+            "status": "executed"
+          },
+          {
+            "name": ":app:testDebugUnitTest",
+            "status": "executed"
+          },
+          {
+            "name": ":app:lintDebug",
+            "status": "executed"
+          },
+          {
+            "name": ":app:assembleDebug",
+            "status": "executed"
+          }
+        ],
+        "manual_device_install": "not-found-in-recovered-records",
+        "manual_app_launch": "not-found-in-recovered-records",
+        "screen_capture_or_control_test": "not-found-in-recovered-records"
+      }
     }
   ]
 }
