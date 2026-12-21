@@ -12,6 +12,14 @@ Branch: feature/0.2.5-ui-permissions-chat
 - Removed the “更多权限” entry from lobby and Settings. The AI operation permissions page documents persistent consent switches and the per-action/step confirmations for device reads, screen/UI access, BLE data egress, native controls/DAG, voice, MCP tools and attachments.
 - Core device-control adapters and authorization enforcement were not intentionally changed. The UI is not yet considered delivery-ready until CI passes and the target Android device is tested.
 
+## APK archive automation status (2026-12-22)
+
+- Added `config/.buildkite/archive-buildkite-apks.sh` for historical Buildkite #70/#187. It downloads the exact APK, BUILD-INFO and SHA256SUMS artifacts through the Buildkite REST API, checks the downloaded APK against the Buildkite-recorded digest and both companion files, refuses to overwrite different bytes, then updates the existing manifest and pushes only the requested archive files.
+- Added the pipeline early-exit variable `ARCHIVE_EXISTING_BUILDKITE_BUILDS=70,187`; when set, the job exits before Docker/Gradle, so this is an archive-only operation and does not rebuild or install.
+- Added the 0.2.5 development branch to the existing successful-build GitHub Release + repository mirror condition. Future successful builds on this branch will publish their test APK and mirror the build-numbered binary into `insurance/`.
+- Required one-time Buildkite configuration: secret `BUILDKITE_API_TOKEN` with only `read_artifacts`, alongside the existing `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`. The secret is not stored in Git.
+- **Not yet executed:** historical APK download/verification/commit for #70 and #187; #138 Release mirroring; any device installation. Their manifests remain pending until the actual binary bytes are present and independently verified. No APK binaries were changed by this automation setup.
+
 ## Current 0.2.5 validation
 
 - **APK 归档自动化处理规则（2026-12-22）：** 既有构建并非都需要用户手动上传 APK。Buildkite #138 已由流水线自动发布 APK、`BUILD-INFO.txt` 与 `SHA256SUMS` 到 GitHub Release；历史 #119 也有自动发布记录。处理新构建（包括 #187）时，必须先核对并复用现有 Buildkite 发布/Artifact 转存流程，确认自动发布是否已发生、是否可按既有机制补发或镜像；在完成这项检查前，不得直接要求用户重新下载并上传。GitHub Release asset、Buildkite Artifact 与 Git tree 普通文件是不同存储位置，不能混称为“已入库”；只有确认目标二进制确实缺失且自动通道不可用后，才向用户说明必要的人工步骤。
