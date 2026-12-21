@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜补齐最新构建机器索引并校正分支工作规则** — `release/manifest.json` 增加 Buildkite #109 的来源、Artifact、版本与 SHA-256 记录；`release/INDEX.md` 明确 #109 源码快照尚未归档，Build #70 快照不可替代；`AI-START-HERE.md` 改为按目标分支工作，默认 main。未改 Android 源码、Gradle、APK 或构建流水线；未触发构建（提交使用 `[skip ci]`）；未执行 Android 测试。
+
 - **2026-12-22｜整理归档导航与文件目录说明** — 修正 `release/README.md`、`release/repair-version/README.md` 的 Build #70/#109 状态冲突；移除 `index/README.md` 对不存在的 `trash/` 目录的引用；调整 `index/FILE-CATALOG.md`，明确历史源码快照按构建目录索引，并补入现有 Buildkite 发布脚本。未改 Android 源码、Gradle、版本号、APK 或流水线；文档提交均使用 `[skip ci]`，未触发构建；未执行 Android 测试。提交：`5449c29`、`0feeb75`、`c37dd51`、`8925b39`。
 
 - **2026-12-22｜恢复归档说明并校正历史构建状态** — 撤回错误的 APK 镜像脚本与对应说明/索引改动；恢复原 Buildkite pipeline 和发布入口；统一 `release/README.md`、`release/repair-version/README.md` 中 Build #70/#109 的状态，明确 APK 与源码快照分离。未改 Android 源码、Gradle、版本号或 APK；未触发构建（文档提交使用 `[skip ci]`）；未执行 Android 测试。相关提交：`88cb57c`、`984126b`、`0473db6`、`10d82ee`、`4668978`、`f54c4c1`、`48c9413`、`d68e848`、`5449c29`、`0feeb75`。
