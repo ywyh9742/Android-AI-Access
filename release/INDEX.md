@@ -20,7 +20,7 @@
 ## 下一测试构建候选
 
 - 目标应用版本：0.2.3（versionCode=5），源码分支 fix/android-theme-resource-linking。
-- Buildkite #89 已由分支提交触发，当前状态 pending；构建源码提交 5fb7624f53d3b25ec2605898909bf66b2035405e。
+- Buildkite #96 已由分支提交触发，当前状态 pending；构建源码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165。
 - 在 Buildkite 明确通过并取得 APK Artifact 前，Build #70 仍是最新可确认测试安装包；不得把 #89 记为已完成或提供虚构下载地址。
 
 ## 安装包归档
