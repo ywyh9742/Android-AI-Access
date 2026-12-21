@@ -642,7 +642,9 @@ class FaarControlCenterActivity : Activity() {
                 startActivity(Intent(this, BleExplorerActivity::class.java))
             }
             if (permissionStates.isNotEmpty()) {
-                subsection("原生能力所需授权")
+                panel.addView(label("原生能力所需授权", 11f, accent, true).apply {
+                    setPadding(0, dp(9), 0, dp(3))
+                })
                 permissionStates.forEach { item ->
                     addPanelDataRow(panel, item.capability.title, "需要授权",
                         capabilityDetail(item), false) { openCapabilitySetup(item) }
