@@ -43,7 +43,10 @@ class MainActivity:Activity() {
  private val previewLoop=object:Runnable {
   override fun run() {
    if(!previewActive) return
-   if(ProjectionService.isRunning && previewBusy.compareAndSet(false,true)) {
+   if (ProjectionService.isRunning && !ProjectionService.frameSnapshotAvailable) {
+    previewText.text = ProjectionService.frameSnapshotError?.let { "画面解码失败：$it" }
+     ?: "屏幕视频已启动，正在等待画面解码器输出首帧…"
+   } else if(ProjectionService.isRunning && previewBusy.compareAndSet(false,true)) {
     previewExecutor.execute {
      try {
       val socket=Socket()
@@ -448,6 +451,31 @@ class MainActivity:Activity() {
   AiProvider("gemini","Google AI Studio / Gemini","国际服务","https://generativelanguage.googleapis.com/v1beta","","https://aistudio.google.com/apikey","Gemini generateContent","Google 服务在中国大陆可能无法直接访问；也可手动填写 /v1beta/openai 兼容端点。"),
   AiProvider("custom","自定义 OpenAI 兼容服务","自定义","https://your-endpoint.example/v1","","","OpenAI 兼容","可填写本地模型服务、企业网关或其他兼容端点。")
  )
+ private fun verifyProjectionStartup(attempt:Int=0) {
+  if (isFinishing || isDestroyed) return
+  when {
+   ProjectionService.isRunning -> {
+    if (::statusText.isInitialized) statusText.text = if (ProjectionService.frameSnapshotAvailable) {
+     "屏幕采集与画面解码均已就绪。"
+    } else {
+     ProjectionService.frameSnapshotError?.let { "屏幕视频已运行，但画面解码失败：$it" }
+      ?: "屏幕视频已运行，正在等待画面解码器输出首帧。"
+    }
+    statusTextOrToast("屏幕采集服务已启动")
+   }
+   !ProjectionService.lastStartupError.isNullOrBlank() -> {
+    val detail = ProjectionService.lastStartupError!!
+    if (::statusText.isInitialized) statusText.text = "屏幕采集启动失败：$detail"
+    statusTextOrToast("屏幕采集启动失败：$detail")
+   }
+   attempt < 12 -> mainHandler.postDelayed({ verifyProjectionStartup(attempt + 1) }, 500)
+   else -> {
+    val detail = "服务未能在 6 秒内进入运行状态；请查看本机活动记录中的屏幕采集失败原因。"
+    if (::statusText.isInitialized) statusText.text = detail
+    statusTextOrToast(detail)
+   }
+  }
+ }
  private fun requestScreenCapture() {
   if(ProjectionService.isRunning) {
    statusTextOrToast("屏幕采集已在运行，无需重复授权。")
@@ -668,8 +696,8 @@ class MainActivity:Activity() {
    }
    try {
     startForegroundService(serviceIntent)
-    if(::statusText.isInitialized) statusText.text="屏幕授权已开启，正在启动视频与控制服务…"
-    statusTextOrToast("屏幕采集已启动")
+    if(::statusText.isInitialized) statusText.text="屏幕授权已收到，正在检查采集服务与首帧解码…"
+    verifyProjectionStartup()
    } catch(error:Exception) {
     val detail=error.message?.take(160) ?: error.javaClass.simpleName
     if(::statusText.isInitialized) statusText.text="屏幕采集启动失败：$detail"
