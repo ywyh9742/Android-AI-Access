@@ -90,14 +90,15 @@
 - **初始验证记录**：提交代码时已对照 Manifest 与 `res/values/styles.xml` 确认资源名一致；当时修复后的构建与 APK 尚待执行。
 - **后续验证（Buildkite #14）**：Build #14（Commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`）显示 Passed，耗时 3m 24s；执行 Python bridge 单测、`:app:testDebugUnitTest`、`:app:lintDebug`、`:app:assembleDebug`。APK Artifact `app-debug.apk` 已生成，页面显示 64.5 MB，SHA-256 `af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a9`。固定下载入口登记于 `release/repair-version/build-014/Build-014-app-debug.apk.link.json`；Buildkite Job `01a295de-dcc5-458e-8241-69c9363b21c1`，Artifact `01a295e1-eaff-4206-9645-454e77e0872e`。
 - **验证边界**：CI 构建/单测/Lint 通过；模拟器、Redmi K80 实机、屏幕采集连续帧及 DSH 客户端端到端验证仍待执行。Build #14 是构建编号，不是 Android app version。
-- **状态**：维修版 APK 已产出并登记；设备验收待完成。Build #13（Repair Ledger 记录提交）与 Build #14（Work Log 记录提交）均保留为原始审计记录，不覆盖、不删除。
+- **用户反馈追加（2026-12-21）**：用户报告 Build #14 APK **无法打开**。已将该问题标记为“用户报告、待诊断”；具体设备、失败阶段（安装失败/安装后无法启动）及根因尚未确认。原始 APK Artifact、固定下载链接、SHA-256 和 Buildkite #13/#14 原始修复记录全部保留，不覆盖、不删除。
+- **状态**：CI 构建/单测/Lint 通过，但 APK 可用性未通过用户实际使用反馈；当前不可作为可正常使用的维修版推荐。需要收集设备报错/安装与启动阶段证据后另行定位。
 
 ## 本轮总体验证边界
 
 - Buildkite #14 已执行 Android Gradle 构建、JVM/Robolectric 单测和 Lint，并全部通过。
 - 未执行模拟器测试或 Redmi K80 / Android 16 实机测试。
 - 未验证 H.264 连续帧、JPEG 首帧、配对认证和 DSH 客户端消费。
-- 因此当前状态是**CI 构建/单测/Lint 通过，真实设备与端到端验证未完成**；Build #14 作为维修版 APK 归档，不代表正式版本发布。
+- 因此当前状态是**CI 构建/单测/Lint 通过，但用户反馈 Build #14 APK 无法打开，运行可用性未通过**；真实设备与端到端验证未完成，不得将 Build #14 标记为可用版本。
 
 ## 后续登记要求
 

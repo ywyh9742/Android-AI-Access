@@ -6,6 +6,9 @@
 
 ## 最近记录
 
+- **2026-12-21｜Build #14 使用问题备注** — 用户反馈 Build #14 APK 无法打开；已在维修版 README、Artifact 链接记录、release 索引、manifest、Repair Ledger 中标记为用户报告/不可用待诊断。失败阶段、设备详情和根因尚未确认；原始 Artifact、下载链接、SHA-256 与 #13/#14 修复记录全部保留。未改运行代码，未触发 CI。
+
+
 - **2026-12-21｜R-20261221-006 Build #14 维修版 APK 归档** — 新增 `release/repair-version/build-014/README.md` 与 Artifact 链接 JSON；登记 Buildkite #14 Passed、Job/Artifact ID、构建 Commit、APK SHA-256 和固定下载地址；同步 release 索引/manifest。CI Python bridge 单测、Android 单测、Lint、Debug APK 构建通过；模拟器/Redmi K80 实机未执行。保留 Build #13/#14 原始修复记录。
 
 - **2026-12-21｜R-20261221-006 Manifest 主题资源引用修复** — 修改 `development/android/app/src/main/AndroidManifest.xml`，将不存在的 `@style/Theme.Android AI Access` 改为 `styles.xml` 已定义的 `@style/Theme.FAAR`；根因由 Buildkite #3 的 AAPT 错误确认。源码资源名已交叉核对；修复后构建/APK/测试/Lint/模拟器/实机均待执行。无 APK，未建立维修发行版；Buildkite #3 失败记录保留作审计证据。代码提交：`be80519289a410356e9ac6dd352107948d180728`。详见 `fixes/REPAIR-LEDGER.md`。

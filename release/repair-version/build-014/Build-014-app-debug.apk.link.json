@@ -31,13 +31,25 @@
   },
   "device_verification": {
     "emulator": "pending",
-    "redmi_k80_android_16": "pending",
+    "redmi_k80_android_16": "user_reported_unable_to_open; exact failure stage and cause pending",
     "screen_capture_end_to_end": "pending"
   },
   "notes": [
     "The APK is hosted by Buildkite; this repository stores a stable artifact endpoint, not a binary copy.",
     "The displayed size is rounded; exact byte count was not supplied.",
     "Buildkite build number 14 is not the Android application version.",
-    "Build #13 and #14 records remain preserved in Buildkite history."
-  ]
+    "Build #13 and #14 records remain preserved in Buildkite history.",
+    "User reported that this Build #14 APK cannot be opened. Marked reported unusable pending diagnosis; exact failure stage, device details, and root cause have not been established."
+  ],
+  "runtime_status": "user_reported_unable_to_open",
+  "usability": "reported_unusable_pending_diagnosis",
+  "user_reported_issue": {
+    "status": "reported",
+    "symptom": "Build #14 APK cannot be opened",
+    "report_date": "2026-12-21",
+    "failure_stage": "unknown",
+    "root_cause": "not_diagnosed",
+    "device_details": "not supplied in this report",
+    "note": "Preserve the original artifact URL and checksum for traceability; do not interpret CI Passed as install/launch verification."
+  }
 }

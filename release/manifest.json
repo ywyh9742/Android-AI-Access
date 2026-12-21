@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Traceability manifest for the retained Build #21 starting-point artifact and confirmed repair Build #14 APK.",
+  "description": "Traceability manifest for retained Build #21 starting-point artifact and Build #14 repair APK artifact with user-reported open failure.",
   "groups": [
     {
       "id": "initial-version",
@@ -65,7 +65,7 @@
       "builds": [
         14
       ],
-      "archive_status": "artifact-link-recorded; source APK retained on Buildkite; device verification pending",
+      "archive_status": "artifact-link-retained; user-reported-unable-to-open; diagnosis-pending",
       "files": [
         {
           "id": "faar-bk-14-repair-apk",
@@ -99,15 +99,16 @@
             "release/manifest.json",
             "release/repair-version/build-014/README.md"
           ],
-          "test_status": "CI passed: Python bridge unit tests, Android :app:testDebugUnitTest, :app:lintDebug, :app:assembleDebug",
-          "crash_status": "unconfirmed",
-          "notes": "Buildkite #14 显示 Passed（3m 24s），Artifact app-debug.apk 已生成；SHA-256 按 Buildkite Artifact 列表显示值记录。64.5 MB 为页面显示大小，精确字节数未提供。Build number 14 不是 Android app version。模拟器和 Redmi K80 实机验证仍待执行。",
-          "archive_status": "source-artifact-verified; external-buildkite-artifact",
-          "artifact_state": "finished",
+          "test_status": "CI passed: Python bridge unit tests, Android unit tests, lint, and assembleDebug; user reports APK cannot be opened; install/launch verification unresolved",
+          "crash_status": "user-reported-unable-to-open; root cause unknown",
+          "notes": "Buildkite #14 显示 Passed（3m 24s），Artifact app-debug.apk 已生成；SHA-256 按 Buildkite Artifact 列表显示值记录。64.5 MB 为页面显示大小，精确字节数未提供。Build number 14 不是 Android app version。模拟器和 Redmi K80 实机验证仍待执行。 USER REPORT (2026-12-21): APK cannot be opened. Failure stage/device details/root cause not yet confirmed. Keep artifact link for audit only; do not treat as usable/accepted release.",
+          "archive_status": "source-artifact-retained; usability-failure-reported; diagnosis-pending",
+          "artifact_state": "finished-artifact; runtime-usability-unconfirmed",
           "lookup_record": "release/repair-version/build-014/Build-014-app-debug.apk.link.json",
           "related_to": [
             "fixes/REPAIR-LEDGER.md#R-20261221-006",
-            "91086cbaa0dbc66c9d3554119e405058fc47f35e"
+            "91086cbaa0dbc66c9d3554119e405058fc47f35e",
+            "user-report:Build-014-cannot-open-2026-12-21"
           ]
         }
       ]
