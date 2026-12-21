@@ -12,7 +12,7 @@ This file separates working code from partial integrations and product proposals
 - 圆角容器增加背景轮廓裁切，覆盖控制中心卡片及主界面卡片/按钮。
 - 屏幕采集启动不再立即乐观提示成功：等待服务状态，展示启动异常；画面解码失败会提供具体错误信息。此改动改善诊断与反馈，不等同于已证明目标设备的采集/识屏问题解决。
 - Provider 模型目录按服务商连接持久缓存 24 小时，支持分页读取（最多 20 页/1,000 个模型，超过上限明确报错，不静默截断）；添加提供商时一次性导入该目录中的全部模型，刷新时合并新增模型并去重，保留已有选择；旧版单模型设置会迁移为列表。百度千帆的专用目录/鉴权接口尚未适配，不会被误报为已完成自动导入。
-- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。此前 Buildkite #100 对应旧代码候选，不能代表本次完整目录批量导入改动；本次代码改动触发 Buildkite #101（失败）、#102/#103（最近核验仍 pending）；最新模型目录刷新逻辑提交 `fcc2fe1` 对应 Buildkite #109（最近核验为 scheduled）；此前文档同步 Buildkite #108 仍待完成。构建、单测、Lint 和 APK 产物均未据此宣称通过。
+- 应用测试候选为 versionName=0.2.3、versionCode=6。Buildkite #96（versionCode=5）失败；因其 APK 产物是否已上传未核实，保留该编号不复用。此前 Buildkite #100 对应旧代码候选，不能代表本次完整目录批量导入改动；本次代码改动触发 Buildkite #101/#102（失败，具体原因尚未从日志核实）、#103（最近核验仍 pending）；最新模型目录刷新逻辑提交 `fcc2fe1` 对应 Buildkite #109（最近核验为 scheduled）；此前文档同步 Buildkite #108 仍待完成。构建、单测、Lint 和 APK 产物均未据此宣称通过。
 
 ## Implemented in the Android app
 
