@@ -17,6 +17,10 @@ Build #187（0.2.5 / code 8）已通过完整 CI，APK 为 64.5 MB：[Buildkite 
 
 每个构建配套 `Build-NNN-manifest.json`。只有 APK 字节写入 Git tree 并完成 SHA-256 与 Git blob SHA 校验后，才可标记为 archived。Release 附件和 Buildkite Artifact 均不等于本目录中的普通文件。
 
+## APK 自动发布与转存规则
+
+不要默认要求用户手动下载并上传 APK。历史 Buildkite #138 已通过现有流水线自动发布 APK、`BUILD-INFO.txt` 与 `SHA256SUMS` 到 GitHub Release；历史 #119 也存在自动发布记录。处理新构建（如 #187）时，应先核对该构建的自动发布状态，并检查现有流水线能否复用发布或转存机制；只有确认自动通道不可用且二进制确实缺失后，才向用户提出人工上传。注意：Buildkite Artifact、GitHub Release asset 和本目录/Git tree 普通文件是三个不同位置，必须分别记录，不能把 Release 上传误记为普通文件已入库。
+
 ## 无重编译镜像
 
 Build #138 的镜像脚本：`config/.buildkite/mirror-github-release-apk.sh`。在 Buildkite 的 `android-ai-access` Pipeline 中，选择分支 `fix/android-theme-resource-linking`，新建一次 Build 并设置环境变量 `MIRROR_EXISTING_RELEASE_TAG=v0.2.3-test`。该分支只下载已发布 APK、核验 `BUILD-INFO.txt` 与 `SHA256SUMS`、提交到本目录；会在 Docker/Gradle 之前退出，不会重新编译。镜像提交带 `[skip ci]`，不会再次触发构建。
