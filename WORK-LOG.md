@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜修复 0.2.5 未知副作用后的计划派发** — Buildkite #186 的 123 项 Android 单测中，`unknownSideEffectOutcomeStopsUnrelatedPlanBranches` 失败：计划执行器把同一就绪波次整体交给批处理器，首个控制任务结果未知后，后续未派发任务被记为取消结果而非计划阻断。改为逐个派发就绪任务，遇到 `outcomeUnknown` 立即停止并将所有未派发任务登记为阻断；未修改测试断言。Build #186 仍为失败；修复后 CI 尚未运行。提交：`92660c3390a3655ea8e76cc92121ae3cf15daa91`。
+
 - **2026-12-22｜修正 0.2.5 材质描述测试断言** — Buildkite #182 已执行 123 个 Android 单元测试，其中仅 `everyThemeExplainsItsRestoredBuild18MaterialTreatment` 失败；根因是测试断言使用“陶土暖调”，而 `FaarAppearance.styleDescription()` 的实际文案为“暖陶渐层”。仅修正 `FaarAppearanceStyleTest.kt` 的断言，不改生产代码；待重新运行 CI 验证。
 
 - **2026-12-22｜按 Build #18 UI 基准制作 0.2.4 测试候选** — 在 `fix/android-theme-resource-linking` 上恢复 Build #18 的统一视觉系统（统一画布/卡片/16dp 圆角，仅保留强调色差异），背景色轻微柔化，卡片描边降为低对比细线；保留文本对比度保护并补充默认主题、文字可读性和描边测试。应用版本升至 `0.2.4`（`versionCode=7`）；Buildkite 成功后自动发布 `v0.2.4-test` 并镜像 APK 到 `insurance/`。CI 尚待本次提交触发；未进行实机验收。
