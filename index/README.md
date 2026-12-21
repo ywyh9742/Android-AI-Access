@@ -30,6 +30,7 @@
 | 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](../release/INDEX.md) |
+| 不可变历史源码快照 | [release/source-code/README.md](../release/source-code/README.md) |
 | 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
 | 当前文件导航 | [完整文件目录](FILE-CATALOG.md) |
 | 配置速查 | [CONFIGURATION-INDEX.md](history/docs/CONFIGURATION-INDEX.md) |
@@ -46,7 +47,6 @@
 | `index/` | 项目导航、架构、实现状态和管理文档 |
 | `insurance/` | 已归档的重要二进制产物及校验材料 |
 | `release/` | 构建来源记录、版本清单和溯源资料 |
-| `trash/` | 暂存保留区，不自动视为可删除内容 |
 
 **工具归类已完成：** Python APK 分析 MCP 服务位于 `tools/android-analysis/androguard-mcp-bridge/`；Node.js 外部客户端位于 `tools/client-integrations/faar-local-client.mjs`。
 
