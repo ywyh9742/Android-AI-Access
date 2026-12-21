@@ -599,7 +599,7 @@ class MainActivity:Activity() {
     }
    }
   }
-   if(p.protocol.contains("OpenAI 兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") {
+   if(p.protocol.contains("兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") {
     card {
      addView(label("模型发现",15f,primary,true))
      addView(label("读取服务商完整模型目录并缓存 30 分钟。每次选择并添加一个模型；可重复操作，逐个加入聊天列表。",12f,muted))
