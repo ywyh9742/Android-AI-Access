@@ -60,7 +60,7 @@ The optional external bridge client is separate from the Android APK and is not 
 - .buildkite/pipeline.yml defines Python bridge tests, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug.
 - No Android emulator smoke phase is defined in the current Buildkite pipeline.
 - The repository branch contains no GitHub Actions workflow file for the Android APK. A CircleCI status previously reported that no project configuration was found; this is not a source-code test result.
-- Buildkite #96 for commit 2d620b7dbc4a0edb37f30af1bb6aa009055c6165 failed after 3m22s. The current candidate is Buildkite #98 on the updated branch head; build, unit tests, lint and APK packaging remain unverified until that run completes. The current source remains unverified for compilation, unit tests, lint and APK packaging until the run completes. No physical-device retest has been performed.
+- Buildkite #96 for commit 2d620b7dbc4a0edb37f30af1bb6aa009055c6165 failed after 3m22s. The current candidate is Buildkite #100 for source commit 1b30b44475fffd667f66db24a34b2e6c29cafcdb; build, unit tests, lint and APK packaging remain unverified until that run completes. No physical-device retest has been performed.
 ## Implemented orchestration foundation (2026-12-16)
 
 - `CapabilityTaskEngine` adds a deterministic execution loop above the native bus: bounded plans (default 20 steps), unique step IDs, an immutable snapshot of caller-owned plan collections before approval, a task deadline (maximum 5 minutes), a per-step deadline (default 15 seconds, configurable up to 2 minutes), cooperative cancellation, exact per-invocation approval requests, stop-on-failure behavior and optional caller-supplied postcondition verification.
