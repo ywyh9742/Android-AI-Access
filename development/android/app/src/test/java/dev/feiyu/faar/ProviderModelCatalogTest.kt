@@ -67,6 +67,13 @@ class ProviderModelCatalogTest {
         assertEquals(true, differentCredential.stale)
     }
 
+    @Test fun rejectsCatalogPagesAboveTheSafeModelLimitInsteadOfTruncating() {
+        val entries = (0..1_000).joinToString(",") { index -> """{"id":"model-$index"}""" }
+        assertThrows(IllegalArgumentException::class.java) {
+            ProviderModelCatalog.parseModelIds("""{"data":[$entries]}""")
+        }
+    }
+
     @Test fun rejectsOversizedOrMalformedCatalogs() {
         assertThrows(IllegalArgumentException::class.java) {
             ProviderModelCatalog.parseModelIds(" ".repeat(256 * 1024 + 1))
