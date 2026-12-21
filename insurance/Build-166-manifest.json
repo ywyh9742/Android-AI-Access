@@ -1,0 +1,33 @@
+{
+  "archive": "Build #166",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 166,
+    "build_id": "01a299b9-e369-464a-825b-63f3459dc09e",
+    "branch": "fix/android-theme-resource-linking",
+    "commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871",
+    "original_filename": "app-debug.apk"
+  },
+  "release": {
+    "tag": "v0.2.4-test",
+    "url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.4-test",
+    "asset_id": 917144310
+  },
+  "file": {
+    "filename": "Build-166-app-debug.apk",
+    "repository_path": "insurance/Build-166-app-debug.apk",
+    "size_bytes": 67626608,
+    "sha256": "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb",
+    "git_blob_sha": "51f6c5ec57ac7e8ab8e7f10883b85faaf01eff9b",
+    "mirror_status": "archived"
+  },
+  "verification": {
+    "release_asset_download": "passed",
+    "sha256_match": "passed",
+    "build_info_match": "passed",
+    "repository_commit": "recorded_in_containing_git_commit"
+  },
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/fix/android-theme-resource-linking/insurance/Build-166-app-debug.apk"
+}
