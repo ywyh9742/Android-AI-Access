@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜明确历史 APK 补档范围并补齐索引说明** — 核对 `insurance/` 当前目录：Build #21 APK 与 manifest 已存在；Build #70、#109 缺少 APK 二进制，#119 需从误建 Release 资产镜像。更新 `insurance/README.md` 与 `release/INDEX.md`，明确历史目标、来源和“取回并校验后才算完成”的规则；Build #67 及其他未确认成功产物的运行不冒充可归档版本。Buildkite #121 仍 pending，历史 APK 实际入库及误建 Release/tag 删除待流水线执行。提交：`a7af0bc`、`8bb1b7e`。
+
 - **2026-12-22｜改为 APK 入库并处理误建 Release** — 新增 `config/.buildkite/upload-github-apk.sh`，Buildkite 成功构建后将 APK 与 SHA-256/来源 manifest 上传到 `insurance/`；尝试补档 Build #70、#109，并先镜像 Build #119 APK，再删除误建的 `v0.2.3-test` Release 与 tag。`pipeline.yml` 已切换到新脚本；旧发布脚本改为兼容转发，不再创建 Release。更新 `insurance/README.md`、`release/INDEX.md`、`release/README.md`、`release/manifest.json` 和 `index/FILE-CATALOG.md`。当前仅完成配置提交；Buildkite 构建、历史 Artifact 下载、APK 入库和 Release 删除均待下一次成功流水线实测。另修正上传脚本的认证参数展开与索引 Build 编号；相关提交：`2a4ef0e`、`7bb5fc2`、`876950f`、`9d2344a`、`ac8a237`、`0c63305`、`c73ec9e`、`47d084d`、`1479d1c`、`4635d64`。最后提交将触发新一轮 Buildkite 验证。
 
 - **2026-12-21｜Buildkite #109 测试版构建通过并归档** — `versionName=0.2.3`、`versionCode=6` 正式登记为当前测试版；Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`）3 分 59 秒 Passed，Python 分析桥单测、Android JVM 单测、Lint、Debug APK 组装全部通过；64.5 MB APK Artifact 已上传，SHA-256 `26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。尚待目标设备安装实测；不标记为正式版。下载入口见 `release/INDEX.md`。源码提交：`fcc2fe1`；发布索引提交：`5c6ec79`；实现状态提交：`ae16f58`。
