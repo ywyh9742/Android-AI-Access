@@ -274,7 +274,7 @@ class FaarControlCenterActivity : Activity() {
         brand.addView(label("Android AI Access", 20f, white, true))
         brand.addView(label("ANDROID DEVICE RUNTIME", 9f, muted, true))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(label(when (page) { "native" -> "NATIVE"; "ai" -> "AI CONNECTION"; "chat" -> "AI CHAT"; "settings" -> "PREFERENCES"; "permissions" -> "MORE PERMISSIONS"; "ai_permissions" -> "AI PERMISSIONS"; else -> "DEVICE READY" }, 9f, accent, true))
+        header.addView(label(when (page) { "native" -> "NATIVE"; "ai" -> "AI CONNECTION"; "chat" -> "AI CHAT"; "settings" -> "PREFERENCES"; "permissions" -> "CONFIGURATION"; "ai_permissions" -> "AI PERMISSIONS"; else -> "DEVICE READY" }, 9f, accent, true))
         shell.addView(header)
 
         val scroll = ScrollView(this).apply { clipToPadding = false; isFillViewport = true }
@@ -408,11 +408,56 @@ class FaarControlCenterActivity : Activity() {
         card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
             startActivity(Intent(this, CollaborationActivity::class.java))
         }
-        card("AI 聊天", if (hasAi()) "打开 FAAR 智能助手，与当前模型继续对话。" else "先配置模型服务，再开始 AI 对话。") {
-            if (hasAi()) startActivity(Intent(this, AiChatActivity::class.java))
-            else { page = "ai"; render() }
-        }
+        aiChatLobbyPanel()
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
+    }
+
+    private fun aiChatLobbyPanel() {
+        section("AI 聊天", "在大厅直接输入消息；打开完整聊天时会保留这段草稿。")
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 18, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
+        }
+        panel.addView(label(if (hasAi()) "当前模型已配置" else "还没有可用模型",
+            12f, if (hasAi()) green else accent, true))
+        panel.addView(label(
+            if (hasAi()) "写下你想问 FAAR 的内容，进入聊天后即可继续发送。"
+            else "先添加模型服务，配置完成后就能在这里开始对话。",
+            11f, muted
+        ))
+        val draft = EditText(this).apply {
+            hint = "输入消息…"
+            textSize = 14f
+            minLines = 2
+            maxLines = 4
+            setTextColor(white)
+            setHintTextColor(muted)
+            setPadding(dp(11), dp(9), dp(11), dp(9))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 12, accent)
+        }
+        panel.addView(draft, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
+        val openChat = Button(this).apply {
+            text = if (hasAi()) "进入 AI 聊天" else "配置模型服务"
+            isAllCaps = false
+            setTextColor(FaarAppearance.contentColorFor(accent))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            setOnClickListener {
+                if (!hasAi()) {
+                    page = "ai"
+                    render()
+                } else {
+                    val message = draft.text.toString().trim()
+                    startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java)
+                        .putExtra("draft_prompt", message))
+                }
+            }
+        }
+        panel.addView(openChat, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        content.addView(panel, itemParams())
     }
 
     private fun nativePanel() {
