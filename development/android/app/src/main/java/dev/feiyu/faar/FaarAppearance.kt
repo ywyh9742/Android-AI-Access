@@ -271,6 +271,19 @@ object FaarAppearance {
         dark: Boolean
     ): Drawable = nativeSurfaceDrawable(context, style.family, fill, accent, radiusDp, dark)
 
+    internal fun cardStrokeWidthPx(context: Context): Int =
+        (0.5f * context.resources.displayMetrics.density).toInt().coerceAtLeast(1)
+
+    internal fun cardEdgeColor(fill: Int, dark: Boolean): Int {
+        val target = if (dark) Color.WHITE else Color.BLACK
+        val amount = if (dark) 0.08f else 0.035f
+        return Color.rgb(
+            (Color.red(fill) * (1f - amount) + Color.red(target) * amount).toInt(),
+            (Color.green(fill) * (1f - amount) + Color.green(target) * amount).toInt(),
+            (Color.blue(fill) * (1f - amount) + Color.blue(target) * amount).toInt()
+        )
+    }
+
     private fun nativeSurfaceDrawable(context: Context, family: String, fill: Int, accent: Int, radiusDp: Int, dark: Boolean): Drawable {
         val density = context.resources.displayMetrics.density
         fun blend(a: Int, b: Int, amount: Float): Int {
@@ -309,11 +322,10 @@ object FaarAppearance {
                 "retro" -> blend(accent, Color.BLACK, if (dark) 0.08f else 0.20f)
                 "clay" -> blend(accent, fill, 0.56f)
                 "oled" -> blend(Color.WHITE, fill, if (dark) 0.30f else 0.18f)
-                else -> blend(fill, if (dark) Color.WHITE else Color.BLACK, if (dark) 0.08f else 0.035f)
+                else -> cardEdgeColor(fill, dark)
             }
             // A hairline close to the card fill keeps the radius from becoming a visual frame.
-            val strokeDp = 0.5f
-            setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
+            setStroke(cardStrokeWidthPx(context), edge)
         }
         // Keep the real base fill inspectable so contrast correction sees the control's
         // actual color instead of inheriting the page canvas behind a gradient.
