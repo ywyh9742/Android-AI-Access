@@ -605,8 +605,7 @@ class MainActivity:Activity() {
   statusTextOrToast("正在读取 "+p.name+" 的完整模型目录…")
   Thread({
    try {
-    val cached=ProviderModelCatalog.cached(this,p.id,endpoint,effectiveKey)
-    val catalog=cached?.takeUnless { it.stale } ?: ProviderModelCatalog.refreshCached(
+    val catalog=ProviderModelCatalog.refreshCached(
      this,p.id,endpoint,effectiveKey
     ) {
      when(p.id) {
