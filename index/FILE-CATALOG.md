@@ -264,3 +264,116 @@
 ### 仓库根目录（持续维护记录）
 
 - `WORK-LOG.md` — 追加式工作日志；记录每次仓库工作的目标、改动路径、验证结果、待办风险和提交号，供后续 AI 无上下文接手。
+
+
+### release/source-code（不可变源码快照）
+
+以下文件均属于历史归档，不是当前开发目录；Build #14 Android 工程快照共 100 个文件，另含归档说明文件。
+
+- `release/source-code/README.md` — 源码快照归档导航。
+- `release/source-code/initial-version/build-021/README.md` — Build #21 原始源码快照的待核验说明。
+- `release/source-code/repair-version/build-014/README.md` — Build #14 不可变源码快照的归档说明。
+- `release/source-code/repair-version/build-014/development/android/BUILDING.md` — Build #14 不可变 Android 工程快照文件；保持原路径用于版本追溯。
+- `release/source-code/repair-version/build-014/development/android/PROTOCOL.md` — Build #14 不可变 Android 工程快照文件；保持原路径用于版本追溯。
+- `release/source-code/repair-version/build-014/development/android/README.md` — Build #14 不可变源码快照的归档说明。
+- `release/source-code/repair-version/build-014/development/android/STRUCTURE.md` — Build #14 不可变 Android 工程快照文件；保持原路径用于版本追溯。
+- `release/source-code/repair-version/build-014/development/android/UI_ASSET_SOURCING.md` — Build #14 不可变 Android 工程快照文件；保持原路径用于版本追溯。
+- `release/source-code/repair-version/build-014/development/android/app/build.gradle.kts` — Build #14 不可变快照中的 Gradle 构建配置。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/AiChatUiSmokeTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/AiToolRuntimePolicyTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/BleSessionControllerTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/BridgeServerLifecycleTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/ChatHistoryStoreTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationEvidenceTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationSessionStoreTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/FileIntakeBatchPolicyTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/androidTest/java/dev/feiyu/faar/PairingStoreTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/AndroidManifest.xml` — Build #14 不可变快照中的 Android Manifest。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiImagePayloadBuilder.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiProviderHttpClient.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiProviderPolicy.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiRequestFailureClassifier.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiRuntimeContext.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AiToolSchemas.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AndroidInteractionAdapter.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/ApkStaticAnalyzer.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/AuditLog.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/BleExplorerActivity.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/BleProtocolAnalyzer.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/BleSessionController.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/BlueSharkEvidenceAnalyzer.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/BluetoothCapabilityAdapter.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/BridgeServer.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/CapabilityHub.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/CapabilityPlanEngine.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/CapabilityTaskEngine.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/ChatHistoryStore.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/CollaborationEvidence.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/CollaborationSessionStore.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/ExtensionTrustPolicy.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FileIntakeReader.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/FrameSnapshotBridge.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/GeminiApi.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/GestureRequestPolicy.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorStore.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/McpHttpClient.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/NativeCapabilityBus.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/NativeCapabilityRuntime.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/PairedAutomationPolicy.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputAdapter.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputEngine.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/drawable/faar_hero_art.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/drawable/faar_icon_foreground.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/drawable/faar_icon_monochrome.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/values/colors.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/values/strings.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/values/styles.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/xml/data_extraction_rules.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/xml/faar_accessibility_service.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/main/res/xml/network_security_config.xml` — Build #14 不可变快照中的 Android 资源文件。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/AiRequestFailureClassifierTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/AiToolSchemasTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/ApkStaticAnalyzerTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/AuditLogTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/BleProtocolAnalyzerTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/BlueSharkEvidenceAnalyzerTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/CapabilityPlanEngineTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/CapabilityTaskEngineTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/ExtensionTrustPolicyTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/GeminiApiTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/GestureRequestPolicyTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/McpHttpClientTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/NativeCapabilityBusTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/PairedAutomationPolicyTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/app/src/test/java/dev/feiyu/faar/ProviderModelCatalogTest.kt` — Build #14 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
+- `release/source-code/repair-version/build-014/development/android/build.gradle.kts` — Build #14 不可变快照中的 Gradle 构建配置。
+- `release/source-code/repair-version/build-014/development/android/ci/run-emulator-smoke.sh` — Build #14 不可变快照中的构建/验证脚本。
+- `release/source-code/repair-version/build-014/development/android/ci/run-local-validation.sh` — Build #14 不可变快照中的构建/验证脚本。
+- `release/source-code/repair-version/build-014/development/android/gradle.properties` — Build #14 不可变快照中的 Gradle 配置。
+- `release/source-code/repair-version/build-014/development/android/gradle/wrapper/gradle-wrapper.properties` — Build #14 不可变快照中的 Gradle 配置。
+- `release/source-code/repair-version/build-014/development/android/gradlew` — Build #14 不可变 Android 工程快照文件；保持原路径用于版本追溯。
+- `release/source-code/repair-version/build-014/development/android/settings.gradle.kts` — Build #14 不可变快照中的 Gradle 构建配置。
+
+### 仓库根目录资源
+
+- `wechat-pay.png` — 根 README 使用的自愿支持收款二维码图片资源。
