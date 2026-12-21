@@ -9,7 +9,8 @@
 - 应用版本：`0.2.2`（`versionCode=4`）。Buildkite 编号 `70` 不代表应用版本号。
 - APK：Buildkite Artifact 已完成，Buildkite 页面显示 SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`；本地重新下载、复算及写入 `insurance/` 尚待完成。详见 [Build #70 APK 来源记录](repair-version/Build-070-app-debug.apk.link.json) 与 [完整性记录](../insurance/Build-070-manifest.json)。
 - 源码快照：已按构建提交归档 100 个 `development/android/` 文件，见 [Build #70 源码快照](source-code/repair-version/build-070/)。
-- 设备安装与启动：**pending**；CI 成功不等于实机验证。
+- 设备安装与启动：**已通过用户实测**，应用可打开且本轮未观察到闪退；屏幕识别、UI 和权限/模型接入问题仍待修复，详见 [Build #70 实机反馈](../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。
+- **长期保存的安装包定位地址：** [Buildkite Artifact 页面](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b)；[稳定 Artifact 查询 API](https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts)。这是稳定定位入口，不是永久免登录直链；Artifact 保留策略及访问权限仍适用。
 
 ### 较早的测试运行
 

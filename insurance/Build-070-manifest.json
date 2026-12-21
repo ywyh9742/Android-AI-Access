@@ -46,9 +46,19 @@
     "android_unit_tests": "passed as part of Buildkite #70 pipeline",
     "lint": "passed as part of Buildkite #70 pipeline",
     "debug_apk_assembly": "passed as part of Buildkite #70 pipeline",
-    "device_installation": "pending",
-    "device_startup": "pending",
-    "local_apk_sha256_recalculation": "pending"
+    "device_installation": "passed (user-reported 2026-12-21)",
+    "device_startup": "passed (user-reported; app opened successfully)",
+    "local_apk_sha256_recalculation": "pending",
+    "crash_status": "no crash observed in the reported test",
+    "field_test_record": "fixes/DEVICE-FIELD-TEST-2026-12-21.md"
   },
-  "note": "This is the provenance/integrity record, not the APK binary. The APK has not been mirrored into insurance/ because the authenticated Buildkite artifact bytes were unavailable to this session."
+  "note": "Build #70 APK binary is not mirrored into insurance/ because authenticated artifact bytes were unavailable to this repository session. The user has since confirmed that the installed APK opens without crashing. Functional/UI issues and follow-up requirements are recorded in fixes/DEVICE-FIELD-TEST-2026-12-21.md. The artifact page and API locator are stable lookup addresses, not permanent direct-download guarantees.",
+  "install_address": {
+    "type": "stable Buildkite artifact locator (not a permanent direct-download URL)",
+    "artifact_page_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts",
+    "specific_artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "access_requirements": "Buildkite login/API authorization; subject to artifact retention and access policy",
+    "temporary_signed_download_url_saved": false
+  }
 }

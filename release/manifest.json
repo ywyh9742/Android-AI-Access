@@ -99,9 +99,12 @@
             "insurance/Build-070-manifest.json"
           ],
           "test_status": "passed",
-          "device_test_status": "pending",
-          "crash_status": "unconfirmed",
-          "notes": "Artifact 已在 Buildkite 列表中确认 finished；页面显示摘要已记录。APK 本地下载、精确字节数和 SHA-256 复算、insurance/ 二进制镜像待完成。"
+          "device_test_status": "installed_and_launched; no_crash_observed (user-reported, 2026-12-21)",
+          "crash_status": "no_crash_observed_in_reported_test",
+          "notes": "Buildkite #70 Artifact finished; user reports APK installed and app launched without crash. App name, rounded UI overflow, unusable screen recognition/error panels, compressed readiness panels, permission navigation and model-catalog UX remain open. APK binary mirror, exact byte count and local SHA-256 recalculation remain pending.",
+          "field_test_record": "fixes/DEVICE-FIELD-TEST-2026-12-21.md",
+          "stable_install_page_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
+          "stable_artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts"
         }
       ]
     }
@@ -320,7 +323,7 @@
     "verified_from": "Buildkite artifact records: Build #21 retained authenticated lookup evidence; Build #70 artifact IDs and displayed checksums supplied from its completed build page.",
     "verified_at": "2026-12-21",
     "download_urls_saved": false,
-    "reason": "Build #21 and #70 each have retained artifact identity records. Build #70 APK binary is not yet mirrored locally; device verification remains pending."
+    "reason": "Build #21 and #70 have retained artifact identity records. Build #70 APK binary is not yet mirrored into insurance/ and local digest recalculation remains pending; user has confirmed installation and successful startup without a crash, while functional UI issues are documented in fixes/DEVICE-FIELD-TEST-2026-12-21.md."
   },
   "source_archives": [
     {
