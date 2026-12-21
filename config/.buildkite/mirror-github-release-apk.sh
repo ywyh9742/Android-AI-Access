@@ -90,7 +90,7 @@ else
   cp "$tmp/app.apk" "$APK_PATH"
 fi
 
-SIZE="$(wc -c < "$APK_PATH" | tr -d ' ')"
+SIZE="$(wc -c < "$APK_PATH" | tr -d '\n')"
 BLOB_SHA="$(git hash-object "$APK_PATH")"
 python3 - "$MANIFEST_PATH" "$REPO" "$TAG" "$BUILD_NUMBER" "$BUILD_ID" "$SOURCE_BRANCH" "$SOURCE_COMMIT" "$APK_NAME" "$APK_PATH" "$SIZE" "$ACTUAL" "$BLOB_SHA" "$APK_ASSET_ID" <<'PY'
 import json,sys
