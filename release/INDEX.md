@@ -2,6 +2,8 @@
 
 ## 最新成功测试候选：Buildkite #187（0.2.5）
 
+> **APK 转存处理规则：** 不要默认要求用户手动上传。历史构建 #138 已由 Buildkite 流水线自动发布 APK、`BUILD-INFO.txt`、`SHA256SUMS` 至 GitHub Release（历史 #119 亦有自动发布记录）。新构建归档前，先检查现有流水线是否已自动发布，以及能否复用既有发布/转存流程；只有确认自动通道无法完成且目标二进制确实缺失，才提出人工上传。Release asset / Buildkite Artifact 不等于 Git tree 普通文件，索引必须分别标明状态。
+
 - <badge>passed</badge> **Buildkite #187**：Python 分析桥单测、Android 单测、Lint、Debug APK 组装全部通过；耗时 4 分 07 秒。[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/187)。
 - 应用版本：`0.2.5`（`versionCode=8`）；分支 `feature/0.2.5-ui-permissions-chat`；提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`。这是 CI 通过的测试候选，尚非正式发布。
 - APK Artifact：64.5 MB，[Buildkite 下载入口](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)。Buildkite 页面显示摘要 `92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`；本地 SHA-256 尚未独立复算。
