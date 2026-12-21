@@ -16,6 +16,13 @@
 
 - Buildkite #67：同一资源修复提交的较早 CI 运行；后续 #70 已在最终登记提交 `4a4cfb6` 上通过。保留 [Build #67 构建记录](https://buildkite.com/ywyh9742/android-ai-access/builds/67) 作为历史运行，不作为当前归档版本。
 
+
+## 下一测试构建候选
+
+- 目标应用版本：0.2.3（versionCode=5），源码分支 fix/android-theme-resource-linking。
+- Buildkite #89 已由分支提交触发，当前状态 pending；构建源码提交 5fb7624f53d3b25ec2605898909bf66b2035405e。
+- 在 Buildkite 明确通过并取得 APK Artifact 前，Build #70 仍是最新可确认测试安装包；不得把 #89 记为已完成或提供虚构下载地址。
+
 ## 安装包归档
 
 - 初始版本 Build #21：Artifact 记录 [Build-021-app-debug.apk.link.json](initial-version/Build-021-app-debug.apk.link.json)
