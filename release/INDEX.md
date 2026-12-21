@@ -11,7 +11,7 @@
 
 ## 历史构建与使用记录
 
-- 历史使用记录 Buildkite #18：**Passed**；来源提交短号 `62d92e4`；Debug APK 约 64.5 MB；SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`。构建同时包含 `BUILD-INFO.txt`、`SHA256SUMS`。该记录用于补全历史使用/构建追溯，不代表当前 main 的新构建，也不替代 Build #14 维修版本。
+- Buildkite #18 实验记录：**Passed**，耗时 **3m23s**；关联提交 `62d92e4`（提交说明为“Buildkite #14 APK unable to open”，属于记录 #14 APK 无法打开的文档提交，不应当作 #18 APK 源码版本）。CI 实际执行：`androguard-mcp-bridge` unittest、`:app:testDebugUnitTest`、`:app:lintDebug`、`:app:assembleDebug`。产物 Debug APK 约 64.5 MB，SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`，并含 `BUILD-INFO.txt`、`SHA256SUMS`。目前找回的是自动化构建/测试记录；没有证据证明该 APK 曾被人工安装、打开或完成实机操作测试。
 
 ## 源码归档
 
