@@ -20,9 +20,9 @@
           "filename": "Build-021-app-debug.apk.link.json",
           "extension": ".json",
           "media_type": "application/json",
-          "size_bytes": 67593852,
+          "size_bytes": 2279,
           "sha256": null,
-          "git_blob_sha": null,
+          "git_blob_sha": "2811cc7cdab721217fa940dd731097a9cc0b2cbb",
           "source": {
             "platform": "Buildkite",
             "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
@@ -47,14 +47,16 @@
           ],
           "test_status": "unknown",
           "crash_status": "unconfirmed",
-          "notes": "唯一匹配 app-debug.apk；字节数 67593852；Artifact 01a2870f-cb31-455c-8df0-8b5f7dd7f56c；Job 01a2870c-9ffc-4f43-abaf-0c8453038e5c；Buildkite SHA-1 0ac24dfe0747d94d9ab49e947d86acf25ba78678。 APK 本体已另存于 insurance/Build-021-app-debug.apk；SHA-256 fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb。",
+          "notes": "本条 path 指向 2,279-byte JSON 查询元数据文件（Git blob SHA 2811cc7cdab721217fa940dd731097a9cc0b2cbb），不是 APK 本体。被引用的 Build #21 APK 位于 insurance/Build-021-app-debug.apk，大小 67,593,852 bytes，SHA-256 fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb；详情见 insurance/Build-021-manifest.json。",
           "archive_status": "source-artifact-verified; binary-mirrored",
           "artifact_state": "finished",
           "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json",
           "related_to": [
             "insurance/Build-021-app-debug.apk",
             "insurance/Build-021-manifest.json"
-          ]
+          ],
+          "artifact_size_bytes": 67593852,
+          "artifact_sha256": "fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb"
         }
       ]
     }
