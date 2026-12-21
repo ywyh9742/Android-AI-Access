@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-21 (Buildkite #109 passed; 0.2.3 test APK uploaded)  
+Last reviewed: 2026-12-21 (Buildkite #138 passed; 0.2.3 test APK uploaded)  
 Branch: fix/android-theme-resource-linking
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -12,7 +12,7 @@ This file separates working code from partial integrations and product proposals
 - 圆角容器增加背景轮廓裁切，覆盖控制中心卡片及主界面卡片/按钮。
 - 屏幕采集启动不再立即乐观提示成功：等待服务状态，展示启动异常；画面解码失败会提供具体错误信息。此改动改善诊断与反馈，不等同于已证明目标设备的采集/识屏问题解决。
 - Provider 模型目录按服务商连接持久缓存 24 小时，支持分页读取（最多 20 页/1,000 个模型，超过上限明确报错，不静默截断）；添加提供商时一次性导入该目录中的全部模型，刷新时合并新增模型并去重，保留已有选择；旧版单模型设置会迁移为列表。百度千帆的专用目录/鉴权接口尚未适配，不会被误报为已完成自动导入。
-- 当前测试版为 versionName=0.2.3、versionCode=6。Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`）已 Passed（3 分 59 秒）：Python 分析桥单测、Android JVM 单测、Lint、Debug APK 组装全部通过，64.5 MB APK Artifact 已上传，SHA-256 为 `26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。此包登记为测试版，尚未升级为正式版，也尚未记录本轮实机安装验证。Buildkite #96（versionCode=5）失败且产物状态未核实，编号不复用；百度千帆专用模型目录接口仍未适配。
+- 当前测试版为 versionName=0.2.3、versionCode=6。Buildkite #109（提交 `d68e84831906c5933dd006dfeea279b74e01bfcc`）已 Passed（3 分 59 秒）：Python 分析桥单测、Android JVM 单测、Lint、Debug APK 组装全部通过，67,626,608-byte APK 已上传为 GitHub Release asset，SHA-256 为 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`。此包登记为测试版，GitHub Release 已有 APK 附件，但尚未作为普通文件镜像到 Git tree；尚未升级为正式版，也尚未记录本轮实机安装验证。Buildkite #96（versionCode=5）失败且产物状态未核实，编号不复用；百度千帆专用模型目录接口仍未适配。
 
 ## Implemented in the Android app
 
