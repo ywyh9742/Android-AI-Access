@@ -21,14 +21,14 @@
 
 - 当前测试候选应用版本：**0.2.3**，`versionCode=6`。
 - `versionName` 是面向用户的版本显示；`versionCode` 是 Android 安装更新用的递增编号。当前版本名保持 0.2.3，本轮新候选使用 code 6。
-- Buildkite `#70`、`#89`、`#93`、`#96`、`#97` 是流水线运行序号，不是应用版本号；同一个应用版本可有多次构建。
+- Buildkite `#70`、`#89`、`#93`、`#96`、`#97`、`#98` 是流水线运行序号，不是应用版本号；同一个应用版本可有多次构建。
 - Buildkite #96（versionCode=5）已失败；因产物是否曾上传尚未核实，versionCode=5 不复用。当前版本使用 versionCode=6。
 
 ## 当前测试构建候选
 
 - 目标应用版本：0.2.3（versionCode=6），源码分支 `fix/android-theme-resource-linking`。
 - 模型管理：读取服务商完整分页目录；每次添加只加入一个模型；同一服务商可逐个添加多个模型；聊天页按服务商和模型 ID 选择；兼容旧版单模型设置迁移。
-- 当前代码尚待新 Buildkite 验证；在构建通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
+- 当前候选已触发 Buildkite #98（运行中）：[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/98)。在构建通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
 
 ## 安装包归档
 
