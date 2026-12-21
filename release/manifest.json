@@ -215,7 +215,10 @@
     "verified_from": "user-provided authenticated Buildkite API response for retained Build #21",
     "verified_at": "2026-12-20",
     "download_urls_saved": false,
-    "reason": "仅保留 Build #21 的唯一 Artifact 匹配记录；其他构建的专属版本记录已从当前仓库清除。"
+    "reason": "仅保留 Build #21 的唯一 Artifact 匹配记录；其他构建的专属版本记录已从当前仓库清除。",
+    "historical_build_records_added": [
+      18
+    ]
   },
   "source_archives": [
     {
@@ -238,6 +241,34 @@
       "snapshot_root": "release/source-code/repair-version/build-014/development/android/",
       "file_count": 100,
       "notes": "Exact Git blob snapshot of development/android at recorded Build #14 source commit."
+    }
+  ],
+  "historical_build_records": [
+    {
+      "id": "buildkite-build-018-usage-record",
+      "platform": "Buildkite",
+      "pipeline": "Android-AI-Access",
+      "build_number": 18,
+      "status": "passed",
+      "source_commit": "62d92e4",
+      "source_commit_sha_completeness": "short-sha-only",
+      "artifact": {
+        "type": "debug-apk",
+        "size_bytes": 67633152,
+        "size_as_reported": "64.5 MB",
+        "sha256": "70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f",
+        "included_files": [
+          "BUILD-INFO.txt",
+          "SHA256SUMS"
+        ]
+      },
+      "verification": {
+        "build_status": "passed",
+        "apk_sha256_recorded": true,
+        "install_test": "unknown",
+        "runtime_test": "unknown"
+      },
+      "notes": "Historical Buildkite #18 usage/build record recovered from the user's prior authenticated build report. Exact full commit SHA, artifact ID, original filename and direct download URL are not present in the recovered record; do not infer them. This record is not Build #14 and does not replace the Build #14 repair archive."
     }
   ]
 }
