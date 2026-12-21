@@ -1,17 +1,16 @@
 # Release archive
 
-This directory contains the retained Build #21 starting-point artifact record and general traceability documentation.
+This directory separates release installables from immutable source snapshots.
 
-## Retained archive
+## Install packages
+- Build #21 original APK artifact lookup: `initial-version/Build-021-app-debug.apk.link.json`
+- Mirrored Build #21 APK: `../insurance/Build-021-app-debug.apk`
+- Build #21 integrity manifest: `../insurance/Build-021-manifest.json`
+- Build #14 repair package records: `repair-version/`
 
-- `initial-version/Build-021-app-debug.apk.link.json`: Buildkite source-artifact lookup record for Build #21.
-- `../insurance/Build-021-app-debug.apk`: archived APK binary.
-- `../insurance/Build-021-manifest.json`: APK integrity and build metadata.
+## Source archives
+- Source archive index: `source-code/README.md`
+- Build #21 original source: `source-code/initial-version/build-021/` — exact source commit is still unverified; no guessed snapshot is stored.
+- Build #14 repair source: `source-code/repair-version/build-014/` — 100 Android project files archived from commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
 
-## General documentation
-
-- `INDEX.md`: retained archive index.
-- `TRACEABILITY.md`: artifact provenance and traceability conventions.
-- `manifest.json`: machine-readable metadata for the retained Build #21 artifact.
-
-Only the Build #21 archive is retained as the repository's starting point. This does not imply that the artifact has passed device testing; consult the recorded verification evidence.
+See `INDEX.md` for navigation and `manifest.json` for machine-readable provenance.
