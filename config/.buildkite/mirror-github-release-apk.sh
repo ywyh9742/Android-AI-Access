@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Mirror an already-published GitHub Release APK into insurance/ without rebuilding.
+TAG="${1:?Usage: mirror-github-release-apk.sh <release-tag>}"
+REPO="ywyh9742/Android-AI-Access"
+API="https://api.github.com"
+TOKEN="$(buildkite-agent secret get ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN)"
+[[ -n "$TOKEN" ]] || { echo "GitHub token is empty." >&2; exit 1; }
+
+auth=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+curl -fsS "${API}/repos/${REPO}/releases/tags/${TAG}" "${auth[@]}" -o "$tmp/release.json"
+python3 - "$tmp/release.json" "$TAG" <<'PY'
+import json,sys
+r=json.load(open(sys.argv[1]))
+if r.get("tag_name") != sys.argv[2]:
+    raise SystemExit("Release tag mismatch")
+if not r.get("prerelease") and not r.get("draft"):
+    raise SystemExit("Refusing to mirror a non-test release with this script")
+assets={a["name"]:a for a in r.get("assets",[])}
+for name in ("BUILD-INFO.txt","SHA256SUMS"):
+    if name not in assets:
+        raise SystemExit(f"Missing required release asset: {name}")
+apk=[a for a in assets.values() if a["name"].lower().endswith(".apk")]
+if len(apk) != 1:
+    raise SystemExit(f"Expected exactly one APK asset, found {len(apk)}")
+print(apk[0]["id"])
+print(assets["BUILD-INFO.txt"]["id"])
+print(assets["SHA256SUMS"]["id"])
+PY
+mapfile -t ids < <(python3 - "$tmp/release.json" <<'PY'
+import json,sys
+r=json.load(open(sys.argv[1]))
+assets=r.get("assets",[])
+apk=[a for a in assets if a["name"].lower().endswith(".apk")]
+if len(apk)!=1: raise SystemExit("Expected exactly one APK asset")
+for name in (apk[0]["name"],"BUILD-INFO.txt","SHA256SUMS"):
+    matches=[a for a in assets if a["name"]==name]
+    if len(matches)!=1: raise SystemExit(f"Expected one asset named {name}")
+    print(matches[0]["id"])
+PY
+)
+APK_ASSET_ID="${ids[0]}"
+INFO_ASSET_ID="${ids[1]}"
+SUMS_ASSET_ID="${ids[2]}"
+
+curl -fLsS "${API}/repos/${REPO}/releases/assets/${APK_ASSET_ID}" "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/app.apk"
+curl -fLsS "${API}/repos/${REPO}/releases/assets/${INFO_ASSET_ID}" "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/BUILD-INFO.txt"
+curl -fLsS "${API}/repos/${REPO}/releases/assets/${SUMS_ASSET_ID}" "${auth[@]}" -H "Accept: application/octet-stream" -o "$tmp/SHA256SUMS"
+
+EXPECTED="$(sed -n 's/^apk_sha256=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
+ACTUAL="$(sha256sum "$tmp/app.apk" | cut -d ' ' -f 1)"
+SUMS_EXPECTED="$(awk 'NR==1 {print $1}' "$tmp/SHA256SUMS")"
+[[ -n "$EXPECTED" && "$ACTUAL" == "$EXPECTED" && "$ACTUAL" == "$SUMS_EXPECTED" ]] || {
+  echo "APK SHA-256 mismatch; refusing to commit." >&2
+  exit 1
+}
+
+BUILD_NUMBER="$(python3 - "$tmp/release.json" <<'PY'
+import json,re,sys
+body=json.load(open(sys.argv[1])).get("body","")
+m=re.search(r"Buildkite build:\\s*#(\\d+)",body)
+if not m: raise SystemExit("Buildkite build number missing from release notes")
+print(m.group(1))
+PY
+)"
+SOURCE_COMMIT="$(sed -n 's/^commit=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
+SOURCE_BRANCH="$(sed -n 's/^branch=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
+BUILD_ID="$(sed -n 's/^build_id=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
+[[ "$BUILD_NUMBER" =~ ^[0-9]+$ && "$SOURCE_COMMIT" =~ ^[0-9a-f]{40}$ ]] || {
+  echo "Invalid build metadata; refusing to commit." >&2
+  exit 1
+}
+
+APK_NAME="Build-$(printf '%03d' "$BUILD_NUMBER")-app-debug.apk"
+APK_PATH="insurance/$APK_NAME"
+MANIFEST_PATH="insurance/Build-$(printf '%03d' "$BUILD_NUMBER")-manifest.json"
+mkdir -p insurance
+if [[ -e "$APK_PATH" ]]; then
+  EXISTING="$(sha256sum "$APK_PATH" | cut -d ' ' -f 1)"
+  [[ "$EXISTING" == "$ACTUAL" ]] || {
+    echo "$APK_PATH already exists with a different digest; refusing to overwrite." >&2
+    exit 1
+  }
+else
+  cp "$tmp/app.apk" "$APK_PATH"
+fi
+
+SIZE="$(wc -c < "$APK_PATH" | tr -d ' ')"
+BLOB_SHA="$(git hash-object "$APK_PATH")"
+python3 - "$MANIFEST_PATH" "$REPO" "$TAG" "$BUILD_NUMBER" "$BUILD_ID" "$SOURCE_BRANCH" "$SOURCE_COMMIT" "$APK_NAME" "$APK_PATH" "$SIZE" "$ACTUAL" "$BLOB_SHA" "$APK_ASSET_ID" <<'PY'
+import json,sys
+(path,repo,tag,build,build_id,branch,commit,name,repo_path,size,digest,blob,asset_id)=sys.argv[1:]
+data={
+  "archive":f"Build #{build}",
+  "repository":repo,
+  "source":{
+    "provider":"Buildkite","pipeline":"android-ai-access","build_number":int(build),
+    "build_id":build_id,"branch":branch,"commit":commit,"original_filename":"app-debug.apk"
+  },
+  "release":{"tag":tag,"url":f"https://github.com/{repo}/releases/tag/{tag}","asset_id":int(asset_id)},
+  "file":{
+    "filename":name,"repository_path":repo_path,"size_bytes":int(size),
+    "sha256":digest,"git_blob_sha":blob,"mirror_status":"archived"
+  },
+  "verification":{
+    "release_asset_download":"passed","sha256_match":"passed",
+    "build_info_match":"passed","repository_commit":"pending"
+  },
+  "download_url":f"https://raw.githubusercontent.com/{repo}/"+branch+"/"+repo_path
+}
+with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\\n")
+PY
+
+git config user.name "github-actions[bot]"
+git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+git add "$APK_PATH" "$MANIFEST_PATH"
+if git diff --cached --quiet; then
+  echo "APK already mirrored with matching bytes; no commit needed."
+  exit 0
+fi
+git commit -m "archive: mirror Build #${BUILD_NUMBER} APK [skip ci]"
+AUTH="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\\n')"
+git -c "http.extraheader=AUTHORIZATION: basic $AUTH" push origin "HEAD:refs/heads/${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}"
+echo "Mirrored $APK_PATH (SHA-256 $ACTUAL) without rebuilding."
