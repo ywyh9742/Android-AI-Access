@@ -40,7 +40,7 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
-        if [ "$$status" -eq 0 ] && { [ "$BUILDKITE_BRANCH" = "main" ] || [ "$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ]; }; then
+        if [ "$$status" -eq 0 ] && { [ "$BUILDKITE_BRANCH" = "main" ] || [ "$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ] || [ "$BUILDKITE_BRANCH" = "feature/0.2.5-ui-permissions-chat" ]; }; then
           bash config/.buildkite/publish-github-release.sh || status=1
           if [ "$$status" -eq 0 ]; then
             VERSION="$$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' development/android/app/build.gradle.kts | head -n 1)"
