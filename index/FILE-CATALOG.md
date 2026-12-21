@@ -24,7 +24,7 @@
 | 查独立 APK 分析工具 | `tools/android-analysis/androguard-mcp-bridge/` |
 | 查 Node 外部客户端 | `tools/client-integrations/faar-local-client.mjs` |
 | 查研究/实验 | `experiments/` |
-| 查审计和修复 | `fixes/` |
+| 查审计和修复 | `fixes/`（含 `fixes/DEVICE-FIELD-TEST-2026-12-21.md`） |
 | 查 APK 和构建追溯 | `insurance/`、`release/` |
 | 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
 
