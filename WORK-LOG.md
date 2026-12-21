@@ -6,7 +6,7 @@
 
 ## 最近记录
 
-- **2026-12-22｜核对 GitHub Release 并纠正最新构建记录** — GitHub Release API 确认 `v0.2.3-test` 当前 APK 为 Buildkite #138（commit `d68e848`），大小 67,626,608 bytes，SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`；APK、BUILD-INFO.txt、SHA256SUMS 均已作为 Release assets 上传。同步更新 manifest、发布索引、README 与实现状态；明确 Release asset 不等于 Git tree 内普通文件。未改 APK、Android 工程或构建流水线；文档提交使用 `[skip ci]`，未执行 Android 测试。
+- **2026-12-22｜核对 GitHub Release 并纠正最新构建记录** — GitHub Release API 确认 `v0.2.3-test` 当前 APK 为 Buildkite #138；核对流水线发现其在构建成功后已自动执行 `publish-github-release.sh`，上传 APK 与校验附件（commit `d68e848`），大小 67,626,608 bytes，SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`；APK、BUILD-INFO.txt、SHA256SUMS 均已作为 Release assets 上传。同步更新 manifest、发布索引、README 与实现状态；明确 Release asset 不等于 Git tree 内普通文件。未改 APK、Android 工程或构建流水线；文档提交使用 `[skip ci]`，未执行 Android 测试。
 
 - **2026-12-22｜补齐最新构建机器索引并校正分支工作规则** — `release/manifest.json` 增加 Buildkite #109 的来源、Artifact、版本与 SHA-256 记录；`release/INDEX.md` 明确 #109 源码快照尚未归档，Build #70 快照不可替代；`AI-START-HERE.md` 改为按目标分支工作，默认 main。未改 Android 源码、Gradle、APK 或构建流水线；未触发构建（提交使用 `[skip ci]`）；未执行 Android 测试。
 
