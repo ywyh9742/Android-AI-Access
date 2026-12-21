@@ -550,13 +550,19 @@ class MainActivity:Activity() {
    addView(label("API Base URL",14f,muted,true)); addView(base,LinearLayout.LayoutParams(-1,-2))
    addView(label("模型 ID",14f,muted,true)); addView(model,LinearLayout.LayoutParams(-1,-2))
    addView(label("API Key",14f,muted,true)); addView(key,LinearLayout.LayoutParams(-1,-2))
-   buttonIn(this,"保存配置",accent) {
+   buttonIn(this,"添加当前模型（一次添加一个）",accent) {
     val endpoint=base.text.toString().trim()
     val modelId=model.text.toString().trim()
     val secret=key.text.toString()
     val endpointError=if(endpoint.isBlank()) null else runCatching { AiProviderPolicy.validateEndpoint(URL(endpoint)) }.exceptionOrNull()
     val existingKey=AiProviderStore.get(this@MainActivity,p.id)
     val effectiveKey=secret.ifBlank { existingKey }
+    val configPrefs=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE)
+    val existingModels=AiModelSelectionStore.read(
+     configPrefs.getString(p.id+"_models",null),
+     configPrefs.getString(p.id+"_model","")
+    )
+    val updatedModels=runCatching { AiModelSelectionStore.addOne(existingModels,modelId) }
     val localEmptyKeyAllowed=runCatching {
      AiProviderPolicy.allowsEmptyApiKey(p.id, endpoint)
     }.getOrDefault(false)
@@ -566,20 +572,27 @@ class MainActivity:Activity() {
      statusTextOrToast("请填写模型 ID；可使用“模型发现”读取服务商提供的可用型号。")
     } else if(endpointError!=null) {
      statusTextOrToast(endpointError.message ?: "API 地址不符合安全要求")
+    } else if(updatedModels.isFailure) {
+     statusTextOrToast(updatedModels.exceptionOrNull()?.message ?: "模型添加失败")
     } else if(effectiveKey.isBlank() && !localEmptyKeyAllowed) {
      statusTextOrToast("请填写 API Key；只有本机 localhost 模型服务允许留空。")
     } else if(secret.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,secret)) {
      statusTextOrToast("密钥加密保存失败，请检查系统安全存储")
     } else {
-     val saved=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE).edit()
-      .putString(p.id+"_base",endpoint).putString(p.id+"_model",modelId).commit()
+     val saved=configPrefs.edit()
+      .putString(p.id+"_base",endpoint)
+      .putString(p.id+"_models",AiModelSelectionStore.encode(updatedModels.getOrThrow()))
+      .putString(p.id+"_model",modelId)
+      .commit()
      if(!saved) {
       statusTextOrToast("配置写入失败，请检查设备存储空间后重试。")
      } else {
       key.text.clear()
-      statusTextOrToast("配置已保存，正在返回 AI 聊天。")
+      statusTextOrToast("已添加 1 个模型：$modelId")
       if(intent.getBooleanExtra("open_ai_center",false)) {
-       setResult(RESULT_OK, Intent().putExtra("configured_provider_id",p.id))
+       setResult(RESULT_OK, Intent()
+        .putExtra("configured_provider_id",p.id)
+        .putExtra("configured_model_id",modelId))
        finish()
       }
      }
@@ -589,8 +602,8 @@ class MainActivity:Activity() {
    if(p.protocol.contains("OpenAI 兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") {
     card {
      addView(label("模型发现",15f,primary,true))
-     addView(label("每个服务商的模型目录按连接信息缓存 30 分钟；缓存有效时直接复用，不会每次进入配置页都重复请求。",12f,muted))
-     buttonIn(this,"读取可用模型（优先使用缓存）",accent) {
+     addView(label("读取服务商完整模型目录并缓存 30 分钟。每次选择并添加一个模型；可重复操作，逐个加入聊天列表。",12f,muted))
+     buttonIn(this,"获取服务商全部可用模型",accent) {
       val endpoint=base.text.toString().trim()
       val secret=key.text.toString().ifBlank { savedKey }
       if(endpoint.isBlank()) {
