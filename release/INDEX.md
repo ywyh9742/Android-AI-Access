@@ -28,7 +28,7 @@
 
 - 目标应用版本：0.2.3（versionCode=6），源码分支 `fix/android-theme-resource-linking`。
 - 模型管理（当前源码候选）：添加提供商时自动读取并一次性导入完整分页模型目录；刷新时合并新增模型、去重并保留已有模型；聊天页按服务商和模型 ID 选择；兼容旧版单模型设置迁移。百度千帆专用目录接口尚未适配。
-- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新代码候选为 Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`；截至最近核验为 scheduled）；[查看 Build #109](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。#101 已失败，#102/#103/#108 仍在排队或等待结果。新候选通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
+- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新代码候选为 Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`；截至最近核验为 scheduled）；[查看 Build #109](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。#101、#102 已失败（失败原因尚未从构建日志核实）；#103/#108/#109 最近核验仍 pending。新候选通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
 
 ## 安装包归档
 
