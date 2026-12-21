@@ -31,7 +31,11 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
-        docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
+        if [ "$status" -eq 0 ] && { [ "$BUILDKITE_BRANCH" = "main" ] || [ "$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ]; }; then
+          bash config/.buildkite/publish-github-release.sh || status=1
+        fi
+
+        docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
         exit "$$status"
       }
       trap publish_outputs EXIT
