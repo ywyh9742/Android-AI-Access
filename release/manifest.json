@@ -329,6 +329,38 @@
         "release/manifest.json"
       ],
       "status": "open-follow-up"
+    },
+    {
+      "id": "doc-insurance-readme",
+      "path": "insurance/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "APK 二进制归档目录导航与构建状态索引",
+      "parent": "insurance/",
+      "indexed_by": [
+        "insurance/README.md",
+        "index/FILE-CATALOG.md",
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "indexed"
+    },
+    {
+      "id": "doc-insurance-build-138-manifest",
+      "path": "insurance/Build-138-manifest.json",
+      "filename": "Build-138-manifest.json",
+      "extension": ".json",
+      "media_type": "application/json",
+      "role": "Build #138 APK 来源、完整性与普通文件镜像目标清单",
+      "parent": "insurance/",
+      "indexed_by": [
+        "insurance/README.md",
+        "index/FILE-CATALOG.md",
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "pending-binary-mirror"
     }
   ],
   "verification_summary": {
@@ -345,7 +377,7 @@
     "verified_from": "Buildkite artifact records: Build #21 retained authenticated lookup evidence; Build #70 artifact IDs and displayed checksums supplied from its completed build page.",
     "verified_at": "2026-12-21",
     "download_urls_saved": false,
-    "reason": "Build #21 and #70 have retained artifact identity records. Build #70 APK binary is not yet mirrored into insurance/ and local digest recalculation remains pending; user has confirmed installation and successful startup without a crash, while functional UI issues are documented in fixes/DEVICE-FIELD-TEST-2026-12-21.md."
+    "reason": "Build #21 APK binary is mirrored in insurance/. Build #70 retains its authenticated Artifact identity but its binary mirror and local digest recalculation remain pending. Build #138 passed CI and its APK, BUILD-INFO.txt and SHA256SUMS are uploaded as GitHub Release assets; the ordinary Git tree mirror to insurance/Build-138-app-debug.apk is pending. Device verification for #138 is also pending."
   },
   "source_archives": [
     {
