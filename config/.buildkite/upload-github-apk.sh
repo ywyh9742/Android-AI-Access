@@ -12,12 +12,12 @@ AUTH=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json"
 upload_file() {
   local src="$1" path="$2" msg="$3" old="$TMP/old.json" body="$TMP/body.json" out="$TMP/out.json" status sha
   python3 -c 'import base64,json,sys; p,o,m,b=sys.argv[1:]; json.dump({"message":m,"content":base64.b64encode(open(p,"rb").read()).decode(),"branch":b},open(o,"w"))' "$src" "$body" "$msg" "$BRANCH"
-  status="$(curl -sS -o "$old" -w '%{http_code}' "$API/repos/$REPO/contents/$path?ref=$BRANCH" "\${AUTH[@]}")"
+  status="$(curl -sS -o "$old" -w '%{http_code}' "$API/repos/$REPO/contents/$path?ref=$BRANCH" "${AUTH[@]}")"
   if [[ "$status" == 200 ]]; then
     sha="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["sha"])' "$old")"
     python3 -c 'import json,sys; p,s=sys.argv[1:]; d=json.load(open(p));d["sha"]=s;json.dump(d,open(p,"w"))' "$body" "$sha"
   elif [[ "$status" != 404 ]]; then cat "$old" >&2; return 1; fi
-  status="$(curl -sS -o "$out" -w '%{http_code}' -X PUT "$API/repos/$REPO/contents/$path" "\${AUTH[@]}" -H 'Content-Type: application/json' --data-binary "@$body")"
+  status="$(curl -sS -o "$out" -w '%{http_code}' -X PUT "$API/repos/$REPO/contents/$path" "${AUTH[@]}" -H 'Content-Type: application/json' --data-binary "@$body")"
   [[ "$status" == 200 || "$status" == 201 ]] || { cat "$out" >&2; return 1; }
   python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["content"]["sha"])' "$out"
 }
@@ -45,17 +45,17 @@ for n in 70 109; do
   else echo "WARNING: #$n artifact unavailable; backfill pending." >&2; fi
 done
 rel="$TMP/release.json"
-rs="$(curl -sS -o "$rel" -w '%{http_code}' "$API/repos/$REPO/releases/tags/v0.2.3-test" "\${AUTH[@]}")"
+rs="$(curl -sS -o "$rel" -w '%{http_code}' "$API/repos/$REPO/releases/tags/v0.2.3-test" "${AUTH[@]}")"
 if [[ "$rs" == 200 ]]; then
   rid="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["id"])' "$rel")"
-  curl -fsS "$API/repos/$REPO/releases/$rid/assets?per_page=100" "\${AUTH[@]}" -o "$TMP/assets.json"
+  curl -fsS "$API/repos/$REPO/releases/$rid/assets?per_page=100" "${AUTH[@]}" -o "$TMP/assets.json"
   url="$(python3 -c 'import json,sys; a=json.load(open(sys.argv[1]));print(next((x["browser_download_url"] for x in a if x["name"]=="Android-AI-Access-0.2.3-test.apk"),""))' "$TMP/assets.json")"
   [[ -n "$url" ]] || { echo "Expected Build #119 APK missing; refusing to delete Release." >&2; exit 1; }
-  curl -fsSL "\${AUTH[@]}" "$url" -o "$TMP/Build-119.apk"
+  curl -fsSL "${AUTH[@]}" "$url" -o "$TMP/Build-119.apk"
   archive_apk "$TMP/Build-119.apk" 119 0.2.3 6 0299220963d710fb89ea4da7b80ded75fab841b5 "GitHub Release asset"
-  ds="$(curl -sS -o "$TMP/del.json" -w '%{http_code}' -X DELETE "$API/repos/$REPO/releases/$rid" "\${AUTH[@]}")"
+  ds="$(curl -sS -o "$TMP/del.json" -w '%{http_code}' -X DELETE "$API/repos/$REPO/releases/$rid" "${AUTH[@]}")"
   [[ "$ds" == 204 || "$ds" == 404 ]] || { cat "$TMP/del.json" >&2; exit 1; }
-  ts="$(curl -sS -o "$TMP/tag.json" -w '%{http_code}' -X DELETE "$API/repos/$REPO/git/refs/tags/v0.2.3-test" "\${AUTH[@]}")"
+  ts="$(curl -sS -o "$TMP/tag.json" -w '%{http_code}' -X DELETE "$API/repos/$REPO/git/refs/tags/v0.2.3-test" "${AUTH[@]}")"
   [[ "$ts" == 204 || "$ts" == 404 ]] || { cat "$TMP/tag.json" >&2; exit 1; }
   echo "Deleted erroneous Release and tag v0.2.3-test after archiving Build #119."
 elif [[ "$rs" == 404 ]]; then echo "Erroneous Release already absent."
