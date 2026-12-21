@@ -1,0 +1,51 @@
+{
+  "archive": "Build #187",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 187,
+    "branch": "feature/0.2.5-ui-permissions-chat",
+    "commit": "92660c3390a3655ea8e76cc92121ae3cf15daa91",
+    "job_id": "01a299f4-7750-4712-83fc-0a0af213a74c",
+    "artifact_id": "01a299f8-265c-4c4d-b955-ec6b881011e5",
+    "original_filename": "app-debug.apk",
+    "build_status": "passed",
+    "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/187",
+    "artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5",
+    "artifact_digest_displayed": "92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f"
+  },
+  "application": {
+    "version_name": "0.2.5",
+    "version_code": 8,
+    "release_tag": null,
+    "release_status": "not_published"
+  },
+  "file": {
+    "filename": "Build-187-app-debug.apk",
+    "planned_repository_path": "insurance/Build-187-app-debug.apk",
+    "size_displayed": "64.5 MB",
+    "size_bytes": null,
+    "sha256": null,
+    "git_blob_sha": null,
+    "mirror_status": "pending"
+  },
+  "companion_artifacts": {
+    "build_info_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-2c1f-4c12-89a9-841fc0530b81",
+    "sha256sums_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-2b66-432a-b86c-b6d0daa7cfd0",
+    "lint_report_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-2cc2-4a19-8968-54be992570a6",
+    "unit_test_report_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-2cc9-4d98-ada9-61617ae04e1c"
+  },
+  "verification": {
+    "buildkite_ci": "passed",
+    "python_bridge_tests": "passed",
+    "android_unit_tests": "passed",
+    "lint": "passed",
+    "debug_apk_assembly": "passed",
+    "buildkite_artifact_uploaded": "passed",
+    "artifact_bytes_downloaded_for_independent_verification": "pending",
+    "repository_binary_mirror": "pending",
+    "device_installation": "pending"
+  },
+  "note": "Buildkite UI lists the APK artifact as 64.5 MB and displays the digest recorded above. The artifact bytes were not retrievable in this session, so exact byte count, local SHA-256 recalculation and Git blob SHA are intentionally unset. Do not mark archived until the original APK bytes are downloaded, verified against SHA256SUMS/BUILD-INFO.txt, and committed at the planned repository path."
+}
