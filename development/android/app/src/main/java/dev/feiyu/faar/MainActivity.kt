@@ -602,7 +602,7 @@ class MainActivity:Activity() {
    if(p.protocol.contains("兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") {
     card {
      addView(label("模型发现",15f,primary,true))
-     addView(label("读取服务商完整模型目录并缓存 30 分钟。每次选择并添加一个模型；可重复操作，逐个加入聊天列表。",12f,muted))
+     addView(label("读取服务商完整模型目录并在本机缓存 24 小时。每次选择并添加一个模型；可重复操作，逐个加入聊天列表。",12f,muted))
      buttonIn(this,"获取服务商全部可用模型",accent) {
       val endpoint=base.text.toString().trim()
       val secret=key.text.toString().ifBlank { savedKey }
@@ -612,8 +612,8 @@ class MainActivity:Activity() {
        statusTextOrToast("正在连接模型服务…")
        Thread({
         try {
-         val cached=ProviderModelCatalog.cached(p.id,endpoint,secret)
-         val catalog=cached?.takeUnless { it.stale } ?: ProviderModelCatalog.refreshCached(p.id,endpoint,secret) {
+         val cached=ProviderModelCatalog.cached(this@MainActivity,p.id,endpoint,secret)
+         val catalog=cached?.takeUnless { it.stale } ?: ProviderModelCatalog.refreshCached(this@MainActivity,p.id,endpoint,secret) {
           when(p.id) {
            "anthropic" -> ProviderModelCatalog.fetchAnthropic(endpoint,secret)
            "gemini" -> ProviderModelCatalog.fetchGemini(endpoint,secret)
