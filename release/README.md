@@ -19,7 +19,7 @@ Buildkite #67 is retained as the earlier CI run for the resource fix. Build #70 
 - App version: `0.2.3` (`versionCode=6`).
 - Provider model discovery reads paginated catalogs where the provider endpoint supports it. Each add action stores exactly one model; multiple models from the same provider are independent chat choices. Legacy single-model settings migrate automatically.
 - Buildkite #96 failed; because artifact presence was not verified, `versionCode=5` is reserved and not reused.
-- Buildkite #97 started for the model-selection source/test commit. Buildkite #99 is the latest run, started for commit `7cc90ca3fd083d6a61201d47b4d39ef939c687b6`, which includes the persistent catalog cache and its regression test. Builds #97 and #98 were earlier CI runs. The latest build is pending.
+- Buildkite #97 started for the model-selection source/test commit. Buildkite #100 is the latest run, started for commit `1b30b44475fffd667f66db24a34b2e6c29cafcdb`, which includes persistent catalog caching, saved-key reuse on subsequent discovery, and the final model-selection wording. Builds #97–#99 were earlier CI runs. The latest build is pending.
 - Buildkite run numbers are CI sequence numbers, not Android app versions. See [versioning policy](../development/android/BUILDING.md#app-version-numbering).
 
 ## Install packages
