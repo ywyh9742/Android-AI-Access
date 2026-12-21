@@ -16,9 +16,8 @@
 
 独立开发不易。如果你觉得项目不错，欢迎自愿打赏支持。
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/main/wechat-donation.png" alt="微信打赏二维码" width="360" />
-</p>
-<p align="center">微信扫码打赏 · 自愿支持</p>
+![微信打赏二维码](./wechat-donation.png)
+
+**微信扫码打赏 · 自愿支持**
 
 打赏完全自愿，不对应商品或服务。感谢支持！
