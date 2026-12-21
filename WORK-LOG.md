@@ -6,7 +6,7 @@
 
 ## 最近记录
 
-- **2026-12-21｜Buildkite #109 测试版构建通过并归档** — `versionName=0.2.3`、`versionCode=6` 正式登记为当前测试版；Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`）3 分 59 秒 Passed，Python 分析桥单测、Android JVM 单测、Lint、Debug APK 组装全部通过；64.5 MB APK Artifact 已上传，SHA-256 `26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。尚待目标设备安装实测；不标记为正式版。下载入口见 `release/INDEX.md`。记录整理提交后补充 SHA。
+- **2026-12-21｜Buildkite #109 测试版构建通过并归档** — `versionName=0.2.3`、`versionCode=6` 正式登记为当前测试版；Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`）3 分 59 秒 Passed，Python 分析桥单测、Android JVM 单测、Lint、Debug APK 组装全部通过；64.5 MB APK Artifact 已上传，SHA-256 `26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。尚待目标设备安装实测；不标记为正式版。下载入口见 `release/INDEX.md`。源码提交：`fcc2fe1`；发布索引提交：`5c6ec79`；实现状态提交：`ae16f58`。
 
 - **2026-12-21｜修正 Provider 模型目录导入方式** — `MainActivity.kt` 改为添加提供商后自动获取并一次性导入完整模型目录；刷新时合并新增模型、去重并保留旧选择；`AiModelSelectionStore.kt` 改为完整目录合并，测试覆盖批量导入、刷新合并、旧单模型迁移与无效目录拒绝。更新 Android 工程说明、实现状态、发布索引和文件目录。百度千帆专用目录接口尚未适配；Buildkite #109 后续已通过，详见本日志首条记录；目标设备实机测试仍待执行。源码提交：`0eef968`、`6f3f5d1`、`02099f6`、`fcc2fe1`；显式刷新已改为强制请求服务商实时目录，不会误用 24 小时内缓存冒充刷新。Buildkite #109 已 scheduled。
 
