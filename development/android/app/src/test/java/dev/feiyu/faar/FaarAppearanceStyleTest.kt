@@ -283,4 +283,25 @@ class FaarAppearanceStyleTest {
         assertTrue(FaarAppearance.contrastRatio(resolved, pale) >= 4.5f)
     }
 
+
+    @Test fun everyPresetDrawableCanBeRenderedWithoutInvalidGradientStops() {
+        val context = RuntimeEnvironment.getApplication()
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            64, 64, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(bitmap)
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val fill = FaarAppearance.surfaceFor(style, dark)
+                val drawable = FaarAppearance.artSurface(
+                    context, style, fill, style.radiusDp,
+                    FaarAppearance.accentFor(style, dark, fill), dark
+                )
+                drawable.setBounds(0, 0, 64, 64)
+                // GradientDrawable validates its color stops when it is drawn.
+                drawable.draw(canvas)
+            }
+        }
+        bitmap.recycle()
+    }
 }
