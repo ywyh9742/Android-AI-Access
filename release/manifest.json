@@ -110,6 +110,57 @@
           ]
         }
       ]
+    },
+    {
+      "id": "current-test-candidate",
+      "path": "release/next-version/",
+      "label": "当前测试候选",
+      "builds": [
+        187
+      ],
+      "archive_status": "ci-passed; Buildkite-artifact-uploaded; repository-apk-binary-mirror-pending",
+      "files": [
+        {
+          "id": "faar-bk-187-apk-link",
+          "path": "release/next-version/Build-187-app-debug.apk.link.json",
+          "filename": "Build-187-app-debug.apk.link.json",
+          "extension": ".json",
+          "media_type": "application/json",
+          "size_bytes": null,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 187,
+            "job_id": "01a299f4-7750-4712-83fc-0a0af213a74c",
+            "artifact_id": "01a299f8-265c-4c4d-b955-ec6b881011e5",
+            "original_filename": "app-debug.apk",
+            "lookup_record": "release/next-version/Build-187-app-debug.apk.link.json"
+          },
+          "role": "Buildkite #187 0.2.5 测试候选 APK 的稳定查询入口；不代替 APK 本体",
+          "parent": "release/next-version/",
+          "children": [],
+          "derived_from": "Buildkite build #187",
+          "contained_in": null,
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-187-manifest.json"
+          ],
+          "test_status": "passed",
+          "device_test_status": "pending",
+          "crash_status": "unconfirmed",
+          "notes": "CI 全部通过；APK Artifact 已上传但本体尚未写入 Git tree。Buildkite UI 显示大小 64.5 MB 与摘要 92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f；独立 SHA-256、精确字节数与 Git blob SHA 待下载后复核。",
+          "archive_status": "artifact-uploaded; repository-binary-mirror-pending",
+          "artifact_state": "finished",
+          "lookup_record": "release/next-version/Build-187-app-debug.apk.link.json",
+          "related_to": [
+            "insurance/Build-187-manifest.json",
+            "insurance/Build-187-app-debug.apk"
+          ]
+        }
+      ]
     }
   ],
   "global_rules": {
@@ -417,32 +468,26 @@
   "latest_successful_build": {
     "platform": "Buildkite",
     "pipeline": "android-ai-access",
-    "build_number": 138,
+    "build_number": 187,
     "status": "passed",
-    "app_version": "0.2.3",
-    "version_code": 6,
-    "branch": "fix/android-theme-resource-linking",
-    "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc",
+    "app_version": "0.2.5",
+    "version_code": 8,
+    "branch": "feature/0.2.5-ui-permissions-chat",
+    "source_commit": "92660c3390a3655ea8e76cc92121ae3cf15daa91",
     "apk": {
-      "filename": "Android-AI-Access-0.2.3-test.apk",
-      "size_bytes": 67626608,
-      "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
-      "github_release_asset_id": 916836318,
-      "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk",
-      "repository_path": "insurance/Build-138-app-debug.apk",
-      "repository_manifest_path": "insurance/Build-138-manifest.json",
+      "filename": "app-debug.apk",
+      "size_displayed": "64.5 MB",
+      "buildkite_artifact_digest_displayed": "92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
+      "artifact_id": "01a299f8-265c-4c4d-b955-ec6b881011e5",
+      "job_id": "01a299f4-7750-4712-83fc-0a0af213a74c",
+      "artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5",
+      "repository_path": "insurance/Build-187-app-debug.apk",
+      "repository_manifest_path": "insurance/Build-187-manifest.json",
       "repository_mirror_status": "pending"
     },
-    "github_release": {
-      "tag": "v0.2.3-test",
-      "release_id": 491491406,
-      "url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test",
-      "prerelease": true,
-      "build_info_asset_id": 916837283,
-      "sha256sums_asset_id": 916837232
-    },
+    "github_release": null,
     "device_verification": "pending",
     "repository_tree_mirror": false,
-    "notes": "GitHub Release API 已确认 APK、BUILD-INFO.txt 与 SHA256SUMS 三个资产均已上传；下一步由 Buildkite 的无重编译镜像任务下载、校验后提交到 insurance/Build-138-app-debug.apk。当前普通 Git tree 镜像尚未完成。"
+    "notes": "Buildkite #187 全部 CI 阶段通过并上传 APK Artifact；当前已登记来源记录与归档目标。Artifact 字节尚未能在本会话取回，因此未独立核验 SHA-256/精确大小，APK 本体尚未写入 Git tree。"
   }
 }
