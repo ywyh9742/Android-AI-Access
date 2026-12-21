@@ -175,10 +175,10 @@ class MainActivity:Activity() {
  private fun buildAgreementGate() {
   agreementViewed=false
   newRoot()
-  root.addView(label("FAAR",30f,primary,true))
-  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  root.addView(label("Android AI Access",25f,primary,true))
+  root.addView(label("ANDROID NATIVE AI ACCESS",11f,accent,true))
   card {
-   addView(label("欢迎使用 FAAR",21f,primary,true))
+   addView(label("欢迎使用 Android AI Access",21f,primary,true))
    addView(label("本软件是面向开发者、研究人员及具备相关技术能力使用者的专业工具，并非面向普通消费者设计。",14f,muted))
    addView(label("首次使用前，请先打开并阅读用户协议。阅读后返回此页面，方可同意并进入软件。",14f,primary))
    button("查看用户协议",accent) { buildAgreementDocument() }
@@ -226,8 +226,8 @@ class MainActivity:Activity() {
  }
  private fun buildAgreementGateAfterReading() {
   newRoot()
-  root.addView(label("FAAR",30f,primary,true))
-  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  root.addView(label("Android AI Access",25f,primary,true))
+  root.addView(label("ANDROID NATIVE AI ACCESS",11f,accent,true))
   card {
    addView(label("用户协议",20f,primary,true))
    addView(label("已打开用户协议。请确认你已阅读并同意全部条款。",14f,muted))
@@ -244,8 +244,8 @@ class MainActivity:Activity() {
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(28)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
-  root.addView(label("FAAR",30f,primary,true))
-  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  root.addView(label("Android AI Access",25f,primary,true))
+  root.addView(label("ANDROID NATIVE AI ACCESS",11f,accent,true))
   card {
    addView(label("AI 接入中心",18f,primary,true))
    addView(label("管理 AI 模型 API 与工具服务。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
@@ -643,11 +643,11 @@ class MainActivity:Activity() {
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
-  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(18),dp(18),dp(18)); background=FaarAppearance.artSurface(this@MainActivity,panel,18,accent); content() }
+  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(18),dp(18),dp(18)); background=FaarAppearance.artSurface(this@MainActivity,panel,18,accent); clipToOutline=true; content() }
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(11) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
-  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; typeface=FaarAppearance.typefaceFor(this@MainActivity); setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,14,accent); setOnClickListener { action() } }
+  val b=Button(this).apply { text=title; isAllCaps=false; textSize=14f; typeface=FaarAppearance.typefaceFor(this@MainActivity); setPadding(dp(12),dp(8),dp(12),dp(8)); minHeight=dp(48); setTextColor(FaarAppearance.contentColorFor(color)); background=FaarAppearance.artSurface(this@MainActivity,color,14,accent); clipToOutline=true; setOnClickListener { action() } }
   target.addView(b,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(8) })
  }
  private fun button(title:String,color:Int,enabled:Boolean=true,action:()->Unit) {
