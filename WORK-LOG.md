@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜补录 Buildkite #18 历史使用记录** — 更新 `release/INDEX.md`、`release/README.md`、`release/manifest.json`；记录 Passed、提交短号 `62d92e4`、Debug APK 约 64.5 MB、SHA-256 与随包清单。未改源码/运行代码；未执行新构建或安装测试；完整提交号、Artifact ID、原始文件名和下载地址仍待原始 Buildkite 记录补齐。
+
 - **2026-12-21｜清理未构建的 Build 015 测试归档** — 删除 `release/source-code/repair-version/build-015/` 下两份记录；同步清理 `release/INDEX.md`、`release/README.md`、`release/source-code/README.md` 与 `release/manifest.json`。保留 `development/android/` 修复源码、修复分支与 Git 历史；保留 Build #14/#21 归档。验证：待提交后复核完整 Git tree、索引与 JSON。归档清理提交：`5e5b9b8a25fc3da2686bb321307f40b6d655c259`。
 
 - **2026-12-21｜建立统一 AI 入口** — 新增 `AI-START-HERE.md`；更新根 README、index 导航、工作规则和两份文件索引。验证：入口与索引核对、完整 Git tree 未截断；未执行 Android 构建/测试/Lint/实机验证。提交：`677f8a0a913d04df5cf3079e5f9f852aebd4093b`。
