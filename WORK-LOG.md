@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜修正 0.2.5 材质描述测试断言** — Buildkite #182 已执行 123 个 Android 单元测试，其中仅 `everyThemeExplainsItsRestoredBuild18MaterialTreatment` 失败；根因是测试断言使用“陶土暖调”，而 `FaarAppearance.styleDescription()` 的实际文案为“暖陶渐层”。仅修正 `FaarAppearanceStyleTest.kt` 的断言，不改生产代码；待重新运行 CI 验证。
+
 - **2026-12-22｜按 Build #18 UI 基准制作 0.2.4 测试候选** — 在 `fix/android-theme-resource-linking` 上恢复 Build #18 的统一视觉系统（统一画布/卡片/16dp 圆角，仅保留强调色差异），背景色轻微柔化，卡片描边降为低对比细线；保留文本对比度保护并补充默认主题、文字可读性和描边测试。应用版本升至 `0.2.4`（`versionCode=7`）；Buildkite 成功后自动发布 `v0.2.4-test` 并镜像 APK 到 `insurance/`。CI 尚待本次提交触发；未进行实机验收。
 
 - **2026-12-22｜建立 APK 普通文件无重编译镜像通道** — 沿用 `insurance/Build-<编号>-app-debug.apk` 与同目录 manifest 约定；新增 `config/.buildkite/mirror-github-release-apk.sh`，下载已有 Release APK 并校验 BUILD-INFO/SHA256SUMS 后提交到保险目录；Buildkite pipeline 增加 `MIRROR_EXISTING_RELEASE_TAG` 分支，在 Docker/Gradle 之前退出，不重新编译。登记 Build #138 目标路径与 pending 状态，更新 `insurance/README.md`、`insurance/Build-138-manifest.json`、release manifest、发布索引和文件目录。当前会话无法直接读取私有 Release 二进制，因此 APK 本体尚未入 Git tree；需在 Buildkite 手动触发镜像分支。未修改 APK、Android 源码或版本号；所有提交使用 `[skip ci]`，未触发构建或测试。
