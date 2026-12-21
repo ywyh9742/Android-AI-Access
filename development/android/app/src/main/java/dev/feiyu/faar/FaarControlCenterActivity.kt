@@ -779,7 +779,6 @@ class FaarControlCenterActivity : Activity() {
             setPadding(dp(16), dp(15), dp(16), dp(15))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 18, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
-            clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         panel.addView(label("运行状态", 17f, white, true))
         panel.addView(label("仅显示当前运行情况，不在这里管理权限。", 11f, muted))
@@ -793,11 +792,11 @@ class FaarControlCenterActivity : Activity() {
             panel.addView(row)
         }
         state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行。")
-        state("原生能力服务", if (NativeCapabilityRuntime.isInitialized()) "已初始化" else "待初始化", "初始化状态不代表所有设备能力均可用。")
+        state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "服务停止时不会将上次初始化结果冒充为当前运行状态。")
         state("AI 模型连接", if (hasAi()) "已配置" else "未配置", "已配置不代表网络连接测试已通过。")
         content.addView(panel, itemParams())
-        val capabilityStates = if (NativeCapabilityRuntime.isInitialized()) NativeCapabilityRuntime.bus().snapshot() else emptyList()
-        foldPanel("可配置项", "展开查看各项能力当前的实时状态。") { list ->
+        val capabilityStates = if (enabled && NativeCapabilityRuntime.isInitialized()) NativeCapabilityRuntime.bus().snapshot() else emptyList()
+        foldPanel("可配置项", "展开查看各项能力最近一次实时检测状态。") { list ->
             if (capabilityStates.isEmpty()) {
                 addPanelDataRow(list, "原生能力目录", "待初始化", "开启运行总开关后会初始化并刷新能力状态。", false)
             } else {
