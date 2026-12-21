@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; Buildkite #182 failed on one mismatched test assertion, corrected; rerun pending)  
+Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; #182 test assertion corrected; #185 Gradle daemon disappeared during packaging; memory tuning committed, rerun pending)  
 Branch: feature/0.2.5-ui-permissions-chat
 
 ## 0.2.5 UI and permission redesign
@@ -14,7 +14,8 @@ Branch: feature/0.2.5-ui-permissions-chat
 
 ## Current 0.2.5 validation
 
-- Buildkite #182 ran 123 Android unit tests; one test failed because its expected clay-theme description (“陶土暖调”) did not match the implementation text (“暖陶渐层”). The test assertion has been corrected without changing production code. CI rerun is pending; do not treat the candidate as build-verified or release-ready until a successful run completes.
+- Buildkite #182 ran 123 Android unit tests; one test failed because its expected clay-theme description (“陶土暖调”) did not match the implementation text (“暖陶渐层”). The test assertion was corrected without changing production code.
+- Buildkite #185 passed the previous assertion point and generated the Lint report, but the Gradle daemon disappeared during `:app:packageDebug`. The job ran on a 4GB `linux-small` agent; the log does not prove the exact termination cause. Gradle memory settings were reduced and Kotlin compilation moved in-process to lower peak JVM usage. Awaiting CI rerun; do not treat the candidate as build-verified or release-ready until all tasks pass and the APK is verified.
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
