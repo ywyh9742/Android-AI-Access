@@ -36,12 +36,12 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
-        if [ "$status" -eq 0 ] && { [ "$BUILDKITE_BRANCH" = "main" ] || [ "$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ]; }; then
+        if [ "$$status" -eq 0 ] && { [ "$BUILDKITE_BRANCH" = "main" ] || [ "$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ]; }; then
           bash config/.buildkite/publish-github-release.sh || status=1
-          if [ "$status" -eq 0 ]; then
-            VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' development/android/app/build.gradle.kts | head -n 1)"
-            if [ -n "$VERSION" ]; then
-              bash config/.buildkite/mirror-github-release-apk.sh "v$\${VERSION}-test" || status=1
+          if [ "$$status" -eq 0 ]; then
+            VERSION="$$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' development/android/app/build.gradle.kts | head -n 1)"
+            if [ -n "$$VERSION" ]; then
+              bash config/.buildkite/mirror-github-release-apk.sh "v$${VERSION}-test" || status=1
             else
               echo "Unable to read versionName for automatic APK mirror." >&2
               status=1
