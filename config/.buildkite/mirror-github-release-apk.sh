@@ -124,6 +124,6 @@ if git diff --cached --quiet; then
   exit 0
 fi
 git commit -m "archive: mirror Build #${BUILD_NUMBER} APK [skip ci]"
-AUTH="$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\\n')"
+AUTH="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
 git -c "http.extraheader=AUTHORIZATION: basic $AUTH" push origin "HEAD:refs/heads/${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}"
 echo "Mirrored $APK_PATH (SHA-256 $ACTUAL) without rebuilding."
