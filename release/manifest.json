@@ -104,7 +104,10 @@
           "notes": "Buildkite #70 Artifact finished; user reports APK installed and app launched without crash. App name, rounded UI overflow, unusable screen recognition/error panels, compressed readiness panels, permission navigation and model-catalog UX remain open. APK binary mirror, exact byte count and local SHA-256 recalculation remain pending.",
           "field_test_record": "fixes/DEVICE-FIELD-TEST-2026-12-21.md",
           "stable_install_page_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
-          "stable_artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts"
+          "stable_artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts",
+          "related_to": [
+            "fixes/DEVICE-FIELD-TEST-2026-12-21.md"
+          ]
         }
       ]
     }
@@ -307,6 +310,25 @@
         "release/manifest.json"
       ],
       "status": "pending-binary-mirror"
+    },
+    {
+      "id": "doc-build-070-device-field-test",
+      "path": "fixes/DEVICE-FIELD-TEST-2026-12-21.md",
+      "filename": "DEVICE-FIELD-TEST-2026-12-21.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "Build #70 用户实机安装反馈、界面问题与后续改进需求；关联稳定 Artifact 定位地址",
+      "parent": "fixes/",
+      "children": [],
+      "derived_from": "User-reported device field test on 2026-12-21",
+      "contained_in": null,
+      "indexed_by": [
+        "index/README.md",
+        "index/FILE-CATALOG.md",
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "open-follow-up"
     }
   ],
   "verification_summary": {
