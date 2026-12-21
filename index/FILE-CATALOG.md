@@ -1,10 +1,10 @@
 # 完整文件目录与关联信息
 
-> 本文是当前 `main` 分支的逐文件目录。每个已跟踪文件均按 Git tree 精确路径登记，并附所属模块与用途说明；可用浏览器页面内搜索（文件名、类名、目录名或关键词）定位。新增、移动或改名文件后，必须同步更新本文。本文只登记文件，不替代源码、测试或协议本身。
+> 本文是仓库导航与主要文件目录，按 Git tree 中的实际路径登记核心源码、配置、文档和归档入口。不可变历史源码快照按构建目录整体索引，不重复展开其中数百个与当前工程相同路径的历史副本。新增、移动或改名的活动文件后，必须同步更新本文。本文不替代源码、测试或协议本身。
 
 - 仓库：`ywyh9742/Android-AI-Access`
-- 核验规则：文件数量与路径以每次更新时重新读取的 `main` Git tree 为准，不把固定 tree SHA 当作永久基准。
-- Git tree 数量以最新 main 分支递归树核验结果为准，避免手工维护过期计数。
+- 核验规则：路径以当前检查的分支 Git tree 为准；历史源码快照以各自 README 中记录的构建来源提交为准。
+- 本目录不维护容易过期的全仓库文件总数；需要精确盘点时直接读取 Git tree。
 - 二进制文件仅登记路径、类别和关联元数据，不把二进制内容伪装成可读源码。
 
 ## 按任务查找
@@ -52,6 +52,7 @@
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
 - `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
+- `config/.buildkite/publish-github-release.sh` — Buildkite 成功后处理当前 APK 发布入口；发布行为以脚本当前内容为准。
 
 ### development/android
 
