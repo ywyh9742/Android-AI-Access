@@ -1,0 +1,54 @@
+{
+  "archive": "Build #70",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 70,
+    "job_id": "01a298af-a5a7-4a78-bb49-a2b89cb77d7f",
+    "artifact_id": "01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "original_filename": "app-debug.apk",
+    "branch": "fix/android-theme-resource-linking",
+    "commit": "4a4cfb64fa94c14370eaf2f86310b421a2534f58",
+    "application_code_fix_commit": "7f95c12ff146112797700f296e37117c94ccc4d8",
+    "app_version": "0.2.2",
+    "version_code": 4,
+    "build_status": "passed",
+    "duration": "3m 44s"
+  },
+  "file": {
+    "filename": "Build-070-app-debug.apk",
+    "repository_path": null,
+    "size_bytes": null,
+    "size_display": "64.5 MB (rounded Buildkite display)",
+    "buildkite_sha256_displayed": "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644",
+    "sha256": null,
+    "git_blob_sha": null,
+    "mirror_status": "pending-authenticated-download",
+    "buildkite_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b"
+  },
+  "companion_artifacts": [
+    {
+      "filename": "BUILD-INFO.txt",
+      "artifact_id": "01a298b3-0130-40b4-84f2-0b2dfab781b8",
+      "size_bytes": 212,
+      "buildkite_sha256_displayed": "462c54412f6acc7ce866d5b4d41b60da19c24d1ecce4c8e3d1f9996c017366ea"
+    },
+    {
+      "filename": "SHA256SUMS",
+      "artifact_id": "01a298b3-008a-4525-a9ef-bdca9177eeb8",
+      "size_bytes": 128,
+      "buildkite_sha256_displayed": "8ee7d26ba35f5b36cd21ad2ca280a41f08975520dc93583f9a5159bc079d5508f"
+    }
+  ],
+  "verification": {
+    "python_unit_tests": "passed as part of Buildkite #70 pipeline",
+    "android_unit_tests": "passed as part of Buildkite #70 pipeline",
+    "lint": "passed as part of Buildkite #70 pipeline",
+    "debug_apk_assembly": "passed as part of Buildkite #70 pipeline",
+    "device_installation": "pending",
+    "device_startup": "pending",
+    "local_apk_sha256_recalculation": "pending"
+  },
+  "note": "This is the provenance/integrity record, not the APK binary. The APK has not been mirrored into insurance/ because the authenticated Buildkite artifact bytes were unavailable to this session."
+}

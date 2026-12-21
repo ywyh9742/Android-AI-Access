@@ -2,12 +2,16 @@
 
 This directory separates release installables from immutable source snapshots.
 
-## Current test build (pending verification)
-- Buildkite #67 is running the Android unit tests, lint, and debug APK build: [build details](https://buildkite.com/ywyh9742/android-ai-access/builds/67).
-- Source branch: `fix/android-theme-resource-linking`; commit: `76730e69b07d65d6af4e9257c88f5a0ce9256b55`.
-- App version: `0.2.2` (`versionCode=4`). Build number `67` is not the app version.
-- Status: **pending**. Test results, APK artifact, SHA-256, and device installation/startup have not been verified.
-- This is a build-in-progress pointer, not a release record. Add artifact and immutable source-snapshot records only after the actual Buildkite source commit and artifact metadata have been verified under `TRACEABILITY.md`.
+## Latest test build: Buildkite #70
+- **Passed** in 3m 44s: Python bridge unit tests, Android JVM unit tests, lint, and debug APK assembly. [Build details](https://buildkite.com/ywyh9742/android-ai-access/builds/70).
+- Source branch: `fix/android-theme-resource-linking`; build source commit: `4a4cfb64fa94c14370eaf2f86310b421a2534f58`; resource fix commit: `7f95c12ff146112797700f296e37117c94ccc4d8`.
+- App version: `0.2.2` (`versionCode=4`). Build number `70` is not the app version.
+- APK artifact is finished. Buildkite displays SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`; local re-download/recalculation and mirroring into `insurance/` remain pending. See `repair-version/Build-070-app-debug.apk.link.json` and `../insurance/Build-070-manifest.json`.
+- Immutable source snapshot: 100 Android project files copied by Git blob identity from the exact Build #70 source commit into `source-code/repair-version/build-070/`.
+- Device installation/startup: **pending**; CI success does not establish device verification.
+
+### Earlier test run
+Buildkite #67 is retained as the earlier CI run for the resource fix. Build #70 is the successful run against the final indexed source commit: [Build #67](https://buildkite.com/ywyh9742/android-ai-access/builds/67).
 
 ## Install packages
 - Build #21 original APK artifact lookup: `initial-version/Build-021-app-debug.apk.link.json`

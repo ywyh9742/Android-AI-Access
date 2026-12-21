@@ -2,13 +2,18 @@
 
 发行区分为两类：**安装包归档**与**源码归档**。两者按版本对应，互不混放。
 
-## 当前测试构建（待验证）
+## 最新测试构建：Buildkite #70
 
-- **Buildkite #67**：正在执行 Android 单测、Lint 与 Debug APK 构建；[查看构建状态](https://buildkite.com/ywyh9742/android-ai-access/builds/67)。
-- 源码分支：`fix/android-theme-resource-linking`；提交：`76730e69b07d65d6af4e9257c88f5a0ce9256b55`。
-- 应用版本：`0.2.2`（`versionCode=4`；来自 `development/android/app/build.gradle.kts`）。Buildkite 编号 `67` 不代表应用版本号。
-- 当前状态：**pending / 构建结果未确认**。尚未确认单测、Lint、APK 产物、SHA-256、设备安装与启动结果。
-- 本条仅为进行中的构建导航，不是已发布版本或正式归档。CI 完成后，须按 `TRACEABILITY.md` 核验构建来源和 Artifact；证据齐全后再登记安装包与源码快照。不得提前生成或猜测 APK、校验值及源码快照。
+- <badge>passed</badge> **Buildkite #70**：Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装均随流水线通过；[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/70)。耗时 3 分 44 秒。
+- 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`4a4cfb64fa94c14370eaf2f86310b421a2534f58`；实际资源修复提交：`7f95c12ff146112797700f296e37117c94ccc4d8`。
+- 应用版本：`0.2.2`（`versionCode=4`）。Buildkite 编号 `70` 不代表应用版本号。
+- APK：Buildkite Artifact 已完成，Buildkite 页面显示 SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`；本地重新下载、复算及写入 `insurance/` 尚待完成。详见 [Build #70 APK 来源记录](repair-version/Build-070-app-debug.apk.link.json) 与 [完整性记录](../insurance/Build-070-manifest.json)。
+- 源码快照：已按构建提交归档 100 个 `development/android/` 文件，见 [Build #70 源码快照](source-code/repair-version/build-070/)。
+- 设备安装与启动：**pending**；CI 成功不等于实机验证。
+
+### 较早的测试运行
+
+- Buildkite #67：同一资源修复提交的较早 CI 运行；后续 #70 已在最终登记提交 `4a4cfb6` 上通过。保留 [Build #67 构建记录](https://buildkite.com/ywyh9742/android-ai-access/builds/67) 作为历史运行，不作为当前归档版本。
 
 ## 安装包归档
 

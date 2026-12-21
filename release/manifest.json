@@ -57,6 +57,53 @@
           ]
         }
       ]
+    },
+    {
+      "id": "repair-version",
+      "path": "release/repair-version/",
+      "label": "修复版本",
+      "builds": [
+        70
+      ],
+      "archive_status": "source-snapshot-archived; APK-binary-mirror-pending",
+      "files": [
+        {
+          "id": "faar-bk-70-apk-link",
+          "path": "release/repair-version/Build-070-app-debug.apk.link.json",
+          "filename": "Build-070-app-debug.apk.link.json",
+          "extension": ".json",
+          "media_type": "application/json",
+          "size_bytes": null,
+          "sha256": null,
+          "git_blob_sha": null,
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 70,
+            "artifact_id": "01a298b2-fcf0-4334-9b78-a130036f5a9b",
+            "job_id": "01a298af-a5a7-4a78-bb49-a2b89cb77d7f",
+            "original_filename": "app-debug.apk",
+            "lookup_record": "release/repair-version/Build-070-app-debug.apk.link.json",
+            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts",
+            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
+            "buildkite_sha256_displayed": "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644"
+          },
+          "role": "Buildkite #70 Debug APK 的稳定查询入口与来源身份记录",
+          "parent": "release/repair-version/",
+          "children": [],
+          "derived_from": "Buildkite build #70",
+          "contained_in": null,
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-070-manifest.json"
+          ],
+          "test_status": "passed",
+          "device_test_status": "pending",
+          "crash_status": "unconfirmed",
+          "notes": "Artifact 已在 Buildkite 列表中确认 finished；页面显示摘要已记录。APK 本地下载、精确字节数和 SHA-256 复算、insurance/ 二进制镜像待完成。"
+        }
+      ]
     }
   ],
   "global_rules": {
@@ -201,6 +248,62 @@
         "release/manifest.json"
       ],
       "status": "archived"
+    },
+    {
+      "id": "doc-release-repair-version-README-md",
+      "path": "release/repair-version/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "修复版本构建归档导航",
+      "parent": "release/repair-version/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived"
+    },
+    {
+      "id": "doc-release-build-070-link-json",
+      "path": "release/repair-version/Build-070-app-debug.apk.link.json",
+      "filename": "Build-070-app-debug.apk.link.json",
+      "extension": ".json",
+      "media_type": "application/json",
+      "role": "Build #70 APK 来源记录",
+      "parent": "release/repair-version/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived"
+    },
+    {
+      "id": "doc-release-source-build-070-README-md",
+      "path": "release/source-code/repair-version/build-070/README.md",
+      "filename": "README.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "Build #70 源码快照说明",
+      "parent": "release/source-code/repair-version/build-070/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "archived"
+    },
+    {
+      "id": "doc-insurance-build-070-manifest-json",
+      "path": "insurance/Build-070-manifest.json",
+      "filename": "Build-070-manifest.json",
+      "extension": ".json",
+      "media_type": "application/json",
+      "role": "Build #70 APK 来源与完整性待办清单",
+      "parent": "insurance/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json"
+      ],
+      "status": "pending-binary-mirror"
     }
   ],
   "verification_summary": {
@@ -238,6 +341,18 @@
       "snapshot_root": "release/source-code/repair-version/build-014/development/android/",
       "file_count": 100,
       "notes": "Exact Git blob snapshot of development/android at recorded Build #14 source commit."
+    },
+    {
+      "id": "build-070-repair-source",
+      "path": "release/source-code/repair-version/build-070/",
+      "build_number": 70,
+      "variant": "repair-version",
+      "status": "archived",
+      "source_commit": "4a4cfb64fa94c14370eaf2f86310b421a2534f58",
+      "application_code_fix_commit": "7f95c12ff146112797700f296e37117c94ccc4d8",
+      "snapshot_root": "release/source-code/repair-version/build-070/development/android/",
+      "file_count": 100,
+      "notes": "Buildkite #70 exact source commit; 100 tracked Android project blobs and original file modes copied without content changes."
     }
   ]
 }

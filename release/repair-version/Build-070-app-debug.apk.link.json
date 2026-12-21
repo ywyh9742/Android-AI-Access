@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "record_type": "Buildkite artifact lookup link",
+  "archive_id": "faar-bk-70-apk",
+  "project": "FAAR",
+  "source": {
+    "platform": "Buildkite",
+    "organization_slug": "ywyh9742",
+    "pipeline_slug": "android-ai-access",
+    "build_number": 70,
+    "branch": "fix/android-theme-resource-linking",
+    "source_commit": "4a4cfb64fa94c14370eaf2f86310b421a2534f58",
+    "application_code_fix_commit": "7f95c12ff146112797700f296e37117c94ccc4d8",
+    "app_version": "0.2.2",
+    "version_code": 4,
+    "job_id": "01a298af-a5a7-4a78-bb49-a2b89cb77d7f",
+    "original_filename": "app-debug.apk",
+    "displayed_size": "64.5 MB (Buildkite UI rounded display; exact byte count not captured)",
+    "build_status": "passed",
+    "build_duration": "3m 44s"
+  },
+  "stable_lookup": {
+    "type": "Buildkite REST API list-artifacts endpoint",
+    "url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts",
+    "method": "GET",
+    "authorization": "Buildkite account/API access required",
+    "url_lifetime": "Stable API endpoint; artifact retention and access permissions still apply."
+  },
+  "artifact": {
+    "id": "01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "job_id": "01a298af-a5a7-4a78-bb49-a2b89cb77d7f",
+    "canonical_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "buildkite_download_page": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "original_filename": "app-debug.apk",
+    "state": "finished",
+    "buildkite_sha256_displayed": "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644",
+    "local_sha256_recomputed": false,
+    "mirror_status": "pending-authenticated-download"
+  },
+  "companion_artifacts": [
+    {
+      "filename": "BUILD-INFO.txt",
+      "artifact_id": "01a298b3-0130-40b4-84f2-0b2dfab781b8",
+      "job_id": "01a298af-a5a7-4a78-bb49-a2b89cb77d7f",
+      "size_bytes": 212,
+      "buildkite_sha256_displayed": "462c54412f6acc7ce866d5b4d41b60da19c24d1ecce4c8e3d1f9996c017366ea"
+    },
+    {
+      "filename": "SHA256SUMS",
+      "artifact_id": "01a298b3-008a-4525-a9ef-bdca9177eeb8",
+      "job_id": "01a298af-a5a7-4a78-bb49-a2b89cb77d7f",
+      "size_bytes": 128,
+      "buildkite_sha256_displayed": "8ee7d26ba35f5b36cd21ad2ca280a41f08975520dc93583f9a5159bc079d5508f"
+    }
+  ],
+  "buildkite_build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/70",
+  "matching_rule": {
+    "filename": "app-debug.apk",
+    "artifact_id": "01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "verification": "Buildkite #70 artifact list identifies this exact APK artifact; UI displayed size is rounded.",
+    "exact_size_bytes": null
+  },
+  "verification": {
+    "build_status": "passed",
+    "pipeline_steps": [
+      "Python unittest discovery",
+      "Android :app:testDebugUnitTest",
+      "Android :app:lintDebug",
+      "Android :app:assembleDebug"
+    ],
+    "artifact_state": "finished",
+    "buildkite_sha256_displayed": "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644",
+    "local_download_and_hash_recalculation": "pending",
+    "device_installation_and_startup": "pending"
+  },
+  "notes": "Buildkite #70 passed. The APK is still hosted by Buildkite; the authenticated artifact bytes were not downloadable in this repository session, so no binary was fabricated or mirrored. The displayed Buildkite digest is recorded separately from a locally recomputed SHA-256."
+}

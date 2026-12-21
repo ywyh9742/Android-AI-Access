@@ -227,6 +227,7 @@
 
 - `insurance/Build-021-app-debug.apk` — Build #21 原始 APK 归档；二进制产物，不是源码。
 - `insurance/Build-021-manifest.json` — Build #21 APK 的构建/完整性元数据。
+- `insurance/Build-070-manifest.json` — Build #70 APK 来源、Buildkite 摘要与二进制镜像待办记录；不代表 APK 本体已入库。
 - `insurance/THIRD_PARTY_NOTICES.md` — 第三方组件、许可证和声明汇总。
 
 ### release
