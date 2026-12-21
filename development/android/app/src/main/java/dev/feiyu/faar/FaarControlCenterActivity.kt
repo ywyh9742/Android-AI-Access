@@ -423,6 +423,7 @@ class FaarControlCenterActivity : Activity() {
             content.addView(label("原生数据读取已暂停", 17f, white, true))
             content.addView(label("运行总开关关闭期间，FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。", 13f, muted))
             content.addView(label("Android 系统权限仍保留；重新开启总开关后，才可手动刷新设备数据。", 12f, muted))
+            appendInactiveConfigurationPanels()
             return
         }
         if (!NativeCapabilityRuntime.isInitialized()) {
@@ -454,6 +455,7 @@ class FaarControlCenterActivity : Activity() {
                     toast("原生能力初始化线程无法启动：$detail")
                 }
             }
+            appendInactiveConfigurationPanels()
             return
         }
         val bus = NativeCapabilityRuntime.bus()
@@ -1177,6 +1179,42 @@ class FaarControlCenterActivity : Activity() {
         content.addView(label(title, 13f, accent, true).apply {
             setPadding(0, dp(13), 0, dp(5))
         })
+    }
+
+    private fun appendInactiveConfigurationPanels() {
+        section("原生数据状态", "运行总开关关闭或能力服务尚未初始化时，仍可查看配置与授权入口。")
+        foldPanel("可配置项状态", "当前尚无实时能力状态；开启运行总开关后自动刷新。") { panel ->
+            addPanelDataRow(panel, "原生能力服务", "未运行",
+                "启动 FAAR 后会初始化设备能力目录；不会在此处伪造运行状态。", false)
+            addPanelDataRow(panel, "屏幕采集", if (ProjectionService.isRunning) "采集中" else "未启动",
+                "屏幕采集需要单次系统确认。", ProjectionService.isRunning)
+        }
+        foldPanel("可配置项授权", "系统权限独立于运行总开关；可以在这里进入对应 Android 设置。") { panel ->
+            val accessibilityEnabled = FaarAccessibilityService.active != null
+            addPanelDataRow(panel, "无障碍服务", if (accessibilityEnabled) "已授权" else "需要授权",
+                "用于读取可访问的界面结构及受控手势。", accessibilityEnabled) {
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
+                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            addPanelDataRow(panel, "通知权限", if (notificationsGranted) "已授权" else "需要授权",
+                "用于显示前台运行服务通知。", notificationsGranted) {
+                if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) else openAppSettings()
+            }
+            val ignoresBattery = Build.VERSION.SDK_INT < 23 ||
+                (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
+            addPanelDataRow(panel, "后台运行", if (ignoresBattery) "不受限制" else "系统管理",
+                "电池优化策略由 Android 系统决定。", ignoresBattery) {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            }
+            addPanelDataRow(panel, "应用权限", "系统管理",
+                "查看 Android 为 FAAR 提供的应用权限。", true) { openAppSettings() }
+            addPanelDataRow(panel, "蓝牙设备", "按需授权",
+                "扫描和连接时由 Android 按需申请附近设备权限。", true) {
+                startActivity(Intent(this, BleExplorerActivity::class.java))
+            }
+        }
     }
 
     private fun foldPanel(title: String, description: String, build: (LinearLayout) -> Unit) {
