@@ -28,7 +28,7 @@
 
 - 目标应用版本：0.2.3（versionCode=6），源码分支 `fix/android-theme-resource-linking`。
 - 模型管理：读取服务商完整分页目录；每次添加只加入一个模型；同一服务商可逐个添加多个模型；聊天页按服务商和模型 ID 选择；兼容旧版单模型设置迁移。
-- 当前候选已触发 Buildkite #98（运行中），构建提交 `7b3d833bfcd9b41a3001745a0f4776393fc2a113`；#97 是同一源码提交前一轮验证。 [查看 Build #98](https://buildkite.com/ywyh9742/android-ai-access/builds/98)。在构建通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
+- 当前候选已触发 Buildkite #99（运行中），构建提交 `7cc90ca3fd083d6a61201d47b4d39ef939c687b6`；#97/#98 是前序代码与文档触发的 CI 运行。 [查看 Build #99](https://buildkite.com/ywyh9742/android-ai-access/builds/99)。在构建通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
 
 ## 安装包归档
 
