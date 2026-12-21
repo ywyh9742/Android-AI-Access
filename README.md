@@ -16,9 +16,8 @@
 
 独立开发不易。如果你觉得项目不错，欢迎自愿打赏支持。
 
-<p align="center">
-  <img src="./wechat-donation.png" alt="微信打赏二维码" width="220" />
-</p>
+![微信打赏二维码（完整图片）](./wechat-donation.png)
+
 <p align="center">微信扫码打赏 · 自愿支持</p>
 
 打赏完全自愿，不对应商品或服务。感谢支持！
