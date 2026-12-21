@@ -584,11 +584,7 @@ class FaarControlCenterActivity : Activity() {
             VoiceOutputAdapter.VOICE_OUTPUT
         )
         val listedStates = states.filterNot { it.capability.id in dedicatedStatusIds }
-        val readyStates = listedStates.filter { it.capability.availability == CapabilityAvailability.AVAILABLE }
         val permissionStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
-        val disconnectedStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NOT_CONNECTED }
-        val unknownStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNKNOWN }
-        val unavailableStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNAVAILABLE }
         section("原生数据状态", "以下内容反映设备读取结果；功能配置与系统授权分别在折叠面板中管理。")
         foldPanel("可配置项状态", "查看每项原生能力当前的配置、连接与可用状态。") { panel ->
             if (listedStates.isEmpty()) {
@@ -644,6 +640,13 @@ class FaarControlCenterActivity : Activity() {
             addPanelDataRow(panel, "蓝牙设备", "按需授权",
                 "扫描和连接时由 Android 按需申请附近设备权限。", true) {
                 startActivity(Intent(this, BleExplorerActivity::class.java))
+            }
+            if (permissionStates.isNotEmpty()) {
+                subsection("原生能力所需授权")
+                permissionStates.forEach { item ->
+                    addPanelDataRow(panel, item.capability.title, "需要授权",
+                        capabilityDetail(item), false) { openCapabilitySetup(item) }
+                }
             }
         }
     }
@@ -713,13 +716,13 @@ class FaarControlCenterActivity : Activity() {
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。实际调用还要求 FAAR 总开关和高权限模式同时开启。", "allow_paired_voice", prefs)
         consentRow("允许配对 AI 客户端读取蓝牙观察数据", "允许已配对的 AI 客户端读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本。仅提供已采集的数据，不允许客户端自行扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
         subsection("按次确认的 AI 操作")
-        statusRow("读取设备与原生能力数据", true, "设备快照、能力目录与只读能力调用；涉及数据读取时按操作弹出确认。", "每次确认") {}
-        statusRow("读取屏幕与界面结构", true, "屏幕会话由 Android 单次授权；界面结构读取需要无障碍服务并逐次确认，密码与可编辑字段会脱敏。", "每次确认") {}
-        statusRow("蓝牙观察数据外发", true, "仅可将 FAAR 已采集的 BLE 服务和有限观察样本交给当前 AI 服务商；每次外发均需确认。", "每次确认") {}
-        statusRow("原生控制与自动化计划", true, "启动应用、打开设置、点击、滑动和依赖计划均受运行总开关、高权限模式、无障碍状态及逐步确认约束。", "逐步确认") {}
-        statusRow("AI 语音输出与停止", true, "本机 TTS 每次朗读或停止均需确认；配对 Agent 另受独立语音授权开关控制。", "每次确认") {}
-        statusRow("MCP 外部工具调用", true, "连接器工具调用会展示服务器、工具名称和参数，并在执行前要求确认；连接器密钥单独加密保存。", "每次确认") {}
-        statusRow("附件与内容发送", true, "聊天附件和外部模型数据发送按当前会话的明确授权流程处理；附件采用临时暂存并自动过期。", "按次确认") {}
+        statusRow("读取设备与原生能力数据", true, "设备快照、能力目录与只读能力调用；涉及数据读取时按操作弹出确认。", "每次确认")
+        statusRow("读取屏幕与界面结构", true, "屏幕会话由 Android 单次授权；界面结构读取需要无障碍服务并逐次确认，密码与可编辑字段会脱敏。", "每次确认")
+        statusRow("蓝牙观察数据外发", true, "仅可将 FAAR 已采集的 BLE 服务和有限观察样本交给当前 AI 服务商；每次外发均需确认。", "每次确认")
+        statusRow("原生控制与自动化计划", true, "启动应用、打开设置、点击、滑动和依赖计划均受运行总开关、高权限模式、无障碍状态及逐步确认约束。", "逐步确认")
+        statusRow("AI 语音输出与停止", true, "本机 TTS 每次朗读或停止均需确认；配对 Agent 另受独立语音授权开关控制。", "每次确认")
+        statusRow("MCP 外部工具调用", true, "连接器工具调用会展示服务器、工具名称和参数，并在执行前要求确认；连接器密钥单独加密保存。", "每次确认")
+        statusRow("附件与内容发送", true, "聊天附件和外部模型数据发送按当前会话的明确授权流程处理；附件采用临时暂存并自动过期。", "按次确认")
         card("返回设置", "返回设置首页。") { page = "settings"; render() }
     }
 
