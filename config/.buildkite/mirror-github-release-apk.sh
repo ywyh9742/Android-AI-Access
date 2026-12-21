@@ -61,11 +61,14 @@ SUMS_EXPECTED="$(awk 'NR==1 {print $1}' "$tmp/SHA256SUMS")"
 }
 
 BUILD_NUMBER="$(python3 - "$tmp/release.json" <<'PY'
-import json,re,sys
+import json,sys
 body=json.load(open(sys.argv[1])).get("body","")
-m=re.search(r"Buildkite build:\\s*#(\\d+)",body)
-if not m: raise SystemExit("Buildkite build number missing from release notes")
-print(m.group(1))
+for line in body.splitlines():
+    if line.startswith("- Buildkite build: #"):
+        print(line.split("#",1)[1].strip())
+        break
+else:
+    raise SystemExit("Buildkite build number missing from release notes")
 PY
 )"
 SOURCE_COMMIT="$(sed -n 's/^commit=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
@@ -109,7 +112,7 @@ data={
   },
   "verification":{
     "release_asset_download":"passed","sha256_match":"passed",
-    "build_info_match":"passed","repository_commit":"pending"
+    "build_info_match":"passed","repository_commit":"recorded_in_containing_git_commit"
   },
   "download_url":f"https://raw.githubusercontent.com/{repo}/"+branch+"/"+repo_path
 }
