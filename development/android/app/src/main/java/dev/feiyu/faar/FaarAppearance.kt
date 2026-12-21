@@ -293,7 +293,13 @@ object FaarAppearance {
             "nature" -> GradientDrawable.Orientation.TOP_BOTTOM
             else -> GradientDrawable.Orientation.LEFT_RIGHT
         }
-        val surfaceDrawable = GradientDrawable(orientation, colors).apply {
+        // Android's color-array GradientDrawable constructor requires at least
+        // two stops. Presets without a gradient must use the solid-color constructor.
+        val surfaceDrawable = (if (colors.size >= 2) {
+            GradientDrawable(orientation, colors)
+        } else {
+            GradientDrawable().apply { setColor(colors.firstOrNull() ?: fill) }
+        }).apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radiusDp.coerceAtLeast(0) * density
             val edge = when (family) {
