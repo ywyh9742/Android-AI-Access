@@ -381,33 +381,5 @@
       "file_count": 100,
       "notes": "Buildkite #70 exact source commit; 100 tracked Android project blobs and original file modes copied without content changes."
     }
-  ],
-  "binary_apk_archive": {
-    "root": "insurance/",
-    "filename_pattern": "Build-NNN-app-debug.apk",
-    "manifest_pattern": "Build-NNN-manifest.json",
-    "distribution": "repository contents; no GitHub Release",
-    "latest_known_successful_build": {
-      "build_number": 119,
-      "app_version": "0.2.3",
-      "version_code": 6,
-      "source_commit": "0299220963d710fb89ea4da7b80ded75fab841b5",
-      "archive_status": "pending-next-successful-Buildkite-run"
-    },
-    "backfill_targets": [
-      {
-        "build_number": 70,
-        "status": "pending-artifact-download"
-      },
-      {
-        "build_number": 109,
-        "status": "pending-artifact-download"
-      }
-    ],
-    "existing_mirror": {
-      "build_number": 21,
-      "path": "insurance/Build-021-app-debug.apk",
-      "status": "archived"
-    }
-  }
+  ]
 }
