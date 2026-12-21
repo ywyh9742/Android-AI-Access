@@ -8,7 +8,7 @@
 - 源码分支：`fix/android-theme-resource-linking`；构建源码提交：`fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`。
 - 应用版本：`0.2.3`（`versionCode=6`），状态：测试版。Buildkite 编号 `109` 不代表应用版本号。此前 `0.2.2`（`versionCode=4`，Build #70）保留为上一已验证版本。
 - APK：64.5 MB，Buildkite Artifact 已上传；SHA-256：`26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。 [下载 0.2.3 测试 APK](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29942-fce3-4fbb-9b62-07f77a73cc11)；[Build #109 构建信息](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29943-018c-4cba-a740-fe63ab5cc065)。
-- 源码快照：已按构建提交归档 100 个 `development/android/` 文件，见 [Build #70 源码快照](source-code/repair-version/build-070/)。
+- 源码快照：Build #109 对应源码提交尚未单独归档；当前已有的 Build #70 快照属于上一代 0.2.2，不能代替 #109。现存快照见 [Build #70 源码快照](source-code/repair-version/build-070/)。
 - 设备安装与启动：Build #109 APK 尚未完成新一轮实机安装验证；此前 Build #70（0.2.2）已通过用户实测。
 - Buildkite Artifact 页面是安装包定位入口，不是永久免登录直链；Artifact 保留策略及访问权限仍适用。
 
