@@ -2,16 +2,16 @@
 
 本目录负责记录 Android 安装包的构建来源、版本关系和源码快照。**APK 本体、Buildkite Artifact 查询记录、源码快照是三种不同内容，不互相替代。**
 
-## 当前最新成功测试构建：Buildkite #109
+## 当前最新成功测试构建：Buildkite #138
 
 - **状态：Passed**。Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装全部通过；耗时 3 分 59 秒。
 - **应用版本：** `0.2.3`，`versionCode=6`；这是测试版，不是正式发布版。
-- **来源提交：** `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`，分支 `fix/android-theme-resource-linking`。
-- **APK：** Buildkite Artifact 已生成并上传，约 64.5 MB；SHA-256：`26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。
-- **下载入口：** [Build #109 APK Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29942-fce3-4fbb-9b62-07f77a73cc11)；[构建信息](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29943-018c-4cba-a740-fe63ab5cc065)。
+- **来源提交：** `d68e84831906c5933dd006dfeea279b74e01bfcc`，分支 `fix/android-theme-resource-linking`。
+- **APK：** GitHub Release 资产已生成并上传，67,626,608 bytes（约 64.5 MiB）；SHA-256：`35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`。
+- **下载入口：** [Build #109 APK Artifact](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)；[构建信息](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
 - **设备验证：** Build #109 APK 尚无新一轮实机安装验证记录；不要把 CI 通过等同于实机验证通过。
 
-Buildkite Artifact 页面是稳定查询入口，不保证永久免登录直链；下载权限和保留期限由 Buildkite 控制。
+GitHub Release 资产已上传至 `v0.2.3-test`；这是仓库 Release 附件，不是 Git 文件树中的 APK 文件。
 
 ## 历史测试构建
 
