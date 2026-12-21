@@ -67,14 +67,14 @@ object FaarAppearance {
     // The eight choices vary only by accent color; layout and surface treatment stay stable.
     // Text contrast is enforced against the actual rendered surface at layout time.
     val styles = listOf(
-        FaarStyle("swiss", "标准蓝", "instrument", Color.rgb(49, 86, 224), 16),
-        FaarStyle("japanese-editorial", "暖棕", "instrument", Color.rgb(151, 83, 48), 16),
-        FaarStyle("terminal", "翡翠绿", "instrument", Color.rgb(24, 145, 105), 16),
-        FaarStyle("glass-retro", "极光蓝", "instrument", Color.rgb(91, 125, 255), 16),
-        FaarStyle("biophilic", "森林绿", "instrument", Color.rgb(54, 139, 94), 16),
-        FaarStyle("retro-95", "珊瑚红", "instrument", Color.rgb(190, 68, 62), 16),
-        FaarStyle("clay", "陶土橙", "instrument", Color.rgb(170, 91, 48), 16),
-        FaarStyle("dark-oled", "黑曜白", "instrument", Color.rgb(91, 112, 150), 16)
+        FaarStyle("swiss", "瑞士极简", "instrument", Color.rgb(49, 86, 224), 14),
+        FaarStyle("japanese-editorial", "纸感编辑", "paper", Color.rgb(151, 83, 48), 8),
+        FaarStyle("terminal", "终端绿", "terminal", Color.rgb(34, 196, 130), 6),
+        FaarStyle("glass-retro", "极光玻璃", "glass", Color.rgb(91, 125, 255), 18),
+        FaarStyle("biophilic", "森境自然", "nature", Color.rgb(54, 139, 94), 16),
+        FaarStyle("retro-95", "复古像素", "retro", Color.rgb(214, 78, 62), 4),
+        FaarStyle("clay", "柔陶暖调", "clay", Color.rgb(193, 112, 64), 22),
+        FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
     )
 
     private fun typefaceFamily(style: FaarStyle): String = when (style.family) {
@@ -99,7 +99,7 @@ object FaarAppearance {
         )
 
     fun styleDescription(style: FaarStyle): String = when (style.family) {
-        "instrument" -> "统一背景 · 统一卡片 · 主题强调色"
+        "instrument" -> "清晰层级 · 克制留白 · 精准强调"
         "paper" -> "衬线排版 · 编辑式留白 · 细线分隔"
         "terminal" -> "等宽字形 · 高对比状态色 · 紧凑信息层级"
         "glass" -> "冷色渐层 · 轻边界 · 宽松圆角"
@@ -110,7 +110,7 @@ object FaarAppearance {
         "retro" -> "等宽字形 · 硬朗边框 · 方正几何"
         "clay" -> "圆润字形 · 暖陶渐层 · 柔和轮廓"
         "oled" -> "纯黑画布 · 高密度排版 · 极简轮廓"
-        else -> "统一背景 · 统一卡片 · 主题强调色"
+        else -> "统一布局 · 专属材质"
     }
 
     fun styleLabel(style: FaarStyle, dark: Boolean = false): String {
@@ -139,7 +139,7 @@ object FaarAppearance {
      * so cards sit quietly on the page without emphasizing their rounded outlines.
      */
     fun backgroundFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
-        "instrument" -> if (dark) Color.rgb(15, 21, 31) else Color.rgb(246, 247, 249)
+        "instrument" -> if (dark) Color.rgb(13, 18, 28) else Color.rgb(244, 246, 250)
         "paper" -> if (dark) Color.rgb(29, 25, 21) else Color.rgb(244, 237, 222)
         "terminal" -> if (dark) Color.rgb(4, 15, 14) else Color.rgb(222, 237, 232)
         "glass" -> if (dark) Color.rgb(12, 17, 34) else Color.rgb(230, 236, 250)
@@ -166,7 +166,7 @@ object FaarAppearance {
     fun accentFor(style: FaarStyle, dark: Boolean, surface: Int = surfaceFor(style, dark)): Int {
         val base = when (style.family) {
             "oled","minimal","accessible","raw","kinetic" -> if (dark) Color.WHITE else Color.BLACK
-            "instrument" -> style.accent
+            "instrument" -> if (dark) Color.rgb(169, 187, 255) else Color.rgb(49, 86, 224)
             else -> style.accent
         }
         fun ratio(foreground: Int): Float {
