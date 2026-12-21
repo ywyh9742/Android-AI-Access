@@ -79,6 +79,8 @@ BUILD_ID="$(sed -n 's/^build_id=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
   exit 1
 }
 
+[[ "${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}" == "$SOURCE_BRANCH" ]] || { echo "Mirror build must run on the APK source branch ($SOURCE_BRANCH)." >&2; exit 1; }
+
 APK_NAME="Build-$(printf '%03d' "$BUILD_NUMBER")-app-debug.apk"
 APK_PATH="insurance/$APK_NAME"
 MANIFEST_PATH="insurance/Build-$(printf '%03d' "$BUILD_NUMBER")-manifest.json"
