@@ -9,6 +9,10 @@
 - Build #21 完整性清单：[insurance/Build-021-manifest.json](../insurance/Build-021-manifest.json)
 - 维修版本 Build #14：见 [repair-version/](repair-version/)
 
+## 历史构建与使用记录
+
+- 历史使用记录 Buildkite #18：**Passed**；来源提交短号 `62d92e4`；Debug APK 约 64.5 MB；SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`。构建同时包含 `BUILD-INFO.txt`、`SHA256SUMS`。该记录用于补全历史使用/构建追溯，不代表当前 main 的新构建，也不替代 Build #14 维修版本。
+
 ## 源码归档
 
 - [源码归档总目录](source-code/README.md)
