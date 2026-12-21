@@ -7,7 +7,7 @@
 - 初始版本 Build #21：Artifact 记录 [Build-021-app-debug.apk.link.json](initial-version/Build-021-app-debug.apk.link.json)
 - Build #21 APK：[insurance/Build-021-app-debug.apk](../insurance/Build-021-app-debug.apk)
 - Build #21 完整性清单：[insurance/Build-021-manifest.json](../insurance/Build-021-manifest.json)
-- 维修版本 Build #14：见 [repair-version/](repair-version/)
+- 维修版本 Build #14：见 [Build #14 维修源码](source-code/repair-version/build-014/README.md)
 
 ## 历史构建与使用记录
 
