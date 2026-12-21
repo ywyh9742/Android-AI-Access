@@ -17,7 +17,8 @@ data class ModelCatalogSnapshot(
 /** Last-known-good model catalogs; credentials are never retained in the cache. */
 object ProviderModelCatalog {
     private const val MAX_RESPONSE_BYTES = 256 * 1024
-    private const val MAX_MODELS = 200
+    private const val MAX_MODELS = 1_000
+    private const val MAX_CATALOG_PAGES = 20
     private const val CACHE_TTL_MS = 30 * 60 * 1000L
     private val cache = ConcurrentHashMap<String, ModelCatalogSnapshot>()
 
@@ -62,7 +63,8 @@ object ProviderModelCatalog {
         require(payload.length <= MAX_RESPONSE_BYTES) { "模型目录响应超过 256 KiB。" }
         val data = JSONObject(payload).optJSONArray("data") ?: return emptyList()
         val result = linkedSetOf<String>()
-        for (index in 0 until minOf(data.length(), MAX_MODELS)) {
+        require(data.length() <= MAX_MODELS) { "单页模型数量超过 1,000 个安全上限。" }
+        for (index in 0 until data.length()) {
             val id = data.optJSONObject(index)?.optString("id").orEmpty().trim()
             if (validModelId(id)) result.add(id)
         }
@@ -75,7 +77,8 @@ object ProviderModelCatalog {
         require(payload.length <= MAX_RESPONSE_BYTES) { "模型目录响应超过 256 KiB。" }
         val models = JSONObject(payload).optJSONArray("models") ?: return emptyList()
         val result = linkedSetOf<String>()
-        for (index in 0 until minOf(models.length(), MAX_MODELS)) {
+        require(models.length() <= MAX_MODELS) { "单页模型数量超过 1,000 个安全上限。" }
+        for (index in 0 until models.length()) {
             val model = models.optJSONObject(index) ?: continue
             val methods = model.optJSONArray("supportedGenerationMethods") ?: continue
             val supportsGenerate = (0 until methods.length()).any { methods.optString(it) == "generateContent" }
@@ -189,7 +192,7 @@ object ProviderModelCatalog {
         val models = linkedSetOf<String>()
         val seenCursors = mutableSetOf<String>()
         var cursor: String? = null
-        repeat(5) { page ->
+        repeat(MAX_CATALOG_PAGES) { page ->
             val endpoint = if (cursor == null) firstEndpoint else URL(
                 firstEndpoint.toString() +
                     (if (firstEndpoint.query == null) "?" else "&") +
@@ -197,11 +200,11 @@ object ProviderModelCatalog {
             )
             val payload = get(endpoint, timeoutMs, headers)
             models.addAll(parser(payload))
-            if (models.size >= MAX_MODELS) return models.take(MAX_MODELS)
             val next = nextCursor(JSONObject(payload)) ?: return models.toList()
+            require(models.size < MAX_MODELS) { "模型目录超过 1,000 个安全读取上限；未返回不完整列表。" }
             require(seenCursors.add(next)) { "模型目录分页游标重复，已停止读取。" }
             cursor = next
-            if (page == 4) throw IllegalStateException("模型目录超过 5 页安全读取上限；未返回不完整列表。")
+            if (page == MAX_CATALOG_PAGES - 1) throw IllegalStateException("模型目录超过 $MAX_CATALOG_PAGES 页安全读取上限；未返回不完整列表。")
         }
         return models.take(MAX_MODELS)
     }
