@@ -21,14 +21,14 @@
 
 - 当前测试候选应用版本：**0.2.3**，`versionCode=6`。
 - `versionName` 是面向用户的版本显示；`versionCode` 是 Android 安装更新用的递增编号。当前版本名保持 0.2.3，本轮新候选使用 code 6。
-- Buildkite `#70`、`#89`、`#93`、`#96`、`#97`、`#98`、`#99`、`#100`、`#101`、`#102`、`#103`、`#108` 是流水线运行序号，不是应用版本号；同一个应用版本可有多次构建。
+- Buildkite `#70`、`#89`、`#93`、`#96`、`#97`、`#98`、`#99`、`#100`、`#101`、`#102`、`#103`、`#108`、`#109` 是流水线运行序号，不是应用版本号；同一个应用版本可有多次构建。
 - Buildkite #96（versionCode=5）已失败；因产物是否曾上传尚未核实，versionCode=5 不复用。Buildkite #101（模型目录存储改动提交）已失败；#102、#103 与最新候选 #108 在最近核验时仍为 pending。当前版本使用 versionCode=6。
 
 ## 当前测试构建候选
 
 - 目标应用版本：0.2.3（versionCode=6），源码分支 `fix/android-theme-resource-linking`。
 - 模型管理（当前源码候选）：添加提供商时自动读取并一次性导入完整分页模型目录；刷新时合并新增模型、去重并保留已有模型；聊天页按服务商和模型 ID 选择；兼容旧版单模型设置迁移。百度千帆专用目录接口尚未适配。
-- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新候选为 Buildkite #108（源码分支 fix/android-theme-resource-linking；截至 2026-12-21 最近核验仍为 pending）；[查看 Build #108](https://buildkite.com/ywyh9742/android-ai-access/builds/108)。#101 已失败，#102/#103 仍 pending。新候选通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
+- Buildkite #100 对应此前的旧模型交互实现，不覆盖本次完整目录批量导入改动。最新代码候选为 Buildkite #109（提交 `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`；截至最近核验为 scheduled）；[查看 Build #109](https://buildkite.com/ywyh9742/android-ai-access/builds/109)。#101 已失败，#102/#103/#108 仍在排队或等待结果。新候选通过并取得 APK Artifact 前，Build #70 仍是最新已确认通过的测试安装包。
 
 ## 安装包归档
 
