@@ -260,6 +260,7 @@ class ProjectionService:Service() {
          buffer.get(bytes)
          frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
          frameSnapshotAvailable=frameBridge?.decoderReady==true
+         frameSnapshotError=frameBridge?.decoderError
          val packet=ByteBuffer.allocate(16+bytes.size)
           .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
          if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {
