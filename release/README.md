@@ -1,36 +1,49 @@
 # Release archive
 
-This directory separates release installables from immutable source snapshots.
+本目录负责记录 Android 安装包的构建来源、版本关系和源码快照。**APK 本体、Buildkite Artifact 查询记录、源码快照是三种不同内容，不互相替代。**
 
-## Latest test build: Buildkite #70
-- **Passed** in 3m 44s: Python bridge unit tests, Android JVM unit tests, lint, and debug APK assembly. [Build details](https://buildkite.com/ywyh9742/android-ai-access/builds/70).
-- Source branch: `fix/android-theme-resource-linking`; build source commit: `4a4cfb64fa94c14370eaf2f86310b421a2534f58`; resource fix commit: `7f95c12ff146112797700f296e37117c94ccc4d8`.
-- App version: `0.2.2` (`versionCode=4`). Build number `70` is not the app version.
-- APK artifact is finished. Buildkite displays SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`; local re-download/recalculation and mirroring into `insurance/` remain pending. See `repair-version/Build-070-app-debug.apk.link.json` and `../insurance/Build-070-manifest.json`.
-- Immutable source snapshot: 100 Android project files copied by Git blob identity from the exact Build #70 source commit into `source-code/repair-version/build-070/`.
-- Device installation/startup: **user-reported passed**; the app opens and no crash was observed in this test. Screen recognition, UI overflow, readiness panels, permission navigation and model-catalog issues remain open; see [Build #70 device field test](../fixes/DEVICE-FIELD-TEST-2026-12-21.md).
-- Stable package locator: [Buildkite artifact page](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b); [artifact-list API](https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts). These are stable lookup addresses, not a permanent unauthenticated direct-download guarantee; Buildkite permissions and artifact retention still apply.
+## 当前最新成功测试构建：Buildkite #109
 
-### Earlier test run
-Buildkite #67 is retained as the earlier CI run for the resource fix. Build #70 is the successful run against the final indexed source commit: [Build #67](https://buildkite.com/ywyh9742/android-ai-access/builds/67).
+- **状态：Passed**。Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装全部通过；耗时 3 分 59 秒。
+- **应用版本：** `0.2.3`，`versionCode=6`；这是测试版，不是正式发布版。
+- **来源提交：** `fcc2fe1d29ff1cdb84dacadea8fc49b075702aac`，分支 `fix/android-theme-resource-linking`。
+- **APK：** Buildkite Artifact 已生成并上传，约 64.5 MB；SHA-256：`26a9881ff4a454b0e9f6582f8b5597f68e51273f4d2e18cbba86dc2c0c0eb056`。
+- **下载入口：** [Build #109 APK Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29942-fce3-4fbb-9b62-07f77a73cc11)；[构建信息](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/109/jobs/01a2993f-6a20-4708-9cf9-22cc257a0326/artifacts/01a29943-018c-4cba-a740-fe63ab5cc065)。
+- **设备验证：** Build #109 APK 尚无新一轮实机安装验证记录；不要把 CI 通过等同于实机验证通过。
 
-## Current test candidate
+Buildkite Artifact 页面是稳定查询入口，不保证永久免登录直链；下载权限和保留期限由 Buildkite 控制。
 
-- App version: `0.2.3` (`versionCode=6`).
-- Provider model discovery reads paginated catalogs where the provider endpoint supports it. Each add action stores exactly one model; multiple models from the same provider are independent chat choices. Legacy single-model settings migrate automatically.
-- Buildkite #96 failed; because artifact presence was not verified, `versionCode=5` is reserved and not reused.
-- Buildkite #97 started for the model-selection source/test commit. Buildkite #100 is the latest run, started for commit `1b30b44475fffd667f66db24a34b2e6c29cafcdb`, which includes persistent catalog caching, saved-key reuse on subsequent discovery, and the final model-selection wording. Builds #97–#99 were earlier CI runs. The latest build is pending.
-- Buildkite run numbers are CI sequence numbers, not Android app versions. See [versioning policy](../development/android/BUILDING.md#app-version-numbering).
+## 历史测试构建
 
-## Install packages
-- Build #21 original APK artifact lookup: `initial-version/Build-021-app-debug.apk.link.json`
-- Mirrored Build #21 APK: `../insurance/Build-021-app-debug.apk`
-- Build #21 integrity manifest: `../insurance/Build-021-manifest.json`
-- Build #14 repair package records: `repair-version/`
+### Buildkite #70 — 0.2.2（versionCode=4）
 
-## Source archives
-- Source archive index: `source-code/README.md`
-- Build #21 original source: `source-code/initial-version/build-021/` — exact source commit is still unverified; no guessed snapshot is stored.
-- Build #14 repair source: `source-code/repair-version/build-014/` — 100 Android project files archived from commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
+- CI 通过；Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装通过。
+- 来源提交：`4a4cfb64fa94c14370eaf2f86310b421a2534f58`。
+- APK Artifact：[Build #70 安装包](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b)。
+- APK 本体尚未镜像到仓库；来源和校验状态见 [Build-070-manifest.json](../insurance/Build-070-manifest.json)。
+- 用户报告已安装并成功启动，未观察到闪退；其他界面和功能问题见 [实机反馈](../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。
+- 对应源码快照位于 [build-070](source-code/repair-version/build-070/)。
 
-See `INDEX.md` for navigation and `manifest.json` for machine-readable provenance.
+### Buildkite #21 — 初始版本
+
+- APK 本体已保存在 [insurance/Build-021-app-debug.apk](../insurance/Build-021-app-debug.apk)。
+- 来源查询记录：[Build-021-app-debug.apk.link.json](initial-version/Build-021-app-debug.apk.link.json)。
+- 完整性信息：[Build-021-manifest.json](../insurance/Build-021-manifest.json)。
+
+## 版本与构建编号
+
+- `versionName` 是应用显示版本；`versionCode` 是 Android 安装更新使用的递增编号。
+- Buildkite #21、#70、#109 等是 CI 运行编号，不是应用版本号。
+- Buildkite #96（versionCode=5）失败；由于产物是否上传未核实，versionCode=5 不复用。
+- #109 是当前最新成功测试构建；不是正式发布声明。
+
+## 源码快照
+
+源码快照与 APK 分开保存，按构建来源提交归档：
+
+- [源码归档总目录](source-code/README.md)
+- Build #21：来源提交仍待核实，不以当前开发目录代替原始快照。
+- Build #14：100 个 Android 工程文件，来源提交 `91086cbaa0dbc66c9d3554119e405058fc47f35e`。
+- Build #70：100 个 Android 工程文件，来源提交 `4a4cfb64fa94c14370eaf2f86310b421a2534f58`。
+
+字段定义与追溯规则见 [TRACEABILITY.md](TRACEABILITY.md)；机器可读来源索引见 [manifest.json](manifest.json)。
