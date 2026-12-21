@@ -53,7 +53,7 @@ class AiChatActivity : Activity() {
     private lateinit var providerSelect: Spinner
     private var progressMessage: View? = null
     private val history = JSONArray()
-    private val ids = mutableListOf<String>()
+    private val ids = mutableListOf<AiModelChoice>()
     private val names = mapOf(
         "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "baidu" to "百度千帆", "zhipu" to "智谱 GLM",
         "moonshot" to "Kimi", "siliconflow" to "硅基流动", "volcengine" to "火山引擎",
@@ -145,13 +145,15 @@ class AiChatActivity : Activity() {
         root.addView(header)
 
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
-        ids.addAll(names.keys.filter { id ->
-            AiProviderPolicy.isChatReady(
-                id,
-                prefs.getString(id + "_base", "").orEmpty(),
-                prefs.getString(id + "_model", "").orEmpty(),
-                AiProviderStore.get(this, id)
-            )
+        ids.addAll(names.keys.flatMap { id ->
+            val base = prefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(this, id)
+            AiModelSelectionStore.read(
+                prefs.getString(id + "_models", null),
+                prefs.getString(id + "_model", "")
+            ).filter { modelId ->
+                AiProviderPolicy.isChatReady(id, base, modelId, key)
+            }.map { modelId -> AiModelChoice(id, modelId) }
         })
         val modelCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -171,9 +173,8 @@ class AiChatActivity : Activity() {
             }
         }
         providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
-            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { id ->
-                val modelId = prefs.getString(id + "_model", "") ?: ""
-                "${names[id] ?: id} · $modelId"
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { choice ->
+                "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             })
         modelCard.addView(providerSelect)
         root.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply {
@@ -283,11 +284,13 @@ class AiChatActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == providerConfigRequestCode && resultCode == RESULT_OK) {
             val providerId = data?.getStringExtra("configured_provider_id")
-            refreshProviders(providerId)
-            val visible = providerId != null && ids.contains(providerId)
+            val modelId = data?.getStringExtra("configured_model_id")
+            refreshProviders(providerId, modelId)
+            val visible = providerId != null && modelId != null &&
+                ids.any { it.providerId == providerId && it.modelId == modelId }
             Toast.makeText(
                 this,
-                if (visible) "模型已加入聊天列表：${providerId?.let { names[it] ?: it } ?: "模型"}"
+                if (visible) "已添加到聊天列表：${names[providerId] ?: providerId} · $modelId"
                 else "配置已返回，但未通过聊天可用性检查。请确认 API Key、Base URL 和模型 ID。",
                 Toast.LENGTH_LONG
             ).show()
@@ -338,10 +341,8 @@ class AiChatActivity : Activity() {
     }
 
     private fun currentModelLabel(): String {
-        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: return "未配置"
-        val model = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
-            .getString(id + "_model", "").orEmpty()
-        return "${names[id] ?: id} · $model"
+        val choice = ids.getOrNull(providerSelect.selectedItemPosition) ?: return "未配置"
+        return "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
     }
 
     private fun expireStagedFileIfNeeded() {
@@ -356,28 +357,43 @@ class AiChatActivity : Activity() {
         }
     }
 
-    private fun refreshProviders(preferredProviderId: String? = null) {
+    private fun refreshProviders(
+        preferredProviderId: String? = null,
+        preferredModelId: String? = null
+    ) {
         val previous = ids.getOrNull(providerSelect.selectedItemPosition)
         ids.clear()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
-        ids.addAll(names.keys.filter { id ->
-            AiProviderPolicy.isChatReady(
-                id,
-                prefs.getString(id + "_base", "").orEmpty(),
-                prefs.getString(id + "_model", "").orEmpty(),
-                AiProviderStore.get(this, id)
-            )
+        ids.addAll(names.keys.flatMap { id ->
+            val base = prefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(this, id)
+            AiModelSelectionStore.read(
+                prefs.getString(id + "_models", null),
+                prefs.getString(id + "_model", "")
+            ).filter { modelId ->
+                AiProviderPolicy.isChatReady(id, base, modelId, key)
+            }.map { modelId -> AiModelChoice(id, modelId) }
         })
         providerSelect.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { id ->
-                val modelId = prefs.getString(id + "_model", "") ?: ""
-                "${names[id] ?: id} · $modelId"
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { choice ->
+                "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             }
         )
-        val preferred = preferredProviderId?.let { ids.indexOf(it) } ?: -1
-        val selected = if (preferred >= 0) preferred else previous?.let { ids.indexOf(it) } ?: -1
+        val preferred = if (preferredProviderId != null && preferredModelId != null) {
+            ids.indexOfFirst { it.providerId == preferredProviderId && it.modelId == preferredModelId }
+        } else -1
+        val preferredProvider = if (preferredProviderId != null) {
+            ids.indexOfFirst { it.providerId == preferredProviderId }
+        } else -1
+        val previousIndex = previous?.let { ids.indexOf(it) } ?: -1
+        val selected = when {
+            preferred >= 0 -> preferred
+            preferredProvider >= 0 -> preferredProvider
+            previousIndex >= 0 -> previousIndex
+            else -> -1
+        }
         if (selected >= 0) providerSelect.setSelection(selected)
     }
 
@@ -496,7 +512,9 @@ class AiChatActivity : Activity() {
             sending.set(false)
             return
         }
-        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
+        val choice = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
+        val id = choice.providerId
+        val model = choice.modelId
         if (files.isNotEmpty() && !fileEgressApproved) {
             sending.set(false)
             val manifest = files.joinToString("\n") { "• ${it.displayName} · ${it.mimeType} · ${it.byteCount} 字节" }
@@ -519,7 +537,6 @@ class AiChatActivity : Activity() {
         fileEgressApproved = false
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         val base = prefs.getString(id + "_base", "") ?: ""
-        val model = prefs.getString(id + "_model", "") ?: ""
         val key = AiProviderStore.get(this, id)
         val visiblePrompt = if (files.isEmpty()) prompt else typedPrompt + (if (typedPrompt.isBlank()) "" else "\n\n") + "[已附加 ${files.size} 个文件：${files.joinToString("、") { it.displayName }}]"
         addMessage("你", visiblePrompt)
