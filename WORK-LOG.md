@@ -48,3 +48,6 @@
 
 - **2026-12-21｜清理过期索引与重复文档** — 删除 `index/history/docs/REPOSITORY-INDEX.md`、`index/history/index/navigation/master-index.md`、`index/history/index/overview/project-overview.md`、`index/history/index/standards/development-rules.md`、`index/FILE-RELATION-INDEX.md`；同步移除失效引用，保留当前目录清单与 GitHub 提交历史作为导航/追溯入口。未改运行代码。验证：最新 Git tree 未截断，共 180 项（138 文件、42 目录）；8 个已确认删除路径均不存在；未执行 Android 构建/测试/Lint/实机验证。
 - **2026-12-22｜开发 0.2.5 控制中心与权限面板改造** — 独立分支 `feature/0.2.5-ui-permissions-chat`，版本升至 `0.2.5 / versionCode 8`。恢复原八套 Build 18 材质家族及玻璃/自然/柔陶渐变，并保留安全的单色 Drawable 构造、细边框和圆角裁切；控制中心卡片统一使用材质背景。大厅将屏幕采集归入可配置项状态折叠面板，增加逐项能力状态及内嵌 AI 聊天草稿输入（进入完整聊天时带入草稿，不自动发送）；原生页拆分“原生数据状态 / 可配置项状态 / 可配置项授权”，授权面板包含系统授权与能力缺失授权；移除设置和大厅的“更多权限”入口；AI 操作权限页列出只读数据、屏幕、BLE 外发、原生控制/DAG、TTS、MCP 与附件等按次/逐步确认边界。新增材质家族与多渐变色 stop 测试。未改设备控制/授权执行核心。Buildkite #177 已排队，Android 单测、Lint、APK 组装结果待 CI；未生成可交付 APK、未做实机验收。
+
+
+- **2026-12-22｜降低 0.2.5 CI 构建内存占用** — Buildkite #185 的 123 项单测已越过此前断言失败点，Lint 报告已生成；随后 Gradle daemon 在 `:app:packageDebug` 阶段意外消失，任务日志未提供 JVM OOM 堆栈，不能断言具体由 OOM 引起。CI 使用 4GB `linux-small` agent，原配置同时允许 Gradle 1.5GB heap 与 Kotlin 512MB daemon。为减少并行 JVM 的峰值内存，将 Kotlin 编译切换为 Gradle 进程内执行，并把 Gradle heap 调整为 1GB、Metaspace 384MB；保持单 worker、关闭并行，不改应用业务代码。等待下一轮 CI 验证。
