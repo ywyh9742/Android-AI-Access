@@ -254,8 +254,8 @@
       "source_commit_sha_completeness": "short-sha-only",
       "artifact": {
         "type": "debug-apk",
-        "size_bytes": 67633152,
-        "size_as_reported": "64.5 MB",
+        "size_bytes": null,
+        "size_as_reported": "约 64.5 MB（原始记录未提供精确字节数）",
         "sha256": "70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f",
         "included_files": [
           "BUILD-INFO.txt",
