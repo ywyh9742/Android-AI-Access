@@ -51,8 +51,7 @@
 ### config/.buildkite
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
-- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与仓库归档步骤。
-- `config/.buildkite/upload-github-apk.sh` — 成功构建后将 APK 与 SHA-256/来源 manifest 写入 `insurance/`，并补档可取回的历史构建。
+- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
 
 ### development/android
 
@@ -230,9 +229,6 @@
 
 ### insurance
 
-- `insurance/README.md` — APK 二进制归档命名、下载、校验和历史版本补档规则。
-- `insurance/Build-NNN-app-debug.apk` — Buildkite 成功构建的 APK 二进制，按构建编号保存；由归档脚本生成。
-- `insurance/Build-NNN-manifest.json` — 对应 APK 的构建来源、字节数、SHA-256、Git blob SHA 与下载地址。
 - `insurance/Build-021-app-debug.apk` — Build #21 原始 APK 归档；二进制产物，不是源码。
 - `insurance/Build-021-manifest.json` — Build #21 APK 的构建/完整性元数据。
 - `insurance/Build-070-manifest.json` — Build #70 APK 来源、Buildkite 摘要与二进制镜像待办记录；不代表 APK 本体已入库。
