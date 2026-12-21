@@ -795,6 +795,7 @@ class FaarControlCenterActivity : Activity() {
         state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行。")
         state("原生能力服务", if (NativeCapabilityRuntime.isInitialized()) "已初始化" else "待初始化", "初始化状态不代表所有设备能力均可用。")
         state("AI 模型连接", if (hasAi()) "已配置" else "未配置", "已配置不代表网络连接测试已通过。")
+        content.addView(panel, itemParams())
         val capabilityStates = if (NativeCapabilityRuntime.isInitialized()) NativeCapabilityRuntime.bus().snapshot() else emptyList()
         foldPanel("可配置项", "展开查看各项能力当前的实时状态。") { list ->
             if (capabilityStates.isEmpty()) {
@@ -816,7 +817,6 @@ class FaarControlCenterActivity : Activity() {
             addPanelDataRow(list, "屏幕采集", if (ProjectionService.isRunning) "采集中" else "未启动",
                 "只在用户确认的会话内读取画面。", ProjectionService.isRunning)
         }
-        content.addView(panel, itemParams())
     }
 
     private fun settingsPanel() {
