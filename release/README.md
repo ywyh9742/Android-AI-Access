@@ -8,10 +8,14 @@
 - **应用版本：** `0.2.3`，`versionCode=6`；这是测试版，不是正式发布版。
 - **来源提交：** `d68e84831906c5933dd006dfeea279b74e01bfcc`，分支 `fix/android-theme-resource-linking`。
 - **APK：** GitHub Release 资产已生成并上传，67,626,608 bytes（约 64.5 MiB）；SHA-256：`35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`。
-- **下载入口：** [Build #109 APK Artifact](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)；[构建信息](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
-- **设备验证：** Build #109 APK 尚无新一轮实机安装验证记录；不要把 CI 通过等同于实机验证通过。
+- **下载入口：** [0.2.3 测试 APK 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)；[构建信息](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
+- **设备验证：** Build #138 APK 尚无新一轮实机安装验证记录；不要把 CI 通过等同于实机验证通过。
 
 GitHub Release 资产已上传至 `v0.2.3-test`；这是仓库 Release 附件，不是 Git 文件树中的 APK 文件。
+
+## 自动归档机制
+
+当前 Buildkite 流水线在测试、Lint 与 APK 组装全部成功后，调用 `config/.buildkite/publish-github-release.sh`，将同一次构建产生的 APK、`BUILD-INFO.txt` 和 `SHA256SUMS` 上传为 GitHub Release assets。Build #138 的 Release API 已确认三个附件均为 `uploaded`。这一步不需要再次编译；它与把 APK 作为普通文件提交到 `insurance/` 是两种不同的归档方式。
 
 ## 历史测试构建
 
@@ -35,7 +39,7 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是仓库 Release 附件，
 - `versionName` 是应用显示版本；`versionCode` 是 Android 安装更新使用的递增编号。
 - Buildkite #21、#70、#109 等是 CI 运行编号，不是应用版本号。
 - Buildkite #96（versionCode=5）失败；由于产物是否上传未核实，versionCode=5 不复用。
-- #109 是当前最新成功测试构建；不是正式发布声明。
+- #138 是当前最新成功测试构建；不是正式发布声明。
 
 ## 源码快照
 
