@@ -3,12 +3,12 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Traceability manifest for release installables and immutable source snapshots.",
+  "description": "Traceability manifest for release installables, immutable source snapshots, and user-confirmed version classification.",
   "groups": [
     {
       "id": "initial-version",
       "path": "release/initial-version/",
-      "label": "初始版本",
+      "label": "测试版｜初始版本（待实机验收）",
       "builds": [
         21
       ],
@@ -58,7 +58,9 @@
           "artifact_size_bytes": 67593852,
           "artifact_sha256": "fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb"
         }
-      ]
+      ],
+      "classification": "test",
+      "promotion_status": "awaiting-user-acceptance"
     }
   ],
   "global_rules": {
@@ -299,6 +301,40 @@
         "manual_app_launch": "not-found-in-recovered-records",
         "screen_capture_or_control_test": "not-found-in-recovered-records"
       }
+    }
+  ],
+  "version_classification": [
+    {
+      "build_number": 12,
+      "track": "official",
+      "label": "正式版",
+      "status": "user-confirmed",
+      "artifact_record": "not-present-in-current-release-index",
+      "notes": "用户确认 Build #12 为正式版；APK/Artifact 详情尚未在当前归档索引中找到，不补造文件或下载链接。"
+    },
+    {
+      "build_number": 14,
+      "track": "test",
+      "label": "维修版本",
+      "status": "archived",
+      "source_archive": "release/source-code/repair-version/build-014/",
+      "notes": "维修源码快照已归档；Build #14 APK 曾记录无法打开。"
+    },
+    {
+      "build_number": 18,
+      "track": "test",
+      "label": "自动化测试版",
+      "status": "ci-passed-device-test-unverified",
+      "notes": "Buildkite CI Passed；未找到人工安装、启动或实机操作记录。"
+    },
+    {
+      "build_number": 21,
+      "track": "test",
+      "label": "初始版本（待实机验收）",
+      "status": "awaiting-user-acceptance",
+      "artifact_record": "release/initial-version/Build-021-app-debug.apk.link.json",
+      "binary": "insurance/Build-021-app-debug.apk",
+      "notes": "用户决定先作为测试版使用，之后再决定是否转为正式版。"
     }
   ]
 }
