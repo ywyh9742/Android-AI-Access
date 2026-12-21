@@ -46,7 +46,8 @@
 | `index/` | 项目导航、架构、实现状态和管理文档 |
 | `insurance/` | 已归档的重要二进制产物及校验材料 |
 | `release/` | 构建来源记录、版本清单和溯源资料 |
-| `trash/` | 暂存保留区，不自动视为可删除内容 |
+
+**目录说明：** 当前 Git tree 中没有活动的 `trash/` 目录；历史日志提及的暂存目录已不属于当前文件树。历史提交仍保留在 Git 历史中。
 
 **工具归类已完成：** Python APK 分析 MCP 服务位于 `tools/android-analysis/androguard-mcp-bridge/`；Node.js 外部客户端位于 `tools/client-integrations/faar-local-client.mjs`。
 
