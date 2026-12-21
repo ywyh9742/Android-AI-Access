@@ -733,6 +733,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun settingsPanel() {
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         section("设置", "权限与 AI 操作授权分别进入独立页面管理。")
         card("更多权限", "管理 Android 运行权限、无障碍、通知、后台运行和屏幕采集会话。") {
             page = "permissions"; render()
