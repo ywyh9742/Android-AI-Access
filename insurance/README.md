@@ -9,8 +9,11 @@
 | #21 | 历史初始版 | [Build-021-app-debug.apk](Build-021-app-debug.apk) | [Build-021-manifest.json](Build-021-manifest.json) | 已入库 |
 | #70 | 0.2.2 / code 4 | 尚未入库 | [Build-070-manifest.json](Build-070-manifest.json) | pending |
 | #138 | 0.2.3 / code 6 | `Build-138-app-debug.apk`（目标路径） | [Build-138-manifest.json](Build-138-manifest.json) | Release 已上传；普通文件镜像待执行 |
+| #187 | 0.2.5 / code 8 | `Build-187-app-debug.apk`（目标路径） | [Build-187-manifest.json](Build-187-manifest.json) | Buildkite Artifact 已上传；仓库二进制镜像待执行 |
 
 Build #138 当前 Release 下载入口：[v0.2.3-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
+
+Build #187（0.2.5 / code 8）已通过完整 CI，APK 为 64.5 MB：[Buildkite Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)；来源与状态见 [Build-187-manifest.json](Build-187-manifest.json)。当前仅归档来源记录，APK 本体尚未写入 Git tree。
 
 每个构建配套 `Build-NNN-manifest.json`。只有 APK 字节写入 Git tree 并完成 SHA-256 与 Git blob SHA 校验后，才可标记为 archived。Release 附件和 Buildkite Artifact 均不等于本目录中的普通文件。
 
