@@ -45,10 +45,14 @@ archive_one() {
   actual="$(sha256sum "$apk" | awk '{print $1}')"
   sums_expected="$(awk 'NR==1 {print $1}' "$sums")"
   info_expected="$(sed -n 's/^apk_sha256=//p' "$info" | head -n 1)"
-  [[ "$actual" == "$expected" && "$actual" == "$sums_expected" && "$actual" == "$info_expected" ]] || {
+  if [[ "$actual" != "$expected" || "$actual" != "$sums_expected" || "$actual" != "$info_expected" ]]; then
     echo "SHA-256 verification failed for Build #$build; refusing to archive." >&2
+    echo "  downloaded APK : $actual" >&2
+    echo "  configured hash: $expected" >&2
+    echo "  SHA256SUMS hash: $sums_expected" >&2
+    echo "  BUILD-INFO hash: $info_expected" >&2
     exit 1
-  }
+  fi
 
   if [[ -e "$repo_apk" ]]; then
     local existing
