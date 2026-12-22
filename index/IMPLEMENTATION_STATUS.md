@@ -5,7 +5,7 @@
 - 当前分支 Git tree 中已核验六个 APK：Build #21、#70、#138、#166、#187、#237；逐版本下载入口见 [insurance/README.md](../insurance/README.md) 与 [Release 总索引](../release/INDEX.md)。
 - 最新编号的已归档测试 APK：Build #237（0.2.5 / versionCode 8），SHA-256 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。Raw 直链可用；设备安装/启动验收待确认。
 - **Release tag 冲突：** 共享 tag v0.2.5-test 会被反复覆盖。最近一次核验（2026-12-22T01:34:53Z）附件指向 Build #244，SHA-256 535b14895e46ed0699a491170ec15bc8ce7b9043024e292efa9c2a2af627df3c；此前同一 tag 曾指向 #235。Build #244 的源码提交 07a9fd78 是文档索引变更，没有修改 Android 源码。两者都不是 Build #237，请用 Build #237 的 Raw 直链。
-- Build #244 目前只确认有 GitHub Release asset，未确认有 insurance/Build-244-app-debug.apk 二进制归档；此前 Build #235 的附件已被覆盖。
+- Build #244 目前只确认有 GitHub Release asset，未确认有 insurance/Build-244-app-debug.apk 二进制归档；此前 Build #235 的附件已被覆盖。Build #248–#256、#258 的 Release-only 维护产物也未进入 insurance/。
 - Build #187 与 #237 同为 0.2.5 / code 8，但摘要不同，属于不同构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
 - Build #70、#138、#166、#187、#237 均已归档；#70 用户报告实机安装启动成功，其他版本设备验收状态见各自 manifest。Build #21 来源提交仍待核实。
 - Build #12 正式版 APK 未找到；Build #14 维修源码快照存在但 APK 未找到；Build #18 自动化测试记录存在但 APK 未找到。
