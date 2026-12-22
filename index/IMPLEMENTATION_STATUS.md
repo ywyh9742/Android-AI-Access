@@ -1,3 +1,9 @@
+## 自动发布—镜像闭环修正（2026-12-22）
+
+- 发布脚本原先在 `set -u` 下引用未赋值的 `APK_SHA256`；现改为从实际 APK 计算 SHA-256，并与 `BUILD-INFO.txt` 中的摘要一致性校验后才创建/复用 Release。
+- 镜像脚本生成的 manifest 将 `download_url` 指向该 Build 专属 Release asset，另存 GitHub `/raw/` 备用地址；push 后重新 fetch 远端目标分支，确认 APK 字节摘要与 manifest 摘要一致后才报告成功。
+- 变更仅涉及 `config/.buildkite/publish-github-release.sh` 与 `config/.buildkite/mirror-github-release-apk.sh`。Buildkite #351 已由配置脚本变更触发，当前 pending；必须等构建结束，并验证 Release、`insurance/Build-NNN-app-debug.apk`、manifest 三者身份与 SHA-256，才能标记闭环完成。
+
 ## APK 归档与下载交付状态（2026-12-22 更新）
 
 - 六个已归档 APK（#21/#70/#138/#166/#187/#237）的固定下载地址统一采用用户实测可用的 GitHub `/raw/` 入口，并保留各自归档 commit SHA。Build #237 已由用户实测下载成功，其余五条只完成格式切换，尚未逐条实测。
