@@ -1,67 +1,36 @@
 # Android AI Access
 
-> 仓库总入口。当前目录结构以 GitHub `main` 实际路径为准；不把历史路径或规划路径当作现存目录。
+> 仓库导航入口。新接手工作先读 [AI 工作总入口](../AI-START-HERE.md)，再按任务进入专项资料。
 
-> **项目入口：先看这里。** Android AI Access 是将 Android 原生能力通过受控接口提供给 AI 使用的 Android 项目。功能是否完成，以实现状态和可复核测试结果为准。
+## 快速入口
 
-> **唯一 AI 入口：[AI 工作总入口](../AI-START-HERE.md)。** 先读这一份，再按任务打开专项资料。
-
-> [仓库根 README](../README.md) 是 GitHub 首页入口；本页提供完整文档导航。
-
-## 快速导航
-
-| 想查找什么 | 直接打开 |
+| 任务 | 入口 |
 |---|---|
-| **AI 从零了解仓库、规则和工作流程（首选）** | [AI 工作总入口](../AI-START-HERE.md) |
-| 仓库工作指南（兼容旧链接） | [仓库工作指南](WORKING-GUIDE.md) |
-| **每次工作结束后的持续记录** | [持续工作日志](../WORK-LOG.md) |
+| 理解项目、规则和工作流程 | [AI-START-HERE.md](../AI-START-HERE.md) |
+| 查找文件和目录用途 | [FILE-CATALOG.md](FILE-CATALOG.md) |
+| 查看功能实现与验证状态 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
+| 查看系统架构、页面和权限边界 | [ANDROID_AI_ACCESS_SYSTEM_MAP.md](ANDROID_AI_ACCESS_SYSTEM_MAP.md) |
+| 查看产品定位和规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
+| 查找 APK 版本、下载链接和来源 | [Release 总索引](../release/INDEX.md) |
+| 查看 APK 文件和 SHA-256 归档 | [insurance/README.md](../insurance/README.md) |
+| 查看持续工作记录 | [WORK-LOG.md](../WORK-LOG.md) |
 
-| 想查找什么 | 直接打开 |
+## 工程与工具
+
+| 路径 | 职责 |
 |---|---|
-| **查找当前文件路径与用途** | [完整文件目录](FILE-CATALOG.md) |
+| development/android/ | 完整 Android 工程：Kotlin 源码、资源、Manifest、Gradle、测试和构建脚本 |
+| config/ | 仓库级 CI、Buildkite、构建和维护配置 |
+| tools/ | 独立开发、APK 分析和外部客户端工具 |
+| experiments/ | 研究资料与实验方案，不代表产品功能已实现 |
+| fixes/ | 工程审计、缺陷分析和实机反馈 |
+| index/ | 项目导航、架构、实现状态和文件索引 |
+| insurance/ | 已核验 APK 二进制与逐构建 manifest |
+| release/ | 版本索引、构建来源记录和不可变源码快照 |
 
-| 想了解什么 | 直接打开 |
-|---|---|
-| 项目功能完成到哪里 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) |
-| 系统架构与模块关系 | [ANDROID_AI_ACCESS_SYSTEM_MAP.md](ANDROID_AI_ACCESS_SYSTEM_MAP.md) |
-| 产品定位与规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
-| Android 完整应用工程 | [development/android/](../development/android/) |
-| Android 工程内部结构与测试分类 | [STRUCTURE.md](../development/android/STRUCTURE.md) |
-| 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
-| 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
-| 历史 APK、构建编号和下载查询 | [release/INDEX.md](../release/INDEX.md) |
-| **新 APK 自动发布、归档和手动补档流程** | [Release 归档索引](../release/INDEX.md) |
+## 关键边界
 
-| 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
-| 当前文件导航 | [完整文件目录](FILE-CATALOG.md) |
-| 配置速查 | [CONFIGURATION-INDEX.md](history/docs/CONFIGURATION-INDEX.md) |
-
-## 目录分类
-
-| 目录 | 职责 |
-|---|---|
-| `development/android/` | 完整 Android App 工程：源码、资源、Gradle、测试、构建脚本 |
-| `config/` | 仓库级 CI、构建环境和维护配置 |
-| `tools/` | 独立开发、分析、测试工具 |
-| `experiments/` | 研究资料和实验方案 |
-| `fixes/` | 工程审计与修复记录；含 [Build #70 实机反馈](../fixes/DEVICE-FIELD-TEST-2026-12-21.md) |
-| `index/` | 项目导航、架构、实现状态和管理文档 |
-| `insurance/` | 已归档的重要二进制产物及校验材料 |
-| `release/` | 构建来源记录、版本清单和溯源资料 |
-
-**目录说明：** 当前 Git tree 中没有活动的 `trash/` 目录；历史日志提及的暂存目录已不属于当前文件树。历史提交仍保留在 Git 历史中。
-
-**工具归类已完成：** Python APK 分析 MCP 服务位于 `tools/android-analysis/androguard-mcp-bridge/`；Node.js 外部客户端位于 `tools/client-integrations/faar-local-client.mjs`。
-
-## 产品定位
-
-Android AI Access 将选定的 Android 原生能力通过受控接口提供给 AI。外部客户端和分析工具属于仓库开发生态，不因此成为 Android App 的产品架构层。
-
-## 状态判断
-
-- 设计文档不等于功能已实现。
-- 独立工具测试不等于 Android App 功能验证。
-- 模拟器测试不等于真实设备测试。
-- APK 构建成功不等于所有设备能力均已验证。
-
-Android 工程的构建和验证说明见 [BUILDING.md](../development/android/BUILDING.md)。
+- APK、源码快照、Buildkite Artifact 和 GitHub Release asset 是不同对象。
+- CI 通过不等于实机安装通过；归档完成不等于功能已验收。
+- GitHub 大型 APK 的 blob 页面不提供预览；下载请使用 [Release 总索引](../release/INDEX.md) 中的 Raw/Release 直链。
+- 不以整理为由删除历史文件、源码快照、APK 或构建证据；删除前必须取得明确同意。
