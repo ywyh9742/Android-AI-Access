@@ -18,14 +18,15 @@
   },
   "file": {
     "filename": "Build-070-app-debug.apk",
-    "repository_path": null,
-    "size_bytes": null,
+    "repository_path": "insurance/Build-070-app-debug.apk",
+    "size_bytes": 67610240,
     "size_display": "64.5 MB (rounded Buildkite display)",
     "buildkite_sha256_displayed": "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644",
-    "sha256": null,
-    "git_blob_sha": null,
-    "mirror_status": "pending-authenticated-download",
-    "buildkite_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b"
+    "sha256": "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644",
+    "git_blob_sha": "1c244821e8a5958111a71722977c8f45441184f2",
+    "mirror_status": "archived",
+    "buildkite_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
+    "planned_repository_path": "insurance/Build-070-app-debug.apk"
   },
   "companion_artifacts": [
     {
@@ -50,9 +51,15 @@
     "device_startup": "passed (user-reported; app opened successfully)",
     "local_apk_sha256_recalculation": "pending",
     "crash_status": "no crash observed in the reported test",
-    "field_test_record": "fixes/DEVICE-FIELD-TEST-2026-12-21.md"
+    "field_test_record": "fixes/DEVICE-FIELD-TEST-2026-12-21.md",
+    "artifact_bytes_downloaded": "passed",
+    "local_sha256_recalculation": "passed",
+    "sha256_match_buildkite_display": "passed",
+    "sha256_match_build_info": "passed",
+    "sha256_match_sha256sums": "passed",
+    "repository_binary_mirror": "committed_in_git_tree"
   },
-  "note": "Build #70 APK binary is not mirrored into insurance/ because authenticated artifact bytes were unavailable to this repository session. The user has since confirmed that the installed APK opens without crashing. Functional/UI issues and follow-up requirements are recorded in fixes/DEVICE-FIELD-TEST-2026-12-21.md. The artifact page and API locator are stable lookup addresses, not permanent direct-download guarantees.",
+  "note": "Build #70 原始 Buildkite APK 已下载并完成 SHA-256 三方校验，归档于 insurance/Build-070-app-debug.apk；未重新编译。",
   "install_address": {
     "type": "stable Buildkite artifact locator (not a permanent direct-download URL)",
     "artifact_page_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
