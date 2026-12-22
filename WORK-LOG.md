@@ -14,6 +14,9 @@
 
 ## 最近记录
 
+- **2026-12-22｜Buildkite #428 完成 0.2.6 全量验证并发布测试 APK** — Build #428（提交 `e51cf31692919ff8db22f99b51b777e3f238c966`）Passed，4 分 42 秒；分析桥单测、Android 单测、Lint、Debug APK 组装及发布步骤成功。GitHub Release `v0.2.6-test-build-428` 已上传 APK（67,642,988 bytes）、BUILD-INFO.txt、SHA256SUMS；APK SHA-256 `a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。Release asset IDs：APK `919407583`、BUILD-INFO `919408159`、SHA256SUMS `919408106`。镜像脚本已补齐逐版本 manifest 的应用版本、versionCode 与测试包目录准入字段；待执行 `MIRROR_EXISTING_RELEASE_TAG=v0.2.6-test-build-428`，将同一 APK 镜像到 `insurance/` 并生成 manifest/总目录。未修改 Android 源码、APK 或功能；未删除文件。
+
+
 - **2026-12-22｜收紧正式包/测试包目录准入规则** — 正式包必须有真实可用 APK 和明确正式发布依据；测试包必须有真实可用 APK 且明确属于应用测试构建；维护/文档构建、失败构建、源码快照及仅有 CI/Release 记录的产物全部排除。APK 目录生成器改为严格显式准入：manifest 必须同时声明 catalog_visibility=true、artifact_kind=installable_apk、release_channel=official/test，缺项或 APK 文件不存在即跳过。将 #70/#138/#166/#187/#237 显式标记为测试包；#21 继续作为初代正式版本历史记录但不进入安装包目录。未删除任何历史文件，未修改 Android 源码或 APK。
 
 - **2026-12-22｜纠正 Build #21 正式版本身份与无安装包分类** — 用户确认 Build #21 是项目初代正式版本，但没有可用安装包；更正 release/INDEX.md，将其从测试包列表移出并仅在正式版本说明中保留；更新 insurance/README.md、APK 自动目录及 insurance/APK-CATALOG.json/.md，在 #21 manifest 标记 catalog_visibility=false，并让生成器尊重该标记，避免后续自动生成时重新混入。仅调整分类、说明和目录生成规则；未删除历史 manifest/归档文件，未修改 Android 源码、APK 内容或功能。
