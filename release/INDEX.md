@@ -21,10 +21,10 @@
 |---|---|
 | **Build #21：初代正式版本**。这是项目第一个正式版本，但没有可用安装包，因此只作为正式版本历史记录，不提供下载。 | **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功；[实测与改装记录](../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。 |
 | — | **Build #138**：0.2.3 / code 6；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk)；实机验收待确认。 |
-| — | **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；#164 的 getStroke 编译问题修正后重建，实机验收待确认。 |
+| — | **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；[用户实测反馈与下一版改装要求](../fixes/DEVICE-FIELD-TEST-2026-12-21-BUILD-166.md)。 |
 | — | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；UI/权限改造测试版，实机验收待确认。 |
-| — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；历史测试构建，实机验收待确认。 |
-| — | **Build #428**：0.2.6 / code 9；[Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)；已归档，实机验收待确认。 |
+| — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；[用户实测反馈与下一版改装要求](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 |
+| — | **Build #428**：0.2.6 / code 9；[Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)；已归档，**用户实机验收待进行**；对应上一轮改装要求见 [Build #237 实测记录](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 |
 
 **正式包 / 测试包收录边界（必须遵守）：**
 
