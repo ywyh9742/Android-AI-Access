@@ -78,7 +78,7 @@ class MainActivity:Activity() {
   }
  }
  private val requestCode=4101
- private val agreementVersion="4.3.0"
+ private val agreementVersion="4.4.0"
  private var agreementViewed=false
  private var agreementAccepted=false
  private var bg=Color.BLACK; private var panel=Color.rgb(18,18,18)
@@ -201,7 +201,7 @@ class MainActivity:Activity() {
  private fun buildAgreementDocument() {
   newRoot()
   root.addView(label("用户协议与免责声明",23f,primary,true))
-  root.addView(label("FAAR（Feiyu Android Agent Runtime）是一款将 Android 部分原生功能接入 AI 的专业技术应用，面向开发者、研究人员及具备相关技术能力的使用者。它把屏幕感知、无障碍界面信息、蓝牙数据和设备状态等能力，通过受权限控制的接口提供给 AI，使 AI 能在用户授权范围内理解设备上下文并调用相应功能。\n\n一、使用者责任\n使用者应自行了解软件功能，并对自己的安装、配置、授权、部署及实际使用行为负责。使用者必须确保其行为符合所在地法律法规、设备所有者授权及相关平台规则。\n\n二、自动化与 AI 风险\nAI 模型可能产生错误判断或不适当的操作指令。使用者应自行评估并监督自动化操作，对通过本软件发起的点击、滑动、输入及其他设备操作负责。请勿在未经监督的情况下将本软件用于可能造成重大损失或不可逆后果的场景。\n\n三、权限与隐私\n屏幕采集及无障碍控制需要使用者主动授予 Android 系统权限。使用者应确保已取得必要授权，并妥善处理屏幕画面、个人信息、凭据及其他数据。配对密钥不得泄露给不可信对象。\n\n四、第三方组件\nAI 模型、连接器、插件及外部服务可能由第三方独立提供和维护。使用者应自行核实来源、许可、权限及安全性。项目发布者不控制第三方组件的行为、服务可用性或其输出结果。\n\n五、软件现状与责任边界\n本项目按现状提供，可能存在错误、中断或与特定设备、系统版本及第三方服务不兼容的情况。项目发布者不对使用者自行部署、修改、组合或超出项目控制范围的使用结果作出保证。适用法律不允许排除或限制的责任不受本条影响。\n\n六、禁止用途\n不得利用本软件侵犯他人隐私、未经授权控制设备、规避安全措施、破坏服务或从事其他违法活动。\n\n继续使用即表示你确认已阅读并理解本协议。若不同意，请退出软件。",14f,primary))
+  root.addView(label("FAAR（Feiyu Android Agent Runtime）是一款将 Android 部分原生功能接入 AI 的专业技术应用，面向开发者、研究人员及具备相关技术能力的使用者。它把屏幕感知、无障碍界面信息、蓝牙数据和设备状态等能力，通过受权限控制的接口提供给 AI，使 AI 能在用户授权范围内理解设备上下文并调用相应功能。\n\n一、使用者责任\n使用者应自行了解软件功能，并对自己的安装、配置、授权、部署及实际使用行为负责。使用者必须确保其行为符合所在地法律法规、设备所有者授权及相关平台规则。\n\n二、自动化与 AI 风险\nAI 模型可能产生错误判断或不适当的操作指令。使用者应自行评估并监督自动化操作，对通过本软件发起的点击、滑动、输入及其他设备操作负责。请勿在未经监督的情况下将本软件用于可能造成重大损失或不可逆后果的场景。\n\n三、权限与隐私\n屏幕采集及无障碍控制需要使用者主动授予 Android 系统权限。使用者应确保已取得必要授权，并妥善处理屏幕画面、个人信息、凭据及其他数据。配对密钥不得泄露给不可信对象。\n\n四、第三方组件\nAI 模型、连接器、插件及外部服务可能由第三方独立提供和维护。使用者应自行核实来源、许可、权限及安全性。项目发布者不控制第三方组件的行为、服务可用性或其输出结果。\n\n五、软件现状与责任边界\n本项目按现状提供，可能存在错误、中断或与特定设备、系统版本及第三方服务不兼容的情况。项目发布者不对使用者自行部署、修改、组合或超出项目控制范围的使用结果作出保证。适用法律不允许排除或限制的责任不受本条影响。\n\n六、禁止用途\n不得利用本软件侵犯他人隐私、未经授权控制设备、规避安全措施、破坏服务或从事其他违法活动。\n\n七、用户行为与责任边界\n你对自己通过本软件发起、配置、授权或监督的操作及其后果负责，包括 AI 输出、自动化指令、第三方模型、插件和连接器调用，以及由此造成的设备变化、数据损失、账户或财产影响。开发者不控制你的具体使用行为，不对你违法、违规、未经授权或违反第三方规则的使用行为承担责任；第三方服务的行为、处理方式和结果由相应提供方负责。对于开发者依法应承担或法律不得排除的责任，不作免责承诺。\n\n继续使用即表示你确认已阅读并理解本协议。若不同意，请退出软件。",14f,primary))
   button("我已阅读，返回",accent) { agreementViewed=true; buildAgreementGateAfterReading() }
   button("返回并退出",panel) { finish() }
  }
@@ -490,6 +490,19 @@ class MainActivity:Activity() {
  }
  private fun buildAiCenter() {
   newRoot()
+  val header=LinearLayout(this).apply { orientation=LinearLayout.HORIZONTAL; gravity=android.view.Gravity.END }
+  val exit=TextView(this).apply {
+   text="×"
+   textSize=25f
+   gravity=android.view.Gravity.CENTER
+   setTextColor(primary)
+   minWidth=dp(48)
+   minHeight=dp(44)
+   contentDescription="退出 AI 接入中心"
+   setOnClickListener { finish() }
+  }
+  header.addView(exit)
+  root.addView(header,LinearLayout.LayoutParams(-1,dp(44)))
   root.addView(label("AI 接入中心",25f,primary,true))
   root.addView(label("FAAR 不绑定任何单一模型厂商。你可以选择下方服务商，也可以填写兼容 API、自建网关或本地模型端点。",13f,muted))
    root.addView(label("可配置托管 API、自建网关或本地模型端点。托管服务的费用由对应服务商决定；本地模型则由你自行提供算力。",12f,muted))
@@ -510,7 +523,6 @@ class MainActivity:Activity() {
    buttonIn(this,"自定义 OpenAI 兼容接口",accent) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
    addView(label("本机 Ollama 等 OpenAI 兼容服务可使用 http://127.0.0.1:11434/v1，localhost 自定义端点可不填 API Key；远程服务必须使用 HTTPS 并配置密钥。请勿将无认证的本地推理端口暴露到公网。",12f,muted))
   }
-  button("返回上一页",accent) { finish() }
  }
  private fun buildProviderConfig(p:AiProvider) {
   newRoot()
