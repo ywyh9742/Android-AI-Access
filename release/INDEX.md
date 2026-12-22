@@ -86,7 +86,7 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 ## 源码快照与追溯
 
-- [源码快照总目录](source-code/README.md) · [逐 Build 源码索引](source-code/INDEX.md)
+- [源码快照总目录](source-code/README.md) · [按应用版本整理的源码溯源索引](source-code/INDEX.md)
 - [Build #21 初始版本源码记录](source-code/initial-version/build-021/README.md)
 - [Build #14 维修版本源码快照](source-code/repair-version/build-014/README.md)
 - [Build #70 维修版本源码快照](source-code/repair-version/build-070/README.md)
