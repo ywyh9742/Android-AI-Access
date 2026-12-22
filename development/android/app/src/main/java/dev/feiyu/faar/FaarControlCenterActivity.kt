@@ -885,6 +885,8 @@ class FaarControlCenterActivity : Activity() {
             setPadding(dp(16), dp(15), dp(16), dp(15))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 18, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         panel.addView(label("运行状态", 17f, white, true))
         panel.addView(label("仅显示当前运行情况，不在这里管理权限。", 11f, muted))
@@ -1456,6 +1458,8 @@ class FaarControlCenterActivity : Activity() {
             setPadding(dp(16), dp(15), dp(16), dp(15))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 16, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
