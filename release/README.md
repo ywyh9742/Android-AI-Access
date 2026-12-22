@@ -29,7 +29,7 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是
 在 `main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat` 三个分支，正常 CI 完整成功后会自动发布测试 Release，再调用镜像脚本将 APK 写入 `insurance/`。这条路径复用本次 CI 产物，不要求用户再次下载或上传，也不运行第二次 Gradle 构建。最终以 Git tree 中 APK 实际存在、manifest 标记 archived 为准。
 
 
-当前 Buildkite 流水线在测试、Lint 与 APK 组装全部成功后，调用 `config/.buildkite/publish-github-release.sh` 上传 Release assets。另新增 `config/.buildkite/mirror-github-release-apk.sh`：可通过 `MIRROR_EXISTING_RELEASE_TAG=v0.2.3-test` 进入独立镜像分支，从 Release 下载现有 APK、核对 BUILD-INFO 与 SHA256SUMS，再提交到 `insurance/Build-138-app-debug.apk`；此分支在 Docker/Gradle 构建之前退出，不会重新编译。镜像提交使用 `[skip ci]`，并拒绝覆盖同名但摘要不同的 APK。
+默认自动流程：在 `main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat` 分支上，CI 全部成功后自动发布测试 Release，再将同一 APK 校验并镜像到 `insurance/Build-NNN-app-debug.apk`。历史/异常补档才使用 `ARCHIVE_EXISTING_RELEASE_TAG` 或 `MIRROR_EXISTING_RELEASE_TAG` 进入 Docker/Gradle 前的独立镜像流程；不会重新编译。镜像提交使用 `[skip ci]`，并拒绝覆盖同名但摘要不同的 APK。新增长期发布分支时，需将分支名加入 `config/.buildkite/pipeline.yml` 的成功发布分支条件。
 
 ## 历史测试构建
 
@@ -54,7 +54,7 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是
 - `versionName` 是应用显示版本；`versionCode` 是 Android 安装更新使用的递增编号。
 - Buildkite #21、#70、#109、#138 等是 CI 运行编号，不是应用版本号。
 - Buildkite #96（versionCode=5）失败；由于产物是否上传未核实，versionCode=5 不复用。
-- #187 是当前最新成功测试候选；不是正式发布声明。普通仓库文件目标为 `insurance/Build-187-app-debug.apk`，镜像尚待执行。
+- #187 是当前最新成功测试候选；不是正式发布声明。普通仓库文件 `insurance/Build-187-app-debug.apk` 已归档，manifest 状态为 `archived`。
 
 ## 源码快照
 
