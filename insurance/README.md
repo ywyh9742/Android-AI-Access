@@ -82,3 +82,11 @@ Buildkite Secrets 只保存在 Buildkite：ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKE
 
 - 遇到 `Missing Buildkite secret KEY` 时，先检查 Secret 是否存在、是否为 Restricted、Agent access policy 是否匹配当前 `BUILDKITE_BRANCH` 与 Pipeline ID、该 job 所属 Cluster 是否能访问；**优先修正策略，不要直接新建 Token、覆盖 Secret value 或放宽为所有 Agent**。
 - 变更分支策略后，重试原 Build/归档任务即可；不需要重新编译历史 APK。不要把 Token 值粘贴到聊天、日志或仓库。
+
+
+### Build #609 历史 APK 补档结果与 shell 防复发（2026-12-22）
+
+- Build #609 已成功下载 Build #600 的原始 APK，并通过 Buildkite 显示摘要、`BUILD-INFO.txt`、`SHA256SUMS` 三方 SHA-256 校验；APK 为 67,708,528 bytes，SHA-256 `8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b`。
+- `insurance/Build-600-app-debug.apk`、manifest 与 APK 总目录已提交到 `feature/0.2.7-field-fixes`，归档提交 `3da1cd66`。因此归档本体已完成；Build #609 整体显示 Failed 是归档完成后 shell 又读取未设置的可选变量 `ARCHIVE_EXISTING_RELEASE_TAG`，在 `set -u` 下触发 `unbound variable`，不是 Token 权限或 APK 校验失败。
+- 已修正 `config/.buildkite/pipeline.yml`：所有可选归档变量在条件判断中统一使用 `${VAR:-}` 默认空值，避免 `set -u` 把未设置变量当作致命错误。后续归档重试只需验证已有同摘要文件，不得覆盖或重编译历史 APK。
+- 本次确认 `ARTIFACTS_READ_TOKEN` 可读取历史 Artifact，`ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 可推送归档提交；两个 Restricted Secret 的当前分支访问策略均已生效。不得在聊天或仓库记录 Secret 值。
