@@ -38,7 +38,7 @@
 - APK：67,626,608 bytes (约 64.5 MiB)，GitHub Release 资产已上传；SHA-256：`35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`。 [下载 0.2.3 测试 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)；[GitHub Release 页面](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
 - 源码快照：Build #138 对应源码提交尚未单独归档；当前已有的 Build #70 快照属于上一代 0.2.2，不能代替 #138。现存快照见 [Build #70 源码快照](source-code/repair-version/build-070/)。
 - 设备安装与启动：Build #138 APK 尚未完成新一轮实机安装验证；此前 Build #70（0.2.2）已通过用户实测。
-- **仓库普通文件归档目标：** `insurance/Build-138-app-debug.apk`（待镜像）；[来源与完整性清单](../insurance/Build-138-manifest.json)。当前 Release 附件不等于 Git tree 文件。
+- **仓库普通文件归档目标：** [已归档：`insurance/Build-138-app-debug.apk`](../insurance/Build-138-app-debug.apk)；[来源与完整性清单](../insurance/Build-138-manifest.json)。当前 Release 附件不等于 Git tree 文件。
 - GitHub Release 是现有安装包下载入口；仓库普通文件镜像完成后，下载地址将改为仓库内固定路径。
 
 ### 较早的测试运行
