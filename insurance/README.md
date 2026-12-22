@@ -21,7 +21,7 @@ GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-A
 
 ## 非应用代码变更产生的测试附件
 
-Buildkite #248–#263 曾由 CI/归档维护提交触发，GitHub Releases 中存在各自的 Build 专属 APK 附件，但这些提交没有修改 Android 应用源码，且没有对应 insurance/ 二进制归档。它们不属于新的应用功能版本；本目录的最新已归档 APK 仍是 Build #237。#257 的 Release asset 已核实存在，SHA-256 为 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`；仍无对应 insurance 二进制归档。详见 [Release 总索引](../release/INDEX.md)。
+Buildkite #248–#263 曾由 CI/归档维护提交触发，GitHub Releases 中存在各自的 Build 专属 APK 附件，但这些提交没有修改 Android 应用源码，且没有对应 insurance/ 二进制归档。它们不属于新的应用功能版本；本目录的最新已归档 APK 仍是 Build #237。#257 的 Release asset 已核实存在，SHA-256 为 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`；仍无对应 insurance 二进制归档。#257 的 Release asset 已核实存在，SHA-256 为 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`；仍无对应 insurance 二进制归档。详见 [Release 总索引](../release/INDEX.md)。
 
 历史 pipeline 的镜像命令曾使用单美元变量，可能导致镜像 tag 不一致；之后多个 Buildkite 任务并发 push 时，镜像脚本也缺少 fetch/rebase 重试，可能出现 non-fast-forward。旧任务日志未读取，精确失败信息待核实。现已修正 tag 展开、镜像身份校验和并发 push 重试。
 
