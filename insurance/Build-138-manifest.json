@@ -5,35 +5,29 @@
     "provider": "Buildkite",
     "pipeline": "android-ai-access",
     "build_number": 138,
+    "build_id": "01a29974-fdb9-4d64-ad8c-09d1287910f8",
     "branch": "fix/android-theme-resource-linking",
     "commit": "d68e84831906c5933dd006dfeea279b74e01bfcc",
-    "original_filename": "app-debug.apk",
-    "build_status": "passed"
-  },
-  "application": {
-    "version_name": "0.2.3",
-    "version_code": 6,
-    "release_tag": "v0.2.3-test"
+    "original_filename": "app-debug.apk"
   },
   "release": {
+    "tag": "v0.2.3-test",
     "url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test",
-    "asset_id": 916836318,
-    "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk"
+    "asset_id": 916836318
   },
   "file": {
     "filename": "Build-138-app-debug.apk",
-    "planned_repository_path": "insurance/Build-138-app-debug.apk",
+    "repository_path": "insurance/Build-138-app-debug.apk",
     "size_bytes": 67626608,
     "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
-    "git_blob_sha": null,
-    "mirror_status": "pending"
+    "git_blob_sha": "07ab1c1633f2bd1f0e6315b36446b94c23f79bf6",
+    "mirror_status": "archived"
   },
   "verification": {
-    "buildkite_ci": "passed",
-    "github_release_asset_upload": "passed",
-    "release_asset_sha256": "verified_from_github_release_api",
-    "repository_binary_mirror": "pending",
-    "device_installation": "pending"
+    "release_asset_download": "passed",
+    "sha256_match": "passed",
+    "build_info_match": "passed",
+    "repository_commit": "recorded_in_containing_git_commit"
   },
-  "note": "此清单先登记已核实的来源与目标路径。APK 本体只有在无重编译镜像任务下载并复核 SHA-256、提交到 Git tree 后，才标记为 archived。"
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/fix/android-theme-resource-linking/insurance/Build-138-app-debug.apk"
 }
