@@ -22,16 +22,18 @@ open(p, "w", encoding="utf-8").write(s)
 
 p = "release/INDEX.md"
 s = open(p, encoding="utf-8").read()
-s = re.sub(r"<badge color=\"success\">最新已归档：Build #\d+ · [^<]+</badge>",
-           f"<badge color=\"success\">最新已归档：Build #{build} · {version}</badge>", s, count=1)
-s = re.sub(r"### 最新候选：Build #\d+ · [^\n]*\n.*?(?=\n## )",
-           f"### 最新已归档：Build #{build} · {version} / versionCode {code}\n\n- [直接下载 APK]({release_url})；[Raw 备用下载]({raw_url})。\n- [来源与 SHA-256 清单](../insurance/{manifest_name})。\n- 文件：{size:,} bytes；SHA-256：{digest}。\n- Release 与 insurance/ 镜像均已核验；实机安装/启动验收待确认。\n",
-           s, flags=re.S, count=1)
-if f"| **Build #{build}**" not in s:
-    anchors = list(re.finditer(r"(?m)^\| — \| \*\*Build #\d+\*\*.*$", s))
-    if anchors:
-        anchor = anchors[-1]
-        s = s[:anchor.end()] + f"\n| — | **Build #{build}**：{version} / code {code}；[下载 APK]({release_url})；已归档，实机验收待确认。 |" + s[anchor.end():]
+latest = f"""## 当前可下载版本
+
+<badge color="success">最新已归档：Build #{build} · {version}</badge>
+
+- [直接下载 Build #{build} APK（GitHub Release）]({release_url})
+- [Raw 备用下载]({raw_url})
+- [来源与 SHA-256 清单](../insurance/{manifest_name})
+- 文件：{size:,} bytes；SHA-256：{digest}
+- Release 与 insurance/ 镜像均已核验；实机安装/启动验收待确认。
+
+"""
+s = re.sub(r"## 当前可下载版本\\n.*?(?=\\n## 正式包 / 测试版对照)", latest, s, flags=re.S)
 open(p, "w", encoding="utf-8").write(s)
 
 p = "index/IMPLEMENTATION_STATUS.md"
