@@ -4,8 +4,8 @@
 
 - 当前分支 Git tree 中已核验六个 APK：Build #21、#70、#138、#166、#187、#237；逐版本下载入口见 [insurance/README.md](../insurance/README.md) 与 [Release 总索引](../release/INDEX.md)。
 - 最新编号的已归档测试 APK：Build #237（0.2.5 / versionCode 8），SHA-256 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。Raw 直链可用；设备安装/启动验收待确认。
-- **Release tag 冲突：** 共享 tag v0.2.5-test 当前附件的 Release notes 指向 Build #235，SHA-256 2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d；不是 Build #237。Build #237 manifest 曾记录的 asset ID 与当前 Release API 返回值不一致。请用 Build #237 的 Raw 直链。
-- Build #235 目前只确认有 GitHub Release asset，未确认有 insurance/Build-235-app-debug.apk 二进制归档。
+- **Release tag 冲突：** 共享 tag v0.2.5-test 会被反复覆盖。最近一次核验（2026-12-22T01:34:53Z）附件指向 Build #244，SHA-256 535b14895e46ed0699a491170ec15bc8ce7b9043024e292efa9c2a2af627df3c；此前同一 tag 曾指向 #235。Build #244 的源码提交 07a9fd78 是文档索引变更，没有修改 Android 源码。两者都不是 Build #237，请用 Build #237 的 Raw 直链。
+- Build #244 目前只确认有 GitHub Release asset，未确认有 insurance/Build-244-app-debug.apk 二进制归档；此前 Build #235 的附件已被覆盖。
 - Build #187 与 #237 同为 0.2.5 / code 8，但摘要不同，属于不同构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
 - Build #70、#138、#166、#187、#237 均已归档；#70 用户报告实机安装启动成功，其他版本设备验收状态见各自 manifest。Build #21 来源提交仍待核实。
 - Build #12 正式版 APK 未找到；Build #14 维修源码快照存在但 APK 未找到；Build #18 自动化测试记录存在但 APK 未找到。
@@ -14,6 +14,7 @@
 
 - 日常新增构建走 Buildkite 自动通道；仅在完整测试、Lint、APK 组装通过后发布。
 - 每个 Buildkite 构建使用独立不可变 Release tag：v版本-test-build-构建编号，附件名也包含 Build 编号。禁止多个构建共用 v版本-test。
+- 纯文档/索引提交不触发 Android 构建或 APK 发布；只有 development/android/、tools/android-analysis/ 或 config/.buildkite/ 变更才进入 Android pipeline。
 - 已存在 Release/附件只能在 Build 编号、提交和摘要完全一致时幂等复用；任何不同摘要都必须失败，禁止删除或替换旧附件。
 - Release APK、insurance/ Raw 直链和 Git tree APK 必须指向同一份字节；SHA-256、文件大小和 manifest 全部核验后才算交付完成。
 - 流程入口：[AI 工作总入口](../AI-START-HERE.md)、[Release 总索引](../release/INDEX.md)、[APK 归档说明](../insurance/README.md)。
