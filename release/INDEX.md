@@ -78,13 +78,14 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 ## 自动发布与归档流程
 
-日常构建无需人工下载/上传。已接入分支为 main、fix/android-theme-resource-linking、feature/0.2.5-ui-permissions-chat。纯文档/索引提交会跳过 Android 构建和 APK 发布；只有 Android 工程、分析桥或 Buildkite CI 配置变更才进入构建流程。
+日常构建无需人工下载/上传。已接入分支为 main、fix/android-theme-resource-linking、feature/0.2.5-ui-permissions-chat、feature/0.2.6-ai-chat-redesign。纯文档/索引提交会跳过 Android 构建和 APK 发布；只有 Android 工程、分析桥或 Buildkite CI 配置变更才进入构建流程。
 
 1. Buildkite 完整通过 Python 分析桥单测、Android 单测、Lint 和 Debug APK 组装。
 2. 自动创建 Build 专属 Release：v版本-test-build-构建编号，并上传 APK、BUILD-INFO.txt、SHA256SUMS。
 3. 上传脚本验证 Release 附件的名称、大小、SHA-256；已存在附件只允许完全相同的幂等重试，禁止删除或替换。
 4. 镜像脚本从该 Build 专属 Release 下载 APK 和校验材料，验证 SHA-256 后 fetch 最新目标分支、rebase 归档提交，并安全重试 push，写入 insurance/Build-NNN-app-debug.apk 与 manifest。
 5. Release APK 可下载、Raw 备用链接可下载、摘要一致、Git tree 文件存在且 manifest 为 archived，才算完成。
+6. 每次成功镜像后自动更新 APK-CATALOG、insurance/README、release/INDEX、IMPLEMENTATION_STATUS 与 WORK-LOG；无需人工重复补写索引。
 
 **历史共享 tag v版本-test 不再用于新构建。** 历史补档仍须核对 Release notes 中的 Buildkite 编号与 SHA-256，不能只凭 tag 推断构建身份。
 
