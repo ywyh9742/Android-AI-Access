@@ -561,245 +561,277 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun nativePanel() {
-        section("原生数据状态", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
+        section("原生数据", "这里仅展示 Android 原生数据快照与读取状态；所有配置和系统授权统一显示在下方共享目录。")
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
         if (!runtimeEnabled) {
-            content.addView(label("原生数据读取已暂停", 17f, white, true))
-            content.addView(label("运行总开关关闭期间，FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。", 13f, muted))
-            content.addView(label("Android 系统权限仍保留；重新开启总开关后，才可手动刷新设备数据。", 12f, muted))
-            return
-        }
-        if (!NativeCapabilityRuntime.isInitialized()) {
-            content.addView(label(
-                if (refreshInProgress) "正在初始化原生能力…" else "原生能力尚未初始化，正在准备后台检测…",
-                13f, muted
-            ))
-            if (!refreshInProgress) {
-                refreshInProgress = true
-                try {
-                    Thread({
-                        try {
-                            NativeCapabilityRuntime.initialize(applicationContext)
-                            NativeCapabilityRuntime.refresh()
-                        } catch (error: Exception) {
-                            try { AuditLog.record(applicationContext, "原生能力", "首次初始化", "FAILED",
-                                (error.message ?: error.javaClass.simpleName).take(240)) } catch (_: Exception) { }
-                        } finally {
-                            runOnUiThread {
-                                refreshInProgress = false
-                                if (!isFinishing && !isDestroyed) render()
+            hint("原生数据读取已暂停。开启大厅运行总开关后，才会读取设备状态；配置目录和授权入口仍然保留。")
+        } else if (!NativeCapabilityRuntime.isInitialized()) {
+            hint(if (refreshInProgress) "正在初始化原生数据能力…" else "原生数据能力尚未初始化。你可以手动启动检测；不会因此隐藏配置项目。")
+            button("初始化并检测原生数据", accent, !refreshInProgress) {
+                if (!refreshInProgress) {
+                    refreshInProgress = true
+                    try {
+                        Thread({
+                            try {
+                                NativeCapabilityRuntime.initialize(applicationContext)
+                                NativeCapabilityRuntime.refresh()
+                            } catch (error: Exception) {
+                                try { AuditLog.record(applicationContext, "原生数据", "初始化失败", "FAILED",
+                                    (error.message ?: error.javaClass.simpleName).take(240)) } catch (_: Exception) { }
+                            } finally {
+                                runOnUiThread {
+                                    refreshInProgress = false
+                                    if (!isFinishing && !isDestroyed) render()
+                                }
                             }
-                        }
-                    }, "FAAR-Capability-Init").start()
-                } catch (error: Exception) {
-                    refreshInProgress = false
-                    val detail = error.message ?: error.javaClass.simpleName
-                    content.addView(label("初始化未能启动：$detail。请返回后重试。", 12f, muted))
-                    toast("原生能力初始化线程无法启动：$detail")
+                        }, "FAAR-Native-Data-Init").start()
+                    } catch (error: Exception) {
+                        refreshInProgress = false
+                        toast("初始化未能启动：" + (error.message ?: error.javaClass.simpleName))
+                    }
                 }
             }
-            return
-        }
-        val bus = NativeCapabilityRuntime.bus()
-        val states = bus.snapshot()
-        val refreshStatus = NativeCapabilityRuntime.refreshStatus()
-        val refreshAction = Button(this).apply {
-            text = if (refreshInProgress) "正在重新检测…" else "重新检测原生能力"
-            isAllCaps = false
-            isEnabled = !refreshInProgress
-            setOnClickListener {
-                if (refreshInProgress) return@setOnClickListener
-                refreshInProgress = true
-                text = "正在重新检测…"
-                isEnabled = false
-                try {
-                    Thread {
-                        try {
-                            NativeCapabilityRuntime.refresh()
-                        } finally {
-                            runOnUiThread {
-                                refreshInProgress = false
-                                if (!isFinishing && !isDestroyed) render()
-                            }
-                        }
-                    }.start()
-                } catch (error: Exception) {
-                    refreshInProgress = false
-                    toast("刷新线程无法启动：${error.message ?: error.javaClass.simpleName}")
-                    render()
-                }
-            }
-        }
-        content.addView(refreshAction, itemParams())
-        val refreshMessage = refreshStatus.lastError?.let { "上次刷新未完成：$it；保留上次可用状态，可再次刷新。" }
-            ?: if (refreshStatus.lastSuccessAtEpochMs > 0L) "最近成功刷新：${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(refreshStatus.lastSuccessAtEpochMs))}"
-            else "尚未成功刷新，点击上方按钮重新检测。"
-        content.addView(label(refreshMessage, 11f, muted))
-        val state = states.firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
-        val snapshot = if (state != null) {
-            bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot"))
-        } else null
-        val snapshotOk = snapshot?.status == ExecutionStatus.COMPLETED
-        val v = if (snapshotOk) snapshot?.output.orEmpty() else emptyMap()
-        if (!snapshotOk) {
-            val detail = snapshot?.summary ?: "设备状态读取能力尚未注册。"
-            content.addView(label("设备数据读取失败：$detail（可点击重新检测）", 12f, muted))
         } else {
-            content.addView(label("设备读取接口已响应；每项数据会独立标记是否成功获取。", 11f, muted))
-        }
-        val batteryPercent = v["batteryPercent"]
-        dataRow("电池电量", batteryPercent?.takeIf { it.toIntOrNull() in 0..100 }?.plus("%")
-            ?: if (snapshotOk) "暂不可读取" else "读取失败",
-            batteryPercent?.toIntOrNull() in 0..100, "由 Android BatteryManager 读取")
-        val batteryStatus = when (v["batteryStatus"]) {
-            "charging" -> "正在充电"
-            "discharging" -> "放电中"
-            "not_charging" -> "未充电"
-            "full" -> "已充满"
-            else -> "系统未提供"
-        }
-        dataRow("充电状态", batteryStatus, batteryStatus != "系统未提供", "电池状态未知时不会误报为未充电")
-        val thermalValue = v["thermalStatus"]
-        dataRow("温度状态", thermal(thermalValue), thermalValue != null && thermalValue != "unsupported" && thermalValue != "unknown", "Android 热状态接口；旧版本系统可能不提供")
-        dataRow("可用内存", v["memoryAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: if (snapshotOk) "暂不可读取" else "读取失败", v["memoryAvailableBytes"]?.toLongOrNull() != null, "设备当前可用物理内存")
-        dataRow("应用私有存储可用", v["storageAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: if (snapshotOk) "暂不可读取" else "读取失败", v["storageAvailableBytes"]?.toLongOrNull() != null, "当前统计的是 FAAR 应用私有目录所在分区，不代表整台手机剩余空间")
-        dataRow("网络连接", networkTransport(v["networkTransport"]), v["networkTransport"] != null && v["networkTransport"] != "unknown", "读取当前活动网络；未连接网络会明确显示")
-        dataRow("屏幕方向", rotation(v["displayRotation"]), v["displayRotation"]?.toIntOrNull() in 0..3, "当前显示方向")
-        fun capabilityDetail(runtimeState: CapabilityRuntimeState): String {
-            val capability = runtimeState.capability
-            val reason = capability.availabilityReason?.takeIf { it.isNotBlank() }
-            val missing = capability.permissionRequirements.filter { !it.granted }
-                .joinToString("、") { it.userFacingName }
-            return when (capability.availability) {
-                CapabilityAvailability.AVAILABLE -> capability.description
-                CapabilityAvailability.NEEDS_PERMISSION -> buildString {
-                    append(reason ?: "需要先完成授权。")
-                    if (missing.isNotBlank()) append("（缺少：").append(missing).append("）")
-                }
-                CapabilityAvailability.NOT_CONNECTED -> reason ?: "能力已受支持，但当前设备或会话尚未连接。"
-                CapabilityAvailability.UNAVAILABLE -> reason ?: "当前设备或 Android 版本不提供此能力。"
-                CapabilityAvailability.UNKNOWN -> reason ?: "系统暂时无法确认状态；请重新检测，不代表设备不支持。"
-            }
-        }
-        fun openCapabilitySetup(runtimeState: CapabilityRuntimeState) {
-            when (runtimeState.capability.id) {
-                AndroidInteractionAdapter.ACCESSIBILITY_CONTROL -> {
-                    val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-                    when {
-                        FaarAccessibilityService.active == null ->
-                            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        !prefs.getBoolean("runtime_master_enabled", false) -> {
-                            page = "home"
-                            render()
-                            toast("请先在大厅开启 FAAR 总开关")
-                        }
-                        else -> {
-                            page = "settings"
-                            render()
-                        }
+            val bus = NativeCapabilityRuntime.bus()
+            val refreshStatus = NativeCapabilityRuntime.refreshStatus()
+            button("重新检测原生数据", accent, !refreshInProgress) {
+                if (!refreshInProgress) {
+                    refreshInProgress = true
+                    try {
+                        Thread({
+                            try { NativeCapabilityRuntime.refresh() }
+                            finally {
+                                runOnUiThread {
+                                    refreshInProgress = false
+                                    if (!isFinishing && !isDestroyed) render()
+                                }
+                            }
+                        }, "FAAR-Native-Data-Refresh").start()
+                    } catch (error: Exception) {
+                        refreshInProgress = false
+                        toast("刷新未能启动：" + (error.message ?: error.javaClass.simpleName))
                     }
                 }
-                BluetoothCapabilityAdapter.BLE_EXPLORE ->
-                    startActivity(Intent(this, BleExplorerActivity::class.java))
-                AndroidInteractionAdapter.SCREEN_SESSION_STATUS -> {
-                    if (!getSharedPreferences("faar_settings", MODE_PRIVATE)
-                            .getBoolean("runtime_master_enabled", false)) {
-                        toast("请先在大厅开启 FAAR 总开关")
-                    } else {
-                        startActivity(Intent(this, MainActivity::class.java)
-                            .putExtra("open_screen_capture", true))
-                    }
-                }
-                VoiceOutputAdapter.VOICE_OUTPUT -> {
-                    page = "settings"
-                    render()
-                }
-                else -> openAppSettings()
             }
+            val state = bus.snapshot().firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
+            val snapshot = if (state != null) runCatching {
+                bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot"))
+            }.getOrNull() else null
+            val ok = snapshot?.status == ExecutionStatus.COMPLETED
+            val values = if (ok) snapshot?.output.orEmpty() else emptyMap()
+            addPanelDataRow(content, "数据读取状态", if (ok) "读取成功" else "暂不可用",
+                if (!refreshStatus.lastError.isNullOrBlank()) "最近检测异常：" + refreshStatus.lastError
+                else snapshot?.summary ?: "尚未取得设备状态快照；可以重新检测。", ok)
+            val battery = values["batteryPercent"]?.toIntOrNull()?.takeIf { it in 0..100 }?.let { "$it%" } ?: "暂不可读取"
+            addPanelDataRow(content, "电池电量", battery, "由 Android BatteryManager 读取。", battery != "暂不可读取")
+            val charge = when (values["batteryStatus"]) {
+                "charging" -> "正在充电"; "discharging" -> "放电中"; "not_charging" -> "未充电"; "full" -> "已充满"; else -> "系统未提供"
+            }
+            addPanelDataRow(content, "充电状态", charge, "未知状态不会误报为未充电。", charge != "系统未提供")
+            val thermalValue = values["thermalStatus"]
+            addPanelDataRow(content, "温度状态", thermal(thermalValue), "Android 热状态接口；部分系统版本可能不提供。", thermalValue != null && thermalValue != "unknown" && thermalValue != "unsupported")
+            val memory = values["memoryAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0L }?.let { "%.1f GB".format(it / 1073741824.0) } ?: "暂不可读取"
+            addPanelDataRow(content, "可用内存", memory, "设备当前可用物理内存。", memory != "暂不可读取")
+            val storage = values["storageAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0L }?.let { "%.1f GB".format(it / 1073741824.0) } ?: "暂不可读取"
+            addPanelDataRow(content, "应用私有存储可用", storage, "统计 FAAR 应用私有目录所在分区，不代表整台手机剩余空间。", storage != "暂不可读取")
+            val network = networkTransport(values["networkTransport"])
+            addPanelDataRow(content, "网络连接", network, "读取当前活动网络类型。", values["networkTransport"] != null && values["networkTransport"] != "unknown")
+            val display = rotation(values["displayRotation"])
+            addPanelDataRow(content, "屏幕方向", display, "当前 Android 显示方向。", values["displayRotation"]?.toIntOrNull() in 0..3)
         }
-        // These capabilities already have dedicated, richer status rows above.
-        // Keep the grouped catalogue focused on remaining independently actionable entries.
-        val dedicatedStatusIds = setOf(
-            AndroidDeviceAdapter.DEVICE_STATE,
-            AndroidInteractionAdapter.ACCESSIBILITY_CONTROL,
-            AndroidInteractionAdapter.SCREEN_SESSION_STATUS,
-            VoiceOutputAdapter.VOICE_OUTPUT
-        )
-        val listedStates = states.filterNot { it.capability.id in dedicatedStatusIds }
-        val permissionStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
-        val screenState = when {
-            !ProjectionService.lastStartupError.isNullOrBlank() && !ProjectionService.isRunning -> "启动失败"
-            !ProjectionService.isRunning -> "未启动"
-            ProjectionService.frameSnapshotAvailable -> "画面可用"
-            !ProjectionService.frameSnapshotError.isNullOrBlank() -> "解码失败"
-            else -> "等待首帧"
+        configurationCataloguePanel()
+        authorizationCataloguePanel()
+    }
+
+    private data class ConfigCatalogEntry(
+        val title: String, val status: String, val detail: String, val ready: Boolean,
+        val action: () -> Unit
+    )
+
+    private fun configurationCataloguePanel() {
+        val entries = mutableListOf<ConfigCatalogEntry>()
+        val providersReady = configuredModelLabel() != null
+        entries += ConfigCatalogEntry(
+            "AI 模型服务", if (providersReady) "已配置" else "待配置",
+            configuredModelLabel() ?: "添加服务商、API Key 和模型目录；配置状态不代表网络连通性已验证。", providersReady
+        ) { startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true)) }
+        val connectors = McpConnectorStore.all(this)
+        val enabledConnectors = connectors.count { it.enabled }
+        entries += ConfigCatalogEntry(
+            "MCP 外部工具连接器", if (connectors.isEmpty()) "未配置" else "$enabledConnectors 个已启用",
+            if (connectors.isEmpty()) "尚未添加连接器；可管理远程 HTTPS 或本机 MCP 服务。"
+            else connectors.joinToString("；") { it.name + "：" + (if (it.enabled) "已启用" else "已停用") + " · " + it.toolCount + " 个工具" },
+            enabledConnectors > 0
+        ) { startActivity(Intent(this, MainActivity::class.java).putExtra("open_mcp_manager", true)) }
+        entries += ConfigCatalogEntry(
+            "AI 聊天与文件分析", if (providersReady) "可使用" else "等待模型接入",
+            "模型对话、文本/PDF/图片附件的本机解析与按次外发确认。", providersReady
+        ) {
+            if (providersReady) startActivity(Intent(this, AiChatActivity::class.java))
+            else startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
         }
-        val screenDetail = ProjectionService.lastStartupError
-            ?: ProjectionService.frameSnapshotError
-            ?: "MediaProjection 为单次会话授权；画面首帧生成后才会标记为可用。"
-        section("可配置项状态", "以下内容反映可用配置的运行状态；系统授权可直接从对应项目进入。")
-        foldPanel("可配置项状态", "查看每项原生能力当前的配置、连接与可用状态。", expanded = true) { panel ->
-            if (listedStates.isEmpty()) {
-                panel.addView(label("原生能力目录尚未返回项目；请重新检测。", 11f, muted))
-            } else {
-                listedStates.forEach { item ->
-                    val status = when (item.capability.availability) {
-                        CapabilityAvailability.AVAILABLE -> "可用"
-                        CapabilityAvailability.NEEDS_PERMISSION -> "缺少授权"
-                        CapabilityAvailability.NOT_CONNECTED -> "未连接"
-                        CapabilityAvailability.UNAVAILABLE -> "不支持"
-                        CapabilityAvailability.UNKNOWN -> "待检测"
-                    }
-                    addPanelDataRow(panel, item.capability.title, status, capabilityDetail(item),
-                        item.capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
+        entries += ConfigCatalogEntry(
+            "多 AI 协作", if (providersReady) "可使用" else "等待模型接入",
+            "独立工作区支持多个模型分别分析并交叉审阅。", providersReady
+        ) { startActivity(Intent(this, CollaborationActivity::class.java)) }
+        entries += ConfigCatalogEntry(
+            "AI 操作权限", "独立管理",
+            "管理本机 AI 与配对 Agent 的操作授权；不属于 Android 系统权限。", true
+        ) { page = "ai_permissions"; render() }
+
+        if (NativeCapabilityRuntime.isInitialized()) {
+            val states = runCatching { NativeCapabilityRuntime.bus().snapshot() }.getOrDefault(emptyList())
+            states.forEach { item ->
+                val capability = item.capability
+                val status = when (capability.availability) {
+                    CapabilityAvailability.AVAILABLE -> "可用"
+                    CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
+                    CapabilityAvailability.NOT_CONNECTED -> "未连接"
+                    CapabilityAvailability.UNAVAILABLE -> "设备不支持"
+                    CapabilityAvailability.UNKNOWN -> "待检测"
                 }
+                val detail = capability.availabilityReason?.takeIf { it.isNotBlank() } ?: capability.description
+                entries += ConfigCatalogEntry(capability.title, status, detail,
+                    capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
             }
-            addPanelDataRow(panel, "屏幕采集会话", screenState, screenDetail,
-                ProjectionService.frameSnapshotAvailable) {
-                if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
-                    toast("请先在大厅开启 FAAR 总开关")
-                } else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
-            }
-        }
-        foldPanel("可配置项授权", "集中查看 Android 系统授权、特殊访问和需要单次确认的会话。") { panel ->
-            val accessibilityEnabled = FaarAccessibilityService.active != null
-            addPanelDataRow(panel, "无障碍服务", if (accessibilityEnabled) "已授权" else "需要授权",
-                "用于读取可访问的界面结构及执行受控点击、滑动。", accessibilityEnabled) {
+        } else {
+            val accessibility = FaarAccessibilityService.active != null
+            entries += ConfigCatalogEntry("读取设备状态", if (getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) "待检测" else "运行暂停",
+                "读取电量、温度、内存、存储、网络和屏幕方向。", false) { page = "native"; render() }
+            entries += ConfigCatalogEntry("无障碍交互", if (accessibility) "已启用" else "需要授权",
+                "读取可访问的界面结构，并在授权和确认范围内执行手势。", accessibility) {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
-            val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
-                checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            addPanelDataRow(panel, "通知权限", if (notificationsGranted) "已授权" else "需要授权",
-                "用于显示前台运行服务通知。", notificationsGranted) {
-                if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) else openAppSettings()
+            val screenStatus = when {
+                ProjectionService.frameSnapshotAvailable -> "画面可用"
+                ProjectionService.isRunning -> "等待首帧"
+                !ProjectionService.lastStartupError.isNullOrBlank() -> "启动失败"
+                else -> "未启动"
             }
-            val ignoresBattery = Build.VERSION.SDK_INT < 23 ||
-                (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
-            addPanelDataRow(panel, "后台运行", if (ignoresBattery) "不受限制" else "系统管理",
-                "电池优化策略由 Android 系统决定。", ignoresBattery) {
-                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            entries += ConfigCatalogEntry("屏幕采集会话", screenStatus,
+                ProjectionService.lastStartupError ?: ProjectionService.frameSnapshotError ?: "需要每次通过 Android 系统授权后启动。", ProjectionService.frameSnapshotAvailable) {
+                openScreenCaptureSetup()
             }
-            addPanelDataRow(panel, "屏幕采集会话", screenState,
-                screenDetail, ProjectionService.frameSnapshotAvailable) {
-                if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
-                else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
-            }
-            addPanelDataRow(panel, "应用权限", "系统管理",
-                "查看 Android 为 FAAR 提供的应用权限。", true) { openAppSettings() }
-            addPanelDataRow(panel, "蓝牙设备", "按需授权",
-                "扫描和连接时由 Android 按需申请附近设备权限。", true) {
+            val btGranted = if (Build.VERSION.SDK_INT >= 31) {
+                checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
+                    checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            } else checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            entries += ConfigCatalogEntry("蓝牙 BLE 设备与 GATT 数据", if (btGranted) "权限已授予" else "需要附近设备权限",
+                "由用户主动扫描、连接和采集；AI 只能分析已授权的只读快照。", btGranted) {
                 startActivity(Intent(this, BleExplorerActivity::class.java))
             }
-            if (permissionStates.isNotEmpty()) {
-                panel.addView(label("原生能力所需授权", 11f, accent, true).apply {
-                    setPadding(0, dp(9), 0, dp(3))
-                })
-                permissionStates.forEach { item ->
-                    addPanelDataRow(panel, item.capability.title, "需要授权",
-                        capabilityDetail(item), false) { openCapabilitySetup(item) }
+            entries += ConfigCatalogEntry("安卓原生语音输出", "待检测",
+                "使用 Android TextToSpeech，并遵循系统当前音频路由。", false) { page = "settings"; render() }
+            entries += ConfigCatalogEntry("启动指定应用与打开系统设置", "待检测",
+                "受 AI 操作权限、高权限模式和逐次确认约束。", false) { page = "ai_permissions"; render() }
+        }
+        section("可配置项", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。")
+        foldPanel("可配置项", "统一查看配置、连接、授权和运行状态。", expanded = true) { panel ->
+            entries.forEach { entry ->
+                addPanelDataRow(panel, entry.title, entry.status, entry.detail, entry.ready, entry.action)
+            }
+        }
+    }
+
+    private fun openCapabilitySetup(item: CapabilityRuntimeState) {
+        when (item.capability.id) {
+            AndroidInteractionAdapter.ACCESSIBILITY_CONTROL ->
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            BluetoothCapabilityAdapter.BLE_EXPLORE ->
+                startActivity(Intent(this, BleExplorerActivity::class.java))
+            AndroidInteractionAdapter.SCREEN_SESSION_STATUS -> openScreenCaptureSetup()
+            VoiceOutputAdapter.VOICE_OUTPUT -> { page = "settings"; render() }
+            AndroidDeviceAdapter.APP_LAUNCH, AndroidDeviceAdapter.SETTINGS_INTENT -> {
+                page = "ai_permissions"; render()
+            }
+            else -> { page = "native"; render() }
+        }
+    }
+
+    private fun openScreenCaptureSetup() {
+        if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
+            toast("请先在大厅开启 FAAR 总开关")
+        } else {
+            startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
+        }
+    }
+
+    private data class AuthorizationCatalogEntry(
+        val title: String, val status: String, val detail: String, val granted: Boolean,
+        val action: () -> Unit
+    )
+
+    private fun authorizationCataloguePanel() {
+        val entries = linkedMapOf<String, AuthorizationCatalogEntry>()
+        fun add(id: String, entry: AuthorizationCatalogEntry) { entries[id] = entry }
+        val accessibility = FaarAccessibilityService.active != null
+        add("android.accessibility.enabled", AuthorizationCatalogEntry(
+            "无障碍服务", if (accessibility) "已授权" else "待授权",
+            "用于读取可访问的界面结构及执行受控点击、滑动。", accessibility
+        ) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
+        val notificationGranted = Build.VERSION.SDK_INT < 33 ||
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        add("android.permission.POST_NOTIFICATIONS", AuthorizationCatalogEntry(
+            "通知权限", if (Build.VERSION.SDK_INT < 33) "系统版本无需此权限" else if (notificationGranted) "已授权" else "待授权",
+            "用于显示前台运行服务通知。", notificationGranted
+        ) { if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) else openAppSettings() })
+        val ignoresBattery = Build.VERSION.SDK_INT < 23 ||
+            (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
+        add("android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS", AuthorizationCatalogEntry(
+            "后台运行与电池优化", if (ignoresBattery) "不受限制" else "由系统管理",
+            "查看 Android 电池优化策略；系统可能仍会限制后台活动。", ignoresBattery
+        ) { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) })
+        add("android.session.media_projection", AuthorizationCatalogEntry(
+            "屏幕采集单次授权", if (ProjectionService.isRunning) "本次会话已授权" else "每次启动时授权",
+            "MediaProjection 授权不能永久保存；启动新会话时必须重新经过系统确认。", ProjectionService.isRunning
+        ) { openScreenCaptureSetup() })
+        val btPermissions = if (Build.VERSION.SDK_INT >= 31)
+            listOf(android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT)
+        else listOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        val btGranted = btPermissions.all {
+            checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        }
+        add("android.permission.BLUETOOTH", AuthorizationCatalogEntry(
+            "附近设备 / 蓝牙权限", if (btGranted) "已授权" else "待授权",
+            if (Build.VERSION.SDK_INT >= 31) "Android 12 及以上需要附近设备扫描与连接权限。"
+            else "Android 11 及以下 BLE 扫描需要定位运行时权限。", btGranted
+        ) { startActivity(Intent(this, BleExplorerActivity::class.java)) })
+        add("android.application.details", AuthorizationCatalogEntry(
+            "应用权限管理", "系统设置",
+            "查看 Android 为 Android AI Access 声明的全部应用权限与特殊访问。", true
+        ) { openAppSettings() })
+
+        if (NativeCapabilityRuntime.isInitialized()) {
+            NativeCapabilityRuntime.bus().snapshot().flatMap { it.capability.permissionRequirements }
+                .filter { it.kind != PermissionKind.OPTIONAL_PRIVILEGED }
+                .forEach { requirement ->
+                    if (!entries.containsKey(requirement.permissionId)) {
+                        val granted = requirement.granted
+                        val status = when (requirement.state) {
+                            PermissionState.GRANTED -> "已授权"
+                            PermissionState.NOT_GRANTED -> "待授权"
+                            PermissionState.REVOKED -> "已撤销"
+                            PermissionState.EXPIRED -> "已过期"
+                            PermissionState.UNKNOWN -> "待检测"
+                        }
+                        val action: () -> Unit = when (requirement.kind) {
+                            PermissionKind.ACCESSIBILITY_SERVICE -> ({ startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
+                            PermissionKind.SESSION_CONSENT -> ({ openScreenCaptureSetup() })
+                            PermissionKind.SPECIAL_ACCESS -> ({ openAppSettings() })
+                            else -> ({ openAppSettings() })
+                        }
+                        add(requirement.permissionId, AuthorizationCatalogEntry(
+                            requirement.userFacingName, status, requirement.explanation, granted, action
+                        ))
+                    }
                 }
+        }
+        section("可配置项授权", "完整列出原生系统授权；已授权项目不会隐藏。点击项目进入对应 Android 设置或授权流程。")
+        foldPanel("可配置项授权", "系统授权独立于 FAAR 运行总开关；部分权限由功能启动时按需申请。", expanded = true) { panel ->
+            entries.values.forEach { entry ->
+                addPanelDataRow(panel, entry.title, entry.status, entry.detail, entry.granted, entry.action)
             }
         }
     }
@@ -852,31 +884,8 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun permissionsPanel() {
-        section("可配置项授权", "系统授权统一在原生页面管理；此兼容入口保留给旧版页面深链。")
-        statusRow("应用权限", true, "查看 Android 为 Android AI Access 提供的全部应用权限。", "系统设置") { openAppSettings() }
-        val accessibilityEnabled = FaarAccessibilityService.active != null
-        statusRow("无障碍服务", accessibilityEnabled, "用于读取可访问的界面结构及执行受控点击、滑动。", if (accessibilityEnabled) "已启用" else "需要授权") {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        val notificationsGranted = Build.VERSION.SDK_INT < 33 ||
-            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        statusRow("通知权限", notificationsGranted, "用于显示前台运行服务通知。", if (notificationsGranted) "已允许" else "需要授权") {
-            if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)) else openAppSettings()
-        }
-        val ignoresBattery = Build.VERSION.SDK_INT < 23 ||
-            (getSystemService(Context.POWER_SERVICE) as PowerManager).isIgnoringBatteryOptimizations(packageName)
-        statusRow("后台运行", ignoresBattery, "查看电池优化设置；是否允许由 Android 系统决定。", if (ignoresBattery) "不受限制" else "系统管理") {
-            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-        }
-        statusRow("屏幕采集会话", ProjectionService.isRunning, "MediaProjection 授权是单次会话授权，不会永久保存。", if (ProjectionService.isRunning) "采集中" else "未启动") {
-            if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
-                toast("请先在大厅开启运行总开关")
-            } else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
-        }
-        card("蓝牙设备权限", "打开原生蓝牙探索；扫描和连接时由 Android 按需申请附近设备权限。") {
-            startActivity(Intent(this, BleExplorerActivity::class.java))
-        }
+        section("原生数据 / 可配置项授权", "系统权限的统一入口；与原生数据页中的授权面板共用同一套目录。")
+        authorizationCataloguePanel()
         card("返回设置", "返回设置首页。") { page = "settings"; render() }
     }
 
@@ -925,7 +934,7 @@ class FaarControlCenterActivity : Activity() {
             clipToPadding = true
         }
         panel.addView(label("运行状态", 17f, white, true))
-        panel.addView(label("仅显示当前运行情况，不在这里管理权限。", 11f, muted))
+        panel.addView(label("这里只展示运行事实；配置与授权统一在下方目录管理。", 11f, muted))
         fun state(title: String, value: String, detail: String) {
             val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(9), 0, dp(7)) }
             val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -935,42 +944,11 @@ class FaarControlCenterActivity : Activity() {
             row.addView(label(detail, 10f, muted))
             panel.addView(row)
         }
-        state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行。")
-        state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "服务停止时不会将上次初始化结果冒充为当前运行状态。")
+        state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行；不会撤销 Android 已授予的系统权限。")
+        state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "未初始化时显示待检测，不隐藏配置目录。")
         state("AI 接入状态", if (configuredModelLabel() != null) "已配置" else "未连接", configuredModelSummary())
         content.addView(panel, itemParams())
-        val providersConfigured = configuredModelLabel() != null
-        val connectors = McpConnectorStore.all(this)
-        val enabledConnectors = connectors.count { it.enabled }
-        foldPanel("可配置项", "大厅集中显示非原生接入与扩展能力；点击项目可直接进入对应配置或授权页面。", expanded = true) { list ->
-            addPanelDataRow(list, "AI 模型服务", if (providersConfigured) "已配置" else "需要配置",
-                configuredModelLabel() ?: "接入服务商、添加 API Key 并导入可用模型。", providersConfigured) {
-                startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
-            }
-            addPanelDataRow(list, "MCP 外部工具连接器",
-                if (enabledConnectors > 0) "${enabledConnectors} 个已启用" else "未配置",
-                if (connectors.isEmpty()) "尚未配置外部工具连接器；可在开发者扩展入口查看连接器配置说明。" else
-                    connectors.joinToString("；") { "${it.name}：${if (it.enabled) "已启用" else "已停用"} · ${it.toolCount} 个工具" },
-                enabledConnectors > 0) {
-                startActivity(Intent(this, MainActivity::class.java).putExtra("open_mcp_manager", true))
-            }
-            addPanelDataRow(list, "AI 聊天与文件分析",
-                if (providersConfigured) "可使用" else "等待模型接入",
-                "完整聊天支持模型对话、文本/PDF/图片等附件的本机解析与按次外发确认。", providersConfigured) {
-                if (providersConfigured) startActivity(Intent(this, AiChatActivity::class.java))
-                else startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
-            }
-            addPanelDataRow(list, "多 AI 协作",
-                if (providersConfigured) "可配置模型后使用" else "等待模型接入",
-                "独立工作区支持多个模型分别分析并交叉审阅。", providersConfigured) {
-                startActivity(Intent(this, CollaborationActivity::class.java))
-            }
-            addPanelDataRow(list, "AI 操作权限", "独立授权",
-                "管理本机 AI 与配对 Agent 的操作授权；未授权的操作不会自动放行。", true) {
-                page = "ai_permissions"
-                render()
-            }
-        }
+        configurationCataloguePanel()
     }
 
     private fun settingsPanel() {
