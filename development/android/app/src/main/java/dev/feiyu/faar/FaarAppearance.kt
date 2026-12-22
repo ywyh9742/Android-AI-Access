@@ -329,9 +329,10 @@ object FaarAppearance {
         }
         // Keep the real base fill inspectable so contrast correction sees the control's
         // actual color instead of inheriting the page canvas behind a gradient.
-        return if (colors.size > 1) {
-            LayerDrawable(arrayOf(ColorDrawable(fill), surfaceDrawable))
-        } else surfaceDrawable
+        // Return the rounded GradientDrawable itself. Wrapping it in a LayerDrawable
+        // removes a reliable convex outline on several Android releases, so
+        // View.clipToOutline silently stops clipping child artwork to card corners.
+        surfaceDrawable
     }
 
     fun dialogContext(activity: Activity): Context {
