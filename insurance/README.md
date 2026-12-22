@@ -6,12 +6,12 @@
 
 | Build | 应用版本 | 直接下载 APK | 来源/校验清单 | 状态 |
 |---|---|---|---|---|
-| #21 | 初始版，版本号待核实 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-021-app-debug.apk) | [manifest](Build-021-manifest.json) | 已归档；来源提交待核实 |
-| #70 | 0.2.2 / code 4 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-070-app-debug.apk) | [manifest](Build-070-manifest.json) | 已归档；实机安装启动成功 |
-| #138 | 0.2.3 / code 6 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-138-app-debug.apk) | [manifest](Build-138-manifest.json) | 已归档；实机验收待确认 |
-| #166 | 0.2.4 / code 7 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-166-app-debug.apk) | [manifest](Build-166-manifest.json) | 已归档；实机验收待确认 |
-| #187 | 0.2.5 / code 8 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk) | [manifest](Build-187-manifest.json) | 已归档；实机验收待确认 |
-| #237 | 0.2.5 / code 8 | [Raw 下载（当前最新归档）](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-237-app-debug.apk) | [manifest](Build-237-manifest.json) | 已归档；实机验收待确认 |
+| #21 | 初始版，版本号待核实 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk) | [manifest](Build-021-manifest.json) | 已归档；来源提交待核实 |
+| #70 | 0.2.2 / code 4 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) | [manifest](Build-070-manifest.json) | 已归档；实机安装启动成功 |
+| #138 | 0.2.3 / code 6 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) | [manifest](Build-138-manifest.json) | 已归档；实机验收待确认 |
+| #166 | 0.2.4 / code 7 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) | [manifest](Build-166-manifest.json) | 已归档；实机验收待确认 |
+| #187 | 0.2.5 / code 8 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) | [manifest](Build-187-manifest.json) | 已归档；实机验收待确认 |
+| #237 | 0.2.5 / code 8 | [Raw 下载（当前最新归档）](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) | [manifest](Build-237-manifest.json) | 已归档；实机验收待确认 |
 
 Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。#237 是当前保险归档目录中编号最大的 APK。
 
@@ -27,7 +27,7 @@ Buildkite #248–#256、#258–#263 曾由 CI/归档维护提交触发，GitHub 
 
 ## 下载规则
 
-- 优先使用上表中的 Raw 下载链接，或对应 Build 专属 Release 的 APK 附件。
+- 上表 Raw 下载链接固定到 APK 归档提交的 commit SHA，不依赖分支名称或后续文档更新；优先使用这些直链，或对应 Build 专属 Release 的 APK 附件。
 - 不要点击 GitHub blob 文件预览页；约 64 MB 的 APK 不支持网页预览。预览失败不代表文件损坏。
 - 如果 Raw 链接在浏览器中显示二进制内容而没有自动保存，请使用浏览器菜单的“下载/保存链接”。
 - GitHub Releases 总入口：[打开所有测试版 Releases](https://github.com/ywyh9742/Android-AI-Access/releases)。按 Release 说明核对 Buildkite 编号和 SHA-256，不要只看相同的应用版本名。
