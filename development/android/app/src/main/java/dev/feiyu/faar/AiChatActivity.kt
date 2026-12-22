@@ -246,7 +246,7 @@ class AiChatActivity : Activity() {
         }
         messageScroll.addView(messagesView)
         val conversationGestures = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(start: MotionEvent?, end: MotionEvent?, velocityX: Float, velocityY: Float): Boolean {
+            override fun onFling(start: MotionEvent?, end: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
                 if (start == null || end == null) return false
                 val dx = end.x - start.x
                 val dy = end.y - start.y
