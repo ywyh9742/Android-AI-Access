@@ -20,5 +20,7 @@
   },
   "source_commit": null,
   "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk",
-  "source_commit_status": "pending: retrieve original Buildkite #21 build metadata from legacy pipeline"
+  "source_commit_status": "pending: retrieve original Buildkite #21 build metadata from legacy pipeline",
+  "catalog_visibility": false,
+  "catalog_exclusion_reason": "Build #21 is the first official version, but it has no usable install package. Keep the historical record for traceability; exclude it from installable APK catalogs."
 }
