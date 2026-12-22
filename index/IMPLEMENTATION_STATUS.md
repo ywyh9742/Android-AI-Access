@@ -1,3 +1,9 @@
+## Build #623 单测失败与修复状态（2026-12-22）
+
+- Buildkite #623：`https://buildkite.com/ywyh9742/android-ai-access/builds/623`，提交 `097d6a994bec5a60ff4b907ab82739029ea06a91`。已进入完整 Android 构建；Python 分析桥测试通过，Android 单测 125 项中 1 项失败：`CapabilityTaskEngineTest.batchStopsAfterAnUnknownSideEffectOutcome`（断言行 189）。因此后续 `lintDebug`、`assembleDebug` 未执行，本次没有新的 APK。
+- 失败点在测试的 500ms 超时预算：该控制任务先进行审批探测、再生成一次性审批凭据、最后派发慢操作；500ms 对 CI 调度/线程启动过于敏感。现仅扩大该测试的时间余量：慢操作 5s、步骤超时 2s，并增加注释说明；未修改生产 Android 代码、功能或版本号。
+- 修复提交：`5c36836fdb3361ec1da8b1b97cb5103a3631a8f1`。**待下一次 Buildkite 验证**，目前不能宣称测试通过或有新 APK。Build #600 的既有 APK 仍独立有效，不受 #623 失败影响。
+
 ## Build #609 补档与 0.2.7 新 APK 构建状态区分（2026-12-22）
 
 - **Build #609 是历史补档任务，不是新构建任务。** 它带有 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=600`，按 pipeline 设计只下载并归档 Build #600 已存在的 APK 三件套，随后提前退出，不运行 Docker/Gradle，也不会生成 Build #609 自己的新 APK。
