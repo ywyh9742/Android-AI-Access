@@ -55,11 +55,12 @@ steps:
           bash config/.buildkite/publish-github-release.sh || status=1
           if [ "$$status" -eq 0 ]; then
             VERSION="$$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' development/android/app/build.gradle.kts | head -n 1)"
-            if [ -n "$$VERSION" ]; then
+            VERSION_CODE="$$(grep -m1 'versionCode' development/android/app/build.gradle.kts | sed 's/[^0-9]//g')"
+            if [ -n "$$VERSION" ] && [ -n "$$VERSION_CODE" ] && [ "$$VERSION_CODE" -ge 6 ]; then
               bash config/.buildkite/mirror-github-release-apk.sh "v$${VERSION}-test-build-$${BUILDKITE_BUILD_NUMBER}" || status=1
             else
-              echo "Unable to read versionName for automatic APK mirror." >&2
-              status=1
+              echo "Skipping test Release mirror for unsupported or unreadable versionCode: $$VERSION_CODE"
+            fi
             fi
           fi
         fi
