@@ -1,0 +1,33 @@
+{
+  "archive": "Build #237",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 237,
+    "build_id": "01a29b59-cd24-434f-b88d-b21e11d70c6b",
+    "branch": "feature/0.2.5-ui-permissions-chat",
+    "commit": "cd9bb6478f62af520c81cfb2e750d09a5a8f4478",
+    "original_filename": "app-debug.apk"
+  },
+  "release": {
+    "tag": "v0.2.5-test",
+    "url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test",
+    "asset_id": 918878061
+  },
+  "file": {
+    "filename": "Build-237-app-debug.apk",
+    "repository_path": "insurance/Build-237-app-debug.apk",
+    "size_bytes": 67642988,
+    "sha256": "2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb",
+    "git_blob_sha": "db0845eb2902fa49393b314a8ce5eb53dcea78a2",
+    "mirror_status": "archived"
+  },
+  "verification": {
+    "release_asset_download": "passed",
+    "sha256_match": "passed",
+    "build_info_match": "passed",
+    "repository_commit": "recorded_in_containing_git_commit"
+  },
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-237-app-debug.apk"
+}
