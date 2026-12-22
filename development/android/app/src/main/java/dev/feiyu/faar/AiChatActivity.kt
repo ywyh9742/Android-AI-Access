@@ -508,7 +508,7 @@ class AiChatActivity : Activity() {
 
     private fun switchConversation(id: String) {
         if (sending.get() || id == activeConversationId) return
-        ChatHistoryStore.saveConversation(this, activeConversationId, history)
+        saveActiveHistory()
         activeConversationId = id
         history = ChatHistoryStore.loadConversation(this, id)
         messagesView.removeAllViews()
@@ -757,7 +757,7 @@ class AiChatActivity : Activity() {
         addMessage("你", visiblePrompt)
         history.put(JSONObject().put("role", "user").put("content", prompt))
         trimHistory()
-        ChatHistoryStore.saveConversation(this, activeConversationId, history)
+        saveActiveHistory()
         input.text.clear()
         send.isEnabled = false
         attachButton.isEnabled = false
@@ -782,7 +782,7 @@ class AiChatActivity : Activity() {
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
                     trimHistory()
-                    ChatHistoryStore.saveConversation(this, activeConversationId, history)
+                    saveActiveHistory()
                     if (files.isNotEmpty() && stagedFiles == files) {
                         stagedFile = null
                         stagedFiles = emptyList()
@@ -790,7 +790,7 @@ class AiChatActivity : Activity() {
                     }
                 } else {
                     if (history.length() > 0 && history.optJSONObject(history.length() - 1)?.optString("role") == "user") history.remove(history.length() - 1)
-                    ChatHistoryStore.saveConversation(this, activeConversationId, history)
+                    saveActiveHistory()
                     input.setText(typedPrompt)
                     fileEgressApproved = false
                 }
