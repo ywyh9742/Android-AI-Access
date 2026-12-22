@@ -14,6 +14,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜收紧正式包/测试包目录准入规则** — 正式包必须有真实可用 APK 和明确正式发布依据；测试包必须有真实可用 APK 且明确属于应用测试构建；维护/文档构建、失败构建、源码快照及仅有 CI/Release 记录的产物全部排除。APK 目录生成器改为严格显式准入：manifest 必须同时声明 catalog_visibility=true、artifact_kind=installable_apk、release_channel=official/test，缺项或 APK 文件不存在即跳过。将 #70/#138/#166/#187/#237 显式标记为测试包；#21 继续作为初代正式版本历史记录但不进入安装包目录。未删除任何历史文件，未修改 Android 源码或 APK。
+
 - **2026-12-22｜纠正 Build #21 正式版本身份与无安装包分类** — 用户确认 Build #21 是项目初代正式版本，但没有可用安装包；更正 release/INDEX.md，将其从测试包列表移出并仅在正式版本说明中保留；更新 insurance/README.md、APK 自动目录及 insurance/APK-CATALOG.json/.md，在 #21 manifest 标记 catalog_visibility=false，并让生成器尊重该标记，避免后续自动生成时重新混入。仅调整分类、说明和目录生成规则；未删除历史 manifest/归档文件，未修改 Android 源码、APK 内容或功能。
 
 - **2026-12-22｜建立 APK manifest 驱动的自动总目录** — 新增 `config/.buildkite/update-apk-catalog.py`，从 `insurance/Build-*-manifest.json` 生成 `insurance/APK-CATALOG.md` 与 `insurance/APK-CATALOG.json`；已为当前六个归档版本建立总目录，并在 `insurance/README.md`、`release/INDEX.md` 增加入口。将生成步骤接入新构建 Release 镜像和历史 Buildkite APK 补档脚本，每次成功归档后自动刷新总目录；未归档产物不会冒充已入库 APK。修正构建编号解析正则，并让生成器读取逐版本 manifest 中的 application.version_name/version_code；补齐 #138/#166/#237 的应用版本元数据。未修改 Android 应用源码、测试或 APK；未删除文件。脚本语法/完整 Buildkite 运行验证待执行。
