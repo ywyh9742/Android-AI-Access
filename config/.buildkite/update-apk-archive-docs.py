@@ -33,7 +33,7 @@ latest = f"""## 当前可下载版本
 - Release 与 insurance/ 镜像均已核验；实机安装/启动验收待确认。
 
 """
-s = re.sub(r"## 当前可下载版本\\n.*?(?=\\n## 正式包 / 测试版对照)", latest, s, flags=re.S)
+s = re.sub(r"## 当前可下载版本\n.*?(?=\n## 正式包 / 测试版对照)", latest, s, flags=re.S)
 open(p, "w", encoding="utf-8").write(s)
 
 p = "index/IMPLEMENTATION_STATUS.md"
