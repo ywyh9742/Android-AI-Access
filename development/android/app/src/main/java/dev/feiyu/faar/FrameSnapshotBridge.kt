@@ -57,29 +57,37 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
             val handler = Handler(imageThread.looper)
             imageReader = ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3).apply {
                 setOnImageAvailableListener({ reader ->
-                    val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
-                    if (image != null) {
-                        image.use {
-                            val now = System.currentTimeMillis()
-                            if (now - lastEncodedAtMs >= 200) {
-                                lastEncodedAtMs = now
-                                try {
-                                    val nv21 = toNv21(it)
-                                    val output = ByteArrayOutputStream()
-                                    val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
-                                        .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
-                                    if (encoded && output.size() in 1..MAX_JPEG_BYTES) {
-                                        latestJpeg = output.toByteArray()
-                                        latestTimestampMs = now
-                                        decoderError = null
-                                    } else {
-                                        decoderError = "JPEG 编码未生成有效画面帧。"
+                    // ImageReader callbacks run on a dedicated thread. Contain
+                    // frame conversion and Image.close() failures here so an
+                    // auxiliary JPEG snapshot cannot terminate the app process.
+                    try {
+                        val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
+                        if (image != null) {
+                            image.use {
+                                val now = System.currentTimeMillis()
+                                if (now - lastEncodedAtMs >= 200) {
+                                    lastEncodedAtMs = now
+                                    try {
+                                        val nv21 = toNv21(it)
+                                        val output = ByteArrayOutputStream()
+                                        val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
+                                            .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
+                                        if (encoded && output.size() in 1..MAX_JPEG_BYTES) {
+                                            latestJpeg = output.toByteArray()
+                                            latestTimestampMs = now
+                                            decoderError = null
+                                        } else {
+                                            decoderError = "JPEG 编码未生成有效画面帧。"
+                                        }
+                                    } catch (error: Exception) {
+                                        decoderError = (error.message ?: error.javaClass.simpleName).take(200)
                                     }
-                                } catch (error: Exception) {
-                                    decoderError = (error.message ?: error.javaClass.simpleName).take(200)
                                 }
                             }
                         }
+                    } catch (error: RuntimeException) {
+                        decoderReady = false
+                        decoderError = (error.message ?: error.javaClass.simpleName).take(200)
                     }
                 }, handler)
             }
