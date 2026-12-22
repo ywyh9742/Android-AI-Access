@@ -738,10 +738,18 @@ class FaarControlCenterActivity : Activity() {
                         item.capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
                 }
             }
-            addPanelDataRow(panel, "屏幕采集会话",
-                if (ProjectionService.isRunning) "采集中" else "未启动",
-                "MediaProjection 为单次会话授权；只有用户确认后才开始采集。",
-                ProjectionService.isRunning) {
+            val screenState = when {
+                !ProjectionService.lastStartupError.isNullOrBlank() && !ProjectionService.isRunning -> "启动失败"
+                !ProjectionService.isRunning -> "未启动"
+                ProjectionService.frameSnapshotAvailable -> "画面可用"
+                !ProjectionService.frameSnapshotError.isNullOrBlank() -> "解码失败"
+                else -> "等待首帧"
+            }
+            val screenDetail = ProjectionService.lastStartupError
+                ?: ProjectionService.frameSnapshotError
+                ?: "MediaProjection 为单次会话授权；画面首帧生成后才会标记为可用。"
+            addPanelDataRow(panel, "屏幕采集会话", screenState, screenDetail,
+                ProjectionService.frameSnapshotAvailable) {
                 if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
                     toast("请先在大厅开启 FAAR 总开关")
                 } else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
@@ -766,8 +774,8 @@ class FaarControlCenterActivity : Activity() {
                 "电池优化策略由 Android 系统决定。", ignoresBattery) {
                 startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
             }
-            addPanelDataRow(panel, "屏幕采集会话", if (ProjectionService.isRunning) "本次已授权" else "每次启动确认",
-                "Android MediaProjection 不提供永久授权；每次开始采集都由系统弹窗确认。", ProjectionService.isRunning) {
+            addPanelDataRow(panel, "屏幕采集会话", screenState,
+                screenDetail, ProjectionService.frameSnapshotAvailable) {
                 if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) toast("请先开启 FAAR 总开关")
                 else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
             }
