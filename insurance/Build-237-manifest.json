@@ -42,6 +42,6 @@
     "build_info_match": "passed",
     "repository_commit": "recorded_in_containing_git_commit"
   },
-  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk",
+  "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk",
   "note": "Build #237 APK 本体已归档并完成来源摘要校验。共享 tag v0.2.5-test 不是构建专属入口：归档后该 tag 的附件先后变为 Build #235、Build #244。最近一次核验（2026-12-22T01:34:53Z）当前指向 Build #244，asset 918901477，SHA-256 535b1489...；Build #237 请始终使用本 manifest 的 Raw download_url。后续发布流程改为每个 Buildkite 构建使用独立不可变 tag，并跳过纯文档提交。"
 }
