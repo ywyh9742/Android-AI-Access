@@ -6,9 +6,13 @@ records = []
 for path in sorted(glob.glob("insurance/Build-*-manifest.json")):
     with open(path, encoding="utf-8") as f:
         m = json.load(f)
-    # Explicitly excluded historical records remain traceable in their manifest,
-    # but must not reappear in the installable APK catalog after regeneration.
-    if m.get("catalog_visibility") is False:
+    # Strict opt-in: only explicitly classified, installable APK manifests
+    # may enter the catalog. Missing/ambiguous metadata defaults to exclusion.
+    if (
+        m.get("catalog_visibility") is not True
+        or m.get("artifact_kind") != "installable_apk"
+        or m.get("release_channel") not in ("official", "test")
+    ):
         continue
     source = m.get("source", {})
     file = m.get("file", {})
