@@ -18,8 +18,8 @@ for path in sorted(glob.glob("insurance/Build-*-manifest.json")):
     archived_path = file.get("repository_path") or f"insurance/Build-{int(build):03d}-app-debug.apk"
     records.append({
         "build": int(build),
-        "app_version": source.get("application_version") or source.get("app_version") or m.get("app_version") or "unknown",
-        "version_code": source.get("version_code"),
+        "app_version": source.get("application_version") or source.get("app_version") or (m.get("application") or {}).get("version_name") or m.get("app_version") or "unknown",
+        "version_code": source.get("version_code") or (m.get("application") or {}).get("version_code"),
         "branch": source.get("branch"),
         "commit": source.get("source_commit") or source.get("commit"),
         "path": archived_path,
