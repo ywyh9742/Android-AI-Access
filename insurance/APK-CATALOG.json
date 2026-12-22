@@ -2,22 +2,8 @@
   "schema_version": "1.0.0",
   "repository": "ywyh9742/Android-AI-Access",
   "generated_from": "insurance/Build-*-manifest.json",
-  "count": 6,
+  "count": 5,
   "apks": [
-    {
-      "build": 21,
-      "app_version": "unknown",
-      "version_code": null,
-      "branch": null,
-      "commit": null,
-      "path": "insurance/Build-021-app-debug.apk",
-      "size_bytes": 67593852,
-      "sha256": "fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb",
-      "status": "archived; source commit pending",
-      "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk",
-      "release_url": null,
-      "manifest": "insurance/Build-021-manifest.json"
-    },
     {
       "build": 70,
       "app_version": "0.2.2",
