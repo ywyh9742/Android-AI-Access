@@ -357,3 +357,11 @@ Reuse decisions:
 
 - The last pre-change Android workflow run (`49941673449`) failed before any workflow step appeared. Its job had no step records and its log download returned `BlobNotFound`; rerunning the job produced the same runner-startup failure. This is an external Actions runner/dispatch failure, not a reported Kotlin or test failure.
 - The recovery implementation and Robolectric tests are committed on `feature/faar-android-runtime-apk`, but no CI run has yet executed against these new commits. Do not treat them as build-verified or release-ready until a runner executes the tests, lint and APK build.
+
+
+## Buildkite historical APK archive automation (2026-12-22)
+
+- Archive scripts and manifests are present for Buildkite #70/#187 and GitHub Release `v0.2.3-test` (#138).
+- Build #210 did not run the archive path: the generated job command had archive variables interpolated to empty strings. `config/.buildkite/pipeline.yml` now escapes these runtime references with `$$` so the shell expands them when the job runs.
+- The CI-only fix is committed as `05850a2713989a9b13491051625f24230e9fd65d`. Android application source and APK contents were not changed.
+- **Not yet verified:** a subsequent Build must show the archive variables in its job environment/runtime command and successfully create the three APK files under `insurance/`; each APK must pass SHA-256 checks against its source artifact and its manifest must be updated. Do not mark the archive complete before these checks.
