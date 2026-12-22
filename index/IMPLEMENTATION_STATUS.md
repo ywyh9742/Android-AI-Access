@@ -6,8 +6,10 @@
 - 已改造 `AiChatActivity`：调整聊天顶栏、模型/思考强度选择区、消息气泡布局；Spinner 主视图和下拉列表显式设定对比色，消息气泡根据实际 drawable surface 样本计算文字颜色，普通文本对比度目标 4.5:1；原会话、附件、发送与工具确认功能保留。
 - 屏幕链路稳定性加固：MainActivity 预览任务提交处理 Activity teardown 时的 RejectedExecutionException；FrameSnapshotBridge ImageReader 回调捕获可恢复运行时异常，避免辅助 JPEG 帧回调异常直接扩散。**当前没有崩溃堆栈，不能宣称原始闪退根因已确认；必须目标设备实测。**
 - 新增 [0.2.8 设计与实现记录](../fixes/DESIGN-0.2.8-UNIFIED-CONFIG-CHAT-UI.md)，列明结构、参考依据和验收门槛。
-- Buildkite 发布步骤白名单已加入 `feature/0.2.8-unified-config-chat-ui`。运行前还需将新分支加入 `ARTIFACTS_READ_TOKEN` 与 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 两个 Restricted Secret 的 `build_branch` 规则（Pipeline ID `01a295d1-1898-4f03-854f-6c505b248388`），保留旧分支规则和原 Token value。
-- 当前状态：源码设计/第一轮实现已完成；**尚未运行 CI、尚未生成 APK、尚未完成实机验收**。待 Secret 策略补齐后可启动 CI。
+- Buildkite 发布步骤白名单已加入 `feature/0.2.8-unified-config-chat-ui`。两个 Restricted Secret 的分支策略已按本轮启动要求配置（需以真实发布步骤结果复核）。
+- Buildkite #638（commit `a92f0fc77bdcbbc9c1ce9044ac9911d3018f9d41`）显示 Passed，但实际因文档变更路径过滤而在 7 秒内跳过 Android 构建；没有运行 Python/Gradle/Lint，也没有 APK Artifact。该结果不得记为 0.2.8 构建通过。
+- 已将 pipeline 的 `FORCE_ANDROID_BUILD` 默认值调整为 `1`：普通 New Build 不再需要用户每次手动填写；仅在明确设置 `FORCE_ANDROID_BUILD=0` 时才允许纯文档变更跳过完整 Android 验证。修改待下一次 Buildkite 验证。
+- 当前状态：0.2.8 第一轮源码修改已完成；**尚无通过完整 CI 的 APK，尚未完成实机验收**。
 
 ## Build #623 单测失败与修复状态（2026-12-22）
 
