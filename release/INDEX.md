@@ -23,7 +23,8 @@
 | — | **Build #138**：0.2.3 / code 6；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk)；实机验收待确认。 |
 | — | **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；#164 的 getStroke 编译问题修正后重建，实机验收待确认。 |
 | — | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；UI/权限改造测试版，实机验收待确认。 |
-| — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；当前最新已归档测试 APK，实机验收待确认。 |
+| — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；历史测试构建，实机验收待确认。 |
+| — | **Build #428**：0.2.6 / code 9；[Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)；已归档，实机验收待确认。 |
 
 **正式包 / 测试包收录边界（必须遵守）：**
 
@@ -49,7 +50,7 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 **未镜像的原因线索：** #248–#261 对应的历史 pipeline.yml 使用单美元变量 v${VERSION}-test-build-${BUILDKITE_BUILD_NUMBER}，可能在 Buildkite 处理阶段提前展开，造成镜像 tag 与发布 tag 不一致。#262–#263 的 pipeline 已改为双美元延迟展开，但镜像脚本当时仍从构建开始时的旧 checkout 直接 push；多次 Buildkite 构建并发更新同一分支时，可能出现 non-fast-forward。旧 job 日志未取得，具体失败原因不能冒充已证实。现已修正镜像脚本：先 fetch 最新目标分支、rebase 归档提交，并对并发 push 最多重试五次。纯文档跳过规则也已加入 pipeline；仍需后续 Buildkite run 验证。
 
-最新一个维护构建附件：[Build #263 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-263/Android-AI-Access-0.2.5-test-build-263.apk)。这是维护提交产生的测试产物，不替代已归档的 Build #237。
+最新一个维护构建附件：[Build #263 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-263/Android-AI-Access-0.2.5-test-build-263.apk)。这是维护提交产生的测试产物，不替代已归档的应用测试版本 Build #428。
 
 ## 历史构建补档状态
 
@@ -85,7 +86,7 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 ## 源码快照与追溯
 
-- [源码快照总目录](source-code/README.md)
+- [源码快照总目录](source-code/README.md) · [逐 Build 源码索引](source-code/INDEX.md)
 - [Build #21 初始版本源码记录](source-code/initial-version/build-021/README.md)
 - [Build #14 维修版本源码快照](source-code/repair-version/build-014/README.md)
 - [Build #70 维修版本源码快照](source-code/repair-version/build-070/README.md)
