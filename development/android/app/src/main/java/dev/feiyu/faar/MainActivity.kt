@@ -566,13 +566,24 @@ class MainActivity:Activity() {
   if (isFinishing || isDestroyed) return
   when {
    ProjectionService.isRunning -> {
-    if (::statusText.isInitialized) statusText.text = if (ProjectionService.frameSnapshotAvailable) {
-     "屏幕采集、解码与 JPEG 首帧均已就绪。"
-    } else {
-     ProjectionService.frameSnapshotError?.let { "屏幕视频已运行，但画面解码失败：$it" }
-      ?: "屏幕视频服务已运行，正在等待第一张有效画面；此时尚不能视为识屏可用。"
+    when {
+     ProjectionService.frameSnapshotAvailable -> {
+      if (::statusText.isInitialized) statusText.text = "屏幕采集、解码与 JPEG 首帧均已就绪。"
+      if (attempt == 0) statusTextOrToast("屏幕画面已就绪")
+     }
+     !ProjectionService.frameSnapshotError.isNullOrBlank() -> {
+      if (::statusText.isInitialized) statusText.text = "屏幕视频已运行，但画面解码失败：${ProjectionService.frameSnapshotError}"
+      if (attempt == 0) statusTextOrToast("屏幕服务已启动，但画面解码失败")
+     }
+     attempt < 12 -> {
+      if (::statusText.isInitialized) statusText.text = "屏幕视频服务已运行，正在等待第一张有效画面…"
+      if (attempt == 0) statusTextOrToast("屏幕服务已启动，正在等待首帧")
+      mainHandler.postDelayed({ verifyProjectionStartup(attempt + 1) }, 500)
+     }
+     else -> {
+      if (::statusText.isInitialized) statusText.text = "屏幕服务已运行，但 6 秒内没有收到有效画面帧；请查看解码/帧快照错误状态。"
+     }
     }
-    statusTextOrToast(if (ProjectionService.frameSnapshotAvailable) "屏幕画面已就绪" else "屏幕服务已启动，等待首帧")
    }
    !ProjectionService.lastStartupError.isNullOrBlank() -> {
     val detail = ProjectionService.lastStartupError!!
