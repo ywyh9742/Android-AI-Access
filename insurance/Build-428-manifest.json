@@ -10,7 +10,11 @@
     "commit": "e51cf31692919ff8db22f99b51b777e3f238c966",
     "original_filename": "app-debug.apk",
     "application_version": "0.2.6",
-    "version_code": 9
+    "version_code": 9,
+    "source_snapshot": "release/source-code/test-version/build-428/development/android/",
+    "source_snapshot_file_count": 103,
+    "source_snapshot_commit": "e51cf31692919ff8db22f99b51b777e3f238c966",
+    "source_snapshot_status": "archived_exact_git_tree"
   },
   "release": {
     "tag": "v0.2.6-test-build-428",
@@ -31,8 +35,8 @@
     "build_info_match": "passed",
     "repository_commit": "recorded_in_containing_git_commit"
   },
-  "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Build-428-app-debug.apk",
-  "raw_download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.6-ai-chat-redesign/insurance/Build-428-app-debug.apk",
+  "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk",
+  "raw_download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/d2bf7c69ce907efd8467f2a6599ad92c184bd5e7/insurance/Build-428-app-debug.apk",
   "application": {
     "version_name": "0.2.6",
     "version_code": 9
