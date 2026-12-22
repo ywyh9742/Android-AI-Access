@@ -6,7 +6,7 @@
 
 <badge color="success">最新已归档：Build #237 · 0.2.5</badge>
 
-- **[直接下载 Build #237 APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)**（commit 固定链接，不随分支更新变化）
+- **[直接下载 Build #237 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)**（commit 固定链接，不随分支更新变化）
 - [Build #237 来源与 SHA-256 清单](../insurance/Build-237-manifest.json)
 - SHA-256：2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb
 - 文件大小：67,642,988 bytes；Git blob：db0845eb2902fa49393b314a8ce5eb53dcea78a2
@@ -16,12 +16,12 @@
 
 | Build | 应用版本 | 归档状态 | 直接下载 |
 |---|---|---|---|
-| #21 | 初始版，版本号待核实 | 已归档 | [APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk) |
-| #70 | 0.2.2 / code 4 | 已归档；实机安装启动成功 | [APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) |
-| #138 | 0.2.3 / code 6 | 已归档；实机验收待确认 | [APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) |
-| #166 | 0.2.4 / code 7 | 已归档；实机验收待确认 | [APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) |
-| #187 | 0.2.5 / code 8 | 已归档；实机验收待确认 | [APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) |
-| #237 | 0.2.5 / code 8 | 已归档；当前最新归档 | [APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) |
+| #21 | 初始版，版本号待核实 | 已归档 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk) |
+| #70 | 0.2.2 / code 4 | 已归档；实机安装启动成功 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) |
+| #138 | 0.2.3 / code 6 | 已归档；实机验收待确认 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) |
+| #166 | 0.2.4 / code 7 | 已归档；实机验收待确认 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) |
+| #187 | 0.2.5 / code 8 | 已归档；实机验收待确认 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) |
+| #237 | 0.2.5 / code 8 | 已归档；当前最新归档 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) |
 
 Build #187 与 #237 使用相同 versionName/versionCode，但 APK SHA-256 不同，是两个独立测试构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
 
@@ -33,7 +33,7 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 ## CI/归档维护期间生成的附件（不是新应用版本）
 
-在 Buildkite pipeline 增加纯文档提交跳过规则之前，仓库文档/归档维护提交也触发了 APK 构建，生成了以下独立 Release 附件： #248–#256、#258–#263。它们的源码提交涉及 CI 脚本或文档/索引维护，没有修改 Android 应用源码；应用版本仍为 0.2.5 / code 8。每个 Release 附件的摘要不同，但均未找到对应 insurance/Build-NNN-app-debug.apk，因此**不计入已归档版本，也不作为新的应用功能版本**。机器可读来源与摘要见 [manifest.json](manifest.json)。
+在 Buildkite pipeline 增加纯文档提交跳过规则之前，仓库文档/归档维护提交也触发了 APK 构建，生成了以下独立 Release 附件： #248–#263。#257 也有独立 Release APK asset（SHA-256 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`，asset ID `918935988`）。它们的源码提交涉及 CI 脚本或文档/索引维护，没有修改 Android 应用源码；应用版本仍为 0.2.5 / code 8。每个 Release 附件的摘要不同，但均未找到对应 insurance/Build-NNN-app-debug.apk，因此**不计入已归档版本，也不作为新的应用功能版本**。机器可读来源与摘要见 [manifest.json](manifest.json)。
 
 **未镜像的原因线索：** #248–#261 对应的历史 pipeline.yml 使用单美元变量 v${VERSION}-test-build-${BUILDKITE_BUILD_NUMBER}，可能在 Buildkite 处理阶段提前展开，造成镜像 tag 与发布 tag 不一致。#262–#263 的 pipeline 已改为双美元延迟展开，但镜像脚本当时仍从构建开始时的旧 checkout 直接 push；多次 Buildkite 构建并发更新同一分支时，可能出现 non-fast-forward。旧 job 日志未取得，具体失败原因不能冒充已证实。现已修正镜像脚本：先 fetch 最新目标分支、rebase 归档提交，并对并发 push 最多重试五次。纯文档跳过规则也已加入 pipeline；仍需后续 Buildkite run 验证。
 
