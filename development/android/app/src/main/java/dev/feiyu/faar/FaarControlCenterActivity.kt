@@ -366,6 +366,8 @@ class FaarControlCenterActivity : Activity() {
             setPadding(dp(16), dp(14), dp(16), dp(14))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 20, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         masterCard.addView(label("运行总开关", 16f, white, true))
         masterCard.addView(label("CORE RUNTIME  ·  ${if (enabled) "ACTIVE" else "STANDBY"}", 9f, accent, true))
@@ -1424,6 +1426,8 @@ class FaarControlCenterActivity : Activity() {
             setPadding(dp(13), dp(12), dp(13), dp(12))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 16, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
