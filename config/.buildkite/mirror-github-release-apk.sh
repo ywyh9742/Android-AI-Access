@@ -116,7 +116,7 @@ fi
 SIZE="$(wc -c < "$APK_PATH" | tr -d '\n')"
 BLOB_SHA="$(git hash-object "$APK_PATH")"
 python3 - "$MANIFEST_PATH" "$REPO" "$TAG" "$BUILD_NUMBER" "$BUILD_ID" "$SOURCE_BRANCH" "$SOURCE_COMMIT" "$APK_NAME" "$APK_PATH" "$SIZE" "$ACTUAL" "$BLOB_SHA" "$APK_ASSET_ID" <<'PY'
-import json,sys
+import json,re,sys
 (path,repo,tag,build,build_id,branch,commit,name,repo_path,size,digest,blob,asset_id)=sys.argv[1:]
 data={
   "archive":f"Build #{build}",
@@ -138,8 +138,8 @@ data={
   "raw_download_url":f"https://github.com/{repo}/raw/"+branch+"/"+repo_path
 }
 gradle=open("development/android/app/build.gradle.kts",encoding="utf-8").read()
-version_name=re.search(r'versionName\\s*=\\s*"([^"]+)"',gradle)
-version_code=re.search(r'versionCode\\s*=\\s*(\\d+)',gradle)
+version_name=re.search(r'versionName\s*=\s*"([^"]+)"',gradle)
+version_code=re.search(r'versionCode\s*=\s*(\d+)',gradle)
 if not version_name or not version_code:
     raise SystemExit("Unable to determine Android application version from build.gradle.kts")
 data["source"]["application_version"]=version_name.group(1)
@@ -148,7 +148,7 @@ data["application"]={"version_name":version_name.group(1),"version_code":int(ver
 data["catalog_visibility"]=True
 data["artifact_kind"]="installable_apk"
 data["release_channel"]="test"
-with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\\n")
+with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\n")
 PY
 
 git config user.name "github-actions[bot]"
