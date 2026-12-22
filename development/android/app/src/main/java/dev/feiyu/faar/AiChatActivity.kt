@@ -508,7 +508,7 @@ class AiChatActivity : Activity() {
 
     private fun switchConversation(id: String) {
         if (sending.get() || id == activeConversationId) return
-        saveActiveHistory()
+        if (!saveActiveHistory()) return
         activeConversationId = id
         history = ChatHistoryStore.loadConversation(this, id)
         messagesView.removeAllViews()
