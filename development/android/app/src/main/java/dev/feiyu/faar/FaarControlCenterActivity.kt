@@ -901,7 +901,7 @@ class FaarControlCenterActivity : Activity() {
         }
         state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行。")
         state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "服务停止时不会将上次初始化结果冒充为当前运行状态。")
-        state("AI 接入状态", configuredModelLabel() ?: "未连接", "显示当前已配置的服务商与模型；已配置不代表网络连接测试已通过。")
+        state("AI 接入状态", if (hasAi()) "已配置" else "未连接", configuredModelSummary())
         content.addView(panel, itemParams())
         val providersConfigured = configuredModelLabel() != null
         val connectors = McpConnectorStore.all(this)
@@ -1516,6 +1516,24 @@ class FaarControlCenterActivity : Activity() {
     private fun showResponsiveDialog(dialog: android.app.AlertDialog) {
         FaarAppearance.showReadableDialog(dialog)
         dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
+    }
+
+    private fun configuredModelSummary(): String {
+        val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+        val labels = linkedMapOf("deepseek" to "DeepSeek", "qwen" to "Qwen", "baidu" to "百度千帆",
+            "zhipu" to "智谱 GLM", "moonshot" to "Kimi", "siliconflow" to "硅基流动",
+            "volcengine" to "火山引擎", "tencent" to "腾讯混元", "openai" to "OpenAI",
+            "anthropic" to "Claude", "gemini" to "Gemini", "custom" to "自定义模型")
+        val connected = labels.mapNotNull { (id, name) ->
+            val base = prefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(this, id)
+            val models = AiModelSelectionStore.read(prefs.getString(id + "_models", null),
+                prefs.getString(id + "_model", ""))
+                .filter { AiProviderPolicy.isChatReady(id, base, it, key) }
+            models.takeIf { it.isNotEmpty() }?.let { "$name：${it.joinToString("、")}" }
+        }
+        return if (connected.isEmpty()) "尚未接入可用 AI 模型；添加服务商、API Key 和模型后会显示在这里。"
+            else connected.joinToString("；") + "。已配置不代表网络连通性测试已通过。"
     }
 
     private fun configuredModelLabel(): String? {
