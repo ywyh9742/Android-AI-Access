@@ -154,7 +154,8 @@ PY
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 python3 config/.buildkite/update-apk-catalog.py
-git add "$APK_PATH" "$MANIFEST_PATH" insurance/APK-CATALOG.json insurance/APK-CATALOG.md
+python3 config/.buildkite/update-apk-archive-docs.py "$MANIFEST_PATH"
+git add "$APK_PATH" "$MANIFEST_PATH" insurance/APK-CATALOG.json insurance/APK-CATALOG.md insurance/README.md release/INDEX.md index/IMPLEMENTATION_STATUS.md WORK-LOG.md
 if git diff --cached --quiet; then
   echo "APK already mirrored with matching bytes in this checkout; no commit needed."
   exit 0
