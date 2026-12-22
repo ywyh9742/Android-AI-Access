@@ -134,7 +134,8 @@ data={
     "release_asset_download":"passed","sha256_match":"passed",
     "build_info_match":"passed","repository_commit":"recorded_in_containing_git_commit"
   },
-  "download_url":f"https://raw.githubusercontent.com/{repo}/"+branch+"/"+repo_path
+  "download_url":f"https://github.com/{repo}/releases/download/{tag}/"+name,
+  "raw_download_url":f"https://github.com/{repo}/raw/"+branch+"/"+repo_path
 }
 with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\n")
 PY
@@ -196,4 +197,14 @@ if [[ "$PUSHED" -ne 1 ]]; then
   exit 1
 fi
 
-echo "Mirrored $APK_PATH (SHA-256 $ACTUAL) onto latest $TARGET_BRANCH without rebuilding."
+# Verify the committed APK and manifest from the remote target branch, not only the local checkout.
+git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch origin "+refs/heads/${TARGET_BRANCH}:refs/remotes/origin/${TARGET_BRANCH}"
+REMOTE_REF="refs/remotes/origin/${TARGET_BRANCH}"
+REMOTE_DIGEST="$(git show "${REMOTE_REF}:${APK_PATH}" | sha256sum | cut -d ' ' -f 1)"
+REMOTE_MANIFEST_DIGEST="$(git show "${REMOTE_REF}:${MANIFEST_PATH}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["file"]["sha256"])')"
+if [[ "$REMOTE_DIGEST" != "$ACTUAL" || "$REMOTE_MANIFEST_DIGEST" != "$ACTUAL" ]]; then
+  echo "Remote archive verification failed: APK/manifest digest mismatch." >&2
+  exit 1
+fi
+
+echo "Mirrored and remotely verified $APK_PATH (SHA-256 $ACTUAL) on $TARGET_BRANCH."
