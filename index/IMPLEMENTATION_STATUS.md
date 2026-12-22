@@ -1,3 +1,10 @@
+## 0.2.7 下一测试版启动状态（2026-12-22）
+
+- 新分支：`feature/0.2.7-field-fixes`，基于 `feature/0.2.6-ai-chat-redesign` 创建。
+- Build #428 实机反馈及下一版完整整改基线：[Build #428 实测与 0.2.7 改动要求](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-428-NEXT-0.2.7.md)。覆盖全局圆角/对比度/总开关、可配置项与原生面板、AI聊天模型/强度/会话管理、屏幕采集链路、导航和首次启动协议。
+- **当前进度：仅完成新分支和需求文档归档；Android 源码尚未修改，未触发构建。** 0.2.7 / versionCode 10 为暂定目标，须先核对版本配置及代码入口。
+- 验收原则：CI 成功不代表实机通过；屏幕功能须完成真实设备采集—解码—AI识别闭环；聊天控件须连接实际模型/会话逻辑。
+
 ## APK 与源码归档状态（2026-12-22）
 
 - Build #428（0.2.6 / versionCode 9）已完成归档：Release asset、`insurance/Build-428-app-debug.apk`、manifest 和 APK-CATALOG 均存在；APK SHA-256 `a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`，67,642,988 bytes。设备安装/启动验收仍待确认。
