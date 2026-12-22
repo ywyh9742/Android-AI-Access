@@ -415,7 +415,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun aiChatLobbyPanel() {
-        section("AI 聊天", "在大厅直接输入消息；打开完整聊天时会保留这段草稿。")
+        section("AI 聊天", "在大厅选择当前模型与思考强度；发送消息或打开完整聊天时会保留选择。")
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(13), dp(14), dp(13))
@@ -424,49 +424,132 @@ class FaarControlCenterActivity : Activity() {
             clipChildren = true
             clipToPadding = true
         }
-        val configuredModel = configuredModelLabel()
+        val providerNames = linkedMapOf(
+            "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "baidu" to "百度千帆",
+            "zhipu" to "智谱 GLM", "moonshot" to "Kimi", "siliconflow" to "硅基流动",
+            "volcengine" to "火山引擎", "tencent" to "腾讯混元", "openai" to "OpenAI",
+            "anthropic" to "Claude", "gemini" to "Gemini", "custom" to "自定义模型"
+        )
+        val providerPrefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+        val choices = providerNames.keys.flatMap { id ->
+            val base = providerPrefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(this, id)
+            AiModelSelectionStore.read(providerPrefs.getString(id + "_models", null),
+                providerPrefs.getString(id + "_model", ""))
+                .filter { AiProviderPolicy.isChatReady(id, base, it, key) }
+                .map { AiModelChoice(id, it) }
+        }
+        val configuredModel = choices.firstOrNull()
         panel.addView(label(if (configuredModel != null) "当前模型已配置" else "还没有可用模型",
             12f, if (configuredModel != null) green else accent, true))
-        panel.addView(label(configuredModel?.let { "当前使用：$it" }
-            ?: "先添加模型服务，配置完成后就能在这里开始对话。", 11f, muted))
+        val modelPicker = android.widget.Spinner(this)
+        modelPicker.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            if (choices.isEmpty()) listOf("尚未配置模型") else choices.map {
+                "${providerNames[it.providerId] ?: it.providerId} · ${it.modelId}"
+            })
+        modelPicker.isEnabled = choices.isNotEmpty()
+        panel.addView(label("当前模型", 11f, muted, true))
+        panel.addView(modelPicker)
+        val effortPicker = android.widget.Spinner(this)
+        panel.addView(label("思考强度", 11f, muted, true))
+        panel.addView(effortPicker)
+        fun supportsStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
+            "openai" -> choice.modelId.matches(Regex("(?i)^(o[134]|gpt-5).*"))
+            "anthropic" -> choice.modelId.contains("claude-3-7", true) ||
+                choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true)
+            "gemini" -> choice.modelId.contains("2.5", true) || choice.modelId.contains("3", true)
+            else -> false
+        }
+        fun updateEffort(choice: AiModelChoice?) {
+            val supported = choice != null && supportsStrength(choice)
+            effortPicker.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+                if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）"))
+            effortPicker.isEnabled = supported
+            effortPicker.alpha = if (supported) 1f else 0.62f
+            if (supported && choice != null) {
+                val saved = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
+                    .getString("effort_${choice.providerId}_${choice.modelId}", "standard")
+                effortPicker.setSelection(when (saved) { "enhanced" -> 1; "deep" -> 2; else -> 0 })
+            }
+        }
+        updateEffort(configuredModel)
+        modelPicker.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                updateEffort(choices.getOrNull(position))
+            }
+        }
+        effortPicker.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val choice = choices.getOrNull(modelPicker.selectedItemPosition) ?: return
+                if (!supportsStrength(choice)) return
+                val value = when (position) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
+                getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE).edit()
+                    .putString("effort_${choice.providerId}_${choice.modelId}", value).apply()
+            }
+        }
         val draft = EditText(this).apply {
-            hint = "输入消息…"; textSize = 14f; minLines = 2; maxLines = 4
+            hint = "向当前连接的 AI 描述你的想法…"; textSize = 14f; minLines = 2; maxLines = 4
             setTextColor(white); setHintTextColor(muted)
-            setPadding(dp(11), dp(9), dp(11), dp(9))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 12, accent)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 14, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 16, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         composer.addView(draft, LinearLayout.LayoutParams(0, -2, 1f))
         val sendDraft = Button(this).apply {
-            text = "发送"; isAllCaps = false; minWidth = dp(64); minHeight = dp(52)
+            text = "发送  ↑"; isAllCaps = false; textSize = 13f
+            minWidth = dp(70); minHeight = dp(48)
+            setPadding(dp(10), dp(6), dp(10), dp(6))
             setTextColor(FaarAppearance.contentColorFor(accent))
-            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, accent, 13, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
             setOnClickListener {
-                if (configuredModel == null) { page = "ai"; render() }
-                else {
-                    val message = draft.text.toString().trim()
-                    if (message.isBlank()) toast("先输入一条消息。")
-                    else startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java)
-                        .putExtra("draft_prompt", message).putExtra("auto_send", true))
-                }
+                val choice = choices.getOrNull(modelPicker.selectedItemPosition)
+                if (choice == null) { startActivity(Intent(this@FaarControlCenterActivity, MainActivity::class.java).putExtra("open_ai_center", true)); return@setOnClickListener }
+                val message = draft.text.toString().trim()
+                if (message.isBlank()) toast("先输入一条消息。")
+                else startActivity(chatIntent(choice, effortPicker.selectedItemPosition, message, true))
             }
         }
-        composer.addView(sendDraft, LinearLayout.LayoutParams(dp(76), dp(52)).apply { leftMargin = dp(7) })
-        panel.addView(composer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
+        composer.addView(sendDraft, LinearLayout.LayoutParams(dp(82), dp(48)).apply { leftMargin = dp(7) })
+        panel.addView(composer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         val openChat = Button(this).apply {
-            text = if (configuredModel != null) "打开完整聊天" else "配置模型服务"
-            isAllCaps = false; setTextColor(FaarAppearance.contentColorFor(accent))
-            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            text = if (choices.isNotEmpty()) "打开完整聊天  ↗" else "配置模型服务"
+            isAllCaps = false; textSize = 13f; minHeight = dp(48)
+            setTextColor(FaarAppearance.contentColorFor(accent))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, accent, 14, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
             setOnClickListener {
-                if (configuredModel == null) { page = "ai"; render() }
-                else startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java))
+                val choice = choices.getOrNull(modelPicker.selectedItemPosition)
+                if (choice == null) startActivity(Intent(this@FaarControlCenterActivity, MainActivity::class.java).putExtra("open_ai_center", true))
+                else startActivity(chatIntent(choice, effortPicker.selectedItemPosition, null, false))
             }
         }
-        panel.addView(openChat, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        panel.addView(openChat, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
+        if (choices.isEmpty()) panel.addView(label("尚未配置可用模型。点击上方入口添加服务商、API Key 和模型目录。", 11f, muted))
         content.addView(panel, itemParams())
+    }
+
+    private fun chatIntent(choice: AiModelChoice, effortPosition: Int, draft: String?, autoSend: Boolean): Intent {
+        val effort = when (effortPosition) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
+        return Intent(this, AiChatActivity::class.java)
+            .putExtra("preferred_provider_id", choice.providerId)
+            .putExtra("preferred_model_id", choice.modelId)
+            .putExtra("preferred_effort", effort)
+            .apply {
+                if (!draft.isNullOrBlank()) putExtra("draft_prompt", draft)
+                putExtra("auto_send", autoSend)
+            }
     }
 
     private fun nativePanel() {
