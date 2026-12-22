@@ -46,7 +46,7 @@ lines = [
     "|---:|---|---:|---|---:|---|---|---|---|",
 ]
 for r in records:
-    download = f"[APK]({r['download_url']})" if r["download_url"] else "待补下载地址"
+    download = f"[APK]({r['download_url']})" if r["download_url"] and os.path.isfile(r["path"]) else "待归档/核验"
     size = str(r["size_bytes"]) if r["size_bytes"] is not None else "未知"
     digest = r["sha256"] or "待核验"
     commit = (r["commit"] or "待核实")
