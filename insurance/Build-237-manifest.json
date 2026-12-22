@@ -47,5 +47,8 @@
   "application": {
     "version_name": "0.2.5",
     "version_code": 8
-  }
+  },
+  "catalog_visibility": true,
+  "artifact_kind": "installable_apk",
+  "release_channel": "test"
 }
