@@ -1,0 +1,43 @@
+{
+  "archive": "Build #428",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 428,
+    "build_id": "01a29bdd-9bbe-4149-a26c-36ff5fe633d4",
+    "branch": "feature/0.2.6-ai-chat-redesign",
+    "commit": "e51cf31692919ff8db22f99b51b777e3f238c966",
+    "original_filename": "app-debug.apk",
+    "application_version": "0.2.6",
+    "version_code": 9
+  },
+  "release": {
+    "tag": "v0.2.6-test-build-428",
+    "url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428",
+    "asset_id": 919407583
+  },
+  "file": {
+    "filename": "Build-428-app-debug.apk",
+    "repository_path": "insurance/Build-428-app-debug.apk",
+    "size_bytes": 67642988,
+    "sha256": "a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be",
+    "git_blob_sha": "22e00cbb0a648a352460fda8fb76b38f0473dcda",
+    "mirror_status": "archived"
+  },
+  "verification": {
+    "release_asset_download": "passed",
+    "sha256_match": "passed",
+    "build_info_match": "passed",
+    "repository_commit": "recorded_in_containing_git_commit"
+  },
+  "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Build-428-app-debug.apk",
+  "raw_download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.6-ai-chat-redesign/insurance/Build-428-app-debug.apk",
+  "application": {
+    "version_name": "0.2.6",
+    "version_code": 9
+  },
+  "catalog_visibility": true,
+  "artifact_kind": "installable_apk",
+  "release_channel": "test"
+}
