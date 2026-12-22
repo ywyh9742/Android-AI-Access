@@ -828,7 +828,7 @@ class FaarControlCenterActivity : Activity() {
         panel.addView(label("AI 接入状态", 15f, white, true))
         panel.addView(label(configuredModelSummary(), 12f, muted))
         val manage = Button(this).apply {
-            text = if (hasAi()) "管理模型连接" else "添加模型服务"
+            text = if (configuredModelLabel() != null) "管理模型连接" else "添加模型服务"
             isAllCaps = false
             setTextColor(FaarAppearance.contentColorFor(accent))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, accent, 13, accent)
@@ -937,7 +937,7 @@ class FaarControlCenterActivity : Activity() {
         }
         state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行。")
         state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "服务停止时不会将上次初始化结果冒充为当前运行状态。")
-        state("AI 接入状态", if (hasAi()) "已配置" else "未连接", configuredModelSummary())
+        state("AI 接入状态", if (configuredModelLabel() != null) "已配置" else "未连接", configuredModelSummary())
         content.addView(panel, itemParams())
         val providersConfigured = configuredModelLabel() != null
         val connectors = McpConnectorStore.all(this)
