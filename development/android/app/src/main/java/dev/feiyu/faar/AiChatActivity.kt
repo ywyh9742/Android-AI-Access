@@ -180,6 +180,9 @@ class AiChatActivity : Activity() {
                 setColor(panel)
                 cornerRadius = dp(15).toFloat()
             }
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         modelCard.background = FaarAppearance.artSurface(this, panel, 15, accent)
         modelCard.addView(text("当前模型", 13f, primary, true))
