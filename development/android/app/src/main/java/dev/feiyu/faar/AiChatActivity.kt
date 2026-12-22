@@ -1117,7 +1117,7 @@ class AiChatActivity : Activity() {
                 // thinking_budget is the documented non-streaming-compatible control.
                 body.put("thinking_budget", budget)
             }
-            gemini && strength != "standard" && (model.contains("2.5", true) || model.contains("3", true)) -> {
+            gemini && (model.contains("2.5", true) || model.contains("3", true)) -> {
                 val config = body.optJSONObject("generationConfig") ?: JSONObject()
                 config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
                 config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
