@@ -36,7 +36,7 @@ class FaarHomeActivity : Activity() {
   applyPalette()
   applyWindowPalette()
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
-  if(legal.getString("accepted_version","")!="4.3.0") {
+  if(legal.getString("accepted_version","")!="4.4.0") {
    // Reuse the single canonical legal gate; do not show a second, abbreviated
    // consent dialog that can overwrite the current agreement version.
    startActivity(Intent(this,FaarLegalActivity::class.java))
