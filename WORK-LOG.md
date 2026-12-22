@@ -6,7 +6,7 @@
 
 ## 最近记录
 
-- **2026-12-22｜建立历史 APK 无重编译归档入口并接入 0.2.5 后续自动归档** — 新增 `config/.buildkite/archive-buildkite-apks.sh`，支持按 Build 编号下载 Buildkite 原始 APK、BUILD-INFO 与 SHA256SUMS，核验三方 SHA-256 后写入 `insurance/` 并更新 manifest；`config/.buildkite/pipeline.yml` 增加 `ARCHIVE_EXISTING_BUILDKITE_BUILDS` 早退入口，并将 0.2.5 开发分支纳入后续成功构建的自动 Release/镜像条件；更新 `insurance/README.md`。本次仅提交脚本、流水线配置和文档；未执行归档任务、未下载或提交 APK 二进制、未安装 APK。历史归档待用户在 Buildkite 配置 `BUILDKITE_API_TOKEN`（`read_artifacts`）后手动运行一次；同一归档入口现可通过 `ARCHIVE_EXISTING_RELEASE_TAG=v0.2.3-test` 同时镜像 #138。
+- **2026-12-22｜建立历史 APK 无重编译归档入口并接入 0.2.5 后续自动归档** — 新增 `config/.buildkite/archive-buildkite-apks.sh`，支持按 Build 编号下载 Buildkite 原始 APK、BUILD-INFO 与 SHA256SUMS，核验三方 SHA-256 后写入 `insurance/` 并更新 manifest；`config/.buildkite/pipeline.yml` 增加 `ARCHIVE_EXISTING_BUILDKITE_BUILDS` 早退入口，并将 0.2.5 开发分支纳入后续成功构建的自动 Release/镜像条件；更新 `insurance/README.md`。本次仅提交脚本、流水线配置和文档；未执行归档任务、未下载或提交 APK 二进制、未安装 APK。历史归档待用户在 Buildkite 配置 `ARTIFACTS_READ_TOKEN`（`read_artifacts`）后手动运行一次；同一归档入口现可通过 `ARCHIVE_EXISTING_RELEASE_TAG=v0.2.3-test` 同时镜像 #138。
 
 
 - **2026-12-22｜补充 APK 自动发布与转存优先规则** — 更新 `index/IMPLEMENTATION_STATUS.md`、`release/INDEX.md`、`insurance/README.md`：明确历史 Buildkite #138 已由流水线自动发布 APK 及校验附件到 GitHub Release（#119 亦有自动发布记录）；处理 #187 等新构建时，先检查并复用现有自动发布/转存流程，不得未经核查就要求用户手动下载上传。区分 Buildkite Artifact、GitHub Release asset 与 Git tree 普通文件；未改代码、未触发 CI、未上传或删除二进制。
