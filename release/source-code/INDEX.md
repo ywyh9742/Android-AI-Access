@@ -4,7 +4,7 @@
 
 | 应用版本 | Version code | APK 状态 | 对应源码 | 溯源结论 |
 |---|---:|---|---|---|
-| 0.2.1（初代） | 未确认 | 历史 APK 已留存，版本元数据不完整 | 暂无可核验源码快照 | Build #21 的 APK 身份已留档，但原始 source commit 尚未恢复；不拿相邻版本源码代替 |
+| 初代正式版（应用版本号未确认） | 未确认 | 历史 APK 已留存，版本元数据不完整 | 暂无可核验源码快照 | Build #21 的 APK 身份已留档，但原始 source commit 尚未恢复；不拿相邻版本源码代替 |
 | 0.2.2 | 4 | 已归档 | [Android 源码](repair-version/build-070/development/android/) | 精确来源提交 `4a4cfb64fa94c14370eaf2f86310b421a2534f58`，100 个文件 |
 | 0.2.3 | 6 | 已归档 | [Android 源码](test-version/build-138/development/android/) | 精确来源提交 `d68e84831906c5933dd006dfeea279b74e01bfcc`，103 个文件 |
 | 0.2.4 | 7 | 已归档 | [Android 源码](test-version/build-166/development/android/) | 精确来源提交 `95fa63a2a6db388863eeb273d6f53fcaf5c08871`，103 个文件 |
