@@ -479,3 +479,12 @@ Reuse decisions:
 - 该改动用于在仅有文档变更、默认过滤器跳过 Android 构建时，仍可手动要求完整验证。New Build 的 Options → Environment Variables 可设置 `FORCE_ANDROID_BUILD=1`。
 - CI 提交：`6be937c38aeeaa802e3818de6ac2b276dd2ee6ac`；shell 转义修正：`c15c4d4a54ef688158e6c8586bfb21d81781c807`。
 - **待验证**：Buildkite 是否已自动触发最新提交、完整验证是否通过、Artifact 是否包含 APK/SHA256SUMS/BUILD-INFO、独立发布 step 是否成功取用 Secret 并完成 Release/insurance 归档。
+
+
+## 自动更新 APK 归档文档（2026-12-22）
+
+- `mirror-github-release-apk.sh` 在 Release 资产摘要验证通过、生成逐版本 manifest 和 APK-CATALOG 后，调用 `update-apk-archive-docs.py`。
+- 自动同步 `insurance/README.md`、`release/INDEX.md`、`index/IMPLEMENTATION_STATUS.md`、`WORK-LOG.md`；当前下载指针、版本表和归档证据随每次成功镜像更新。
+- 文档更新与 APK、manifest、机器/人类可读目录在同一归档提交中提交；脚本按 Build 编号幂等，重复执行不会重复添加版本行或工作记录。
+- 正常 Android 构建通过后，现有 `android-publish` step 自动发布并镜像，不需要用户每次设置 `MIRROR_EXISTING_RELEASE_TAG`。历史 Release-only 的 #428 仍需单独补档一次。
+- 验证状态：代码已提交；尚待下一次 Buildkite 实际执行验证。实机安装/启动验收独立于 CI 归档状态。
