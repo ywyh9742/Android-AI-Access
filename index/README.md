@@ -13,7 +13,8 @@
 | 查看产品定位和规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
 | 查找 APK 版本、下载链接和来源 | [Release 总索引](../release/INDEX.md) |
 | 查看 APK 文件和 SHA-256 归档 | [insurance/README.md](../insurance/README.md) |
-| 查看持续工作记录 | [WORK-LOG.md](../WORK-LOG.md) |
+| 查看最近 20 条持续工作记录 | [WORK-LOG.md](../WORK-LOG.md) |
+| 查看较早的年度工作记录 | [2026 历史日志](history/work-logs/2026.md) |
 
 ## 工程与工具
 
