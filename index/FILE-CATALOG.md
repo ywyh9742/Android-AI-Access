@@ -56,7 +56,7 @@
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
 - `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤；纯文档提交跳过 Android 构建和发布。
 - `config/.buildkite/publish-github-release.sh` — Buildkite 成功后将当前 APK 发布为 GitHub Release assets。
-- `config/.buildkite/mirror-github-release-apk.sh` — 下载已发布 Release APK、校验摘要并提交到 `insurance/`；不运行 Gradle、不重新编译。
+- `config/.buildkite/mirror-github-release-apk.sh` — 下载已发布 Release APK、校验构建身份与摘要；fetch 最新目标分支、rebase 归档提交并重试 push 到 `insurance/`；不运行 Gradle、不重新编译。
 
 ### development/android
 
