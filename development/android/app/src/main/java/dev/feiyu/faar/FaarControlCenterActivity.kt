@@ -703,7 +703,7 @@ class FaarControlCenterActivity : Activity() {
             val accessibility = FaarAccessibilityService.active != null
             entries += ConfigCatalogEntry("读取设备状态", if (getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) "待检测" else "运行暂停",
                 "读取电量、温度、内存、存储、网络和屏幕方向。", false) { page = "native"; render() }
-            entries += ConfigCatalogEntry("无障碍交互", if (accessibility) "已启用" else "需要授权",
+            entries += ConfigCatalogEntry("无障碍手势控制", if (accessibility) "已启用" else "需要授权",
                 "读取可访问的界面结构，并在授权和确认范围内执行手势。", accessibility) {
                 startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             }
@@ -713,7 +713,7 @@ class FaarControlCenterActivity : Activity() {
                 !ProjectionService.lastStartupError.isNullOrBlank() -> "启动失败"
                 else -> "未启动"
             }
-            entries += ConfigCatalogEntry("屏幕采集会话", screenStatus,
+            entries += ConfigCatalogEntry("屏幕采集会话状态", screenStatus,
                 ProjectionService.lastStartupError ?: ProjectionService.frameSnapshotError ?: "需要每次通过 Android 系统授权后启动。", ProjectionService.frameSnapshotAvailable) {
                 openScreenCaptureSetup()
             }
@@ -731,7 +731,7 @@ class FaarControlCenterActivity : Activity() {
                 "使用 Android TextToSpeech，并遵循系统当前音频路由。", false) { page = "settings"; render() }
             entries += ConfigCatalogEntry("启动指定应用", "待检测",
                 "受 AI 操作权限、高权限模式和逐次确认约束。", false) { page = "ai_permissions"; render() }
-            entries += ConfigCatalogEntry("打开受支持的系统设置", "待检测",
+            entries += ConfigCatalogEntry("打开系统设置页面", "待检测",
                 "仅开放固定白名单页面，并受 AI 操作权限和逐次确认约束。", false) { page = "ai_permissions"; render() }
         }
         section("可配置项", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。")
