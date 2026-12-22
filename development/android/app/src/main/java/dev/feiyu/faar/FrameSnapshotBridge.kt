@@ -86,7 +86,6 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                             }
                         }
                     } catch (error: RuntimeException) {
-                        decoderReady = false
                         decoderError = (error.message ?: error.javaClass.simpleName).take(200)
                     }
                 }, handler)
