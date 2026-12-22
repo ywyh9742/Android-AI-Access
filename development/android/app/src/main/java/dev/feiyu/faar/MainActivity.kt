@@ -171,6 +171,7 @@ class MainActivity:Activity() {
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   setContentView(scroll)
+  root.post { if (!isFinishing && !isDestroyed) FaarAppearance.applyTextContrast(root,bg) }
   scroll.setOnApplyWindowInsetsListener { view, insets ->
    val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
     insets.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
@@ -183,6 +184,7 @@ class MainActivity:Activity() {
   }
   scroll.requestApplyInsets()
   applyDisplayPreferences()
+  root.post { if (!isFinishing && !isDestroyed) FaarAppearance.applyTextContrast(root,bg) }
   return root
  }
  private fun buildAgreementGate() {
