@@ -1287,15 +1287,20 @@ class FaarControlCenterActivity : Activity() {
         }
         header.addView(label(title, 15f, white, true))
         header.addView(label(description, 10f, muted))
-        header.addView(label(if (expanded) "点击收起  ⌃" else "点击展开  ⌄", 10f, accent, true).apply { setPadding(0, dp(5), 0, 0) })
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = if (expanded) View.VISIBLE else View.GONE
             setPadding(0, dp(8), 0, 0)
         }
+        val foldHint = label(if (expanded) "点击收起  ⌃" else "点击展开  ⌄", 10f, accent, true).apply {
+            setPadding(0, dp(5), 0, 0)
+        }
+        header.addView(foldHint)
         build(body)
         header.setOnClickListener {
-            body.visibility = if (body.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+            val show = body.visibility != View.VISIBLE
+            body.visibility = if (show) View.VISIBLE else View.GONE
+            foldHint.text = if (show) "点击收起  ⌃" else "点击展开  ⌄"
         }
         card.addView(header)
         card.addView(body)
