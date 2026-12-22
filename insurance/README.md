@@ -9,13 +9,19 @@
 | #21 | 历史初始版 | [Build-021-app-debug.apk](Build-021-app-debug.apk) | [Build-021-manifest.json](Build-021-manifest.json) | 已入库 |
 | #70 | 0.2.2 / code 4 | [Build-070-app-debug.apk](Build-070-app-debug.apk) | [Build-070-manifest.json](Build-070-manifest.json) | 已归档 |
 | #138 | 0.2.3 / code 6 | [Build-138-app-debug.apk](Build-138-app-debug.apk) | [Build-138-manifest.json](Build-138-manifest.json) | 已归档 |
-| #187 | 0.2.5 / code 8 | [Build-187-app-debug.apk](Build-187-app-debug.apk) | [Build-187-manifest.json](Build-187-manifest.json) | 已归档 |
+| #187 | 0.2.5 / code 8 | [直接下载 APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk) | [Build-187-manifest.json](Build-187-manifest.json) | 已归档 |
 
 三个 APK 均已写入当前分支 `feature/0.2.5-ui-permissions-chat` 的 Git tree，并保留各自来源构建/Release 的原始信息。#70、#138、#187 的 APK 字节均已通过来源 SHA-256 校验；各 manifest 记录文件大小、SHA-256 与 Git blob SHA。
 
 - Build #70：67,610,240 bytes；SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`。
 - Build #138：67,626,608 bytes；SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`。来源 Release：[v0.2.3-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
 - Build #187：67,642,988 bytes；SHA-256 `d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`。
+
+## APK 下载说明
+
+- **下载时优先点击“直接下载 APK”或 GitHub Release 的 APK 附件链接，不要点文件名进入 `blob` 预览页。** 约 64 MB 的 APK 属于二进制大文件，GitHub 网页可能显示“Sorry… we can’t show files that are this big”；这是网页预览限制，不代表 APK 丢失或损坏。
+- 当前 #187 的直接下载地址：<https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk>。打开后若浏览器未自动保存，使用浏览器菜单中的“下载/保存链接”；不要把 APK 当网页预览。
+- 后续构建以 GitHub Release 的 `browser_download_url` 作为首选下载入口，`insurance/` 中的 Raw 文件作为备用入口；每次归档必须同时验证 Release 资产下载、SHA-256 与仓库镜像一致。未生成可用下载入口时不得宣告发布完成。
 
 ## 归档规则
 
