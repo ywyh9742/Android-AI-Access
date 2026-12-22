@@ -421,7 +421,9 @@ class MainActivity:Activity() {
   button("返回设置",accent) { buildSettings() }
  }
  private fun developerEntry(target:LinearLayout,title:String,description:String) {
-  buttonIn(target,title+"  ›",accent) { buildDeveloperDetail(title,description) }
+  buttonIn(target,title+"  ›",accent) {
+   if(title=="MCP 连接器管理") buildMcpConnectorManager() else buildDeveloperDetail(title,description)
+  }
  }
  private fun buildMcpConnectorManager() {
   newRoot()
