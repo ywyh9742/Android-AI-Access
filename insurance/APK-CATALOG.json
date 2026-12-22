@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "repository": "ywyh9742/Android-AI-Access",
   "generated_from": "insurance/Build-*-manifest.json",
-  "count": 6,
+  "count": 7,
   "apks": [
     {
       "build": 70,
@@ -84,9 +84,23 @@
       "size_bytes": 67642988,
       "sha256": "a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be",
       "status": "archived",
-      "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/d2bf7c69ce907efd8467f2a6599ad92c184bd5e7/insurance/Build-428-app-debug.apk",
+      "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk",
       "release_url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428",
       "manifest": "insurance/Build-428-manifest.json"
+    },
+    {
+      "build": 600,
+      "app_version": "0.2.7",
+      "version_code": 10,
+      "branch": "feature/0.2.7-field-fixes",
+      "commit": "453895aa3a0bf5e9513c3052a3fe94eca184d6f4",
+      "path": "insurance/Build-600-app-debug.apk",
+      "size_bytes": 67708528,
+      "sha256": "8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b",
+      "status": "archived",
+      "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk",
+      "release_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/600",
+      "manifest": "insurance/Build-600-manifest.json"
     }
   ]
 }

@@ -21,7 +21,9 @@
     "repository_path": "insurance/Build-600-app-debug.apk",
     "planned_repository_path": "insurance/Build-600-app-debug.apk",
     "sha256": "8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b",
-    "mirror_status": "pending_artifact_archive"
+    "mirror_status": "archived",
+    "size_bytes": 67708528,
+    "git_blob_sha": "cfbe9820c6968fa30125fe47eefeb6c1b669db33"
   },
   "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk",
   "raw_download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk",
@@ -29,6 +31,12 @@
   "artifact_kind": "installable_apk",
   "release_channel": "test",
   "verification": {
-    "sha256_match_buildkite_display": "pending_download"
-  }
+    "sha256_match_buildkite_display": "passed",
+    "artifact_bytes_downloaded": "passed",
+    "local_sha256_recalculation": "passed",
+    "sha256_match_build_info": "passed",
+    "sha256_match_sha256sums": "passed",
+    "repository_binary_mirror": "committed_in_git_tree"
+  },
+  "note": "Build #600 原始 Buildkite APK 已下载并完成 SHA-256 三方校验，归档于 insurance/Build-600-app-debug.apk；未重新编译。"
 }
