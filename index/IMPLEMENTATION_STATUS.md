@@ -11,14 +11,14 @@
 - 开发分支：`feature/0.2.6-ai-chat-redesign`；目标版本：0.2.6，versionCode 9。
 - 已改：原生能力面板在总开关关闭/服务未初始化时隐藏可配置授权区；大厅运行总开关视觉尺寸增大；大厅 AI 区显示实际可用模型名称并提供发送键，发送后自动进入聊天提交消息。
 - 待实现：多会话侧边栏、独立历史保存/切换/删除、聊天内模型切换、思考强度（当前代码无相关配置/请求实现，需先定义 Provider 映射）、跨主题附件按钮可见性与模型品牌标识。
-- 验证：Buildkite #428（提交 `e51cf31692919ff8db22f99b51b777e3f238c966`）已 Passed，4 分 42 秒；分析桥单测、Android 单测、Lint、assembleDebug、Artifact 上传及 GitHub Release 发布成功。APK SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。Release 已发布；`insurance/` 二进制镜像、manifest 与总目录待完成，实机安装/启动待确认。
+- 验证：Buildkite #428（提交 `e51cf31692919ff8db22f99b51b777e3f238c966`）已 Passed，4 分 42 秒；分析桥单测、Android 单测、Lint、assembleDebug、Artifact 上传及 GitHub Release 发布成功。APK SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。Release、`insurance/` 二进制镜像、manifest 与 APK-CATALOG 均已完成并通过 SHA-256 对照；实机安装/启动待确认。
 
 ## 正式包 / 测试包目录准入规则（2026-12-22）
 
 - 正式包必须同时具备真实可用 APK 与明确正式发布依据；测试包必须具备真实可用 APK 且明确属于应用测试构建。
 - 维护/文档构建、失败构建、源码快照、仅有 Buildkite/Release 记录但没有 APK 二进制的项目，均不得进入安装包列表。
 - APK manifest 必须显式设置 catalog_visibility=true、artifact_kind=installable_apk、release_channel=official/test；自动目录生成器改为严格 opt-in，缺少任一标记或 APK 文件不存在即排除，不猜测。
-- 当前五个已归档 APK（#70/#138/#166/#187/#237）明确登记为测试包。Build #21 是初代正式版本，但没有可用安装包，仅保留历史说明，不进入安装包目录。
+- 当前六个已归档 APK（#70/#138/#166/#187/#237/#428）明确登记为测试包。Build #21 是初代正式版本，但没有可用安装包，仅保留历史说明，不进入安装包目录。
 - 后续新增构建必须先核对 APK 文件、应用版本、Build 编号、SHA-256 和发布渠道证据，再加准入标记；不能因 Build 编号连续或 manifest 存在就自动收录。
 
 ## Build #21 正式版本身份与安装包分类规则（2026-12-22）
@@ -48,7 +48,7 @@
 
 ## APK 归档与下载交付状态（2026-12-22 更新）
 
-- 六个已归档 APK（#21/#70/#138/#166/#187/#237）的固定下载地址统一采用用户实测可用的 GitHub `/raw/` 入口，并保留各自归档 commit SHA。Build #237 已由用户实测下载成功，其余五条只完成格式切换，尚未逐条实测。
+- 六个已归档测试 APK（#70/#138/#166/#187/#237/#428）的固定下载地址统一采用用户实测可用的 GitHub `/raw/` 入口，并保留各自归档 commit SHA。Build #237 已由用户实测下载成功，其余五条只完成格式切换，尚未逐条实测。
 - Release-only 维护构建清单已补入 #257（asset 918935988，67,642,988 bytes，SHA-256 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`）；维护构建范围为 #248–#263。Release asset 不等于 `insurance/` 已归档 APK，不计作新应用版本。
 - Buildkite #329 状态为 success，但没有对应的新 Release APK 或 `insurance/Build-NNN-app-debug.apk`，不能作为发布—镜像闭环成功证据。publisher、mirror、docs-only guard 仍待后续 Buildkite APK 流程实际执行并核对三方 SHA-256、manifest 与 Git tree。
 - 本轮只整理下载入口、索引和记录；未修改 Android 应用源码、UI、功能或 APK 二进制；未删除文件。
@@ -57,12 +57,12 @@
 
 ## APK archive current status (2026-12-22)
 
-- 当前分支 Git tree 中已核验六个 APK：Build #21、#70、#138、#166、#187、#237；逐版本下载入口见 [insurance/README.md](../insurance/README.md) 与 [Release 总索引](../release/INDEX.md)。
-- 最新编号的已归档测试 APK：Build #237（0.2.5 / versionCode 8），SHA-256 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。commit SHA 固定的 Raw 直链可用，不依赖分支名称；设备安装/启动验收待确认。
+- 当前分支 Git tree 中已核验六个可安装测试 APK：Build #70、#138、#166、#187、#237、#428；逐版本下载入口见 [insurance/README.md](../insurance/README.md) 与 [Release 总索引](../release/INDEX.md)。
+- 最新编号的已归档测试 APK：Build #428（0.2.6 / versionCode 9），SHA-256 a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be。commit SHA 固定的 Raw 直链可用，不依赖分支名称；设备安装/启动验收待确认。
 - **Release tag 冲突：** 共享 tag v0.2.5-test 会被反复覆盖。最近一次核验（2026-12-22T01:34:53Z）附件指向 Build #244，SHA-256 535b14895e46ed0699a491170ec15bc8ce7b9043024e292efa9c2a2af627df3c；此前同一 tag 曾指向 #235。Build #244 的源码提交 07a9fd78 是文档索引变更，没有修改 Android 源码。两者都不是 Build #237，请用 Build #237 的 Raw 直链。
 - Build #244 目前只确认有 GitHub Release asset，未确认有 insurance/Build-244-app-debug.apk 二进制归档；此前 Build #235 的附件已被覆盖。Build #248–#256、#258–#263 的 Release-only 维护产物也未进入 insurance/。
 - Build #187 与 #237 同为 0.2.5 / code 8，但摘要不同，属于不同构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
-- Build #70、#138、#166、#187、#237 均已归档；#70 用户报告实机安装启动成功，其他版本设备验收状态见各自 manifest。Build #21 来源提交仍待核实。
+- Build #70、#138、#166、#187、#237、#428 均已归档；#70 用户报告实机安装启动成功，其他版本设备验收状态见各自 manifest。Build #21 来源提交仍待核实。
 - Build #12 正式版 APK 未找到；Build #14 维修源码快照存在但 APK 未找到；Build #18 自动化测试记录存在但 APK 未找到。
 
 ### 后续 APK 上传/归档规则
