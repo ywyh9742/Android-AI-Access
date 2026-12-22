@@ -15,28 +15,22 @@
 - 文件大小：67,642,988 bytes；Git blob：`22e00cbb0a648a352460fda8fb76b38f0473dcda`
 - 归档核验：Release asset 已存在，insurance/ APK 与 manifest 已提交，SHA-256 与 Release asset 一致。实机安装/启动验收仍待确认。
 
-## 正式版 / 测试版对照\n\n实机反馈统一入口：[实机测试反馈总索引](../fixes/DEVICE-FIELD-TEST-INDEX.md)。
+## 正式版安装包归档 / 主页公开下载筛选
 
-| 正式包 | 测试包 |
+实机反馈统一入口：[实机测试反馈总索引](../fixes/DEVICE-FIELD-TEST-INDEX.md)。
+
+**本项目的“正式版”在此处指可安装 APK 的正式归档区/候选池，不代表已经作为正式产品对外发布，也不代表已获准放到仓库主页供所有人下载。** 用户明确要求：只要确认是可安装的 APK，就先归入正式版安装包归档；是否放到主页公开下载，之后再单独筛选。原始构建属性（例如 Debug 构建、Buildkite test Release）仍如实保留在 manifest 和来源记录中，不因归档位置而伪装成正式签名或正式发布。
+
+| 正式版安装包归档（可安装候选） | 尚未进入安装包归档 |
 |---|---|
-| **Build #21：初代正式版本**。这是项目第一个正式版本，但没有可用安装包，因此只作为正式版本历史记录，不提供下载。 | **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功；[实测与改装记录](../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。 |
-| — | **Build #138**：0.2.3 / code 6；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk)；用户已实测，具体反馈待从历史对话补录。 |
-| — | **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；[用户实测反馈与下一版改装要求](../fixes/DEVICE-FIELD-TEST-2026-12-21-BUILD-166.md)。 |
-| — | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；用户已实测；独立反馈待补录，不继承 #237 结果。 |
-| — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；[用户实测反馈与下一版改装要求](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 |
-| — | **Build #428**：0.2.6 / code 9；[Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)；已归档，**用户实机验收待进行**；对应上一轮改装要求见 [Build #237 实测记录](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 |
+| **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功；[实测与改装记录](../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。 | **Build #12**：用户指出该历史版本同样属于测试包；目前仓库尚未找到可核验的 APK 二进制，因此暂不提供下载，也不进入可安装包归档。 |
+| **Build #138**：0.2.3 / code 6；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk)；用户已实测，具体反馈待从历史对话补录。 | **Build #14**：维修源码快照存在，但未找到可核验 APK。 |
+| **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；[用户实测反馈与下一版改装要求](../fixes/DEVICE-FIELD-TEST-2026-12-21-BUILD-166.md)。 | **Build #18**：自动化测试记录存在，但未找到可核验 APK。 |
+| **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；用户已实测；独立反馈待补录，不继承 #237 结果。 | **Build #351**：构建失败，未生成可用 APK。 |
+| **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；[用户实测反馈与下一版改装要求](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 | **Build #248–#263**：维护/文档构建产生的 Release-only 附件，未归档为可核验 APK，不作为独立应用版本。 |
+| **Build #428**：0.2.6 / code 9；[Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)；APK 已归档，用户实机验收待进行；对应上一轮改装要求见 [Build #237 实测记录](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 | — |
 
-**正式包 / 测试包收录边界（必须遵守）：**
-
-- **正式包**：必须同时满足“确实存在可用 APK”与“有明确正式发布依据”。仅有版本号、Build 记录、源码、manifest 或历史称谓，都不能自动认定为正式包。
-- **测试包**：必须确实存在可用 APK，且该构建明确用于应用功能、界面、权限或兼容性测试。仅有 CI 记录、维护提交产生的附件、失败构建、源码快照或未找到 APK 的记录，一律不进入测试包列表。
-- **不收录**：没有 APK 二进制、APK 无法确认可用、仅有 Release/Buildkite 记录、维护/文档构建、失败构建，以及无法确认身份的产物。不得为了凑齐编号而补行。
-- **目录准入采用显式标记**：每份 APK manifest 必须明确标注 `catalog_visibility: true`、`artifact_kind: "installable_apk"` 和 `release_channel: "official"` 或 `"test"`，并且对应 APK 文件真实存在，才允许进入安装包目录。缺少任一标记或文件不存在，默认排除；不得自动猜测分类。
-- Buildkite Build 编号只是 CI 构建编号，不是应用版本号，也不是正式/测试身份的证明。每个 APK 独立核对版本号、Build 编号、文件和 SHA-256。
-
-**分类规则（必须遵守）：** Build 编号不等于应用版本号；只有确认存在可用 APK 的构建，才进入可下载安装包列表。没有安装包的版本可以记录在正式版本历史说明中，但不得塞进测试包栏、不得生成下载入口，也不得因为存在构建记录或历史归档元数据就推断它有安装包。Build #21 是初代正式版本，不是测试版；它没有可用安装包，因此只在本说明中记录，不进入 APK 下载目录。
-
-Build #187 与 #237 使用相同 versionName/versionCode，但 APK SHA-256 不同，是两个独立测试构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
+**主页公开下载名单另行筛选。** 进入本归档区只要求 APK 二进制存在且可核验；主页公开前再根据实机表现、功能完整度、兼容性、风险和发布说明逐项筛选。Build #237 因用户反馈“原生界面有些小问题，但整体没什么大碍”而纳入可安装包归档候选，不代表 AI 聊天未完成项已解决或已批准公开推广。
 
 ## Release 资产冲突记录（重要）
 
@@ -63,9 +57,9 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 | #248–#263 | Build 专属 Release 附件；部分构建仅有 Release 记录 | Release-only，不计入应用版本/insurance 归档 | 只有确有长期追溯价值且身份可验证时才镜像，不批量冒充新版本 |
 | #351 | 单元测试失败，未执行 APK 组装 | 无 APK | 仅保留失败记录，等待 JUnit 报告；不进入 APK 目录 |
 
-## 正式版与未归档历史构建
+## 未归档历史构建
 
-- Build #12：历史记录中被称为正式版，但对应 APK、应用版本号和修复记录尚未核实；不提供猜测链接。
+- Build #12：用户确认属于历史测试包；当前尚未找到可核验 APK 二进制，不提供猜测链接。
 - Build #14：维修源码快照存在于 release/source-code/repair-version/build-014/；当前 insurance/ 未找到对应 APK。
 - Build #18：自动化测试记录存在；当前 insurance/ 未找到对应 APK。
 - Build #235：曾短暂占用共享 v0.2.5-test Release 附件；现已被 Build #244 替换，未找到 insurance/Build-235-app-debug.apk。
