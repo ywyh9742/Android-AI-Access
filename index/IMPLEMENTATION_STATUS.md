@@ -30,23 +30,19 @@
 
 ## APK archive automation status (2026-12-22)
 
-- Added `config/.buildkite/archive-buildkite-apks.sh` for historical Buildkite #70/#187. It downloads the exact APK, BUILD-INFO and SHA256SUMS artifacts through the Buildkite REST API, checks the downloaded APK against the Buildkite-recorded digest and both companion files, refuses to overwrite different bytes, then updates the existing manifest and pushes only the requested archive files. The staging list is built from the requested Build numbers, so single-build and multi-build runs are both supported.
-- Added the pipeline early-exit variables `ARCHIVE_EXISTING_BUILDKITE_BUILDS=70,187` and `ARCHIVE_EXISTING_RELEASE_TAG=v0.2.3-test`; when set, the job exits before Docker/Gradle, so one archive-only run can process #70/#187 Buildkite artifacts and #138's existing Release asset without rebuilding or installing.
-- Added the 0.2.5 development branch to the existing successful-build GitHub Release + repository mirror condition. Future successful builds on this branch will publish their test APK and mirror the build-numbered binary into `insurance/`.
-- Required one-time Buildkite configuration: secret `ARTIFACTS_READ_TOKEN` with only `read_artifacts`, alongside the existing `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`. The secret is not stored in Git. The existing Release mirror can now target the selected archive branch while retaining the original source branch in the manifest.
-- **Not yet executed:** historical APK download/verification/commit for #70 and #187; #138 Release mirroring; any device installation. Their manifests remain pending until the actual binary bytes are present and independently verified. No APK binaries were changed by this automation setup.
+- 历史 Buildkite Artifact 归档脚本和 Release 镜像脚本保留；归档专用路径在 Docker/Gradle 前退出，不重新编译。
+- 普通构建现使用每个 Build 专属的不可变 tag：v版本-test-build-构建编号。发布脚本不再删除/替换旧 Release 附件；同一构建重试只有在 Build 编号、提交、文件大小和 SHA-256 完全一致时才可幂等复用。
+- 镜像前核对 Release tag、Buildkite 编号、源码提交、分支和 APK SHA-256；镜像后要求 Raw 下载入口、Git tree APK 与 manifest 一致。
+- 纯文档/索引提交跳过 Android 构建和 APK 发布；只有 development/android/、tools/android-analysis/、config/.buildkite/ 变更进入 Android pipeline。
+- Build #248–#256、#258 是该过滤规则生效前由 CI/归档维护提交触发的 Release-only APK，均未在 insurance/ 找到对应二进制；它们不是新应用源码版本。Release 资产与摘要已登记在 release/manifest.json。
+- 独立 tag 发布已实际生成 Build #248–#258 的 Release assets；但修正后的镜像变量展开、镜像身份校验和 docs-only 跳过规则，尚待后续相关 Buildkite 运行验证。
 
 ## Current 0.2.5 validation
 
-- **APK 归档自动化处理规则（2026-12-22）：** 既有构建并非都需要用户手动上传 APK。Buildkite #138 已由流水线自动发布 APK、`BUILD-INFO.txt` 与 `SHA256SUMS` 到 GitHub Release；历史 #119 也有自动发布记录。处理新构建（包括 #187）时，必须先核对并复用现有 Buildkite 发布/Artifact 转存流程，确认自动发布是否已发生、是否可按既有机制补发或镜像；在完成这项检查前，不得直接要求用户重新下载并上传。GitHub Release asset、Buildkite Artifact 与 Git tree 普通文件是不同存储位置，不能混称为“已入库”；只有确认目标二进制确实缺失且自动通道不可用后，才向用户说明必要的人工步骤。
-
-- Buildkite #186 ran 123 Android unit tests and exposed `CapabilityPlanEngineTest.unknownSideEffectOutcomeStopsUnrelatedPlanBranches`: the plan engine submitted all ready tasks as one batch, so an unknown side-effect outcome did not prevent the rest of that batch from being submitted. Updated `CapabilityPlanEngine` to dispatch ready tasks individually and stop immediately after an unknown outcome, marking all remaining tasks blocked. Fix commit: `92660c3390a3655ea8e76cc92121ae3cf15daa91`.
-- Buildkite #187 (same fix commit) **Passed in 4m07s**. Python analysis-bridge unit tests, Android `testDebugUnitTest`, `lintDebug`, and `assembleDebug` all passed. Artifacts include `app-debug.apk` (64.5 MB), `SHA256SUMS`, `BUILD-INFO.txt`, unit-test reports and lint reports. Source lookup and archive records are indexed in `insurance/Build-187-manifest.json`, `release/next-version/Build-187-app-debug.apk.link.json`, `insurance/README.md`, `release/INDEX.md`, `release/README.md` and `release/manifest.json`. The APK bytes could not be downloaded in this session, so the binary itself is not yet in the Git tree; independent SHA-256/size verification and Redmi K80 installation remain pending. 0.2.5 is a CI-passed test candidate, not a published release.
-
-- Buildkite #182 ran 123 Android unit tests; one test failed because its expected clay-theme description (“陶土暖调”) did not match the implementation text (“暖陶渐层”). The test assertion was corrected without changing production code.
-- Buildkite #185 passed the previous assertion point and generated the Lint report, but the Gradle daemon disappeared during `:app:packageDebug`. The job ran on a 4GB `linux-small` agent; the log does not prove the exact termination cause. Gradle memory settings were reduced and Kotlin compilation moved in-process to lower peak JVM usage. Awaiting CI rerun; do not treat the candidate as build-verified or release-ready until all tasks pass and the APK is verified.
-
-This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
+- Build #237：0.2.5 / versionCode 8，APK 已归档于 insurance/Build-237-app-debug.apk；设备安装/启动验收待确认。
+- Build #187：较早的 0.2.5 / code 8 APK，也已归档；与 #237 摘要不同。
+- 共享 tag v0.2.5-test 最近一次核验指向 Build #244（由文档索引提交触发），不是 Build #237；不要把该共享 tag 当作 Build #237 下载入口。
+- Build #248–#256、#258 为维护提交触发的 Release-only APK，没有进入 insurance/；不计入已归档应用版本。
 
 ## 实机反馈修复进展（2026-12-21）
 
