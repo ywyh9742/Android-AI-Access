@@ -49,24 +49,24 @@ release_json="$TMP_DIR/release.json"
 status="$(curl -sS -o "$release_json" -w '%{http_code}' "${API}/repos/${REPO}/releases/tags/${TAG}" "${auth_args[@]}")"
 
 if [[ "$status" == "404" ]]; then
-  python3 - "$TMP_DIR/release-create.json" "$VERSION" "$TAG" "$BUILDKITE_BUILD_NUMBER" "$BUILDKITE_COMMIT" "$BUILDKITE_BRANCH" <<'PY'
+  python3 - "$TMP_DIR/release-create.json" "$VERSION" "$TAG" "$BUILDKITE_BUILD_NUMBER" "$BUILDKITE_COMMIT" "$BUILDKITE_BRANCH" "$APK_SHA256" <<'PY'
 import json,sys
-path,version,tag,build,commit,branch=sys.argv[1:]
+path,version,tag,build,commit,branch,digest=sys.argv[1:]
 body=(f"Android-AI-Access {version} immutable test build.\n\n"
       f"- Buildkite build: #{build}\n- Commit: {commit}\n"
-      f"- Branch: {branch}\n"
+      f"- Branch: {branch}\n- APK SHA-256: {digest}\n"
       "- Automated test build; device installation and startup validation may still be pending.")
 json.dump({"tag_name":tag,"target_commitish":commit,"name":f"Android-AI-Access {version} 测试构建 #{build}","body":body,"draft":False,"prerelease":True},open(path,"w"),ensure_ascii=False)
 PY
   curl -fsS -X POST "${API}/repos/${REPO}/releases" "${auth_args[@]}" -H "Content-Type: application/json" --data-binary "@$TMP_DIR/release-create.json" -o "$release_json"
 elif [[ "$status" == "200" ]]; then
   # Safe retry: reuse only the exact same Buildkite build and commit.
-  python3 - "$release_json" "$TAG" "$BUILDKITE_BUILD_NUMBER" "$BUILDKITE_COMMIT" <<'PY'
+  python3 - "$release_json" "$TAG" "$BUILDKITE_BUILD_NUMBER" "$BUILDKITE_COMMIT" "$APK_SHA256" <<'PY'
 import json,sys
 r=json.load(open(sys.argv[1]))
-tag,build,commit=sys.argv[2:]
+tag,build,commit,digest=sys.argv[2:]
 body=r.get("body","")
-if r.get("tag_name") != tag or f"- Buildkite build: #{build}" not in body or f"- Commit: {commit}" not in body:
+if r.get("tag_name") != tag or f"- Buildkite build: #{build}" not in body or f"- Commit: {commit}" not in body or f"- APK SHA-256: {digest}" not in body:
     raise SystemExit("Immutable release tag already belongs to a different build; refusing to modify it.")
 PY
 else
