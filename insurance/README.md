@@ -19,6 +19,8 @@
 
 ## APK 下载说明
 
+- **所有测试版安装包总入口：** [GitHub Releases](https://github.com/ywyh9742/Android-AI-Access/releases)。以后每次成功构建自动生成测试 Release，直接进入该页面找最新测试版，在 Assets 中点击 `.apk` 文件下载。
+
 - **下载时优先点击“直接下载 APK”或 GitHub Release 的 APK 附件链接，不要点文件名进入 `blob` 预览页。** 约 64 MB 的 APK 属于二进制大文件，GitHub 网页可能显示“Sorry… we can’t show files that are this big”；这是网页预览限制，不代表 APK 丢失或损坏。
 - 当前 #187 的直接下载地址：<https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk>。打开后若浏览器未自动保存，使用浏览器菜单中的“下载/保存链接”；不要把 APK 当网页预览。
 - 后续构建以 GitHub Release 的 `browser_download_url` 作为首选下载入口，`insurance/` 中的 Raw 文件作为备用入口；每次归档必须同时验证 Release 资产下载、SHA-256 与仓库镜像一致。未生成可用下载入口时不得宣告发布完成。
