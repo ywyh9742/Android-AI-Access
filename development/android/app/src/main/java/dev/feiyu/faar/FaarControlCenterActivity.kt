@@ -917,7 +917,7 @@ class FaarControlCenterActivity : Activity() {
                 if (connectors.isEmpty()) "尚未配置外部工具连接器；可在开发者扩展入口查看连接器配置说明。" else
                     connectors.joinToString("；") { "${it.name}：${if (it.enabled) "已启用" else "已停用"} · ${it.toolCount} 个工具" },
                 enabledConnectors > 0) {
-                startActivity(Intent(this, MainActivity::class.java).putExtra("open_developer", true))
+                startActivity(Intent(this, MainActivity::class.java).putExtra("open_mcp_manager", true))
             }
             addPanelDataRow(list, "AI 聊天与文件分析",
                 if (providersConfigured) "可使用" else "等待模型接入",
