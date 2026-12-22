@@ -46,6 +46,8 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 
 ## 4. 专项文档导航
 
+- **APK 安装包自动发布/归档流程：** [Release 归档索引](release/INDEX.md)（日常自动流程、手动补档入口、校验标准与下载路径）。
+
 - 全仓库工作指南：[index/WORKING-GUIDE.md](index/WORKING-GUIDE.md)
 - 架构、页面归属与权限：[系统地图](index/ANDROID_AI_ACCESS_SYSTEM_MAP.md)
 - 功能实现情况：[实现状态](index/IMPLEMENTATION_STATUS.md)
@@ -92,6 +94,14 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 构建/单测/Lint不等于实机验证。蓝牙外设、MediaProjection、无障碍交互、OEM 兼容性及端到端 AI 控制仍需相应环境实测。
 
 ## 7. 信息可信顺序
+
+## 8. APK 安装包自动上传与归档
+
+- **默认全自动：** 只需将应用源码提交到 `main`、`fix/android-theme-resource-linking` 或 `feature/0.2.5-ui-permissions-chat`。Buildkite 完成 Python 单测、Android 单测、Lint 和 Debug APK 构建后，成功构建会自动上传 APK、`BUILD-INFO.txt`、`SHA256SUMS` 到 GitHub 测试 Release，再将同一 APK 镜像到 `insurance/Build-NNN-app-debug.apk` 并更新 manifest。日常不需要手动下载、上传或重新触发归档。
+- **失败不冒充成功：** 测试/构建失败时不发布；上传、摘要核验或镜像失败时 Buildkite 应失败，检查日志后再处理。Buildkite Artifact、Release asset、Git tree 普通文件是不同存储位置。
+- **手动补档：** 只有历史构建、既有 Release 或自动通道异常时才用 Buildkite 的 archive-only 环境变量入口；它在 Docker/Gradle 之前退出，不重新编译。当前历史 Buildkite 下载脚本仅内置已核实的 #70、#187；Release 镜像脚本按 tag 读取既有测试 Release。所需 Secret 由 Buildkite 管理，禁止写进仓库或聊天。
+- **安装与上传分离：** 归档不等于安装，不会自动把 APK 安装到手机。APK 字节只有在 SHA-256 校验并进入 Git tree 后才算归档；同名不同摘要必须拒绝覆盖。详见 [Release 归档索引](release/INDEX.md) 与 [insurance 归档说明](insurance/README.md)。
+
 
 目标分支源码/配置与文件树 → 可重复测试、构建日志和运行证据 → [实现状态](index/IMPLEMENTATION_STATUS.md) → 架构、协议、构建文档 → 产品愿景、实验、历史快照和聊天记录。
 
