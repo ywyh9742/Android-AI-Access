@@ -18,6 +18,7 @@
     "git_blob_sha": "c3b4358b3d7c0174a2d22a140fef2c028bab2c43",
     "mirror_status": "archived"
   },
-  "source_commit": "待从 Buildkite Build #21 记录确认",
-  "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk"
+  "source_commit": null,
+  "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk",
+  "source_commit_status": "pending: retrieve original Buildkite #21 build metadata from legacy pipeline"
 }
