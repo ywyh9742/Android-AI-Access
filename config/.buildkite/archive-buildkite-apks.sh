@@ -9,9 +9,9 @@ ORG="ywyh9742"
 PIPELINE="android-ai-access"
 REPO="ywyh9742/Android-AI-Access"
 API="https://api.buildkite.com/v2"
-BK_TOKEN="${BUILDKITE_API_TOKEN:-$(buildkite-agent secret get BUILDKITE_API_TOKEN 2>/dev/null || true)}"
+BK_TOKEN="${ARTIFACTS_READ_TOKEN:-$(buildkite-agent secret get ARTIFACTS_READ_TOKEN 2>/dev/null || true)}"
 GH_TOKEN="${ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN:-$(buildkite-agent secret get ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN 2>/dev/null || true)}"
-[[ -n "$BK_TOKEN" ]] || { echo "Missing Buildkite secret BUILDKITE_API_TOKEN (scope: read_artifacts)." >&2; exit 1; }
+[[ -n "$BK_TOKEN" ]] || { echo "Missing Buildkite secret ARTIFACTS_READ_TOKEN (scope: read_artifacts)." >&2; exit 1; }
 [[ -n "$GH_TOKEN" ]] || { echo "Missing GitHub secret ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN." >&2; exit 1; }
 TARGET_BRANCH="${BUILDKITE_BRANCH:?Run this archive job on the intended target branch.}"
 TMP="$(mktemp -d)"
