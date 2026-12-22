@@ -110,7 +110,7 @@ class FaarAppearanceStyleTest {
             drawable.setBounds(0, 0, 240, 120)
             val outline = android.graphics.Outline()
             drawable.getOutline(outline)
-            assertFalse("${style.id} must provide a non-empty rounded clipping outline", outline.isEmpty)
+            assertFalse("${style.id} must provide a non-empty rounded clipping outline", outline.isEmpty())
         }
     }
 
