@@ -1435,6 +1435,22 @@ class FaarControlCenterActivity : Activity() {
         content.addView(card, itemParams())
     }
 
+    private fun button(title: String, color: Int, enabled: Boolean = true, action: () -> Unit) {
+        val control = Button(this).apply {
+            text = title
+            isAllCaps = false
+            isEnabled = enabled
+            textSize = 14f
+            minHeight = dp(48)
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+            setTextColor(FaarAppearance.contentColorFor(color))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, color, 14, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            setOnClickListener { if (isEnabled) action() }
+        }
+        content.addView(control, itemParams())
+    }
+
     private fun addPanelDataRow(
         parent: LinearLayout,
         title: String,
