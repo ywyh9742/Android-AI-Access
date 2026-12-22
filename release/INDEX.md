@@ -15,11 +15,11 @@
 - 文件大小：67,642,988 bytes；Git blob：`22e00cbb0a648a352460fda8fb76b38f0473dcda`
 - 归档核验：Release asset 已存在，insurance/ APK 与 manifest 已提交，SHA-256 与 Release asset 一致。实机安装/启动验收仍待确认。
 
-## 正式版 / 测试版对照
+## 正式版 / 测试版对照\n\n实机反馈统一入口：[实机测试反馈总索引](../fixes/DEVICE-FIELD-TEST-INDEX.md)。
 
 | 正式包 | 测试包 |
 |---|---|
-| **Build #21：初代正式版本**。这是项目第一个正式版本，但没有可用安装包，因此只作为正式版本历史记录，不提供下载。 | **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功。 |
+| **Build #21：初代正式版本**。这是项目第一个正式版本，但没有可用安装包，因此只作为正式版本历史记录，不提供下载。 | **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功；[实测与改装记录](../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。 |
 | — | **Build #138**：0.2.3 / code 6；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk)；实机验收待确认。 |
 | — | **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；#164 的 getStroke 编译问题修正后重建，实机验收待确认。 |
 | — | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；UI/权限改造测试版，实机验收待确认。 |
