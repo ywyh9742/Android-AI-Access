@@ -72,8 +72,10 @@ class MainActivity:Activity() {
          ?: "屏幕视频已启动，正在等待首张有效画面…"
        }
       }
-     } catch(_:Exception) {
-      if(previewActive) mainHandler.post { previewText.text="等待首帧解码…" }
+     } catch(error:Exception) {
+      if(previewActive) mainHandler.post {
+       previewText.text="画面帧连接失败："+(error.message ?: error.javaClass.simpleName).take(120)
+      }
      } finally { previewBusy.set(false) }
     }
    } else if(!ProjectionService.isRunning) {
