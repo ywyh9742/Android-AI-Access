@@ -463,3 +463,11 @@ Reuse decisions:
 - 历史状态：#12 APK/版本/来源待核实；#14 有维修源码快照但 APK 未找到；#18 有自动化测试记录但 APK 未找到；#21 APK 已归档但原 pipeline slug 已由 release manifest 证实；source commit 仍需从旧 Buildkite Build 记录补证；#248–#263 为 Release-only 维护构建，不作为新应用版本；#351 单测失败且没有 APK。
 - 历史补档脚本目前仍仅支持 #70/#187 的固定 Artifact ID；#21 使用旧 pipeline slug，#12/#14/#18 的 pipeline/job/artifact 证据仍需确认。不得在未取得 API 查询结果前将它们写成已补档。
 - 本轮未改 Android 应用源码、测试、UI、功能或 APK；未删除、覆盖任何文件。
+
+
+## Buildkite 发布阶段隔离（2026-12-22）
+
+- 已将 Android validation 与 GitHub Release/insurance 镜像拆为两个 Buildkite step：构建 step 成功上传 APK、SHA256SUMS、BUILD-INFO 后写入 `android-apk-ready=true`；发布 step 依赖构建 step，检查 metadata 后下载同一组 Artifact，再执行发布与镜像。
+- Secret 不可访问时，失败被限制在独立发布 step，不再通过构建 step 的 EXIT trap 把已成功的 Gradle/Artifact 结果改成失败；发布 step 会给出 Secret key 与 Agent Cluster 权限提示，不会打印 Secret 值。
+- 提交：`afc386d4c603150e1cb7f9300163b50b5270bbe0`。
+- **待 Buildkite 实际验证**：pipeline YAML/条件语法、跨 step metadata、Artifact 下载到预期路径、Release 与保险归档。Secret 的存在/权限尚未由当前会话确认；#414 原有 Artifact 不受本次改动影响，未重跑构建。
