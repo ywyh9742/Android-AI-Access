@@ -1,12 +1,13 @@
-## 0.2.8 下一测试版需求与分支（2026-12-23）
+## 0.2.8 设计与实现状态（2026-12-23）
 
-- 用户已完成 Build #627（0.2.7 / versionCode 10）实机测试，反馈：大厅与原生可配置项内容混乱/缺失、已配置或已授权项目未完整显示、授权面板不能覆盖所有授权项、屏幕识别连接后闪退、AI 聊天 UI 不佳且部分主题文字与背景近似。
-- 已从 `feature/0.2.7-field-fixes` 创建独立分支 `feature/0.2.8-unified-config-chat-ui`；0.2.8 / versionCode 11 为目标候选，版本配置尚未修改。
-- 要求：大厅与原生数据页的“可配置项”共用唯一目录，项目 ID/数量/顺序/名称/状态/说明完全一致；已配置/已授权项目仍显示；总开关关闭或原生能力未初始化时仍显示入口，状态如实标记未知。
-- 原生数据页重新命名为“原生数据”；原“可配置项状态”改为“可配置项”；所有原生系统权限、特殊访问、无障碍、通知、电池优化、蓝牙及屏幕会话授权归入原生数据页授权面板。AI 操作授权仍独立。
-- 屏幕识别闪退需继续审计 MediaProjection、Android 14+/targetSdk 35 前台服务要求、授权 token 生命周期、重复启动/停止竞态、编解码、帧服务及 AI 输入链路；当前没有崩溃堆栈，根因未确认。
-- AI 聊天参考成熟 Android AI 聊天交互与 Material 3 重设计，保留模型/强度、会话、附件、发送/停止及工具确认等真实功能；所有主题/材质普通文字目标对比度至少 4.5:1。
-- 需求、验收条件与源码初检线索：[Build #627 实测与 0.2.8 整改要求](../fixes/DEVICE-FIELD-TEST-2026-12-23-BUILD-627-NEXT-0.2.8.md)。当前仅完成需求归档和新分支创建；运行代码尚未修改，未触发 CI，未生成 0.2.8 APK。
+- Build #627（0.2.7 / code 10）实机反馈已归档：[原始反馈与整改基线](../fixes/DEVICE-FIELD-TEST-2026-12-23-BUILD-627-NEXT-0.2.8.md)。
+- 独立分支：`feature/0.2.8-unified-config-chat-ui`，基于 `feature/0.2.7-field-fixes`；当前版本已设置为 0.2.8 / versionCode 11。
+- 已改造 `FaarControlCenterActivity`：大厅与原生数据页共用 `configurationCataloguePanel()`；运行总开关关闭/能力服务未初始化时仍显示配置入口；原生数据页专注设备快照；新增统一 `authorizationCataloguePanel()`，保留已授权项目并合并 Native Capability Bus 权限要求。
+- 已改造 `AiChatActivity`：调整聊天顶栏、模型/思考强度选择区、消息气泡布局；消息气泡根据实际 drawable surface 样本计算文字颜色，普通文本对比度目标 4.5:1；原会话、附件、发送与工具确认功能保留。
+- 屏幕链路稳定性加固：MainActivity 预览任务提交处理 Activity teardown 时的 RejectedExecutionException；FrameSnapshotBridge ImageReader 回调捕获可恢复运行时异常，避免辅助 JPEG 帧回调异常直接扩散。**当前没有崩溃堆栈，不能宣称原始闪退根因已确认；必须目标设备实测。**
+- 新增 [0.2.8 设计与实现记录](../fixes/DESIGN-0.2.8-UNIFIED-CONFIG-CHAT-UI.md)，列明结构、参考依据和验收门槛。
+- 当前状态：源码设计/第一轮实现已完成；**尚未运行 CI、尚未生成 APK、尚未完成实机验收**。等待用户明确通知开始 CI。
+
 ## Build #623 单测失败与修复状态（2026-12-22）
 
 - Buildkite #623：`https://buildkite.com/ywyh9742/android-ai-access/builds/623`，提交 `097d6a994bec5a60ff4b907ab82739029ea06a91`。已进入完整 Android 构建；Python 分析桥测试通过，Android 单测 125 项中 1 项失败：`CapabilityTaskEngineTest.batchStopsAfterAnUnknownSideEffectOutcome`（断言行 189）。因此后续 `lintDebug`、`assembleDebug` 未执行，本次没有新的 APK。
