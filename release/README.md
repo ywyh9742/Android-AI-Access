@@ -3,9 +3,9 @@
 ## 最新成功测试候选：Buildkite #187 — 0.2.5
 
 - **CI：Passed**，耗时 4 分 07 秒；Python 分析桥单测、Android 单测、Lint、Debug APK 组装全部通过。
-- **版本：** `0.2.5`，`versionCode=8`；分支 `feature/0.2.5-ui-permissions-chat`，提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`。仅为 CI 通过的测试候选，尚未发布 Release。
-- **APK Artifact：** 64.5 MB；[Buildkite 下载](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)。已由归档流程独立复算 SHA-256：`d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`。
-- **仓库目标：** `insurance/Build-187-app-debug.apk`；[来源/完整性清单](../insurance/Build-187-manifest.json)。APK 本体已进入 Git tree，manifest 状态为 `archived`；SHA-256 与 Git blob 信息见清单。
+- **版本：** `0.2.5`，`versionCode=8`；分支 `feature/0.2.5-ui-permissions-chat`，提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`。这是 CI 通过的测试候选，尚未创建对应 GitHub Release。
+- **APK 下载：** [直接下载 Build #187 / 0.2.5 APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk)；[Buildkite 原始 Artifact 页面](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)。SHA-256：`d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`。
+- **归档：** `insurance/Build-187-app-debug.apk` 已进入 Git tree，manifest 状态为 `archived`；[来源/完整性清单](../insurance/Build-187-manifest.json)。不要点击 APK 文件名进入 blob 预览页；GitHub 无法预览大文件是正常现象，请使用上方 Raw 直链。
 - **来源查询记录：** [Build-187-app-debug.apk.link.json](next-version/Build-187-app-debug.apk.link.json)。设备安装验收待做。
 
 
@@ -26,7 +26,7 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是
 
 ### 当前默认自动通道（无需手动上传）
 
-在 `main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat` 三个分支，正常 CI 完整成功后会自动发布测试 Release，再调用镜像脚本将 APK 写入 `insurance/`。这条路径复用本次 CI 产物，不要求用户再次下载或上传，也不运行第二次 Gradle 构建。最终以 Git tree 中 APK 实际存在、manifest 标记 archived 为准。
+在 `main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat` 三个分支，正常 CI 完整成功后会自动发布测试 Release，再调用镜像脚本将 APK 写入 `insurance/`。Release 资产是首选下载入口，`insurance/` Raw 直链是备用入口；镜像脚本会实际下载 Release APK 并与 BUILD-INFO/SHA256SUMS 校验，任何一步失败都会使 Buildkite 失败。最终以 Release 附件可下载、Raw 备用链接可下载、摘要一致、Git tree 中 APK 存在且 manifest 标记 archived 为准。
 
 
 默认自动流程：在 `main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat` 分支上，CI 全部成功后自动发布测试 Release，再将同一 APK 校验并镜像到 `insurance/Build-NNN-app-debug.apk`。历史/异常补档才使用 `ARCHIVE_EXISTING_RELEASE_TAG` 或 `MIRROR_EXISTING_RELEASE_TAG` 进入 Docker/Gradle 前的独立镜像流程；不会重新编译。镜像提交使用 `[skip ci]`，并拒绝覆盖同名但摘要不同的 APK。新增长期发布分支时，需将分支名加入 `config/.buildkite/pipeline.yml` 的成功发布分支条件。
