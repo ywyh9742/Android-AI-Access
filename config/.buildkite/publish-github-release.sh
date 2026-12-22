@@ -33,6 +33,12 @@ TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
 cp "$APK" "$TMP_DIR/$APK_NAME"
+APK_SHA256="$(sha256sum "$TMP_DIR/$APK_NAME" | cut -d ' ' -f 1)"
+BUILD_INFO_SHA256="$(sed -n 's/^apk_sha256=//p' "$BUILD_INFO" | head -n 1)"
+if [[ -z "$BUILD_INFO_SHA256" || "$BUILD_INFO_SHA256" != "$APK_SHA256" ]]; then
+  echo "BUILD-INFO APK digest does not match the APK bytes; refusing to publish." >&2
+  exit 1
+fi
 (
   cd "$TMP_DIR"
   sha256sum "$APK_NAME" > SHA256SUMS
