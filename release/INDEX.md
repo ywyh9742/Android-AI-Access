@@ -35,6 +35,8 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 在 Buildkite pipeline 增加纯文档提交跳过规则之前，仓库文档/归档维护提交也触发了 APK 构建，生成了以下独立 Release 附件：#248、#249、#250、#251、#252、#253、#254、#255、#256、#258。它们的源码提交涉及 CI 脚本或文档/索引维护，没有修改 Android 应用源码；应用版本仍为 0.2.5 / code 8。每个 Release 附件的摘要不同，但均未找到对应 insurance/Build-NNN-app-debug.apk，因此**不计入已归档版本，也不作为新的应用功能版本**。机器可读来源与摘要见 [manifest.json](manifest.json)。
 
+**未镜像的原因线索：** Build #248/#258 对应的历史 pipeline.yml 仍使用单美元变量 v${VERSION}-test-build-${BUILDKITE_BUILD_NUMBER}。VERSION 是 shell 函数内才赋值的变量，Buildkite 在处理 pipeline 命令时可能提前展开，导致镜像脚本收到的 tag 与发布脚本创建的 Build 专属 tag 不一致。当前已改为双美元延迟到 shell 展开，并在镜像脚本中校验 tag/Build/commit/branch/SHA-256。由于没有读取这些旧 Buildkite job 日志，精确失败错误仍待日志确认。
+
 最新一个维护构建附件：[Build #258 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-258/Android-AI-Access-0.2.5-test-build-258.apk)。这是维护提交产生的测试产物，不替代已归档的 Build #237。
 
 ## 正式版与未归档历史构建
