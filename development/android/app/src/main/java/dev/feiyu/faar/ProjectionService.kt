@@ -250,7 +250,8 @@ class ProjectionService:Service() {
        try {
         frameBridge?.configure(current.outputFormat)
         frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
-        frameSnapshotError=frameBridge?.decoderError
+        if (frameSnapshotAvailable) frameSnapshotError=null
+        else frameBridge?.decoderError?.let { frameSnapshotError=it }
        } catch(error:Exception) {
         if(running.get()) {
          failCaptureSession("输出格式读取失败",error)
