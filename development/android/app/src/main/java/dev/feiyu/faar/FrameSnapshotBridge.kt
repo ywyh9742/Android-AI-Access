@@ -46,6 +46,8 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         private set
     @Volatile var decoderError: String? = null
         private set
+    val hasFreshFrame: Boolean
+        get() = latestJpeg != null && System.currentTimeMillis() - latestTimestampMs <= 5000L
 
     @Synchronized
     fun start() {
@@ -66,11 +68,16 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                                     val output = ByteArrayOutputStream()
                                     val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
                                         .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
-                                    if (encoded && output.size() <= MAX_JPEG_BYTES) {
+                                    if (encoded && output.size() in 1..MAX_JPEG_BYTES) {
                                         latestJpeg = output.toByteArray()
                                         latestTimestampMs = now
+                                        decoderError = null
+                                    } else {
+                                        decoderError = "JPEG 编码未生成有效画面帧。"
                                     }
-                                } catch (_: Exception) { }
+                                } catch (error: Exception) {
+                                    decoderError = (error.message ?: error.javaClass.simpleName).take(200)
+                                }
                             }
                         }
                     }
@@ -284,5 +291,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         imageReader = null
         try { imageThread.quitSafely() } catch (_: Exception) { }
         latestJpeg = null
+        latestTimestampMs = 0L
+        decoderError = null
     }
 }
