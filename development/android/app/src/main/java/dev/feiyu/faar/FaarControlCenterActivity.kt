@@ -1359,7 +1359,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun appendInactiveConfigurationPanels() {
-        section("原生数据状态", "运行总开关关闭或能力服务尚未初始化时，仍可查看配置与授权入口。")
+        section("可配置项状态", "运行总开关关闭或能力服务尚未初始化时，仍可查看配置与授权入口。")
         foldPanel("可配置项状态", "当前尚无实时能力状态；开启运行总开关后自动刷新。", expanded = true) { panel ->
             addPanelDataRow(panel, "原生能力服务", "未运行",
                 "启动 FAAR 后会初始化设备能力目录；不会在此处伪造运行状态。", false)
