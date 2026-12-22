@@ -681,10 +681,14 @@ class FaarControlCenterActivity : Activity() {
         ) { page = "ai_permissions"; render() }
 
         if (NativeCapabilityRuntime.isInitialized()) {
+            val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
+                .getBoolean("runtime_master_enabled", false)
             val states = runCatching { NativeCapabilityRuntime.bus().snapshot() }.getOrDefault(emptyList())
             states.forEach { item ->
                 val capability = item.capability
-                val status = when (capability.availability) {
+                val status = if (!runtimeEnabled && capability.availability == CapabilityAvailability.AVAILABLE) {
+                    "运行暂停"
+                } else when (capability.availability) {
                     CapabilityAvailability.AVAILABLE -> "可用"
                     CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
                     CapabilityAvailability.NOT_CONNECTED -> "未连接"
@@ -693,7 +697,7 @@ class FaarControlCenterActivity : Activity() {
                 }
                 val detail = capability.availabilityReason?.takeIf { it.isNotBlank() } ?: capability.description
                 entries += ConfigCatalogEntry(capability.title, status, detail,
-                    capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
+                    runtimeEnabled && capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
             }
         } else {
             val accessibility = FaarAccessibilityService.active != null
