@@ -21,13 +21,16 @@ steps:
         exit 0
       fi
 
-      CHANGED_FILES="$$(git diff --name-only "$$BUILDKITE_COMMIT^1" "$$BUILDKITE_COMMIT")"
+      if ! CHANGED_FILES="$$(git diff --name-only "$$BUILDKITE_COMMIT^1" "$$BUILDKITE_COMMIT" 2>/dev/null)"; then
+        echo "Unable to inspect commit diff; running the full Android validation to avoid an unsafe skip."
+        CHANGED_FILES="development/android/force-full-build"
+      fi
       if ! printf '%s\n' "$$CHANGED_FILES" | grep -Eq '^(development/android/|tools/android-analysis/|config/.buildkite/)'; then
         echo "No Android app, analysis bridge, or Buildkite config changes; skipping Android build and APK release."
         exit 0
       fi
 
-      IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
+      IMAGE="android-ai-access-ci:$${BUILDKITE_BUILD_ID}"
 
       publish_outputs() {
         status=$$?
