@@ -7,17 +7,17 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      if [ -n "${ARCHIVE_EXISTING_BUILDKITE_BUILDS:-}" ] || [ -n "${ARCHIVE_EXISTING_RELEASE_TAG:-}" ]; then
-        if [ -n "${ARCHIVE_EXISTING_BUILDKITE_BUILDS:-}" ]; then
-          bash config/.buildkite/archive-buildkite-apks.sh "$ARCHIVE_EXISTING_BUILDKITE_BUILDS"
+      if [ -n "$${ARCHIVE_EXISTING_BUILDKITE_BUILDS:-}" ] || [ -n "$${ARCHIVE_EXISTING_RELEASE_TAG:-}" ]; then
+        if [ -n "$${ARCHIVE_EXISTING_BUILDKITE_BUILDS:-}" ]; then
+          bash config/.buildkite/archive-buildkite-apks.sh "$$ARCHIVE_EXISTING_BUILDKITE_BUILDS"
         fi
-        if [ -n "${ARCHIVE_EXISTING_RELEASE_TAG:-}" ]; then
-          ARCHIVE_TARGET_BRANCH="$BUILDKITE_BRANCH" bash config/.buildkite/mirror-github-release-apk.sh "$ARCHIVE_EXISTING_RELEASE_TAG"
+        if [ -n "$${ARCHIVE_EXISTING_RELEASE_TAG:-}" ]; then
+          ARCHIVE_TARGET_BRANCH="$$BUILDKITE_BRANCH" bash config/.buildkite/mirror-github-release-apk.sh "$$ARCHIVE_EXISTING_RELEASE_TAG"
         fi
         exit 0
       fi
-      if [ -n "${MIRROR_EXISTING_RELEASE_TAG:-}" ]; then
-        bash config/.buildkite/mirror-github-release-apk.sh "$MIRROR_EXISTING_RELEASE_TAG"
+      if [ -n "$${MIRROR_EXISTING_RELEASE_TAG:-}" ]; then
+        bash config/.buildkite/mirror-github-release-apk.sh "$$MIRROR_EXISTING_RELEASE_TAG"
         exit 0
       fi
 
@@ -45,7 +45,7 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
-        if [ "$$status" -eq 0 ] && { [ "$BUILDKITE_BRANCH" = "main" ] || [ "$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ] || [ "$BUILDKITE_BRANCH" = "feature/0.2.5-ui-permissions-chat" ]; }; then
+        if [ "$$status" -eq 0 ] && { [ "$$BUILDKITE_BRANCH" = "main" ] || [ "$$BUILDKITE_BRANCH" = "fix/android-theme-resource-linking" ] || [ "$$BUILDKITE_BRANCH" = "feature/0.2.5-ui-permissions-chat" ]; }; then
           bash config/.buildkite/publish-github-release.sh || status=1
           if [ "$$status" -eq 0 ]; then
             VERSION="$$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' development/android/app/build.gradle.kts | head -n 1)"
