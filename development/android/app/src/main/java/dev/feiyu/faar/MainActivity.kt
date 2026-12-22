@@ -698,7 +698,7 @@ class MainActivity:Activity() {
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
-  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(18),dp(18),dp(18)); background=FaarAppearance.artSurface(this@MainActivity,panel,18,accent); clipToOutline=true; content() }
+  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(18),dp(18),dp(18)); background=FaarAppearance.artSurface(this@MainActivity,panel,18,accent); clipToOutline=true; clipChildren=true; clipToPadding=true; content() }
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(11) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
