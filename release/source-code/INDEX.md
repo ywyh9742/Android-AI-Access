@@ -1,29 +1,21 @@
-# Android 源码快照总索引
+# 应用版本源码溯源索引
 
-> 本目录保存 Build 对应的精确源码快照。源码快照不是 APK；每条记录均以 Build manifest 的 source commit 为准。
+> 这里只按**应用版本**整理有 APK 的版本源码，不把每次 CI Build 都拆成一条版本记录。APK 构建编号、下载地址和 SHA-256 仍以 [APK 总目录](../../insurance/APK-CATALOG.md)及各自 manifest 为准。
 
-| Build | 应用版本 | Source commit | 快照目录 | Android 文件数 | 状态 |
-|---:|---|---|---|---:|---|
-| #14 | 维修版（历史） | `91086cbaa0dbc66c9d3554119e405058fc47f35e` | [repair-version/build-014](repair-version/build-014/) | 100（原记录） | 已归档 |
-| #21 | 初代正式版 | 未恢复 | [initial-version/build-021](initial-version/build-021/) | — | **待补：旧 Buildkite source commit 缺失** |
-| #70 | 0.2.2 / code 4 | `4a4cfb64fa94c14370eaf2f86310b421a2534f58` | [repair-version/build-070](repair-version/build-070/) | 100（原记录） | 已归档 |
-| #138 | 0.2.3 / code 6 | `d68e84831906c5933dd006dfeea279b74e01bfcc` | [test-version/build-138](test-version/build-138/) | 103 | 已归档 |
-| #166 | 0.2.4 / code 7 | `95fa63a2a6db388863eeb273d6f53fcaf5c08871` | [test-version/build-166](test-version/build-166/) | 103 | 已归档 |
-| #187 | 0.2.5 / code 8 | `92660c3390a3655ea8e76cc92121ae3cf15daa91` | [test-version/build-187](test-version/build-187/) | 103 | 已归档 |
-| #237 | 0.2.5 / code 8 | `cd9bb6478f62af520c81cfb2e750d09a5a8f4478` | [test-version/build-237](test-version/build-237/) | 103 | 已归档；与 #187 的 Android tree 完全相同 |
-| #363 | 维护构建 / 0.2.5 | `8fd94c6ab5c48efb7972b439c9a4813202aefa99` | [test-version/build-363](test-version/build-363/) | 103 | 已归档；复用相同源码 tree |
-| #404 | 维护构建 / 0.2.5 | `8601f5745e76a80d1f2cf882750c617c0c14a091` | [test-version/build-404](test-version/build-404/) | 103 | 已归档；复用相同源码 tree |
-| #428 | 0.2.6 / code 9 | `e51cf31692919ff8db22f99b51b777e3f238c966` | [test-version/build-428](test-version/build-428/) | 103 | 已归档 |
+| 应用版本 | Version code | APK 状态 | 对应源码 | 溯源结论 |
+|---|---:|---|---|---|
+| 0.2.1（初代） | 未确认 | 历史 APK 已留存，版本元数据不完整 | 暂无可核验源码快照 | Build #21 的 APK 身份已留档，但原始 source commit 尚未恢复；不拿相邻版本源码代替 |
+| 0.2.2 | 4 | 已归档 | [Android 源码](repair-version/build-070/development/android/) | 精确来源提交 `4a4cfb64fa94c14370eaf2f86310b421a2534f58`，100 个文件 |
+| 0.2.3 | 6 | 已归档 | [Android 源码](test-version/build-138/development/android/) | 精确来源提交 `d68e84831906c5933dd006dfeea279b74e01bfcc`，103 个文件 |
+| 0.2.4 | 7 | 已归档 | [Android 源码](test-version/build-166/development/android/) | 精确来源提交 `95fa63a2a6db388863eeb273d6f53fcaf5c08871`，103 个文件 |
+| 0.2.5 | 8 | 已归档 | [Android 源码](test-version/build-187/development/android/) | 基准来源提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`，103 个文件；后续同版本构建对应的 Android tree 经核验完全相同，复用同一份源码内容 |
+| 0.2.6 | 9 | 已归档 | [Android 源码](test-version/build-428/development/android/) | 精确来源提交 `e51cf31692919ff8db22f99b51b777e3f238c966`，103 个文件 |
 
-## 树对象复用说明
+## 源码复用与版本边界
 
-Build #187、#237、#363、#404 的 `development/android` tree SHA 均为 `4e784ce0208e6756a64deb36a4b7e3b163d042e9`，内容完全相同。为避免仓库膨胀，四个 Build 目录引用同一份不可变 Git tree，不重复复制文件。
-
-## 尚未补齐
-
-- **Build #21**：旧 pipeline 为 `https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git`。已确认 APK Artifact 身份，但当前可见材料没有 source commit；需要恢复旧 Buildkite #21 的构建元数据或原始仓库提交。
-- **Build #12 / #18**：目前没有可核验的 APK 与 source commit；只保留历史线索，不创建伪造快照。
-- **Build #21 之外的 APK 构建**：当前可归档 APK 对应的 #70、#138、#166、#187、#237、#428 均有精确提交快照；#363/#404 的源码树已验证与 #187/#237 相同。
+- 0.2.5 后续构建的来源提交虽不同，但 Android 工程 tree SHA 均为 `4e784ce0208e6756a64deb36a4b7e3b163d042e9`，内容完全相同，因此只按一个应用版本展示，不重复列出 CI 编号。
+- 0.2.1 的 APK 留存不代表源码已恢复；在取得准确提交前，继续标记为待补。
+- 0.2.2 之前的维修快照（Build #14）没有确认对应 APK，因此不作为一个有 APK 的应用版本列入上表。
 
 ## 追溯入口
 
