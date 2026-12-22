@@ -368,6 +368,7 @@ class FaarControlCenterActivity : Activity() {
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
         masterCard.addView(label("运行总开关", 16f, white, true))
+        masterCard.addView(label("CORE RUNTIME  ·  ${if (enabled) "ACTIVE" else "STANDBY"}", 9f, accent, true))
         masterCard.addView(label(if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用", 13f, muted))
         val masterToggle = Switch(this).apply {
             text = if (enabled) "FAAR 已启用" else "点击启用 FAAR"
@@ -380,9 +381,9 @@ class FaarControlCenterActivity : Activity() {
             scaleY = 1f
             setPadding(dp(8), dp(6), dp(8), dp(6))
             if (Build.VERSION.SDK_INT >= 21) {
-                thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) accent else muted)
+                thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) Color.WHITE else accent)
                 trackTintList = android.content.res.ColorStateList.valueOf(
-                    if (enabled) Color.argb(150, Color.red(accent), Color.green(accent), Color.blue(accent))
+                    if (enabled) Color.argb(210, Color.red(accent), Color.green(accent), Color.blue(accent))
                     else Color.argb(100, Color.red(muted), Color.green(muted), Color.blue(muted))
                 )
             }
