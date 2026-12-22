@@ -54,7 +54,7 @@
 - `config/.buildkite/archive-buildkite-apks.sh` — 历史 Buildkite APK 无重编译归档；当前显式支持已核验的 #70、#187，下载原始 APK/BUILD-INFO/SHA256SUMS 并校验后写入 `insurance/`。
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
-- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
+- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤；纯文档提交跳过 Android 构建和发布。
 - `config/.buildkite/publish-github-release.sh` — Buildkite 成功后将当前 APK 发布为 GitHub Release assets。
 - `config/.buildkite/mirror-github-release-apk.sh` — 下载已发布 Release APK、校验摘要并提交到 `insurance/`；不运行 Gradle、不重新编译。
 
