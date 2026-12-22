@@ -471,3 +471,11 @@ Reuse decisions:
 - Secret 不可访问时，失败被限制在独立发布 step，不再通过构建 step 的 EXIT trap 把已成功的 Gradle/Artifact 结果改成失败；发布 step 会给出 Secret key 与 Agent Cluster 权限提示，不会打印 Secret 值。
 - 最终流水线提交：`5bdf1933144a76671ab9eeb3f758f98371cc8d89`（已修正 YAML step 缩进与 Buildkite shell 延迟展开）。
 - **待 Buildkite 实际验证**：pipeline YAML/条件语法、跨 step metadata、Artifact 下载到预期路径、Release 与保险归档。Secret 的存在/权限尚未由当前会话确认；#414 原有 Artifact 不受本次改动影响，未重跑构建。
+
+
+### Buildkite 完整构建触发修正（2026-12-22）
+
+- 在 `config/.buildkite/pipeline.yml` 增加可选环境变量 `FORCE_ANDROID_BUILD=1`。未设置时维持原有路径过滤；设置为 `1` 时强制执行分析桥单测、Android unit tests、Lint 和 debug APK 构建。
+- 该改动用于在仅有文档变更、默认过滤器跳过 Android 构建时，仍可手动要求完整验证。New Build 的 Options → Environment Variables 可设置 `FORCE_ANDROID_BUILD=1`。
+- CI 提交：`6be937c38aeeaa802e3818de6ac2b276dd2ee6ac`；shell 转义修正：`c15c4d4a54ef688158e6c8586bfb21d81781c807`。
+- **待验证**：Buildkite 是否已自动触发最新提交、完整验证是否通过、Artifact 是否包含 APK/SHA256SUMS/BUILD-INFO、独立发布 step 是否成功取用 Secret 并完成 Release/insurance 归档。
