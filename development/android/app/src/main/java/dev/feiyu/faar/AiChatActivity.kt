@@ -147,7 +147,7 @@ class AiChatActivity : Activity() {
             contentDescription = "打开模型接入设置"
             minWidth = dp(64)
             textSize = 12f
-            setTextColor(accent)
+            setTextColor(FaarAppearance.readableTextColor(accent, bg))
             gravity = Gravity.CENTER
             minimumHeight = dp(48)
             setPadding(dp(10), dp(9), dp(10), dp(9))
@@ -200,10 +200,11 @@ class AiChatActivity : Activity() {
             }
             background = FaarAppearance.artSurface(this@AiChatActivity, bg, 11, accent)
         }
-        val providerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
+        val providerAdapter = styledSpinnerAdapter(
             if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { choice ->
                 (names[choice.providerId] ?: choice.providerId) + " · " + choice.modelId
-            }).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            }
+        )
         providerSelect.adapter = providerAdapter
         providerColumn.addView(providerSelect, LinearLayout.LayoutParams(-1, dp(46)))
         val effortColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -1070,7 +1071,7 @@ class AiChatActivity : Activity() {
     private fun configureThinkingStrength(choice: AiModelChoice?) {
         val supported = choice != null && supportsThinkingStrength(choice)
         val options = if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）")
-        effortSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, options)
+        effortSelect.adapter = styledSpinnerAdapter(options)
         effortSelect.isEnabled = supported
         effortSelect.alpha = if (supported) 1f else 0.62f
         if (supported && choice != null) {
@@ -1387,6 +1388,28 @@ class AiChatActivity : Activity() {
         messageScroll.post { messageScroll.fullScroll(View.FOCUS_DOWN) }
         return row
     }
+
+    private fun styledSpinnerAdapter(values: List<String>): ArrayAdapter<String> =
+        object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, values) {
+            init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                return (super.getView(position, convertView, parent) as TextView).apply {
+                    setTextColor(FaarAppearance.readableTextColor(primary, bg))
+                    textSize = 13f
+                    setPadding(dp(10), dp(7), dp(10), dp(7))
+                }
+            }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                return (super.getDropDownView(position, convertView, parent) as TextView).apply {
+                    setTextColor(FaarAppearance.readableTextColor(primary, panel))
+                    setBackgroundColor(panel)
+                    textSize = 14f
+                    setPadding(dp(12), dp(11), dp(12), dp(11))
+                }
+            }
+        }
 
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
