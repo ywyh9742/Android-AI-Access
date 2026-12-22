@@ -16,17 +16,20 @@ for path in sorted(glob.glob("insurance/Build-*-manifest.json")):
     if not build:
         continue
     archived_path = file.get("repository_path") or f"insurance/Build-{int(build):03d}-app-debug.apk"
+    binary_exists = os.path.isfile(archived_path)
+    recorded_status = file.get("mirror_status") or m.get("archive_status") or "unknown"
+    status = recorded_status if binary_exists else "manifest-only; APK binary missing"
     records.append({
         "build": int(build),
         "app_version": source.get("application_version") or source.get("app_version") or (m.get("application") or {}).get("version_name") or m.get("app_version") or "unknown",
         "version_code": source.get("version_code") or (m.get("application") or {}).get("version_code"),
         "branch": source.get("branch"),
-        "commit": source.get("source_commit") or source.get("commit"),
+        "commit": source.get("source_commit") or source.get("commit") or m.get("source_commit"),
         "path": archived_path,
         "size_bytes": file.get("size_bytes"),
         "sha256": file.get("sha256"),
-        "status": file.get("mirror_status") or m.get("archive_status") or "unknown",
-        "download_url": m.get("download_url") or m.get("raw_download_url"),
+        "status": status,
+        "download_url": m.get("download_url") or m.get("raw_download_url") or file.get("download_url"),
         "release_url": (m.get("release") or {}).get("url"),
         "manifest": path,
     })
@@ -37,7 +40,7 @@ with open("insurance/APK-CATALOG.json", "w", encoding="utf-8") as f:
 lines = [
     "# APK 自动归档目录",
     "",
-    "> 本文件由 `config/.buildkite/update-apk-catalog.py` 根据逐版本 manifest 自动生成。只列出有 manifest 的记录；只有实际 APK 存在且摘要核验通过的记录才视为已归档。",
+    "> 本文件由 `config/.buildkite/update-apk-catalog.py` 根据逐版本 manifest 自动生成。只有本地 Git 工作树中存在对应 APK 二进制时才显示为已归档；manifest 单独存在不代表 APK 已入库。",
     "",
     "| Build | 应用版本 | Version code | 文件 | 大小（bytes） | SHA-256 | 下载 | 来源提交 | 状态 |",
     "|---:|---|---:|---|---:|---|---|---|---|",
