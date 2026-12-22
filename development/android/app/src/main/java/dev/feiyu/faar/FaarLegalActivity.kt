@@ -97,7 +97,7 @@ class FaarLegalActivity : Activity() {
                 if (isChecked && !(termsViewed && disclaimerViewed && privacyViewed)) {
                     view.isChecked = false
                     android.widget.Toast.makeText(
-                        this@FaarLegalActivity, "请先分别打开并阅读用户协议和隐私说明。",
+                        this@FaarLegalActivity, "请先分别打开并阅读用户协议、免责声明和隐私说明。",
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                     return@setOnCheckedChangeListener
