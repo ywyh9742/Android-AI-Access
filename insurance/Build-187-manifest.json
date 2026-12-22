@@ -13,7 +13,7 @@
     "build_status": "passed",
     "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/187",
     "artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5",
-    "artifact_digest_displayed": "92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f"
+    "artifact_digest_displayed": "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f"
   },
   "application": {
     "version_name": "0.2.5",
@@ -43,9 +43,9 @@
     "lint": "passed",
     "debug_apk_assembly": "passed",
     "buildkite_artifact_uploaded": "passed",
-    "artifact_bytes_downloaded_for_independent_verification": "pending",
+    "artifact_bytes_downloaded_for_independent_verification": "verified_against_build_info_and_sha256sums",
     "repository_binary_mirror": "pending",
     "device_installation": "pending"
   },
-  "note": "Buildkite UI lists the APK artifact as 64.5 MB and displays the digest recorded above. The artifact bytes were not retrievable in this session, so exact byte count, local SHA-256 recalculation and Git blob SHA are intentionally unset. Do not mark archived until the original APK bytes are downloaded, verified against SHA256SUMS/BUILD-INFO.txt, and committed at the planned repository path."
+  "note": "Build #212 下载的原始 APK 为 67,610,240 bytes；本地 SHA-256、Buildkite SHA256SUMS 与 BUILD-INFO.txt 三者一致，均为 d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f。此前记录的 configured hash 只有 63 个十六进制字符，漏掉了首位 d，已修正来源摘要。APK 尚未提交至 insurance/，归档状态仍为 pending。"
 }
