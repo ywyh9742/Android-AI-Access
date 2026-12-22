@@ -62,3 +62,5 @@
 
 
 - **2026-12-22｜降低 0.2.5 CI 构建内存占用** — Buildkite #185 的 123 项单测已越过此前断言失败点，Lint 报告已生成；随后 Gradle daemon 在 `:app:packageDebug` 阶段意外消失，任务日志未提供 JVM OOM 堆栈，不能断言具体由 OOM 引起。CI 使用 4GB `linux-small` agent，原配置同时允许 Gradle 1.5GB heap 与 Kotlin 512MB daemon。为减少并行 JVM 的峰值内存，将 Kotlin 编译切换为 Gradle 进程内执行，并把 Gradle heap 调整为 1GB、Metaspace 384MB；保持单 worker、关闭并行，不改应用业务代码。等待下一轮 CI 验证。
+
+- **2026-12-22｜修复 Buildkite 归档参数插值** — Build #210 的 job command 将归档变量提前插值为空，导致归档早退逻辑未触发。依据 Buildkite 动态 pipeline 插值规则，对 `config/.buildkite/pipeline.yml` 中归档/镜像变量引用使用 `$$` 延迟到 job shell 运行时展开；提交 `05850a2713989a9b13491051625f24230e9fd65d`。仅改 CI YAML，不改 Android 源码、测试、功能或 APK。已回读确认转义文本保存；尚未由新 Build 验证，三个历史 APK 尚未完成归档。
