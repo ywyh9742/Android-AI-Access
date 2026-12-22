@@ -280,6 +280,9 @@ class AiChatActivity : Activity() {
                 ?.let { draft ->
                     input.setText(draft)
                     input.setSelection(input.text.length)
+                    if (intent.getBooleanExtra("auto_send", false)) {
+                        input.post { if (!isFinishing && !isDestroyed) sendMessage() }
+                    }
                 }
         }
         handleIncomingShare(intent)

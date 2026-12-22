@@ -374,9 +374,11 @@ class FaarControlCenterActivity : Activity() {
             textSize = 18f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
-            minHeight = dp(68)
-            minimumWidth = dp(220)
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            minHeight = dp(84)
+            minimumWidth = dp(260)
+            scaleX = 1.28f
+            scaleY = 1.28f
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             if (Build.VERSION.SDK_INT >= 21) {
                 thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) accent else muted)
                 trackTintList = android.content.res.ColorStateList.valueOf(
@@ -422,38 +424,45 @@ class FaarControlCenterActivity : Activity() {
             clipChildren = true
             clipToPadding = true
         }
-        panel.addView(label(if (hasAi()) "当前模型已配置" else "还没有可用模型",
-            12f, if (hasAi()) green else accent, true))
-        panel.addView(label(
-            if (hasAi()) "写下你想问 FAAR 的内容，进入聊天后即可继续发送。"
-            else "先添加模型服务，配置完成后就能在这里开始对话。",
-            11f, muted
-        ))
+        val configuredModel = configuredModelLabel()
+        panel.addView(label(if (configuredModel != null) "当前模型已配置" else "还没有可用模型",
+            12f, if (configuredModel != null) green else accent, true))
+        panel.addView(label(configuredModel?.let { "当前使用：$it" }
+            ?: "先添加模型服务，配置完成后就能在这里开始对话。", 11f, muted))
         val draft = EditText(this).apply {
-            hint = "输入消息…"
-            textSize = 14f
-            minLines = 2
-            maxLines = 4
-            setTextColor(white)
-            setHintTextColor(muted)
+            hint = "输入消息…"; textSize = 14f; minLines = 2; maxLines = 4
+            setTextColor(white); setHintTextColor(muted)
             setPadding(dp(11), dp(9), dp(11), dp(9))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 12, accent)
         }
-        panel.addView(draft, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
-        val openChat = Button(this).apply {
-            text = if (hasAi()) "进入 AI 聊天" else "配置模型服务"
-            isAllCaps = false
+        val composer = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+        }
+        composer.addView(draft, LinearLayout.LayoutParams(0, -2, 1f))
+        val sendDraft = Button(this).apply {
+            text = "发送"; isAllCaps = false; minWidth = dp(64); minHeight = dp(52)
             setTextColor(FaarAppearance.contentColorFor(accent))
             backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
             setOnClickListener {
-                if (!hasAi()) {
-                    page = "ai"
-                    render()
-                } else {
+                if (configuredModel == null) { page = "ai"; render() }
+                else {
                     val message = draft.text.toString().trim()
-                    startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java)
-                        .putExtra("draft_prompt", message))
+                    if (message.isBlank()) toast("先输入一条消息。")
+                    else startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java)
+                        .putExtra("draft_prompt", message).putExtra("auto_send", true))
                 }
+            }
+        }
+        composer.addView(sendDraft, LinearLayout.LayoutParams(dp(76), dp(52)).apply { leftMargin = dp(7) })
+        panel.addView(composer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(9) })
+        val openChat = Button(this).apply {
+            text = if (configuredModel != null) "打开完整聊天" else "配置模型服务"
+            isAllCaps = false; setTextColor(FaarAppearance.contentColorFor(accent))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            setOnClickListener {
+                if (configuredModel == null) { page = "ai"; render() }
+                else startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java))
             }
         }
         panel.addView(openChat, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
@@ -468,7 +477,6 @@ class FaarControlCenterActivity : Activity() {
             content.addView(label("原生数据读取已暂停", 17f, white, true))
             content.addView(label("运行总开关关闭期间，FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。", 13f, muted))
             content.addView(label("Android 系统权限仍保留；重新开启总开关后，才可手动刷新设备数据。", 12f, muted))
-            appendInactiveConfigurationPanels()
             return
         }
         if (!NativeCapabilityRuntime.isInitialized()) {
@@ -500,7 +508,6 @@ class FaarControlCenterActivity : Activity() {
                     toast("原生能力初始化线程无法启动：$detail")
                 }
             }
-            appendInactiveConfigurationPanels()
             return
         }
         val bus = NativeCapabilityRuntime.bus()
@@ -1390,6 +1397,23 @@ class FaarControlCenterActivity : Activity() {
     private fun showResponsiveDialog(dialog: android.app.AlertDialog) {
         FaarAppearance.showReadableDialog(dialog)
         dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
+    }
+
+    private fun configuredModelLabel(): String? {
+        val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+        val labels = linkedMapOf("deepseek" to "DeepSeek", "qwen" to "Qwen", "baidu" to "百度千帆",
+            "zhipu" to "智谱 GLM", "moonshot" to "Kimi", "siliconflow" to "硅基流动",
+            "volcengine" to "火山引擎", "tencent" to "腾讯混元", "openai" to "OpenAI",
+            "anthropic" to "Claude", "gemini" to "Gemini", "custom" to "自定义模型")
+        for ((id, name) in labels) {
+            val base = prefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(this, id)
+            val model = AiModelSelectionStore.read(prefs.getString(id + "_models", null),
+                prefs.getString(id + "_model", ""))
+                .firstOrNull { AiProviderPolicy.isChatReady(id, base, it, key) }
+            if (model != null) return "$name · $model"
+        }
+        return null
     }
 
     private fun hasAi(): Boolean {
