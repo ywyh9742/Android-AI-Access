@@ -37,6 +37,7 @@
 | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；用户已实测；独立反馈待补录，不继承 #237 结果。 | **Build #351**：构建失败，未生成可用 APK。 |
 | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；[用户实测反馈与下一版改装要求](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 | **Build #248–#263**：维护/文档构建产生的 Release-only 附件，未归档为可核验 APK，不作为独立应用版本。 |
 | **Build #428**：0.2.6 / code 9；[Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)；APK 已归档，用户实机验收待进行；对应上一轮改装要求见 [Build #237 实测记录](../fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md)。 | — |
+| **Build #600**：0.2.7 / code 10；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk)；已完成二进制归档，实机验收待进行。 | — |
 
 **主页公开下载名单另行筛选。** 进入本归档区只要求 APK 二进制存在且可核验；主页公开前再根据实机表现、功能完整度、兼容性、风险和发布说明逐项筛选。Build #237 因用户反馈“原生界面有些小问题，但整体没什么大碍”而纳入可安装包归档候选，不代表 AI 聊天未完成项已解决或已批准公开推广。
 
