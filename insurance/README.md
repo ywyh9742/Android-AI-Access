@@ -94,6 +94,9 @@ Buildkite Secrets 只保存在 Buildkite：ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKE
 
 ### Build #609 为什么没有重新构建 APK（重要：历史补档与新版本构建是两件事）
 
+> **直接结论：没有问题，Build #609 本来就不应该生成自己的新 APK。** 它是历史补档任务；当前可安装的 0.2.7 / versionCode 10 安装包来自 Build #600。可直接下载：[Build #600 · 0.2.7 Debug APK](https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk)。也可从 [APK-CATALOG.md](APK-CATALOG.md) 查看所有已归档安装包。
+
+
 Build #609 的环境变量为 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=600`。这属于**历史 Artifact 补档模式**，不是 0.2.7 新构建任务。pipeline 在检测到该变量后，会调用 `archive-buildkite-apks.sh 600`，下载 Build #600 当时已经生成的 APK、`BUILD-INFO.txt` 和 `SHA256SUMS`，完成身份与摘要核验、写入保险归档并提前退出；按设计不会运行 Docker、Python/Gradle 测试、Lint 或 `:app:assembleDebug`，因此 Build #609 不会产生一份新的安装包。
 
 这不是漏产物，也不代表 Build #600 的 APK 不可安装。Build #609 归档的是 **Build #600 已经构建好的 0.2.7 / versionCode 10 Debug APK**：
