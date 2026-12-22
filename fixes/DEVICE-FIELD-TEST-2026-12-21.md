@@ -62,7 +62,7 @@
 - **稳定的 Artifact 列表 API：** https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts
 - **指定 Artifact API 地址：** https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b
 
-以上是 Buildkite 构建产物定位/查询地址，仍受登录/API 权限及 Artifact 保留策略约束；临时签名下载 URL 不应写入仓库。后续已从该 Artifact 下载 APK，并核对 Buildkite 显示摘要、BUILD-INFO 与 SHA256SUMS 三方一致；文件已归档至 [insurance/Build-070-app-debug.apk](../insurance/Build-070-app-debug.apk)，SHA-256 为 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`。也可使用 [Raw 直链下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-070-app-debug.apk)。
+以上是 Buildkite 构建产物定位/查询地址，仍受登录/API 权限及 Artifact 保留策略约束；临时签名下载 URL 不应写入仓库。后续已从该 Artifact 下载 APK，并核对 Buildkite 显示摘要、BUILD-INFO 与 SHA256SUMS 三方一致；文件已归档至 [Build #70 APK 直接下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)，SHA-256 为 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`。也可使用 [Raw 直链下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-070-app-debug.apk)。
 
 ## 四、关联记录
 
