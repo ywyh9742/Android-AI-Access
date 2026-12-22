@@ -3,7 +3,7 @@
 - 开发分支：`feature/0.2.6-ai-chat-redesign`；目标版本：0.2.6，versionCode 9。
 - 已改：原生能力面板在总开关关闭/服务未初始化时隐藏可配置授权区；大厅运行总开关视觉尺寸增大；大厅 AI 区显示实际可用模型名称并提供发送键，发送后自动进入聊天提交消息。
 - 待实现：多会话侧边栏、独立历史保存/切换/删除、聊天内模型切换、思考强度（当前代码无相关配置/请求实现，需先定义 Provider 映射）、跨主题附件按钮可见性与模型品牌标识。
-- 验证：需等待 Buildkite 单测、Lint、assembleDebug 与 APK 发布/归档；当前尚未实测。
+- 验证：Buildkite #428（提交 `e51cf31692919ff8db22f99b51b777e3f238c966`）已 Passed，4 分 42 秒；分析桥单测、Android 单测、Lint、assembleDebug、Artifact 上传及 GitHub Release 发布成功。APK SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。Release 已发布；`insurance/` 二进制镜像、manifest 与总目录待完成，实机安装/启动待确认。
 
 ## 正式包 / 测试包目录准入规则（2026-12-22）
 
