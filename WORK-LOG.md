@@ -1,3 +1,5 @@
+**2026-12-23｜补齐 0.2.8 静态配置目录与模型选择器主题一致性** — 将未初始化时的原生能力静态入口名称与 Native Capability Adapter 的正式描述统一，避免初始化前后同一项目出现不同名称；为 AI 聊天模型/思考强度 Spinner 主视图和下拉列表显式设置主题前景、背景颜色。同步设计记录和实现状态。**仍未触发 CI。**
+
 **2026-12-23｜补齐 0.2.8 CI 发布入口与 Secret 分支前置条件** — `config/.buildkite/pipeline.yml` 的发布白名单已加入 `feature/0.2.8-unified-config-chat-ui`，确保完整构建通过后可发布 Build 专属测试 Release 并镜像归档。`insurance/README.md` 已记录运行前需要在 `ARTIFACTS_READ_TOKEN` 和 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 两个 Restricted Secret 中保留 0.2.7 规则并追加新分支、Pipeline ID `01a295d1-1898-4f03-854f-6c505b248388`；不更换 Token。**尚未触发 CI，需用户在 Buildkite 控制台完成 Secret policy 追加后启动一次完整构建。**
 
 **2026-12-23｜Build #627 反馈归档并完成 0.2.8 第一轮设计/源码实现** — 将 Build #627 实机反馈正式标记归档，保留原始反馈文档并同步实测索引。基于 `feature/0.2.7-field-fixes` 的独立分支 `feature/0.2.8-unified-config-chat-ui` 完成第一轮修改：大厅与原生数据页共用同一配置目录；原生数据页更名并聚焦设备快照；统一原生授权目录，保留已授权状态；聊天界面调整顶栏、模型/强度选择区、消息气泡并按真实背景表面计算对比度；屏幕预览提交增加 Activity 销毁竞态保护，ImageReader 回调异常限制在辅助帧线程。版本更新为 0.2.8 / code 11。设计记录：`fixes/DESIGN-0.2.8-UNIFIED-CONFIG-CHAT-UI.md`。**所有本轮提交均使用 `[skip ci]`，尚未运行 CI、未生成 APK；屏幕识别原始闪退根因未由堆栈确认，需 CI 后在 Redmi K80 / Android 16 实机闭环验收。**
