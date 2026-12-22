@@ -78,6 +78,19 @@ BUILD_ID="$(sed -n 's/^build_id=//p' "$tmp/BUILD-INFO.txt" | head -n 1)"
   echo "Invalid build metadata; refusing to commit." >&2
   exit 1
 }
+if [[ "$TAG" == *"-test-build-"* ]]; then
+  python3 - "$tmp/release.json" "$TAG" "$BUILD_NUMBER" "$SOURCE_COMMIT" "$SOURCE_BRANCH" "$ACTUAL" <<'PY'
+import json,sys
+release_path,tag,build,commit,branch,digest=sys.argv[1:]
+r=json.load(open(release_path))
+body=r.get("body","")
+if not tag.endswith("-test-build-"+build):
+    raise SystemExit("Release tag build number does not match release notes.")
+for expected in (f"- Buildkite build: #{build}",f"- Commit: {commit}",f"- Branch: {branch}",f"- APK SHA-256: {digest}"):
+    if expected not in body:
+        raise SystemExit("Release notes do not match BUILD-INFO/APK identity; refusing to archive.")
+PY
+fi
 
 BUILD_BRANCH="${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}"
 TARGET_BRANCH="${ARCHIVE_TARGET_BRANCH:-$BUILD_BRANCH}"
