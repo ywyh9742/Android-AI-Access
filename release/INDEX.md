@@ -6,8 +6,9 @@
 
 - <badge>passed</badge> **Buildkite #187**：Python 分析桥单测、Android 单测、Lint、Debug APK 组装全部通过；耗时 4 分 07 秒。[查看构建](https://buildkite.com/ywyh9742/android-ai-access/builds/187)。
 - 应用版本：`0.2.5`（`versionCode=8`）；分支 `feature/0.2.5-ui-permissions-chat`；提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`。这是 CI 通过的测试候选，尚非正式发布。
-- APK Artifact：64.5 MB；来源摘要已由归档流程独立复算。
-- 仓库归档：`insurance/Build-187-app-debug.apk` 已写入 Git tree；SHA-256 与 Git blob 信息见 [Build-187-manifest.json](../insurance/Build-187-manifest.json)，状态为 archived。设备安装验收是独立事项。
+- APK：64.5 MB，已归档到 Git tree；SHA-256 与 Git blob 信息见 [Build-187-manifest.json](../insurance/Build-187-manifest.json)。
+- **[直接下载 Build #187 / 0.2.5 APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk)**。不要进入 APK 的 `blob` 预览页；GitHub 对约 64 MB 二进制文件不提供网页预览，页面提示无法显示不代表文件不可下载。
+- #187 当前尚无对应 GitHub Release 附件；本次先使用 Raw 直链。设备安装验收是独立事项。
 - 稳定 Artifact 查询记录：[Build-187-app-debug.apk.link.json](next-version/Build-187-app-debug.apk.link.json)。
 
 
@@ -15,13 +16,13 @@
 
 ## APK 自动发布、上传与归档（操作说明）
 
-**正常情况只需推送代码，不需要手动上传 APK。**
+**正常情况只需推送代码，不需要手动上传 APK。** 每次成功构建必须同时提供 Release 附件下载入口与 `insurance/` Raw 备用直链；镜像流程通过实际下载 Release 附件并校验 SHA-256，失败则 Buildkite 失败，不得把仅有构建记录或网页预览页当作可交付安装包。
 
 1. 推送到 `main`、`fix/android-theme-resource-linking` 或 `feature/0.2.5-ui-permissions-chat`。
 2. Buildkite 自动运行分析桥单测、Android 单测、Lint 和 Debug APK 构建。
 3. 只有完整成功后，流水线才上传 APK、`BUILD-INFO.txt`、`SHA256SUMS` 到测试版 GitHub Release。
 4. 接着自动镜像到 `insurance/Build-NNN-app-debug.apk`，重新计算 SHA-256，核对 Release 附件摘要，更新 `insurance/Build-NNN-manifest.json` 并提交仓库。
-5. 以 Buildkite Passed、APK 路径存在、manifest 的 `mirror_status=archived` 三项共同确认成功。
+5. 以 Buildkite Passed、Release APK 附件可下载、`insurance/` Raw 直链可下载、两份文件 SHA-256 一致、manifest 的 `mirror_status=archived` 共同确认完成。**下载入口必须写入版本索引；不能只留下 GitHub blob 文件浏览页。**
 
 **历史/异常补档：**
 - Release 已存在：Buildkite 新建任务，选目标分支并设置 `ARCHIVE_EXISTING_RELEASE_TAG=v版本-test`。
