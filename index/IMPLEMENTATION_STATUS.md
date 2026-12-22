@@ -1,3 +1,12 @@
+## Build #609 补档与 0.2.7 新 APK 构建状态区分（2026-12-22）
+
+- **Build #609 是历史补档任务，不是新构建任务。** 它带有 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=600`，按 pipeline 设计只下载并归档 Build #600 已存在的 APK 三件套，随后提前退出，不运行 Docker/Gradle，也不会生成 Build #609 自己的新 APK。
+- **已存在的 0.2.7 安装包：** Build #600（0.2.7 / versionCode 10）APK 已归档到 `insurance/Build-600-app-debug.apk`，67,708,528 bytes，SHA-256 `8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b`。三方校验通过；不是 Build #609 新编译的 APK。
+- Build #609 显示 Failed，是归档成功后旧 shell 读取未设置的可选变量 `ARCHIVE_EXISTING_RELEASE_TAG`，在 `set -u` 下触发 `unbound variable`。归档提交 `3da1cd66` 已推送，APK 不受该后置错误影响。
+- `config/.buildkite/pipeline.yml` 已修正可选变量安全展开（`${VAR:-}`）；配置修复待新 CI 运行验证。
+- **下一步新 APK：** 普通完整构建不得设置任何历史补档/Release 镜像专用环境变量；需执行 Python 分析桥单测、Android 单测、Lint、`:app:assembleDebug`，再发布/镜像新的 APK。当前 0.2.7 新构建产物状态：待正常 Buildkite 构建完成。Build #600 旧 APK 不覆盖、不重编译。
+- CI 成功不等于实机验收；新 APK 仍需独立安装、启动和功能检查。
+
 ## Build #600 历史 APK 已归档；Build #609 后置 shell 错误已修复（2026-12-22）
 
 - Build #609 已成功下载 Buildkite #600 原始 APK，三方 SHA-256 校验通过：`8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b`；大小 67,708,528 bytes。
