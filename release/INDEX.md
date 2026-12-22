@@ -6,7 +6,15 @@
 
 ## 当前可下载版本
 
-<badge color="success">最新已归档：Build #428 · 0.2.6 / versionCode 9</badge>
+<badge color="success">最新已归档：Build #600 · 0.2.7 / versionCode 10</badge>
+
+- **[直接下载 Build #600 APK（Raw 归档）](https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk)**
+- [Build #600 来源与 SHA-256 manifest](../insurance/Build-600-manifest.json) · [Buildkite 原始构建](https://buildkite.com/ywyh9742/android-ai-access/builds/600)
+- SHA-256：`8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b`
+- 文件大小：67,708,528 bytes；Build #600 已归档，来源为 0.2.7 / versionCode 10 Debug APK。
+- **注意：** Build #609 是历史补档任务，只归档 Build #600 已生成的 APK，不会构建 Build #609 自己的新 APK。新的 0.2.7 CI APK 仍须通过不带历史补档变量的正常完整构建生成；实机验收另行进行。
+
+### 上一已归档版本：Build #428 · 0.2.6 / versionCode 9
 
 - **[直接下载 Build #428 APK（GitHub Release）](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)**
 - [备用 Raw 下载（固定归档提交）](https://github.com/ywyh9742/Android-AI-Access/raw/d2bf7c69ce907efd8467f2a6599ad92c184bd5e7/insurance/Build-428-app-debug.apk)
