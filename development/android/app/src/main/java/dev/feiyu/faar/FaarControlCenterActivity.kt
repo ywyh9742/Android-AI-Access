@@ -818,37 +818,36 @@ class FaarControlCenterActivity : Activity() {
         state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "服务停止时不会将上次初始化结果冒充为当前运行状态。")
         state("AI 接入状态", configuredModelLabel() ?: "未连接", "显示当前已配置的服务商与模型；已配置不代表网络连接测试已通过。")
         content.addView(panel, itemParams())
-        val nativeOnlyIds = setOf(
-            AndroidDeviceAdapter.DEVICE_STATE,
-            AndroidInteractionAdapter.ACCESSIBILITY_CONTROL,
-            AndroidInteractionAdapter.SCREEN_SESSION_STATUS,
-            VoiceOutputAdapter.VOICE_OUTPUT
-        )
-        val configurableStates = capabilityStates.filterNot { it.capability.id in nativeOnlyIds }
-        foldPanel("可配置项", "展示非原生能力的可用配置；点击项目可直接进入对应授权或配置入口。", expanded = true) { list ->
-            if (configurableStates.isEmpty()) {
-                addPanelDataRow(list, "可配置项", "暂无可用项目", "开启运行总开关并完成初始化后，会显示当前可配置的能力。", false)
-            } else {
-                configurableStates.forEach { item ->
-                    val status = when (item.capability.availability) {
-                        CapabilityAvailability.AVAILABLE -> "可用"
-                        CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
-                        CapabilityAvailability.NOT_CONNECTED -> "未连接"
-                        CapabilityAvailability.UNAVAILABLE -> "不支持"
-                        CapabilityAvailability.UNKNOWN -> "待检测"
-                    }
-                    addPanelDataRow(list, item.capability.title, status,
-                        item.capability.availabilityReason ?: item.capability.description,
-                        item.capability.availability == CapabilityAvailability.AVAILABLE) {
-                        openCapabilitySetup(item)
-                    }
-                }
+        val providersConfigured = configuredModelLabel() != null
+        val connectors = McpConnectorStore.all(this)
+        val enabledConnectors = connectors.count { it.enabled }
+        foldPanel("可配置项", "大厅集中显示非原生接入与扩展能力；点击项目可直接进入对应配置或授权页面。", expanded = true) { list ->
+            addPanelDataRow(list, "AI 模型服务", if (providersConfigured) "已配置" else "需要配置",
+                configuredModelLabel() ?: "接入服务商、添加 API Key 并导入可用模型。", providersConfigured) {
+                startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
             }
-            addPanelDataRow(list, "屏幕采集", if (ProjectionService.isRunning) "采集中" else "未启动",
-                "只在用户确认的会话内读取画面。", ProjectionService.isRunning) {
-                if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
-                    toast("请先开启运行总开关")
-                } else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
+            addPanelDataRow(list, "MCP 外部工具连接器",
+                if (enabledConnectors > 0) "${enabledConnectors} 个已启用" else "未配置",
+                if (connectors.isEmpty()) "尚未配置外部工具连接器；可在开发者扩展入口查看连接器配置说明。" else
+                    connectors.joinToString("；") { "${it.name}：${if (it.enabled) "已启用" else "已停用"} · ${it.toolCount} 个工具" },
+                enabledConnectors > 0) {
+                startActivity(Intent(this, MainActivity::class.java).putExtra("open_developer", true))
+            }
+            addPanelDataRow(list, "AI 聊天与文件分析",
+                if (providersConfigured) "可使用" else "等待模型接入",
+                "完整聊天支持模型对话、文本/PDF/图片等附件的本机解析与按次外发确认。", providersConfigured) {
+                if (providersConfigured) startActivity(Intent(this, AiChatActivity::class.java))
+                else startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
+            }
+            addPanelDataRow(list, "多 AI 协作",
+                if (providersConfigured) "可配置模型后使用" else "等待模型接入",
+                "独立工作区支持多个模型分别分析并交叉审阅。", providersConfigured) {
+                startActivity(Intent(this, CollaborationActivity::class.java))
+            }
+            addPanelDataRow(list, "AI 操作权限", "独立授权",
+                "管理本机 AI 与配对 Agent 的操作授权；未授权的操作不会自动放行。", true) {
+                page = "ai_permissions"
+                render()
             }
         }
     }
