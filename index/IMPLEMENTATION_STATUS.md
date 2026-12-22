@@ -1,3 +1,11 @@
+## Buildkite #351 验证结果（2026-12-22）
+
+- **失败阶段**：`:app:testDebugUnitTest`，123 项测试中 1 项失败。
+- **失败用例**：`CapabilityPlanEngineTest > independentBranchesContinueWhenAnotherBranchFails`，测试断言位于 `CapabilityPlanEngineTest.kt:53`，期望 `CapabilityPlanStatus.PARTIAL`。
+- **后续步骤**：由于单元测试任务失败，Gradle 未继续执行 `:app:lintDebug` 和 `:app:assembleDebug`。因此本次没有可发布的 Build #351 APK，也没有对应 Release 或 `insurance/` 归档。
+- **待查证**：用户提供的日志没有显示断言实际值；需要从 Buildkite artifacts 中读取 JUnit XML/HTML 测试报告，确定实际状态及失败上下文。现有 `CapabilityPlanEngine` 对“一个独立任务失败、另一个成功、失败任务的子任务被阻止”的状态分支按代码应返回 `PARTIAL`，但不能据此替代运行结果。
+- **约束**：不修改 Android 应用源码、测试、UI 或功能；先读取测试报告定位根因。发布—镜像闭环未完成。
+
 ## 版本登记归类
 
 - `release/INDEX.md` 现以正式版/测试版双栏登记：Build #12 为待核实历史正式版；Build #14/#18/#21/#70/#138/#166/#187/#237 归入测试构建。Build #248–#263 仅列为 CI/归档维护产生的 Release-only APK，不作为应用版本。
