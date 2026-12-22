@@ -6,20 +6,14 @@
 
 ## 当前可下载版本
 
-<badge color="success">最新已归档：Build #237 · 0.2.5</badge>
+<badge color="success">最新已归档：Build #428 · 0.2.6 / versionCode 9</badge>
 
-- **[直接下载 Build #237 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)**（commit 固定链接，不随分支更新变化）
-- [Build #237 来源与 SHA-256 清单](../insurance/Build-237-manifest.json)
-- SHA-256：2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb
-- 文件大小：67,642,988 bytes；Git blob：db0845eb2902fa49393b314a8ce5eb53dcea78a2
-- 设备安装/启动验收：待确认。CI 通过和归档成功不等于实机验证通过。
-
-### 最新候选：Build #428 · 0.2.6 / versionCode 9
-
-- [Buildkite #428 完整构建结果](https://buildkite.com/ywyh9742/android-ai-access/builds/428)：Passed，4 分 42 秒。
-- [GitHub 测试 Release](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428)：APK、BUILD-INFO.txt、SHA256SUMS 已上传。
-- APK：67,642,988 bytes；SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。
-- **归档状态：Release 已发布，insurance/ 二进制镜像及 manifest 尚待完成；因此当前最新已归档版本仍是 Build #237。** 实机安装/启动验收待确认。
+- **[直接下载 Build #428 APK（GitHub Release）](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk)**
+- [备用 Raw 下载（固定归档提交）](https://github.com/ywyh9742/Android-AI-Access/raw/d2bf7c69ce907efd8467f2a6599ad92c184bd5e7/insurance/Build-428-app-debug.apk)
+- [Build #428 来源与 SHA-256 manifest](../insurance/Build-428-manifest.json) · [Buildkite 完整构建](https://buildkite.com/ywyh9742/android-ai-access/builds/428)
+- SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`
+- 文件大小：67,642,988 bytes；Git blob：`22e00cbb0a648a352460fda8fb76b38f0473dcda`
+- 归档核验：Release asset 已存在，insurance/ APK 与 manifest 已提交，SHA-256 与 Release asset 一致。实机安装/启动验收仍待确认。
 
 ## 正式版 / 测试版对照
 
