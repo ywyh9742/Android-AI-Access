@@ -41,7 +41,7 @@ object AiToolRuntime {
                 AiToolSchemas.emptyObjectSchema())
         }
         AiToolSchemas.addOpenAiTool(tools, "screen_get_session_status",
-            "Check whether the user-authorized screen capture session is currently active. Does not start capture or read pixels.",
+            "Check the user-authorized screen capture session, H.264 service, and whether a fresh decoded JPEG frame is available. Does not start capture or read pixels.",
             AiToolSchemas.emptyObjectSchema())
         AiToolSchemas.addOpenAiTool(tools, "accessibility_get_status",
             "Read whether FAAR accessibility service and its operation gates are enabled. Does not perform gestures or read the UI tree.",
