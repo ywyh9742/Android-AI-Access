@@ -51,6 +51,7 @@
 
 ## 5. CI 前静态检查与验收
 
+- [ ] 运行前：在 `ARTIFACTS_READ_TOKEN` 与 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 两个 Restricted Secret 中保留 0.2.7 分支规则，并追加 `feature/0.2.8-unified-config-chat-ui`（Pipeline ID `01a295d1-1898-4f03-854f-6c505b248388`）。不要更换 Token value。
 - [ ] Kotlin 编译、Python 分析桥测试、Android JVM 单测、Lint、Debug APK 全部通过。
 - [ ] 大厅与原生数据页可配置项面板在相同运行状态下的项目 ID、顺序、名称、状态、说明完全一致。
 - [ ] 总开关关闭、能力服务未初始化、刷新失败时，配置和授权入口仍完整可见。
