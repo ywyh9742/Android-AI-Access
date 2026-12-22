@@ -84,7 +84,7 @@
       "size_bytes": 67642988,
       "sha256": "a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be",
       "status": "archived",
-      "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Build-428-app-debug.apk",
+      "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/d2bf7c69ce907efd8467f2a6599ad92c184bd5e7/insurance/Build-428-app-debug.apk",
       "release_url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428",
       "manifest": "insurance/Build-428-manifest.json"
     }
