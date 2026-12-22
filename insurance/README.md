@@ -51,6 +51,7 @@ Buildkite #248–#263 曾由 CI/归档维护提交触发，GitHub Releases 中�
 3. 镜像脚本实际下载 Release 资产，核对 APK、BUILD-INFO 和 SHA256SUMS 的 SHA-256。
 4. 将同一 APK 写入 insurance/Build-NNN-app-debug.apk，生成 manifest；提交前 fetch 最新目标分支、rebase 归档提交，并对并发 push 最多重试五次。
 5. Release APK 可下载、Raw 备用链接可下载、摘要一致、Git tree 文件存在、manifest 标记 archived，才算交付完成。
+6. 成功镜像后自动更新 APK-CATALOG、保险归档说明、Release 总索引、实现状态和工作日志；正常发布不需要人工重复整理。
 
 **每个 Build 必须使用独立 Release tag：** v版本-test-build-构建编号。禁止复用 v版本-test 作为多个构建的可变发布入口，禁止删除/替换旧 Release 资产。相同构建重试时只能验证并复用完全相同的附件；摘要不同必须失败。
 
