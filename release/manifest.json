@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Traceability manifest for release installables and immutable source snapshots.",
+  "description": "Machine-readable index of Buildkite source lookups, GitHub Release assets, verified APK binaries and immutable source snapshots. APK binaries live under insurance/.",
   "groups": [
     {
       "id": "initial-version",
@@ -12,7 +12,7 @@
       "builds": [
         21
       ],
-      "archive_status": "source-artifact-verified; APK binary mirrored to insurance/",
+      "archive_status": "APK binary archived in insurance/; Build #21 source commit remains unverified",
       "files": [
         {
           "id": "faar-bk-21-apk",
@@ -63,9 +63,10 @@
       "path": "release/repair-version/",
       "label": "修复版本",
       "builds": [
-        70
+        70,
+        166
       ],
-      "archive_status": "source-snapshot-archived; APK-binary-mirror-pending",
+      "archive_status": "Build #70 and #166 APK binaries archived; Build #70 and #14 source snapshots retained separately",
       "files": [
         {
           "id": "faar-bk-70-apk-link",
@@ -101,24 +102,27 @@
           "test_status": "passed",
           "device_test_status": "installed_and_launched; no_crash_observed (user-reported, 2026-12-21)",
           "crash_status": "no_crash_observed_in_reported_test",
-          "notes": "Buildkite #70 Artifact finished; user reports APK installed and app launched without crash. App name, rounded UI overflow, unusable screen recognition/error panels, compressed readiness panels, permission navigation and model-catalog UX remain open. APK binary mirror, exact byte count and local SHA-256 recalculation remain pending.",
+          "notes": "Build #70 APK bytes were independently downloaded and verified against Buildkite, BUILD-INFO and SHA256SUMS; 67,610,240 bytes; SHA-256 575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644. The APK is archived in insurance/Build-070-app-debug.apk. User reported successful installation and startup without observed crash.",
           "field_test_record": "fixes/DEVICE-FIELD-TEST-2026-12-21.md",
           "stable_install_page_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
           "stable_artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/artifacts",
           "related_to": [
+            "insurance/Build-070-app-debug.apk",
+            "insurance/Build-070-manifest.json",
             "fixes/DEVICE-FIELD-TEST-2026-12-21.md"
-          ]
+          ],
+          "archive_status": "source-artifact-verified; APK-binary-mirrored"
         }
       ]
     },
     {
-      "id": "current-test-candidate",
+      "id": "historical-0.2.5-test-candidate",
       "path": "release/next-version/",
-      "label": "当前测试候选",
+      "label": "历史 0.2.5 测试候选查询记录（Build #187）",
       "builds": [
         187
       ],
-      "archive_status": "ci-passed; Buildkite-artifact-uploaded; repository-apk-binary-mirror-pending",
+      "archive_status": "APK binary archived in insurance/; not the latest archived build",
       "files": [
         {
           "id": "faar-bk-187-apk-link",
@@ -151,14 +155,307 @@
           "test_status": "passed",
           "device_test_status": "pending",
           "crash_status": "unconfirmed",
-          "notes": "CI 全部通过；APK Artifact 已上传但本体尚未写入 Git tree。Buildkite UI 显示大小 64.5 MB 与摘要 92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f；独立 SHA-256、精确字节数与 Git blob SHA 待下载后复核。",
-          "archive_status": "artifact-uploaded; repository-binary-mirror-pending",
+          "notes": "Build #187 APK is archived at insurance/Build-187-app-debug.apk. Exact size 67,642,988 bytes; SHA-256 d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f. Device installation remains pending.",
+          "archive_status": "artifact-uploaded; repository-binary-mirror-archived",
           "artifact_state": "finished",
           "lookup_record": "release/next-version/Build-187-app-debug.apk.link.json",
           "related_to": [
             "insurance/Build-187-manifest.json",
             "insurance/Build-187-app-debug.apk"
           ]
+        }
+      ]
+    },
+    {
+      "id": "apk-binary-archives",
+      "path": "insurance/",
+      "label": "已验证 APK 二进制归档",
+      "builds": [
+        21,
+        70,
+        138,
+        166,
+        187,
+        237
+      ],
+      "archive_status": "Six APK binaries are present in the current feature branch Git tree; see per-build manifests for source verification.",
+      "files": [
+        {
+          "id": "apk-build-21",
+          "path": "insurance/Build-021-app-debug.apk",
+          "filename": "Build-021-app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67593852,
+          "sha256": "fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb",
+          "git_blob_sha": "c3b4358b3d7c0174a2d22a140fef2c028bab2c43",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 21,
+            "application_version": "unknown",
+            "version_code": null,
+            "branch": null,
+            "source_commit": null
+          },
+          "role": "Buildkite #21 原始 APK 二进制归档",
+          "parent": "insurance/",
+          "children": [],
+          "derived_from": "Buildkite build #21",
+          "contained_in": null,
+          "indexed_by": [
+            "insurance/README.md",
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-021-manifest.json"
+          ],
+          "test_status": "ci_passed",
+          "device_test_status": "unknown",
+          "crash_status": "unconfirmed",
+          "notes": "APK archived; original source commit has not yet been confirmed.",
+          "archive_status": "archived",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-021-app-debug.apk",
+          "related_to": [
+            "insurance/Build-021-manifest.json"
+          ]
+        },
+        {
+          "id": "apk-build-70",
+          "path": "insurance/Build-070-app-debug.apk",
+          "filename": "Build-070-app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610240,
+          "sha256": "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644",
+          "git_blob_sha": "1c244821e8a5958111a71722977c8f45441184f2",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 70,
+            "application_version": "0.2.2",
+            "version_code": 4,
+            "branch": "fix/android-theme-resource-linking",
+            "source_commit": "4a4cfb64fa94c14370eaf2f86310b421a2534f58"
+          },
+          "role": "Buildkite #70 原始 APK 二进制归档",
+          "parent": "insurance/",
+          "children": [],
+          "derived_from": "Buildkite build #70",
+          "contained_in": null,
+          "indexed_by": [
+            "insurance/README.md",
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-070-manifest.json"
+          ],
+          "test_status": "ci_passed",
+          "device_test_status": "installed_and_started_user_report",
+          "crash_status": "no_crash_observed_in_reported_test",
+          "notes": "Original Buildkite artifact passed three-way SHA-256 verification; user reported successful installation and startup.",
+          "archive_status": "archived",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-070-app-debug.apk",
+          "related_to": [
+            "insurance/Build-070-manifest.json"
+          ]
+        },
+        {
+          "id": "apk-build-138",
+          "path": "insurance/Build-138-app-debug.apk",
+          "filename": "Build-138-app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67626608,
+          "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
+          "git_blob_sha": "07ab1c1633f2bd1f0e6315b36446b94c23f79bf6",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 138,
+            "application_version": "0.2.3",
+            "version_code": 6,
+            "branch": "fix/android-theme-resource-linking",
+            "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc"
+          },
+          "role": "Buildkite #138 原始 APK 二进制归档",
+          "parent": "insurance/",
+          "children": [],
+          "derived_from": "Buildkite build #138",
+          "contained_in": null,
+          "indexed_by": [
+            "insurance/README.md",
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-138-manifest.json"
+          ],
+          "test_status": "ci_passed",
+          "device_test_status": "pending",
+          "crash_status": "unconfirmed",
+          "notes": "APK mirrored from existing v0.2.3-test Release and digest verified.",
+          "archive_status": "archived",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-138-app-debug.apk",
+          "related_to": [
+            "insurance/Build-138-manifest.json"
+          ]
+        },
+        {
+          "id": "apk-build-166",
+          "path": "insurance/Build-166-app-debug.apk",
+          "filename": "Build-166-app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67626608,
+          "sha256": "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb",
+          "git_blob_sha": "51f6c5ec57ac7e8ab8e7f10883b85faaf01eff9b",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 166,
+            "application_version": "0.2.4",
+            "version_code": 7,
+            "branch": "fix/android-theme-resource-linking",
+            "source_commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871"
+          },
+          "role": "Buildkite #166 原始 APK 二进制归档",
+          "parent": "insurance/",
+          "children": [],
+          "derived_from": "Buildkite build #166",
+          "contained_in": null,
+          "indexed_by": [
+            "insurance/README.md",
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-166-manifest.json"
+          ],
+          "test_status": "ci_passed",
+          "device_test_status": "pending",
+          "crash_status": "unconfirmed",
+          "notes": "Repair rebuild after Build #164 test failure caused by unavailable getStroke call in FaarAppearanceStyleTest.kt.",
+          "archive_status": "archived",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-166-app-debug.apk",
+          "related_to": [
+            "insurance/Build-166-manifest.json"
+          ]
+        },
+        {
+          "id": "apk-build-187",
+          "path": "insurance/Build-187-app-debug.apk",
+          "filename": "Build-187-app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67642988,
+          "sha256": "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
+          "git_blob_sha": "652fcbf874247afae80a7c87153f5086789f0c20",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 187,
+            "application_version": "0.2.5",
+            "version_code": 8,
+            "branch": "feature/0.2.5-ui-permissions-chat",
+            "source_commit": "92660c3390a3655ea8e76cc92121ae3cf15daa91"
+          },
+          "role": "Buildkite #187 原始 APK 二进制归档",
+          "parent": "insurance/",
+          "children": [],
+          "derived_from": "Buildkite build #187",
+          "contained_in": null,
+          "indexed_by": [
+            "insurance/README.md",
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-187-manifest.json"
+          ],
+          "test_status": "ci_passed",
+          "device_test_status": "pending",
+          "crash_status": "unconfirmed",
+          "notes": "CI-passed 0.2.5 test candidate; archived APK digest verified; not a formal release.",
+          "archive_status": "archived",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk",
+          "related_to": [
+            "insurance/Build-187-manifest.json"
+          ]
+        },
+        {
+          "id": "apk-build-237",
+          "path": "insurance/Build-237-app-debug.apk",
+          "filename": "Build-237-app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67642988,
+          "sha256": "2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb",
+          "git_blob_sha": "db0845eb2902fa49393b314a8ce5eb53dcea78a",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 237,
+            "application_version": "0.2.5",
+            "version_code": 8,
+            "branch": "feature/0.2.5-ui-permissions-chat",
+            "source_commit": "cd9bb6478f62af520c81cfb2e750d09a5a8f4478"
+          },
+          "role": "Buildkite #237 原始 APK 二进制归档",
+          "parent": "insurance/",
+          "children": [],
+          "derived_from": "Buildkite build #237",
+          "contained_in": null,
+          "indexed_by": [
+            "insurance/README.md",
+            "release/INDEX.md",
+            "release/manifest.json",
+            "insurance/Build-237-manifest.json"
+          ],
+          "test_status": "ci_passed",
+          "device_test_status": "pending",
+          "crash_status": "unconfirmed",
+          "notes": "Latest numbered APK archive. Its historical shared Release asset ID no longer matches the current v0.2.5-test asset; use the Raw download URL.",
+          "archive_status": "archived",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-237-app-debug.apk",
+          "related_to": [
+            "insurance/Build-237-manifest.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "current-release-assets",
+      "path": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test",
+      "label": "当前共享测试 Release 资产（未作为保险目录归档）",
+      "builds": [
+        235
+      ],
+      "archive_status": "Release asset present; not mirrored to insurance/; shared tag currently identifies Build #235",
+      "files": [
+        {
+          "id": "release-v0.2.5-test-build-235",
+          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test/Android-AI-Access-0.2.5-test.apk",
+          "filename": "Android-AI-Access-0.2.5-test.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67642988,
+          "sha256": "2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d",
+          "git_blob_sha": null,
+          "source": {
+            "platform": "GitHub Release",
+            "tag": "v0.2.5-test",
+            "build_number": 235,
+            "source_commit": "6479236c80f175eefa99b13a6f6d65a0a5030a9a"
+          },
+          "role": "Current APK asset attached to shared v0.2.5-test tag; not Build #237",
+          "parent": "GitHub Release v0.2.5-test",
+          "children": [
+            "BUILD-INFO.txt",
+            "SHA256SUMS"
+          ],
+          "derived_from": "Buildkite build #235 (per Release notes)",
+          "contained_in": null,
+          "indexed_by": [
+            "release/INDEX.md",
+            "release/manifest.json"
+          ],
+          "test_status": "automated_release; device_validation_pending",
+          "archive_status": "release-asset-present; insurance-mirror-not-confirmed",
+          "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test/Android-AI-Access-0.2.5-test.apk",
+          "notes": "GitHub Release API currently returns asset ID 918890931 and digest 2519c176...; do not mistake this asset for archived Build #237."
         }
       ]
     }
