@@ -169,12 +169,14 @@ class CapabilityTaskEngineTest {
     @Test
     fun batchStopsAfterAnUnknownSideEffectOutcome() {
         val slowCapability = readCapability("test.slow").copy(access = CapabilityAccess.CONTROL)
-        val slow = Adapter(slowCapability, delayMs = 1_500L)
+        // Leave enough headroom for the initial approval probe and approval receipt
+        // before the deliberately slow side effect reaches its execution timeout.
+        val slow = Adapter(slowCapability, delayMs = 5_000L)
         val fast = Adapter(readCapability("test.fast"))
         val bus = NativeCapabilityBus().apply { registerAdapter(slow); registerAdapter(fast) }
         val first = CapabilityTask("slow-task", listOf(
-            CapabilityTaskStep("slow-step", CapabilityInvocation("test.slow", "tap"), timeoutMs = 500L)
-        ), timeoutMs = 3_000L)
+            CapabilityTaskStep("slow-step", CapabilityInvocation("test.slow", "tap"), timeoutMs = 2_000L)
+        ), timeoutMs = 8_000L)
         val second = CapabilityTask("fast-task", listOf(
             CapabilityTaskStep("fast-step", CapabilityInvocation("test.fast", "read"), timeoutMs = 500L)
         ), timeoutMs = 1_000L)
