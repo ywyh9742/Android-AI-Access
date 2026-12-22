@@ -349,6 +349,7 @@ class AiChatActivity : Activity() {
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
         root.requestApplyInsets()
+        root.post { if (!isFinishing && !isDestroyed) FaarAppearance.applyTextContrast(root, bg) }
         if (!interruptedPrompt.isNullOrBlank()) {
             input.setText(interruptedPrompt)
             addMessage("FAAR", "检测到上次请求未收到模型回复，已恢复为可编辑草稿。请先检查远端状态再决定是否手动重发：模型请求可能已计费，MCP 外部工具可能已产生副作用；FAAR 不会自动重放。附件图片需重新选择。")
