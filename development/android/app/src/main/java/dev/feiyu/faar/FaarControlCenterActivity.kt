@@ -721,10 +721,14 @@ class FaarControlCenterActivity : Activity() {
                 "由用户主动扫描、连接和采集；AI 只能分析已授权的只读快照。", btGranted) {
                 startActivity(Intent(this, BleExplorerActivity::class.java))
             }
+            entries += ConfigCatalogEntry("读取系统语音状态", "待检测",
+                "读取 Android TextToSpeech 引擎状态，不会自动播放音频。", false) { page = "settings"; render() }
             entries += ConfigCatalogEntry("安卓原生语音输出", "待检测",
                 "使用 Android TextToSpeech，并遵循系统当前音频路由。", false) { page = "settings"; render() }
-            entries += ConfigCatalogEntry("启动指定应用与打开系统设置", "待检测",
+            entries += ConfigCatalogEntry("启动指定应用", "待检测",
                 "受 AI 操作权限、高权限模式和逐次确认约束。", false) { page = "ai_permissions"; render() }
+            entries += ConfigCatalogEntry("打开受支持的系统设置", "待检测",
+                "仅开放固定白名单页面，并受 AI 操作权限和逐次确认约束。", false) { page = "ai_permissions"; render() }
         }
         section("可配置项", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。")
         foldPanel("可配置项", "统一查看配置、连接、授权和运行状态。", expanded = true) { panel ->
@@ -816,10 +820,14 @@ class FaarControlCenterActivity : Activity() {
                             PermissionState.EXPIRED -> "已过期"
                             PermissionState.UNKNOWN -> "待检测"
                         }
-                        val action: () -> Unit = when (requirement.kind) {
-                            PermissionKind.ACCESSIBILITY_SERVICE -> ({ startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
-                            PermissionKind.SESSION_CONSENT -> ({ openScreenCaptureSetup() })
-                            PermissionKind.SPECIAL_ACCESS -> ({ openAppSettings() })
+                        val action: () -> Unit = when {
+                            requirement.permissionId.contains("BLUETOOTH", true) ||
+                                requirement.permissionId.contains("ACCESS_FINE_LOCATION", true) ->
+                                ({ startActivity(Intent(this, BleExplorerActivity::class.java)) })
+                            requirement.kind == PermissionKind.ACCESSIBILITY_SERVICE ->
+                                ({ startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
+                            requirement.kind == PermissionKind.SESSION_CONSENT ->
+                                ({ openScreenCaptureSetup() })
                             else -> ({ openAppSettings() })
                         }
                         add(requirement.permissionId, AuthorizationCatalogEntry(
