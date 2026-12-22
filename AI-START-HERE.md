@@ -97,7 +97,7 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 
 ## 8. APK 安装包自动上传与归档
 
-- **默认全自动：** 只需将应用源码提交到 `main`、`fix/android-theme-resource-linking` 或 `feature/0.2.5-ui-permissions-chat`。Buildkite 完成 Python 单测、Android 单测、Lint 和 Debug APK 构建后，成功构建会自动创建独立不可变的 `v版本-test-build-构建编号` Release，上传 APK、`BUILD-INFO.txt`、`SHA256SUMS`，再将同一 APK 镜像到 `insurance/Build-NNN-app-debug.apk` 并更新 manifest；镜像提交必须基于最新目标分支 rebase，避免并发构建 push 冲突。纯文档/索引提交会跳过 Android 构建和 APK 发布；只有 Android 工程、分析桥或 Buildkite CI 配置变更才触发该流程。日常不需要手动下载、上传或重新触发归档。新增长期发布分支时，应同步把该分支加入 `config/.buildkite/pipeline.yml` 的发布分支条件；未加入的临时分支不会自动发布测试 Release。
+- **默认全自动：** Buildkite 默认执行完整验证，不需要在每次 New Build 时重复填写 `FORCE_ANDROID_BUILD=1`。流水线将 `FORCE_ANDROID_BUILD` 的默认值设为 `1`，自动运行 Python 单测、Android 单测、Lint 和 Debug APK 构建；只有明确设置 `FORCE_ANDROID_BUILD=0` 时，才恢复按变更路径过滤、允许纯文档提交跳过 Android 构建。成功构建会自动创建独立不可变的 `v版本-test-build-构建编号` Release，上传 APK、`BUILD-INFO.txt`、`SHA256SUMS`，再将同一 APK 镜像到 `insurance/Build-NNN-app-debug.apk` 并更新 manifest。日常不需要手动下载、上传或重新触发归档。新增长期发布分支时，应同步把该分支加入 `config/.buildkite/pipeline.yml` 的发布分支条件；未加入的临时分支不会自动发布测试 Release。
 - **失败不冒充成功：** 测试/构建失败时不发布；上传、摘要核验或镜像失败时 Buildkite 应失败，检查日志后再处理。Buildkite Artifact、Release asset、Git tree 普通文件是不同存储位置。禁止多个 Buildkite 构建共用可变的 `v版本-test` tag；Release 资产只能在 Build 编号、提交和 SHA-256 全部一致时幂等复用，禁止删除或替换旧附件。
 - **手动补档：** 只有历史构建、既有 Release 或自动通道异常时才用 Buildkite 的 archive-only 环境变量入口；它在 Docker/Gradle 之前退出，不重新编译。当前历史 Buildkite 下载脚本仅内置已核实的 #70、#187；Release 镜像脚本按 tag 读取既有测试 Release。所需 Secret 由 Buildkite 管理，禁止写进仓库或聊天。
 - **安装与上传分离：** 归档不等于安装，不会自动把 APK 安装到手机。APK 字节只有在 SHA-256 校验并进入 Git tree 后才算归档；同名不同摘要必须拒绝覆盖。详见 [Release 归档索引](release/INDEX.md) 与 [insurance 归档说明](insurance/README.md)。
