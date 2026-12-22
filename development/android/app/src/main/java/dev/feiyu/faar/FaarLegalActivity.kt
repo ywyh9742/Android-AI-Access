@@ -73,6 +73,7 @@ class FaarLegalActivity : Activity() {
             root.addView(button("返回设置", panel) { finish() })
             setContentView(root)
             root.requestApplyInsets()
+            root.post { if (!isFinishing && !isDestroyed) FaarAppearance.applyTextContrast(root, bg) }
             return
         }
 
@@ -132,6 +133,7 @@ class FaarLegalActivity : Activity() {
         root.addView(button("不同意并退出", panel) { finish() })
         setContentView(root)
         root.requestApplyInsets()
+        root.post { if (!isFinishing && !isDestroyed) FaarAppearance.applyTextContrast(root, bg) }
     }
 
     private var acceptButton: TextView? = null
