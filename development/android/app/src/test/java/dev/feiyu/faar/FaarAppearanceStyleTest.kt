@@ -80,7 +80,7 @@ class FaarAppearanceStyleTest {
         assertTrue(FaarAppearance.styles.first { it.id == "clay" }.family == "clay")
     }
 
-    @Test fun glassNatureAndClayRestoreMultiStopGradientDrawables() {
+    @Test fun glassNatureAndClayExposeRoundedMultiStopGradientDrawables() {
         val context = RuntimeEnvironment.getApplication()
         val gradientStyles = FaarAppearance.styles.filter { it.family in setOf("glass", "nature", "clay") }
         assertEquals(setOf("glass", "nature", "clay"), gradientStyles.map { it.family }.toSet())
@@ -91,7 +91,7 @@ class FaarAppearanceStyleTest {
                     context, style, fill, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, fill), dark
                 )
-                assertTrue("${style.id} must keep its gradient layers", drawable is android.graphics.drawable.LayerDrawable)
+                assertTrue("${style.id} must expose a clip-compatible rounded outline", drawable is android.graphics.drawable.GradientDrawable)
                 val stops = FaarAppearance.drawableSurfaceColors(drawable, fill)
                 assertTrue("${style.id} must expose more than one rendered color stop", stops.size > 1)
             }
@@ -204,8 +204,7 @@ class FaarAppearanceStyleTest {
                     context, style, surface, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, surface), dark
                 )
-                assertTrue(drawable is android.graphics.drawable.GradientDrawable ||
-                    drawable is android.graphics.drawable.LayerDrawable)
+                assertTrue(drawable is android.graphics.drawable.GradientDrawable)
                 val width = FaarAppearance.cardStrokeWidthPx(context)
                 val color = FaarAppearance.cardEdgeColor(surface, dark)
                 assertTrue("Card outline should remain a hairline", width <=
@@ -226,8 +225,7 @@ class FaarAppearanceStyleTest {
                     FaarAppearance.accentFor(style, dark, surface), dark
                 )
                 assertTrue("${style.id} must use native Android drawables in dark=$dark",
-                    drawable is android.graphics.drawable.GradientDrawable ||
-                        drawable is android.graphics.drawable.LayerDrawable)
+                    drawable is android.graphics.drawable.GradientDrawable)
                 val label = TextView(context).apply {
                     setTextColor(android.graphics.Color.WHITE)
                     background = drawable
