@@ -8,7 +8,11 @@
     "build_id": "01a29974-fdb9-4d64-ad8c-09d1287910f8",
     "branch": "fix/android-theme-resource-linking",
     "commit": "d68e84831906c5933dd006dfeea279b74e01bfcc",
-    "original_filename": "app-debug.apk"
+    "original_filename": "app-debug.apk",
+    "source_snapshot": "release/source-code/test-version/build-138/development/android/",
+    "source_snapshot_file_count": 103,
+    "source_snapshot_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc",
+    "source_snapshot_status": "archived_exact_git_tree"
   },
   "release": {
     "tag": "v0.2.3-test",
