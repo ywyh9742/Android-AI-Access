@@ -47,4 +47,45 @@ class ChatHistoryStoreTest {
         assertEquals("small", ChatHistoryStore.load(context).getJSONObject(0).getString("content"))
         ChatHistoryStore.clear(context)
     }
+    @Test
+    fun conversationsCanBeCreatedSwitchedAndDeletedIndependently() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ChatHistoryStore.clear(context)
+        val firstId = ChatHistoryStore.newConversation(context)
+        val first = JSONArray().put(JSONObject().put("role", "user").put("content", "first conversation"))
+        assertTrue(firstId.isNotBlank())
+        assertTrue(ChatHistoryStore.saveConversation(context, firstId, first))
+
+        val secondId = ChatHistoryStore.newConversation(context)
+        val second = JSONArray().put(JSONObject().put("role", "user").put("content", "second conversation"))
+        assertTrue(secondId.isNotBlank())
+        assertTrue(ChatHistoryStore.saveConversation(context, secondId, second))
+        assertEquals(secondId, ChatHistoryStore.activeConversationId(context))
+        assertEquals("first conversation", ChatHistoryStore.loadConversation(context, firstId)
+            .getJSONObject(0).getString("content"))
+        assertEquals("second conversation", ChatHistoryStore.loadConversation(context, secondId)
+            .getJSONObject(0).getString("content"))
+        assertEquals(2, ChatHistoryStore.listConversations(context).size)
+
+        assertTrue(ChatHistoryStore.deleteConversation(context, firstId))
+        assertEquals(1, ChatHistoryStore.listConversations(context).size)
+        assertEquals(secondId, ChatHistoryStore.activeConversationId(context))
+        ChatHistoryStore.clear(context)
+    }
+
+    @Test
+    fun encryptedPayloadContainsNoPlainConversationText() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ChatHistoryStore.clear(context)
+        val id = ChatHistoryStore.newConversation(context)
+        assertTrue(ChatHistoryStore.saveConversation(context, id,
+            JSONArray().put(JSONObject().put("role", "user").put("content", "secret conversation title"))))
+        val payload = context.getSharedPreferences("faar_encrypted_chat_history", android.content.Context.MODE_PRIVATE)
+            .getString("payload", "").orEmpty()
+        assertFalse(payload.contains("secret conversation title"))
+        assertEquals("secret conversation title",
+            ChatHistoryStore.loadConversation(context, id).getJSONObject(0).getString("content"))
+        ChatHistoryStore.clear(context)
+    }
+
 }
