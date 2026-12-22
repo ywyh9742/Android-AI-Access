@@ -137,7 +137,18 @@ data={
   "download_url":f"https://github.com/{repo}/releases/download/{tag}/"+name,
   "raw_download_url":f"https://github.com/{repo}/raw/"+branch+"/"+repo_path
 }
-with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\n")
+gradle=open("development/android/app/build.gradle.kts",encoding="utf-8").read()
+version_name=re.search(r'versionName\\s*=\\s*"([^"]+)"',gradle)
+version_code=re.search(r'versionCode\\s*=\\s*(\\d+)',gradle)
+if not version_name or not version_code:
+    raise SystemExit("Unable to determine Android application version from build.gradle.kts")
+data["source"]["application_version"]=version_name.group(1)
+data["source"]["version_code"]=int(version_code.group(1))
+data["application"]={"version_name":version_name.group(1),"version_code":int(version_code.group(1))}
+data["catalog_visibility"]=True
+data["artifact_kind"]="installable_apk"
+data["release_channel"]="test"
+with open(path,"w") as f: json.dump(data,f,ensure_ascii=False,indent=2); f.write("\\n")
 PY
 
 git config user.name "github-actions[bot]"
