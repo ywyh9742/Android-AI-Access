@@ -66,3 +66,5 @@
 
 
 - **2026-12-22｜隔离 Android 构建与 Release 发布失败域** — Buildkite #414 已证明 Gradle、单测、Lint、APK 打包和 Artifact 上传成功，失败仅发生在 EXIT trap 中获取 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`。调整 `config/.buildkite/pipeline.yml`：Android validation step 只负责构建、上传 APK/摘要/元数据，并在产物上传成功后写入 build metadata；新增依赖 validation 的独立发布 step，先检查 Secret 对当前 job 是否可见，再下载并发布同一组 Artifact，最后镜像到 `insurance/`。Secret 不可见时仅发布 step 失败，构建与 Artifact 保持独立成功；未输出 Secret 值。归档/历史镜像早退入口保持原样。最终流水线提交：`5bdf1933144a76671ab9eeb3f758f98371cc8d89`（期间修正了 step 缩进和 shell 延迟展开）。**待 Buildkite 新 Build 验证**：step 依赖与条件表达式、metadata 跨 step 读取、Artifact 下载路径、发布/镜像成功；此改动不等于 Secret 权限已修复，也未重新触发或重跑 #414。未改 Android 源码、APK、版本号；未删除或覆盖任何历史文件。
+
+- **2026-12-22｜补充 Buildkite 强制完整构建开关** — 针对文档提交导致变更检测跳过 Android 构建的问题，在 `config/.buildkite/pipeline.yml` 增加 `FORCE_ANDROID_BUILD=1` 覆盖项；默认仍按 Android/分析桥/CI 路径变更检测，只有显式设置为 `1` 才无视路径并执行完整单测、Lint、APK 构建。此次 CI 文件提交本身属于 `config/.buildkite/`，应触发一次完整验证。流水线提交：`6be937c38aeeaa802e3818de6ac2b276dd2ee6ac`，随后修正 shell 转义的提交：`c15c4d4a54ef688158e6c8586bfb21d81781c807`。尚待 Buildkite 实际运行结果；未修改 Android 运行代码，未删除/覆盖项目文件。
