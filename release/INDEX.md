@@ -1,5 +1,7 @@
 # Release 与 APK 归档总索引
 
+- **所有已归档安装包总目录：** [APK 自动归档目录](../insurance/APK-CATALOG.md) · [机器可读 JSON](../insurance/APK-CATALOG.json)
+
 > 本页是版本、安装包下载和来源追溯的唯一权威入口。APK 本体在 insurance/；源码快照在 release/source-code/；Buildkite 查询记录不等于 APK 文件。
 
 ## 当前可下载版本
