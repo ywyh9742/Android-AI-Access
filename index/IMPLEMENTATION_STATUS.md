@@ -587,3 +587,13 @@ Reuse decisions:
 - APK size: 67,708,528 bytes; SHA-256: c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156.
 - [Release](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.7-test-build-627) · [Raw APK](https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-627-app-debug.apk) · [manifest](../insurance/Build-627-manifest.json).
 - Device installation/startup acceptance remains pending.
+
+
+## Buildkite Release-only APK 镜像归档：Build #628 已验证（2026-12-23）
+
+- Build #628：Passed，44 秒；分支 `feature/0.2.7-field-fixes`；使用 `ARCHIVE_EXISTING_RELEASE_TAG=v0.2.7-test-build-627` 对既有 Release 做 archive-only 镜像。
+- 源 APK：Build #627，版本 0.2.7 / versionCode 10，源提交 `9e8e40501d20230282923ca13cebfdb81384ee46`。
+- 归档提交：`d19227d2`；文件 `insurance/Build-627-app-debug.apk` 与 `insurance/Build-627-manifest.json` 已推送并远程复核。
+- APK 大小 67,708,528 bytes；SHA-256 `c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156`；APK catalog 已生成 8 条记录。
+- 已在 [insurance/README.md](../insurance/README.md) 固化下一次可直接复用的完整操作：只设置 `ARCHIVE_EXISTING_RELEASE_TAG=v版本-test-build-构建编号`，不要混用 `ARCHIVE_EXISTING_BUILDKITE_BUILDS`、`MIRROR_EXISTING_RELEASE_TAG`、`FORCE_ANDROID_BUILD`；检查 Release 三件套、Restricted Secret 分支/Pipeline 权限、日志与远程 SHA-256。
+- 这是 Release-only 镜像，不重新编译，不产生 Build #628 APK；实机安装/启动与功能验收仍待完成。
