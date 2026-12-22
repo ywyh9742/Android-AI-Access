@@ -2,6 +2,14 @@
 
 ## Historical APK archive completion (2026-12-22)
 
+### 后续 APK 上传/归档操作规则
+
+- 日常新增 APK 走 Buildkite 自动通道：推送到已接入的三个分支，CI 完整通过后自动发布测试 Release，并镜像到 `insurance/Build-NNN-app-debug.apk`；不要求用户手动上传。
+- 仅对历史构建或异常情况使用 archive-only 环境变量：`ARCHIVE_EXISTING_RELEASE_TAG` 镜像既有测试 Release；`ARCHIVE_EXISTING_BUILDKITE_BUILDS` 读取已登记的历史 Buildkite Artifact。历史 Artifact 脚本当前只内置 #70、#187。
+- 上传/镜像必须验证来源元数据与 SHA-256，更新 manifest 并确认 Git tree 文件存在；不覆盖摘要不同的同名文件。归档与安装分离。
+- 流程入口：[AI-START-HERE.md 第 8 节](../AI-START-HERE.md)、[Release 归档索引](../release/INDEX.md)、[insurance 归档说明](../insurance/README.md)。
+
+
 - Buildkite #220 **Passed in 29 seconds** and completed the archive-only path; Docker/Gradle were skipped. Build #70 was downloaded from its original Buildkite artifacts and passed SHA-256 checks against the recorded digest, BUILD-INFO and SHA256SUMS before being committed as `insurance/Build-070-app-debug.apk` (67,610,240 bytes; SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`).
 - Existing GitHub Release `v0.2.3-test` (#138) was mirrored without rebuilding as `insurance/Build-138-app-debug.apk` (67,626,608 bytes; SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`).
 - Together with previously archived #187, all three APKs and manifests are present on `feature/0.2.5-ui-permissions-chat`. Git tree verification confirmed exact paths, byte sizes and blob SHAs: #70 `1c244821e8a5958111a71722977c8f45441184f2`; #138 `07ab1c1633f2bd1f0e6315b36446b94c23f79bf6`; #187 `652fcbf874247afae80a7c87153f5086789f0c20`. All three manifests report `mirror_status: archived`.
