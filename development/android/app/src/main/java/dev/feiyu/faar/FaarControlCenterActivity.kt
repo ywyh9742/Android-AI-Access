@@ -456,6 +456,8 @@ class FaarControlCenterActivity : Activity() {
         panel.addView(effortPicker)
         fun supportsStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
             "openai" -> choice.modelId.matches(Regex("(?i)^(o[134]|gpt-5).*"))
+            "deepseek" -> choice.modelId.contains("reasoner", true) ||
+                choice.modelId.contains("flash", true) || choice.modelId.contains("v4", true)
             "anthropic" -> choice.modelId.contains("claude-3-7", true) ||
                 choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true)
             "gemini" -> choice.modelId.contains("2.5", true) || choice.modelId.contains("3", true)
