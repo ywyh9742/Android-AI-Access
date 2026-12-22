@@ -17,7 +17,7 @@ Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，
 
 ## 特别注意：v0.2.5-test Release 资产与 Build #237 不一致
 
-GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test) 当前 APK 附件的 Release 说明指向 Build #235，asset ID 为 918890931，SHA-256 为 2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d。它不是 Build #237。Build #237 的 SHA-256 为 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。请使用上表 #237 Raw 下载链接。Build #235 当前只确认存在于 Release 附件，尚未登记为 insurance 二进制归档。
+GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test) 会被不同构建反复覆盖。最近一次核验（2026-12-22T01:34:53Z）当前 APK 附件指向 Build #244，asset ID 918901477，SHA-256 535b14895e46ed0699a491170ec15bc8ce7b9043024e292efa9c2a2af627df3c；此前同一 tag 曾指向 Build #235（asset 918890931，SHA-256 2519c176...）。两者都不是 Build #237。Build #237 的 SHA-256 为 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。请使用上表 #237 Raw 下载链接。Build #244 目前只确认存在于 Release 附件，尚未登记为 insurance 二进制归档。
 
 ## 下载规则
 
@@ -28,7 +28,7 @@ GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-A
 
 ## 自动归档规则
 
-1. Buildkite 完整通过 Python 单测、Android 单测、Lint 和 Debug APK 组装。
+1. 仅当提交涉及 development/android/、tools/android-analysis/ 或 config/.buildkite/ 时才运行 Android 构建；纯文档/索引提交跳过 APK 构建和发布。相关提交必须完整通过 Python 单测、Android 单测、Lint 和 Debug APK 组装。
 2. 自动发布 APK、BUILD-INFO.txt、SHA256SUMS 到该 Build 专属、不可变的 GitHub test Release。
 3. 镜像脚本实际下载 Release 资产，核对 APK、BUILD-INFO 和 SHA256SUMS 的 SHA-256。
 4. 将同一 APK 写入 insurance/Build-NNN-app-debug.apk，生成 manifest，并提交 Git。
