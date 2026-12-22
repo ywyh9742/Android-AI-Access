@@ -1,3 +1,4 @@
+- **2026-12-22｜重排正式版/测试版登记并归位版本证据** — `release/INDEX.md` 改为正式版、测试版双栏登记：Build #12 单列为历史正式版待核实；#14/#18/#21/#70/#138/#166/#187/#237 逐条归入测试版，下载入口与验收状态放在对应 Build 行；#248–#263 Release-only 维护附件仍独立放在维护构建章节，不混入应用版本。未删除历史记录或文件。
 - **2026-12-22｜修复 APK 发布闭环中的摘要变量缺失并加强远端归档验收** — 复核发布脚本发现 `set -u` 模式下使用了尚未赋值的 `APK_SHA256`，会使 Release 创建阶段提前失败；现从实际 APK 计算摘要，并与 pipeline 写入的 `BUILD-INFO.txt` 摘要比对后才允许发布。同步修正镜像 manifest：Release 下载地址指向该 Build 专属 Release asset，备用地址采用 GitHub `/raw/` 入口；镜像 push 后重新 fetch 目标分支，核对远端 APK 与 manifest SHA-256 一致才返回成功。仅改 `config/.buildkite/publish-github-release.sh`、`config/.buildkite/mirror-github-release-apk.sh`；未改 Android 源码、APK 或功能。Buildkite #351 已触发，当前状态 pending；完整发布—镜像闭环仍须等待该构建完成并检查 Release asset、`insurance/` 文件和 manifest。
 
 
