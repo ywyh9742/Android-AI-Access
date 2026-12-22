@@ -449,12 +449,12 @@ class AiChatActivity : Activity() {
         }
         header.addView(close)
         popupContent.addView(header)
-        lateinit var popup: PopupWindow
+        var popup: PopupWindow? = null
         val create = Button(this).apply {
             text = "＋ 新建对话"; isAllCaps = false
             setTextColor(FaarAppearance.contentColorFor(accent))
             backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
-            setOnClickListener { popup.dismiss(); confirmNewConversation() }
+            setOnClickListener { popup?.dismiss(); confirmNewConversation() }
         }
         popupContent.addView(create, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8); bottomMargin = dp(8) })
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -465,7 +465,7 @@ class AiChatActivity : Activity() {
             isOutsideTouchable = true
             elevation = dp(16).toFloat()
         }
-        close.setOnClickListener { popup.dismiss() }
+        close.setOnClickListener { popup?.dismiss() }
         val conversations = ChatHistoryStore.listConversations(this)
         if (conversations.isEmpty()) {
             list.addView(text("还没有保存的历史对话。", 13f, muted))
@@ -483,11 +483,11 @@ class AiChatActivity : Activity() {
                 text = if (item.id == activeConversationId) "当前对话" else "打开"
                 isAllCaps = false
                 isEnabled = item.id != activeConversationId
-                setOnClickListener { popup.dismiss(); switchConversation(item.id) }
+                setOnClickListener { popup?.dismiss(); switchConversation(item.id) }
             }
             val delete = Button(this).apply {
                 text = "删除"; isAllCaps = false
-                setOnClickListener { confirmDeleteConversation(item.id, item.title, popup) }
+                setOnClickListener { confirmDeleteConversation(item.id, item.title, popup!!) }
             }
             actions.addView(open)
             actions.addView(delete)
@@ -495,7 +495,7 @@ class AiChatActivity : Activity() {
             list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
         }
         val gravity = edge or Gravity.TOP
-        popup.showAtLocation(window.decorView, gravity, 0, 0)
+        popup?.showAtLocation(window.decorView, gravity, 0, 0)
     }
 
     private fun switchConversation(id: String) {
