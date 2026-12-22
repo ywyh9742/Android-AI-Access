@@ -332,7 +332,7 @@ object FaarAppearance {
         // Return the rounded GradientDrawable itself. Wrapping it in a LayerDrawable
         // removes a reliable convex outline on several Android releases, so
         // View.clipToOutline silently stops clipping child artwork to card corners.
-        surfaceDrawable
+        return surfaceDrawable
     }
 
     fun dialogContext(activity: Activity): Context {
