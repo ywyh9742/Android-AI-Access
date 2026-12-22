@@ -437,7 +437,7 @@ Reuse decisions:
 
 - APK 总目录入口已存在于 `release/INDEX.md`、`insurance/README.md`；`insurance/APK-CATALOG.md` 与 `insurance/APK-CATALOG.json` 当前登记六个已归档 APK（#21/#70/#138/#166/#187/#237）。
 - 本次核对发现目录生成器原先仅从逐版本 manifest 的嵌套 `source` 读取来源提交，无法识别 #21 manifest 的顶层 `source_commit`；现已补充兼容读取。
-- 目录生成器现检查对应 APK 文件是否实际存在，避免仅有 manifest 时误标为已归档。此逻辑已提交，但尚未在 Buildkite 归档任务中运行；当前 Markdown/JSON 总目录尚待下一次生成同步。
-- 历史状态：#12 APK/版本/来源待核实；#14 有维修源码快照但 APK 未找到；#18 有自动化测试记录但 APK 未找到；#21 APK 已归档但原 pipeline 与 source commit 仍需补证；#248–#263 为 Release-only 维护构建，不作为新应用版本；#351 单测失败且没有 APK。
+- 目录生成器现检查对应 APK 文件是否实际存在，避免仅有 manifest 时误标为已归档。此逻辑已提交，但尚未在 Buildkite 归档任务中运行；Markdown/JSON 总目录的字段结构已与生成器对齐；尚未在 Buildkite 归档任务中实际运行生成器验证。
+- 历史状态：#12 APK/版本/来源待核实；#14 有维修源码快照但 APK 未找到；#18 有自动化测试记录但 APK 未找到；#21 APK 已归档但原 pipeline slug 已由 release manifest 证实；source commit 仍需从旧 Buildkite Build 记录补证；#248–#263 为 Release-only 维护构建，不作为新应用版本；#351 单测失败且没有 APK。
 - 历史补档脚本目前仍仅支持 #70/#187 的固定 Artifact ID；#21 使用旧 pipeline slug，#12/#14/#18 的 pipeline/job/artifact 证据仍需确认。不得在未取得 API 查询结果前将它们写成已补档。
 - 本轮未改 Android 应用源码、测试、UI、功能或 APK；未删除、覆盖任何文件。
