@@ -11,9 +11,9 @@ if [[ ! -s "$APK" || ! -s "$BUILD_INFO" ]]; then
   echo "Release skipped: APK or build metadata is missing." >&2
   exit 1
 fi
-: "\${BUILDKITE_BUILD_NUMBER:?BUILDKITE_BUILD_NUMBER is required}"
-: "\${BUILDKITE_COMMIT:?BUILDKITE_COMMIT is required}"
-: "\${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}"
+: "${BUILDKITE_BUILD_NUMBER:?BUILDKITE_BUILD_NUMBER is required}"
+: "${BUILDKITE_COMMIT:?BUILDKITE_COMMIT is required}"
+: "${BUILDKITE_BRANCH:?BUILDKITE_BRANCH is required}"
 
 VERSION="$(grep -m1 'versionName' "$VERSION_FILE" | cut -d '"' -f 2)"
 VERSION_CODE="$(grep -m1 'versionCode' "$VERSION_FILE" | sed 's/[^0-9]//g')"
@@ -27,8 +27,8 @@ if (( VERSION_CODE < 6 )); then
 fi
 
 # A unique immutable tag and asset name for every Buildkite build.
-TAG="v\${VERSION}-test-build-\${BUILDKITE_BUILD_NUMBER}"
-APK_NAME="Android-AI-Access-\${VERSION}-test-build-\${BUILDKITE_BUILD_NUMBER}.apk"
+TAG="v${VERSION}-test-build-${BUILDKITE_BUILD_NUMBER}"
+APK_NAME="Android-AI-Access-${VERSION}-test-build-${BUILDKITE_BUILD_NUMBER}.apk"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
@@ -46,19 +46,19 @@ if [[ -z "$TOKEN" ]]; then
 fi
 auth_args=(-H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
 release_json="$TMP_DIR/release.json"
-status="$(curl -sS -o "$release_json" -w '%{http_code}' "\${API}/repos/\${REPO}/releases/tags/\${TAG}" "\${auth_args[@]}")"
+status="$(curl -sS -o "$release_json" -w '%{http_code}' "${API}/repos/${REPO}/releases/tags/${TAG}" "${auth_args[@]}")"
 
 if [[ "$status" == "404" ]]; then
   python3 - "$TMP_DIR/release-create.json" "$VERSION" "$TAG" "$BUILDKITE_BUILD_NUMBER" "$BUILDKITE_COMMIT" "$BUILDKITE_BRANCH" <<'PY'
 import json,sys
 path,version,tag,build,commit,branch=sys.argv[1:]
-body=(f"Android-AI-Access {version} immutable test build.\\n\\n"
-      f"- Buildkite build: #{build}\\n- Commit: {commit}\\n"
-      f"- Branch: {branch}\\n"
+body=(f"Android-AI-Access {version} immutable test build.\n\n"
+      f"- Buildkite build: #{build}\n- Commit: {commit}\n"
+      f"- Branch: {branch}\n"
       "- Automated test build; device installation and startup validation may still be pending.")
 json.dump({"tag_name":tag,"target_commitish":commit,"name":f"Android-AI-Access {version} 测试构建 #{build}","body":body,"draft":False,"prerelease":True},open(path,"w"),ensure_ascii=False)
 PY
-  curl -fsS -X POST "\${API}/repos/\${REPO}/releases" "\${auth_args[@]}" -H "Content-Type: application/json" --data-binary "@$TMP_DIR/release-create.json" -o "$release_json"
+  curl -fsS -X POST "${API}/repos/${REPO}/releases" "${auth_args[@]}" -H "Content-Type: application/json" --data-binary "@$TMP_DIR/release-create.json" -o "$release_json"
 elif [[ "$status" == "200" ]]; then
   # Safe retry: reuse only the exact same Buildkite build and commit.
   python3 - "$release_json" "$TAG" "$BUILDKITE_BUILD_NUMBER" "$BUILDKITE_COMMIT" <<'PY'
@@ -77,7 +77,7 @@ fi
 
 RELEASE_ID="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$release_json")"
 assets_json="$TMP_DIR/assets.json"
-curl -fsS "\${API}/repos/\${REPO}/releases/\${RELEASE_ID}/assets?per_page=100" "\${auth_args[@]}" -o "$assets_json"
+curl -fsS "${API}/repos/${REPO}/releases/${RELEASE_ID}/assets?per_page=100" "${auth_args[@]}" -o "$assets_json"
 
 # Upload only missing assets. Existing assets must match exact local bytes; never delete/replace.
 for file in "$APK_NAME" SHA256SUMS BUILD-INFO.txt; do
@@ -100,9 +100,9 @@ else:
 PY
 )"
   if [[ "$existing" == "missing" ]]; then
-    curl -fsS -X POST "https://uploads.github.com/repos/\${REPO}/releases/\${RELEASE_ID}/assets?name=\${file}" "\${auth_args[@]}" -H "Content-Type: application/octet-stream" --data-binary "@$TMP_DIR/$file" >/dev/null
+    curl -fsS -X POST "https://uploads.github.com/repos/${REPO}/releases/${RELEASE_ID}/assets?name=${file}" "${auth_args[@]}" -H "Content-Type: application/octet-stream" --data-binary "@$TMP_DIR/$file" >/dev/null
   fi
-  curl -fsS "\${API}/repos/\${REPO}/releases/\${RELEASE_ID}/assets?per_page=100" "\${auth_args[@]}" -o "$assets_json"
+  curl -fsS "${API}/repos/${REPO}/releases/${RELEASE_ID}/assets?per_page=100" "${auth_args[@]}" -o "$assets_json"
 done
 
 # Final delivery gate: all uploaded assets must match local size and SHA-256.
@@ -121,4 +121,4 @@ for name in (apk_name,"SHA256SUMS","BUILD-INFO.txt"):
         raise SystemExit(f"GitHub asset verification failed for {name}")
 PY
 
-echo "Published immutable test APK: https://github.com/\${REPO}/releases/download/\${TAG}/\${APK_NAME}"
+echo "Published immutable test APK: https://github.com/${REPO}/releases/download/${TAG}/${APK_NAME}"
