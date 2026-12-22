@@ -110,7 +110,7 @@ class AiChatActivity : Activity() {
         back.minimumHeight = dp(48)
         header.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        heading.addView(text("FAAR 智能助手", 19f, primary, true))
+        heading.addView(text("当前连接的 AI", 19f, primary, true))
         heading.addView(text("ANDROID AGENT RUNTIME", 9f, muted, true))
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         val newChat = TextView(this).apply {
@@ -177,9 +177,7 @@ class AiChatActivity : Activity() {
                 "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             })
         modelCard.addView(providerSelect)
-        root.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply {
-            leftMargin = gutter; rightMargin = gutter; bottomMargin = dp(5)
-        })
+        // The active model selector stays beside the composer, where it is immediately discoverable.
 
         messageScroll = ScrollView(this).apply {
             isFillViewport = true
@@ -209,7 +207,7 @@ class AiChatActivity : Activity() {
             setPadding(dp(8), dp(5), dp(6), dp(5))
         }
         input = EditText(this).apply {
-            hint = "向 FAAR 描述你想了解或完成的事…"
+            hint = "向当前连接的 AI 描述你的想法…"
             textSize = 14f
             setTextColor(primary)
             setHintTextColor(muted)
@@ -246,6 +244,7 @@ class AiChatActivity : Activity() {
             setOnClickListener { sendMessage() }
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) })
+        composerShell.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         composerShell.addView(composer)
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
