@@ -34,15 +34,15 @@
 - 普通构建现使用每个 Build 专属的不可变 tag：v版本-test-build-构建编号。发布脚本不再删除/替换旧 Release 附件；同一构建重试只有在 Build 编号、提交、文件大小和 SHA-256 完全一致时才可幂等复用。
 - 镜像前核对 Release tag、Buildkite 编号、源码提交、分支和 APK SHA-256；镜像后要求 Raw 下载入口、Git tree APK 与 manifest 一致。
 - 纯文档/索引提交跳过 Android 构建和 APK 发布；只有 development/android/、tools/android-analysis/、config/.buildkite/ 变更进入 Android pipeline。
-- Build #248–#256、#258 是该过滤规则生效前由 CI/归档维护提交触发的 Release-only APK，均未在 insurance/ 找到对应二进制；它们不是新应用源码版本。其历史 pipeline 镜像命令使用单美元变量，可能在 Buildkite 处理时提前展开，导致镜像 tag 与发布 tag 不一致；旧任务日志未读取，精确失败信息待核实。现已改为双美元延迟 shell 展开，并增加镜像身份校验。Release 资产与摘要已登记在 release/manifest.json。
-- 独立 tag 发布已实际生成 Build #248–#258 的 Release assets；但修正后的镜像变量展开、镜像身份校验和 docs-only 跳过规则，尚待后续相关 Buildkite 运行验证。
+- Build #248–#256、#258–#263 是该过滤规则生效前由 CI/归档维护提交触发的 Release-only APK，均未在 insurance/ 找到对应二进制；它们不是新应用源码版本。其中 #248–#261 的历史 pipeline 镜像命令使用单美元变量，可能提前展开导致 tag 不一致；#262–#263 已改为双美元，但镜像脚本当时仍从旧 checkout 直接 push，并发构建可能导致 non-fast-forward。旧任务日志未读取，精确失败信息待核实。现已增加 fetch/rebase/最多五次 push 重试，并保留身份校验。Release 资产与摘要已登记在 release/manifest.json。
+- 独立 tag 发布已实际生成 Build #248–#256、#258–#263 的 Release assets；但修正后的镜像变量展开、镜像身份校验和 docs-only 跳过规则，尚待后续相关 Buildkite 运行验证。
 
 ## Current 0.2.5 validation
 
 - Build #237：0.2.5 / versionCode 8，APK 已归档于 insurance/Build-237-app-debug.apk；设备安装/启动验收待确认。
 - Build #187：较早的 0.2.5 / code 8 APK，也已归档；与 #237 摘要不同。
 - 共享 tag v0.2.5-test 最近一次核验指向 Build #244（由文档索引提交触发），不是 Build #237；不要把该共享 tag 当作 Build #237 下载入口。
-- Build #248–#256、#258 为维护提交触发的 Release-only APK，没有进入 insurance/；不计入已归档应用版本。
+- Build #248–#256、#258–#263 为维护提交触发的 Release-only APK，没有进入 insurance/；不计入已归档应用版本。
 
 ## 实机反馈修复进展（2026-12-21）
 
