@@ -1,0 +1,34 @@
+{
+  "archive": "Build #600",
+  "repository": "ywyh9742/Android-AI-Access",
+  "source": {
+    "provider": "Buildkite",
+    "pipeline": "android-ai-access",
+    "build_number": 600,
+    "branch": "feature/0.2.7-field-fixes",
+    "commit": "453895aa3a0bf5e9513c3052a3fe94eca184d6f4",
+    "original_filename": "app-debug.apk",
+    "application_version": "0.2.7",
+    "version_code": 10
+  },
+  "release": {
+    "tag": null,
+    "url": "https://buildkite.com/ywyh9742/android-ai-access/builds/600",
+    "asset_id": null
+  },
+  "file": {
+    "filename": "Build-600-app-debug.apk",
+    "repository_path": "insurance/Build-600-app-debug.apk",
+    "planned_repository_path": "insurance/Build-600-app-debug.apk",
+    "sha256": "8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b",
+    "mirror_status": "pending_artifact_archive"
+  },
+  "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk",
+  "raw_download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk",
+  "catalog_visibility": true,
+  "artifact_kind": "installable_apk",
+  "release_channel": "test",
+  "verification": {
+    "sha256_match_buildkite_display": "pending_download"
+  }
+}
