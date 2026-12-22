@@ -218,6 +218,10 @@
 - `index/PRODUCT_VISION.md` — 产品定位、目标用户、设计原则和规划。
 - `index/README.md` — 当前索引总入口。
 
+### index/history/work-logs
+
+- `index/history/work-logs/2026.md` — 从根目录 WORK-LOG.md 转存的较早 2026 年记录；根目录仅保留最近 20 条。
+
 ### index/history/docs
 
 - `index/history/docs/CONFIGURATION-INDEX.md` — 历史配置索引；用于配置入口追溯，路径须以当前 main 为准。
