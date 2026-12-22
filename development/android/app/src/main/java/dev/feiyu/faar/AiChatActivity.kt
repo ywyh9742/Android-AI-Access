@@ -1070,15 +1070,14 @@ class AiChatActivity : Activity() {
         gemini: Boolean,
         strength: String
     ) {
-        if (strength == "standard") return
-        val budget = when (strength) { "enhanced" -> 4096; "deep" -> 8192; else -> return }
+        val budget = when (strength) { "standard" -> 1024; "enhanced" -> 4096; "deep" -> 8192; else -> return }
         when {
-            anthropic && (model.contains("claude-3-7", true) ||
+            anthropic && strength != "standard" && (model.contains("claude-3-7", true) ||
                 model.contains("claude-sonnet-4", true) || model.contains("claude-opus-4", true)) -> {
                 body.put("thinking", JSONObject().put("type", "enabled").put("budget_tokens", budget))
                 body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 1024))
             }
-            gemini && (model.contains("2.5", true) || model.contains("3", true)) -> {
+            gemini && strength != "standard" && (model.contains("2.5", true) || model.contains("3", true)) -> {
                 val config = body.optJSONObject("generationConfig") ?: JSONObject()
                 config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
                 config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
@@ -1087,7 +1086,11 @@ class AiChatActivity : Activity() {
             providerId == "openai" && model.matches(Regex("(?i)^(o[134]|gpt-5).*")) -> {
                 body.remove("max_tokens")
                 body.put("max_completion_tokens", maxOf(body.optInt("max_completion_tokens", 4096), budget + 1024))
-                body.put("reasoning_effort", if (strength == "enhanced") "medium" else "high")
+                body.put("reasoning_effort", when (strength) {
+                    "standard" -> "low"
+                    "enhanced" -> "medium"
+                    else -> "high"
+                })
             }
         }
     }
