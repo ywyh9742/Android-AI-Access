@@ -143,10 +143,57 @@ git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add "$APK_PATH" "$MANIFEST_PATH"
 if git diff --cached --quiet; then
-  echo "APK already mirrored with matching bytes; no commit needed."
+  echo "APK already mirrored with matching bytes in this checkout; no commit needed."
   exit 0
 fi
 git commit -m "archive: mirror Build #${BUILD_NUMBER} APK [skip ci]"
+
 AUTH="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
-git -c "http.extraheader=AUTHORIZATION: basic $AUTH" push origin "HEAD:refs/heads/$TARGET_BRANCH"
-echo "Mirrored $APK_PATH (SHA-256 $ACTUAL) without rebuilding."
+ARCHIVE_COMMIT="$(git rev-parse HEAD)"
+PUSHED=0
+
+# Multiple Buildkite builds can finish concurrently on the same branch.
+# Rebase this single-file archive commit onto the latest target branch before pushing.
+for attempt in 1 2 3 4 5; do
+  git -c "http.extraheader=AUTHORIZATION: basic $AUTH" fetch origin "+refs/heads/${TARGET_BRANCH}:refs/remotes/origin/${TARGET_BRANCH}"
+  REMOTE_REF="refs/remotes/origin/${TARGET_BRANCH}"
+
+  if git cat-file -e "${REMOTE_REF}:${APK_PATH}" 2>/dev/null; then
+    REMOTE_DIGEST="$(git show "${REMOTE_REF}:${APK_PATH}" | sha256sum | cut -d ' ' -f 1)"
+    [[ "$REMOTE_DIGEST" == "$ACTUAL" ]] || {
+      echo "$APK_PATH already exists on target branch with a different digest; refusing to overwrite." >&2
+      exit 1
+    }
+    git cat-file -e "${REMOTE_REF}:${MANIFEST_PATH}" || {
+      echo "APK exists on target branch but its manifest is missing; refusing to claim success." >&2
+      exit 1
+    }
+    REMOTE_MANIFEST_DIGEST="$(git show "${REMOTE_REF}:${MANIFEST_PATH}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["file"]["sha256"])')"
+    [[ "$REMOTE_MANIFEST_DIGEST" == "$ACTUAL" ]] || {
+      echo "Existing manifest digest differs from the APK; refusing to claim success." >&2
+      exit 1
+    }
+    echo "APK and matching manifest already exist on target branch."
+    exit 0
+  fi
+
+  git reset --hard "$ARCHIVE_COMMIT"
+  if ! git rebase "$REMOTE_REF"; then
+    git rebase --abort || true
+    echo "Unable to rebase APK archive commit onto $TARGET_BRANCH; refusing to force-push." >&2
+    exit 1
+  fi
+
+  if git -c "http.extraheader=AUTHORIZATION: basic $AUTH" push origin "HEAD:refs/heads/${TARGET_BRANCH}"; then
+    PUSHED=1
+    break
+  fi
+  echo "Target branch advanced during push attempt $attempt; fetching and rebasing again." >&2
+done
+
+if [[ "$PUSHED" -ne 1 ]]; then
+  echo "Unable to push APK archive after five branch-update retries." >&2
+  exit 1
+fi
+
+echo "Mirrored $APK_PATH (SHA-256 $ACTUAL) onto latest $TARGET_BRANCH without rebuilding."
