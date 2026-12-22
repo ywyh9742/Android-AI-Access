@@ -6,7 +6,9 @@
     "build_number": 21,
     "artifact_id": "01a2870f-cb31-455c-8df0-8b5f7dd7f56c",
     "job_id": "01a2870c-9ffc-4f43-abaf-0c8453038e5c",
-    "original_filename": "app-debug.apk"
+    "original_filename": "app-debug.apk",
+    "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
+    "pipeline_slug_status": "confirmed from release/manifest.json; legacy pipeline"
   },
   "file": {
     "filename": "Build-021-app-debug.apk",
