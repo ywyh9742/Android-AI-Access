@@ -1,3 +1,10 @@
+## Build #600 历史 APK 已归档；Build #609 后置 shell 错误已修复（2026-12-22）
+
+- Build #609 已成功下载 Buildkite #600 原始 APK，三方 SHA-256 校验通过：`8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b`；大小 67,708,528 bytes。
+- APK、manifest、APK-CATALOG 已由归档提交 `3da1cd66` 推送至 `feature/0.2.7-field-fixes`。归档已完成，不需要重新下载或重编译。
+- Build #609 最终 Failed 的直接原因是归档成功后，pipeline 在 `set -u` 下读取未设置的可选变量 `ARCHIVE_EXISTING_RELEASE_TAG`，报 `unbound variable`。两个 Secret 均已成功读取/使用，Git push 已成功。
+- 已修正 `config/.buildkite/pipeline.yml` 的可选变量判断，统一使用 `${VAR:-}`，防止同类错误。该修复仍待新 Buildkite 运行验证；Build #609 的 Failed 状态不会因归档成功而自动变为 Passed。
+
 ## Buildkite Restricted Secret 分支策略故障与预防（2026-12-22）
 
 - Build #605 的历史 APK 补档任务失败于 Secret 读取阶段，日志为 `Missing Buildkite secret ARTIFACTS_READ_TOKEN`；没有下载 Artifact，也没有运行 Android/Gradle 构建。
