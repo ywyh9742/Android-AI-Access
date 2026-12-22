@@ -35,6 +35,7 @@ open(p, "w", encoding="utf-8").write(s)
 
 p = "index/IMPLEMENTATION_STATUS.md"
 s = open(p, encoding="utf-8").read()
+s = s.replace("Release 已发布；`insurance/` 二进制镜像、manifest 与总目录待完成，实机安装/启动待确认。", f"Release 与 `insurance/` 二进制镜像、manifest、总目录均已完成；实机安装/启动待确认。")
 marker = f"## APK archive automation result — Build #{build}"
 if marker not in s:
     s += f"\n\n{marker} ({tag})\n\n- Application: {version}, versionCode {code}.\n- GitHub Release asset and insurance/ binary mirror verified; manifest and APK catalog regenerated.\n- APK size: {size:,} bytes; SHA-256: {digest}.\n- [Release]({release_url}) · [Raw APK]({raw_url}) · [manifest](../insurance/{manifest_name}).\n- Device installation/startup acceptance remains pending.\n"
