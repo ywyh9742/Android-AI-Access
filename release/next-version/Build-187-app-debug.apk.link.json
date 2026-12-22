@@ -16,7 +16,10 @@
   "planned_repository_path": "insurance/Build-187-app-debug.apk",
   "manifest_path": "insurance/Build-187-manifest.json",
   "displayed_size": "64.5 MB",
-  "displayed_digest": "92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
-  "status": "artifact_uploaded_to_buildkite; repository_binary_mirror_pending",
-  "note": "This JSON is a stable source lookup record, not the APK binary."
+  "displayed_digest": "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
+  "status": "artifact_verified; repository_binary_mirror_archived",
+  "note": "This JSON is a stable source lookup record, not the APK binary. The APK has been independently verified and archived at insurance/Build-187-app-debug.apk; use download_url for direct download.",
+  "exact_size_bytes": 67642988,
+  "sha256": "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk"
 }
