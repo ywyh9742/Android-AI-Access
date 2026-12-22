@@ -4,8 +4,8 @@
 
 | Build | 应用版本 | APK 状态 | 说明 |
 |---|---|---|---|
-| #70 | 0.2.2 / code 4 | [已归档并可下载](../../insurance/Build-070-app-debug.apk) | 用户实机安装并成功启动，未观察到闪退 |
-| #166 | 0.2.4 / code 7 | [已归档并可下载](../../insurance/Build-166-app-debug.apk) | 修复 Build #164 测试中 FaarAppearanceStyleTest.kt 调用不可用 getStroke 的问题 |
+| #70 | 0.2.2 / code 4 | [已归档并可下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) | 用户实机安装并成功启动，未观察到闪退 |
+| #166 | 0.2.4 / code 7 | [已归档并可下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) | 修复 Build #164 测试中 FaarAppearanceStyleTest.kt 调用不可用 getStroke 的问题 |
 
 ## 来源与源码
 
