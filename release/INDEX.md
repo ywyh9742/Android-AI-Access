@@ -33,7 +33,7 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 ## CI/归档维护期间生成的附件（不是新应用版本）
 
-在 Buildkite pipeline 增加纯文档提交跳过规则之前，仓库文档/归档维护提交也触发了 APK 构建，生成了以下独立 Release 附件： #248–#263。#257 也有独立 Release APK asset（SHA-256 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`，asset ID `918935988`）。它们的源码提交涉及 CI 脚本或文档/索引维护，没有修改 Android 应用源码；应用版本仍为 0.2.5 / code 8。每个 Release 附件的摘要不同，但均未找到对应 insurance/Build-NNN-app-debug.apk，因此**不计入已归档版本，也不作为新的应用功能版本**。机器可读来源与摘要见 [manifest.json](manifest.json)。
+在 Buildkite pipeline 增加纯文档提交跳过规则之前，仓库文档/归档维护提交也触发了 APK 构建，生成了以下独立 Release 附件： #248–#263。#257 也有独立 Release APK asset（SHA-256 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`，asset ID `918935988`）。其中 #257 的 Release APK asset 也已核实存在（asset ID `918935988`，SHA-256 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`）。它们的源码提交涉及 CI 脚本或文档/索引维护，没有修改 Android 应用源码；应用版本仍为 0.2.5 / code 8。每个 Release 附件的摘要不同，但均未找到对应 insurance/Build-NNN-app-debug.apk，因此**不计入已归档版本，也不作为新的应用功能版本**。机器可读来源与摘要见 [manifest.json](manifest.json)。
 
 **未镜像的原因线索：** #248–#261 对应的历史 pipeline.yml 使用单美元变量 v${VERSION}-test-build-${BUILDKITE_BUILD_NUMBER}，可能在 Buildkite 处理阶段提前展开，造成镜像 tag 与发布 tag 不一致。#262–#263 的 pipeline 已改为双美元延迟展开，但镜像脚本当时仍从构建开始时的旧 checkout 直接 push；多次 Buildkite 构建并发更新同一分支时，可能出现 non-fast-forward。旧 job 日志未取得，具体失败原因不能冒充已证实。现已修正镜像脚本：先 fetch 最新目标分支、rebase 归档提交，并对并发 push 最多重试五次。纯文档跳过规则也已加入 pipeline；仍需后续 Buildkite run 验证。
 
