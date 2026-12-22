@@ -210,6 +210,9 @@
 - `fixes/ENGINEERING_AUDIT_2026-12-18.md` — 2026-12-18 工程审计记录。
 - `fixes/RELIABILITY_AND_REFRESH.md` — 可靠性、状态刷新和生命周期问题分析。
 - `fixes/DEVICE-FIELD-TEST-2026-12-21.md` — Build #70 实机安装反馈、界面缺陷与后续改进需求；记录对应 Artifact 的稳定定位地址。
+- `fixes/DEVICE-FIELD-TEST-2026-12-21-BUILD-166.md` — Build #166（0.2.4）实机反馈及下一版 UI/权限改装要求。
+- `fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-237.md` — Build #237（0.2.5）实机体验、AI 聊天缺陷及下一测试版要求。
+- `fixes/DEVICE-FIELD-TEST-INDEX.md` — 实机测试反馈总索引，区分用户实测、后续改装和复测状态。
 
 ### index
 
