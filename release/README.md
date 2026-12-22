@@ -4,8 +4,8 @@
 
 - **CI：Passed**，耗时 4 分 07 秒；Python 分析桥单测、Android 单测、Lint、Debug APK 组装全部通过。
 - **版本：** `0.2.5`，`versionCode=8`；分支 `feature/0.2.5-ui-permissions-chat`，提交 `92660c3390a3655ea8e76cc92121ae3cf15daa91`。仅为 CI 通过的测试候选，尚未发布 Release。
-- **APK Artifact：** 64.5 MB；[Buildkite 下载](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)。页面显示摘要 `92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`，尚未独立下载复算。
-- **仓库目标：** `insurance/Build-187-app-debug.apk`；[来源/完整性清单](../insurance/Build-187-manifest.json)。APK 本体尚未进入 Git tree，镜像状态仍为 pending。
+- **APK Artifact：** 64.5 MB；[Buildkite 下载](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-265c-4c4d-b955-ec6b881011e5)。已由归档流程独立复算 SHA-256：`d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`。
+- **仓库目标：** `insurance/Build-187-app-debug.apk`；[来源/完整性清单](../insurance/Build-187-manifest.json)。APK 本体已进入 Git tree，manifest 状态为 `archived`；SHA-256 与 Git blob 信息见清单。
 - **来源查询记录：** [Build-187-app-debug.apk.link.json](next-version/Build-187-app-debug.apk.link.json)。设备安装验收待做。
 
 
@@ -20,7 +20,7 @@
 - **下载入口：** [0.2.3 测试 APK 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)；[构建信息](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
 - **设备验证：** Build #138 APK 尚无新一轮实机安装验证记录；不要把 CI 通过等同于实机验证通过。
 
-GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是 Git 文件树中的 APK 文件。普通仓库文件的固定位置沿用现有规则：`insurance/Build-138-app-debug.apk`，元数据位于 `insurance/Build-138-manifest.json`；当前状态为 pending，尚未声称镜像完成。
+GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是 Git 文件树中的 APK 文件。普通仓库文件已归档至 `insurance/Build-138-app-debug.apk`，元数据位于 `insurance/Build-138-manifest.json`，状态为 `archived`。
 
 ## 自动归档机制
 
@@ -38,7 +38,7 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是
 - CI 通过；Python 分析桥单测、Android JVM 单测、Lint 与 Debug APK 组装通过。
 - 来源提交：`4a4cfb64fa94c14370eaf2f86310b421a2534f58`。
 - APK Artifact：[Build #70 安装包](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b)。
-- APK 本体尚未镜像到仓库；来源和校验状态见 [Build-070-manifest.json](../insurance/Build-070-manifest.json)。
+- APK 本体已镜像到仓库： [Build-070-app-debug.apk](../insurance/Build-070-app-debug.apk)；来源和校验状态见 [Build-070-manifest.json](../insurance/Build-070-manifest.json)。
 - 用户报告已安装并成功启动，未观察到闪退；其他界面和功能问题见 [实机反馈](../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。
 - 对应源码快照位于 [build-070](source-code/repair-version/build-070/)。
 
