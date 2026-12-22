@@ -240,7 +240,7 @@
 - `insurance/Build-021-app-debug.apk` — Build #21 原始 APK 归档；二进制产物，不是源码。
 - `insurance/Build-021-manifest.json` — Build #21 APK 的构建/完整性元数据。
 - `insurance/Build-070-manifest.json` — Build #70 APK 来源、Buildkite 摘要与二进制镜像待办记录；不代表 APK 本体已入库。
-- `insurance/Build-138-manifest.json` — Build #138（0.2.3 / versionCode 6）APK 来源、Release 资产校验值与普通文件归档目标；镜像完成前状态为 pending。
+- `insurance/Build-138-manifest.json` — Build #138（0.2.3 / versionCode 6）APK 来源、Release 资产校验值与普通文件归档目标；已于 2026-12-22 镜像至 `insurance/Build-138-app-debug.apk`，manifest 状态为 archived。
 - `insurance/README.md` — APK 普通文件归档目录说明与逐构建状态索引。
 - `insurance/THIRD_PARTY_NOTICES.md` — 第三方组件、许可证和声明汇总。
 
