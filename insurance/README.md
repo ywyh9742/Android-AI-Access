@@ -65,8 +65,8 @@ Buildkite Secrets 只保存在 Buildkite：ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKE
 - 这两个 Secret 可能配置为 **Restricted**，其 Agent access policy 会按 Buildkite job token claims 限制可读取的分支和 Pipeline。Secret 已存在、曾被读取，不代表当前分支的 job 一定有权读取。
 - **一次性策略（普通测试构建）：** 对 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 设置下方策略；之后所有 `main`、`feature/*`、`fix/*` 分支都可在本 Pipeline 内发布，无需每次新分支都修改 Secret。`pipeline_id` 是第一方限制。`ARTIFACTS_READ_TOKEN` 只用于历史 Artifact 补档，继续单独按需限制，不影响普通测试构建。
 - 本次故障实例如下：`ARTIFACTS_READ_TOKEN` 的旧策略只允许 `feature/0.2.5-ui-permissions-chat`，而历史补档任务运行在 `feature/0.2.7-field-fixes`，因此 Build #605 无法读取 Secret 并报 `Missing Buildkite secret ARTIFACTS_READ_TOKEN`。用户已将该 Secret 的分支规则改为 `feature/0.2.7-field-fixes`；这是访问策略调整，不是重新创建或更换 Token。后续仍需由成功重试验证。
-- 0.2.8 新分支 `feature/0.2.8-unified-config-chat-ui` 已加入 pipeline 的发布分支白名单；但 Buildkite Restricted Secret 的 Agent access policy 仍需在 Buildkite 控制台为两个现有 Secret 分别追加该分支规则。**运行 CI 前必须完成这一步**，保留原有 `feature/0.2.7-field-fixes` 规则和 Token value，不创建/轮换 Token。
-- 策略示例（分别应用到 `ARTIFACTS_READ_TOKEN` 与 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`；保留已有规则并追加新分支）：
+- 旧版流程曾要求把每个新分支加入发布白名单并逐个追加 Secret 分支规则；现已移除发布白名单。普通新构建只使用 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`，将其一次性改为下方策略即可。历史补档时才使用 `ARTIFACTS_READ_TOKEN`，其权限继续按实际补档分支单独管理。
+- 下方策略**只应用于 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`**，不要不加区分地复制到历史 Artifact Secret：
 
 ```yaml
 ---
