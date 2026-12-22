@@ -25,7 +25,7 @@
 | #187 | 0.2.5 / code 8 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) | [manifest](Build-187-manifest.json) | 已归档；实机验收待确认 |
 | #237 | 0.2.5 / code 8 | [Raw 下载（当前最新归档）](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) | [manifest](Build-237-manifest.json) | 已归档；实机验收待确认 |
 
-Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。#237 是当前保险归档目录中编号最大的 APK。
+Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。#237 是当前保险归档目录中编号最大的 APK。\n\n## Build #428 · 0.2.6 测试包（Release 已发布，Git tree 待镜像）\n\n- Buildkite：[#428 · Passed，4 分 42 秒](https://buildkite.com/ywyh9742/android-ai-access/builds/428)；Python 分析桥单测、Android 单测、Lint、Debug APK 组装及发布步骤均已成功。\n- GitHub Release：[v0.2.6-test-build-428](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428)，APK、`BUILD-INFO.txt`、`SHA256SUMS` 均已上传。\n- APK：64.5 MB（67,642,988 bytes）；SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。\n- Release 资产 ID：APK `919407583`；BUILD-INFO `919408159`；SHA256SUMS `919408106`。\n- **当前归档状态：Release-only。** 尚未确认 `insurance/Build-428-app-debug.apk` 与逐版本 manifest 已提交到目标分支，因此暂不列为已归档 APK；完成镜像后再由生成器写入 APK-CATALOG。
 
 ## 特别注意：v0.2.5-test Release 资产与 Build #237 不一致
 
