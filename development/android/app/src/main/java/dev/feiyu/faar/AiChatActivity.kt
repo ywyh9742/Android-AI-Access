@@ -776,7 +776,7 @@ class AiChatActivity : Activity() {
                     }
                 } else {
                     if (history.length() > 0 && history.optJSONObject(history.length() - 1)?.optString("role") == "user") history.remove(history.length() - 1)
-                    ChatHistoryStore.save(this, history)
+                    ChatHistoryStore.saveConversation(this, activeConversationId, history)
                     input.setText(typedPrompt)
                     fileEgressApproved = false
                 }
