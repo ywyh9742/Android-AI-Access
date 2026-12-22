@@ -9,6 +9,11 @@ import android.os.SystemClock
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.widget.PopupWindow
+import android.widget.FrameLayout
+import kotlin.math.abs
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -51,8 +56,10 @@ class AiChatActivity : Activity() {
     private var fileEgressApproved = false
     private val filePickerRequestCode = 7101
     private lateinit var providerSelect: Spinner
+    private lateinit var effortSelect: Spinner
+    private var activeConversationId: String = ""
     private var progressMessage: View? = null
-    private val history = JSONArray()
+    private var history = JSONArray()
     private val ids = mutableListOf<AiModelChoice>()
     private val names = mapOf(
         "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "baidu" to "百度千帆", "zhipu" to "智谱 GLM",
@@ -124,6 +131,17 @@ class AiChatActivity : Activity() {
             setOnClickListener { confirmNewConversation() }
         }
         header.addView(newChat)
+        val historyButton = TextView(this).apply {
+            text = "历史"
+            contentDescription = "打开对话管理"
+            textSize = 12f
+            setTextColor(accent)
+            gravity = Gravity.CENTER
+            minimumHeight = dp(48)
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setOnClickListener { openConversationDrawer(Gravity.START) }
+        }
+        header.addView(historyButton)
         val configure = TextView(this).apply {
             text = "模型接入"
             contentDescription = "打开模型接入设置"
@@ -177,7 +195,23 @@ class AiChatActivity : Activity() {
                 "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             })
         modelCard.addView(providerSelect)
-        // The active model selector stays beside the composer, where it is immediately discoverable.
+        modelCard.addView(text("思考强度", 12f, muted, true))
+        effortSelect = Spinner(this).apply {
+            if (android.os.Build.VERSION.SDK_INT >= 16) {
+                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(
+                    FaarAppearance.resolve(this@AiChatActivity).surface
+                ))
+            }
+        }
+        modelCard.addView(effortSelect)
+        providerSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                val choice = ids.getOrNull(position) ?: return
+                configureThinkingStrength(choice)
+            }
+        }
+        configureThinkingStrength(ids.firstOrNull())
 
         messageScroll = ScrollView(this).apply {
             isFillViewport = true
@@ -189,6 +223,22 @@ class AiChatActivity : Activity() {
             setPadding(dp(2), dp(6), dp(2), dp(8))
         }
         messageScroll.addView(messagesView)
+        val conversationGestures = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onFling(start: MotionEvent?, end: MotionEvent?, velocityX: Float, velocityY: Float): Boolean {
+                if (start == null || end == null) return false
+                val dx = end.x - start.x
+                val dy = end.y - start.y
+                if (abs(dx) > dp(72) && abs(dx) > abs(dy) * 1.25f) {
+                    openConversationDrawer(if (dx > 0) Gravity.START else Gravity.END)
+                    return true
+                }
+                return false
+            }
+        })
+        messageScroll.setOnTouchListener { _, event ->
+            conversationGestures.onTouchEvent(event)
+            false
+        }
         root.addView(messageScroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
         val composerShell = LinearLayout(this).apply {
@@ -249,7 +299,9 @@ class AiChatActivity : Activity() {
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
 
-        val restored = ChatHistoryStore.load(this)
+        activeConversationId = ChatHistoryStore.activeConversationId(this)
+        history = ChatHistoryStore.loadConversation(this, activeConversationId)
+        val restored = JSONArray(history.toString())
         for (index in 0 until restored.length()) {
             val item = restored.optJSONObject(index) ?: continue
             val role = item.optString("role")
@@ -336,17 +388,136 @@ class AiChatActivity : Activity() {
         }
         AlertDialog.Builder(FaarAppearance.dialogContext(this))
             .setTitle("新建对话")
-            .setMessage("清空当前屏幕中的对话并开始新的会话？已保存的历史记录也会一并清除。")
+            .setMessage("保留现有历史记录，并创建一个独立的新会话？")
             .setNegativeButton("取消", null)
             .setPositiveButton("新建") { _, _ ->
-                while (history.length() > 0) history.remove(0)
-                ChatHistoryStore.save(this, history)
+                val nextId = ChatHistoryStore.newConversation(this)
+                if (nextId.isBlank()) {
+                    Toast.makeText(this, "历史会话已达到 12 个上限，请先整理旧会话。", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                activeConversationId = nextId
+                history = JSONArray()
                 messagesView.removeAllViews()
                 stagedFile = null
                 stagedFiles = emptyList()
                 stagedFileAtElapsedMs = 0L
                 fileEgressApproved = false
-                addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已准备好。当前模型：${currentModelLabel()}。")
+                addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已创建。当前模型：${currentModelLabel()}。")
+                ChatHistoryStore.saveConversation(this, activeConversationId, history)
+            }.create().also { FaarAppearance.showReadableDialog(it) }
+    }
+
+    private fun openConversationDrawer(edge: Int) {
+        if (isFinishing || isDestroyed || sending.get()) return
+        val popupContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent)
+            clipToOutline = true
+        }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(text("对话管理", 17f, primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+        val close = TextView(this).apply {
+            text = "×"; textSize = 24f; gravity = Gravity.CENTER
+            setTextColor(primary); minWidth = dp(40); minHeight = dp(40)
+        }
+        header.addView(close)
+        popupContent.addView(header)
+        val create = Button(this).apply {
+            text = "＋ 新建对话"; isAllCaps = false
+            setTextColor(FaarAppearance.contentColorFor(accent))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            setOnClickListener { popup.dismiss(); confirmNewConversation() }
+        }
+        popupContent.addView(create, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8); bottomMargin = dp(8) })
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply { addView(list) }
+        popupContent.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val popup = PopupWindow(popupContent, dp(320), -1, true).apply {
+            setBackgroundDrawable(FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent))
+            isOutsideTouchable = true
+            elevation = dp(16).toFloat()
+        }
+        close.setOnClickListener { popup.dismiss() }
+        val conversations = ChatHistoryStore.listConversations(this)
+        if (conversations.isEmpty()) {
+            list.addView(text("还没有保存的历史对话。", 13f, muted))
+        } else conversations.forEach { item ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(9), dp(10), dp(9))
+                background = FaarAppearance.artSurface(this@AiChatActivity, bg, 12, accent)
+                clipToOutline = true
+            }
+            row.addView(text(item.title, 13f, primary, true))
+            row.addView(text("${item.messageCount} 条消息 · ${java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.updatedAt))}", 10f, muted))
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
+            val open = Button(this).apply {
+                text = if (item.id == activeConversationId) "当前对话" else "打开"
+                isAllCaps = false
+                isEnabled = item.id != activeConversationId
+                setOnClickListener { popup.dismiss(); switchConversation(item.id) }
+            }
+            val delete = Button(this).apply {
+                text = "删除"; isAllCaps = false
+                setOnClickListener { confirmDeleteConversation(item.id, item.title, popup) }
+            }
+            actions.addView(open)
+            actions.addView(delete)
+            row.addView(actions)
+            list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+        val gravity = edge or Gravity.TOP
+        popup.showAtLocation(window.decorView, gravity, 0, 0)
+    }
+
+    private fun switchConversation(id: String) {
+        if (sending.get() || id == activeConversationId) return
+        ChatHistoryStore.saveConversation(this, activeConversationId, history)
+        activeConversationId = id
+        history = ChatHistoryStore.loadConversation(this, id)
+        messagesView.removeAllViews()
+        for (index in 0 until history.length()) {
+            val item = history.optJSONObject(index) ?: continue
+            val role = item.optString("role")
+            val content = item.optString("content")
+            if (content.isNotBlank() && (role == "user" || role == "assistant")) {
+                addMessage(if (role == "user") "你" else "FAAR", content)
+            }
+        }
+        stagedFile = null
+        stagedFiles = emptyList()
+        stagedFileAtElapsedMs = 0L
+        fileEgressApproved = false
+        addMessage("FAAR", "已切换到「${ChatHistoryStore.listConversations(this).firstOrNull { it.id == id }?.title ?: "历史对话"}」。")
+    }
+
+    private fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
+        AlertDialog.Builder(FaarAppearance.dialogContext(this))
+            .setTitle("删除历史对话")
+            .setMessage("确定删除「$title」？此操作只删除这一条本地加密会话，不能撤销。")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("删除") { _, _ ->
+                if (!ChatHistoryStore.deleteConversation(this, id)) {
+                    Toast.makeText(this, "删除失败，原会话仍保留。", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                if (id == activeConversationId) {
+                    activeConversationId = ChatHistoryStore.activeConversationId(this)
+                    history = ChatHistoryStore.loadConversation(this, activeConversationId)
+                    messagesView.removeAllViews()
+                    for (index in 0 until history.length()) {
+                        val item = history.optJSONObject(index) ?: continue
+                        val role = item.optString("role")
+                        val content = item.optString("content")
+                        if (content.isNotBlank() && (role == "user" || role == "assistant")) {
+                            addMessage(if (role == "user") "你" else "FAAR", content)
+                        }
+                    }
+                }
+                popup.dismiss()
+                Toast.makeText(this, "已删除所选历史对话。", Toast.LENGTH_SHORT).show()
             }.create().also { FaarAppearance.showReadableDialog(it) }
     }
 
@@ -552,14 +723,15 @@ class AiChatActivity : Activity() {
         addMessage("你", visiblePrompt)
         history.put(JSONObject().put("role", "user").put("content", prompt))
         trimHistory()
-        ChatHistoryStore.save(this, history)
+        ChatHistoryStore.saveConversation(this, activeConversationId, history)
         input.text.clear()
         send.isEnabled = false
         attachButton.isEnabled = false
         progressMessage = addMessage("FAAR", "正在思考…")
         val requestHistory = JSONArray(history.toString())
         worker.execute {
-            val answer = try { requestModel(id, base, model, key, requestHistory, files.filter { it.imageBytes != null }) }
+            val strength = selectedThinkingStrength()
+            val answer = try { requestModel(id, base, model, key, requestHistory, strength, files.filter { it.imageBytes != null }) }
             catch (e: Exception) { if (e is java.io.IOException) "请求失败：" + AiRequestFailureClassifier.networkMessage(e) else "请求失败：${e.message ?: "未知错误"}" }
             try {
                 val auditResult = if (answer.startsWith("请求失败：") && (answer.contains("180-second deadline") || answer.contains("SocketTimeoutException") || answer.contains("timed out", ignoreCase = true))) "TIMED_OUT" else if (answer.startsWith("请求失败：")) "失败" else "完成"
@@ -576,7 +748,7 @@ class AiChatActivity : Activity() {
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
                     trimHistory()
-                    ChatHistoryStore.save(this, history)
+                    ChatHistoryStore.saveConversation(this, activeConversationId, history)
                     if (files.isNotEmpty() && stagedFiles == files) {
                         stagedFile = null
                         stagedFiles = emptyList()
@@ -601,6 +773,7 @@ class AiChatActivity : Activity() {
         model: String,
         key: String,
         messages: JSONArray,
+        reasoningEffort: String = "standard",
         imageAttachments: List<FileIntakeItem> = emptyList()
     ): String {
         val parsed = URL(base.trim())
@@ -708,6 +881,7 @@ class AiChatActivity : Activity() {
                         }
                     }
             }
+            applyThinkingStrength(body, providerId, model, anthropic, gemini, reasoningEffort)
             val response = try {
                 providerHttpClient.post(endpoint, key, body, anthropic, gemini, remainingRequestMs)
             } catch (error: IllegalStateException) {
@@ -826,6 +1000,71 @@ class AiChatActivity : Activity() {
         }
     }
 
+
+    private fun supportsThinkingStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
+        "openai" -> choice.modelId.matches(Regex("(?i)^(o[134]|gpt-5).*"))
+        "anthropic" -> choice.modelId.contains("claude-3-7", true) ||
+            choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true)
+        "gemini" -> choice.modelId.contains("2.5", true) || choice.modelId.contains("3", true)
+        else -> false
+    }
+
+    private fun configureThinkingStrength(choice: AiModelChoice?) {
+        val supported = choice != null && supportsThinkingStrength(choice)
+        val options = if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）")
+        effortSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, options)
+        effortSelect.isEnabled = supported
+        effortSelect.alpha = if (supported) 1f else 0.62f
+        if (supported && choice != null) {
+            val prefs = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
+            val saved = prefs.getString("effort_${choice.providerId}_${choice.modelId}", "standard")
+            effortSelect.setSelection(when (saved) { "enhanced" -> 1; "deep" -> 2; else -> 0 })
+            effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+                override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    val value = when (position) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
+                    prefs.edit().putString("effort_${choice.providerId}_${choice.modelId}", value).apply()
+                }
+            }
+        } else {
+            effortSelect.onItemSelectedListener = null
+        }
+    }
+
+    private fun selectedThinkingStrength(): String {
+        if (!effortSelect.isEnabled) return "standard"
+        return when (effortSelect.selectedItemPosition) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
+    }
+
+    private fun applyThinkingStrength(
+        body: JSONObject,
+        providerId: String,
+        model: String,
+        anthropic: Boolean,
+        gemini: Boolean,
+        strength: String
+    ) {
+        if (strength == "standard") return
+        val budget = when (strength) { "enhanced" -> 4096; "deep" -> 8192; else -> return }
+        when {
+            anthropic && (model.contains("claude-3-7", true) ||
+                model.contains("claude-sonnet-4", true) || model.contains("claude-opus-4", true)) -> {
+                body.put("thinking", JSONObject().put("type", "enabled").put("budget_tokens", budget))
+                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 1024))
+            }
+            gemini && (model.contains("2.5", true) || model.contains("3", true)) -> {
+                val config = body.optJSONObject("generationConfig") ?: JSONObject()
+                config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
+                config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
+                body.put("generationConfig", config)
+            }
+            providerId == "openai" && model.matches(Regex("(?i)^(o[134]|gpt-5).*")) -> {
+                body.remove("max_tokens")
+                body.put("max_completion_tokens", maxOf(body.optInt("max_completion_tokens", 4096), budget + 1024))
+                body.put("reasoning_effort", if (strength == "enhanced") "medium" else "high")
+            }
+        }
+    }
 
     private fun executeToolInvocation(call: AiPendingToolCall): JSONObject {
         val external = McpConnectorStore.find(this, call.name) ?: return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
