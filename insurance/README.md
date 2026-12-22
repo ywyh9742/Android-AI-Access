@@ -49,7 +49,7 @@ Buildkite #248–#263 曾由 CI/归档维护提交触发，GitHub Releases 中�
 
 ## 自动归档规则
 
-1. 仅当提交涉及 development/android/、tools/android-analysis/ 或 config/.buildkite/ 时才运行 Android 构建；纯文档/索引提交跳过 APK 构建和发布。相关提交必须完整通过 Python 单测、Android 单测、Lint 和 Debug APK 组装。
+1. **默认每次完整构建：** `config/.buildkite/pipeline.yml` 将 `FORCE_ANDROID_BUILD` 默认设为 `1`，New Build 时无需重复添加环境变量；每次普通构建都会运行 Python 单测、Android 单测、Lint 和 Debug APK 组装。只有明确设置 `FORCE_ANDROID_BUILD=0` 时，才启用路径过滤并允许纯文档/索引提交跳过 Android 构建。
 2. 自动发布 APK、BUILD-INFO.txt、SHA256SUMS 到该 Build 专属、不可变的 GitHub test Release。
 3. 镜像脚本实际下载 Release 资产，核对 APK、BUILD-INFO 和 SHA256SUMS 的 SHA-256。
 4. 将同一 APK 写入 insurance/Build-NNN-app-debug.apk，生成 manifest；提交前 fetch 最新目标分支、rebase 归档提交，并对并发 push 最多重试五次。
