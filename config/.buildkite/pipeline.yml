@@ -63,7 +63,25 @@ steps:
       }
       trap publish_outputs EXIT
 
-  - label: ":github: Publish and archive verified Android APK"
+      docker buildx build \
+        --platform linux/amd64 \
+        --file config/.buildkite/Dockerfile.android \
+        --tag "$$IMAGE" \
+        --load .
+
+      docker run --rm \
+        --volume "$$PWD:/work" \
+        --workdir /work \
+        "$$IMAGE" \
+        bash -lc '
+          set -euo pipefail
+          python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
+          cd development/android
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        '
+
+- label: ":github: Publish and archive verified Android APK"
     key: android-publish
     depends_on: android-validation
     if: build.branch == "main" || build.branch == "fix/android-theme-resource-linking" || build.branch == "feature/0.2.5-ui-permissions-chat" || build.branch == "feature/0.2.6-ai-chat-redesign"
@@ -95,20 +113,3 @@ steps:
         echo "Skipping test Release mirror for unsupported or unreadable versionCode: $VERSION_CODE"
       fi
 
-      docker buildx build \
-        --platform linux/amd64 \
-        --file config/.buildkite/Dockerfile.android \
-        --tag "$$IMAGE" \
-        --load .
-
-      docker run --rm \
-        --volume "$$PWD:/work" \
-        --workdir /work \
-        "$$IMAGE" \
-        bash -lc '
-          set -euo pipefail
-          python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
-          cd development/android
-          chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-        '
