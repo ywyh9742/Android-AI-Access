@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜完善 APK 自动上传/归档操作索引** — 更新 `AI-START-HERE.md`、`index/README.md`、`index/FILE-CATALOG.md`、`release/INDEX.md`、`release/README.md`、`insurance/README.md`、`index/IMPLEMENTATION_STATUS.md`：明确日常推送后由 Buildkite 自动发布测试 Release 并镜像 APK 到 `insurance/`；补充手动历史补档入口、Secret 用途、校验与完成标准，并纠正 #187 已归档状态。仅更新索引/说明；未改 Android 源码、APK、构建配置或上传凭据，未触发构建。分支：`feature/0.2.5-ui-permissions-chat`。
+
 - **2026-12-22｜完成历史 APK #70/#138/#187 批量归档** — Buildkite #220 Passed（29 秒）；归档脚本核验 #70 原始 APK 三方 SHA-256 后提交 `insurance/Build-070-app-debug.apk`（67,610,240 bytes，SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`），再镜像既有 Release #138 至 `insurance/Build-138-app-debug.apk`（67,626,608 bytes，SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`）；两次 Git push 均成功。与此前 #187 一并核对后，三个 APK 均存在于当前分支 Git tree，manifest 均为 archived。仅归档自动化和记录文件更新；未改 Android 应用源码、UI、功能或 APK 内容，未重新编译/安装。Buildkite：`https://buildkite.com/ywyh9742/android-ai-access/builds/220`。
 
 
