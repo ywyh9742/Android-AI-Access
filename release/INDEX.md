@@ -16,6 +16,8 @@
 
 ## APK 自动发布、上传与归档（操作说明）
 
+**长期下载总入口：** [Android AI Access · GitHub Releases](https://github.com/ywyh9742/Android-AI-Access/releases)。后续每个成功测试构建都会自动上传 APK 到对应测试 Release；从 Releases 页面进入最新版本的 Assets 下载 `.apk`。当前 #187 尚无 Release 附件，使用本页列出的 Raw 备用直链。
+
 **正常情况只需推送代码，不需要手动上传 APK。** 每次成功构建必须同时提供 Release 附件下载入口与 `insurance/` Raw 备用直链；镜像流程通过实际下载 Release 附件并校验 SHA-256，失败则 Buildkite 失败，不得把仅有构建记录或网页预览页当作可交付安装包。
 
 1. 推送到 `main`、`fix/android-theme-resource-linking` 或 `feature/0.2.5-ui-permissions-chat`。
