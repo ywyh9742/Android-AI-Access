@@ -6,12 +6,12 @@
 
 | Build | 应用版本 | 直接下载 APK | 来源/校验清单 | 状态 |
 |---|---|---|---|---|
-| #21 | 初始版，版本号待核实 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk) | [manifest](Build-021-manifest.json) | 已归档；来源提交待核实 |
-| #70 | 0.2.2 / code 4 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) | [manifest](Build-070-manifest.json) | 已归档；实机安装启动成功 |
-| #138 | 0.2.3 / code 6 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) | [manifest](Build-138-manifest.json) | 已归档；实机验收待确认 |
-| #166 | 0.2.4 / code 7 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) | [manifest](Build-166-manifest.json) | 已归档；实机验收待确认 |
-| #187 | 0.2.5 / code 8 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) | [manifest](Build-187-manifest.json) | 已归档；实机验收待确认 |
-| #237 | 0.2.5 / code 8 | [Raw 下载（当前最新归档）](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) | [manifest](Build-237-manifest.json) | 已归档；实机验收待确认 |
+| #21 | 初始版，版本号待核实 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk) | [manifest](Build-021-manifest.json) | 已归档；来源提交待核实 |
+| #70 | 0.2.2 / code 4 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) | [manifest](Build-070-manifest.json) | 已归档；实机安装启动成功 |
+| #138 | 0.2.3 / code 6 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) | [manifest](Build-138-manifest.json) | 已归档；实机验收待确认 |
+| #166 | 0.2.4 / code 7 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) | [manifest](Build-166-manifest.json) | 已归档；实机验收待确认 |
+| #187 | 0.2.5 / code 8 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) | [manifest](Build-187-manifest.json) | 已归档；实机验收待确认 |
+| #237 | 0.2.5 / code 8 | [Raw 下载（当前最新归档）](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) | [manifest](Build-237-manifest.json) | 已归档；实机验收待确认 |
 
 Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。#237 是当前保险归档目录中编号最大的 APK。
 
@@ -21,7 +21,7 @@ GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-A
 
 ## 非应用代码变更产生的测试附件
 
-Buildkite #248–#256、#258–#263 曾由 CI/归档维护提交触发，GitHub Releases 中存在各自的 Build 专属 APK 附件，但这些提交没有修改 Android 应用源码，且没有对应 insurance/ 二进制归档。它们不属于新的应用功能版本；本目录的最新已归档 APK 仍是 Build #237。详见 [Release 总索引](../release/INDEX.md)。
+Buildkite #248–#263 曾由 CI/归档维护提交触发，GitHub Releases 中存在各自的 Build 专属 APK 附件，但这些提交没有修改 Android 应用源码，且没有对应 insurance/ 二进制归档。它们不属于新的应用功能版本；本目录的最新已归档 APK 仍是 Build #237。#257 的 Release asset 已核实存在，SHA-256 为 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`；仍无对应 insurance 二进制归档。详见 [Release 总索引](../release/INDEX.md)。
 
 历史 pipeline 的镜像命令曾使用单美元变量，可能导致镜像 tag 不一致；之后多个 Buildkite 任务并发 push 时，镜像脚本也缺少 fetch/rebase 重试，可能出现 non-fast-forward。旧任务日志未读取，精确失败信息待核实。现已修正 tag 展开、镜像身份校验和并发 push 重试。
 
