@@ -43,7 +43,18 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随�
 
 最新一个维护构建附件：[Build #263 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-263/Android-AI-Access-0.2.5-test-build-263.apk)。这是维护提交产生的测试产物，不替代已归档的 Build #237。
 
-## 历史构建补档状态\n\n| Build | 当前证据 | 归档判断 | 下一步 |\n|---:|---|---|---|\n| #12 | 历史索引称正式版；未找到可核验 APK/版本/来源记录 | 未归档、待核实 | 先确认原 pipeline 与 Buildkite Artifact，再决定是否补档 |\n| #14 | 维修源码快照存在于 `release/source-code/repair-version/build-014/` | APK 未找到 | 保留源码快照，继续查 Artifact；不得用源码包替代 APK |\n| #18 | 自动化测试记录存在 | APK 未找到 | 查原始构建记录及 Artifact；不视为正式发布 |\n| #21 | 原始 APK 已归档；记录的旧 pipeline slug 为 `https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git` | 二进制已归档，source commit 待核实 | 用旧 pipeline 的 Build #21 元数据补齐来源提交和应用版本 |\n| #248–#263 | Build 专属 Release 附件；部分构建仅有 Release 记录 | Release-only，不计入应用版本/insurance 归档 | 只有确有长期追溯价值且身份可验证时才镜像，不批量冒充新版本 |\n| #351 | 单元测试失败，未执行 APK 组装 | 无 APK | 仅保留失败记录，等待 JUnit 报告；不进入 APK 目录 |\n\n## 正式版与未归档历史构建
+## 历史构建补档状态
+
+| Build | 当前证据 | 归档判断 | 下一步 |
+|---:|---|---|---|
+| #12 | 历史索引称正式版；未找到可核验 APK/版本/来源记录 | 未归档、待核实 | 先确认原 pipeline 与 Buildkite Artifact，再决定是否补档 |
+| #14 | 维修源码快照存在于 `release/source-code/repair-version/build-014/` | APK 未找到 | 保留源码快照，继续查 Artifact；不得用源码包替代 APK |
+| #18 | 自动化测试记录存在 | APK 未找到 | 查原始构建记录及 Artifact；不视为正式发布 |
+| #21 | 原始 APK 已归档；记录的旧 pipeline slug 为 `https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git` | 二进制已归档，source commit 待核实 | 用旧 pipeline 的 Build #21 元数据补齐来源提交和应用版本 |
+| #248–#263 | Build 专属 Release 附件；部分构建仅有 Release 记录 | Release-only，不计入应用版本/insurance 归档 | 只有确有长期追溯价值且身份可验证时才镜像，不批量冒充新版本 |
+| #351 | 单元测试失败，未执行 APK 组装 | 无 APK | 仅保留失败记录，等待 JUnit 报告；不进入 APK 目录 |
+
+## 正式版与未归档历史构建
 
 - Build #12：历史记录中被称为正式版，但对应 APK、应用版本号和修复记录尚未核实；不提供猜测链接。
 - Build #14：维修源码快照存在于 release/source-code/repair-version/build-014/；当前 insurance/ 未找到对应 APK。
