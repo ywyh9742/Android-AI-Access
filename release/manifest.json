@@ -1284,121 +1284,66 @@
   },
   "source_archives": [
     {
-      "id": "build-021-original-source",
-      "path": "release/source-code/initial-version/build-021/",
-      "build_number": 21,
-      "variant": "initial-version",
+      "id": "app-version-initial",
+      "application_version": "初代正式版（版本号未确认）",
+      "version_code": null,
       "status": "pending-source-commit-verification",
       "source_commit": null,
-      "notes": "Build #21 APK and artifact identity are retained, but the Buildkite source commit has not yet been recovered. No guessed source snapshot is stored."
+      "path": "release/source-code/initial-version/build-021/",
+      "notes": "历史 APK 已留存；原始源码提交尚未恢复，不以邻近版本代替。"
     },
     {
-      "id": "build-014-repair-source",
-      "path": "release/source-code/repair-version/build-014/",
-      "build_number": 14,
-      "variant": "repair-version",
-      "status": "archived",
-      "source_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
-      "application_code_fix_commit": "be80519289a410356e9ac6dd352107948d180728",
-      "snapshot_root": "release/source-code/repair-version/build-014/development/android/",
-      "file_count": 100,
-      "notes": "Exact Git blob snapshot of development/android at recorded Build #14 source commit."
-    },
-    {
-      "id": "build-070-repair-source",
-      "path": "release/source-code/repair-version/build-070/",
-      "build_number": 70,
-      "variant": "repair-version",
-      "status": "archived",
+      "id": "app-version-0.2.2",
+      "application_version": "0.2.2",
+      "version_code": 4,
+      "status": "archived_exact_source",
       "source_commit": "4a4cfb64fa94c14370eaf2f86310b421a2534f58",
-      "application_code_fix_commit": "7f95c12ff146112797700f296e37117c94ccc4d8",
       "snapshot_root": "release/source-code/repair-version/build-070/development/android/",
-      "file_count": 100,
-      "notes": "Buildkite #70 exact source commit; 100 tracked Android project blobs and original file modes copied without content changes."
+      "file_count": 100
     },
     {
-      "id": "build-138-source-snapshot",
-      "path": "release/source-code/test-version/build-138/",
-      "build_number": 138,
+      "id": "app-version-0.2.3",
       "application_version": "0.2.3",
-      "variant": "test-version",
+      "version_code": 6,
       "status": "archived_exact_git_tree",
       "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc",
       "snapshot_root": "release/source-code/test-version/build-138/development/android/",
-      "file_count": 103,
-      "notes": "Exact source commit verified; Android project tree copied by Git tree reference without modifying source blobs."
+      "file_count": 103
     },
     {
-      "id": "build-166-source-snapshot",
-      "path": "release/source-code/test-version/build-166/",
-      "build_number": 166,
+      "id": "app-version-0.2.4",
       "application_version": "0.2.4",
-      "variant": "test-version",
+      "version_code": 7,
       "status": "archived_exact_git_tree",
       "source_commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871",
       "snapshot_root": "release/source-code/test-version/build-166/development/android/",
-      "file_count": 103,
-      "notes": "Exact source commit verified; Android project tree copied by Git tree reference without modifying source blobs."
+      "file_count": 103
     },
     {
-      "id": "build-187-source-snapshot",
-      "path": "release/source-code/test-version/build-187/",
-      "build_number": 187,
+      "id": "app-version-0.2.5",
       "application_version": "0.2.5",
-      "variant": "test-version",
-      "status": "archived_exact_git_tree",
+      "version_code": 8,
+      "status": "archived_shared_android_tree",
       "source_commit": "92660c3390a3655ea8e76cc92121ae3cf15daa91",
+      "source_commits": [
+        "92660c3390a3655ea8e76cc92121ae3cf15daa91",
+        "cd9bb6478f62af520c81cfb2e750d09a5a8f4478",
+        "8fd94c6ab5c48efb7972b439c9a4813202aefa99",
+        "8601f5745e76a80d1f2cf882750c617c0c14a091"
+      ],
+      "android_tree_sha": "4e784ce0208e6756a64deb36a4b7e3b163d042e9",
       "snapshot_root": "release/source-code/test-version/build-187/development/android/",
       "file_count": 103,
-      "notes": "Exact source commit verified; Android project tree copied by Git tree reference without modifying source blobs."
+      "notes": "同版本后续构建的 Android tree 完全一致，源码内容只归档一份。"
     },
     {
-      "id": "build-237-source-snapshot",
-      "path": "release/source-code/test-version/build-237/",
-      "build_number": 237,
-      "application_version": "0.2.5",
-      "variant": "test-version",
-      "status": "archived_exact_git_tree",
-      "source_commit": "cd9bb6478f62af520c81cfb2e750d09a5a8f4478",
-      "snapshot_root": "release/source-code/test-version/build-237/development/android/",
-      "file_count": 103,
-      "notes": "Exact source commit verified; development/android tree is identical to Build #187 and reuses the same immutable Git tree object."
-    },
-    {
-      "id": "build-363-source-snapshot",
-      "path": "release/source-code/test-version/build-363/",
-      "build_number": 363,
-      "application_version": "0.2.5",
-      "variant": "test-version",
-      "status": "archived_exact_git_tree",
-      "source_commit": "8fd94c6ab5c48efb7972b439c9a4813202aefa99",
-      "snapshot_root": "release/source-code/test-version/build-363/development/android/",
-      "file_count": 103,
-      "notes": "Exact source commit verified; development/android tree is identical to Build #187 and reuses the same immutable Git tree object."
-    },
-    {
-      "id": "build-404-source-snapshot",
-      "path": "release/source-code/test-version/build-404/",
-      "build_number": 404,
-      "application_version": "0.2.5",
-      "variant": "test-version",
-      "status": "archived_exact_git_tree",
-      "source_commit": "8601f5745e76a80d1f2cf882750c617c0c14a091",
-      "snapshot_root": "release/source-code/test-version/build-404/development/android/",
-      "file_count": 103,
-      "notes": "Exact source commit verified; development/android tree is identical to Build #187 and reuses the same immutable Git tree object."
-    },
-    {
-      "id": "build-428-source-snapshot",
-      "path": "release/source-code/test-version/build-428/",
-      "build_number": 428,
+      "id": "app-version-0.2.6",
       "application_version": "0.2.6",
-      "variant": "test-version",
+      "version_code": 9,
       "status": "archived_exact_git_tree",
       "source_commit": "e51cf31692919ff8db22f99b51b777e3f238c966",
       "snapshot_root": "release/source-code/test-version/build-428/development/android/",
-      "file_count": 103,
-      "notes": "Exact source commit verified; Android project tree copied by Git tree reference without modifying source blobs."
+      "file_count": 103
     }
   ],
   "latest_successful_build": {
