@@ -264,6 +264,9 @@ class AiChatActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(gutter, dp(if (compactHeight) 5 else 9), gutter, dp(if (compactHeight) 5 else 10))
             background = FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent)
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -273,6 +276,9 @@ class AiChatActivity : Activity() {
                 cornerRadius = dp(20).toFloat()
             }
             background = FaarAppearance.artSurface(this@AiChatActivity, bg, 20, accent)
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
             setPadding(dp(8), dp(5), dp(6), dp(5))
         }
         input = EditText(this).apply {
@@ -1306,6 +1312,7 @@ class AiChatActivity : Activity() {
             setLineSpacing(dp(3).toFloat(), 1f)
             setPadding(dp(16), dp(13), dp(16), dp(13))
             background = FaarAppearance.artSurface(this@AiChatActivity, bubbleBackground, if (isUser) 18 else 14, accent)
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
         }
         row.addView(bubble, LinearLayout.LayoutParams(
             (resources.displayMetrics.widthPixels * 0.84f).toInt().coerceAtMost(dp(560)), -2
