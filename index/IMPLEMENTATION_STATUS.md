@@ -1,6 +1,15 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-22 (0.2.5 UI/permission redesign committed; Buildkite #187 passed; APK source and archive records indexed; binary mirror and Redmi K80 install test pending)  
+## Historical APK archive completion (2026-12-22)
+
+- Buildkite #220 **Passed in 29 seconds** and completed the archive-only path; Docker/Gradle were skipped. Build #70 was downloaded from its original Buildkite artifacts and passed SHA-256 checks against the recorded digest, BUILD-INFO and SHA256SUMS before being committed as `insurance/Build-070-app-debug.apk` (67,610,240 bytes; SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`).
+- Existing GitHub Release `v0.2.3-test` (#138) was mirrored without rebuilding as `insurance/Build-138-app-debug.apk` (67,626,608 bytes; SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`).
+- Together with previously archived #187, all three APKs and manifests are present on `feature/0.2.5-ui-permissions-chat`. Git tree verification confirmed exact paths, byte sizes and blob SHAs: #70 `1c244821e8a5958111a71722977c8f45441184f2`; #138 `07ab1c1633f2bd1f0e6315b36446b94c23f79bf6`; #187 `652fcbf874247afae80a7c87153f5086789f0c20`. All three manifests report `mirror_status: archived`.
+- Future successful ordinary CI builds on the configured `main`, `fix/android-theme-resource-linking` and `feature/0.2.5-ui-permissions-chat` branches automatically publish the test Release and mirror the build-numbered APK into `insurance/`. Historical archive completion does not imply a Redmi K80 installation test; device validation remains separate.
+- No Android application source, UI, features or APK bytes were modified. Buildkite #220: https://buildkite.com/ywyh9742/android-ai-access/builds/220.
+
+
+Last reviewed: 2026-12-22 (Buildkite #220 passed; historical APK #70/#138/#187 archived and Git tree verified; Redmi K80 install test remains separate)  
 Branch: feature/0.2.5-ui-permissions-chat
 
 ## 0.2.5 UI and permission redesign
