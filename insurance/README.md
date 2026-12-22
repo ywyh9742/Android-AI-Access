@@ -21,7 +21,9 @@ GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-A
 
 ## 非应用代码变更产生的测试附件
 
-Buildkite #248–#256、#258–#263 曾由 CI/归档维护提交触发，GitHub Releases 中存在各自的 Build 专属 APK 附件，但这些提交没有修改 Android 应用源码，且没有对应 insurance/ 二进制归档。它们不属于新的应用功能版本；本目录的最新已归档 APK 仍是 Build #237。详见 [Release 总索引](../release/INDEX.md)。 历史 pipeline 的镜像命令曾使用单美元变量，可能导致镜像 tag 不一致；之后多个 Buildkite 任务并发 push 时，镜像脚本也缺少 fetch/rebase 重试，可能出现 non-fast-forward。旧任务日志未读取，精确失败信息待核实。现已修正 tag 展开、镜像身份校验和并发 push 重试。
+Buildkite #248–#256、#258–#263 曾由 CI/归档维护提交触发，GitHub Releases 中存在各自的 Build 专属 APK 附件，但这些提交没有修改 Android 应用源码，且没有对应 insurance/ 二进制归档。它们不属于新的应用功能版本；本目录的最新已归档 APK 仍是 Build #237。详见 [Release 总索引](../release/INDEX.md)。
+
+历史 pipeline 的镜像命令曾使用单美元变量，可能导致镜像 tag 不一致；之后多个 Buildkite 任务并发 push 时，镜像脚本也缺少 fetch/rebase 重试，可能出现 non-fast-forward。旧任务日志未读取，精确失败信息待核实。现已修正 tag 展开、镜像身份校验和并发 push 重试。
 
 ## 下载规则
 
@@ -35,7 +37,7 @@ Buildkite #248–#256、#258–#263 曾由 CI/归档维护提交触发，GitHub 
 1. 仅当提交涉及 development/android/、tools/android-analysis/ 或 config/.buildkite/ 时才运行 Android 构建；纯文档/索引提交跳过 APK 构建和发布。相关提交必须完整通过 Python 单测、Android 单测、Lint 和 Debug APK 组装。
 2. 自动发布 APK、BUILD-INFO.txt、SHA256SUMS 到该 Build 专属、不可变的 GitHub test Release。
 3. 镜像脚本实际下载 Release 资产，核对 APK、BUILD-INFO 和 SHA256SUMS 的 SHA-256。
-4. 将同一 APK 写入 insurance/Build-NNN-app-debug.apk，生成 manifest，并提交 Git。
+4. 将同一 APK 写入 insurance/Build-NNN-app-debug.apk，生成 manifest；提交前 fetch 最新目标分支、rebase 归档提交，并对并发 push 最多重试五次。
 5. Release APK 可下载、Raw 备用链接可下载、摘要一致、Git tree 文件存在、manifest 标记 archived，才算交付完成。
 
 **每个 Build 必须使用独立 Release tag：** v版本-test-build-构建编号。禁止复用 v版本-test 作为多个构建的可变发布入口，禁止删除/替换旧 Release 资产。相同构建重试时只能验证并复用完全相同的附件；摘要不同必须失败。
