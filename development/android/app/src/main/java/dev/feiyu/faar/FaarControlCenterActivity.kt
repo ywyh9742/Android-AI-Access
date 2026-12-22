@@ -461,7 +461,7 @@ class FaarControlCenterActivity : Activity() {
             "qwen" -> choice.modelId.contains("qwen3.5", true) || choice.modelId.contains("qwen3.6", true) ||
                 choice.modelId.contains("qwen3.7", true) || choice.modelId.contains("qwen4-max", true)
             "anthropic" -> choice.modelId.contains("claude-3-7", true) ||
-                choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true)
+                choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true) || choice.modelId.contains("claude-haiku-4-5", true)
             "gemini" -> choice.modelId.contains("2.5", true) || choice.modelId.contains("3", true)
             else -> false
         }
