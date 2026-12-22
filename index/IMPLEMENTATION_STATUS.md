@@ -380,3 +380,11 @@ Reuse decisions:
 - Buildkite #212 reached the archive-only path and skipped Docker/Gradle. The downloaded APK, its `SHA256SUMS`, and `BUILD-INFO.txt` all independently report SHA-256 `d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f` (67,610,240 bytes).
 - The configured expected digest was malformed at 63 hexadecimal characters: its leading `d` was missing. Corrected the Build #187 digest in the archive script and manifest. This preserves strict three-way verification; no check was bypassed.
 - The APK has **not** yet been committed under `insurance/`; archive status remains pending until a subsequent archive run succeeds. No Android application source, UI, feature, or APK bytes were changed.
+
+
+## Historical APK archive — Buildkite #216 (2026-12-22)
+
+- Build #216 passed in 22 seconds and ran the archive-only path; Docker/Gradle were not executed.
+- Build #187's original APK was downloaded and verified against `SHA256SUMS`, `BUILD-INFO.txt`, and the corrected expected digest: `d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`; size 67,642,988 bytes.
+- Commit `e4c59dc9` pushed `insurance/Build-187-app-debug.apk` and its updated manifest to `feature/0.2.5-ui-permissions-chat`.
+- Build #70 and Build #138 binaries are still absent from `insurance/`; the three-build archive is not complete. No Android app source, UI, features, or APK contents were changed.
