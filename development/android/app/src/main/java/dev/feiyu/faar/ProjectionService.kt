@@ -115,6 +115,12 @@ class ProjectionService:Service() {
     AuditLog.record(this,"命令桥接","启动失败",error.message ?: error.javaClass.simpleName)
    }
    isRunning=true
+   Handler(Looper.getMainLooper()).postDelayed({
+    if (isRunning && !frameSnapshotAvailable && frameSnapshotError.isNullOrBlank()) {
+     frameSnapshotError = "屏幕采集服务已启动，但 8 秒内未生成有效 JPEG 首帧；请检查 AVC 编码器输出、解码器和 ImageReader。"
+     try { AuditLog.record(this, "屏幕画面解码", "首帧超时", frameSnapshotError.orEmpty()) } catch (_: Exception) {}
+    }
+   }, 8_000L)
   } catch(error:Exception) {
    isRunning=false
    frameSnapshotAvailable=false
