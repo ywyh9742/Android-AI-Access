@@ -79,7 +79,9 @@ class MainActivity:Activity() {
      } finally { previewBusy.set(false) }
     }
    } else if(!ProjectionService.isRunning) {
-    previewText.text="启动屏幕视频后，这里会显示实时画面。"
+    previewImage.setImageDrawable(null)
+    previewText.text=ProjectionService.lastStartupError?.let { "屏幕采集未启动：$it" }
+     ?: "启动屏幕视频后，这里会显示实时画面。"
    }
    mainHandler.postDelayed(this,1000)
   }
