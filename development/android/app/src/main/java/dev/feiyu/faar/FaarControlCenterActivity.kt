@@ -363,22 +363,22 @@ class FaarControlCenterActivity : Activity() {
         section("设备运行", "FAAR 的能力总开关")
         val masterCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(19), dp(20), dp(19))
+            setPadding(dp(16), dp(14), dp(16), dp(14))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 20, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
         }
-        masterCard.addView(label("运行总开关", 18f, white, true))
+        masterCard.addView(label("运行总开关", 16f, white, true))
         masterCard.addView(label(if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用", 13f, muted))
         val masterToggle = Switch(this).apply {
             text = if (enabled) "FAAR 已启用" else "点击启用 FAAR"
-            textSize = 18f
+            textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(white)
-            minHeight = dp(84)
-            minimumWidth = dp(260)
-            scaleX = 1.28f
-            scaleY = 1.28f
-            setPadding(dp(16), dp(10), dp(16), dp(10))
+            minHeight = dp(56)
+            minimumWidth = dp(0)
+            scaleX = 1f
+            scaleY = 1f
+            setPadding(dp(8), dp(6), dp(8), dp(6))
             if (Build.VERSION.SDK_INT >= 21) {
                 thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) accent else muted)
                 trackTintList = android.content.res.ColorStateList.valueOf(
@@ -470,7 +470,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun nativePanel() {
-        section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
+        section("原生数据状态", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
         if (!runtimeEnabled) {
@@ -637,8 +637,8 @@ class FaarControlCenterActivity : Activity() {
         )
         val listedStates = states.filterNot { it.capability.id in dedicatedStatusIds }
         val permissionStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
-        section("原生数据状态", "以下内容反映设备读取结果；功能配置与系统授权分别在折叠面板中管理。")
-        foldPanel("可配置项状态", "查看每项原生能力当前的配置、连接与可用状态。") { panel ->
+        section("可配置项状态", "以下内容反映可用配置的运行状态；系统授权可直接从对应项目进入。")
+        foldPanel("可配置项状态", "查看每项原生能力当前的配置、连接与可用状态。", expanded = true) { panel ->
             if (listedStates.isEmpty()) {
                 panel.addView(label("原生能力目录尚未返回项目；请重新检测。", 11f, muted))
             } else {
@@ -800,7 +800,7 @@ class FaarControlCenterActivity : Activity() {
         }
         state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行。")
         state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "服务停止时不会将上次初始化结果冒充为当前运行状态。")
-        state("AI 模型连接", if (hasAi()) "已配置" else "未配置", "已配置不代表网络连接测试已通过。")
+        state("AI 接入状态", configuredModelLabel() ?: "未连接", "显示当前已配置的服务商与模型；已配置不代表网络连接测试已通过。")
         content.addView(panel, itemParams())
         val capabilityStates = if (enabled && NativeCapabilityRuntime.isInitialized()) NativeCapabilityRuntime.bus().snapshot() else emptyList()
         foldPanel("可配置项", "展开查看各项能力最近一次实时检测状态。") { list ->
@@ -1273,7 +1273,7 @@ class FaarControlCenterActivity : Activity() {
         }
     }
 
-    private fun foldPanel(title: String, description: String, build: (LinearLayout) -> Unit) {
+    private fun foldPanel(title: String, description: String, expanded: Boolean = false, build: (LinearLayout) -> Unit) {
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(13), dp(12), dp(13), dp(12))
@@ -1287,10 +1287,10 @@ class FaarControlCenterActivity : Activity() {
         }
         header.addView(label(title, 15f, white, true))
         header.addView(label(description, 10f, muted))
-        header.addView(label("点击展开 / 收起  ⌄", 10f, accent, true).apply { setPadding(0, dp(5), 0, 0) })
+        header.addView(label(if (expanded) "点击收起  ⌃" else "点击展开  ⌄", 10f, accent, true).apply { setPadding(0, dp(5), 0, 0) })
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
+            visibility = if (expanded) View.VISIBLE else View.GONE
             setPadding(0, dp(8), 0, 0)
         }
         build(body)
