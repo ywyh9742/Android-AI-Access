@@ -14,6 +14,13 @@
 - 文件大小：67,642,988 bytes；Git blob：db0845eb2902fa49393b314a8ce5eb53dcea78a2
 - 设备安装/启动验收：待确认。CI 通过和归档成功不等于实机验证通过。
 
+### 最新候选：Build #428 · 0.2.6 / versionCode 9
+
+- [Buildkite #428 完整构建结果](https://buildkite.com/ywyh9742/android-ai-access/builds/428)：Passed，4 分 42 秒。
+- [GitHub 测试 Release](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428)：APK、BUILD-INFO.txt、SHA256SUMS 已上传。
+- APK：67,642,988 bytes；SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。
+- **归档状态：Release 已发布，insurance/ 二进制镜像及 manifest 尚待完成；因此当前最新已归档版本仍是 Build #237。** 实机安装/启动验收待确认。
+
 ## 正式版 / 测试版对照
 
 | 正式包 | 测试包 |
