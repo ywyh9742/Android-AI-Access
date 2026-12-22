@@ -37,7 +37,7 @@ class FaarLegalActivity : Activity() {
             try { window.statusBarColor = bg; window.navigationBarColor = bg } catch (_: Throwable) { }
         }
     }
-    private val agreementVersion = "4.3.0"
+    private val agreementVersion = "4.4.0"
     private var checked = false
     private var termsViewed = false
     private var privacyViewed = false
@@ -186,6 +186,7 @@ class FaarLegalActivity : Activity() {
 4. 第三方服务与插件：模型、插件和连接器可能由第三方提供。FAAR 不对插件进行官方认证或安全背书，也不保证其来源、质量、兼容性或行为。你应自行判断是否安装和启用，并阅读其权限、数据处理方式及费用说明；插件可能访问其获准的能力并产生不可预期后果。FAAR 仍会执行自身的 Android 权限和能力授权边界，但免责声明不代表插件已被隔离或保证安全。发送给第三方的内容受其政策约束。
 5. 免责声明：软件按当前状态提供，可能存在错误、中断或兼容性问题，不保证适用于所有设备和场景。法律不允许排除的责任不受影响。
 6. 合法使用：不得利用 FAAR 侵犯隐私、未经授权控制设备、规避安全措施或从事违法活动。
+7. 使用行为与责任边界：你对通过本软件发起、配置、授权或监督的操作负责，包括 AI 生成内容、自动化指令、第三方模型/插件调用及其可能造成的设备变化、数据损失、账户或财产影响。开发者不控制你的具体使用行为，也不对你违法、违规、未经授权或违反第三方规则的使用行为承担责任；第三方服务的处理和结果由相应服务提供方负责。对于因软件缺陷、开发者依法应承担的义务或法律不得排除的责任，不作免责承诺。
 
 不同意上述条款，请退出并停止使用 FAAR。"""
 
