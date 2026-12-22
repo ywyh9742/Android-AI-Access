@@ -55,7 +55,7 @@
 
 ### config/.buildkite
 
-- `config/.buildkite/archive-buildkite-apks.sh` — 历史 Buildkite APK 无重编译归档；当前显式支持已核验的 #70、#187，下载原始 APK/BUILD-INFO/SHA256SUMS 并校验后写入 `insurance/`。
+- `config/.buildkite/archive-buildkite-apks.sh` — 历史 Buildkite APK 无重编译归档；按 Buildkite Artifact API 查找 APK/BUILD-INFO/SHA256SUMS，核验来源和摘要后写入 `insurance/`；Build #600 已完成历史补档。
 - `config/.buildkite/update-apk-catalog.py` — 从逐版本 manifest 生成 APK Markdown/JSON 总目录，并检查 APK 二进制是否实际存在。
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
