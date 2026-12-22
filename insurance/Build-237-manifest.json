@@ -8,7 +8,11 @@
     "build_id": "01a29b59-cd24-434f-b88d-b21e11d70c6b",
     "branch": "feature/0.2.5-ui-permissions-chat",
     "commit": "cd9bb6478f62af520c81cfb2e750d09a5a8f4478",
-    "original_filename": "app-debug.apk"
+    "original_filename": "app-debug.apk",
+    "source_snapshot": "release/source-code/test-version/build-237/development/android/",
+    "source_snapshot_file_count": 103,
+    "source_snapshot_commit": "cd9bb6478f62af520c81cfb2e750d09a5a8f4478",
+    "source_snapshot_status": "archived_exact_git_tree"
   },
   "release": {
     "tag": "v0.2.5-test",
