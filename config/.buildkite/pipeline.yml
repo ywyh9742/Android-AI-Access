@@ -87,7 +87,7 @@ steps:
   - label: ":github: Publish and archive verified Android APK"
     key: android-publish
     depends_on: android-validation
-    if: build.branch == "main" || build.branch == "fix/android-theme-resource-linking" || build.branch == "feature/0.2.5-ui-permissions-chat" || build.branch == "feature/0.2.6-ai-chat-redesign" || build.branch == "feature/0.2.7-field-fixes"
+    if: build.branch == "main" || build.branch == "fix/android-theme-resource-linking" || build.branch == "feature/0.2.5-ui-permissions-chat" || build.branch == "feature/0.2.6-ai-chat-redesign" || build.branch == "feature/0.2.7-field-fixes" || build.branch == "feature/0.2.8-unified-config-chat-ui"
     timeout_in_minutes: 20
     command: |
       set -euo pipefail
