@@ -129,6 +129,9 @@ for raw in "${requested[@]}"; do
   esac
 done
 
+python3 config/.buildkite/update-apk-catalog.py
+ARCHIVE_FILES+=( "insurance/APK-CATALOG.json" "insurance/APK-CATALOG.md" )
+
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 git add "${ARCHIVE_FILES[@]}"
