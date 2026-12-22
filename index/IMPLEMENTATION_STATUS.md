@@ -1,3 +1,11 @@
+## APK 与源码归档状态（2026-12-22）
+
+- Build #428（0.2.6 / versionCode 9）已完成归档：Release asset、`insurance/Build-428-app-debug.apk`、manifest 和 APK-CATALOG 均存在；APK SHA-256 `a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`，67,642,988 bytes。设备安装/启动验收仍待确认。
+- 当前 APK-CATALOG 收录六个可安装测试 APK：#70、#138、#166、#187、#237、#428。#21 仅保留历史材料，不作为可交付安装包收录。
+- 已新增不可变 Android 源码快照：#138（0.2.3）、#166（0.2.4）、#187/#237（0.2.5）、#363/#404（维护构建复用相同源码 tree）、#428（0.2.6）；每份均引用 manifest 对应的精确 source commit，103 个 Android 工程文件。#187/#237/#363/#404 的 Android tree SHA 完全相同，Git 对象复用，不重复存储文件。
+- 原有 #14、#70 源码快照保留。Build #21 的旧 pipeline source commit 尚未恢复；#12/#18 也没有可核验 source commit，因此明确标记待补，不使用相邻版本源码冒充。
+- 索引入口：[源码快照总目录](../release/source-code/README.md)、[逐 Build 源码索引](../release/source-code/INDEX.md)、[APK 总目录](../insurance/APK-CATALOG.md)、[Release 总索引](../release/INDEX.md)。
+
 ## 0.2.6 下一测试版开发状态（2026-12-22）
 
 - 开发分支：`feature/0.2.6-ai-chat-redesign`；目标版本：0.2.6，versionCode 9。
