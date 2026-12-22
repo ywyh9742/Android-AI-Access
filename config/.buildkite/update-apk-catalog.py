@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Regenerate the machine- and human-readable APK catalog from archived manifests."""
+import glob, json, os
+
+records = []
+for path in sorted(glob.glob("insurance/Build-*-manifest.json")):
+    with open(path, encoding="utf-8") as f:
+        m = json.load(f)
+    source = m.get("source", {})
+    file = m.get("file", {})
+    build = source.get("build_number") or m.get("build_number")
+    if not build:
+        import re
+        match = re.search(r"Build-(\\d+)-manifest", path)
+        build = int(match.group(1)) if match else None
+    if not build:
+        continue
+    archived_path = file.get("repository_path") or f"insurance/Build-{int(build):03d}-app-debug.apk"
+    records.append({
+        "build": int(build),
+        "app_version": source.get("application_version") or source.get("app_version") or m.get("app_version") or "unknown",
+        "version_code": source.get("version_code"),
+        "branch": source.get("branch"),
+        "commit": source.get("source_commit") or source.get("commit"),
+        "path": archived_path,
+        "size_bytes": file.get("size_bytes"),
+        "sha256": file.get("sha256"),
+        "status": file.get("mirror_status") or m.get("archive_status") or "unknown",
+        "download_url": m.get("download_url") or m.get("raw_download_url"),
+        "release_url": (m.get("release") or {}).get("url"),
+        "manifest": path,
+    })
+records.sort(key=lambda x: x["build"])
+with open("insurance/APK-CATALOG.json", "w", encoding="utf-8") as f:
+    json.dump({"schema_version":"1.0.0","repository":"ywyh9742/Android-AI-Access","generated_from":"insurance/Build-*-manifest.json","count":len(records),"apks":records}, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+lines = [
+    "# APK 自动归档目录",
+    "",
+    "> 本文件由 `config/.buildkite/update-apk-catalog.py` 根据逐版本 manifest 自动生成。只列出有 manifest 的记录；只有实际 APK 存在且摘要核验通过的记录才视为已归档。",
+    "",
+    "| Build | 应用版本 | Version code | 文件 | 大小（bytes） | SHA-256 | 下载 | 来源提交 | 状态 |",
+    "|---:|---|---:|---|---:|---|---|---|---|",
+]
+for r in records:
+    download = f"[APK]({r['download_url']})" if r["download_url"] else "待补下载地址"
+    size = str(r["size_bytes"]) if r["size_bytes"] is not None else "未知"
+    digest = r["sha256"] or "待核验"
+    commit = (r["commit"] or "待核实")
+    lines.append(f"| #{r['build']} | {r['app_version']} | {r['version_code'] if r['version_code'] is not None else '未知'} | `{os.path.basename(r['path'])}` | {size} | `{digest}` | {download} | `{commit}` | {r['status']} |")
+lines += ["", "逐版本来源与校验详情见对应 manifest。未归档的 Buildkite Artifact/Release asset 不会被误列为已入库 APK。", ""]
+with open("insurance/APK-CATALOG.md", "w", encoding="utf-8") as f:
+    f.write("\n".join(lines))
+print(f"Generated APK catalog for {len(records)} manifest records.")
