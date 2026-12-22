@@ -8,10 +8,10 @@ steps:
     command: |
       set -euo pipefail
       if [ -n "$${ARCHIVE_EXISTING_BUILDKITE_BUILDS:-}" ] || [ -n "$${ARCHIVE_EXISTING_RELEASE_TAG:-}" ]; then
-        if [ -n "$$ARCHIVE_EXISTING_BUILDKITE_BUILDS" ]; then
+        if [ -n "${ARCHIVE_EXISTING_BUILDKITE_BUILDS:-}" ]; then
           bash config/.buildkite/archive-buildkite-apks.sh "$$ARCHIVE_EXISTING_BUILDKITE_BUILDS"
         fi
-        if [ -n "$$ARCHIVE_EXISTING_RELEASE_TAG" ]; then
+        if [ -n "${ARCHIVE_EXISTING_RELEASE_TAG:-}" ]; then
           ARCHIVE_TARGET_BRANCH="$$BUILDKITE_BRANCH" bash config/.buildkite/mirror-github-release-apk.sh "$$ARCHIVE_EXISTING_RELEASE_TAG"
         fi
         exit 0
