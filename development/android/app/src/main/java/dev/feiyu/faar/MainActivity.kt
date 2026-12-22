@@ -64,7 +64,12 @@ class MainActivity:Activity() {
         if(bitmap!=null && previewActive) mainHandler.post {
          previewImage.setImageBitmap(bitmap)
          previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
+        } else if(previewActive) mainHandler.post {
+         previewText.text="收到画面数据，但 JPEG 解码失败。"
         }
+       } else if(previewActive) mainHandler.post {
+        previewText.text=ProjectionService.frameSnapshotError?.let { "画面解码失败：$it" }
+         ?: "屏幕视频已启动，正在等待首张有效画面…"
        }
       }
      } catch(_:Exception) {
@@ -456,12 +461,12 @@ class MainActivity:Activity() {
   when {
    ProjectionService.isRunning -> {
     if (::statusText.isInitialized) statusText.text = if (ProjectionService.frameSnapshotAvailable) {
-     "屏幕采集与画面解码均已就绪。"
+     "屏幕采集、解码与 JPEG 首帧均已就绪。"
     } else {
      ProjectionService.frameSnapshotError?.let { "屏幕视频已运行，但画面解码失败：$it" }
-      ?: "屏幕视频已运行，正在等待画面解码器输出首帧。"
+      ?: "屏幕视频服务已运行，正在等待第一张有效画面；此时尚不能视为识屏可用。"
     }
-    statusTextOrToast("屏幕采集服务已启动")
+    statusTextOrToast(if (ProjectionService.frameSnapshotAvailable) "屏幕画面已就绪" else "屏幕服务已启动，等待首帧")
    }
    !ProjectionService.lastStartupError.isNullOrBlank() -> {
     val detail = ProjectionService.lastStartupError!!
