@@ -208,10 +208,29 @@ class AiChatActivity : Activity() {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                 val choice = ids.getOrNull(position) ?: return
+                getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE).edit()
+                    .putString("active_provider", choice.providerId)
+                    .putString("active_model", choice.modelId).apply()
                 configureThinkingStrength(choice)
             }
         }
-        configureThinkingStrength(ids.firstOrNull())
+        val chatPreferences = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
+        val preferredProvider = intent.getStringExtra("preferred_provider_id")
+            ?: chatPreferences.getString("active_provider", null)
+        val preferredModel = intent.getStringExtra("preferred_model_id")
+            ?: chatPreferences.getString("active_model", null)
+        val preferredIndex = if (preferredProvider != null && preferredModel != null)
+            ids.indexOfFirst { it.providerId == preferredProvider && it.modelId == preferredModel } else -1
+        if (preferredIndex >= 0) providerSelect.setSelection(preferredIndex)
+        configureThinkingStrength(ids.getOrNull(preferredIndex.takeIf { it >= 0 } ?: 0))
+        val requestedEffort = intent.getStringExtra("preferred_effort")
+        if (effortSelect.isEnabled && requestedEffort != null) {
+            val position = when (requestedEffort) { "enhanced" -> 1; "deep" -> 2; else -> 0 }
+            effortSelect.setSelection(position)
+            ids.getOrNull(providerSelect.selectedItemPosition)?.let { choice ->
+                chatPreferences.edit().putString("effort_${choice.providerId}_${choice.modelId}", requestedEffort).apply()
+            }
+        }
 
         messageScroll = ScrollView(this).apply {
             isFillViewport = true
