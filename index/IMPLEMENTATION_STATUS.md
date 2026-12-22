@@ -405,3 +405,10 @@ Reuse decisions:
 - Build #187's original APK was downloaded and verified against `SHA256SUMS`, `BUILD-INFO.txt`, and the corrected expected digest: `d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`; size 67,642,988 bytes.
 - Commit `e4c59dc9` pushed `insurance/Build-187-app-debug.apk` and its updated manifest to `feature/0.2.5-ui-permissions-chat`.
 - Build #70 and Build #138 binaries are still absent from `insurance/`; the three-build archive is not complete. No Android app source, UI, features, or APK contents were changed.
+
+
+## APK 下载交付可靠性（2026-12-22）
+
+- 根因已确认：`insurance/Build-187-app-debug.apk` 已真实提交且 SHA-256 已核验；用户打开的是 GitHub `blob` 文件浏览页。约 64 MB 的 APK 超出 GitHub 网页预览能力，因此显示“we can’t show files that are this big”。这是预览限制，不是 APK 缺失。此前归档文档使用相对文件链接，容易把用户带入 blob 页；#187 还没有对应 Release 附件，缺少更直观的 Release 下载入口。
+- 修正交付规则：Release APK 附件作为首选下载入口，`raw.githubusercontent.com` 的 `insurance/` 文件直链作为备用；版本索引必须展示可直接下载的链接，不能只展示 blob 浏览链接。正常 Buildkite 流程会先发布 Release APK，再由镜像脚本实际下载并校验 SHA-256、写入 `insurance/`；任一步失败都不能报告交付完成。
+- #187 当前可用直链：`https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk`。本次只修正下载说明与入口；未改 Android 源码、APK 字节或构建逻辑。
