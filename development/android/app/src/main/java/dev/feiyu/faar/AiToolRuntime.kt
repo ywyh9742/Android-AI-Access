@@ -262,8 +262,14 @@ object AiToolRuntime {
                 }
                 "screen_get_session_status" -> JSONObject()
                     .put("status", "COMPLETED")
-                    .put("summary", "Read the current screen capture session state.")
-                    .put("output", JSONObject().put("active", ProjectionService.isRunning))
+                    .put("summary", if (ProjectionService.frameSnapshotAvailable)
+                        "Screen capture and a fresh decoded JPEG frame are available."
+                        else "Screen service state returned; a fresh decoded frame is not currently available.")
+                    .put("output", JSONObject()
+                        .put("active", ProjectionService.isRunning)
+                        .put("frameSnapshotAvailable", ProjectionService.frameSnapshotAvailable)
+                        .put("startupError", ProjectionService.lastStartupError ?: JSONObject.NULL)
+                        .put("frameError", ProjectionService.frameSnapshotError ?: JSONObject.NULL))
                 "screen_get_ui_snapshot" -> {
                     if (!canReadScreen(context)) {
                         resultJson("NOT_STARTED", "Enable the FAAR master switch and Android accessibility service first.", JSONObject(), "PERMISSION_REQUIRED")
