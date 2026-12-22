@@ -138,15 +138,12 @@ object ChatHistoryStore {
         if (id.isBlank()) return false
         val root = decodeRoot(context)
         val list = root.optJSONArray("conversations") ?: JSONArray()
-        var target: JSONObject? = null
-        for (index in 0 until list.length()) {
-            val item = list.optJSONObject(index) ?: continue
-            if (item.optString("id") == id) { target = item; break }
-        }
-        if (target == null) {
+        val existing = (0 until list.length()).asSequence()
+            .mapNotNull { list.optJSONObject(it) }
+            .firstOrNull { it.optString("id") == id }
+        val target = existing ?: run {
             if (list.length() >= MAX_CONVERSATIONS) return false
-            target = JSONObject().put("id", id)
-            list.put(target)
+            JSONObject().put("id", id).also { list.put(it) }
         }
         val firstPrompt = (0 until messages.length()).asSequence()
             .mapNotNull { messages.optJSONObject(it) }
