@@ -21,5 +21,5 @@
   "note": "This JSON is a stable source lookup record, not the APK binary. The APK has been independently verified and archived at insurance/Build-187-app-debug.apk; use download_url for direct download.",
   "exact_size_bytes": 67642988,
   "sha256": "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
-  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk"
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk"
 }
