@@ -6,6 +6,9 @@
 
 ## 最近记录
 
+- **2026-12-22｜完成历史 APK #70/#138/#187 批量归档** — Buildkite #220 Passed（29 秒）；归档脚本核验 #70 原始 APK 三方 SHA-256 后提交 `insurance/Build-070-app-debug.apk`（67,610,240 bytes，SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`），再镜像既有 Release #138 至 `insurance/Build-138-app-debug.apk`（67,626,608 bytes，SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`）；两次 Git push 均成功。与此前 #187 一并核对后，三个 APK 均存在于当前分支 Git tree，manifest 均为 archived。仅归档自动化和记录文件更新；未改 Android 应用源码、UI、功能或 APK 内容，未重新编译/安装。Buildkite：`https://buildkite.com/ywyh9742/android-ai-access/builds/220`。
+
+
 - **2026-12-22｜建立历史 APK 无重编译归档入口并接入 0.2.5 后续自动归档** — 新增 `config/.buildkite/archive-buildkite-apks.sh`，支持按 Build 编号下载 Buildkite 原始 APK、BUILD-INFO 与 SHA256SUMS，核验三方 SHA-256 后写入 `insurance/` 并更新 manifest；`config/.buildkite/pipeline.yml` 增加 `ARCHIVE_EXISTING_BUILDKITE_BUILDS` 早退入口，并将 0.2.5 开发分支纳入后续成功构建的自动 Release/镜像条件；更新 `insurance/README.md`。本次仅提交脚本、流水线配置和文档；未执行归档任务、未下载或提交 APK 二进制、未安装 APK。历史归档待用户在 Buildkite 配置 `ARTIFACTS_READ_TOKEN`（`read_artifacts`）后手动运行一次；同一归档入口现可通过 `ARCHIVE_EXISTING_RELEASE_TAG=v0.2.3-test` 同时镜像 #138。
 
 
