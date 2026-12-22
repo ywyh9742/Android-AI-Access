@@ -36,11 +36,11 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，但�
 - Build #12：历史记录中被称为正式版，但对应 APK、应用版本号和修复记录尚未核实；不提供猜测链接。
 - Build #14：维修源码快照存在于 release/source-code/repair-version/build-014/；当前 insurance/ 未找到对应 APK。
 - Build #18：自动化测试记录存在；当前 insurance/ 未找到对应 APK。
-- Build #235：当前 v0.2.5-test Release APK 附件；未找到对应 insurance/Build-235-app-debug.apk，因此不标记为已归档。
+- Build #235：曾短暂占用共享 v0.2.5-test Release 附件；现已被 Build #244 替换，未找到 insurance/Build-235-app-debug.apk。\n- Build #244：最近一次核验时占用共享 v0.2.5-test Release 附件；提交只改了文档索引，未找到 insurance/Build-244-app-debug.apk。
 
 ## 自动发布与归档流程
 
-日常构建无需人工下载/上传。已接入分支为 main、fix/android-theme-resource-linking、feature/0.2.5-ui-permissions-chat。
+日常构建无需人工下载/上传。已接入分支为 main、fix/android-theme-resource-linking、feature/0.2.5-ui-permissions-chat。纯文档/索引提交会跳过 Android 构建和 APK 发布；只有 Android 工程、分析桥或 Buildkite CI 配置变更才进入构建流程。
 
 1. Buildkite 完整通过 Python 分析桥单测、Android 单测、Lint 和 Debug APK 组装。
 2. 自动创建 Build 专属 Release：v版本-test-build-构建编号，并上传 APK、BUILD-INFO.txt、SHA256SUMS。
