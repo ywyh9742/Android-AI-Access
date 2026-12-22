@@ -721,6 +721,16 @@ class FaarControlCenterActivity : Activity() {
         )
         val listedStates = states.filterNot { it.capability.id in dedicatedStatusIds }
         val permissionStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
+        val screenState = when {
+            !ProjectionService.lastStartupError.isNullOrBlank() && !ProjectionService.isRunning -> "启动失败"
+            !ProjectionService.isRunning -> "未启动"
+            ProjectionService.frameSnapshotAvailable -> "画面可用"
+            !ProjectionService.frameSnapshotError.isNullOrBlank() -> "解码失败"
+            else -> "等待首帧"
+        }
+        val screenDetail = ProjectionService.lastStartupError
+            ?: ProjectionService.frameSnapshotError
+            ?: "MediaProjection 为单次会话授权；画面首帧生成后才会标记为可用。"
         section("可配置项状态", "以下内容反映可用配置的运行状态；系统授权可直接从对应项目进入。")
         foldPanel("可配置项状态", "查看每项原生能力当前的配置、连接与可用状态。", expanded = true) { panel ->
             if (listedStates.isEmpty()) {
@@ -738,16 +748,6 @@ class FaarControlCenterActivity : Activity() {
                         item.capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
                 }
             }
-            val screenState = when {
-                !ProjectionService.lastStartupError.isNullOrBlank() && !ProjectionService.isRunning -> "启动失败"
-                !ProjectionService.isRunning -> "未启动"
-                ProjectionService.frameSnapshotAvailable -> "画面可用"
-                !ProjectionService.frameSnapshotError.isNullOrBlank() -> "解码失败"
-                else -> "等待首帧"
-            }
-            val screenDetail = ProjectionService.lastStartupError
-                ?: ProjectionService.frameSnapshotError
-                ?: "MediaProjection 为单次会话授权；画面首帧生成后才会标记为可用。"
             addPanelDataRow(panel, "屏幕采集会话", screenState, screenDetail,
                 ProjectionService.frameSnapshotAvailable) {
                 if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
