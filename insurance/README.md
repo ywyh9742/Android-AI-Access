@@ -1,5 +1,8 @@
 # APK 二进制归档
 
+- [自动生成的 APK 总目录（Markdown）](APK-CATALOG.md)
+- [机器可读 APK 总目录（JSON）](APK-CATALOG.json)
+
 本目录只保存真实 APK 二进制及其来源/完整性清单。APK、源码快照、Buildkite Artifact 查询记录分开管理。文件名按 Buildkite 编号命名，不覆盖不同构建的二进制。
 
 ## 已归档 APK
