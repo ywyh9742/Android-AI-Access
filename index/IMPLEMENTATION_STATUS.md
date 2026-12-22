@@ -3,7 +3,7 @@
 - Build #627（0.2.7 / code 10）实机反馈已归档：[原始反馈与整改基线](../fixes/DEVICE-FIELD-TEST-2026-12-23-BUILD-627-NEXT-0.2.8.md)。
 - 独立分支：`feature/0.2.8-unified-config-chat-ui`，基于 `feature/0.2.7-field-fixes`；当前版本已设置为 0.2.8 / versionCode 11。
 - 已改造 `FaarControlCenterActivity`：大厅与原生数据页共用 `configurationCataloguePanel()`；运行总开关关闭/能力服务未初始化时仍显示配置入口；原生数据页专注设备快照；新增统一 `authorizationCataloguePanel()`，保留已授权项目并合并 Native Capability Bus 权限要求。
-- 已改造 `AiChatActivity`：调整聊天顶栏、模型/思考强度选择区、消息气泡布局；消息气泡根据实际 drawable surface 样本计算文字颜色，普通文本对比度目标 4.5:1；原会话、附件、发送与工具确认功能保留。
+- 已改造 `AiChatActivity`：调整聊天顶栏、模型/思考强度选择区、消息气泡布局；Spinner 主视图和下拉列表显式设定对比色，消息气泡根据实际 drawable surface 样本计算文字颜色，普通文本对比度目标 4.5:1；原会话、附件、发送与工具确认功能保留。
 - 屏幕链路稳定性加固：MainActivity 预览任务提交处理 Activity teardown 时的 RejectedExecutionException；FrameSnapshotBridge ImageReader 回调捕获可恢复运行时异常，避免辅助 JPEG 帧回调异常直接扩散。**当前没有崩溃堆栈，不能宣称原始闪退根因已确认；必须目标设备实测。**
 - 新增 [0.2.8 设计与实现记录](../fixes/DESIGN-0.2.8-UNIFIED-CONFIG-CHAT-UI.md)，列明结构、参考依据和验收门槛。
 - Buildkite 发布步骤白名单已加入 `feature/0.2.8-unified-config-chat-ui`。运行前还需将新分支加入 `ARTIFACTS_READ_TOKEN` 与 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 两个 Restricted Secret 的 `build_branch` 规则（Pipeline ID `01a295d1-1898-4f03-854f-6c505b248388`），保留旧分支规则和原 Token value。
