@@ -30,6 +30,10 @@
 
 ### index
 
+- `AI-START-HERE.md` — 唯一 AI 工作总入口；包含 APK 自动发布、归档与手动补档规则。
+- `insurance/README.md` — APK 归档状态、自动化规则、完整性校验和补档说明。
+- `release/INDEX.md` — 安装包版本、来源追溯、下载入口及自动归档操作说明。
+
 - `index/WORKING-GUIDE.md` — 无历史上下文时的完整工作指南：解释系统工作方式、目录职责、代码入口、任务导航、构建验证、安全边界和重新进入工作流程。
 
 - `index/FILE-CATALOG.md` — 当前完整逐文件用途目录。
@@ -49,6 +53,8 @@
 - `.gitignore` — Git 根目录实际生效的忽略规则。
 
 ### config/.buildkite
+
+- `config/.buildkite/archive-buildkite-apks.sh` — 历史 Buildkite APK 无重编译归档；当前显式支持已核验的 #70、#187，下载原始 APK/BUILD-INFO/SHA256SUMS 并校验后写入 `insurance/`。
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
 - `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
