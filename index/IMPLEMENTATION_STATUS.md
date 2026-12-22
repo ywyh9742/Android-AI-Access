@@ -496,3 +496,10 @@ Reuse decisions:
 - 文档更新与 APK、manifest、机器/人类可读目录在同一归档提交中提交；脚本按 Build 编号幂等，重复执行不会重复添加版本行或工作记录。
 - 正常 Android 构建通过后，现有 `android-publish` step 自动发布并镜像，不需要用户每次设置 `MIRROR_EXISTING_RELEASE_TAG`。历史 Release-only 的 #428 仍需单独补档一次。
 - 验证状态：代码已提交；尚待下一次 Buildkite 实际执行验证。实机安装/启动验收独立于 CI 归档状态。
+
+
+## 源码溯源索引口径调整（2026-12-22）
+
+- 源码主索引改为按应用版本展示，仅覆盖确实有 APK 的版本；不再把同一应用版本的每次 CI Build 拆成独立源码版本条目。
+- 同版本的多个 APK 仍在 APK 总目录中分别保留构建编号、下载地址和 SHA-256；源码只在 Android tree 完全一致时复用。
+- 初代 APK 的 source commit 尚未恢复，明确标记待补，不使用相邻版本源码代替。未修改 Android 运行代码、APK 二进制或删除历史文件。
