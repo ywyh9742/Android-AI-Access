@@ -120,7 +120,7 @@ for raw in "${requested[@]}"; do
         "01a299f8-265c-4c4d-b955-ec6b881011e5" \
         "01a299f8-2c1f-4c12-89a9-841fc0530b81" \
         "01a299f8-2b66-432a-b86c-b6d0daa7cfd0" \
-        "92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f"
+        "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f"
       ;;
     *)
       echo "Unsupported historical build number: $build (supported: 70,187)." >&2
