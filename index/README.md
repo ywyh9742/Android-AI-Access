@@ -30,6 +30,8 @@
 | 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
 | 历史 APK、构建编号和下载查询 | [release/INDEX.md](../release/INDEX.md) |
+| **新 APK 自动发布、归档和手动补档流程** | [Release 归档索引](../release/INDEX.md) |
+
 | 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
 | 当前文件导航 | [完整文件目录](FILE-CATALOG.md) |
 | 配置速查 | [CONFIGURATION-INDEX.md](history/docs/CONFIGURATION-INDEX.md) |
