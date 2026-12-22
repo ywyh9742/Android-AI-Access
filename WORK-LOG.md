@@ -49,8 +49,4 @@
 
 - **2026-12-22｜核对 GitHub Release 并纠正最新构建记录** — GitHub Release API 确认 `v0.2.3-test` 当前 APK 为 Buildkite #138；核对流水线发现其在构建成功后已自动执行 `publish-github-release.sh`，上传 APK 与校验附件（commit `d68e848`），大小 67,626,608 bytes，SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`；APK、BUILD-INFO.txt、SHA256SUMS 均已作为 Release assets 上传。同步更新 manifest、发布索引、README 与实现状态；明确 Release asset 不等于 Git tree 内普通文件。未改 APK、Android 工程或构建流水线；文档提交使用 `[skip ci]`，未执行 Android 测试。
 
-- **2026-12-21｜修复 Build #70 实机反馈并启动 0.2.3 测试构建** — 修改 Android Manifest/应用标题、OLED 默认主题、圆角裁切、首页运行状态面板、更多权限与 AI 操作权限二级页、屏幕采集启动/解码诊断、Provider 模型目录 30 分钟缓存；版本升至 0.2.3（versionCode 5）。Buildkite #96 对应代码提交 2d620b7dbc4a0edb37f30af1bb6aa009055c6165，已失败（3 分 22 秒）；本地构建/单测/Lint 与实机复测未执行。该条当时按逐项添加理解；用户随后明确纠正为添加提供商时一次性导入完整模型目录，当前实现与文档均以后一语义为准。代码提交：5fb7624f53d3b25ec2605898909bf66b2035405e。
 
-- **2026-12-21｜归档 Build #70 实机反馈与安装包定位地址** — 新增 `fixes/DEVICE-FIELD-TEST-2026-12-21.md`；更新 `release/INDEX.md`、`release/README.md`、Build #70 Artifact/保险记录及索引。验证：用户实测确认可打开、未观察到闪退；449 项 Git tree 未截断；JSON/路径/索引已随提交核对。APK 二进制镜像与本地 SHA-256 复算仍待完成。归档内容提交：`6a0d33348a679c7626cc4ba3d13cebddef4e05fd`。
-
-- **2026-12-21｜归档 Buildkite #70 成功测试构建** — 更新 `release/INDEX.md`、`release/README.md`、`release/manifest.json`、源码归档导航、`index/FILE-CATALOG.md`；新增 Build #70 Artifact 来源记录、保险清单及 100 文件精确 Android 源码快照。验证：Buildkite #70 页面显示 Passed（3m 44s），Python/Android 单测、Lint、Debug APK 组装流水线完成；来源提交与 100 个 Git blob/文件模式核对。APK 二进制尚未下载镜像，实机安装/启动未执行。 归档内容提交：`864f354928fabc44199a3c7af561da76a235abcd`。
