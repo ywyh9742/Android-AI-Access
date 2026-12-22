@@ -467,7 +467,7 @@ class MainActivity:Activity() {
   newRoot()
   root.addView(label("添加 MCP 连接器",24f,primary,true))
   root.addView(label("只接受 HTTPS 远程地址，或 localhost/127.0.0.1 本机地址。保存前会读取工具目录；密钥使用 Android Keystore 加密。",13f,muted))
-  fun field(title:String,hintText:String,secret:Boolean=false):EditText {
+  fun addField(title:String,hintText:String,secret:Boolean=false):EditText {
    root.addView(label(title,13f,primary,true))
    val input=EditText(this).apply {
     hint=hintText
@@ -481,10 +481,10 @@ class MainActivity:Activity() {
    root.addView(input,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(5); bottomMargin=dp(10) })
    return input
   }
-  val name=field("连接器名称","例如：本机开发工具")
-  val id=field("连接器 ID（小写字母/数字/连字符）","例如：local-tools")
-  val endpoint=field("MCP Endpoint URL","https://example.com/mcp")
-  val token=field("Bearer Token（可选）","仅在服务要求时填写",true)
+  val name=addField("连接器名称","例如：本机开发工具")
+  val id=addField("连接器 ID（小写字母/数字/连字符）","例如：local-tools")
+  val endpoint=addField("MCP Endpoint URL","https://example.com/mcp")
+  val token=addField("Bearer Token（可选）","仅在服务要求时填写",true)
   val status=label("填写信息后添加。",12f,muted)
   root.addView(status)
   val save=Button(this).apply {
