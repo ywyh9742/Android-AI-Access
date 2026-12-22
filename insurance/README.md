@@ -113,3 +113,49 @@ Build #609 的环境变量为 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=600`。这属�
 - SHA-256：c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156。
 - [逐版本 manifest](Build-627-manifest.json)；Release tag：v0.2.7-test-build-627。
 - Release 资产下载、摘要校验、insurance/ 镜像提交和目录更新均已完成；实机安装/启动验收待确认。
+
+
+## Build #628：Release-only 镜像归档成功（可复用操作范例）
+
+本节记录一次完整成功的“已有 GitHub Release APK → insurance/ 普通 Git 文件”归档流程。以后遇到**APK 已经由 Buildkite 构建并上传到专属 Release，但尚未进入仓库 insurance/** 的情况，优先复用此流程；不要重新编译、重新签名、手工下载上传或覆盖旧 APK。
+
+### 本次成功实例
+
+- 触发 Buildkite：[#628](https://buildkite.com/ywyh9742/android-ai-access/builds/628)，状态 **Passed**，耗时 44 秒；分支 `feature/0.2.7-field-fixes`。
+- 目标 Release tag：`v0.2.7-test-build-627`；原始 APK 来源是 Build #627，而不是 Build #628。
+- 源码构建提交：`9e8e40501d20230282923ca13cebfdb81384ee46`。
+- 归档提交：`d19227d2`（推送到 `feature/0.2.7-field-fixes`）。
+- 归档文件：`insurance/Build-627-app-debug.apk`；大小 67,708,528 bytes。
+- SHA-256：`c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156`。
+- Manifest：`insurance/Build-627-manifest.json`；APK 总目录已生成 8 条记录。
+- 日志明确显示：Release APK 下载、SHA-256 校验、manifest/catalog/说明更新、Git 提交与 push、远程分支 APK/manifest 摘要复核均成功。Build #628 没有运行 Docker/Gradle，也没有生成新的 APK；它只是把 #627 已有的 APK 镜像进 Git。
+
+### 下次快速操作：只镜像一个已存在的 Release
+
+1. 先确认 GitHub Release 存在，且包含同一 Build 的 APK、`BUILD-INFO.txt`、`SHA256SUMS` 三项资产；Release tag 应使用唯一格式 `v版本-test-build-构建编号`。
+2. 在 Buildkite 的 `android-ai-access` Pipeline 点击 New Build，选择 APK 来源分支（必须与 Release 的 `BUILD-INFO.txt` 中 branch 一致；如需跨分支归档，必须由维护者明确设置归档目标分支，不要自行猜测）。
+3. 在 Environment Variables 中**只设置**：
+
+   ```text
+   ARCHIVE_EXISTING_RELEASE_TAG=v版本-test-build-构建编号
+   ```
+
+   例如本次：`ARCHIVE_EXISTING_RELEASE_TAG=v0.2.7-test-build-627`。
+4. 不要同时设置 `ARCHIVE_EXISTING_BUILDKITE_BUILDS`、`MIRROR_EXISTING_RELEASE_TAG` 或 `FORCE_ANDROID_BUILD=1`。本流程由 `ARCHIVE_EXISTING_RELEASE_TAG` 进入 archive-only 分支，自动下载并镜像 Release；无需 Docker、Gradle 或新 APK。
+5. 等 Buildkite 结束后检查日志，必须看到类似：
+   - `Generated APK catalog for ... manifest records.`
+   - `Updated archive documentation for Build #...`
+   - `archive: mirror Build #... APK`
+   - `Mirrored and remotely verified insurance/Build-...-app-debug.apk (SHA-256 ...)`
+   - 最终退出状态为 0、Build 为 Passed。
+6. 再检查目标分支上 APK 与 manifest 均存在，manifest 的 `file.sha256` 与 Release APK、`SHA256SUMS`、`BUILD-INFO.txt` 的摘要一致；APK-CATALOG、`insurance/README.md`、`release/INDEX.md`、`index/IMPLEMENTATION_STATUS.md`、`WORK-LOG.md` 已自动更新。全部满足才标记 archived。
+
+### 出错时的判断
+
+- `Missing Buildkite secret ...`：先检查 Restricted Secret 是否允许当前 `build_branch` 与本 Pipeline ID（`01a295d1-1898-4f03-854f-6c505b248388`），并检查 `linux-small` Agent Cluster 权限。需要时只补充正确分支策略；不要新建/替换 Token，不要开放给所有 Agent，也不要把 Secret 值贴到聊天。
+- SHA-256 不一致、Release 缺少校验附件、Release tag 与 Build number/commit/branch 不匹配：脚本应停止，不得绕过校验或覆盖现有 APK。
+- push 遇到分支并发更新：镜像脚本会 fetch/rebase 并最多重试五次；不要 force-push。
+- Build 显示 Passed 但日志没有远程校验成功：不能宣称归档完成，继续核查 Git tree 和 manifest。
+- 归档任务成功不等于 APK 实机验收成功；安装、启动和功能检查必须单独记录。
+
+本次 #628 已实际验证上述流程可用。正常的后续应用构建在发布 step 成功后也会自动镜像；只有已有 Release 需要补归档时才手动运行本节流程。
