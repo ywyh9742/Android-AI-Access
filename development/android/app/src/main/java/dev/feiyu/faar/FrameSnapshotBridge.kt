@@ -47,7 +47,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     @Volatile var decoderError: String? = null
         private set
     val hasFreshFrame: Boolean
-        get() = latestJpeg != null && System.currentTimeMillis() - latestTimestampMs <= 5000L
+        get() = decoderReady && latestJpeg != null && System.currentTimeMillis() - latestTimestampMs <= 5000L
 
     @Synchronized
     fun start() {
