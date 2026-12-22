@@ -4,7 +4,7 @@
 
 ## 按应用版本查找
 
-- **0.2.1（初代）**：APK 历史文件已留存，但原始 source commit 尚未恢复；不使用邻近版本源码冒充。
+- **初代正式版（应用版本号未确认）**：APK 历史文件已留存，但原始 source commit 尚未恢复；不使用邻近版本源码冒充。
 - **0.2.2**：`repair-version/build-070/development/android/`
 - **0.2.3**：`test-version/build-138/development/android/`
 - **0.2.4**：`test-version/build-166/development/android/`
