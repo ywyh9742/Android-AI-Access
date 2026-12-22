@@ -814,9 +814,29 @@ class FaarControlCenterActivity : Activity() {
 
     private fun aiPanel() {
         section("AI 接入", "仅管理模型服务连接：服务商、API 地址、模型 ID 与密钥。")
-        card(if (hasAi()) "管理模型连接" else "添加模型服务", "接入任意兼容 API、自建网关或本地模型；FAAR 不绑定单一 AI 厂商。") {
-            startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 16, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
+        panel.addView(label("AI 接入状态", 15f, white, true))
+        panel.addView(label(configuredModelSummary(), 12f, muted))
+        val manage = Button(this).apply {
+            text = if (hasAi()) "管理模型连接" else "添加模型服务"
+            isAllCaps = false
+            setTextColor(FaarAppearance.contentColorFor(accent))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, accent, 13, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            setOnClickListener {
+                startActivity(Intent(this@FaarControlCenterActivity, MainActivity::class.java)
+                    .putExtra("open_ai_center", true))
+            }
+        }
+        panel.addView(manage, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(9) })
+        content.addView(panel, itemParams())
         hint("此页面只负责 AI 服务连接配置。聊天记录、屏幕采集、设备权限和自动化操作均不属于 AI 接入设置。")
     }
  
