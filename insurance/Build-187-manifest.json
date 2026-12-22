@@ -25,10 +25,11 @@
     "filename": "Build-187-app-debug.apk",
     "planned_repository_path": "insurance/Build-187-app-debug.apk",
     "size_displayed": "64.5 MB",
-    "size_bytes": null,
-    "sha256": null,
-    "git_blob_sha": null,
-    "mirror_status": "pending"
+    "size_bytes": 67642988,
+    "sha256": "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f",
+    "git_blob_sha": "652fcbf874247afae80a7c87153f5086789f0c20",
+    "mirror_status": "archived",
+    "repository_path": "insurance/Build-187-app-debug.apk"
   },
   "companion_artifacts": {
     "build_info_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/187/jobs/01a299f4-7750-4712-83fc-0a0af213a74c/artifacts/01a299f8-2c1f-4c12-89a9-841fc0530b81",
@@ -44,8 +45,13 @@
     "debug_apk_assembly": "passed",
     "buildkite_artifact_uploaded": "passed",
     "artifact_bytes_downloaded_for_independent_verification": "verified_against_build_info_and_sha256sums",
-    "repository_binary_mirror": "pending",
-    "device_installation": "pending"
+    "repository_binary_mirror": "committed_in_git_tree",
+    "device_installation": "pending",
+    "artifact_bytes_downloaded": "passed",
+    "local_sha256_recalculation": "passed",
+    "sha256_match_buildkite_display": "passed",
+    "sha256_match_build_info": "passed",
+    "sha256_match_sha256sums": "passed"
   },
-  "note": "Build #212 下载的原始 APK 为 67,610,240 bytes；本地 SHA-256、Buildkite SHA256SUMS 与 BUILD-INFO.txt 三者一致，均为 d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f。此前记录的 configured hash 只有 63 个十六进制字符，漏掉了首位 d，已修正来源摘要。APK 尚未提交至 insurance/，归档状态仍为 pending。"
+  "note": "Build #187 原始 Buildkite APK 已下载并完成 SHA-256 三方校验，归档于 insurance/Build-187-app-debug.apk；未重新编译。"
 }
