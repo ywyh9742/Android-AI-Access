@@ -365,3 +365,11 @@ Reuse decisions:
 - Build #210 did not run the archive path: the generated job command had archive variables interpolated to empty strings. `config/.buildkite/pipeline.yml` now escapes these runtime references with `$$` so the shell expands them when the job runs.
 - The CI-only fix is committed as `05850a2713989a9b13491051625f24230e9fd65d`. Android application source and APK contents were not changed.
 - **Not yet verified:** a subsequent Build must show the archive variables in its job environment/runtime command and successfully create the three APK files under `insurance/`; each APK must pass SHA-256 checks against its source artifact and its manifest must be updated. Do not mark the archive complete before these checks.
+
+## Historical APK archive attempt — Buildkite #211 (2026-12-22)
+
+- The archive-only path was reached: both build-level variables survived into the job command, and Docker/Gradle were skipped.
+- Build #70's original APK passed independent three-way SHA-256 verification (67,610,240 bytes; `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`).
+- Build #187 failed digest verification. The script aborted before staging/committing the requested archive set, so #70 is verified in this attempt but not yet confirmed committed; the #138 Release mirror step was not reached.
+- Updated the archive script to print all four compared digest values on mismatch. Next run should isolate #187 (`ARCHIVE_EXISTING_BUILDKITE_BUILDS=187`) to reveal which source differs, then process #70 and #138 after resolving it. No Android app source, UI, feature, or APK was changed.
+- Diagnostic commit: `ba8c197ca444a1dd82bbd2eacc5e0aac7dda5324`.
