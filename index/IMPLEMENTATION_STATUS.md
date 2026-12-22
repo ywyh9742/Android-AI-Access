@@ -1,3 +1,11 @@
+## Build #639 实机反馈：授权后应用退出（2026-12-23）
+
+- 用户实测 0.2.8 / Build #639：Android 系统屏幕共享授权已成功；授权完成后数秒应用退出，屏幕采集仍不可用。
+- 新增 [Build #639 实机反馈与 0.2.9 整改记录](../fixes/DEVICE-FIELD-TEST-2026-12-23-BUILD-639-NEXT-0.2.9.md)。
+- 静态核对的启动路径：`MainActivity.onActivityResult()` → `startForegroundService()` → `ProjectionService.onStartCommand()` / `startForeground()` → `getMediaProjection()` → H.264 MediaCodec 与 VirtualDisplay 初始化。Manifest 已声明 mediaProjection 前台服务权限与类型。
+- **根因未确认：** 尚无本次故障的 Logcat/崩溃堆栈/本地诊断报告；不能判断是进程崩溃、Activity 退出、系统终止服务或初始化阶段异常。上述代码仅为排查路径，不是根因结论。
+- 下一步先读取用户设备本地诊断报告或 Logcat（不上传）；按堆栈定位后再修改。未执行修复、Gradle/CI 构建或复测；Build #639 CI Passed 不代表屏幕采集实机通过。
+
 ## 0.2.8 设计与实现状态（2026-12-23）
 
 - Build #627（0.2.7 / code 10）实机反馈已归档：[原始反馈与整改基线](../fixes/DEVICE-FIELD-TEST-2026-12-23-BUILD-627-NEXT-0.2.8.md)。
