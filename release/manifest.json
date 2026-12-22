@@ -214,7 +214,7 @@
           "crash_status": "unconfirmed",
           "notes": "APK archived; original source commit has not yet been confirmed.",
           "archive_status": "archived",
-          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-021-app-debug.apk",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk",
           "related_to": [
             "insurance/Build-021-manifest.json"
           ]
@@ -253,7 +253,7 @@
           "crash_status": "no_crash_observed_in_reported_test",
           "notes": "Original Buildkite artifact passed three-way SHA-256 verification; user reported successful installation and startup.",
           "archive_status": "archived",
-          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-070-app-debug.apk",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk",
           "related_to": [
             "insurance/Build-070-manifest.json"
           ]
@@ -292,7 +292,7 @@
           "crash_status": "unconfirmed",
           "notes": "APK mirrored from existing v0.2.3-test Release and digest verified.",
           "archive_status": "archived",
-          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-138-app-debug.apk",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk",
           "related_to": [
             "insurance/Build-138-manifest.json"
           ]
@@ -331,7 +331,7 @@
           "crash_status": "unconfirmed",
           "notes": "Repair rebuild after Build #164 test failure caused by unavailable getStroke call in FaarAppearanceStyleTest.kt.",
           "archive_status": "archived",
-          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-166-app-debug.apk",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk",
           "related_to": [
             "insurance/Build-166-manifest.json"
           ]
@@ -370,7 +370,7 @@
           "crash_status": "unconfirmed",
           "notes": "CI-passed 0.2.5 test candidate; archived APK digest verified; not a formal release.",
           "archive_status": "archived",
-          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk",
           "related_to": [
             "insurance/Build-187-manifest.json"
           ]
@@ -409,7 +409,7 @@
           "crash_status": "unconfirmed",
           "notes": "Latest numbered APK archive. Its historical shared Release asset ID no longer matches the current v0.2.5-test asset; use the Raw download URL.",
           "archive_status": "archived",
-          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-237-app-debug.apk",
+          "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk",
           "related_to": [
             "insurance/Build-237-manifest.json"
           ]
