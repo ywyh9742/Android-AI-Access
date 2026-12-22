@@ -41,6 +41,7 @@ class FaarLegalActivity : Activity() {
     private var checked = false
     private var termsViewed = false
     private var privacyViewed = false
+    private var disclaimerViewed = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +62,8 @@ class FaarLegalActivity : Activity() {
         body.addView(text("连接 AI 与 Android 设备能力。", 14f, muted).apply {
             setPadding(0, 0, 0, dp(22))
         })
-        documentButton(body, "用户协议（含免责声明）", "terms")
+        documentButton(body, "用户协议", "terms")
+        documentButton(body, "免责声明", "disclaimer")
         documentButton(body, "隐私说明", "privacy")
 
         if (intent.getBooleanExtra("review_only", false)) {
@@ -75,12 +77,12 @@ class FaarLegalActivity : Activity() {
         }
 
         body.addView(text(
-            if (termsViewed && privacyViewed) "两份文件均已打开。请确认你已阅读并理解后再勾选。" else "请分别打开用户协议和隐私说明，阅读后返回此页。",
+            if (termsViewed && disclaimerViewed && privacyViewed) "三份文件均已打开。请确认你已阅读并理解后再勾选。" else "请分别打开用户协议、免责声明和隐私说明，阅读后返回此页。",
             12f, muted
         ).apply { setPadding(0, dp(8), 0, 0) })
 
         val consent = CheckBox(this).apply {
-            text = "我已阅读并同意用户协议与隐私说明"
+            text = "我已阅读并同意用户协议、免责声明与隐私说明"
             textSize = 15f
             minHeight = dp(58)
             setTextColor(primary)
@@ -92,7 +94,7 @@ class FaarLegalActivity : Activity() {
             background = rounded(panel, 14)
             setPadding(dp(14), dp(12), dp(14), dp(12))
             setOnCheckedChangeListener { view, isChecked ->
-                if (isChecked && !(termsViewed && privacyViewed)) {
+                if (isChecked && !(termsViewed && disclaimerViewed && privacyViewed)) {
                     view.isChecked = false
                     android.widget.Toast.makeText(
                         this@FaarLegalActivity, "请先分别打开并阅读用户协议和隐私说明。",
@@ -125,7 +127,7 @@ class FaarLegalActivity : Activity() {
             }
             startActivity(Intent(this, FaarControlCenterActivity::class.java))
             finish()
-        }.apply { isEnabled = checked && termsViewed && privacyViewed; alpha = if (isEnabled) 1f else 0.45f }
+        }.apply { isEnabled = checked && termsViewed && disclaimerViewed && privacyViewed; alpha = if (isEnabled) 1f else 0.45f }
         root.addView(acceptButton)
         root.addView(button("不同意并退出", panel) { finish() })
         setContentView(root)
@@ -159,6 +161,7 @@ class FaarLegalActivity : Activity() {
     private fun documentButton(parent: LinearLayout, title: String, key: String) {
         val viewed = when (key) {
             "terms" -> termsViewed
+            "disclaimer" -> disclaimerViewed
             "privacy" -> privacyViewed
             else -> false
         }
@@ -166,12 +169,14 @@ class FaarLegalActivity : Activity() {
         parent.addView(button(title + state, panel) {
             val content = when (key) {
                 "terms" -> termsText
+                "disclaimer" -> disclaimerText
                 "privacy" -> privacyText
-                else -> disclaimerText
+                else -> termsText
             }
             showDocument(title, content) {
                 when (key) {
                     "terms" -> termsViewed = true
+                    "disclaimer" -> disclaimerViewed = true
                     "privacy" -> privacyViewed = true
                 }
             }
