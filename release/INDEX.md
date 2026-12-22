@@ -27,9 +27,9 @@ Build #187 与 #237 使用相同 versionName/versionCode，但 APK SHA-256 不�
 
 ## Release 资产冲突记录（重要）
 
-GitHub 共享 tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test) 当前 APK 附件为 Android-AI-Access-0.2.5-test.apk，Release 说明指向 **Build #235**，asset ID 918890931，SHA-256 2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d。
+GitHub 共享 tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test) 会被不同构建反复覆盖。最近一次核验（2026-12-22T01:34:53Z）当前 APK 附件指向 **Build #244**，asset ID 918901477，SHA-256 535b14895e46ed0699a491170ec15bc8ce7b9043024e292efa9c2a2af627df3c，源码提交 07a9fd78d1b367b39ef7d10cb4a271e9e182da15。该提交只修改了文档索引，没有修改 Android 源码。此前同一 tag 曾指向 Build #235（asset 918890931，SHA-256 2519c176...）。
 
-Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，但当前 Release API 返回的附件 ID、构建编号和 SHA-256 均不同。这说明共享 tag 的附件曾被后续构建替换。**该 Release 下载链接不是 Build #237 的下载链接。** Build #237 请使用上表 Raw 直链；Build #235 目前只确认在 Release 中，未确认已镜像到 insurance/。
+Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，随后被 #235、#244 的附件替换。**该 Release 下载链接不是 Build #237 的下载链接。** Build #237 请使用上表 Raw 直链；Build #244 当前只确认存在于 Release 中，尚未镜像到 insurance/。
 
 ## CI/归档维护期间生成的附件（不是新应用版本）
 
@@ -42,7 +42,8 @@ Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，但�
 - Build #12：历史记录中被称为正式版，但对应 APK、应用版本号和修复记录尚未核实；不提供猜测链接。
 - Build #14：维修源码快照存在于 release/source-code/repair-version/build-014/；当前 insurance/ 未找到对应 APK。
 - Build #18：自动化测试记录存在；当前 insurance/ 未找到对应 APK。
-- Build #235：曾短暂占用共享 v0.2.5-test Release 附件；现已被 Build #244 替换，未找到 insurance/Build-235-app-debug.apk。\n- Build #244：最近一次核验时占用共享 v0.2.5-test Release 附件；提交只改了文档索引，未找到 insurance/Build-244-app-debug.apk。
+- Build #235：曾短暂占用共享 v0.2.5-test Release 附件；现已被 Build #244 替换，未找到 insurance/Build-235-app-debug.apk。
+- Build #244：最近一次核验时占用共享 v0.2.5-test Release 附件；提交只改了文档索引，未找到 insurance/Build-244-app-debug.apk。
 
 ## 自动发布与归档流程
 
