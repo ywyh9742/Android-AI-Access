@@ -16,16 +16,15 @@
 
 ## 正式版 / 测试版对照
 
-| 正式版 | 测试版 |
+| 正式包 | 测试包 |
 |---|---|
-| **Build #12**：历史记录称正式版；应用版本号、APK 本体和修复记录均待核实，暂不提供下载链接。 | **Build #14**：维修测试；具体故障原因待核实，当前未找到已归档 APK。 |
-| — | **Build #18**：自动化测试记录；不是正式发布版本，当前未找到已归档 APK。 |
-| — | **Build #21**：初始测试版，版本号待核实；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk)，来源提交待核实。 |
-| — | **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功。 |
+| **Build #21：初代正式版本**。这是项目第一个正式版本，但没有可用安装包，因此只作为正式版本历史记录，不提供下载。 | **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功。 |
 | — | **Build #138**：0.2.3 / code 6；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk)；实机验收待确认。 |
 | — | **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；#164 的 getStroke 编译问题修正后重建，实机验收待确认。 |
 | — | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；UI/权限改造测试版，实机验收待确认。 |
 | — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；当前最新已归档测试 APK，实机验收待确认。 |
+
+**分类规则（必须遵守）：** Build 编号不等于应用版本号；只有确认存在可用 APK 的构建，才进入可下载安装包列表。没有安装包的版本可以记录在正式版本历史说明中，但不得塞进测试包栏、不得生成下载入口，也不得因为存在构建记录或历史归档元数据就推断它有安装包。Build #21 是初代正式版本，不是测试版；它没有可用安装包，因此只在本说明中记录，不进入 APK 下载目录。
 
 Build #187 与 #237 使用相同 versionName/versionCode，但 APK SHA-256 不同，是两个独立测试构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
 
