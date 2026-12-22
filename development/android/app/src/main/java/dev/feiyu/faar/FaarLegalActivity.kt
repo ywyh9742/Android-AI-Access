@@ -158,6 +158,7 @@ class FaarLegalActivity : Activity() {
         root.addView(button("阅读完毕，返回", accent) { onRead(); renderIntro() })
         setContentView(root)
         root.requestApplyInsets()
+        root.post { if (!isFinishing && !isDestroyed) FaarAppearance.applyTextContrast(root, bg) }
     }
 
     private fun documentButton(parent: LinearLayout, title: String, key: String) {
