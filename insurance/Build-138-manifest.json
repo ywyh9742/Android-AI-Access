@@ -29,5 +29,9 @@
     "build_info_match": "passed",
     "repository_commit": "recorded_in_containing_git_commit"
   },
-  "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk"
+  "download_url": "https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk",
+  "application": {
+    "version_name": "0.2.3",
+    "version_code": 6
+  }
 }
