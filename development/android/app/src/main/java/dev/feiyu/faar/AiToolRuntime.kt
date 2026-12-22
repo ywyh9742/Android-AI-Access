@@ -54,11 +54,9 @@ object AiToolRuntime {
                 "Request opening a supported Android Settings page. The user must confirm each operation.",
                 AiToolSchemas.enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
         }
-        if (canReadScreen(context)) {
-            AiToolSchemas.addOpenAiTool(tools, "screen_get_ui_snapshot",
-                "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
-                AiToolSchemas.emptyObjectSchema())
-        }
+        AiToolSchemas.addOpenAiTool(tools, "screen_get_ui_snapshot",
+            "Read a bounded snapshot of visible accessibility UI labels and controls. Requires the FAAR master switch and Android accessibility service; editable and password fields are redacted. Every capture requires user confirmation.",
+            AiToolSchemas.emptyObjectSchema())
         if (canControlIntents(context) || canControlGestures(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_execute_dag",
                 "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, an allowed action, its exact arguments and optional dependsOn step IDs. FAAR validates the graph, previews the entire plan, then asks for approval before every step. Independent branches may proceed in separate dependency waves; failed prerequisites block only dependants. This is not permission to invent coordinates or bypass normal gates.",
