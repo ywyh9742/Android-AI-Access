@@ -106,6 +106,7 @@ class MainActivity:Activity() {
    buildDashboard()
    requestScreenCapture()
   } else if(intent.getBooleanExtra("open_ai_center",false)) buildAiCenter()
+  else if(intent.getBooleanExtra("open_mcp_manager",false)) buildMcpConnectorManager()
   else if(intent.getBooleanExtra("open_developer",false)) buildDeveloperMode()
   else buildDashboard()
  }
@@ -225,6 +226,7 @@ class MainActivity:Activity() {
    intent.getBooleanExtra("open_ai_center",false) -> buildAiCenter()
    intent.getBooleanExtra("open_screen_capture",false) -> { buildDashboard(); requestScreenCapture() }
    intent.getBooleanExtra("open_developer",false) -> buildDeveloperMode()
+   intent.getBooleanExtra("open_mcp_manager",false) -> buildMcpConnectorManager()
    else -> buildDashboard()
   }
   if (::previewImage.isInitialized && ::previewText.isInitialized) {
@@ -413,6 +415,7 @@ class MainActivity:Activity() {
   card {
    addView(label("扩展与诊断",17f,primary,true))
    developerEntry(this,"自定义 AI 接口与工具服务","配置本地模型 API、局域网模型接口和外部 MCP 工具服务。")
+   developerEntry(this,"MCP 连接器管理","添加远程或本机 MCP 服务，读取工具目录并管理启用状态。")
    developerEntry(this,"调试与实验选项","实验功能的启用原则、日志脱敏和安全停止机制。")
   }
   button("返回设置",accent) { buildSettings() }
@@ -420,6 +423,105 @@ class MainActivity:Activity() {
  private fun developerEntry(target:LinearLayout,title:String,description:String) {
   buttonIn(target,title+"  ›",accent) { buildDeveloperDetail(title,description) }
  }
+ private fun buildMcpConnectorManager() {
+  newRoot()
+  root.addView(label("MCP 连接器管理",24f,primary,true))
+  root.addView(label("管理 AI 可调用的外部工具服务。添加时会读取 tools/list；工具执行前仍会逐次显示服务、工具和参数并等待你确认。",13f,muted))
+  val connectors=McpConnectorStore.all(this)
+  if(connectors.isEmpty()) {
+   card {
+    addView(label("尚未添加连接器",16f,primary,true))
+    addView(label("可添加 HTTPS 远程服务，或本机 localhost/127.0.0.1 服务。远程 HTTP 地址会被拒绝。",12f,muted))
+   }
+  }
+  connectors.forEach { connector ->
+   card {
+    addView(label(connector.name,16f,primary,true))
+    addView(label(connector.endpoint,11f,muted))
+    addView(label("${if(connector.enabled) "已启用" else "已停用"} · ${connector.toolCount} 个工具",12f,if(connector.enabled) accent else muted,true))
+    button(if(connector.enabled) "停用连接器" else "启用连接器",panel) {
+     McpConnectorStore.setEnabled(this@MainActivity,connector.id,!connector.enabled)
+     buildMcpConnectorManager()
+    }
+    button("删除连接器",panel) {
+     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
+      .setTitle("删除 MCP 连接器")
+      .setMessage("删除「${connector.name}」及本机保存的连接器密钥？")
+      .setNegativeButton("取消",null)
+      .setPositiveButton("删除") { _,_ ->
+       McpConnectorStore.remove(this@MainActivity,connector.id)
+       buildMcpConnectorManager()
+      }.create().also { FaarAppearance.showReadableDialog(it) }
+    }
+   }
+  }
+  button("＋ 添加 MCP 连接器",accent) { buildMcpConnectorEditor() }
+  button("返回开发者中心",panel) { buildDeveloperMode() }
+ }
+
+ private fun buildMcpConnectorEditor() {
+  newRoot()
+  root.addView(label("添加 MCP 连接器",24f,primary,true))
+  root.addView(label("只接受 HTTPS 远程地址，或 localhost/127.0.0.1 本机地址。保存前会读取工具目录；密钥使用 Android Keystore 加密。",13f,muted))
+  fun field(title:String,hintText:String,secret:Boolean=false):EditText {
+   root.addView(label(title,13f,primary,true))
+   val input=EditText(this).apply {
+    hint=hintText
+    textSize=14f
+    setTextColor(primary)
+    setHintTextColor(muted)
+    setPadding(dp(12),dp(10),dp(12),dp(10))
+    background=FaarAppearance.artSurface(this@MainActivity,panel,12,accent)
+    if(secret) inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+   }
+   root.addView(input,LinearLayout.LayoutParams(-1,-2).apply { topMargin=dp(5); bottomMargin=dp(10) })
+   return input
+  }
+  val name=field("连接器名称","例如：本机开发工具")
+  val id=field("连接器 ID（小写字母/数字/连字符）","例如：local-tools")
+  val endpoint=field("MCP Endpoint URL","https://example.com/mcp")
+  val token=field("Bearer Token（可选）","仅在服务要求时填写",true)
+  val status=label("填写信息后添加。",12f,muted)
+  root.addView(status)
+  val save=Button(this).apply {
+   text="读取工具目录并保存"; isAllCaps=false
+   setTextColor(FaarAppearance.contentColorFor(accent))
+   background=FaarAppearance.artSurface(this@MainActivity,accent,14,accent)
+   setOnClickListener {
+    val n=name.text.toString().trim()
+    val key=id.text.toString().trim()
+    val url=endpoint.text.toString().trim()
+    val secret=token.text.toString()
+    if(n.isBlank()||key.isBlank()||url.isBlank()) {
+     status.text="名称、ID 和 Endpoint URL 都必须填写。"; return@setOnClickListener
+    }
+    isEnabled=false
+    status.text="正在连接 MCP 服务并读取 tools/list…"
+    Thread({
+     try {
+      val tools=McpHttpClient.listTools(url,secret)
+      McpConnectorStore.save(this@MainActivity,key,n,url,secret,tools)
+      runOnUiThread {
+       if(!isFinishing&&!isDestroyed) {
+        status.text="已读取 ${tools.size} 个工具并保存连接器。"
+        buildMcpConnectorManager()
+       }
+      }
+     } catch(error:Exception) {
+      runOnUiThread {
+       if(!isFinishing&&!isDestroyed) {
+        isEnabled=true
+        status.text="添加失败：${error.message ?: error.javaClass.simpleName}"
+       }
+      }
+     }
+    },"FAAR-MCP-Connector-Discovery").start()
+   }
+  }
+  root.addView(save,LinearLayout.LayoutParams(-1,dp(50)).apply { topMargin=dp(10) })
+  button("取消",panel) { buildMcpConnectorManager() }
+ }
+
  private fun buildDeveloperDetail(title:String,description:String) {
   newRoot()
   root.addView(label(title,23f,primary,true))
