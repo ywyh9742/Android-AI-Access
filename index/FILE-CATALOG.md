@@ -294,3 +294,5 @@
 - `insurance/APK-CATALOG.md` — 根据逐版本 manifest 生成的人类可读 APK 总目录，列出 Build、应用版本、versionCode、文件大小、SHA-256、下载入口和归档状态。
 - `insurance/APK-CATALOG.json` — 与 Markdown 总目录对应的机器可读索引。
 - `config/.buildkite/update-apk-catalog.py` — 自动重建 APK Markdown/JSON 总目录；检查 APK 文件实际存在，避免 manifest 单独存在时误报已归档。
+
+| `fixes/DEVICE-FIELD-TEST-2026-12-23-BUILD-627-NEXT-0.2.8.md` | Build #627 实机反馈与 0.2.8 整改/验收基线 |
