@@ -21,18 +21,7 @@ steps:
         exit 0
       fi
 
-      if ! CHANGED_FILES="$$(git diff --name-only "$$BUILDKITE_COMMIT^1" "$$BUILDKITE_COMMIT" 2>/dev/null)"; then
-        echo "Unable to inspect commit diff; running the full Android validation to avoid an unsafe skip."
-        CHANGED_FILES="development/android/force-full-build"
-      fi
-      if [ "${FORCE_ANDROID_BUILD:-1}" != "1" ] && ! printf '%s\n' "$CHANGED_FILES" | grep -Eq '^(development/android/|tools/android-analysis/|config/.buildkite/)'; then
-        echo "No Android app, analysis bridge, or Buildkite config changes; skipping Android build because FORCE_ANDROID_BUILD=0."
-        exit 0
-      fi
-      if [ "$${FORCE_ANDROID_BUILD:-0}" = "1" ]; then
-        echo "FORCE_ANDROID_BUILD=1; running full Android validation regardless of changed paths."
-      fi
-
+      # Every normal New Build runs the complete validation; no per-build env vars.
       IMAGE="android-ai-access-ci:$${BUILDKITE_BUILD_ID}"
 
       publish_outputs() {
@@ -87,7 +76,6 @@ steps:
   - label: ":github: Publish and archive verified Android APK"
     key: android-publish
     depends_on: android-validation
-    if: build.branch == "main" || build.branch == "fix/android-theme-resource-linking" || build.branch == "feature/0.2.5-ui-permissions-chat" || build.branch == "feature/0.2.6-ai-chat-redesign" || build.branch == "feature/0.2.7-field-fixes" || build.branch == "feature/0.2.8-unified-config-chat-ui"
     timeout_in_minutes: 20
     command: |
       set -euo pipefail
