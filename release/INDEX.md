@@ -31,6 +31,12 @@ GitHub 共享 tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-Access/re
 
 Build #237 的归档 manifest 曾记录该 tag 下的 asset ID 918878061，但当前 Release API 返回的附件 ID、构建编号和 SHA-256 均不同。这说明共享 tag 的附件曾被后续构建替换。**该 Release 下载链接不是 Build #237 的下载链接。** Build #237 请使用上表 Raw 直链；Build #235 目前只确认在 Release 中，未确认已镜像到 insurance/。
 
+## CI/归档维护期间生成的附件（不是新应用版本）
+
+在 Buildkite pipeline 增加纯文档提交跳过规则之前，仓库文档/归档维护提交也触发了 APK 构建，生成了以下独立 Release 附件：#248、#249、#250、#251、#252、#253、#254、#255、#256、#258。它们的源码提交涉及 CI 脚本或文档/索引维护，没有修改 Android 应用源码；应用版本仍为 0.2.5 / code 8。每个 Release 附件的摘要不同，但均未找到对应 insurance/Build-NNN-app-debug.apk，因此**不计入已归档版本，也不作为新的应用功能版本**。机器可读来源与摘要见 [manifest.json](manifest.json)。
+
+最新一个维护构建附件：[Build #258 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-258/Android-AI-Access-0.2.5-test-build-258.apk)。这是维护提交产生的测试产物，不替代已归档的 Build #237。
+
 ## 正式版与未归档历史构建
 
 - Build #12：历史记录中被称为正式版，但对应 APK、应用版本号和修复记录尚未核实；不提供猜测链接。
