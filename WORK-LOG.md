@@ -14,6 +14,8 @@
 
 ## 最近记录
 
+- **2026-12-22｜完成 Build #428 APK 镜像并补齐可追溯源码快照** — 确认 Release `v0.2.6-test-build-428` 的 APK asset（ID `919407583`，67,642,988 bytes）与 `insurance/Build-428-app-debug.apk`、manifest 均存在，SHA-256 `a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be` 一致；APK-CATALOG 已收录 #428。新增 #138/#166/#187/#237/#363/#404/#428 精确 source commit 的 Android 源码快照，每份 103 个文件；#187/#237/#363/#404 复用相同 Git tree，未重复存储 blob。更新源码索引、Release 总索引、保险归档说明、机器 manifest、实现状态和 #428 下载地址。#21 source commit 仍待旧 pipeline 元数据恢复；#12/#18 无可核验源码提交。未改 Android 运行代码或 APK 字节；未删除文件。
+
 - **2026-12-22｜将 APK 归档后的索引与工作记录自动化** — 新增 `config/.buildkite/update-apk-archive-docs.py`，并接入 `mirror-github-release-apk.sh`：每次 Release APK 通过 SHA-256 校验并镜像后，自动刷新 APK-CATALOG、insurance/README、release/INDEX、IMPLEMENTATION_STATUS 和 WORK-LOG；当前下载入口、逐版本记录及待实机验收状态同步更新。脚本具备幂等保护，避免重复追加同一 Build。正常发布链路仍由 `android-publish` step 在验证成功后自动执行，不需要每次手动设置 `MIRROR_EXISTING_RELEASE_TAG`。本次未修改 Android 运行代码、未重新编译 APK、未删除文件；尚待下一次真实 Buildkite 运行验证。
 
 - **2026-12-22｜Buildkite #428 完成 0.2.6 全量验证并发布测试 APK** — Build #428（提交 `e51cf31692919ff8db22f99b51b777e3f238c966`）Passed，4 分 42 秒；分析桥单测、Android 单测、Lint、Debug APK 组装及发布步骤成功。GitHub Release `v0.2.6-test-build-428` 已上传 APK（67,642,988 bytes）、BUILD-INFO.txt、SHA256SUMS；APK SHA-256 `a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。Release asset IDs：APK `919407583`、BUILD-INFO `919408159`、SHA256SUMS `919408106`。镜像脚本已补齐逐版本 manifest 的应用版本、versionCode 与测试包目录准入字段；待执行 `MIRROR_EXISTING_RELEASE_TAG=v0.2.6-test-build-428`，将同一 APK 镜像到 `insurance/` 并生成 manifest/总目录。未修改 Android 源码、APK 或功能；未删除文件。
