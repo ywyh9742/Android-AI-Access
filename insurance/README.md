@@ -66,3 +66,19 @@ Buildkite #248–#263 曾由 CI/归档维护提交触发，GitHub Releases 中�
 **每个 Build 必须使用独立 Release tag：** v版本-test-build-构建编号。禁止复用 v版本-test 作为多个构建的可变发布入口，禁止删除/替换旧 Release 资产。相同构建重试时只能验证并复用完全相同的附件；摘要不同必须失败。
 
 Buildkite Secrets 只保存在 Buildkite：ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN 用于 GitHub Release/仓库写入，ARTIFACTS_READ_TOKEN 用于历史 Artifact 读取。不要把凭据写入仓库或聊天。
+
+### Buildkite Secret 访问策略维护（必须遵守）
+
+- 这两个 Secret 可能配置为 **Restricted**，其 Agent access policy 会按 Buildkite job token claims 限制可读取的分支和 Pipeline。Secret 已存在、曾被读取，不代表当前分支的 job 一定有权读取。
+- **每次新建、切换或重命名构建分支时，必须检查并同步所有相关 Restricted Secret 的 `build_branch` 规则**；同时确认 `pipeline_id` 是本 Pipeline 的 ID（当前为 `01a295d1-1898-4f03-854f-6c505b248388`）。不要只检查 Secret 名称是否存在。
+- 本次故障实例如下：`ARTIFACTS_READ_TOKEN` 的旧策略只允许 `feature/0.2.5-ui-permissions-chat`，而历史补档任务运行在 `feature/0.2.7-field-fixes`，因此 Build #605 无法读取 Secret 并报 `Missing Buildkite secret ARTIFACTS_READ_TOKEN`。用户已将该 Secret 的分支规则改为 `feature/0.2.7-field-fixes`；这是访问策略调整，不是重新创建或更换 Token。后续仍需由成功重试验证。
+- 新分支的策略示例（替换为实际运行分支；不要把旧分支误留为唯一允许项）：
+
+```yaml
+---
+- build_branch: feature/0.2.7-field-fixes
+  pipeline_id: 01a295d1-1898-4f03-854f-6c505b248388
+```
+
+- 遇到 `Missing Buildkite secret KEY` 时，先检查 Secret 是否存在、是否为 Restricted、Agent access policy 是否匹配当前 `BUILDKITE_BRANCH` 与 Pipeline ID、该 job 所属 Cluster 是否能访问；**优先修正策略，不要直接新建 Token、覆盖 Secret value 或放宽为所有 Agent**。
+- 变更分支策略后，重试原 Build/归档任务即可；不需要重新编译历史 APK。不要把 Token 值粘贴到聊天、日志或仓库。
