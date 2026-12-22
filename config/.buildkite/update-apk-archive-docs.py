@@ -11,7 +11,7 @@ row = f"| #{build} | {version} / code {code} | [Release 下载]({release_url}) |
 p = "insurance/README.md"
 s = open(p, encoding="utf-8").read()
 s = re.sub(r"\n?## Build #\d+ · [^\n]*\n.*?(?=\n## )", "", s, flags=re.S)
-s = re.sub(r"\n## 最近自动归档：Build #\d+.*\\Z", "", s, flags=re.S)
+s = re.sub(r"\n## 最近自动归档：Build #\d+.*\Z", "", s, flags=re.S)
 if f"| #{build} |" not in s:
     anchor = re.search(r"(?m)^\| #\d+ \|.*$", s)
     if anchor:
