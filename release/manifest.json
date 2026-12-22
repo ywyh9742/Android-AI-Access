@@ -2,7 +2,7 @@
   "schema_version": "1.0.0",
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
-  "archive_root": "release/",
+  "archive_root": "release/ plus insurance/ binary archive",
   "description": "Machine-readable index of Buildkite source lookups, GitHub Release assets, verified APK binaries and immutable source snapshots. APK binaries live under insurance/.",
   "groups": [
     {
