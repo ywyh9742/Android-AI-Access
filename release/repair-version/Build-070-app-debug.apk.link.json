@@ -87,6 +87,6 @@
     "specific_artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/70/jobs/01a298af-a5a7-4a78-bb49-a2b89cb77d7f/artifacts/01a298b2-fcf0-4334-9b78-a130036f5a9b",
     "access_requirements": "Buildkite login/API authorization; subject to artifact retention and access policy",
     "temporary_signed_download_url_saved": false,
-    "repository_raw_download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-070-app-debug.apk"
+    "repository_raw_download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk"
   }
 }
