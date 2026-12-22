@@ -22,7 +22,7 @@
 | 查 Node 外部客户端 | `tools/client-integrations/faar-local-client.mjs` |
 | 查研究/实验 | `experiments/` |
 | 查审计和修复 | `fixes/`（含 `fixes/DEVICE-FIELD-TEST-2026-12-21.md`） |
-| 查 APK 和构建追溯 | `insurance/`、`release/` |
+| 查 APK 和构建追溯 | `insurance/`、`release/`、`insurance/APK-CATALOG.md`、`insurance/APK-CATALOG.json` |
 | 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
 
 ### index
@@ -52,6 +52,7 @@
 ### config/.buildkite
 
 - `config/.buildkite/archive-buildkite-apks.sh` — 历史 Buildkite APK 无重编译归档；当前显式支持已核验的 #70、#187，下载原始 APK/BUILD-INFO/SHA256SUMS 并校验后写入 `insurance/`。
+- `config/.buildkite/update-apk-catalog.py` — 从逐版本 manifest 生成 APK Markdown/JSON 总目录，并检查 APK 二进制是否实际存在。
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
 - `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤；纯文档提交跳过 Android 构建和发布。
