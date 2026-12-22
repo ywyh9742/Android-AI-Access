@@ -19,6 +19,25 @@
 
 ## 归档规则
 
+## 日常上传流程（默认自动）
+
+1. 将应用源码提交并推送到以下任一已接入分支：`main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat`。
+2. 等待 Buildkite 完整通过 Python 分析桥单测、Android 单测、Lint 和 Debug APK 组装。
+3. CI 成功后自动上传 APK、`BUILD-INFO.txt`、`SHA256SUMS` 到测试版 GitHub Release。
+4. 随后自动下载该 Release 资产、重新计算并核对 SHA-256，按 Buildkite 编号写入本目录，同时更新对应 manifest 并提交 Git。
+5. 检查 Buildkite 最终为 Passed，且本目录出现 APK 与 `mirror_status: archived` 的 manifest，才算完成。
+
+**日常不需要手动上传 APK。** 自动流程不安装 APK、不修改 APK 字节，也不修改 Android 应用源码。Buildkite Artifact、GitHub Release asset 和本目录 Git 文件是三个不同位置；仅前两者存在不代表已归档。
+
+## 异常/历史补档入口
+
+- 已存在测试 Release：在 Buildkite 新建一次任务，选择目标归档分支，设置 `ARCHIVE_EXISTING_RELEASE_TAG=v版本-test`。流水线会在 Docker/Gradle 前执行镜像，不重新编译。
+- 已存在 Buildkite Artifact：使用 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=构建编号`。当前下载脚本显式登记了 #70、#187 的来源 Artifact ID 和摘要；其他历史 Build 不能直接假设已支持，需先核实来源并将元数据纳入脚本。
+- 仅当原始构建/Release 无法使用且 APK 确实缺失时，才考虑增加独立上传入口；不得跳过 SHA-256 校验，不得覆盖同名不同摘要的旧 APK。
+
+Buildkite Secrets：`ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 用于 Release/仓库写入；`ARTIFACTS_READ_TOKEN`（仅 `read_artifacts`）用于读取历史 Buildkite artifacts。凭据只保存在 Buildkite Secret 中，不写入仓库、命令记录或聊天。
+
+
 每个构建配套 `Build-NNN-manifest.json`。只有 APK 字节实际写入 Git tree，且来源 SHA-256、文件大小与 Git blob 信息均核验后，才可标记为 archived。Buildkite Artifact、GitHub Release asset 与本目录普通文件是不同存储位置，必须分别记录。
 
 ## 后续自动发布与镜像
