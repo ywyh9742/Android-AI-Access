@@ -1,3 +1,5 @@
+
+- **2026-12-22｜统一 APK 下载入口并补齐维护构建索引** — 用户实测 Build #237 的 GitHub `/raw/` 下载入口可用，旧 `raw.githubusercontent.com` 在其设备返回 404；将六个已归档 APK 的固定下载链接统一改为 `github.com/.../raw/<archive-commit>/insurance/...`，同步更新各 APK manifest、Release 索引、修复版本入口与 Build #70 实机记录。复核 Release API，补入此前漏登记的 Build #257 独立 APK asset（asset 918935988，67,642,988 bytes，SHA-256 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`）；维护构建范围统一为 #248–#263，均与已归档应用版本分开。Build #237 新格式由用户实测，其余五条尚未逐条实测。未改 Android 源码、APK 二进制或功能；未删除文件。Buildkite #329 status 为 success，但没有对应的新 Release/insurance APK；发布—镜像闭环仍待实际 Buildkite APK 流程验证。
 # 持续工作日志
 
 > 只记实际仓库工作；每项一条、简短可核验。保留最近 20 条，更早记录按年份归档到 `index/history/work-logs/`，不删除历史。
