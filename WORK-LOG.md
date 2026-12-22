@@ -1,3 +1,5 @@
+- **2026-12-22｜修复 APK 发布闭环中的摘要变量缺失并加强远端归档验收** — 复核发布脚本发现 `set -u` 模式下使用了尚未赋值的 `APK_SHA256`，会使 Release 创建阶段提前失败；现从实际 APK 计算摘要，并与 pipeline 写入的 `BUILD-INFO.txt` 摘要比对后才允许发布。同步修正镜像 manifest：Release 下载地址指向该 Build 专属 Release asset，备用地址采用 GitHub `/raw/` 入口；镜像 push 后重新 fetch 目标分支，核对远端 APK 与 manifest SHA-256 一致才返回成功。仅改 `config/.buildkite/publish-github-release.sh`、`config/.buildkite/mirror-github-release-apk.sh`；未改 Android 源码、APK 或功能。Buildkite #351 已触发，当前状态 pending；完整发布—镜像闭环仍须等待该构建完成并检查 Release asset、`insurance/` 文件和 manifest。
+
 
 - **2026-12-22｜统一 APK 下载入口并补齐维护构建索引** — 用户实测 Build #237 的 GitHub `/raw/` 下载入口可用，旧 `raw.githubusercontent.com` 在其设备返回 404；将六个已归档 APK 的固定下载链接统一改为 `github.com/.../raw/<archive-commit>/insurance/...`，同步更新各 APK manifest、Release 索引、修复版本入口与 Build #70 实机记录。复核 Release API，补入此前漏登记的 Build #257 独立 APK asset（asset 918935988，67,642,988 bytes，SHA-256 `1a2ca5e74585aadc38873fde2fff72a24838879dbd01c1d936c4327d1d5fbab3`）；维护构建范围统一为 #248–#263，均与已归档应用版本分开。Build #237 新格式由用户实测，其余五条尚未逐条实测。未改 Android 源码、APK 二进制或功能；未删除文件。Buildkite #329 status 为 success，但没有对应的新 Release/insurance APK；发布—镜像闭环仍待实际 Buildkite APK 流程验证。
 # 持续工作日志
