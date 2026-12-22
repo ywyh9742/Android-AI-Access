@@ -78,6 +78,7 @@ class MainActivity:Activity() {
        previewText.text="画面帧连接失败："+(error.message ?: error.javaClass.simpleName).take(120)
       }
      } finally { previewBusy.set(false) }
+     }
     } catch (rejected: java.util.concurrent.RejectedExecutionException) {
      previewBusy.set(false)
      if (previewActive) mainHandler.post { previewText.text = "画面预览任务已停止，请重新打开屏幕面板。" }
