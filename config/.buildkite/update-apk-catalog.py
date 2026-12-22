@@ -11,7 +11,7 @@ for path in sorted(glob.glob("insurance/Build-*-manifest.json")):
     build = source.get("build_number") or m.get("build_number")
     if not build:
         import re
-        match = re.search(r"Build-(\\d+)-manifest", path)
+        match = re.search(r"Build-(\d+)-manifest", path)
         build = int(match.group(1)) if match else None
     if not build:
         continue
