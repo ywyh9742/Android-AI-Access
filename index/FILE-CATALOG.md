@@ -276,3 +276,10 @@
 
 - `WORK-LOG.md` — 追加式工作日志；记录每次仓库工作的目标、改动路径、验证结果、待办风险和提交号，供后续 AI 无上下文接手。
 - `wechat-pay.png` — 根 README 自愿支持说明中引用的微信收款二维码图片资源。
+
+
+### APK 归档总目录
+
+- `insurance/APK-CATALOG.md` — 根据逐版本 manifest 生成的人类可读 APK 总目录，列出 Build、应用版本、versionCode、文件大小、SHA-256、下载入口和归档状态。
+- `insurance/APK-CATALOG.json` — 与 Markdown 总目录对应的机器可读索引。
+- `config/.buildkite/update-apk-catalog.py` — 自动重建 APK Markdown/JSON 总目录；检查 APK 文件实际存在，避免 manifest 单独存在时误报已归档。
