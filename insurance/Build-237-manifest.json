@@ -13,7 +13,12 @@
   "release": {
     "tag": "v0.2.5-test",
     "url": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test",
-    "asset_id": 918878061
+    "asset_id_at_archive": 918878061,
+    "current_tag_asset_id": 918890931,
+    "current_tag_asset_name": "Android-AI-Access-0.2.5-test.apk",
+    "current_tag_asset_build_number": 235,
+    "current_tag_asset_sha256": "2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d",
+    "current_tag_asset_status": "different_build_asset; do_not_use_as_Build_237"
   },
   "file": {
     "filename": "Build-237-app-debug.apk",
@@ -24,10 +29,11 @@
     "mirror_status": "archived"
   },
   "verification": {
-    "release_asset_download": "passed",
+    "release_asset_download": "passed_at_archive_time; current_shared_tag_asset_no_longer_matches",
     "sha256_match": "passed",
     "build_info_match": "passed",
     "repository_commit": "recorded_in_containing_git_commit"
   },
-  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-237-app-debug.apk"
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-237-app-debug.apk",
+  "note": "Build #237 APK 本体已归档并完成来源摘要校验。注意：共享 tag v0.2.5-test 当前实际附件指向 Build #235（asset 918890931，SHA-256 2519c176...），不是 Build #237；不要使用该 tag 下载 Build #237。请使用本 manifest 的 Raw download_url。后续流水线已改为每个 Buildkite 构建使用独立不可变 tag。"
 }
