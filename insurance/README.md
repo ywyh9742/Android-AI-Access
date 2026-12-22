@@ -26,7 +26,15 @@
 | #237 | 0.2.5 / code 8 | [Raw 下载（当前最新归档）](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) | [manifest](Build-237-manifest.json) | 已归档；实机验收待确认 |
 | #428 | 0.2.6 / code 9 | [Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk) · [Raw 备用](https://github.com/ywyh9742/Android-AI-Access/raw/d2bf7c69ce907efd8467f2a6599ad92c184bd5e7/insurance/Build-428-app-debug.apk) | [manifest](Build-428-manifest.json) | 已归档；实机验收待确认 |
 
-Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。Build #428（0.2.6 / code 9）是当前最新已归档 APK。\n\n## Build #428 · 0.2.6 测试包（Release 已发布，Git tree 待镜像）\n\n- Buildkite：[#428 · Passed，4 分 42 秒](https://buildkite.com/ywyh9742/android-ai-access/builds/428)；Python 分析桥单测、Android 单测、Lint、Debug APK 组装及发布步骤均已成功。\n- GitHub Release：[v0.2.6-test-build-428](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428)，APK、`BUILD-INFO.txt`、`SHA256SUMS` 均已上传。\n- APK：64.5 MB（67,642,988 bytes）；SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。\n- Release 资产 ID：APK `919407583`；BUILD-INFO `919408159`；SHA256SUMS `919408106`。\n- **当前归档状态：Release-only。** 尚未确认 `insurance/Build-428-app-debug.apk` 与逐版本 manifest 已提交到目标分支，因此暂不列为已归档 APK；完成镜像后再由生成器写入 APK-CATALOG。
+Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。Build #428（0.2.6 / code 9）是当前最新已归档 APK。
+
+## Build #428 · 0.2.6 测试包（已完成二进制归档）
+
+- Buildkite：[#428 · Passed，4 分 42 秒](https://buildkite.com/ywyh9742/android-ai-access/builds/428)；分析桥单测、Android 单测、Lint、Debug APK 组装及发布步骤均已成功。
+- GitHub Release：[v0.2.6-test-build-428](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428)，APK、`BUILD-INFO.txt`、`SHA256SUMS` 均已上传。
+- APK：67,642,988 bytes；SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。
+- Release 资产 ID：APK `919407583`；BUILD-INFO `919408159`；SHA256SUMS `919408106`。
+- **归档状态：已完成。** `insurance/Build-428-app-debug.apk`、manifest 和 APK-CATALOG 均已提交；Release asset 与仓库 APK 的 SHA-256 一致。实机安装/启动验收仍待确认。
 
 ## 特别注意：v0.2.5-test Release 资产与 Build #237 不一致
 
