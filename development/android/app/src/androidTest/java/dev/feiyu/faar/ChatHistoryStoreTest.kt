@@ -42,7 +42,7 @@ class ChatHistoryStoreTest {
         ChatHistoryStore.clear(context)
         val valid = JSONArray().put(JSONObject().put("role", "user").put("content", "small"))
         assertTrue(ChatHistoryStore.save(context, valid))
-        val oversized = JSONArray().put(JSONObject().put("role", "user").put("content", "x".repeat(70_000)))
+        val oversized = JSONArray().put(JSONObject().put("role", "user").put("content", "x".repeat(300_000)))
         assertFalse(ChatHistoryStore.save(context, oversized))
         assertEquals("small", ChatHistoryStore.load(context).getJSONObject(0).getString("content"))
         ChatHistoryStore.clear(context)
