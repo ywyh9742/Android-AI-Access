@@ -421,24 +421,24 @@
       "path": "https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test",
       "label": "当前共享测试 Release 资产（未作为保险目录归档）",
       "builds": [
-        235
+        244
       ],
-      "archive_status": "Release asset present; not mirrored to insurance/; shared tag currently identifies Build #235",
+      "archive_status": "As of 2026-12-22T01:34:53Z, shared v0.2.5-test tag currently identifies Build #244; not mirrored to insurance/. Earlier observed Build #235 asset was replaced.",
       "files": [
         {
-          "id": "release-v0.2.5-test-build-235",
+          "id": "release-v0.2.5-test-build-244",
           "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test/Android-AI-Access-0.2.5-test.apk",
           "filename": "Android-AI-Access-0.2.5-test.apk",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
           "size_bytes": 67642988,
-          "sha256": "2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d",
+          "sha256": "535b14895e46ed0699a491170ec15bc8ce7b9043024e292efa9c2a2af627df3c",
           "git_blob_sha": null,
           "source": {
             "platform": "GitHub Release",
             "tag": "v0.2.5-test",
-            "build_number": 235,
-            "source_commit": "6479236c80f175eefa99b13a6f6d65a0a5030a9a"
+            "build_number": 244,
+            "source_commit": "07a9fd78d1b367b39ef7d10cb4a271e9e182da15"
           },
           "role": "Current APK asset attached to shared v0.2.5-test tag; not Build #237",
           "parent": "GitHub Release v0.2.5-test",
@@ -455,7 +455,7 @@
           "test_status": "automated_release; device_validation_pending",
           "archive_status": "release-asset-present; insurance-mirror-not-confirmed",
           "download_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test/Android-AI-Access-0.2.5-test.apk",
-          "notes": "GitHub Release API currently returns asset ID 918890931 and digest 2519c176...; do not mistake this asset for archived Build #237."
+          "notes": "As checked 2026-12-22T01:34:53Z: current asset ID 918901477, digest 535b1489...; Release notes identify Build #244. Commit 07a9fd78 is documentation-only. Previously the same mutable tag held Build #235. This asset is not the archived Build #237 APK."
         }
       ]
     }
