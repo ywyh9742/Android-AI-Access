@@ -12,16 +12,18 @@
 - 文件大小：67,642,988 bytes；Git blob：db0845eb2902fa49393b314a8ce5eb53dcea78a2
 - 设备安装/启动验收：待确认。CI 通过和归档成功不等于实机验证通过。
 
-## APK 版本总表
+## 正式版 / 测试版对照
 
-| Build | 应用版本 | 归档状态 | 直接下载 |
-|---|---|---|---|
-| #21 | 初始版，版本号待核实 | 已归档 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk) |
-| #70 | 0.2.2 / code 4 | 已归档；实机安装启动成功 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) |
-| #138 | 0.2.3 / code 6 | 已归档；实机验收待确认 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) |
-| #166 | 0.2.4 / code 7 | 已归档；实机验收待确认 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) |
-| #187 | 0.2.5 / code 8 | 已归档；实机验收待确认 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) |
-| #237 | 0.2.5 / code 8 | 已归档；当前最新归档 | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) |
+| 正式版 | 测试版 |
+|---|---|
+| **Build #12**：历史记录称正式版；应用版本号、APK 本体和修复记录均待核实，暂不提供下载链接。 | **Build #14**：维修测试；具体故障原因待核实，当前未找到已归档 APK。 |
+| — | **Build #18**：自动化测试记录；不是正式发布版本，当前未找到已归档 APK。 |
+| — | **Build #21**：初始测试版，版本号待核实；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk)，来源提交待核实。 |
+| — | **Build #70**：0.2.2 / code 4；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk)；用户实测安装、启动成功。 |
+| — | **Build #138**：0.2.3 / code 6；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk)；实机验收待确认。 |
+| — | **Build #166**：0.2.4 / code 7；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk)；#164 的 getStroke 编译问题修正后重建，实机验收待确认。 |
+| — | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；UI/权限改造测试版，实机验收待确认。 |
+| — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；当前最新已归档测试 APK，实机验收待确认。 |
 
 Build #187 与 #237 使用相同 versionName/versionCode，但 APK SHA-256 不同，是两个独立测试构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
 
