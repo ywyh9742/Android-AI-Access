@@ -53,5 +53,6 @@
     "sha256_match_build_info": "passed",
     "sha256_match_sha256sums": "passed"
   },
-  "note": "Build #187 原始 Buildkite APK 已下载并完成 SHA-256 三方校验，归档于 insurance/Build-187-app-debug.apk；未重新编译。"
+  "note": "Build #187 原始 Buildkite APK 已下载并完成 SHA-256 三方校验，归档于 insurance/Build-187-app-debug.apk；未重新编译。",
+  "download_url": "https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk"
 }
