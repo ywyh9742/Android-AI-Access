@@ -90,3 +90,21 @@ Buildkite Secrets 只保存在 Buildkite：ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKE
 - `insurance/Build-600-app-debug.apk`、manifest 与 APK 总目录已提交到 `feature/0.2.7-field-fixes`，归档提交 `3da1cd66`。因此归档本体已完成；Build #609 整体显示 Failed 是归档完成后 shell 又读取未设置的可选变量 `ARCHIVE_EXISTING_RELEASE_TAG`，在 `set -u` 下触发 `unbound variable`，不是 Token 权限或 APK 校验失败。
 - 已修正 `config/.buildkite/pipeline.yml`：所有可选归档变量在条件判断中统一使用 `${VAR:-}` 默认空值，避免 `set -u` 把未设置变量当作致命错误。后续归档重试只需验证已有同摘要文件，不得覆盖或重编译历史 APK。
 - 本次确认 `ARTIFACTS_READ_TOKEN` 可读取历史 Artifact，`ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 可推送归档提交；两个 Restricted Secret 的当前分支访问策略均已生效。不得在聊天或仓库记录 Secret 值。
+
+
+### Build #609 为什么没有重新构建 APK（重要：历史补档与新版本构建是两件事）
+
+Build #609 的环境变量为 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=600`。这属于**历史 Artifact 补档模式**，不是 0.2.7 新构建任务。pipeline 在检测到该变量后，会调用 `archive-buildkite-apks.sh 600`，下载 Build #600 当时已经生成的 APK、`BUILD-INFO.txt` 和 `SHA256SUMS`，完成身份与摘要核验、写入保险归档并提前退出；按设计不会运行 Docker、Python/Gradle 测试、Lint 或 `:app:assembleDebug`，因此 Build #609 不会产生一份新的安装包。
+
+这不是漏产物，也不代表 Build #600 的 APK 不可安装。Build #609 归档的是 **Build #600 已经构建好的 0.2.7 / versionCode 10 Debug APK**：
+
+- 归档文件：`insurance/Build-600-app-debug.apk`；大小 67,708,528 bytes。
+- SHA-256：`8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b`。
+- Build #600 原始来源：[Buildkite #600](https://buildkite.com/ywyh9742/android-ai-access/builds/600)；原始构建提交 `453895aa3a0bf5e9513c3052a3fe94eca184d6f4`。
+- [APK 自动归档目录](APK-CATALOG.md) 已收录 #600；[Build #600 manifest](Build-600-manifest.json) 记录了来源、文件大小和完整性校验。
+- 归档只复制并核验原始二进制，不会重新编译、签名或改变 APK 内容；Debug APK 的来源属性仍如实保留。
+
+**Build #609 的 Failed 状态与 APK 归档结果需要分开理解。** 日志已证明 APK 下载、三方 SHA-256 校验、归档提交均成功；最终失败是旧版 archive-only shell 在归档结束后读取未设置的可选变量 `ARCHIVE_EXISTING_RELEASE_TAG`，触发 `set -u` 的 `unbound variable`。该错误发生在归档提交之后，不会撤销已推送的 APK。pipeline 已改为用 `${VAR:-}` 安全读取可选变量，修复待新构建验证。
+
+**接下来要获得新的 0.2.7 构建产物，必须运行普通完整构建，而不是再次执行历史补档：** 不设置 `ARCHIVE_EXISTING_BUILDKITE_BUILDS`、`ARCHIVE_EXISTING_RELEASE_TAG` 或 `MIRROR_EXISTING_RELEASE_TAG`；让 Android 工程/CI 配置变更触发正常流程。正常流程才会执行 Python 分析桥单测、Android 单测、Lint、`:app:assembleDebug`，上传新的 APK 三件套，并进入 GitHub Release/insurance 镜像步骤。只有该流程成功且产物摘要核验通过，才能登记为新的 Build；实机安装与功能验收仍须单独进行。
+
