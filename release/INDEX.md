@@ -24,6 +24,14 @@
 | — | **Build #187**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk)；UI/权限改造测试版，实机验收待确认。 |
 | — | **Build #237**：0.2.5 / code 8；[下载 APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk)；当前最新已归档测试 APK，实机验收待确认。 |
 
+**正式包 / 测试包收录边界（必须遵守）：**
+
+- **正式包**：必须同时满足“确实存在可用 APK”与“有明确正式发布依据”。仅有版本号、Build 记录、源码、manifest 或历史称谓，都不能自动认定为正式包。
+- **测试包**：必须确实存在可用 APK，且该构建明确用于应用功能、界面、权限或兼容性测试。仅有 CI 记录、维护提交产生的附件、失败构建、源码快照或未找到 APK 的记录，一律不进入测试包列表。
+- **不收录**：没有 APK 二进制、APK 无法确认可用、仅有 Release/Buildkite 记录、维护/文档构建、失败构建，以及无法确认身份的产物。不得为了凑齐编号而补行。
+- **目录准入采用显式标记**：每份 APK manifest 必须明确标注 `catalog_visibility: true`、`artifact_kind: "installable_apk"` 和 `release_channel: "official"` 或 `"test"`，并且对应 APK 文件真实存在，才允许进入安装包目录。缺少任一标记或文件不存在，默认排除；不得自动猜测分类。
+- Buildkite Build 编号只是 CI 构建编号，不是应用版本号，也不是正式/测试身份的证明。每个 APK 独立核对版本号、Build 编号、文件和 SHA-256。
+
 **分类规则（必须遵守）：** Build 编号不等于应用版本号；只有确认存在可用 APK 的构建，才进入可下载安装包列表。没有安装包的版本可以记录在正式版本历史说明中，但不得塞进测试包栏、不得生成下载入口，也不得因为存在构建记录或历史归档元数据就推断它有安装包。Build #21 是初代正式版本，不是测试版；它没有可用安装包，因此只在本说明中记录，不进入 APK 下载目录。
 
 Build #187 与 #237 使用相同 versionName/versionCode，但 APK SHA-256 不同，是两个独立测试构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
