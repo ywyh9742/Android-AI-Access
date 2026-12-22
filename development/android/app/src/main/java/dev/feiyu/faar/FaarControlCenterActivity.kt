@@ -762,6 +762,23 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun aiPermissionsPanel() {
+        val pageHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(8))
+        }
+        val backButton = label("←", 23f, white, true).apply {
+            gravity = Gravity.CENTER
+            minWidth = dp(48)
+            minHeight = dp(48)
+            isClickable = true
+            isFocusable = true
+            contentDescription = "返回设置"
+            setOnClickListener { page = "settings"; render() }
+        }
+        pageHeader.addView(backButton, LinearLayout.LayoutParams(dp(48), dp(48)))
+        pageHeader.addView(label("设置  /  AI 操作权限", 13f, muted, true))
+        content.addView(pageHeader)
         section("AI 操作权限", "系统权限、运行总开关和 AI 操作授权彼此独立；关闭高权限模式会撤销依赖它的单项授权。")
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         highPrivilegeModeRow(prefs)
@@ -777,7 +794,6 @@ class FaarControlCenterActivity : Activity() {
         statusRow("AI 语音输出与停止", true, "本机 TTS 每次朗读或停止均需确认；配对 Agent 另受独立语音授权开关控制。", "每次确认")
         statusRow("MCP 外部工具调用", true, "连接器工具调用会展示服务器、工具名称和参数，并在执行前要求确认；连接器密钥单独加密保存。", "每次确认")
         statusRow("附件与内容发送", true, "聊天附件和外部模型数据发送按当前会话的明确授权流程处理；附件采用临时暂存并自动过期。", "按次确认")
-        card("返回设置", "返回设置首页。") { page = "settings"; render() }
     }
 
     private fun runtimeStatusPanel(enabled: Boolean) {
@@ -802,12 +818,18 @@ class FaarControlCenterActivity : Activity() {
         state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "服务停止时不会将上次初始化结果冒充为当前运行状态。")
         state("AI 接入状态", configuredModelLabel() ?: "未连接", "显示当前已配置的服务商与模型；已配置不代表网络连接测试已通过。")
         content.addView(panel, itemParams())
-        val capabilityStates = if (enabled && NativeCapabilityRuntime.isInitialized()) NativeCapabilityRuntime.bus().snapshot() else emptyList()
-        foldPanel("可配置项", "展开查看各项能力最近一次实时检测状态。") { list ->
-            if (capabilityStates.isEmpty()) {
-                addPanelDataRow(list, "原生能力目录", "待初始化", "开启运行总开关后会初始化并刷新能力状态。", false)
+        val nativeOnlyIds = setOf(
+            AndroidDeviceAdapter.DEVICE_STATE,
+            AndroidInteractionAdapter.ACCESSIBILITY_CONTROL,
+            AndroidInteractionAdapter.SCREEN_SESSION_STATUS,
+            VoiceOutputAdapter.VOICE_OUTPUT
+        )
+        val configurableStates = capabilityStates.filterNot { it.capability.id in nativeOnlyIds }
+        foldPanel("可配置项", "展示非原生能力的可用配置；点击项目可直接进入对应授权或配置入口。", expanded = true) { list ->
+            if (configurableStates.isEmpty()) {
+                addPanelDataRow(list, "可配置项", "暂无可用项目", "开启运行总开关并完成初始化后，会显示当前可配置的能力。", false)
             } else {
-                capabilityStates.forEach { item ->
+                configurableStates.forEach { item ->
                     val status = when (item.capability.availability) {
                         CapabilityAvailability.AVAILABLE -> "可用"
                         CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
@@ -817,11 +839,17 @@ class FaarControlCenterActivity : Activity() {
                     }
                     addPanelDataRow(list, item.capability.title, status,
                         item.capability.availabilityReason ?: item.capability.description,
-                        item.capability.availability == CapabilityAvailability.AVAILABLE)
+                        item.capability.availability == CapabilityAvailability.AVAILABLE) {
+                        openCapabilitySetup(item)
+                    }
                 }
             }
             addPanelDataRow(list, "屏幕采集", if (ProjectionService.isRunning) "采集中" else "未启动",
-                "只在用户确认的会话内读取画面。", ProjectionService.isRunning)
+                "只在用户确认的会话内读取画面。", ProjectionService.isRunning) {
+                if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
+                    toast("请先开启运行总开关")
+                } else startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
+            }
         }
     }
 
@@ -1239,7 +1267,7 @@ class FaarControlCenterActivity : Activity() {
 
     private fun appendInactiveConfigurationPanels() {
         section("原生数据状态", "运行总开关关闭或能力服务尚未初始化时，仍可查看配置与授权入口。")
-        foldPanel("可配置项状态", "当前尚无实时能力状态；开启运行总开关后自动刷新。") { panel ->
+        foldPanel("可配置项状态", "当前尚无实时能力状态；开启运行总开关后自动刷新。", expanded = true) { panel ->
             addPanelDataRow(panel, "原生能力服务", "未运行",
                 "启动 FAAR 后会初始化设备能力目录；不会在此处伪造运行状态。", false)
             addPanelDataRow(panel, "屏幕采集", if (ProjectionService.isRunning) "采集中" else "未启动",
