@@ -578,3 +578,12 @@ Reuse decisions:
 ## 安装包归档口径（2026-12-22）
 
 用户明确要求：只要 APK 确认存在且可安装，就先放入正式版安装包归档区；是否放到仓库主页供公众下载，之后再单独筛选。这里的“正式版”是归档分区/可安装候选池，不等于正式签名、正式发布或主页公开批准。各 APK 的原始 `release_channel`、Debug/Release 构建类型及来源必须如实保留。Build #237（0.2.5）按可安装 APK 归档候选收录；其 AI 聊天功能不完整等实测问题仍需在公开前筛选时考虑。Build #12 用户指出属于历史测试包，但当前未找到可核验 APK，不生成下载入口。
+
+
+## APK archive automation result — Build #627 (v0.2.7-test-build-627)
+
+- Application: 0.2.7, versionCode 10.
+- GitHub Release asset and insurance/ binary mirror verified; manifest and APK catalog regenerated.
+- APK size: 67,708,528 bytes; SHA-256: c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156.
+- [Release](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.7-test-build-627) · [Raw APK](https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-627-app-debug.apk) · [manifest](../insurance/Build-627-manifest.json).
+- Device installation/startup acceptance remains pending.

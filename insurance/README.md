@@ -21,6 +21,7 @@
 | Build | 应用版本 | 直接下载 APK | 来源/校验清单 | 状态 |
 |---|---|---|---|---|
 | #70 | 0.2.2 / code 4 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) | [manifest](Build-070-manifest.json) | 已归档；实机安装启动成功 |
+| #627 | 0.2.7 / code 10 | [Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.7-test-build-627) | [manifest](Build-627-manifest.json) | 已归档；实机验收待确认 |
 | #138 | 0.2.3 / code 6 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) | [manifest](Build-138-manifest.json) | 已归档；用户已实测，详细反馈待补录 |
 | #166 | 0.2.4 / code 7 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) | [manifest](Build-166-manifest.json) | 已归档；用户实测反馈已记录 |
 | #187 | 0.2.5 / code 8 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/e4c59dc977f1332ed7e09d6ff433d691dc6fbd79/insurance/Build-187-app-debug.apk) | [manifest](Build-187-manifest.json) | 已归档；用户已实测，详细反馈待补录 |
@@ -28,14 +29,6 @@
 | #428 | 0.2.6 / code 9 | [Release 下载](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk) · [Raw 备用](https://github.com/ywyh9742/Android-AI-Access/raw/d2bf7c69ce907efd8467f2a6599ad92c184bd5e7/insurance/Build-428-app-debug.apk) | [manifest](Build-428-manifest.json) | 已归档；实机验收待确认 |
 
 Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。Build #428（0.2.6 / code 9）是当前最新已归档 APK。
-
-## Build #428 · 0.2.6 测试包（已完成二进制归档）
-
-- Buildkite：[#428 · Passed，4 分 42 秒](https://buildkite.com/ywyh9742/android-ai-access/builds/428)；分析桥单测、Android 单测、Lint、Debug APK 组装及发布步骤均已成功。
-- GitHub Release：[v0.2.6-test-build-428](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.6-test-build-428)，APK、`BUILD-INFO.txt`、`SHA256SUMS` 均已上传。
-- APK：67,642,988 bytes；SHA-256：`a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be`。
-- Release 资产 ID：APK `919407583`；BUILD-INFO `919408159`；SHA256SUMS `919408106`。
-- **归档状态：已完成。** `insurance/Build-428-app-debug.apk`、manifest 和 APK-CATALOG 均已提交；Release asset 与仓库 APK 的 SHA-256 一致。实机安装/启动验收仍待确认。
 
 ## 特别注意：v0.2.5-test Release 资产与 Build #237 不一致
 
@@ -111,3 +104,12 @@ Build #609 的环境变量为 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=600`。这属�
 
 **接下来要获得新的 0.2.7 构建产物，必须运行普通完整构建，而不是再次执行历史补档：** 不设置 `ARCHIVE_EXISTING_BUILDKITE_BUILDS`、`ARCHIVE_EXISTING_RELEASE_TAG` 或 `MIRROR_EXISTING_RELEASE_TAG`；让 Android 工程/CI 配置变更触发正常流程。正常流程才会执行 Python 分析桥单测、Android 单测、Lint、`:app:assembleDebug`，上传新的 APK 三件套，并进入 GitHub Release/insurance 镜像步骤。只有该流程成功且产物摘要核验通过，才能登记为新的 Build；实机安装与功能验收仍须单独进行。
 
+
+
+## 最近自动归档：Build #627 · 0.2.7 / versionCode 10
+
+- [GitHub Release 下载 APK](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.7-test-build-627)；[Raw 备用下载](https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-627-app-debug.apk)。
+- 文件：Build-627-app-debug.apk，大小 67,708,528 bytes。
+- SHA-256：c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156。
+- [逐版本 manifest](Build-627-manifest.json)；Release tag：v0.2.7-test-build-627。
+- Release 资产下载、摘要校验、insurance/ 镜像提交和目录更新均已完成；实机安装/启动验收待确认。

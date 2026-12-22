@@ -11,5 +11,6 @@
 | #237 | 0.2.5 | 8 | `Build-237-app-debug.apk` | 67642988 | `2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb` | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/b60b229a188dd55f818f20c48c78ac9272ca1312/insurance/Build-237-app-debug.apk) | `cd9bb6478f62af520c81cfb2e750d09a5a8f4478` | archived |
 | #428 | 0.2.6 | 9 | `Build-428-app-debug.apk` | 67642988 | `a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be` | [APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-428/Android-AI-Access-0.2.6-test-build-428.apk) | `e51cf31692919ff8db22f99b51b777e3f238c966` | archived |
 | #600 | 0.2.7 | 10 | `Build-600-app-debug.apk` | 67708528 | `8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b` | [APK](https://github.com/ywyh9742/Android-AI-Access/raw/feature/0.2.7-field-fixes/insurance/Build-600-app-debug.apk) | `453895aa3a0bf5e9513c3052a3fe94eca184d6f4` | archived |
+| #627 | 0.2.7 | 10 | `Build-627-app-debug.apk` | 67708528 | `c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156` | [APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Build-627-app-debug.apk) | `9e8e40501d20230282923ca13cebfdb81384ee46` | archived |
 
 逐版本来源与校验详情见对应 manifest。未归档的 Buildkite Artifact/Release asset 不会被误列为已入库 APK。
