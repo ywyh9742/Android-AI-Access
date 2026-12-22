@@ -5,11 +5,12 @@
 
 本目录只保存真实 APK 二进制及其来源/完整性清单。APK、源码快照、Buildkite Artifact 查询记录分开管理。文件名按 Buildkite 编号命名，不覆盖不同构建的二进制。
 
+**版本分类规则：** Build #21 是项目初代正式版本，不是测试版；但它没有可用安装包，因此不列入下方可下载安装包清单。即使仓库保留了同编号的历史归档文件或 manifest，也不能据此把它当作可交付安装包。没有实际可用 APK 的版本只写入历史说明，不进入 APK 下载表。
+
 ## 已归档 APK
 
 | Build | 应用版本 | 直接下载 APK | 来源/校验清单 | 状态 |
 |---|---|---|---|---|
-| #21 | 初始版，版本号待核实 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/f159b4726c5e9f6f097ff9b97fe0db6f54bb1c9c/insurance/Build-021-app-debug.apk) | [manifest](Build-021-manifest.json) | 已归档；来源提交待核实 |
 | #70 | 0.2.2 / code 4 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/3bc64d9e033ad5cf18221a12ea9da64cfd29fe9a/insurance/Build-070-app-debug.apk) | [manifest](Build-070-manifest.json) | 已归档；实机安装启动成功 |
 | #138 | 0.2.3 / code 6 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/81459bda6c1c88778fd0bd6e660b6c1669502fed/insurance/Build-138-app-debug.apk) | [manifest](Build-138-manifest.json) | 已归档；实机验收待确认 |
 | #166 | 0.2.4 / code 7 | [Raw 下载](https://github.com/ywyh9742/Android-AI-Access/raw/93476c1072e0e78dd3f8d625ab639433627352a2/insurance/Build-166-app-debug.apk) | [manifest](Build-166-manifest.json) | 已归档；实机验收待确认 |
