@@ -117,8 +117,8 @@ class AiChatActivity : Activity() {
         back.minimumHeight = dp(48)
         header.addView(back, LinearLayout.LayoutParams(dp(48), dp(48)))
         val heading = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        heading.addView(text("当前连接的 AI", 19f, primary, true))
-        heading.addView(text("ANDROID AGENT RUNTIME", 9f, muted, true))
+        heading.addView(text("AI 对话", 19f, primary, true))
+        heading.addView(text("ANDROID AI ACCESS  ·  PRIVATE CHAT", 9f, muted, true))
         header.addView(heading, LinearLayout.LayoutParams(0, -2, 1f))
         val newChat = TextView(this).apply {
             text = "新对话"
@@ -135,7 +135,7 @@ class AiChatActivity : Activity() {
             text = "历史"
             contentDescription = "打开对话管理"
             textSize = 12f
-            setTextColor(accent)
+            setTextColor(FaarAppearance.readableTextColor(accent, bg))
             gravity = Gravity.CENTER
             minimumHeight = dp(48)
             setPadding(dp(8), dp(8), dp(8), dp(8))
@@ -175,38 +175,49 @@ class AiChatActivity : Activity() {
         })
         val modelCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(if (compactHeight) 5 else 8), dp(14), dp(if (compactHeight) 5 else 8))
-            background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(panel)
-                cornerRadius = dp(15).toFloat()
-            }
+            setPadding(dp(12), dp(if (compactHeight) 5 else 8), dp(12), dp(if (compactHeight) 5 else 8))
+            background = FaarAppearance.artSurface(this@AiChatActivity, panel, 16, accent)
             clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
             clipChildren = true
             clipToPadding = true
         }
-        modelCard.background = FaarAppearance.artSurface(this, panel, 15, accent)
-        modelCard.addView(text("当前模型", 13f, primary, true))
+        val modelHeading = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        modelHeading.addView(text("模型与推理", 13f, primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+        modelHeading.addView(text("可随时切换", 10f, muted))
+        modelCard.addView(modelHeading)
+        val selectors = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val providerColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        providerColumn.addView(text("当前模型", 10f, muted, true))
         providerSelect = Spinner(this).apply {
             if (android.os.Build.VERSION.SDK_INT >= 16) {
-                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(
-                    FaarAppearance.resolve(this@AiChatActivity).surface
-                ))
+                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(panel))
             }
+            background = FaarAppearance.artSurface(this@AiChatActivity, bg, 11, accent)
         }
-        providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+        val providerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item,
             if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { choice ->
-                "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
-            })
-        modelCard.addView(providerSelect)
-        modelCard.addView(text("思考强度", 12f, muted, true))
+                (names[choice.providerId] ?: choice.providerId) + " · " + choice.modelId
+            }).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        providerSelect.adapter = providerAdapter
+        providerColumn.addView(providerSelect, LinearLayout.LayoutParams(-1, dp(46)))
+        val effortColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        effortColumn.addView(text("思考强度", 10f, muted, true))
         effortSelect = Spinner(this).apply {
             if (android.os.Build.VERSION.SDK_INT >= 16) {
-                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(
-                    FaarAppearance.resolve(this@AiChatActivity).surface
-                ))
+                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(panel))
             }
+            background = FaarAppearance.artSurface(this@AiChatActivity, bg, 11, accent)
         }
-        modelCard.addView(effortSelect)
+        effortColumn.addView(effortSelect, LinearLayout.LayoutParams(-1, dp(46)))
+        selectors.addView(providerColumn, LinearLayout.LayoutParams(0, -2, 1.35f).apply { rightMargin = dp(8) })
+        selectors.addView(effortColumn, LinearLayout.LayoutParams(0, -2, 0.85f))
+        modelCard.addView(selectors)
         providerSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -287,8 +298,8 @@ class AiChatActivity : Activity() {
         input = EditText(this).apply {
             hint = "向当前连接的 AI 描述你的想法…"
             textSize = 14f
-            setTextColor(primary)
-            setHintTextColor(muted)
+            setTextColor(FaarAppearance.readableTextColor(primary, bg))
+            setHintTextColor(FaarAppearance.readableTextColor(muted, bg))
             setBackgroundColor(Color.TRANSPARENT)
             minLines = 1
             maxLines = 5
@@ -307,7 +318,7 @@ class AiChatActivity : Activity() {
             isAllCaps = false
             contentDescription = "添加文本、APK、PDF 或图片附件"
             backgroundTintList = android.content.res.ColorStateList.valueOf(panel)
-            setTextColor(accent)
+            setTextColor(FaarAppearance.readableTextColor(accent, panel))
             setOnClickListener { openFilePicker() }
         }
         composer.addView(attachButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(3) })
@@ -318,7 +329,10 @@ class AiChatActivity : Activity() {
             textSize = 20f
             isAllCaps = false
             backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
-            setTextColor(FaarAppearance.contentColorFor(accent))
+            setTextColor(FaarAppearance.readableTextColorForSurfaces(
+                FaarAppearance.contentColorFor(accent),
+                FaarAppearance.drawableSurfaceColors(FaarAppearance.artSurface(this@AiChatActivity, accent, 14, accent), accent)
+            ))
             setOnClickListener { sendMessage() }
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) })
@@ -1348,13 +1362,22 @@ class AiChatActivity : Activity() {
         }
         row.addView(text(if (isUser) "你" else who, 11f, if (isUser) accent else muted, true))
         val bubbleBackground = if (isUser) accent else panel
+        val bubbleSurface = FaarAppearance.artSurface(
+            this@AiChatActivity, bubbleBackground, if (isUser) 20 else 16, accent
+        )
+        val bubbleForeground = FaarAppearance.readableTextColorForSurfaces(
+            if (isUser) FaarAppearance.contentColorFor(accent) else primary,
+            FaarAppearance.drawableSurfaceColors(bubbleSurface, bubbleBackground),
+            4.5f
+        )
         val bubble = TextView(this).apply {
             text = message
             textSize = 14f
-            setTextColor(FaarAppearance.contentColorFor(bubbleBackground))
-            setLineSpacing(dp(3).toFloat(), 1f)
-            setPadding(dp(16), dp(13), dp(16), dp(13))
-            background = FaarAppearance.artSurface(this@AiChatActivity, bubbleBackground, if (isUser) 18 else 14, accent)
+            setTextColor(bubbleForeground)
+            setLineSpacing(dp(4).toFloat(), 1.03f)
+            includeFontPadding = true
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = bubbleSurface
             clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
         }
         row.addView(bubble, LinearLayout.LayoutParams(
@@ -1367,7 +1390,7 @@ class AiChatActivity : Activity() {
 
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
-            text = value; textSize = size; setTextColor(color)
+            text = value; textSize = size; setTextColor(FaarAppearance.readableTextColor(color, bg))
             typeface = FaarAppearance.typefaceFor(this@AiChatActivity, bold)
             setPadding(0, dp(5), 0, dp(5))
         }
