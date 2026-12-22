@@ -47,7 +47,8 @@ class MainActivity:Activity() {
     previewText.text = ProjectionService.frameSnapshotError?.let { "画面解码失败：$it" }
      ?: "屏幕视频已启动，正在等待画面解码器输出首帧…"
    } else if(ProjectionService.isRunning && previewBusy.compareAndSet(false,true)) {
-    previewExecutor.execute {
+    try {
+     previewExecutor.execute {
      try {
       val socket=Socket()
       socket.connect(InetSocketAddress("127.0.0.1",18767),1200)
@@ -77,6 +78,9 @@ class MainActivity:Activity() {
        previewText.text="画面帧连接失败："+(error.message ?: error.javaClass.simpleName).take(120)
       }
      } finally { previewBusy.set(false) }
+    } catch (rejected: java.util.concurrent.RejectedExecutionException) {
+     previewBusy.set(false)
+     if (previewActive) mainHandler.post { previewText.text = "画面预览任务已停止，请重新打开屏幕面板。" }
     }
    } else if(!ProjectionService.isRunning) {
     previewImage.setImageDrawable(null)
