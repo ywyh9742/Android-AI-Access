@@ -12,7 +12,7 @@
 
 较早记录已按年度转存：[2026 历史工作日志](index/history/work-logs/2026.md)。
 
-## 最近记录
+## 最近记录\n\n- **2026-12-22｜归位用户实机反馈并同步版本索引** — 新增 Build #166（0.2.4）与 Build #237（0.2.5）实测/下一版改装记录，保留 Build #70 原记录；建立 `fixes/DEVICE-FIELD-TEST-INDEX.md` 作为实机反馈总入口。同步 `index/FILE-CATALOG.md`、`index/README.md`、`release/INDEX.md`、`index/IMPLEMENTATION_STATUS.md`，明确 Build #428（0.2.6）只有 CI/归档证据，实机验收待用户反馈。未改 Android 源码、APK、功能或既有历史文件；未执行构建/实机测试。
 
 - **2026-12-22｜完成 Build #428 APK 镜像并补齐可追溯源码快照** — 确认 Release `v0.2.6-test-build-428` 的 APK asset（ID `919407583`，67,642,988 bytes）与 `insurance/Build-428-app-debug.apk`、manifest 均存在，SHA-256 `a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be` 一致；APK-CATALOG 已收录 #428。新增 #138/#166/#187/#237/#363/#404/#428 精确 source commit 的 Android 源码快照，每份 103 个文件；#187/#237/#363/#404 复用相同 Git tree，未重复存储 blob。更新源码索引、Release 总索引、保险归档说明、机器 manifest、实现状态和 #428 下载地址。#21 source commit 仍待旧 pipeline 元数据恢复；#12/#18 无可核验源码提交。未改 Android 运行代码或 APK 字节；未删除文件。
 
