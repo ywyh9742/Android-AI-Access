@@ -243,7 +243,7 @@ class ProjectionService:Service() {
       if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
        try {
         frameBridge?.configure(current.outputFormat)
-        frameSnapshotAvailable=frameBridge?.decoderReady==true
+        frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
         frameSnapshotError=frameBridge?.decoderError
        } catch(error:Exception) {
         if(running.get()) {
@@ -259,7 +259,7 @@ class ProjectionService:Service() {
          val bytes=ByteArray(info.size)
          buffer.get(bytes)
          frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
-         frameSnapshotAvailable=frameBridge?.decoderReady==true
+         frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
          frameSnapshotError=frameBridge?.decoderError
          val packet=ByteBuffer.allocate(16+bytes.size)
           .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
