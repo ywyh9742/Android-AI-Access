@@ -424,6 +424,7 @@ class AiChatActivity : Activity() {
         }
         header.addView(close)
         popupContent.addView(header)
+        lateinit var popup: PopupWindow
         val create = Button(this).apply {
             text = "＋ 新建对话"; isAllCaps = false
             setTextColor(FaarAppearance.contentColorFor(accent))
@@ -434,7 +435,7 @@ class AiChatActivity : Activity() {
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(this).apply { addView(list) }
         popupContent.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        val popup = PopupWindow(popupContent, dp(320), -1, true).apply {
+        popup = PopupWindow(popupContent, dp(320), -1, true).apply {
             setBackgroundDrawable(FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent))
             isOutsideTouchable = true
             elevation = dp(16).toFloat()
@@ -729,8 +730,8 @@ class AiChatActivity : Activity() {
         attachButton.isEnabled = false
         progressMessage = addMessage("FAAR", "正在思考…")
         val requestHistory = JSONArray(history.toString())
+        val strength = selectedThinkingStrength()
         worker.execute {
-            val strength = selectedThinkingStrength()
             val answer = try { requestModel(id, base, model, key, requestHistory, strength, files.filter { it.imageBytes != null }) }
             catch (e: Exception) { if (e is java.io.IOException) "请求失败：" + AiRequestFailureClassifier.networkMessage(e) else "请求失败：${e.message ?: "未知错误"}" }
             try {
