@@ -39,6 +39,8 @@
 
 ### fixes
 
+- `fixes/DEVICE-FIELD-TEST-2026-12-23-BUILD-627-NEXT-0.2.8.md` — Build #627 用户实机反馈归档，作为 0.2.8 整改来源与验收基线。
+- `fixes/DESIGN-0.2.8-UNIFIED-CONFIG-CHAT-UI.md` — 0.2.8 统一配置目录、原生授权、屏幕链路加固、聊天 UI 设计/实现与 CI/实机验收记录。
 - `fixes/DEVICE-FIELD-TEST-2026-12-22-BUILD-428-NEXT-0.2.7.md` — Build #428 最新实机反馈与下一测试版完整整改/验收基线。
 
 ### 仓库根目录
