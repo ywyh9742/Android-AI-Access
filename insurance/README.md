@@ -19,6 +19,10 @@ Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，
 
 GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test) 会被不同构建反复覆盖。最近一次核验（2026-12-22T01:34:53Z）当前 APK 附件指向 Build #244，asset ID 918901477，SHA-256 535b14895e46ed0699a491170ec15bc8ce7b9043024e292efa9c2a2af627df3c；此前同一 tag 曾指向 Build #235（asset 918890931，SHA-256 2519c176...）。两者都不是 Build #237。Build #237 的 SHA-256 为 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。请使用上表 #237 Raw 下载链接。Build #244 目前只确认存在于 Release 附件，尚未登记为 insurance 二进制归档。
 
+## 非应用代码变更产生的测试附件
+
+Buildkite #248–#256、#258 曾由 CI/归档维护提交触发，GitHub Releases 中存在各自的 Build 专属 APK 附件，但这些提交没有修改 Android 应用源码，且没有对应 insurance/ 二进制归档。它们不属于新的应用功能版本；本目录的最新已归档 APK 仍是 Build #237。详见 [Release 总索引](../release/INDEX.md)。
+
 ## 下载规则
 
 - 优先使用上表中的 Raw 下载链接，或对应 Build 专属 Release 的 APK 附件。
