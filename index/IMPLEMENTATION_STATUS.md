@@ -21,7 +21,7 @@
 - 用户已将策略更新为当前分支 `feature/0.2.7-field-fixes`，并保留原 Secret value；更新后的访问权限尚待 Build 重试验证。
 - **防复发规则：每次新增/切换/重命名 Buildkite 构建分支，必须同步检查所有 Restricted Secret 的 Agent access policy，核对 `build_branch` 与本 Pipeline ID（`01a295d1-1898-4f03-854f-6c505b248388`）。** Secret 名称存在或显示曾读取，不等于当前分支有权限。
 - 遇到 `Missing Buildkite secret`，先检查 Restricted 状态、分支 claim、Pipeline ID 和 Cluster 授权；优先修正策略，不新建/轮换 Token，不扩大为所有 Agent。具体操作和 YAML 示例见 [APK 归档说明](../insurance/README.md#buildkite-secret-访问策略维护)。
-- Build #605 仍是失败的 archive-only 尝试；尚未归档 Build #600 的 APK/BUILD-INFO/SHA256SUMS。修复策略后需重试并核验三件套 SHA-256；不得把策略修改本身记作归档完成。
+- Build #605 是早期失败的 archive-only 尝试，当时未下载 Artifact；之后 Build #609 已完成 Build #600 的 APK 三件套核验与二进制归档。Build #609 的归档结果和后置 shell 错误见本文顶部记录；不得把 #605 的历史失败状态误认为 #600 当前仍未归档。
 
 ## 0.2.7 下一测试版开发状态（2026-12-22）
 
