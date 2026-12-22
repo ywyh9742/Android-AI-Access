@@ -373,3 +373,10 @@ Reuse decisions:
 - Build #187 failed digest verification. The script aborted before staging/committing the requested archive set, so #70 is verified in this attempt but not yet confirmed committed; the #138 Release mirror step was not reached.
 - Updated the archive script to print all four compared digest values on mismatch. Next run should isolate #187 (`ARCHIVE_EXISTING_BUILDKITE_BUILDS=187`) to reveal which source differs, then process #70 and #138 after resolving it. No Android app source, UI, feature, or APK was changed.
 - Diagnostic commit: `ba8c197ca444a1dd82bbd2eacc5e0aac7dda5324`.
+
+
+## Build #187 digest metadata correction (2026-12-22)
+
+- Buildkite #212 reached the archive-only path and skipped Docker/Gradle. The downloaded APK, its `SHA256SUMS`, and `BUILD-INFO.txt` all independently report SHA-256 `d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f` (67,610,240 bytes).
+- The configured expected digest was malformed at 63 hexadecimal characters: its leading `d` was missing. Corrected the Build #187 digest in the archive script and manifest. This preserves strict three-way verification; no check was bypassed.
+- The APK has **not** yet been committed under `insurance/`; archive status remains pending until a subsequent archive run succeeds. No Android application source, UI, feature, or APK bytes were changed.
