@@ -1,6 +1,6 @@
 # APK 自动归档目录
 
-> 当前清单由逐版本 manifest 汇总；后续成功归档会由 CI 自动重建。只有真实 APK 已入 Git tree 且 SHA-256 已记录的项目列入此表。
+> 本文件由 `config/.buildkite/update-apk-catalog.py` 根据逐版本 manifest 自动生成。只有实际 APK 二进制存在于 Git 工作树时才显示为已归档。
 
 | Build | 应用版本 | Version code | 安装包 | 大小（bytes） | SHA-256 | 下载 | 来源提交 | 状态 |
 |---:|---|---:|---|---:|---|---|---|---|
