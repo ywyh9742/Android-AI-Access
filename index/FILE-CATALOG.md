@@ -85,7 +85,7 @@
 - `development/android/app/src/androidTest/java/dev/feiyu/faar/AiToolRuntimePolicyTest.kt` — Android instrumentation 测试：AiToolRuntimePolicy；验证设备/系统集成路径。
 - `development/android/app/src/androidTest/java/dev/feiyu/faar/BleSessionControllerTest.kt` — Android instrumentation 测试：BleSessionController；验证设备/系统集成路径。
 - `development/android/app/src/androidTest/java/dev/feiyu/faar/BridgeServerLifecycleTest.kt` — Android instrumentation 测试：BridgeServerLifecycle；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/ChatHistoryStoreTest.kt` — Android instrumentation 测试：ChatHistoryStore；验证设备/系统集成路径。
+- `development/android/app/src/androidTest/java/dev/feiyu/faar/ChatHistoryStoreTest.kt` — Android instrumentation 测试：ChatHistoryStore；覆盖加密历史、多会话独立保存/切换/删除。
 - `development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationEvidenceTest.kt` — Android instrumentation 测试：CollaborationEvidence；验证设备/系统集成路径。
 - `development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationSessionStoreTest.kt` — Android instrumentation 测试：CollaborationSessionStore；验证设备/系统集成路径。
 - `development/android/app/src/androidTest/java/dev/feiyu/faar/FileIntakeBatchPolicyTest.kt` — Android instrumentation 测试：FileIntakeBatchPolicy；验证设备/系统集成路径。
@@ -95,9 +95,13 @@
 
 - `development/android/app/src/main/AndroidManifest.xml` — 应用组件、权限、服务和系统集成声明。
 
+### development/android/app/src/test/java/dev/feiyu/faar
+
+- `development/android/app/src/test/java/dev/feiyu/faar/FrameSnapshotBridgeTest.kt` — Robolectric 测试：确认屏幕采集在解码器产出真实首帧前不会报告可用。
+
 ### development/android/app/src/main/java/dev/feiyu/faar
 
-- `development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — AI 聊天界面、对话流程及模型工具调用入口；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — AI 聊天界面、模型/思考强度选择、加密多会话管理与模型工具调用入口；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiImagePayloadBuilder.kt` — 图片输入载荷构造；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiModelSelectionStore.kt` — Provider 完整模型目录批量导入、刷新去重合并及旧单模型配置迁移；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiProviderHttpClient.kt` — AI Provider HTTP 请求传输；所属主应用源码模块。
