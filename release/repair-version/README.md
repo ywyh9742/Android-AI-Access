@@ -1,12 +1,15 @@
 # 修复版本构建记录
 
-本目录保存修复版本的 Buildkite 来源记录。每个构建使用独立编号，不覆盖其他构建。
+本目录保存修复类构建的来源查询记录；APK 二进制统一归档在仓库根目录 insurance/。
 
-- **Build #70**：CI 已通过；[Buildkite 构建](https://buildkite.com/ywyh9742/android-ai-access/builds/70)。
-- **应用版本：** `0.2.2`（`versionCode=4`）。
-- APK 来源与 Artifact 身份：[Build-070-app-debug.apk.link.json](Build-070-app-debug.apk.link.json)。
-- APK 完整性与镜像状态：[insurance/Build-070-manifest.json](../../insurance/Build-070-manifest.json)。APK 本体仍由 Buildkite 托管，仓库二进制镜像待完成。
-- 对应源码快照：[build-070/](../source-code/repair-version/build-070/)；来源提交 `4a4cfb64fa94c14370eaf2f86310b421a2534f58`，共 100 个 Android 工程文件。
-- **设备反馈：** 用户报告已安装并成功启动，未观察到闪退；其他待处理问题见 [Build #70 实机反馈](../../fixes/DEVICE-FIELD-TEST-2026-12-21.md)。
+| Build | 应用版本 | APK 状态 | 说明 |
+|---|---|---|---|
+| #70 | 0.2.2 / code 4 | [已归档并可下载](../../insurance/Build-070-app-debug.apk) | 用户实机安装并成功启动，未观察到闪退 |
+| #166 | 0.2.4 / code 7 | [已归档并可下载](../../insurance/Build-166-app-debug.apk) | 修复 Build #164 测试中 FaarAppearanceStyleTest.kt 调用不可用 getStroke 的问题 |
 
-Buildkite 构建编号与应用版本号分别记录。CI 通过与实机验证分别记录，不相互替代。
+## 来源与源码
+
+- Build #70：[Artifact 查询记录](Build-070-app-debug.apk.link.json)、[APK manifest](../../insurance/Build-070-manifest.json)、[源码快照](../source-code/repair-version/build-070/)。
+- Build #166：[APK manifest](../../insurance/Build-166-manifest.json)。当前未登记 Build #166 独立源码快照。
+
+Buildkite 构建编号与 Android 应用版本号分别记录。CI 通过、APK 归档和实机验证是三个独立状态，不相互替代。
