@@ -429,7 +429,7 @@ class AiChatActivity : Activity() {
                 stagedFileAtElapsedMs = 0L
                 fileEgressApproved = false
                 addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已创建。当前模型：${currentModelLabel()}。")
-                ChatHistoryStore.saveConversation(this, activeConversationId, history)
+                saveActiveHistory()
             }.create().also { FaarAppearance.showReadableDialog(it) }
     }
 
@@ -496,6 +496,14 @@ class AiChatActivity : Activity() {
         }
         val gravity = edge or Gravity.TOP
         popup?.showAtLocation(window.decorView, gravity, 0, 0)
+    }
+
+    private fun saveActiveHistory(): Boolean {
+        val saved = ChatHistoryStore.saveConversation(this, activeConversationId, history)
+        if (!saved) Toast.makeText(this,
+            "本地加密对话保存失败；请检查存储空间，或删除不再需要的历史会话。",
+            Toast.LENGTH_LONG).show()
+        return saved
     }
 
     private fun switchConversation(id: String) {
