@@ -45,10 +45,10 @@ archive_one() {
   actual="$(sha256sum "$apk" | awk '{print $1}')"
   sums_expected="$(awk 'NR==1 {print $1}' "$sums")"
   info_expected="$(sed -n 's/^apk_sha256=//p' "$info" | head -n 1)"
-  if [[ "$actual" != "$expected" || "$actual" != "$sums_expected" || "$actual" != "$info_expected" ]]; then
+  if [[ ( -n "$expected" && "$actual" != "$expected" ) || "$actual" != "$sums_expected" || "$actual" != "$info_expected" ]]; then
     echo "SHA-256 verification failed for Build #$build; refusing to archive." >&2
     echo "  downloaded APK : $actual" >&2
-    echo "  configured hash: $expected" >&2
+    echo "  configured hash: ${expected:-not separately pinned}" >&2
     echo "  SHA256SUMS hash: $sums_expected" >&2
     echo "  BUILD-INFO hash: $info_expected" >&2
     exit 1
@@ -105,28 +105,30 @@ ARCHIVE_FILES=()
 IFS=',' read -r -a requested <<< "$BUILDS"
 for raw in "${requested[@]}"; do
   build="$(printf '%s' "$raw" | tr -d '[:space:]')"
+  [[ "$build" =~ ^[0-9]+$ ]] || { echo "Invalid Buildkite build number: $build" >&2; exit 2; }
+  artifacts_json="$TMP/build-$build-artifacts.json"
+  curl --fail --silent --show-error -H "Authorization: Bearer $BK_TOKEN" "$API/organizations/$ORG/pipelines/$PIPELINE/builds/$build/artifacts?state=finished&per_page=100" -o "$artifacts_json"
+  mapfile -t rows < <(python3 - "$artifacts_json" <<'PY'
+import json,sys
+items=json.load(open(sys.argv[1],encoding="utf-8"))
+wanted={"apk":"development/android/app/build/outputs/apk/debug/app-debug.apk","info":"development/android/app/build/outputs/apk/debug/BUILD-INFO.txt","sums":"development/android/app/build/outputs/apk/debug/SHA256SUMS"}
+found={k:[] for k in wanted}
+for item in items:
+    for key,path in wanted.items():
+        if item.get("path")==path: found[key].append(item)
+missing=[k for k,v in found.items() if len(v)!=1]
+if missing: raise SystemExit("Expected exactly one finished artifact for: "+", ".join(missing))
+for key in ("apk","info","sums"): print(found[key][0]["job_id"],found[key][0]["id"])
+PY
+  )
+  [[ "${#rows[@]}" -eq 3 ]] || { echo "Build #$build is missing required artifacts." >&2; exit 1; }
+  expected=""
   case "$build" in
-    70)
-      archive_one 70 \
-        "01a298af-a5a7-4a78-bb49-a2b89cb77d7f" \
-        "01a298b2-fcf0-4334-9b78-a130036f5a9b" \
-        "01a298b3-0130-40b4-84f2-0b2dfab781b8" \
-        "01a298b3-008a-4525-a9ef-bdca9177eeb8" \
-        "575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644"
-      ;;
-    187)
-      archive_one 187 \
-        "01a299f4-7750-4712-83fc-0a0af213a74c" \
-        "01a299f8-265c-4c4d-b955-ec6b881011e5" \
-        "01a299f8-2c1f-4c12-89a9-841fc0530b81" \
-        "01a299f8-2b66-432a-b86c-b6d0daa7cfd0" \
-        "d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f"
-      ;;
-    *)
-      echo "Unsupported historical build number: $build (supported: 70,187)." >&2
-      exit 2
-      ;;
+    70) expected="575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644" ;;
+    187) expected="d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f" ;;
+    600) expected="8160ed2898e50d8fff0813c77b737125a121117326e40502ecf02cb75d9b638b" ;;
   esac
+  archive_one "$build" "$(awk '{print $1}' <<< "${rows[0]}")" "$(awk '{print $2}' <<< "${rows[0]}")" "$(awk '{print $2}' <<< "${rows[1]}")" "$(awk '{print $2}' <<< "${rows[2]}")" "$expected"
 done
 
 python3 config/.buildkite/update-apk-catalog.py
