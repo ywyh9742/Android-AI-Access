@@ -1,55 +1,39 @@
 # APK 二进制归档
 
-本目录只保存已通过构建的原始 APK 文件及其来源/完整性清单。文件名使用 Buildkite 构建编号，禁止覆盖不同构建的二进制。
+本目录只保存真实 APK 二进制及其来源/完整性清单。APK、源码快照、Buildkite Artifact 查询记录分开管理。文件名按 Buildkite 编号命名，不覆盖不同构建的二进制。
 
-## 当前归档状态
+## 已归档 APK
 
-| 构建 | 应用版本 | APK 本体 | 来源/完整性清单 | 状态 |
+| Build | 应用版本 | 直接下载 APK | 来源/校验清单 | 状态 |
 |---|---|---|---|---|
-| #21 | 历史初始版 | [Build-021-app-debug.apk](Build-021-app-debug.apk) | [Build-021-manifest.json](Build-021-manifest.json) | 已入库 |
-| #70 | 0.2.2 / code 4 | [Build-070-app-debug.apk](Build-070-app-debug.apk) | [Build-070-manifest.json](Build-070-manifest.json) | 已归档 |
-| #138 | 0.2.3 / code 6 | [Build-138-app-debug.apk](Build-138-app-debug.apk) | [Build-138-manifest.json](Build-138-manifest.json) | 已归档 |
-| #187 | 0.2.5 / code 8 | [直接下载 APK](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk) | [Build-187-manifest.json](Build-187-manifest.json) | 已归档 |
+| #21 | 初始版，版本号待核实 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-021-app-debug.apk) | [manifest](Build-021-manifest.json) | 已归档；来源提交待核实 |
+| #70 | 0.2.2 / code 4 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-070-app-debug.apk) | [manifest](Build-070-manifest.json) | 已归档；实机安装启动成功 |
+| #138 | 0.2.3 / code 6 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-138-app-debug.apk) | [manifest](Build-138-manifest.json) | 已归档；实机验收待确认 |
+| #166 | 0.2.4 / code 7 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-166-app-debug.apk) | [manifest](Build-166-manifest.json) | 已归档；实机验收待确认 |
+| #187 | 0.2.5 / code 8 | [Raw 下载](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk) | [manifest](Build-187-manifest.json) | 已归档；实机验收待确认 |
+| #237 | 0.2.5 / code 8 | [Raw 下载（当前最新归档）](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-237-app-debug.apk) | [manifest](Build-237-manifest.json) | 已归档；实机验收待确认 |
 
-三个 APK 均已写入当前分支 `feature/0.2.5-ui-permissions-chat` 的 Git tree，并保留各自来源构建/Release 的原始信息。#70、#138、#187 的 APK 字节均已通过来源 SHA-256 校验；各 manifest 记录文件大小、SHA-256 与 Git blob SHA。
+Build #187 与 #237 都是 0.2.5 / versionCode 8，但 APK 字节摘要不同，是两个独立构建。#237 是当前保险归档目录中编号最大的 APK。
 
-- Build #70：67,610,240 bytes；SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`。
-- Build #138：67,626,608 bytes；SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`。来源 Release：[v0.2.3-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.3-test)。
-- Build #187：67,642,988 bytes；SHA-256 `d92a108420f8097f145835c6522bb250798992d22387a95faaf6f39647d0739f`。
+## 特别注意：v0.2.5-test Release 资产与 Build #237 不一致
 
-## APK 下载说明
+GitHub 共享 Release tag [v0.2.5-test](https://github.com/ywyh9742/Android-AI-Access/releases/tag/v0.2.5-test) 当前 APK 附件的 Release 说明指向 Build #235，asset ID 为 918890931，SHA-256 为 2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d。它不是 Build #237。Build #237 的 SHA-256 为 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。请使用上表 #237 Raw 下载链接。Build #235 当前只确认存在于 Release 附件，尚未登记为 insurance 二进制归档。
 
-- **所有测试版安装包总入口：** [GitHub Releases](https://github.com/ywyh9742/Android-AI-Access/releases)。以后每次成功构建自动生成测试 Release，直接进入该页面找最新测试版，在 Assets 中点击 `.apk` 文件下载。
+## 下载规则
 
-- **下载时优先点击“直接下载 APK”或 GitHub Release 的 APK 附件链接，不要点文件名进入 `blob` 预览页。** 约 64 MB 的 APK 属于二进制大文件，GitHub 网页可能显示“Sorry… we can’t show files that are this big”；这是网页预览限制，不代表 APK 丢失或损坏。
-- 当前 #187 的直接下载地址：<https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/feature/0.2.5-ui-permissions-chat/insurance/Build-187-app-debug.apk>。打开后若浏览器未自动保存，使用浏览器菜单中的“下载/保存链接”；不要把 APK 当网页预览。
-- 后续构建以 GitHub Release 的 `browser_download_url` 作为首选下载入口，`insurance/` 中的 Raw 文件作为备用入口；每次归档必须同时验证 Release 资产下载、SHA-256 与仓库镜像一致。未生成可用下载入口时不得宣告发布完成。
+- 优先使用上表中的 Raw 下载链接，或对应 Build 专属 Release 的 APK 附件。
+- 不要点击 GitHub blob 文件预览页；约 64 MB 的 APK 不支持网页预览。预览失败不代表文件损坏。
+- 如果 Raw 链接在浏览器中显示二进制内容而没有自动保存，请使用浏览器菜单的“下载/保存链接”。
+- GitHub Releases 总入口：[打开所有测试版 Releases](https://github.com/ywyh9742/Android-AI-Access/releases)。按 Release 说明核对 Buildkite 编号和 SHA-256，不要只看相同的应用版本名。
 
-## 归档规则
+## 自动归档规则
 
-## 日常上传流程（默认自动）
+1. Buildkite 完整通过 Python 单测、Android 单测、Lint 和 Debug APK 组装。
+2. 自动发布 APK、BUILD-INFO.txt、SHA256SUMS 到该 Build 专属、不可变的 GitHub test Release。
+3. 镜像脚本实际下载 Release 资产，核对 APK、BUILD-INFO 和 SHA256SUMS 的 SHA-256。
+4. 将同一 APK 写入 insurance/Build-NNN-app-debug.apk，生成 manifest，并提交 Git。
+5. Release APK 可下载、Raw 备用链接可下载、摘要一致、Git tree 文件存在、manifest 标记 archived，才算交付完成。
 
-1. 将应用源码提交并推送到以下任一已接入分支：`main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat`。
-2. 等待 Buildkite 完整通过 Python 分析桥单测、Android 单测、Lint 和 Debug APK 组装。
-3. CI 成功后自动上传 APK、`BUILD-INFO.txt`、`SHA256SUMS` 到测试版 GitHub Release。
-4. 随后自动下载该 Release 资产、重新计算并核对 SHA-256，按 Buildkite 编号写入本目录，同时更新对应 manifest 并提交 Git。
-5. 检查 Buildkite 最终为 Passed，且本目录出现 APK 与 `mirror_status: archived` 的 manifest，才算完成。
+**每个 Build 必须使用独立 Release tag：** v版本-test-build-构建编号。禁止复用 v版本-test 作为多个构建的可变发布入口，禁止删除/替换旧 Release 资产。相同构建重试时只能验证并复用完全相同的附件；摘要不同必须失败。
 
-**日常不需要手动上传 APK。** 自动流程不安装 APK、不修改 APK 字节，也不修改 Android 应用源码。Buildkite Artifact、GitHub Release asset 和本目录 Git 文件是三个不同位置；仅前两者存在不代表已归档。
-
-## 异常/历史补档入口
-
-- 已存在测试 Release：在 Buildkite 新建一次任务，选择目标归档分支，设置 `ARCHIVE_EXISTING_RELEASE_TAG=v版本-test`。流水线会在 Docker/Gradle 前执行镜像，不重新编译。
-- 已存在 Buildkite Artifact：使用 `ARCHIVE_EXISTING_BUILDKITE_BUILDS=构建编号`。当前下载脚本显式登记了 #70、#187 的来源 Artifact ID 和摘要；其他历史 Build 不能直接假设已支持，需先核实来源并将元数据纳入脚本。
-- 仅当原始构建/Release 无法使用且 APK 确实缺失时，才考虑增加独立上传入口；不得跳过 SHA-256 校验，不得覆盖同名不同摘要的旧 APK。
-
-Buildkite Secrets：`ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 用于 Release/仓库写入；`ARTIFACTS_READ_TOKEN`（仅 `read_artifacts`）用于读取历史 Buildkite artifacts。凭据只保存在 Buildkite Secret 中，不写入仓库、命令记录或聊天。
-
-
-每个构建配套 `Build-NNN-manifest.json`。只有 APK 字节实际写入 Git tree，且来源 SHA-256、文件大小与 Git blob 信息均核验后，才可标记为 archived。Buildkite Artifact、GitHub Release asset 与本目录普通文件是不同存储位置，必须分别记录。
-
-## 后续自动发布与镜像
-
-当前流水线在 `main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat` 三个指定分支的普通构建完整成功后，会自动发布测试版 GitHub Release，并将本次 Build 编号 APK 镜像进 `insurance/`。因此后续符合条件的新构建不需要再手动补档；历史补档、CI 失败或分支迁移时才使用专用归档入口。
-
-历史 Buildkite Artifact 无重编译归档使用 `ARCHIVE_EXISTING_BUILDKITE_BUILDS`；既有 GitHub Release 镜像使用 `ARCHIVE_EXISTING_RELEASE_TAG`。归档任务在 Docker/Gradle 之前早退，不重新编译、不安装 APK。需要的凭据通过 Buildkite Secret 提供，不得写入仓库或聊天。
+Buildkite Secrets 只保存在 Buildkite：ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN 用于 GitHub Release/仓库写入，ARTIFACTS_READ_TOKEN 用于历史 Artifact 读取。不要把凭据写入仓库或聊天。
