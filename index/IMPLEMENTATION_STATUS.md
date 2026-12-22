@@ -34,7 +34,7 @@
 - 普通构建现使用每个 Build 专属的不可变 tag：v版本-test-build-构建编号。发布脚本不再删除/替换旧 Release 附件；同一构建重试只有在 Build 编号、提交、文件大小和 SHA-256 完全一致时才可幂等复用。
 - 镜像前核对 Release tag、Buildkite 编号、源码提交、分支和 APK SHA-256；镜像后要求 Raw 下载入口、Git tree APK 与 manifest 一致。
 - 纯文档/索引提交跳过 Android 构建和 APK 发布；只有 development/android/、tools/android-analysis/、config/.buildkite/ 变更进入 Android pipeline。
-- Build #248–#256、#258 是该过滤规则生效前由 CI/归档维护提交触发的 Release-only APK，均未在 insurance/ 找到对应二进制；它们不是新应用源码版本。Release 资产与摘要已登记在 release/manifest.json。
+- Build #248–#256、#258 是该过滤规则生效前由 CI/归档维护提交触发的 Release-only APK，均未在 insurance/ 找到对应二进制；它们不是新应用源码版本。其历史 pipeline 镜像命令使用单美元变量，可能在 Buildkite 处理时提前展开，导致镜像 tag 与发布 tag 不一致；旧任务日志未读取，精确失败信息待核实。现已改为双美元延迟 shell 展开，并增加镜像身份校验。Release 资产与摘要已登记在 release/manifest.json。
 - 独立 tag 发布已实际生成 Build #248–#258 的 Release assets；但修正后的镜像变量展开、镜像身份校验和 docs-only 跳过规则，尚待后续相关 Buildkite 运行验证。
 
 ## Current 0.2.5 validation
