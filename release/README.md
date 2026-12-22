@@ -24,6 +24,11 @@ GitHub Release 资产已上传至 `v0.2.3-test`；这是 Release 附件，不是
 
 ## 自动归档机制
 
+### 当前默认自动通道（无需手动上传）
+
+在 `main`、`fix/android-theme-resource-linking`、`feature/0.2.5-ui-permissions-chat` 三个分支，正常 CI 完整成功后会自动发布测试 Release，再调用镜像脚本将 APK 写入 `insurance/`。这条路径复用本次 CI 产物，不要求用户再次下载或上传，也不运行第二次 Gradle 构建。最终以 Git tree 中 APK 实际存在、manifest 标记 archived 为准。
+
+
 当前 Buildkite 流水线在测试、Lint 与 APK 组装全部成功后，调用 `config/.buildkite/publish-github-release.sh` 上传 Release assets。另新增 `config/.buildkite/mirror-github-release-apk.sh`：可通过 `MIRROR_EXISTING_RELEASE_TAG=v0.2.3-test` 进入独立镜像分支，从 Release 下载现有 APK、核对 BUILD-INFO 与 SHA256SUMS，再提交到 `insurance/Build-138-app-debug.apk`；此分支在 Docker/Gradle 构建之前退出，不会重新编译。镜像提交使用 `[skip ci]`，并拒绝覆盖同名但摘要不同的 APK。
 
 ## 历史测试构建
