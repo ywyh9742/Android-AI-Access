@@ -1,24 +1,22 @@
 # FAAR implementation status
 
-## Historical APK archive completion (2026-12-22)
+## APK archive current status (2026-12-22)
 
-### 后续 APK 上传/归档操作规则
+- 当前分支 Git tree 中已核验六个 APK：Build #21、#70、#138、#166、#187、#237；逐版本下载入口见 [insurance/README.md](../insurance/README.md) 与 [Release 总索引](../release/INDEX.md)。
+- 最新编号的已归档测试 APK：Build #237（0.2.5 / versionCode 8），SHA-256 2afa988997656f708951954725e9a1acf2fd7f5e07cc3ef85240f1c388adffcb。Raw 直链可用；设备安装/启动验收待确认。
+- **Release tag 冲突：** 共享 tag v0.2.5-test 当前附件的 Release notes 指向 Build #235，SHA-256 2519c17611ccc4a7529763909dc04106796a1981b50ac01d2ad5430f114ea08d；不是 Build #237。Build #237 manifest 曾记录的 asset ID 与当前 Release API 返回值不一致。请用 Build #237 的 Raw 直链。
+- Build #235 目前只确认有 GitHub Release asset，未确认有 insurance/Build-235-app-debug.apk 二进制归档。
+- Build #187 与 #237 同为 0.2.5 / code 8，但摘要不同，属于不同构建。安装包选择必须按 Build 编号和 SHA-256，而不能只看应用版本名。
+- Build #70、#138、#166、#187、#237 均已归档；#70 用户报告实机安装启动成功，其他版本设备验收状态见各自 manifest。Build #21 来源提交仍待核实。
+- Build #12 正式版 APK 未找到；Build #14 维修源码快照存在但 APK 未找到；Build #18 自动化测试记录存在但 APK 未找到。
 
-- 日常新增 APK 走 Buildkite 自动通道：推送到已接入的三个分支，CI 完整通过后自动发布测试 Release，并镜像到 `insurance/Build-NNN-app-debug.apk`；不要求用户手动上传。
-- 仅对历史构建或异常情况使用 archive-only 环境变量：`ARCHIVE_EXISTING_RELEASE_TAG` 镜像既有测试 Release；`ARCHIVE_EXISTING_BUILDKITE_BUILDS` 读取已登记的历史 Buildkite Artifact。历史 Artifact 脚本当前只内置 #70、#187。
-- 上传/镜像必须验证来源元数据与 SHA-256，更新 manifest 并确认 Git tree 文件存在；不覆盖摘要不同的同名文件。归档与安装分离。
-- 流程入口：[AI-START-HERE.md 第 8 节](../AI-START-HERE.md)、[Release 归档索引](../release/INDEX.md)、[insurance 归档说明](../insurance/README.md)。
+### 后续 APK 上传/归档规则
 
-
-- Buildkite #220 **Passed in 29 seconds** and completed the archive-only path; Docker/Gradle were skipped. Build #70 was downloaded from its original Buildkite artifacts and passed SHA-256 checks against the recorded digest, BUILD-INFO and SHA256SUMS before being committed as `insurance/Build-070-app-debug.apk` (67,610,240 bytes; SHA-256 `575ef6120068289e36afe422c5e13ebd04b0a9d91ec9fb2d5e3ee03224321644`).
-- Existing GitHub Release `v0.2.3-test` (#138) was mirrored without rebuilding as `insurance/Build-138-app-debug.apk` (67,626,608 bytes; SHA-256 `35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`).
-- Together with previously archived #187, all three APKs and manifests are present on `feature/0.2.5-ui-permissions-chat`. Git tree verification confirmed exact paths, byte sizes and blob SHAs: #70 `1c244821e8a5958111a71722977c8f45441184f2`; #138 `07ab1c1633f2bd1f0e6315b36446b94c23f79bf6`; #187 `652fcbf874247afae80a7c87153f5086789f0c20`. All three manifests report `mirror_status: archived`.
-- Future successful ordinary CI builds on the configured `main`, `fix/android-theme-resource-linking` and `feature/0.2.5-ui-permissions-chat` branches automatically publish the test Release and mirror the build-numbered APK into `insurance/`. Historical archive completion does not imply a Redmi K80 installation test; device validation remains separate.
-- No Android application source, UI, features or APK bytes were modified. Buildkite #220: https://buildkite.com/ywyh9742/android-ai-access/builds/220.
-
-
-Last reviewed: 2026-12-22 (Buildkite #220 passed; historical APK #70/#138/#187 archived and Git tree verified; Redmi K80 install test remains separate)  
-Branch: feature/0.2.5-ui-permissions-chat
+- 日常新增构建走 Buildkite 自动通道；仅在完整测试、Lint、APK 组装通过后发布。
+- 每个 Buildkite 构建使用独立不可变 Release tag：v版本-test-build-构建编号，附件名也包含 Build 编号。禁止多个构建共用 v版本-test。
+- 已存在 Release/附件只能在 Build 编号、提交和摘要完全一致时幂等复用；任何不同摘要都必须失败，禁止删除或替换旧附件。
+- Release APK、insurance/ Raw 直链和 Git tree APK 必须指向同一份字节；SHA-256、文件大小和 manifest 全部核验后才算交付完成。
+- 流程入口：[AI 工作总入口](../AI-START-HERE.md)、[Release 总索引](../release/INDEX.md)、[APK 归档说明](../insurance/README.md)。
 
 ## 0.2.5 UI and permission redesign
 
