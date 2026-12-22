@@ -55,3 +55,5 @@
 
 
 - **2026-12-22｜补齐 APK 总目录索引并校正归档状态判断** — 核对 `index/IMPLEMENTATION_STATUS.md`、`release/INDEX.md`、`insurance/README.md`、机器目录、逐版本 manifest、历史归档脚本和仓库导航。确认现有 APK 总目录入口已存在，但 FILE-CATALOG 未登记 Markdown/JSON 总目录和生成器，主导航也未直达总目录；已补齐导航/文件目录，并在 Release 索引增加 #12/#14/#18/#21/#248–#263/#351 历史补档状态表。修正 `update-apk-catalog.py`：兼容读取 #21 顶层 source_commit，并在 APK 文件缺失时不再把 manifest 单独当作已归档。该脚本改动已提交，尚未运行 Buildkite 验证；当前 APK-CATALOG Markdown/JSON 尚待下一次生成器运行同步。历史补档脚本仍仅支持 #70/#187 固定 Artifact ID；#12/#14/#18 pipeline 与 Artifact 证据待查。未改 Android 源码、测试、UI、功能或 APK；未删除/覆盖文件。
+
+- **2026-12-22｜完成 APK 目录字段与文件导航收尾** — 将 Build #21 已确认的旧 Buildkite pipeline slug 写入逐版本 manifest；修正 Release 索引历史补档表的换行格式；将 `insurance/APK-CATALOG.json` 字段结构同步到生成器 schema，更新 Markdown 目录生成说明；补齐 `index/FILE-CATALOG.md` 中 APK Markdown/JSON 总目录和生成器条目，并在实现状态中明确 #21 的 pipeline 已确认但 source commit 仍待查。目录生成器现会在 APK 二进制不存在时隐藏下载链接。以上均为索引/manifest/CI 目录生成脚本修改，未触碰 Android 源码、测试、UI、功能或 APK；未删除/覆盖文件。生成器尚未在 Buildkite 实际运行验证。
