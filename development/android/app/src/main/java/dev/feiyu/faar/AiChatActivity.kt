@@ -464,7 +464,8 @@ class AiChatActivity : Activity() {
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val scroll = ScrollView(this).apply { addView(list) }
         popupContent.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
-        popup = PopupWindow(popupContent, dp(320), -1, true).apply {
+        val drawerWidth = minOf(dp(320), resources.displayMetrics.widthPixels - dp(24)).coerceAtLeast(dp(240))
+        popup = PopupWindow(popupContent, drawerWidth, -1, true).apply {
             setBackgroundDrawable(FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent))
             isOutsideTouchable = true
             elevation = dp(16).toFloat()
