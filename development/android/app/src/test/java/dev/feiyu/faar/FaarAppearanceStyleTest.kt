@@ -1,6 +1,7 @@
 package dev.feiyu.faar
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -95,6 +96,21 @@ class FaarAppearanceStyleTest {
                 val stops = FaarAppearance.drawableSurfaceColors(drawable, fill)
                 assertTrue("${style.id} must expose more than one rendered color stop", stops.size > 1)
             }
+        }
+    }
+
+    @Test fun gradientSurfaceProvidesARealOutlineForRoundedClipping() {
+        val context = RuntimeEnvironment.getApplication()
+        FaarAppearance.styles.filter { it.family in setOf("glass", "nature", "clay") }.forEach { style ->
+            val fill = FaarAppearance.surfaceFor(style, true)
+            val drawable = FaarAppearance.artSurface(
+                context, style, fill, style.radiusDp,
+                FaarAppearance.accentFor(style, true, fill), true
+            ) as android.graphics.drawable.GradientDrawable
+            drawable.setBounds(0, 0, 240, 120)
+            val outline = android.graphics.Outline()
+            drawable.getOutline(outline)
+            assertFalse("${style.id} must provide a non-empty rounded clipping outline", outline.isEmpty)
         }
     }
 
