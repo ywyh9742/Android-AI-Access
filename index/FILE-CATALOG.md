@@ -226,32 +226,22 @@
 - `index/history/docs/CONFIGURATION-INDEX.md` — 历史配置索引；用于配置入口追溯，路径须以当前 main 为准。
 - `index/history/docs/REPOSITORY-ORGANIZATION.md` — 目录分类、分支治理和配置管理规则记录。
 
-### index/history/index/navigation
-
-
-### index/history/index/overview
-
-
-### index/history/index/standards
-
-
 ### insurance
 
-- `insurance/Build-021-app-debug.apk` — Build #21 原始 APK 归档；二进制产物，不是源码。
-- `insurance/Build-021-manifest.json` — Build #21 APK 的构建/完整性元数据。
-- `insurance/Build-070-manifest.json` — Build #70 APK 来源、Buildkite 摘要与二进制镜像待办记录；不代表 APK 本体已入库。
-- `insurance/Build-138-manifest.json` — Build #138（0.2.3 / versionCode 6）APK 来源、Release 资产校验值与普通文件归档目标；已于 2026-12-22 镜像至 `insurance/Build-138-app-debug.apk`，manifest 状态为 archived。
-- `insurance/README.md` — APK 普通文件归档目录说明与逐构建状态索引。
+- `insurance/Build-021-app-debug.apk`、`Build-070-app-debug.apk`、`Build-138-app-debug.apk`、`Build-166-app-debug.apk`、`Build-187-app-debug.apk`、`Build-237-app-debug.apk` — 已归档 APK 二进制；不是源码。
+- `insurance/Build-NNN-manifest.json` — 对应构建的来源、文件大小、SHA-256、Git blob 和归档状态；当前包括 #21、#70、#138、#166、#187、#237。
+- `insurance/README.md` — APK 下载总表、Raw 直链、Release tag 冲突说明和归档验收规则。
 - `insurance/THIRD_PARTY_NOTICES.md` — 第三方组件、许可证和声明汇总。
 
 ### release
 
-- `release/INDEX.md` — 构建产物、版本和来源记录导航。
-- `release/README.md` — Release 目录用途和记录约定。
-- `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯说明。
-- `release/manifest.json` — 发行/构建产物机器可读清单。
-- `release/repair-version/README.md` — 修复版本构建归档导航。
-- `release/repair-version/Build-070-app-debug.apk.link.json` — Build #70 APK 的 Buildkite Artifact 来源与稳定查询记录。
+- `release/INDEX.md` — 唯一版本/下载权威索引；记录 Build #235/#237 的共享 tag 资产不一致及后续不可变 tag 规则。
+- `release/README.md` — Release 目录职责与索引导航。
+- `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯字段规范。
+- `release/manifest.json` — 包含 APK 二进制归档与外部 Release 资产的机器可读清单。
+- `release/repair-version/README.md` — Build #70/#166 修复构建导航。
+- `release/repair-version/Build-070-app-debug.apk.link.json` — Build #70 原始 Buildkite Artifact 来源及已归档状态。
+- `release/next-version/Build-187-app-debug.apk.link.json` — Build #187 历史 Artifact 查询记录；当前已归档，不再代表最新版本。
 - `release/source-code/README.md` — 不可变 Android 源码快照总导航。
 - `release/source-code/repair-version/build-070/README.md` — Build #70 精确源码快照说明（100 个 Android 工程文件）。
 
@@ -283,3 +273,4 @@
 ### 仓库根目录（持续维护记录）
 
 - `WORK-LOG.md` — 追加式工作日志；记录每次仓库工作的目标、改动路径、验证结果、待办风险和提交号，供后续 AI 无上下文接手。
+- `wechat-pay.png` — 根 README 自愿支持说明中引用的微信收款二维码图片资源。
