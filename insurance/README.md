@@ -49,7 +49,7 @@ Buildkite #248–#263 曾由 CI/归档维护提交触发，GitHub Releases 中�
 
 ## 自动归档规则
 
-1. **默认每次完整构建：** `config/.buildkite/pipeline.yml` 将 `FORCE_ANDROID_BUILD` 默认设为 `1`，New Build 时无需重复添加环境变量；每次普通构建都会运行 Python 单测、Android 单测、Lint 和 Debug APK 组装。只有明确设置 `FORCE_ANDROID_BUILD=0` 时，才启用路径过滤并允许纯文档/索引提交跳过 Android 构建。
+1. **默认每次完整构建：** 每次普通 New Build 无条件运行 Python 单测、Android 单测、Lint 和 Debug APK 组装；不读取 `FORCE_ANDROID_BUILD`，也不按变更路径跳过。无需填写任何构建环境变量。
 2. 自动发布 APK、BUILD-INFO.txt、SHA256SUMS 到该 Build 专属、不可变的 GitHub test Release。
 3. 镜像脚本实际下载 Release 资产，核对 APK、BUILD-INFO 和 SHA256SUMS 的 SHA-256。
 4. 将同一 APK 写入 insurance/Build-NNN-app-debug.apk，生成 manifest；提交前 fetch 最新目标分支、rebase 归档提交，并对并发 push 最多重试五次。
@@ -63,20 +63,21 @@ Buildkite Secrets 只保存在 Buildkite：ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKE
 ### Buildkite Secret 访问策略维护（必须遵守）
 
 - 这两个 Secret 可能配置为 **Restricted**，其 Agent access policy 会按 Buildkite job token claims 限制可读取的分支和 Pipeline。Secret 已存在、曾被读取，不代表当前分支的 job 一定有权读取。
-- **每次新建、切换或重命名构建分支时，必须检查并同步所有相关 Restricted Secret 的 `build_branch` 规则**；同时确认 `pipeline_id` 是本 Pipeline 的 ID（当前为 `01a295d1-1898-4f03-854f-6c505b248388`）。不要只检查 Secret 名称是否存在。
+- **一次性策略（普通测试构建）：** 对 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 设置下方策略；之后所有 `main`、`feature/*`、`fix/*` 分支都可在本 Pipeline 内发布，无需每次新分支都修改 Secret。`pipeline_id` 是第一方限制。`ARTIFACTS_READ_TOKEN` 只用于历史 Artifact 补档，继续单独按需限制，不影响普通测试构建。
 - 本次故障实例如下：`ARTIFACTS_READ_TOKEN` 的旧策略只允许 `feature/0.2.5-ui-permissions-chat`，而历史补档任务运行在 `feature/0.2.7-field-fixes`，因此 Build #605 无法读取 Secret 并报 `Missing Buildkite secret ARTIFACTS_READ_TOKEN`。用户已将该 Secret 的分支规则改为 `feature/0.2.7-field-fixes`；这是访问策略调整，不是重新创建或更换 Token。后续仍需由成功重试验证。
 - 0.2.8 新分支 `feature/0.2.8-unified-config-chat-ui` 已加入 pipeline 的发布分支白名单；但 Buildkite Restricted Secret 的 Agent access policy 仍需在 Buildkite 控制台为两个现有 Secret 分别追加该分支规则。**运行 CI 前必须完成这一步**，保留原有 `feature/0.2.7-field-fixes` 规则和 Token value，不创建/轮换 Token。
 - 策略示例（分别应用到 `ARTIFACTS_READ_TOKEN` 与 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`；保留已有规则并追加新分支）：
 
 ```yaml
 ---
-- build_branch: feature/0.2.7-field-fixes
-  pipeline_id: 01a295d1-1898-4f03-854f-6c505b248388
-- build_branch: feature/0.2.8-unified-config-chat-ui
-  pipeline_id: 01a295d1-1898-4f03-854f-6c505b248388
+- pipeline_id: 01a295d1-1898-4f03-854f-6c505b248388
+  build_branch:
+    - main
+    - 'feature/*'
+    - 'fix/*'
 ```
 
-- 遇到 `Missing Buildkite secret KEY` 时，先检查 Secret 是否存在、是否为 Restricted、Agent access policy 是否匹配当前 `BUILDKITE_BRANCH` 与 Pipeline ID、该 job 所属 Cluster 是否能访问；**优先修正策略，不要直接新建 Token、覆盖 Secret value 或放宽为所有 Agent**。
+- 遇到 `Missing Buildkite secret KEY` 时，先检查 Secret 是否存在、是否为 Restricted、Agent access policy 是否匹配 Pipeline ID/分支模式，以及 job 所属 Cluster 是否能访问；**优先修正策略，不要直接新建 Token、覆盖 Secret value 或放宽到其他 Pipeline/Cluster**。
 - 变更分支策略后，重试原 Build/归档任务即可；不需要重新编译历史 APK。不要把 Token 值粘贴到聊天、日志或仓库。
 
 
