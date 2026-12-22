@@ -469,5 +469,5 @@ Reuse decisions:
 
 - 已将 Android validation 与 GitHub Release/insurance 镜像拆为两个 Buildkite step：构建 step 成功上传 APK、SHA256SUMS、BUILD-INFO 后写入 `android-apk-ready=true`；发布 step 依赖构建 step，检查 metadata 后下载同一组 Artifact，再执行发布与镜像。
 - Secret 不可访问时，失败被限制在独立发布 step，不再通过构建 step 的 EXIT trap 把已成功的 Gradle/Artifact 结果改成失败；发布 step 会给出 Secret key 与 Agent Cluster 权限提示，不会打印 Secret 值。
-- 提交：`afc386d4c603150e1cb7f9300163b50b5270bbe0`。
+- 最终流水线提交：`5bdf1933144a76671ab9eeb3f758f98371cc8d89`（已修正 YAML step 缩进与 Buildkite shell 延迟展开）。
 - **待 Buildkite 实际验证**：pipeline YAML/条件语法、跨 step metadata、Artifact 下载到预期路径、Release 与保险归档。Secret 的存在/权限尚未由当前会话确认；#414 原有 Artifact 不受本次改动影响，未重跑构建。
