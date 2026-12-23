@@ -341,58 +341,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "build-018-ci-record",
-      "path": "Buildkite #18 historical CI record",
-      "label": "测试构建｜CI 记录，下载入口未恢复",
-      "builds": [
-        18
-      ],
-      "archive_status": "ci-pass-recorded; apk-sha-recorded; artifact-download-url-and-source-commit-unverified",
-      "files": [
-        {
-          "id": "build-018-apk-metadata",
-          "filename": "app-debug.apk",
-          "size_bytes": null,
-          "sha256": "70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f",
-          "source": {
-            "platform": "Buildkite",
-            "build_number": 18,
-            "build_duration": "3m23s",
-            "status": "Passed",
-            "source_commit": null,
-            "notes": "Triggering documentation commit 62d92e4 is not verified as APK source commit."
-          }
-        }
-      ]
-    },
-    {
-      "id": "build-825-pending-identity",
-      "path": "Buildkite Artifact #825",
-      "label": "待核验 APK｜不可分配到 0.2.11/0.2.12",
-      "builds": [
-        825
-      ],
-      "archive_status": "artifact-available; branch-commit-version-identity-conflict; not-canonical",
-      "files": [
-        {
-          "id": "build-825-pending-apk",
-          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/825/jobs/01a2a4d5-e896-478b-93ab-30aba7068e71/artifacts/01a2a4d9-469f-4f2b-99dd-f26957cefa8d",
-          "filename": "app-debug.apk",
-          "size_bytes": null,
-          "sha256": "4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab",
-          "source": {
-            "platform": "Buildkite",
-            "pipeline": "android-ai-access",
-            "build_number": 825,
-            "build_page_branch": "test/0.2.12-test-build-001",
-            "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
-            "branch_ref_also_seen": "test/0.2.11-test-build-001",
-            "identity_verification": "pending"
-          }
-        }
-      ]
     }
   ],
   "global_rules": {
@@ -579,21 +527,6 @@
       "status": "archived"
     },
     {
-      "id": "doc-build-762-archive",
-      "path": "fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md",
-      "filename": "0.2.2_BUILD_762_ARCHIVE_2026-12-24.md",
-      "extension": ".md",
-      "media_type": "text/markdown",
-      "role": "Buildkite #762 APK 与源码追溯记录",
-      "parent": "fixes/",
-      "indexed_by": [
-        "release/INDEX.md",
-        "release/manifest.json",
-        "index/FILE-CATALOG.md"
-      ],
-      "status": "archived"
-    },
-    {
       "id": "doc-build-776-archive",
       "path": "fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md",
       "filename": "0.2.2_BUILD_776_ARCHIVE_2026-12-24.md",
@@ -700,20 +633,6 @@
       "notes": "Exact Android tree referenced by Build #644; identical to Build #639, so one source snapshot is shared."
     },
     {
-      "id": "app-0.2.2-build-762-source",
-      "path": "GitHub commit/archive ZIP",
-      "build_number": 762,
-      "app_version": "0.2.2",
-      "variant": "test-version",
-      "status": "verified-exact-android-git-tree",
-      "source_commit": "446069d65c88660f428c93d6988629d33c8579b5",
-      "source_url": "https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android",
-      "source_zip_url": "https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip",
-      "notes": "Buildkite #762 page identifies triggering commit 446069d65c88660f428c93d6988629d33c8579b5. Its parent is 7b5a0d0eb52de43d0966ffea134ecf5612795b91 (Manifest theme fix); the triggering commit itself changes only WORK-LOG.md. Recursive comparison confirms all 102 development/android file paths and blob SHAs are identical between those two commits. The preceding 2c17232 commit differs from 7b5a0d0 only in AndroidManifest.xml, where the invalid theme reference was corrected to @style/Theme.FAAR. Therefore the exact source tree built by #762 includes the fix.",
-      "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
-      "file_count": 102
-    },
-    {
       "id": "app-0.2.2-build-776-source",
       "path": "GitHub commit/archive ZIP",
       "build_number": 776,
@@ -729,60 +648,6 @@
     }
   ],
   "historical_build_records": [
-    {
-      "id": "buildkite-build-018-usage-record",
-      "platform": "Buildkite",
-      "pipeline": "Android-AI-Access",
-      "build_number": 18,
-      "status": "passed",
-      "source_commit": "62d92e4",
-      "source_commit_sha_completeness": "short-sha-only",
-      "artifact": {
-        "type": "debug-apk",
-        "size_bytes": null,
-        "size_as_reported": "约 64.5 MB（原始记录未提供精确字节数）",
-        "sha256": "70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f",
-        "included_files": [
-          "BUILD-INFO.txt",
-          "SHA256SUMS"
-        ],
-        "ci_duration": "3m23s"
-      },
-      "verification": {
-        "build_status": "passed",
-        "apk_sha256_recorded": true,
-        "install_test": "unknown",
-        "runtime_test": "unknown"
-      },
-      "notes": "Recovered from the prior authenticated Buildkite report and conversation history. Build #18 ran against triggering commit 62d92e4, whose commit message is 'docs(release): mark Buildkite #14 APK unable to open'; this is a documentation commit describing the #14 issue, not verified APK source provenance. CI executed androguard-mcp-bridge unittest, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug and passed in 3m23s. No manual install, app launch, screen capture/control or other on-device use result was found. Exact full commit SHA, artifact ID, original filename and direct download URL are not present; do not infer them.",
-      "commit_role": "build-triggering-commit",
-      "commit_message": "docs(release): mark Buildkite #14 APK unable to open",
-      "experiment": {
-        "type": "automated-ci",
-        "result": "passed",
-        "checks": [
-          {
-            "name": "androguard-mcp-bridge unittest",
-            "status": "executed"
-          },
-          {
-            "name": ":app:testDebugUnitTest",
-            "status": "executed"
-          },
-          {
-            "name": ":app:lintDebug",
-            "status": "executed"
-          },
-          {
-            "name": ":app:assembleDebug",
-            "status": "executed"
-          }
-        ],
-        "manual_device_install": "not-found-in-recovered-records",
-        "manual_app_launch": "not-found-in-recovered-records",
-        "screen_capture_or_control_test": "not-found-in-recovered-records"
-      }
-    },
     {
       "id": "buildkite-0.2.8-build-639-device-test",
       "platform": "Buildkite",
@@ -861,40 +726,6 @@
       "notes": "Buildkite CI passed. APK remains only in the Buildkite Artifact store and is not yet mirrored to the main repository. No source snapshot is created for this test version by maintainer instruction; exact source branch and commit are recorded for traceability. APK-Test-Warning Run #28 tested 0.2.8 Build #639, not this 0.2.9 build."
     },
     {
-      "id": "buildkite-0.2.2-build-762-ci",
-      "platform": "Buildkite",
-      "pipeline": "android-ai-access",
-      "build_number": 762,
-      "app_version": "0.2.2",
-      "version_code": 4,
-      "status": "ci-passed-device-test-pending",
-      "source_branch": "main",
-      "source_commit": "446069d65c88660f428c93d6988629d33c8579b5",
-      "artifact": {
-        "type": "debug-apk",
-        "filename": "app-debug.apk",
-        "size_as_reported": "64.5 MB",
-        "sha256": "15b0917422444fc617f45cdac61ad7e7883c1c7eac7dafba2e25b75483bb570f",
-        "url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a"
-      },
-      "verification": {
-        "build_status": "passed",
-        "ci_duration": "3m41s",
-        "python_bridge_tests": "passed",
-        "android_unit_tests": "passed",
-        "lint": "passed",
-        "debug_apk_assembly": "passed",
-        "device_test": "pending-user-validation",
-        "source_commit_matches_buildkite_page": true,
-        "android_tree_sha_verified": true,
-        "android_tree_file_count": 102,
-        "android_tree_matches_parent_manifest_fix_commit": true
-      },
-      "notes": "Buildkite #762 was triggered from exact commit 446069d65c88660f428c93d6988629d33c8579b5. Parent commit 7b5a0d0 contains the Manifest theme fix; 446069d only changes WORK-LOG.md. Recursive Git tree comparison confirms all 102 development/android paths and blob SHAs are identical between 7b5a0d0 and 446069d, with Android subtree SHA a27117aa9af00ccc44f35b40311b0e5c30e415df. Compared with failed-build commit 2c17232, the only Android source change is AndroidManifest.xml theme reference corrected to @style/Theme.FAAR. Thus the recorded source is the exact Android tree used by #762, not a nearby/current source guess. CI success is not device acceptance.",
-      "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
-      "source_file_count": 102
-    },
-    {
       "id": "buildkite-0.2.2-build-776-ci",
       "platform": "Buildkite",
       "pipeline": "android-ai-access",
@@ -925,31 +756,6 @@
         "android_tree_matches_build_762_source_tree": true
       },
       "notes": "Buildkite #776 页面显示触发提交为 25576dac3fa333d4cabef6b5189ed5825409004e。该提交仅修改 release/manifest.json；递归 Git tree 核验 development/android 子树 SHA 为 a27117aa9af00ccc44f35b40311b0e5c30e415df，共 102 个文件，与 Build #762 已核验源码树一致。Artifact SHA-256 为 Buildkite 页面显示值，未本地重新下载复算。Build #776 取代 #762 成为 0.2.2 唯一归档下载入口；#762 保留历史记录。CI 成功不代表实机验收。"
-    },
-    {
-      "id": "buildkite-build-825-identity-pending",
-      "platform": "Buildkite",
-      "pipeline": "android-ai-access",
-      "build_number": 825,
-      "status": "passed-artifact-identity-pending",
-      "source_branch_as_reported": "test/0.2.12-test-build-001",
-      "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
-      "artifact": {
-        "type": "debug-apk",
-        "original_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
-        "size_as_reported": "64.5 MB",
-        "sha256": "4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab",
-        "url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/825/jobs/01a2a4d5-e896-478b-93ab-30aba7068e71/artifacts/01a2a4d9-469f-4f2b-99dd-f26957cefa8d"
-      },
-      "verification": {
-        "build_status": "passed",
-        "apk_version_name": "unknown",
-        "apk_version_code": "unknown",
-        "manifest_launcher": "unknown",
-        "emulator_test": "pending",
-        "physical_device_test": "pending"
-      },
-      "notes": "Buildkite 页面分支标签与 commit 所属 0.2.11 分支冲突。源码分支本身分别确认 0.2.11/versionCode 7 与 0.2.12/versionCode 8，但不能据此推断 Artifact 内容。不得作为任一版本 canonical APK。"
     },
     {
       "id": "buildkite-build-014-apk-and-emulator-evidence-recovered",
