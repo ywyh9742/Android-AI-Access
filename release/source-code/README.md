@@ -22,3 +22,12 @@ This directory stores immutable Android project source snapshots corresponding t
 4. Continue development in `development/android/`; release snapshots remain independent.
 
 See [release index](../INDEX.md) and [machine-readable manifest](../manifest.json).
+
+
+## Recovered version snapshots
+
+- **0.2.7 / Build #627** — [Android source snapshot](test-version/build-627/development/android/); exact source/release commit `9e8e40501d20230282923ca13cebfdb81384ee46`; Android tree `9802a136a0b7727f6aa4aa11be3f71cacb2795ba`. Immutable Git tree reference, not current development code.
+- **0.2.8 / Build #644** — [Android source snapshot](test-version/build-644/development/android/); exact release target commit `df23224c6a822a9848be04273beef8354f6faa00`; Android tree `cfee1275f0477e72f855e205c63728dd0fca9c72`. Build #639 has the identical Android tree; one snapshot is shared.
+- **0.2.3 / Build #138** — historical source-path reference exists in earlier archive notes, but the current main branch copy and exact source commit remain unverified.
+
+The single canonical APK download per app version is listed in [release index](../INDEX.md). Historical builds are evidence, not additional canonical downloads.
