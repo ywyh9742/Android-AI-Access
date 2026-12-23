@@ -409,3 +409,8 @@
 ### 2026-12-24｜Buildkite #776 归档
 
 - `fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md` — 0.2.2 Build #776 APK 下载入口、Artifact 摘要、精确源码 commit/tree 和 CI/实机验收状态。
+
+
+### 2026-12-24｜APK 错发事故与交付门禁
+
+- `fixes/2026-12-24_APK-WRONG-BUILD-INCIDENT.md` — 记录 Buildkite #776 被误交付为新版 UI 修复包的直接原因、证据及每次交付 APK 前必须执行的版本/分支/commit/Manifest/Artifact 一致性检查。
