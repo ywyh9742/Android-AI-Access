@@ -28,7 +28,7 @@ See [release index](../INDEX.md) and [machine-readable manifest](../manifest.jso
 
 - **0.2.7 / Build #627** — [Android source snapshot](test-version/build-627/development/android/); exact source/release commit `9e8e40501d20230282923ca13cebfdb81384ee46`; Android tree `9802a136a0b7727f6aa4aa11be3f71cacb2795ba`. Immutable Git tree reference, not current development code.
 - **0.2.8 / Build #644** — [Android source snapshot](test-version/build-644/development/android/); exact release target commit `df23224c6a822a9848be04273beef8354f6faa00`; Android tree `cfee1275f0477e72f855e205c63728dd0fca9c72`. Build #639 has the identical Android tree; one snapshot is shared.
-- **0.2.3 / Build #138** — historical source-path reference exists in earlier archive notes, but the current main branch copy and exact source commit remain unverified.
+- **0.2.3 / Build #138** — APK and exact source commit were recovered from GitHub Release `v0.2.3-test`; source commit `d68e84831906c5933dd006dfeea279b74e01bfcc`. No duplicate source snapshot is stored in this directory.
 
 The single canonical APK download per app version is listed in [release index](../INDEX.md). Historical builds are evidence, not additional canonical downloads.
 
@@ -45,3 +45,15 @@ The single canonical APK download per app version is listed in [release index](.
 ## 0.2.10 / Buildkite #790 source
 
 The exact source revision is `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780` on `test/0.2.10-test-build-001`. The Android project tree SHA is `42221dd70378469ac17036b5a8343fdb0a2ae6be` (102 files; recursive tree not truncated). [Browse Android source](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android) · [Download repository ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip). This immutable Git commit is the source archive; no duplicate source copy is created.
+
+
+## Recovered source references: 0.2.3–0.2.6
+
+These test versions have downloadable APKs and exact source commits recorded in their GitHub Release descriptions. Per the archive rule, source is referenced by immutable commit rather than copied again:
+
+- **0.2.3 / #138** — `d68e84831906c5933dd006dfeea279b74e01bfcc`.
+- **0.2.4 / #166** — `95fa63a2a6db388863eeb273d6f53fcaf5c08871`.
+- **0.2.5 / #404** — `8601f5745e76a80d1f2cf882750c617c0c14a091`.
+- **0.2.6 / #444** — `046c51816299c6d5bbd8ab7bac60d1242cd6b456`.
+
+See [the recovery record](../../fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md) and [canonical release index](../INDEX.md). Older builds/releases remain historical evidence; only the selected build for each version is the canonical APK entry.
