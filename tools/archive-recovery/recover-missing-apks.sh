@@ -21,22 +21,40 @@ cleanup() {
 trap cleanup EXIT
 
 download_build() {
-  local build="$1" expected="$2" destination="$3"
-  local dir="$TMP/build-$build" apk actual
+  local build="$1" expected="$2" destination="$3" build_uuid_var="${4:-}"
+  local dir="$TMP/build-$build" apk actual artifact_url build_uuid
   mkdir -p "$dir"
-  buildkite-agent artifact download "$APK_PATH" "$dir" --build "$build"
+
+  if [ -n "${BUILDKITE_API_TOKEN:-}" ]; then
+    # REST API uses build numbers and requires the read_artifacts scope.
+    artifact_url="$(curl --fail --silent --show-error \
+      --header "Authorization: Bearer $BUILDKITE_API_TOKEN" \
+      "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds/$build/artifacts?path=$APK_PATH" \
+      | jq -er --arg path "$APK_PATH" '[.[] | select(.path == $path and .state == "finished")][0].download_url')"
+    curl --fail --location --retry 3 --silent --show-error \
+      --header "Authorization: Bearer $BUILDKITE_API_TOKEN" \
+      "$artifact_url" -o "$dir/app-debug.apk"
+  else
+    # buildkite-agent requires the Build UUID, never the human-readable build number.
+    build_uuid="${!build_uuid_var:-}"
+    [ -n "$build_uuid" ] || {
+      echo "Build #$build: missing artifact access. Set BUILDKITE_API_TOKEN (read_artifacts) or $build_uuid_var (Build UUID)." >&2
+      return 1
+    }
+    buildkite-agent artifact download "$APK_PATH" "$dir" --build "$build_uuid"
+  fi
+
   apk="$(find "$dir" -type f -name app-debug.apk -print -quit)"
   [ -n "$apk" ] && [ -s "$apk" ] || { echo "Build #$build APK missing after artifact download" >&2; return 1; }
   actual="$(sha256sum "$apk" | awk '{print $1}')"
   [ "$actual" = "$expected" ] || { echo "Build #$build SHA mismatch: $actual" >&2; return 1; }
-  mkdir -p "$(dirname "$destination")"
   cp "$apk" "$TMP/$(basename "$destination")"
 }
 
 # Same-pipeline Buildkite artifacts: retain only the known canonical APKs.
-download_build 679 "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669" "$TMP/Build-679-app-debug.apk"
-download_build 776 "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7" "$TMP/Build-776-app-debug.apk"
-download_build 790 "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5" "$TMP/Build-790-app-debug.apk"
+download_build 679 "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669" "$TMP/Build-679-app-debug.apk" BUILDKITE_BUILD_UUID_679
+download_build 776 "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7" "$TMP/Build-776-app-debug.apk" BUILDKITE_BUILD_UUID_776
+download_build 790 "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5" "$TMP/Build-790-app-debug.apk" BUILDKITE_BUILD_UUID_790
 
 
 # Restore Build #14 from its exact historical GitHub commit, checking Git's blob identity.
