@@ -61,7 +61,8 @@ class CapabilityTaskCancellation {
 class CapabilityTaskEngine(
     private val bus: NativeCapabilityBus,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
-    private val maxSteps: Int = 20
+    private val maxSteps: Int = 20,
+    private val workerSlots: Semaphore = GLOBAL_WORKER_SLOTS
 ) {
     init {
         require(maxSteps in 1..100) { "Task step limit must be between 1 and 100." }
@@ -216,9 +217,9 @@ class CapabilityTaskEngine(
         provider: () -> CapabilityApproval?
     ): ApprovalAttempt {
         if (timeoutMs <= 0L) return ApprovalAttempt(null, timedOut = true)
-        if (!activeWorkers.tryAcquire()) return ApprovalAttempt(null, errorCode = "WORKER_CAPACITY_EXHAUSTED")
+        if (!workerSlots.tryAcquire()) return ApprovalAttempt(null, errorCode = "WORKER_CAPACITY_EXHAUSTED")
         val future = FutureTask<CapabilityApproval?> { provider() }
-        val worker = Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-approval").apply { isDaemon = true }
+        val worker = Thread({ try { future.run() } finally { workerSlots.release() } }, "faar-task-approval").apply { isDaemon = true }
         try {
             worker.start()
         } catch (_: Exception) {
@@ -293,7 +294,7 @@ class CapabilityTaskEngine(
 
     companion object {
         // A permanently blocked adapter cannot create an unbounded number of worker threads.
-        private val activeWorkers = Semaphore(2)
+        private val GLOBAL_WORKER_SLOTS = Semaphore(2)
     }
 
     private fun result(
