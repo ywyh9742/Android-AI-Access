@@ -1159,6 +1159,7 @@
     "public_release": {
       "pattern": "x.0.0",
       "purpose": "真正对外发行的版本"
-    }
+    },
+    "historical_note": "Existing historical APKs retain their embedded 0.2.x versionName values; do not rename or rewrite historical binary identity. New test sequence uses 0.0.x."
   }
 }
