@@ -56,11 +56,25 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 ## 0.2.10 测试版本
 
 - 分支：test/0.2.10-test-build-001；应用版本 0.2.10 / versionCode 6。
-- 目标：修正 0.2.9 启动时进入旧版原生控制界面的路由回退；将 Launcher 指向 FaarHomeActivity，保留 FaarControlCenterActivity 作为内部页面。
+- 目标：修正 0.2.9 启动时进入旧版原生控制界面的路由回退；将 Launcher 指向 FaarHomeActivity，当时保留 FaarControlCenterActivity 作为内部页面；该重复控制中心已在 0.2.12 测试分支退役。
 - 状态：源码修改已写入测试分支；CI、APK 安装及实机 UI 验收待执行。该版本目前不是正式版本或实际发行版本。
 - 详细记录：[0.2.10 UI 启动入口回退修复](../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md)。
 
 
 ## 0.2.10 Build #790 验收状态更正
 
-Buildkite #790 虽然 CI Passed，但用户安装后仍进入旧版控制中心，故 **UI 实机验收失败**，不得作为修复成功包交付。历史 APK 与源码追溯保留，不删除、不冒充通过。后续修复版本为 0.2.11，分支 `test/0.2.11-test-build-001`，协议确认流程改为进入 `FaarHomeActivity`；Buildkite 与实机复验待完成。详见 [根因与修复记录](../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md)。
+Buildkite #790 虽然 CI Passed，但用户安装后仍进入旧版控制中心，故 **UI 实机验收失败**，不得作为修复成功包交付。历史 APK 与源码追溯保留，不删除、不冒充通过。后续 0.2.11 分支修正了协议确认后的跳转，Buildkite #819 CI 已通过；但完整 UI/法律入口审计发现仍有重复旧页面和过期版本信息，因此不作为最终验收。0.2.12 分支继续统一并清理这些入口，CI 与实机验收待完成。详见 [根因与修复记录](../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md)。
+
+
+## 0.2.11 测试版本
+
+- 分支：`test/0.2.11-test-build-001`；应用版本 0.2.11 / versionCode 7。
+- Buildkite #819：CI Passed；仅证明自动化构建/测试通过，不代表实机 UI 或整包验收通过。
+- 审计结论：协议同意后的入口已指向 `FaarHomeActivity`，但仍存在重复旧控制中心、重复协议 UI 和过期版本显示；由 0.2.12 继续清理。
+
+## 0.2.12 测试版本
+
+- 分支：`test/0.2.12-test-build-001`；应用版本 0.2.12 / versionCode 8。
+- 变更：统一协议版本常量与法律文件入口；移除不可达的重复协议 UI；设置入口统一回到新版首页；删除已无调用方的旧控制中心 Activity；版本显示改为读取安装包真实 versionName。
+- 状态：源码已提交；Buildkite、APK 内身份核对和实机验证待完成。不得使用 #819 或 #790 APK 冒充 0.2.12。
+- 详细记录：[0.2.12 旧 UI 与法律入口清理](../fixes/0.2.12_LEGACY_UI_AND_LEGAL_CLEANUP_2026-12-24.md)。
