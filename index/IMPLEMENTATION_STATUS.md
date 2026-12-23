@@ -1,7 +1,7 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-23 (MediaProjection default-display flow and centralized AI provider catalog)  
-Branch: main
+Last reviewed: 2026-12-24 (0.2.12 legacy UI and legal-entry audit)  
+Branch: test/0.2.12-test-build-001
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
@@ -17,6 +17,16 @@ This file separates working code from partial integrations and product proposals
 ## UI launcher routing review (2026-12-24)
 
 - The 0.2.9 test branch registered FaarControlCenterActivity as the MAIN/LAUNCHER entry while FaarHomeActivity existed but was not the launcher. This explains the observed legacy control-center screen on app launch. The 0.2.10 test branch switches the launcher to FaarHomeActivity and keeps the control-center Activity internal. Buildkite and device verification are pending; this is not yet marked as accepted.
+
+## UI and legal-entry audit (2026-12-24)
+
+- Buildkite #819 for 0.2.11 reports CI success; this is build/test evidence only, not physical-device acceptance.
+- 0.2.12 test branch centralizes the accepted legal-version constant in `FaarLegalActivity.AGREEMENT_VERSION`; the Home and legacy live-session gate read that same value.
+- The duplicated, unreachable agreement/terms UI inside `MainActivity` was removed. The live-session Activity itself remains because Home still launches it for MediaProjection controls.
+- Home settings now opens the canonical read-only legal page, including both terms and privacy policy. The old short, non-canonical legal dialog was removed.
+- `FaarControlCenterActivity` was reachable only from the legacy session Activity's Settings action after the new Home launcher had replaced it. That action now routes to Home settings; the duplicate Activity and its Manifest registration were removed. Historical Build #14 source snapshots remain untouched.
+- The Home version label now reads the installed package's versionName instead of a stale hard-coded 0.2.1.
+- 0.2.12 is versionName 0.2.12 / versionCode 8. Buildkite, APK inspection and physical-device checks for this branch are pending. Do not treat CI success on #819 or the presence of old APKs as acceptance of 0.2.12.
 
 ## Implemented in the Android app
 
@@ -186,7 +196,7 @@ Reuse decisions:
 
 ## Legal gate consistency fix (2026-12-17)
 
-- Aligned the control-center agreement gate with the current FaarLegalActivity agreement version 4.2.0. Previously, the legal page wrote 4.2.0 while the control center still checked 4.1.0, causing an unnecessary re-acceptance loop.
+- Historical note (2026-12-17): the then-current control-center gate was aligned with legal agreement version 4.2.0. This implementation was later superseded; the 0.2.12 test branch now uses one shared constant (4.3.0) and has retired the duplicate control-center Activity.
 
 
 ## Native Gemini parity + model-authored control DAG (2026-12-17)
