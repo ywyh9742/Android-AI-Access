@@ -7,7 +7,7 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
+      IMAGE="android-ai-access-ci:$${BUILDKITE_BUILD_ID}"
 
       upload_artifact_with_retry() {
         local path="$$1"
