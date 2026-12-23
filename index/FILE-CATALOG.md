@@ -30,6 +30,7 @@
 
 ### fixes
 
+- fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md — 0.2.9 启动旧版原生控制界面的源码定位、0.2.10 Launcher 路由修正及待验收状态。
 - `fixes/0.2.9_TEST_TRACKING_2026-12-23.md` — 0.2.9 测试版本身份、0.2.8 实机故障、Run #24–#28 模拟器测试经过、Buildkite #658/#659 失败状态与后续验收台账。
 
 ### index
