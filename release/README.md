@@ -57,3 +57,12 @@ Buildkite #679 已通过构建、单元测试和 Lint，版本身份为 0.2.9 / 
 ## APK handoff safety gate
 
 A successful build or an available artifact does not make it the correct package for the current task. Before sharing any APK, verify the requested app version, Buildkite branch, full commit SHA, APK versionName/versionCode, relevant Manifest launcher activity, and that the artifact belongs to that exact build. Stop if any field mismatches or is unknown. The 2026-12-24 wrong-build incident is documented in [the incident record](../fixes/2026-12-24_APK-WRONG-BUILD-INCIDENT.md). Build #776 is a 0.2.2 historical package, not a 0.2.10 UI-fix package.
+
+
+## 0.2.10 test build / Buildkite #790
+
+- Canonical APK: [Download app-debug.apk (64.5 MB)](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975). This is the only 0.2.10 APK archive entry.
+- App identity: versionName 0.2.10, versionCode 6; test track only (0.2.x), not an official 0.3.x version or public 1.0.0 release.
+- Source: branch `test/0.2.10-test-build-001`, commit `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`; [Android project](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android), [repository ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip). Android tree SHA `42221dd70378469ac17036b5a8343fdb0a2ae6be`, 102 files.
+- Artifact SHA-256 as displayed by Buildkite: `cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5` (not independently recalculated); size shown: 64.5 MB.
+- Buildkite #790 passed in 3m45s. Gradle and Manifest source checks confirm 0.2.10 / code 6 and `FaarHomeActivity` as launcher. On-device acceptance remains pending. See [archive evidence](../fixes/0.2.10_BUILD_790_ARCHIVE_2026-12-24.md).
