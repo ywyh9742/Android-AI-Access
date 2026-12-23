@@ -14,7 +14,7 @@ import android.widget.TextView
 
 class FaarLegalActivity : Activity() {
     companion object {
-        const val AGREEMENT_VERSION = "4.3.0"
+        const val AGREEMENT_VERSION = "4.4.0"
     }
     private var bg = Color.BLACK
     private var panel = Color.rgb(18, 18, 18)
