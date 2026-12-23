@@ -6,6 +6,9 @@
 
 ## 最近记录
 
+- **2026-12-23｜校正并归并 0.2.9 测试故障记录** — 将 Run #24–#28 的详细事实统一放在 `fixes/0.2.9_TEST_TRACKING_2026-12-23.md`；补入 Run #28 原始 job log 结论：使用旧 Build 639，API 35 模拟器在点击授权后未保留归属应用的活动 MediaProjection 会话，测试按严格断言失败，Artifact `android-emulator-diagnostics-28`（ID `17637320375`）。技术修复说明改为引用该台账，避免重复维护时间线；未推断 Buildkite #658/#659 失败根因，因原始日志尚未取得。更新文件：上述两份 `fixes/` 文档；未新增文件、未改源码/CI、未执行新构建。提交：台账 `efcb675`、技术说明 `250a558`；本日志提交待回填。
+
+
 - **2026-12-23｜建立 0.2.9 测试追踪分支与故障台账** — 创建 `test/0.2.9-test-build-001`，新增 `fixes/0.2.9_TEST_TRACKING_2026-12-23.md`，登记 0.2.8 Build 639 的 Redmi K80 / Android 16 实测故障、APK-Test-Warning Run #24–#28 的授权按钮识别/Python 缺少 sys/Run #27 假阳性经过，以及 Buildkite #658/#659 已确认失败但日志根因待查的状态；同步更新文件目录。0.2.9 APK 尚未构建，模拟器与实机复测均待执行。分支提交：`cf5fdb3`、`7c266ab`；本日志更新提交待回填。
 
 - **2026-12-23｜修复屏幕采集授权流程并统一 AI 服务目录** — Android 14+ 屏幕采集明确请求默认显示屏，所有入口统一走总开关/授权流程；新增 `AiProviderCatalog.kt`，统一接入页、聊天页、首页和控制中心的服务商元数据与就绪状态，补齐百度千帆状态漏检，并新增目录单测。复核 APK-Test-Warning Run #27（`51269487412`）Artifact 后确认原 Success 为假阳性：点击 Start 后停在单应用选择页，MediaProjection 为 null、ProjectionService 不存在；修正公开测试脚本为严格验证应用归属的活动会话和 ProjectionService。新增 `fixes/MEDIA_PROJECTION_AND_PROVIDER_CATALOG_2026-12-23.md` 并更新实现状态/文件索引。Android 源码与文档提交：`d5ec696`、`8c25a17`、`5769668`、`7db7f35`、`7cd58fd`、`8208cce`、`22070e0`、`ba4fa9c`、`4950ed2`、`f228e2b`、`38d75bf`；公开测试仓库脚本提交：`f46bac3`。Buildkite #658 与公开 API 35 Run #28 当时仍在运行；Run #28 使用旧 Build 639，仅验证新断言会识别旧流程问题。未声称新 APK 已构建或真机已通过。
