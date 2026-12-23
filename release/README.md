@@ -43,3 +43,11 @@ See `INDEX.md` for navigation and `manifest.json` for machine-readable provenanc
 ## 0.2.9 测试进度
 
 Buildkite #679 已通过构建、单元测试和 Lint，版本身份为 0.2.9 / versionCode 5，来源提交 `b337962f417dd1c115a32fe83de14ff3830dd049`，APK SHA-256：`8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`。APK 仍在 Buildkite Artifact，尚未镜像入主仓库；因此暂不提供下载链接或标记为已归档。测试阶段只保留 APK 与测试记录，不制作源码快照。进度见 [0.2.9 测试追踪台账](../fixes/0.2.9_TEST_TRACKING_2026-12-23.md)。
+
+
+## 0.2.2 / Buildkite #762
+
+- APK（64.5 MB）：[Buildkite Artifact 下载](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a)
+- 精确源码 commit：[`446069d65c88660f428c93d6988629d33c8579b5`](https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android)；[源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip)
+- CI Passed（3m41s）；versionName 0.2.2 / versionCode 4。实机验收待测。
+- 追溯详情：[Build #762 记录](../fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md)。
