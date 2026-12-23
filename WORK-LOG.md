@@ -26,3 +26,5 @@
 - **2026-12-21｜清理冗余占位与配置副本** — 删除 `config/.github/dependabot.yml`、`config/.gitignore`、`trash/.gitkeep`；保留根目录实际生效配置。验证：删除后重新读取完整 Git tree（未截断），共 189 项；未执行 Android 构建/测试/Lint。提交：`b230fcda5e75170f2730fdb4acdbd1f24014c733`。
 
 - **2026-12-21｜清理过期索引与重复文档** — 删除 `index/history/docs/REPOSITORY-INDEX.md`、`index/history/index/navigation/master-index.md`、`index/history/index/overview/project-overview.md`、`index/history/index/standards/development-rules.md`、`index/FILE-RELATION-INDEX.md`；同步移除失效引用，保留当前目录清单与 GitHub 提交历史作为导航/追溯入口。未改运行代码。验证：最新 Git tree 未截断，共 180 项（138 文件、42 目录）；8 个已确认删除路径均不存在；未执行 Android 构建/测试/Lint/实机验证。
+
+- **2026-12-23｜补齐 0.2.7 / 0.2.8 版本归档与实机记录** — 0.2.7 唯一归档 APK 选 Build #627，恢复实机问题反馈并引用精确 Android tree；0.2.8 唯一归档 APK 选最新 Build #644，Build #639 保留为已实测历史记录（授权后数秒退出），#639/#644 Android tree 完全相同，共用一份源码快照。新增归档门禁：每个应用版本仅一个 canonical APK，源码必须指向精确 Git tree，CI 与实机结果分开。0.2.3 Build #138 仅保留历史路径线索，明确标记不完整。未改 Android 运行代码；未执行新构建、自动化测试或实机验证。归档内容提交：`8eb1366c218233e3a2d9e433bb187a286b7f7bc9`；索引/规则更新：`f7c59b3`、`53d7815`、`832c222`、`e9172db`、`02ba477`、`df3a05e`。
