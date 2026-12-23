@@ -380,3 +380,12 @@
 ### 仓库根目录资源
 
 - `wechat-pay.png` — 根 README 使用的自愿支持收款二维码图片资源。
+
+
+### 2026-12-23 版本归档补档
+
+- `fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md` — 0.2.7 Build #627、0.2.8 Build #639/#644 的已恢复实机反馈、唯一归档包、SHA-256 与 0.2.3 Build #138 历史线索。
+- `release/source-code/test-version/build-627/README.md` — 0.2.7 Build #627 的不可变 Android 源码树说明。
+- `release/source-code/test-version/build-627/development/android/` — Build #627 的精确 Android Git tree 快照。
+- `release/source-code/test-version/build-644/README.md` — 0.2.8 Build #644 的不可变 Android 源码树说明；与 #639 共用相同 Android tree。
+- `release/source-code/test-version/build-644/development/android/` — Build #644 的精确 Android Git tree 快照。
