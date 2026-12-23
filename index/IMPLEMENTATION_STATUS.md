@@ -21,7 +21,7 @@ This file separates working code from partial integrations and product proposals
 ## UI and legal-entry audit (2026-12-24)
 
 - Buildkite #819 for 0.2.11 reports CI success; this is build/test evidence only, not physical-device acceptance.
-- 0.2.12 test branch centralizes the accepted legal-version constant in `FaarLegalActivity.AGREEMENT_VERSION`; the Home and legacy live-session gate read that same value.
+- 0.2.12 test branch centralizes the accepted legal-version constant in `FaarLegalActivity.AGREEMENT_VERSION`; the Home and live-session gate read that same value. The Manifest app label and legal-page header use the current Android AI Access product name.
 - The duplicated, unreachable agreement/terms UI inside `MainActivity` was removed. The live-session Activity itself remains because Home still launches it for MediaProjection controls.
 - Home settings now opens the canonical read-only legal page, including both terms and privacy policy. The exported AI chat share target now checks the same consent version and preserves the incoming share Intent/URI grants while first-time users complete the legal gate. The old short, non-canonical legal dialog was removed.
 - `FaarControlCenterActivity` was reachable only from the legacy session Activity's Settings action after the new Home launcher had replaced it. That action now routes to Home settings; the duplicate Activity and its Manifest registration were removed. Historical Build #14 source snapshots remain untouched.

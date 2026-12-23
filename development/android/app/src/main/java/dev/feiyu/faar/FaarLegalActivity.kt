@@ -58,7 +58,7 @@ class FaarLegalActivity : Activity() {
         val body = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        body.addView(text("FAAR", 30f, primary, true).apply {
+        body.addView(text("Android AI Access", 24f, primary, true).apply {
             setPadding(0, 0, 0, dp(5))
         })
         body.addView(text("连接 AI 与 Android 设备能力。", 14f, muted).apply {
@@ -158,7 +158,7 @@ class FaarLegalActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, dp(16))
         }
-        body.addView(text("FAAR  /  LEGAL", 10f, accent, true))
+        body.addView(text("ANDROID AI ACCESS  /  LEGAL", 10f, accent, true))
         body.addView(text(title, 25f, primary, true).apply {
             setPadding(0, dp(8), 0, dp(14))
         })
