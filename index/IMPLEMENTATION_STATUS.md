@@ -196,7 +196,7 @@ Reuse decisions:
 
 ## Legal gate consistency fix (2026-12-17)
 
-- Historical note (2026-12-17): the then-current control-center gate was aligned with legal agreement version 4.2.0. This implementation was later superseded; the 0.2.12 test branch now uses one shared constant (4.3.0) and has retired the duplicate control-center Activity.
+- Historical note (2026-12-17): the then-current control-center gate was aligned with legal agreement version 4.2.0. This implementation was later superseded; the 0.2.12 test branch now uses one shared constant (4.4.0) and has retired the duplicate control-center Activity.
 
 
 ## Native Gemini parity + model-authored control DAG (2026-12-17)
