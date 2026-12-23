@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-23｜登记 0.2.9 Buildkite #679 测试进度** — 新增 `fixes/0.2.9_TEST_TRACKING_2026-12-23.md`；记录版本 0.2.9/versionCode 5、来源提交、APK SHA-256、CI Passed，并澄清 APK-Test-Warning Run #27/#28 实际测试的是 0.2.8 Build #639。同步 `release/INDEX.md`、`release/README.md`、`index/FILE-CATALOG.md`；遵守测试版本只留 APK 和测试记录、不制作源码快照。APK 尚未下载归档；模拟器和实机测试均未完成。提交：`aa04872`、后续文档提交见 Git 历史。
+
 - **2026-12-23｜修正 0.2.8 实机记录措辞** — 根据用户校正，将 Build #639 的结果准确改为“点击屏幕检测授权并成功授权后，随后退出授权面板”；不再写成“应用数秒内退出”或推断应用闪退。版本状态统一使用“有记录”，Build #644 仍是唯一归档 APK。更新 `release/INDEX.md`、`release/README.md`、实机记录和 `release/manifest.json`；未改 APK/源码，未执行构建或新实机测试。
 
 - **2026-12-23｜澄清 0.2.8 版本级实机测试状态** — 更新 `release/INDEX.md`、`release/README.md`、`fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md`：明确 0.2.8 已由用户实测 Build #639，屏幕检测授权成功后数秒应用退出；Build #644 仍是唯一归档 APK，且没有独立实测记录。区分“版本已有实测”与“当前唯一归档构建已单独验收”，避免再次将 0.2.8 标成未测试。仅更新文档；未改 APK/源码，未执行构建或新实机测试。提交：`47b04c3`、`fa47920`、`a6d529a`。
