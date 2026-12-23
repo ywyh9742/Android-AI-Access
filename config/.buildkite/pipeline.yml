@@ -2,7 +2,14 @@ agents:
   queue: "linux-small"
 
 steps:
+  - label: ":package: Restore historical APK archives"
+    key: historical-apk-recovery
+    if: build.branch == "recovery/restore-missing-apk-archives-2026-12-24"
+    timeout_in_minutes: 45
+    command: bash tools/archive-recovery/recover-missing-apks.sh
+
   - label: ":android: Android unit tests, lint, and debug APK"
+    if: build.branch != "recovery/restore-missing-apk-archives-2026-12-24"
     key: android-validation
     timeout_in_minutes: 45
     command: |
