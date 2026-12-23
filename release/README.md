@@ -71,3 +71,10 @@ A successful build or an available artifact does not make it the correct package
 ### 0.2.10 Build #790 — UI acceptance failed
 
 Buildkite #790 passed CI, but the user installed it and still reached the legacy control-center UI. The APK is retained as a historical traceable artifact only; it is **not approved as a successful UI-fix delivery**. Root cause: `FaarLegalActivity` still launched `FaarControlCenterActivity` after consent. The follow-up fix is tracked as test version 0.2.11.
+
+
+## Buildkite #825 APK — identity verification pending
+
+- [Download Build #825 APK (64.5 MB)](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/825/jobs/01a2a4d5-e896-478b-93ab-30aba7068e71/artifacts/01a2a4d9-469f-4f2b-99dd-f26957cefa8d). Buildkite-reported SHA-256: `4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab` (not independently recalculated).
+- Build page branch: `test/0.2.12-test-build-001`; commit: `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`. The commit note relates to the 0.2.11 legal handoff fix, while the Buildkite page labels the branch 0.2.12. APK-internal version and Manifest have not been verified, so this is recorded as a pending-identity artifact, not yet assigned as the canonical APK for either app version.
+- CI passed; emulator and device acceptance remain unverified. See `../fixes/BUILD_825_APK_ARCHIVE_PENDING_IDENTITY_2026-12-24.md`.
