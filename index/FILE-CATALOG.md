@@ -394,3 +394,8 @@
 ### 2026-12-23｜0.2.9 测试追踪
 
 - `fixes/0.2.9_TEST_TRACKING_2026-12-23.md` — Buildkite #679 的 CI、APK SHA-256、源码来源标识及模拟器测试时间线；APK 尚未归档，未创建源码快照。
+
+
+### 2026-12-24｜Buildkite #762 归档追溯
+
+- `fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md` — Build #762 APK Artifact 下载、精确源码 commit/ZIP、CI 结果与实机验收边界。
