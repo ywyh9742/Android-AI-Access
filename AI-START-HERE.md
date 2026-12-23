@@ -99,7 +99,7 @@ CI Passed、内部正式确认和实际对外发行是三个不同状态。
 ./gradlew :app:assembleDebug
 ```
 
-构建/单测/Lint不等于实机验证。蓝牙外设、MediaProjection、无障碍交互、OEM 兼容性及端到端 AI 控制仍需相应环境实测。
+Buildkite 还必须通过 APK 本体身份门禁：核对包名、版本名、版本码、Launcher、法律入口和父提交版本，不能只凭 Gradle 配置或构建成功交付 APK。构建/单测/Lint不等于实机验证。蓝牙外设、MediaProjection、无障碍交互、OEM 兼容性及端到端 AI 控制仍需相应环境实测。
 
 ## 7. 信息可信顺序
 
