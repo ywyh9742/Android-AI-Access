@@ -1,6 +1,6 @@
 # Release archive
 
-The canonical version ledger is [release/INDEX.md](INDEX.md); machine-readable provenance is [manifest.json](manifest.json). The index is maintained from the complete Git tree, GitHub Releases API, Buildkite build/artifact records, and version-specific test notes—not from the index file alone.
+The canonical version ledger is [release/INDEX.md](INDEX.md); machine-readable provenance is [manifest.json](manifest.json). These repository files are the offline source of truth for current status, source provenance, hashes and test evidence. External GitHub/Buildkite records may be used during maintenance to recover evidence, but relevant results must be copied into repository records so readers do not need to open those pages. A missing repository entry is an unresolved evidence gap, not proof that the remote artifact never existed.
 
 ## Restored historical test versions
 
@@ -21,6 +21,6 @@ Evidence, sizes, SHA-256 values and historical Release counts: [recovery record]
 - Keep the exact source commit/tree reference with the APK.
 - Keep CI, emulator and physical-device acceptance as separate statuses.
 - APK archive is backup and recovery, not a public-release workflow. GitHub Release records that already exist are preserved as historical download locations; do not create new Releases or tags just for backup.
-- “Not listed in the index” means index gap, not “file does not exist”. Check the full repository tree, Releases API, Buildkite artifacts and historical records before reporting absence.
+- “Not listed in the index” means index gap, not “file does not exist”. Check the full repository tree, Releases API, Buildkite artifacts and historical records before reporting absence. Record the recovered evidence locally; routine version-state lookup must work from repository files alone.
 
 See [source archive index](source-code/README.md) and [traceability rules](TRACEABILITY.md).
