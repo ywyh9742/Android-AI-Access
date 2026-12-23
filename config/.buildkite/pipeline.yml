@@ -30,11 +30,13 @@ steps:
         trap - EXIT
 
         APK="development/android/app/build/outputs/apk/debug/app-debug.apk"
-        if [ -f "$$APK" ]; then
-          upload_artifact_with_retry "$$APK" || status=1
+        if [ "$status" -eq 0 ] && [ -s "$APK" ]; then
+          upload_artifact_with_retry "$APK" || status=1
+        elif [ -s "$APK" ]; then
+          echo "Build or APK identity gate failed; refusing to archive this APK." >&2
         else
           echo "Debug APK not found; no APK archive is available for this build." >&2
-          if [ "$$status" -eq 0 ]; then
+          if [ "$status" -eq 0 ]; then
             status=1
           fi
         fi
