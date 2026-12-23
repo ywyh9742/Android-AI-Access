@@ -4,16 +4,7 @@ The canonical version ledger is [release/INDEX.md](INDEX.md); machine-readable p
 
 ## Restored historical test versions
 
-The following APKs were present in GitHub Releases but had been omitted from the previous index. They are now restored as one canonical download per app version:
-
-| Version | Build | APK | Exact source commit |
-|---|---:|---|---|
-| 0.2.3 | #138 | [Download](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk) | [d68e8483](https://github.com/ywyh9742/Android-AI-Access/tree/d68e84831906c5933dd006dfeea279b74e01bfcc/development/android) |
-| 0.2.4 | #166 | [Download](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.4-test/Android-AI-Access-0.2.4-test.apk) | [95fa63a2](https://github.com/ywyh9742/Android-AI-Access/tree/95fa63a2a6db388863eeb273d6f53fcaf5c08871/development/android) |
-| 0.2.5 | #404 | [Download](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-404/Android-AI-Access-0.2.5-test-build-404.apk) | [8601f574](https://github.com/ywyh9742/Android-AI-Access/tree/8601f5745e76a80d1f2cf882750c617c0c14a091/development/android) |
-| 0.2.6 | #444 | [Download](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-444/Android-AI-Access-0.2.6-test-build-444.apk) | [046c5181](https://github.com/ywyh9742/Android-AI-Access/tree/046c51816299c6d5bbd8ab7bac60d1242cd6b456/development/android) |
-
-Evidence, sizes, SHA-256 values and historical Release counts: [recovery record](../fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md).
+The historical APKs for 0.2.3–0.2.6 were recovered from existing GitHub Releases. Their single canonical download links, exact source commits, sizes, recorded SHA-256 values and evidence notes are maintained in the [offline release index](INDEX.md) and [recovery record](../fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md). This README intentionally does not duplicate the version table.
 
 ## Archive rules
 
