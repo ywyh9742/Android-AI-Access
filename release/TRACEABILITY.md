@@ -65,8 +65,8 @@ An absent row in `release/INDEX.md` is an index defect until the other evidence 
 
 1. The complete recursive Git tree for the default branch (confirm `truncated=false`).
 2. `release/manifest.json`, `release/INDEX.md`, `release/README.md`, source archive navigation, and `insurance/`.
-3. Every page of the GitHub Releases API for the repository, including release body, tag, assets, and download URLs.
-4. Buildkite build metadata/artifacts where accessible.
+3. During maintenance, query every page of the GitHub Releases API, including release body, tag, assets, and download URLs; copy recovered metadata into the repository so routine status lookup remains offline.
+4. During maintenance, inspect Buildkite build metadata/artifacts where accessible; preserve artifact identity, exact build/job/commit and checksums in repository records. API/tool retrieval is preferred; opening a webpage is not required.
 5. Version-specific records under `fixes/` and `WORK-LOG.md`, plus exact source commits and branches.
 
-Record the search scope and evidence. Distinguish “not indexed”, “not present in the current Git tree”, “not present in GitHub Releases”, “Buildkite artifact link unavailable”, and “no source commit recovered”. Never collapse these into a generic “not found”. Do not claim emulator or physical-device acceptance from CI or a Release description alone.
+Record the search scope and evidence in the repository. Distinguish “not indexed”, “not present in the current Git tree”, “not present in GitHub Releases”, “Buildkite artifact link unavailable”, “remote evidence not yet copied into repository”, and “no source commit recovered”. Never collapse these into a generic “not found”. Do not claim emulator or physical-device acceptance from CI or a Release description alone.
