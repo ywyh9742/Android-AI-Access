@@ -1,5 +1,6 @@
 package dev.feiyu.faar
 
+import java.util.concurrent.Semaphore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -41,7 +42,7 @@ class CapabilityPlanEngineTest {
     fun independentBranchesContinueWhenAnotherBranchFails() {
         val adapter = Adapter(listOf(capability("a"), capability("b"), capability("c")), failCapability = "a")
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
-        val engine = CapabilityPlanEngine(CapabilityTaskEngine(bus))
+        val engine = CapabilityPlanEngine(CapabilityTaskEngine(bus, workerSlots = Semaphore(2)))
         val plan = CapabilityPlan("branches", listOf(
             CapabilityPlanNode(task("root-a", "a")),
             CapabilityPlanNode(task("root-b", "b")),
@@ -50,7 +51,7 @@ class CapabilityPlanEngineTest {
 
         val result = engine.execute(plan, approvalProvider = { null })
 
-        assertEquals(CapabilityPlanStatus.PARTIAL, result.status)
+        assertEquals("Unexpected plan result: status=${result.status}, taskIds=${result.taskResults.map { it.taskId }}, taskStatuses=${result.taskResults.map { it.status }}, blocked=${result.blockedTaskReasons}, calls=${adapter.calls}", CapabilityPlanStatus.PARTIAL, result.status)
         assertEquals(setOf("root-a", "root-b"), result.taskResults.map { it.taskId }.toSet())
         assertTrue(result.blockedTaskReasons.containsKey("child-a"))
         assertEquals(listOf("a", "b"), adapter.calls)
