@@ -123,7 +123,7 @@ class FaarLegalActivity : Activity() {
                 ).show()
                 return@button
             }
-            startActivity(Intent(this, FaarControlCenterActivity::class.java))
+            startActivity(Intent(this, FaarHomeActivity::class.java))
             finish()
         }.apply { isEnabled = checked && termsViewed && privacyViewed; alpha = if (isEnabled) 1f else 0.45f }
         root.addView(acceptButton)
