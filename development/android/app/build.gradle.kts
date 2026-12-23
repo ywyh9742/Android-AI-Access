@@ -7,6 +7,8 @@ android {
     namespace = "dev.feiyu.faar"
     compileSdk = 36
 
+    buildFeatures { buildConfig = true }
+
     defaultConfig {
         applicationId = "dev.feiyu.faar"
         minSdk = 29
