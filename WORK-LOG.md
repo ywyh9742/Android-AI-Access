@@ -1,3 +1,7 @@
+## 最近工作
+
+- **2026-12-24｜确立软件版本与 CI 构建编号分离规则** — 将强制规则写入 `AI-START-HERE.md`、`release/README.md`、`release/TRACEABILITY.md` 和 `release/INDEX.md`：版本主键、版本表和进度汇报只使用应用语义版本；Build 编号仅作为来源追溯元数据；APK 内版本身份未核实则标为未知，禁止用构建编号补位。同步将发行索引主表首列改为软件版本，并移除已知版本行中的 Build 编号式版本标签；历史构建记录保留为证据。未修改 Android 运行代码，未触发构建或测试。文档检查待提交后复核。
+
 - **2026-12-24｜继续追回历史 APK 并校正测试版本路线** — 按统一入口先核对仓库规则、发行索引、追溯规范和 Buildkite 配置。确认现行测试版本路线为 `0.0.x`；历史 APK 内已有的 `0.2.x` 仅保留为历史二进制身份，不追溯改名。检索辅助仓库 GitHub Actions 的 36 个 Artifact，均为模拟器诊断数据，没有 APK 构建包；主仓库 Actions Artifact 为 0。尝试经 GitHub 文件接口取回 Build #14 APK 时，约 90 MB 的 Base64 响应超过接口 64 MiB 上限，未取得二进制；Buildkite Artifact 下载接口当前没有可用连接器/认证通道，因此 #12、#18、#825 等远端 APK 暂未取回。Build #21 APK 本体仍已在 `insurance/`。同步修正 `release/INDEX.md` 中 0.2.10 的旧路线表述。未改 Android 运行代码、未创建 Release/Tag、未触发构建或测试；未删除任何历史文件。
 
 # 持续工作日志
