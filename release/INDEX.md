@@ -29,24 +29,19 @@
 
 版本身份与验收状态分开管理。当前分类按确认结果登记；Build 编号从上到下递增。
 
-## 版本分类
+## 版本路线与分类
 
-| 正式版 | 测试版 |
-|---|---|
-| Build #12（正式版） | — |
-| — | Build #14（维修版本） |
-| — | Build #18（自动化测试版） |
-| — | Build #21（初始版本，待实机验收） |
-
-Build #21 在完成实际安装、启动和功能验收前，保持测试版身份；验收后再决定是否转为正式版。Build 编号不等同于应用版本号。
+- **测试版本：** `0.2.x`，用于日常修复、构建和验证。
+- **正式版本：** `0.x.0`，内部验收稳定后确认；不自动由测试版本升级。
+- **实际发行版本：** `x.0.0`，仅用于真正对外发行。
+- **Build #12：** 用户确认属于正式版本路线，但应用语义版本号及 APK/Artifact 尚未恢复；Build 编号不能直接当作应用版本号。
+- **Build #14、#18、#21：** 历史测试路线记录。
 
 ## 安装包与归档记录
 
-- Build #12：分类为正式版；当前归档索引尚未找到对应 APK / Artifact 文件记录，不能据此生成下载入口。
-- Build #21 APK：[insurance/Build-021-app-debug.apk](../insurance/Build-021-app-debug.apk)
-- Build #21 Artifact 查询记录：[Build-021-app-debug.apk.link.json](initial-version/Build-021-app-debug.apk.link.json)
-- Build #21 完整性清单：[insurance/Build-021-manifest.json](../insurance/Build-021-manifest.json)
-- Build #14 维修源码：[Build #14 维修源码](source-code/repair-version/build-014/README.md)
+- Build #21 APK、Artifact 查询信息已在本仓库；完整性清单：[Build-021-manifest.json](../insurance/Build-021-manifest.json)。
+- Build #14 APK 已定位于辅助仓库历史 Git 对象，但尚未镜像进本仓库；精确位置、Git blob SHA 和模拟器证据见上方版本台账及 [manifest.json](manifest.json)。
+- 所有版本的唯一 APK 入口以本页顶部版本台账为准；源码快照与不可变 commit 入口见[源码归档索引](source-code/README.md)。
 
 ## 历史构建与使用记录
 
@@ -54,9 +49,7 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 
 ## 源码归档
 
-- [源码归档总目录](source-code/README.md)
-- **Build #21 测试候选源码**：[source-code/initial-version/build-021/](source-code/initial-version/build-021/) — 源码提交号仍待从 Buildkite 记录确认；当前不以开发目录冒充原始快照。
-- **Build #14 维修源码**：[source-code/repair-version/build-014/](source-code/repair-version/build-014/) — 已归档 100 个 Android 工程文件；来源提交 `91086cbaa0dbc66c9d3554119e405058fc47f35e`。
+源码快照、精确 commit/tree 引用及各版本复用关系统一见[源码归档索引](source-code/README.md)。版本台账只记录每个版本对应的源码来源，不重复复制同一份源码。
 
 ## 通用追溯规则
 
