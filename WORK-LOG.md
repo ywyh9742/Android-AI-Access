@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-24｜清理重复导航并修正过期归档说明** — 合并 `index/README.md` 中重复导航表，移除 `index/FILE-CATALOG.md` 重复表头，修正 `release/TRACEABILITY.md` 中与当前 Artifact-only Buildkite 流程冲突的 GitHub Release 自动发布说明。仅清理重复/过期文字；未删除文件、未改 Android 源码或构建配置，未触发构建。
+
 - **2026-12-23｜将 Buildkite 归档限定为 APK Artifacts** — main 的 `config/.buildkite/pipeline.yml` 移除 GitHub Release 发布步骤及 token 依赖；APK、SHA256SUMS、BUILD-INFO.txt 改为 Buildkite Artifact 上传并各自最多重试 3 次。同步更新 `development/android/BUILDING.md`。Pipeline 提交 `015b731dcc8b73d437af61d229ce77b55ffc3cdd`，构建文档提交 `4ee734bb0987d0f397d5161ea9e98f66faa21cec`。未触发新构建，上传重试尚未实测。
 
 - **2026-12-23｜为 0.2.9 分支接入自动归档并准备重跑** — 将已修正的 `config/.buildkite/pipeline.yml` 同步到 `test/0.2.9-test-build-001`，分支提交 `0425fdd5b10da03126acb63aee5501be522d6942`；通过 GitHub tree API 核实 `development/android/` 子树 `09b06289811610c50141d47c6fdcfa8cd41bb383` 与原始 #679 来源完全一致，仅 CI 配置变化。更新 0.2.9 台账；Buildkite 重跑尚未触发，等待首次端到端验证发布逻辑。
