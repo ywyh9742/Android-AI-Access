@@ -194,6 +194,7 @@
 
 - `development/android/ci/run-emulator-smoke.sh` — 模拟器烟雾验证脚本。
 - `development/android/ci/run-local-validation.sh` — 本地 Android 工程验证入口脚本。
+- `development/android/ci/verify-apk-identity.sh` — 检查 APK 本体身份、Launcher、统一法律入口及版本回退；Buildkite 与本地验证共用。
 
 ### development/android/gradle/wrapper
 
