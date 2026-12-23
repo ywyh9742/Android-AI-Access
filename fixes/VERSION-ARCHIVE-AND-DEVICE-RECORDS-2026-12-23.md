@@ -29,11 +29,14 @@
 - Android 源码树：`cfee1275f0477e72f855e205c63728dd0fca9c72`。Build #639 与 #644 的 Android 工程树相同，因此 0.2.8 只归档一份源码快照。
 - 实机状态：未找到用户对 #644 的独立安装/运行验收记录；不得把 #639 的失败结果误记为 #644 的实测结果，也不得把 #644 标记为实机通过。
 
-## 0.2.3｜Build #138 历史记录（信息不完整）
+## 0.2.3｜Build #138 历史归档（已从 GitHub Release 恢复）
 
-- 旧归档记录曾列出 APK 路径 `insurance/Build-138-app-debug.apk` 和源码快照路径 `release/source-code/test-version/build-138/development/android/`。
-- 当前 main 分支未找到这两项文件的可核验副本；本次也未恢复到可验证的实机反馈细节、APK SHA-256 或来源提交。
-- 记账状态：保留为历史线索，不计作完整 APK/源码归档；不补造下载链接、哈希或测试结论。
+- APK：[GitHub Release v0.2.3-test](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)，67,626,608 bytes。
+- Release 正文记录 SHA-256：`35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`（尚未重新下载复算）。
+- Buildkite：#138；分支 `fix/android-theme-resource-linking`；来源 commit `d68e84831906c5933dd006dfeea279b74e01bfcc`。
+- 精确源码：[Android 工程 commit](https://github.com/ywyh9742/Android-AI-Access/tree/d68e84831906c5933dd006dfeea279b74e01bfcc/development/android)。当前仓库未保存该版本重复源码快照，按精确 commit 追溯。
+- Release 正文称自动化测试发布，设备安装/启动验证可能待完成；未找到明确实机反馈。
+- 更正：此前“当前 main 未找到 APK”仅适用于旧归档路径/索引副本，不代表 GitHub Release APK 不存在。详见 [0.2.3–0.2.6 恢复记录](0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md)。
 
 ## 唯一归档口径
 
