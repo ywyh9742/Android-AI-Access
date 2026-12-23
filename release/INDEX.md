@@ -87,3 +87,10 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 ### 0.2.10 Build #790 状态更正（2026-12-24）
 
 用户实机安装后仍进入旧版控制中心，故该包 **UI 实机验收失败**。Buildkite CI Passed 仅代表自动化任务成功，不能代表 UI 修复正确。APK 与精确源码记录保留为历史追溯，不再作为修复成功包交付。根因是协议页 `FaarLegalActivity` 的确认按钮仍跳转 `FaarControlCenterActivity`，后续修复版本为 0.2.11。
+
+
+## Buildkite #825 APK（身份待核验）
+
+- [Build #825 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/825/jobs/01a2a4d5-e896-478b-93ab-30aba7068e71/artifacts/01a2a4d9-469f-4f2b-99dd-f26957cefa8d)；Buildkite SHA-256：`4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab`（页面值，未重新计算）。
+- 页面分支为 `test/0.2.12-test-build-001`，提交 `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`。由于该提交说明与 0.2.11 修复相关、页面分支却标为 0.2.12，且 APK 内版本号/Manifest 尚未读取，暂列“待核验 APK”，不冒充 0.2.11 或 0.2.12 的已确认归档包。
+- 详细记录：[Build #825 APK 归档记录](../fixes/BUILD_825_APK_ARCHIVE_PENDING_IDENTITY_2026-12-24.md)。CI Passed；模拟器和实机结果待验证。
