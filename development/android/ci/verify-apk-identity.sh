@@ -58,11 +58,12 @@ CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*
 
 # A child commit may keep the same app version for documentation-only changes,
 # but it must never lower either Android version identity.
-if PARENT="$(git rev-parse HEAD^ 2>/dev/null)" && [[ -n "$PARENT" ]]; then
-  PARENT_GRADLE="$(git show "$PARENT:development/android/app/build.gradle.kts" 2>/dev/null || true)"
+GIT=(git -c "safe.directory=$ROOT_DIR")
+if PARENT="$("${GIT[@]}" rev-parse HEAD^ 2>/dev/null)" && [[ -n "$PARENT" ]]; then
+  PARENT_GRADLE="$("${GIT[@]}" show "$PARENT:development/android/app/build.gradle.kts" 2>/dev/null || true)"
   PARENT_CODE="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' | head -n1)"
   PARENT_NAME="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
-  PARENT_LEGAL="$(git show "$PARENT:development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt" 2>/dev/null | sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
+  PARENT_LEGAL="$("${GIT[@]}" show "$PARENT:development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt" 2>/dev/null | sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
   CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$LEGAL" | head -n1)"
   if [[ "$PARENT_CODE" =~ ^[0-9]+$ ]] && (( EXPECTED_VERSION_CODE < PARENT_CODE )); then
     fail "versionCode rollback: current $EXPECTED_VERSION_CODE < parent $PARENT_CODE"
