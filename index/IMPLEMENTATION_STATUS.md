@@ -1,9 +1,17 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-18 (AI panel separation, paired-agent authorization disclosure, encrypted pairing credentials and provider transport policy)  
-Branch: feature/faar-android-runtime-apk
+Last reviewed: 2026-12-23 (MediaProjection default-display flow and centralized AI provider catalog)  
+Branch: main
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
+
+## Verification update (2026-12-23)
+
+- API 34+ screen-capture requests now use MediaProjectionConfig.createConfigForDefaultDisplay(); older Android versions retain the legacy intent. Both in-app entry points share the same master-switch and authorization path.
+- The 2026-12-23 review of APK-Test-Warning Run #27 found a false positive: the first system Start button led to Android's second single-app selector; dumpsys media_projection was null and ActivityManager had no ProjectionService. The old test's broad grep matched the word "projection" in "Media Projection: null". See [the full fault timeline and repair record](../fixes/MEDIA_PROJECTION_AND_PROVIDER_CATALOG_2026-12-23.md).
+- AI provider IDs, labels, endpoints and protocol notes now come from AiProviderCatalog. Home, control-center and chat status use that shared registry; the Baidu Qianfan provider is no longer omitted from readiness status.
+- Added AiProviderCatalogTest and tightened the public emulator script to require a non-null session owned by dev.feiyu.faar plus a running ProjectionService. The test script change is in the separate APK-Test-Warning repository.
+- Buildkite compilation/unit tests/Lint/APK output and the corrected API 35 emulator session test are pending; Redmi K80 / Android 16 physical-device validation is also pending. No pass is claimed until those runs produce evidence.
 
 ## Implemented in the Android app
 
@@ -12,13 +20,13 @@ This file separates working code from partial integrations and product proposals
 | Area | Current verified scope | Boundary |
 |---|---|---|
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
-| AI providers | Stored provider profiles and Android Keystore-backed API key storage | Endpoint compatibility varies |
+| AI providers | Central provider registry for setup labels, protocol metadata and readiness status; stored profiles and Android Keystore-backed API key storage | Endpoint compatibility varies; provider model discovery is not proof of vision/tool support |
 | AI chat | OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent; 180s overall request deadline; one-time file-content egress approval | Tool calling only when provider supports the matching protocol |
 | AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; provider tool batches run sequentially and model-authored 1–6-step Android DAGs run through the dependency-aware planner | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
 | Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
 | Gestures | Tap/swipe through AccessibilityService with FAAR gates | Local AI requires per-operation confirmation and user-supplied exact coordinates; paired external clients use a persistent session-wide consent switch, not per-gesture prompts |
-| Screen video | MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint | the optional local bridge can consume the video/frame endpoint; AI chat itself does not receive continuous video |
+| Screen video | User-authorized MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint; API 34+ explicitly requests the default display | the optional local bridge can consume the video/frame endpoint; AI chat itself does not receive continuous video |
 | BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation; 15s connect and 12s discovery/read/subscribe deadlines; one GATT operation in flight | Timeouts are audited locally and reset the connection; AI can open the native BLE explorer only after per-action confirmation; scan/connect/read/subscribe remain user-initiated in the Android-native UI; AI analyzes collected samples only after explicit data-sharing consent; no characteristic writes |
 | Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |
 | Local bridge | Loopback-only H.264, JPEG and JSON-lines command endpoints with per-install pairing token encrypted by Android Keystore; legacy plaintext tokens migrate in place | Not a LAN service; external-client gestures use explicit session-wide consent |
@@ -46,7 +54,7 @@ The optional external bridge client is separate from the Android APK and is not 
 - Device capability refresh in the main activity and legacy native workspace runs off the UI thread. The control center's AI provider page no longer mixes chat history, collaboration, device permissions or screen capture controls.
 - Documentation was corrected to match the actual Buildkite pipeline and current navigation/authorization behavior.
 
-## Current validation gate (2026-12-18)
+## Historical validation gate (2026-12-18)
 
 - .buildkite/pipeline.yml defines Python bridge tests, :app:testDebugUnitTest, :app:lintDebug and :app:assembleDebug.
 - No Android emulator smoke phase is defined in the current Buildkite pipeline.
