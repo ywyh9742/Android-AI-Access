@@ -31,7 +31,7 @@ steps:
               echo "Missing Buildkite secret ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN" >&2
               status=1
             else
-              docker run --rm -i --volume "$$PWD:/work" --workdir /work "$$IMAGE" python3 - <<'PY' || status=1
+              docker run --rm -i --env ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN --env BUILDKITE_COMMIT --env BUILDKITE_BUILD_NUMBER --env BUILDKITE_BRANCH --volume "$PWD:/work" --workdir /work "$IMAGE" python3 - <<'PY' || status=1
       import hashlib, json, os, re, urllib.error, urllib.parse, urllib.request
       from pathlib import Path
       
