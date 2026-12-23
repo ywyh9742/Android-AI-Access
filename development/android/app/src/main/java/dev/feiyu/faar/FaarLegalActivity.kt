@@ -126,7 +126,20 @@ class FaarLegalActivity : Activity() {
                 ).show()
                 return@button
             }
-            startActivity(Intent(this, FaarHomeActivity::class.java))
+            @Suppress("DEPRECATION")
+            val pendingShareIntent = if (android.os.Build.VERSION.SDK_INT >= 33) {
+                intent.getParcelableExtra("pending_share_intent", Intent::class.java)
+            } else {
+                intent.getParcelableExtra<Intent>("pending_share_intent")
+            }
+            val destination = if (intent.getBooleanExtra("return_to_ai_chat", false)) {
+                (pendingShareIntent ?: Intent()).apply {
+                    setClass(this@FaarLegalActivity, AiChatActivity::class.java)
+                }
+            } else {
+                Intent(this, FaarHomeActivity::class.java)
+            }
+            startActivity(destination)
             finish()
         }.apply { isEnabled = checked && termsViewed && privacyViewed; alpha = if (isEnabled) 1f else 0.45f }
         root.addView(acceptButton)
