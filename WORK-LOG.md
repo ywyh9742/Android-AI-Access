@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-23｜为 0.2.9 分支接入自动归档并准备重跑** — 将已修正的 `config/.buildkite/pipeline.yml` 同步到 `test/0.2.9-test-build-001`，分支提交 `0425fdd5b10da03126acb63aee5501be522d6942`；通过 GitHub tree API 核实 `development/android/` 子树 `09b06289811610c50141d47c6fdcfa8cd41bb383` 与原始 #679 来源完全一致，仅 CI 配置变化。更新 0.2.9 台账；Buildkite 重跑尚未触发，等待首次端到端验证发布逻辑。
+
 - **2026-12-23｜接入 Buildkite GitHub Release 自动发布** — 更新 `config/.buildkite/pipeline.yml`：成功完成单测、Lint、APK 组装后，在 EXIT 发布阶段校验 APK SHA-256 与 BUILD-INFO commit，并通过 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 创建版本/Build 唯一 prerelease，上传 APK、SHA256SUMS、BUILD-INFO.txt；拒绝覆盖已有 asset，发布失败使构建失败。发布脚本在构建 Docker 镜像内执行并显式传入必要环境变量。同步更新 `development/android/BUILDING.md`、`release/TRACEABILITY.md`、`release/INDEX.md`。提交：`e35abef`、`8aca4f8`、`6087a4b`、`b7392d0`、`7335a1a`、`051a8d9`（以各文件对应提交为准）。未触发 Buildkite 实际运行；secret 是否已配置及端到端发布尚待首次运行验证。
 
 - **2026-12-23｜补充 Buildkite APK 归档标准流程** — 更新 `development/android/BUILDING.md`、`release/TRACEABILITY.md`、`release/INDEX.md`：明确 Buildkite Passed 不等于 APK 已归档；冻结版本/提交/tree 身份；同一构建核验 APK、SHA256SUMS、BUILD-INFO；产物缺失或校验失败时仅允许对同一精确源码提交重跑；发布唯一 canonical GitHub Release APK 并复核下载字节；同步 manifest、索引和测试台账。注明当前 pipeline 只上传 Buildkite Artifacts，尚无 GitHub Release 自动镜像步骤，禁止把环境变量误认为已启用自动发布。未触发构建或上传；未改 Android 源码。
