@@ -177,11 +177,11 @@
       "id": "app-version-0.2.10",
       "app_version": "0.2.10",
       "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
-      "label": "测试版｜唯一归档 APK Build #790",
+      "label": "历史测试产物｜UI 实机验收失败，不作修复交付",
       "builds": [
         790
       ],
-      "archive_status": "buildkite-artifact-canonical; exact-source-commit-and-tree-verified; device-acceptance-pending",
+      "archive_status": "historical; ui-acceptance-failed",
       "files": [
         {
           "id": "app-0.2.10-build-790-apk",
@@ -201,10 +201,10 @@
             "job_id": "01a2a4a1-3ebe-4399-a42b-49a13b7ada4a",
             "artifact_id": "01a2a4a4-9a08-466b-8539-42171771e975"
           },
-          "role": "0.2.10 唯一归档 APK 下载入口",
+          "role": "历史测试 APK，仅用于追溯；不得作为 0.2.10 UI 修复成功包交付",
           "derived_from": "Buildkite build #790",
-          "test_status": "ci-passed; device-test-pending",
-          "archive_status": "canonical-buildkite-artifact",
+          "test_status": "ci-passed; device-ui-test-failed",
+          "archive_status": "historical-not-approved-for-delivery",
           "app_version": "0.2.10",
           "version_code": 6,
           "source_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be",
@@ -213,7 +213,8 @@
         }
       ],
       "classification": "test",
-      "promotion_status": "awaiting-device-acceptance"
+      "promotion_status": "rejected-ui-acceptance",
+      "test_status": "ci-passed; device-ui-test-failed"
     }
   ],
   "global_rules": {
