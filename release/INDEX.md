@@ -4,7 +4,7 @@
 
 > 本表是版本级总入口，也是离线状态查询入口。每个版本只列一个当前 canonical APK；其他构建保留为历史证据。APK 是否存在、源码是否可追溯、CI、模拟器和实机验收分别判断。版本身份、哈希、源码 commit/tree、已知测试结果和未知项均记录在本仓库；查看当前状态不需要打开网页。外部 URL 仅作为可选下载/来源地址。恢复证据见[0.2.3–0.2.6 历史归档恢复记录](../fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md)。
 
-| 应用版本 / Build | APK 安装包与唯一下载入口 | 对应源码 | CI / 自动化 | 模拟器 / 实机 |
+| 应用版本 / Build（按 Build 编号排序） | APK 安装包与唯一下载入口 | 对应源码 | CI / 自动化 | 模拟器 / 实机 |
 |---|---|---|---|---|
 | Build #12（正式分类） | APK/Artifact 尚无可核验记录 | 未核实 | 未核实 | 未核实 |
 | Build #14 / app 0.2.1（维修测试） | APK 已在辅助仓库 Git 历史定位：`APK-Test-Warning` commit `844b1b0fd0c930c8492f7d498029f025559a9e33`，路径 [APK 原始文件](https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/844b1b0fd0c930c8492f7d498029f025559a9e33/apks/build-014-app-debug.apk)，67,610,240 bytes，Git blob SHA `fac69d3db2e66b161bf3410583a8c01c778f0562`；源码确认 versionName `0.2.1` / versionCode `3`，Launcher=`FaarControlCenterActivity`；尚未复制进主仓库 | [精确源码快照，100 个文件](source-code/repair-version/build-014/README.md)；commit `91086cbaa0dbc66c9d3554119e405058fc47f35e` | APK-Test-Warning 的 Build 014 run #7/#8 安装成功并进入法律页，随后均崩溃；logcat：`IllegalArgumentException: needs >= 2 number of colors`，发生于 `GradientDrawable` 绘制 | 模拟器崩溃原因已从原始日志恢复；APK SHA-256 仍待读取；包内版本由精确源码确认是 `0.2.1` / code `3`，仍待 APK 二进制独立复核 |
