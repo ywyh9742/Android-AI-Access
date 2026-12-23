@@ -36,7 +36,7 @@ class FaarHomeActivity : Activity() {
   applyPalette()
   applyWindowPalette()
   val legal=getSharedPreferences("faar_legal",MODE_PRIVATE)
-  if(legal.getString("accepted_version","")!="4.3.0") {
+  if(legal.getString("accepted_version","")!=FaarLegalActivity.AGREEMENT_VERSION) {
    // Reuse the single canonical legal gate; do not show a second, abbreviated
    // consent dialog that can overwrite the current agreement version.
    startActivity(Intent(this,FaarLegalActivity::class.java))
@@ -507,8 +507,9 @@ class FaarHomeActivity : Activity() {
   card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}
   section("隐私与关于","重要信息始终容易找到")
   card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
-  card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者、研究人员及具备相关技术能力使用者。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
-  info("版本","FAAR Android Runtime · 0.2.1")
+  card("用户协议与隐私政策","查看完整用户协议、免责声明与隐私说明","LEGAL"){startActivity(Intent(this,FaarLegalActivity::class.java).putExtra("review_only",true))}
+  val appVersion=runCatching { packageManager.getPackageInfo(packageName,0).versionName }.getOrNull() ?: "未知"
+  info("版本","Android AI Access · $appVersion")
  }
  private fun preferenceSwitch(title:String,description:String,key:String) {
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
