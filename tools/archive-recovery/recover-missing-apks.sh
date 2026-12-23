@@ -81,7 +81,7 @@ if ! response=$(curl --fail-with-body --silent --show-error \
   --header "Content-Type: application/json" \
   --data '{"repo_url":"'$BUILDKITE_REPO'","workflow":"archive-recovery.yml","permissions":{"contents":"write"}}' \
   "$BUILDKITE_AGENT_ENDPOINT/jobs/$BUILDKITE_JOB_ID/github_workflow_access_token"); then
-  printf '%s\\n' "$response" >&2
+  printf '%s\n' "$response" >&2
   exit 1
 fi
 if ! printf '%s' "$response" | buildkite-agent redactor add --format json; then
