@@ -947,6 +947,37 @@
         "physical_device_test": "pending"
       },
       "notes": "Buildkite 页面分支标签与 commit 所属 0.2.11 分支冲突。源码分支本身分别确认 0.2.11/versionCode 7 与 0.2.12/versionCode 8，但不能据此推断 Artifact 内容。不得作为任一版本 canonical APK。"
+    },
+    {
+      "id": "buildkite-build-014-apk-and-emulator-evidence-recovered",
+      "platform": "GitHub repository history and APK-Test-Warning emulator diagnostics",
+      "build_number": 14,
+      "status": "apk-located-emulator-crash-confirmed-binary-not-mirrored",
+      "artifact": {
+        "repository": "ywyh9742/APK-Test-Warning",
+        "commit": "844b1b0fd0c930c8492f7d498029f025559a9e33",
+        "path": "apks/build-014-app-debug.apk",
+        "size_bytes": 67610240,
+        "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
+        "sha256": "not-yet-computed"
+      },
+      "verification": {
+        "emulator_install": "success",
+        "launcher_start": "success",
+        "legal_activity_reached": true,
+        "emulator_crash": "confirmed",
+        "exception": "java.lang.IllegalArgumentException: needs >= 2 number of colors",
+        "stack_origin": "android.graphics.LinearGradient -> GradientDrawable.ensureValidRect -> GradientDrawable.draw",
+        "evidence_runs": [
+          50793584438,
+          50797779442
+        ],
+        "diagnostics_artifacts": [
+          17436260663,
+          17438010987
+        ]
+      },
+      "notes": "The APK binary was found in the APK-Test-Warning repository Git tree at the recorded commit. Two retained emulator diagnostics show successful install and launch into FaarLegalActivity, followed by the same GradientDrawable crash. Binary bytes have not yet been mirrored into Android-AI-Access; APK SHA-256 and embedded versionName/versionCode remain unverified."
     }
   ],
   "version_classification": [
