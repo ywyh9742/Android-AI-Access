@@ -389,3 +389,8 @@
 - `release/source-code/test-version/build-627/development/android/` — Build #627 的精确 Android Git tree 快照。
 - `release/source-code/test-version/build-644/README.md` — 0.2.8 Build #644 的不可变 Android 源码树说明；与 #639 共用相同 Android tree。
 - `release/source-code/test-version/build-644/development/android/` — Build #644 的精确 Android Git tree 快照。
+
+
+### 2026-12-23｜0.2.9 测试追踪
+
+- `fixes/0.2.9_TEST_TRACKING_2026-12-23.md` — Buildkite #679 的 CI、APK SHA-256、源码来源标识及模拟器测试时间线；APK 尚未归档，未创建源码快照。
