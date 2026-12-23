@@ -227,7 +227,7 @@ class FaarHomeActivity : Activity() {
      val values=if(device!=null) bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE,"snapshot")).output else emptyMap()
      Pair(values,null)
     } catch(error:Exception) {
-     try { AuditLog.record(applicationContext,"原生能力","旧版原生中心刷新","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
+     try { AuditLog.record(applicationContext,"原生能力","原生能力中心刷新","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
      Pair(emptyMap<String,String>(),error.message ?: "原生能力检测失败")
     }
     runOnUiThread {
