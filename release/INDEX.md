@@ -2,7 +2,7 @@
 
 ## 2026-12-24｜全仓与 GitHub Releases 复核后的统一版本台账
 
-> 本表是版本级总入口。每个版本只列一个当前 canonical APK；其他构建保留为历史证据。APK 是否存在、源码是否可追溯、CI、模拟器和实机验收分别判断。详细恢复证据见[0.2.3–0.2.6 历史归档恢复记录](../fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md)。
+> 本表是版本级总入口，也是离线状态查询入口。每个版本只列一个当前 canonical APK；其他构建保留为历史证据。APK 是否存在、源码是否可追溯、CI、模拟器和实机验收分别判断。版本身份、哈希、源码 commit/tree、已知测试结果和未知项均记录在本仓库；查看当前状态不需要打开网页。外部 URL 仅作为可选下载/来源地址。恢复证据见[0.2.3–0.2.6 历史归档恢复记录](../fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md)。
 
 | 应用版本 / Build | APK 安装包与唯一下载入口 | 对应源码 | CI / 自动化 | 模拟器 / 实机 |
 |---|---|---|---|---|
@@ -19,8 +19,8 @@
 | 0.2.8 / #644 | [唯一 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk) | [精确源码快照](source-code/test-version/build-644/README.md) | 已有 SHA、来源和构建记录 | 版本级有 #639 实测：授权成功后退出授权面板；#644 自身未单独验收 |
 | 0.2.9 / #679 | [Buildkite APK Artifact](https://buildkite.com/ywyh9742/android-ai-access/builds/679/summary)；主仓库未建立唯一下载入口 | commit `b337962f417dd1c115a32fe83de14ff3830dd049` 可追溯；按规则不复制源码快照 | Passed；SHA 已记录 | 模拟器/实机未完成 |
 | 0.2.10 / #790 | [历史 APK Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975) | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android) | Passed；versionName 0.2.10 / code 6 | 实机进入旧界面，UI 验收失败；不作修复交付 |
-| 0.2.11 / #814、#825 | #825 有 APK Artifact，但不先指定为 0.2.11 下载包 | #825 commit `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3` 对应 0.2.11 分支 HEAD；Build 页面却显示 0.2.12 分支 | #814、#825 状态曾显示 Passed | APK 内版本、versionCode、Manifest 和实机均待核验 |
-| 0.2.12 | 当前只保留分支记录；不提前选定最终包 | 分支 `test/0.2.12-test-build-001` 可查 | #825 页面分支标签存在冲突；后续构建状态另行核验 | 待测 |
+| 0.2.11 / #814、#825 | #825 Artifact 暂不分配；无已确认 canonical APK | 分支 HEAD `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`；Gradle `versionName=0.2.11`、`versionCode=7`；Manifest Launcher=`FaarHomeActivity`；同意后启动首页 | #814、#825 status 曾为 Passed；#825 页面分支标记与提交所属分支冲突 | 源码修复路径已核实；#825 APK 内身份未知；首次同意/升级冷启动实机验收待测 |
+| 0.2.12 | 分支已存在，尚无可确认 APK | `test/0.2.12-test-build-001` HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`；Gradle `versionName=0.2.12`、`versionCode=8`；Manifest Launcher=`FaarHomeActivity` | 未发现可归属该版本的独立 Build 证据；#825 不得归入 | 待测 |
 
 **检索完整性说明：** 本次已检查 main 分支递归 Git tree（593 项，未截断）、Release API（49 个 Release 条目）及对应 Release 正文/Assets。此前把 0.2.3–0.2.6 写成“未找到”是检索范围错误：APK 实际存在于 GitHub Releases，且 Release 正文包含 Build、commit、分支和 SHA。今后索引缺项不再等同于文件不存在。
 
@@ -80,7 +80,7 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 ## 0.2.9 测试进度
 
 - **0.2.9 / Buildkite #679：CI 已通过，APK 尚未归档。** 来源分支 `test/0.2.9-test-build-001`，来源提交 `b337962f417dd1c115a32fe83de14ff3830dd049`，Buildkite 记录 SHA-256：`8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`。当前没有主仓库 APK 下载入口，不标记为已归档。
-- 0.2.9 测试只保留 APK 和测试记录，不制作源码快照；详细进度见 [0.2.9 测试追踪台账](../fixes/0.2.9_TEST_TRACKING_2026-12-23.md)。Buildkite Artifact 获取、校验、GitHub Release 自动发布、失败重跑和索引更新统一遵循 [APK 归档流程](../development/android/BUILDING.md#apk-archive-workflow-required-for-every-testrelease-build)。自动发布依赖 Buildkite secret `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`。
+- 0.2.9 测试只保留 APK 和测试记录，不制作源码快照；详细进度见 [0.2.9 测试追踪台账](../fixes/0.2.9_TEST_TRACKING_2026-12-23.md)。当前 Buildkite 仅上传同次构建 Artifacts，不创建 GitHub Release/Tag，也不依赖 GitHub Release token。
 - APK-Test-Warning Run #28 测试的是旧版 0.2.8 Build #639，不是 0.2.9；它在 API 35 的第二层单应用选择器处未选择 Android AI Access，不能作为 0.2.9 结果。
 
 
@@ -121,3 +121,19 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 - [Build #825 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/825/jobs/01a2a4d5-e896-478b-93ab-30aba7068e71/artifacts/01a2a4d9-469f-4f2b-99dd-f26957cefa8d)；Buildkite SHA-256：`4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab`（页面值，未重新计算）。
 - 页面分支为 `test/0.2.12-test-build-001`，提交 `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`。由于该提交说明与 0.2.11 修复相关、页面分支却标为 0.2.12，且 APK 内版本号/Manifest 尚未读取，暂列“待核验 APK”，不冒充 0.2.11 或 0.2.12 的已确认归档包。
 - 详细记录：[Build #825 APK 归档记录](../fixes/BUILD_825_APK_ARCHIVE_PENDING_IDENTITY_2026-12-24.md)。CI Passed；模拟器和实机结果待验证。
+
+
+## 离线可查询范围与仍未恢复的证据（2026-12-24）
+
+本仓库的版本状态以本文和 `release/manifest.json` 为入口。离线查看时，直接阅读本文件、对应 fixes 记录、源码 commit/tree 摘要和 `insurance/` 文件即可；无需打开 Buildkite、GitHub Release 或其他网页。下载链接只是外部文件传输地址，不是理解版本状态的前提。
+
+| 记录 | 已从仓库/可见 Git 数据恢复 | 仍无法仅凭当前仓库确认 |
+|---|---|---|
+| Build #12（用户确认正式分类） | 正式分类；无已登记 APK/Artifact 元数据 | APK 本体、构建来源 commit、CI、安装/验收证据；当前仓库无足够材料恢复 |
+| Build #14 | 精确源码快照 100 文件；来源 commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`；存在 APK 无法打开的问题记录 | APK 二进制、Artifact ID/下载地址、APK 哈希和包内版本 |
+| Build #18 | CI Passed 3m23s；APK SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`；测试命令见本索引历史记录 | APK 二进制/Artifact 下载地址、准确源码 commit/tree、人工安装与实机结果 |
+| Build #21 | APK 在 `insurance/Build-021-app-debug.apk`，67,593,852 bytes；SHA-256 `fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb`；完整性清单及 Artifact 查询 JSON 在仓库 | 对应源码 commit/tree、包内 versionName/versionCode、安装启动结果 |
+| 0.2.11 | 分支源码已确认 versionName `0.2.11` / code `7`、Launcher `FaarHomeActivity`、同意后转首页；#814 CI 状态记录 | #825 APK 内版本身份及其与实际构建源码的对应关系；真实设备验收 |
+| 0.2.12 | 分支 HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`；versionName `0.2.12` / code `8`；Launcher `FaarHomeActivity` | 独立 Buildkite 构建/Artifact、APK 校验值和测试结果 |
+
+**边界：**“当前仓库没有记录”不等于历史上从未存在。若证据仅存于 Buildkite 远端 Artifact、已删除分支或用户设备，必须先把原始证据取回并校验后才能补录；不能把分支源码推断成某个 APK 的构建来源。当前未恢复项目已明确列出，不再笼统写“未找到”。
