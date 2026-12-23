@@ -61,6 +61,74 @@
       ],
       "classification": "test",
       "promotion_status": "awaiting-user-acceptance"
+    },
+    {
+      "id": "app-version-0.2.7",
+      "app_version": "0.2.7",
+      "path": "GitHub Release v0.2.7-test-build-627",
+      "label": "测试版｜唯一归档 APK Build #627",
+      "builds": [
+        627
+      ],
+      "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-feedback-recorded",
+      "files": [
+        {
+          "id": "app-0.2.7-build-627-apk",
+          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk",
+          "filename": "Android-AI-Access-0.2.7-test-build-627.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67708528,
+          "sha256": "c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156",
+          "source": {
+            "platform": "GitHub Release",
+            "repository": "ywyh9742/Android-AI-Access",
+            "tag": "v0.2.7-test-build-627",
+            "build_number": 627,
+            "source_commit": "9e8e40501d20230282923ca13cebfdb81384ee46"
+          },
+          "role": "0.2.7 唯一归档下载 APK",
+          "derived_from": "Buildkite build #627",
+          "test_status": "device-issues-recorded",
+          "archive_status": "canonical-release-asset"
+        }
+      ],
+      "classification": "test",
+      "promotion_status": "not-promoted"
+    },
+    {
+      "id": "app-version-0.2.8",
+      "app_version": "0.2.8",
+      "path": "GitHub Release v0.2.8-test-build-644",
+      "label": "测试版｜唯一归档 APK Build #644",
+      "builds": [
+        644
+      ],
+      "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-acceptance-pending",
+      "files": [
+        {
+          "id": "app-0.2.8-build-644-apk",
+          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk",
+          "filename": "Android-AI-Access-0.2.8-test-build-644.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67724908,
+          "sha256": "09f96c70232ffeca8a1f40965b0be069d4b7634bc7b4ed417dfb383c8f73d71b",
+          "source": {
+            "platform": "GitHub Release",
+            "repository": "ywyh9742/Android-AI-Access",
+            "tag": "v0.2.8-test-build-644",
+            "build_number": 644,
+            "source_commit": "df23224c6a822a9848be04273beef8354f6faa00"
+          },
+          "role": "0.2.8 唯一归档下载 APK；#639 为历史实测包",
+          "derived_from": "Buildkite build #644",
+          "test_status": "pending-device-acceptance",
+          "archive_status": "canonical-release-asset"
+        }
+      ],
+      "classification": "test",
+      "promotion_status": "awaiting-device-acceptance"
     }
   ],
   "global_rules": {
@@ -70,7 +138,12 @@
     "do_not_delete_source_builds": true,
     "stable_api_lookup_is_not_direct_download": true,
     "signed_download_urls_are_temporary": true,
-    "artifact_identity_requires_unique_filename_and_size_match": true
+    "artifact_identity_requires_unique_filename_and_size_match": true,
+    "one_canonical_apk_per_app_version": true,
+    "historical_builds_are_not_canonical_downloads": true,
+    "source_snapshot_must_reference_exact_android_tree": true,
+    "device_test_must_be_separate_from_ci": true,
+    "archive_gate_requires_apk_source_integrity_and_test_status": true
   },
   "documentation_files": [
     {
@@ -205,6 +278,21 @@
         "release/manifest.json"
       ],
       "status": "archived"
+    },
+    {
+      "id": "doc-version-archive-device-records-2026-12-23",
+      "path": "fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md",
+      "filename": "VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "版本实机反馈与归档状态台账",
+      "parent": "fixes/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json",
+        "index/FILE-CATALOG.md"
+      ],
+      "status": "archived"
     }
   ],
   "verification_summary": {
@@ -245,6 +333,31 @@
       "snapshot_root": "release/source-code/repair-version/build-014/development/android/",
       "file_count": 100,
       "notes": "Exact Git blob snapshot of development/android at recorded Build #14 source commit."
+    },
+    {
+      "id": "app-0.2.7-build-627-source",
+      "path": "release/source-code/test-version/build-627/development/android/",
+      "build_number": 627,
+      "app_version": "0.2.7",
+      "variant": "test-version",
+      "status": "archived-exact-git-tree-reference",
+      "source_commit": "9e8e40501d20230282923ca13cebfdb81384ee46",
+      "source_tree_sha": "9802a136a0b7727f6aa4aa11be3f71cacb2795ba",
+      "notes": "Immutable Android tree reference from exact release/build commit; not current development tree."
+    },
+    {
+      "id": "app-0.2.8-build-644-source",
+      "path": "release/source-code/test-version/build-644/development/android/",
+      "build_number": 644,
+      "app_version": "0.2.8",
+      "variant": "test-version",
+      "status": "archived-exact-git-tree-reference",
+      "source_commit": "df23224c6a822a9848be04273beef8354f6faa00",
+      "source_tree_sha": "cfee1275f0477e72f855e205c63728dd0fca9c72",
+      "shared_with_builds": [
+        639
+      ],
+      "notes": "Exact Android tree referenced by Build #644; identical to Build #639, so one source snapshot is shared."
     }
   ],
   "historical_build_records": [
@@ -301,6 +414,45 @@
         "manual_app_launch": "not-found-in-recovered-records",
         "screen_capture_or_control_test": "not-found-in-recovered-records"
       }
+    },
+    {
+      "id": "buildkite-0.2.8-build-639-device-test",
+      "platform": "Buildkite",
+      "pipeline": "android-ai-access",
+      "build_number": 639,
+      "app_version": "0.2.8",
+      "status": "device-test-failed",
+      "source_commit": "a92f0fc77bdcbbc9c1ce9044ac9911d3018f9d41",
+      "artifact": {
+        "type": "debug-apk",
+        "filename": "Android-AI-Access-0.2.8-test-build-639.apk",
+        "size_bytes": 67724908,
+        "sha256": "8527401f6352be6476dc52d2cb68be6139628c0809771db5f8e259e098d98805",
+        "url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-639/Android-AI-Access-0.2.8-test-build-639.apk"
+      },
+      "verification": {
+        "device_test": "user-reported",
+        "result": "screen-capture authorization succeeded; app exited after several seconds",
+        "install_test": "performed",
+        "runtime_test": "failed"
+      },
+      "notes": "Historical tested package. Retained as evidence only; Build #644 is the single canonical 0.2.8 download."
+    },
+    {
+      "id": "buildkite-0.2.3-build-138-history",
+      "platform": "Buildkite",
+      "build_number": 138,
+      "app_version": "0.2.3",
+      "status": "historical-record-incomplete",
+      "artifact": {
+        "type": "debug-apk",
+        "historical_path": "insurance/Build-138-app-debug.apk"
+      },
+      "source_archive_historical_path": "release/source-code/test-version/build-138/development/android/",
+      "verification": {
+        "device_test": "details-not-recovered"
+      },
+      "notes": "Historical paths were recorded in earlier archive notes, but current main does not contain verified APK/source copies or exact hashes/source commit. History-only; not a complete archive."
     }
   ],
   "version_classification": [
@@ -335,6 +487,35 @@
       "artifact_record": "release/initial-version/Build-021-app-debug.apk.link.json",
       "binary": "insurance/Build-021-app-debug.apk",
       "notes": "用户实机反馈：部分文字与背景同色/对比不足，导致文字不可见；后续 UI 显示以 Build #18 的 UI 为基准，保留布局与结构，仅轻微调整 UI 背景色、弱化边框和圆角的突出感，并确保文字对比度。待修正及重新实机验收；当前仍为测试版。"
+    },
+    {
+      "app_version": "0.2.7",
+      "build_number": 627,
+      "track": "test",
+      "label": "0.2.7 唯一归档包",
+      "status": "device-issues-recorded",
+      "canonical_apk": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk",
+      "source_archive": "release/source-code/test-version/build-627/development/android/",
+      "device_record": "fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md"
+    },
+    {
+      "app_version": "0.2.8",
+      "build_number": 644,
+      "track": "test",
+      "label": "0.2.8 唯一归档包",
+      "status": "device-acceptance-pending",
+      "canonical_apk": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk",
+      "source_archive": "release/source-code/test-version/build-644/development/android/",
+      "device_record": "fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md",
+      "historical_tested_build": 639
+    },
+    {
+      "app_version": "0.2.3",
+      "build_number": 138,
+      "track": "test",
+      "label": "历史记录（不完整）",
+      "status": "historical-record-incomplete",
+      "notes": "仅保留历史 APK/源码路径线索；当前 main 未核实文件、哈希和来源提交，不标记为完整归档。"
     }
   ]
 }
