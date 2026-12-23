@@ -984,6 +984,32 @@
         "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity (source verified; binary not independently inspected)"
       },
       "notes": "The APK binary was found in the APK-Test-Warning repository Git tree at the recorded commit. Two retained emulator diagnostics show successful install and launch into FaarLegalActivity, followed by the same GradientDrawable crash. Binary bytes have not yet been mirrored into Android-AI-Access; APK SHA-256 and embedded versionName/versionCode remain unverified."
+    },
+    {
+      "id": "buildkite-0.2.9-build-737-incomplete-upload",
+      "platform": "Buildkite",
+      "pipeline": "android-ai-access",
+      "build_number": 737,
+      "app_version": "0.2.9",
+      "source_branch": "test/0.2.9-test-build-001",
+      "source_commit": "4e1811f5",
+      "source_commit_sha_completeness": "short-sha-only",
+      "status": "failed-after-apk-artifact-upload-started",
+      "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/737",
+      "artifact": {
+        "type": "debug-apk",
+        "original_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
+        "artifact_id": "01a2a243-77e7-49c2-8d36-2eda863a66f6",
+        "upload_progress": "stopped at part 8 of 10",
+        "complete_artifact_availability": "unknown"
+      },
+      "verification": {
+        "gradle_build": "successful",
+        "artifact_upload": "started-but-build-failed",
+        "final_artifact_download": "not-confirmed",
+        "canonical_apk": "no; Build #679 remains the recorded CI-passed artifact for 0.2.9"
+      },
+      "notes": "Historical failed upload attempt. Do not treat the partial upload UUID as a downloadable APK or as a successful build."
     }
   ],
   "version_classification": [
