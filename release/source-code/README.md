@@ -31,3 +31,11 @@ See [release index](../INDEX.md) and [machine-readable manifest](../manifest.jso
 - **0.2.3 / Build #138** — historical source-path reference exists in earlier archive notes, but the current main branch copy and exact source commit remain unverified.
 
 The single canonical APK download per app version is listed in [release index](../INDEX.md). Historical builds are evidence, not additional canonical downloads.
+
+
+## Buildkite #762 / 0.2.2 对应源码
+
+- 精确来源 commit：`446069d65c88660f428c93d6988629d33c8579b5`（main，Build #762 触发提交）。
+- [Android 工程源码浏览](https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android)
+- [完整仓库源码 ZIP 下载](https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip)
+- APK：[Buildkite #762 Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a)。源码按 commit 固定，不复制一份与 Git 重复的快照。
