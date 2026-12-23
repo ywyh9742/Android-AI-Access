@@ -19,8 +19,8 @@
 ### Build #639（已实测的历史构建）
 - 历史测试包：[Build #639 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-639/Android-AI-Access-0.2.8-test-build-639.apk)
 - APK：67,724,908 bytes；SHA-256：`8527401f6352be6476dc52d2cb68be6139628c0809771db5f8e259e098d98805`
-- 用户实机反馈（历史对话恢复）：屏幕检测授权成功；授权后数秒应用退出。
-- 结论：明确存在实机异常，不得标记为通过。此记录证明 0.2.8 版本已经实测；Build #639 保留为历史测试证据，不作为 0.2.8 唯一下载入口。
+- 用户实机反馈（按用户刚刚校正）：点击屏幕检测授权，授权成功后，随后退出授权面板。
+- 结论：0.2.8 有实机操作记录。现有描述只确认授权成功后退出授权面板，不推断为整个应用闪退或退出；Build #639 保留为历史测试证据，不作为 0.2.8 唯一下载入口。
 
 ### Build #644（0.2.8 当前唯一归档下载包）
 - 唯一归档包：[Android-AI-Access 0.2.8 Build #644](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk)
@@ -38,5 +38,5 @@
 ## 唯一归档口径
 
 - 0.2.7 唯一归档下载包：Build #627。
-- 0.2.8 唯一归档下载包：Build #644；Build #639 作为已实测历史构建保留，版本级实测结果为失败（授权后数秒退出）。
+- 0.2.8 唯一归档下载包：Build #644；Build #639 作为已实测历史构建保留，版本级实机记录：屏幕检测授权成功后退出授权面板。
 - 历史 Buildkite 构建和测试记录不等于同一应用版本的多个最终下载包。
