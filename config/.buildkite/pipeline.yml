@@ -27,7 +27,7 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/outputs/apk/debug/BUILD-INFO.txt" || status=1
           # Publish only successful builds. The token must be configured as a Buildkite secret.
           if [ "$status" -eq 0 ]; then
-            if [ -z "$ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN" ]; then
+            if ! printenv ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN >/dev/null; then
               echo "Missing Buildkite secret ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN" >&2
               status=1
             else
@@ -112,7 +112,8 @@ steps:
           print("Published: https://github.com/{}/releases/download/{}/{}".format(repo, tag, urllib.parse.quote(name)))
       print("ARCHIVE_OK tag={} version={} versionCode={} build={} sha256={}".format(tag, version, version_code, build_number, sha))
       
-      PY            fi
+      PY
+            fi
           else
             echo "Skipping GitHub Release publication because build/test status is $status."
           fi
