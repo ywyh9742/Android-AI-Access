@@ -409,7 +409,10 @@
     "device_test_must_be_separate_from_ci": true,
     "archive_gate_requires_apk_source_integrity_and_test_status": true,
     "apk_delivery_requires_version_branch_commit_launcher_match": true,
-    "never_substitute_latest_or_default_branch_build": true
+    "never_substitute_latest_or_default_branch_build": true,
+    "test_version_pattern": "0.0.x",
+    "official_version_pattern": "0.x.0",
+    "public_release_version_pattern": "x.0.0"
   },
   "documentation_files": [
     {
@@ -1030,13 +1033,14 @@
       "notes": "维修源码快照已归档；Build #14 APK 曾记录无法打开。",
       "apk_evidence": {
         "repository": "ywyh9742/APK-Test-Warning",
-        "historical_commit": "844b1b0fd0c930c8492f7d498029f025559a9e33",
+        "historical_commit": "06fdfacca69b537311e00656f6bc5797ca7c5296",
         "path": "apks/build-014-app-debug.apk",
         "size_bytes": 67610240,
         "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
         "apk_sha256": null,
         "mirror_status": "located-in-auxiliary-repository; not-yet-mirrored-to-main-repository",
-        "note": "Git blob SHA is not the APK SHA-256."
+        "note": "APK was uploaded in the historical commit and later removed from the auxiliary repository's current tree. Git blob SHA is not the APK SHA-256.",
+        "removal_commit": "fbda903414eb27a464c5809d1ab73c64f204e057"
       },
       "source_side_identity": {
         "app_version": "0.2.1",
@@ -1140,5 +1144,19 @@
       "launcher_activity": "dev.feiyu.faar.FaarHomeActivity",
       "notes": "Gradle versionName/versionCode 与 Manifest Launcher 已从分支源码核验；当前未将 Build #825 分配给该版本。"
     }
-  ]
+  ],
+  "version_tracks": {
+    "test": {
+      "pattern": "0.0.x",
+      "purpose": "日常修复、构建和验证"
+    },
+    "official": {
+      "pattern": "0.x.0",
+      "purpose": "内部验收稳定后确认的正式版本"
+    },
+    "public_release": {
+      "pattern": "x.0.0",
+      "purpose": "真正对外发行的版本"
+    }
+  }
 }
