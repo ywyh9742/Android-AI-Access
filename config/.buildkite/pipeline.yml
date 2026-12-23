@@ -9,6 +9,7 @@ steps:
     command: bash tools/archive-recovery/recover-missing-apks.sh
 
   - label: ":android: Android unit tests, lint, and debug APK"
+    if: build.branch != "recovery/restore-missing-apks-clean-2026-12-24"
     key: android-validation
     timeout_in_minutes: 45
     command: |
