@@ -66,3 +66,8 @@ A successful build or an available artifact does not make it the correct package
 - Source: branch `test/0.2.10-test-build-001`, commit `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`; [Android project](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android), [repository ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip). Android tree SHA `42221dd70378469ac17036b5a8343fdb0a2ae6be`, 102 files.
 - Artifact SHA-256 as displayed by Buildkite: `cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5` (not independently recalculated); size shown: 64.5 MB.
 - Buildkite #790 passed in 3m45s. Gradle and Manifest source checks confirm 0.2.10 / code 6 and `FaarHomeActivity` as launcher. On-device acceptance remains pending. See [archive evidence](../fixes/0.2.10_BUILD_790_ARCHIVE_2026-12-24.md).
+
+
+### 0.2.10 Build #790 — UI acceptance failed
+
+Buildkite #790 passed CI, but the user installed it and still reached the legacy control-center UI. The APK is retained as a historical traceable artifact only; it is **not approved as a successful UI-fix delivery**. Root cause: `FaarLegalActivity` still launched `FaarControlCenterActivity` after consent. The follow-up fix is tracked as test version 0.2.11.
