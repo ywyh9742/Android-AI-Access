@@ -186,7 +186,9 @@
     "historical_builds_are_not_canonical_downloads": true,
     "source_snapshot_must_reference_exact_android_tree": true,
     "device_test_must_be_separate_from_ci": true,
-    "archive_gate_requires_apk_source_integrity_and_test_status": true
+    "archive_gate_requires_apk_source_integrity_and_test_status": true,
+    "apk_delivery_requires_version_branch_commit_launcher_match": true,
+    "never_substitute_latest_or_default_branch_build": true
   },
   "documentation_files": [
     {
@@ -381,6 +383,32 @@
         "index/FILE-CATALOG.md"
       ],
       "status": "archived"
+    },
+    {
+      "id": "doc-apk-wrong-build-incident-2026-12-24",
+      "path": "fixes/2026-12-24_APK-WRONG-BUILD-INCIDENT.md",
+      "filename": "2026-12-24_APK-WRONG-BUILD-INCIDENT.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "size_bytes": null,
+      "sha256": null,
+      "source": {
+        "platform": "GitHub",
+        "repository": "ywyh9742/Android-AI-Access",
+        "branch": "main"
+      },
+      "role": "Buildkite #776 错发事故根因、证据与 APK 交付强制门禁",
+      "parent": "fixes/",
+      "children": [],
+      "derived_from": "2026-12-24 wrong APK handoff incident",
+      "contained_in": null,
+      "indexed_by": [
+        "AI-START-HERE.md",
+        "release/INDEX.md",
+        "release/manifest.json",
+        "index/FILE-CATALOG.md"
+      ],
+      "status": "active-rule"
     }
   ],
   "verification_summary": {
