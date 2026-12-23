@@ -55,3 +55,12 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 - **0.2.9 / Buildkite #679：CI 已通过，APK 尚未归档。** 来源分支 `test/0.2.9-test-build-001`，来源提交 `b337962f417dd1c115a32fe83de14ff3830dd049`，Buildkite 记录 SHA-256：`8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`。当前没有主仓库 APK 下载入口，不标记为已归档。
 - 0.2.9 测试只保留 APK 和测试记录，不制作源码快照；详细进度见 [0.2.9 测试追踪台账](../fixes/0.2.9_TEST_TRACKING_2026-12-23.md)。Buildkite Artifact 获取、校验、GitHub Release 自动发布、失败重跑和索引更新统一遵循 [APK 归档流程](../development/android/BUILDING.md#apk-archive-workflow-required-for-every-testrelease-build)。自动发布依赖 Buildkite secret `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`。
 - APK-Test-Warning Run #28 测试的是旧版 0.2.8 Build #639，不是 0.2.9；它在 API 35 的第二层单应用选择器处未选择 Android AI Access，不能作为 0.2.9 结果。
+
+
+## 0.2.2 / Buildkite #762 归档追溯
+
+- **唯一 APK 下载入口：** [Buildkite #762 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a)
+- **对应源码：** [精确 commit `446069d65c88660f428c93d6988629d33c8579b5`](https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android)；[完整仓库源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip)
+- 应用版本 `0.2.2` / versionCode `4`（对应 commit 的 Gradle 文件核验）；CI Passed，3m41s。APK SHA-256：`15b0917422444fc617f45cdac61ad7e7883c1c7eac7dafba2e25b75483bb570f`。
+- 实机安装/启动/功能验收待用户实测；本条为备份与追溯，不代表发布或实机通过。
+- 详细记录：[Build #762 APK 与源码追溯](../fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md)。
