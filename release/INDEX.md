@@ -21,8 +21,8 @@
 | 0.2.9 | [Buildkite APK Artifact](https://buildkite.com/ywyh9742/android-ai-access/builds/679/summary)；主仓库未建立唯一下载入口 | commit `b337962f417dd1c115a32fe83de14ff3830dd049` 可追溯；按规则不复制源码快照 | Passed；SHA 已记录 | 模拟器/实机未完成 |
 | 0.2.2 | [唯一 APK](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430) | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android) | Passed，3m41s；versionCode 4 | 历史错发事故中确认旧控制中心；仅作 0.2.2 历史包 |
 | 0.2.10 | [历史 APK Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975) | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android) | Passed；versionName 0.2.10 / code 6 | 实机进入旧界面，UI 验收失败；不作修复交付 |
-| 0.2.11 | #825 Artifact 暂不分配；无已确认 canonical APK | 分支 HEAD `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`；Gradle `versionName=0.2.11`、`versionCode=7`；Manifest Launcher=`FaarHomeActivity`；同意后启动首页 | #814、#825 status 曾为 Passed；#825 页面分支标记与提交所属分支冲突 | 源码修复路径已核实；#825 APK 内身份未知；首次同意/升级冷启动实机验收待测 |
-| 0.2.12 | 分支已存在，尚无可确认 APK | `test/0.2.12-test-build-001` HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`；Gradle `versionName=0.2.12`、`versionCode=8`；Manifest Launcher=`FaarHomeActivity` | 未发现可归属该版本的独立 Build 证据；#825 不得归入 | 待测 |
+| 0.2.11 | 尚无已确认 canonical APK | 分支 HEAD `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`；Gradle `versionName=0.2.11`、`versionCode=7`；Manifest Launcher=`FaarHomeActivity`；同意后启动首页 | 源码侧 CI 记录曾为 Passed；历史 APK 归属未确认 | 源码修复路径已核实；APK 内身份未知；首次同意/升级冷启动实机验收待测 |
+| 0.2.12 | 分支已存在，尚无可确认 APK | `test/0.2.12-test-build-001` HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`；Gradle `versionName=0.2.12`、`versionCode=8`；Manifest Launcher=`FaarHomeActivity` | 未发现可归属该版本的独立 Build 证据；尚无可确认 APK，不得误归入 | 待测 |
 
 **检索完整性说明：** 本次已检查 main 分支递归 Git tree（593 项，未截断）、Release API（49 个 Release 条目）及对应 Release 正文/Assets。此前把 0.2.3–0.2.6 写成“未找到”是检索范围错误：APK 实际存在于 GitHub Releases，且 Release 正文包含 Build、commit、分支和 SHA。今后索引缺项不再等同于文件不存在。
 
@@ -84,8 +84,8 @@
 - **当前唯一 APK 下载入口：** [Buildkite #776 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430)
 - **对应源码：** [精确 commit `25576dac3fa333d4cabef6b5189ed5825409004e` 的 Android 工程](https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android)；[完整仓库源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/25576dac3fa333d4cabef6b5189ed5825409004e.zip)
 - 应用版本 `0.2.2` / versionCode `4`；CI Passed，3m41s。Buildkite 页面显示 Artifact SHA-256：`cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7`（未本地复算）。
-- **源码树核验：** Android 子树 SHA `a27117aa9af00ccc44f35b40311b0e5c30e415df`，共 102 个文件；与此前 #762 已核验源码树完全一致。#776 触发提交仅修改归档清单。
-- Build #762 保留为历史构建记录，不再作为 0.2.2 下载入口。实机安装/启动/功能验收待用户实测。
+- **源码树核验：** Android 子树 SHA `a27117aa9af00ccc44f35b40311b0e5c30e415df`，共 102 个文件；与此前 与已核验源码树一致；当前版本只保留一个源码入口。
+- 实机安装/启动/功能验收待用户实测。
 - 详细记录：[Build #776 APK 与源码追溯](../fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md)。
 
 
@@ -99,7 +99,7 @@
 
 - **唯一 APK 下载入口：** [Buildkite #790 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975)。
 - **历史 APK 内版本身份：** 0.2.10 / versionCode 6；这是历史测试产物，保留 APK 实际写入的版本号。现行测试版本路线为 `0.0.x`，正式版本为 `0.x.0`，实际发行版本为 `x.0.0`；历史 `0.2.x` 不追溯改名，也不据此改变现行编号规则。
-- **构建来源：** `test/0.2.10-test-build-001`，commit `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`；Buildkite #790 Passed（3m45s）。
+- **构建来源：** `test/0.2.10-test-build-001`，commit `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`；CI Passed（3m45s）。
 - **APK 摘要：** Buildkite Artifact 页面显示 `cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5`；64.5 MB，未本地重新计算摘要。
 - **精确源码：** [Android 工程](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android)；[源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip)。Android tree SHA `42221dd70378469ac17036b5a8343fdb0a2ae6be`，102 files。
 - **版本/入口核对：** Gradle 为 0.2.10 / versionCode 6；Manifest Launcher 为 `FaarHomeActivity`，旧控制中心为内部 Activity。
@@ -109,13 +109,6 @@
 ### 0.2.10 历史测试包状态更正（2026-12-24）
 
 用户实机安装后仍进入旧版控制中心，故该包 **UI 实机验收失败**。Buildkite CI Passed 仅代表自动化任务成功，不能代表 UI 修复正确。APK 与精确源码记录保留为历史追溯，不再作为修复成功包交付。根因是协议页 `FaarLegalActivity` 的确认按钮仍跳转 `FaarControlCenterActivity`，后续修复版本为 0.2.11。
-
-
-## Buildkite #825 APK（身份待核验）
-
-- [Build #825 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/825/jobs/01a2a4d5-e896-478b-93ab-30aba7068e71/artifacts/01a2a4d9-469f-4f2b-99dd-f26957cefa8d)；Buildkite SHA-256：`4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab`（页面值，未重新计算）。
-- 页面分支为 `test/0.2.12-test-build-001`，提交 `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`。由于该提交说明与 0.2.11 修复相关、页面分支却标为 0.2.12，且 APK 内版本号/Manifest 尚未读取，暂列“待核验 APK”，不冒充 0.2.11 或 0.2.12 的已确认归档包。
-- 详细记录：[Build #825 APK 归档记录](../fixes/BUILD_825_APK_ARCHIVE_PENDING_IDENTITY_2026-12-24.md)。CI Passed；模拟器和实机结果待验证。
 
 
 ## 离线可查询范围与仍未恢复的证据（2026-12-24）
