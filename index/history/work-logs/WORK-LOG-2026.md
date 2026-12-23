@@ -41,3 +41,5 @@
 - **2026-12-21｜清理过期索引与重复文档** — 删除 `index/history/docs/REPOSITORY-INDEX.md`、`index/history/index/navigation/master-index.md`、`index/history/index/overview/project-overview.md`、`index/history/index/standards/development-rules.md`、`index/FILE-RELATION-INDEX.md`；同步移除失效引用，保留当前目录清单与 GitHub 提交历史作为导航/追溯入口。未改运行代码。验证：最新 Git tree 未截断，共 180 项（138 文件、42 目录）；8 个已确认删除路径均不存在；未执行 Android 构建/测试/Lint/实机验证。
 
 - **2026-12-24｜更正版本号路线并校正 Build #14 原始提交** — 按用户最新确认，测试版本规则统一为 `0.0.x`，正式版本 `0.x.0`，实际发行版本 `x.0.0`；历史 APK 包内 `0.2.x` versionName 保留原始事实，不追溯改写。另从 APK-Test-Warning Git 历史确认 Build #14 APK 实际上传提交为 `06fdfacca69b537311e00656f6bc5797ca7c5296`，之后在 `fbda903414eb27a464c5809d1ab73c64f204e057` 被移除；已修正原始文件直链及 manifest，文件二进制尚未镜像进主仓库。
+
+- **2026-12-24｜建立历史 APK 自动恢复通道** — 在独立分支 `recovery/restore-missing-apk-archives-2026-12-24` 增加一次性 Buildkite 恢复步骤：从同一 pipeline 取回 #679、#776、#790、#825 并校验 Buildkite SHA-256；从 APK-Test-Warning 不可变 Git 历史取回 #14 并校验 Git blob SHA/文件大小；仅将 #825 放入未分配目录，其余按历史 Build 归档。该分支的 Buildkite Android 编译步骤被条件跳过；恢复脚本只在恢复分支执行，并使用已有 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 推送二进制到 main。尚未确认 Buildkite 是否已自动触发/恢复成功；失败时会上传已取回 APK 作为 Buildkite Artifact 备用。没有创建 Release/Tag。
