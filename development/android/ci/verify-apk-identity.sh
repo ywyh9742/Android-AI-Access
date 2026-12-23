@@ -34,6 +34,7 @@ ACTUAL_VERSION_CODE="$(printf '%s\n' "$PACKAGE_LINE" | sed -nE "s/.*versionCode=
 [[ "$LAUNCHER_LINE" == *"name='dev.feiyu.faar.FaarHomeActivity'"* ]] || fail "APK launcher is not FaarHomeActivity: $LAUNCHER_LINE"
 
 grep -Fq 'android:name=".FaarHomeActivity"' "$MANIFEST" || fail "source Manifest does not declare the Home launcher"
+if grep -Fq 'FaarControlCenterActivity' "$MANIFEST"; then fail "retired control center remains registered in Manifest"; fi
 if grep -R -n --include='*.kt' 'FaarControlCenterActivity' "$JAVA_SRC"; then
   fail "retired FaarControlCenterActivity is still referenced by active Kotlin source"
 fi
@@ -53,6 +54,7 @@ done
 grep -Fq 'putString("accepted_version", agreementVersion)' "$LEGAL" || fail "legal acceptance is not persisted"
 grep -Fq 'Intent(this, FaarHomeActivity::class.java)' "$LEGAL" || fail "legal acceptance no longer routes to the current Home"
 grep -Fq 'BuildConfig.VERSION_NAME' "$JAVA_SRC/McpHttpClient.kt" || fail "MCP client metadata is not using the APK version"
+CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\\1/p' "$LEGAL" | head -n1)"
 
 # A child commit may keep the same app version for documentation-only changes,
 # but it must never lower either Android version identity.
