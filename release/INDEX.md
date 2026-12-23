@@ -74,7 +74,7 @@
 
 - **0.2.9 / Buildkite #679：CI 已通过，APK 尚未归档。** 来源分支 `test/0.2.9-test-build-001`，来源提交 `b337962f417dd1c115a32fe83de14ff3830dd049`，Buildkite 记录 SHA-256：`8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`。当前没有主仓库 APK 下载入口，不标记为已归档。
 - 0.2.9 测试只保留 APK 和测试记录，不制作源码快照；详细进度见 [0.2.9 测试追踪台账](../fixes/0.2.9_TEST_TRACKING_2026-12-23.md)。当前 Buildkite 仅上传同次构建 Artifacts，不创建 GitHub Release/Tag，也不依赖 GitHub Release token。
-- APK-Test-Warning Run #28 测试的是旧版 0.2.8 Build #639，不是 0.2.9；它在 API 35 的第二层单应用选择器处未选择 Android AI Access，不能作为 0.2.9 结果。
+- APK-Test-Warning Run #28 测试的是旧版 0.2.8 Build #639，不是 0.2.9；它在 API 35 的第二层单应用选择器处未选择 Android AI Access，不能作为 0.2.9 结果。 另有 Buildkite #737：Gradle 显示 BUILD SUCCESSFUL，但 APK Artifact 上传在第 8/10 个分片处中断，Build 以 exit status 1 结束；仅保留 Artifact UUID `01a2a243-77e7-49c2-8d36-2eda863a66f6` 作为失败上传线索，不能当作完整 APK。
 
 
 ## 0.2.2 归档追溯
