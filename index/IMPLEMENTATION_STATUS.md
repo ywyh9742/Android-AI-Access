@@ -11,7 +11,7 @@ This file separates working code from partial integrations and product proposals
 - The 2026-12-23 review of APK-Test-Warning Run #27 found a false positive: the first system Start button led to Android's second single-app selector; dumpsys media_projection was null and ActivityManager had no ProjectionService. The old test's broad grep matched the word "projection" in "Media Projection: null". See [the full fault timeline and repair record](../fixes/MEDIA_PROJECTION_AND_PROVIDER_CATALOG_2026-12-23.md).
 - AI provider IDs, labels, endpoints and protocol notes now come from AiProviderCatalog. Home, control-center and chat status use that shared registry; the Baidu Qianfan provider is no longer omitted from readiness status.
 - Added AiProviderCatalogTest and tightened the public emulator script to require a non-null session owned by dev.feiyu.faar plus a running ProjectionService. The test script change is in the separate APK-Test-Warning repository.
-- Buildkite compilation/unit tests/Lint/APK output and the corrected API 35 emulator session test are pending; Redmi K80 / Android 16 physical-device validation is also pending. No pass is claimed until those runs produce evidence.
+- Buildkite compilation/unit tests/Lint/APK output remain pending. API 35 Run #28 exercised the corrected strict assertion against the old 0.2.8 Build 639 APK and correctly failed because no active MediaProjection session for `dev.feiyu.faar` was retained; this is not a test of the 0.2.9 fix. A fresh API 35 run using the 0.2.9 APK and Redmi K80 / Android 16 physical-device validation are still pending. See the [0.2.9 test ledger](../fixes/0.2.9_TEST_TRACKING_2026-12-23.md).
 
 ## Implemented in the Android app
 
