@@ -7,7 +7,7 @@
 | 应用版本 / Build | APK 安装包与唯一下载入口 | 对应源码 | CI / 自动化 | 模拟器 / 实机 |
 |---|---|---|---|---|
 | Build #12（正式分类） | APK/Artifact 尚无可核验记录 | 未核实 | 未核实 | 未核实 |
-| Build #14（维修测试） | 当前归档树未见 APK 二进制 | [精确源码快照，100 个文件](source-code/repair-version/build-014/README.md)；commit `91086cbaa0dbc66c9d3554119e405058fc47f35e` | 历史维修构建；APK 曾无法打开 | 有“无法打开”问题记录 |
+| Build #14（维修测试） | APK 已在辅助仓库 Git 历史定位：`APK-Test-Warning` commit `844b1b0fd0c930c8492f7d498029f025559a9e33`，路径 `apks/build-014-app-debug.apk`，67,610,240 bytes，Git blob SHA `fac69d3db2e66b161bf3410583a8c01c778f0562`；尚未复制进主仓库 | [精确源码快照，100 个文件](source-code/repair-version/build-014/README.md)；commit `91086cbaa0dbc66c9d3554119e405058fc47f35e` | APK-Test-Warning 的 Build 014 run #7/#8 安装成功并进入法律页，随后均崩溃；logcat：`IllegalArgumentException: needs >= 2 number of colors`，发生于 `GradientDrawable` 绘制 | 模拟器崩溃原因已从原始日志恢复；APK SHA-256 与包内版本仍待读取 |
 | Build #18（自动化测试） | 有 APK 构建记录（约 64.5 MB）；当前索引未恢复可用下载入口 | APK 源码 commit 未确认；不能把文档提交 `62d92e4` 当源码版本 | Passed，3m23s；SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f` | 未找到人工安装验收 |
 | Build #21（初始测试） | [仓库内 APK](../insurance/Build-021-app-debug.apk)；67,593,852 bytes；[Artifact 查询记录](initial-version/Build-021-app-debug.apk.link.json) | 仅有目录说明，未保存完整源码快照；精确来源 commit 未确认 | Artifact 唯一匹配，state=finished | 安装/启动结果未知 |
 | 0.2.2 / #776 | [唯一 APK](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430) | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android) | Passed，3m41s；versionCode 4 | 历史错发事故中确认旧控制中心；仅作 0.2.2 历史包 |
@@ -130,7 +130,7 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 | 记录 | 已从仓库/可见 Git 数据恢复 | 仍无法仅凭当前仓库确认 |
 |---|---|---|
 | Build #12（用户确认正式分类） | 正式分类；无已登记 APK/Artifact 元数据 | APK 本体、构建来源 commit、CI、安装/验收证据；当前仓库无足够材料恢复 |
-| Build #14 | 精确源码快照 100 文件；来源 commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`；存在 APK 无法打开的问题记录 | APK 二进制、Artifact ID/下载地址、APK 哈希和包内版本 |
+| Build #14 | 精确源码快照 100 文件；APK 已定位于辅助仓库 Git 历史：commit `844b1b0fd0c930c8492f7d498029f025559a9e33`，路径 `apks/build-014-app-debug.apk`，67,610,240 bytes，Git blob SHA `fac69d3db2e66b161bf3410583a8c01c778f0562`；两次模拟器日志确认 GradientDrawable 颜色数不足导致崩溃 | APK 尚未镜像进主仓库；APK SHA-256、包内 versionName/versionCode 待读取 |
 | Build #18 | CI Passed 3m23s；APK SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`；测试命令见本索引历史记录 | APK 二进制/Artifact 下载地址、准确源码 commit/tree、人工安装与实机结果 |
 | Build #21 | APK 在 `insurance/Build-021-app-debug.apk`，67,593,852 bytes；SHA-256 `fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb`；完整性清单及 Artifact 查询 JSON 在仓库 | 对应源码 commit/tree、包内 versionName/versionCode、安装启动结果 |
 | 0.2.11 | 分支源码已确认 versionName `0.2.11` / code `7`、Launcher `FaarHomeActivity`、同意后转首页；#814 CI 状态记录 | #825 APK 内版本身份及其与实际构建源码的对应关系；真实设备验收 |
