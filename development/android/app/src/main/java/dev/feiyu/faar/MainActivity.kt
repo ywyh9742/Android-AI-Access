@@ -633,7 +633,7 @@ class MainActivity:Activity() {
     statusTextOrToast("屏幕采集启动失败：$detail")
    }
   } else {
-   if(::statusText.isInitialized) statusText.text="你未授予屏幕采集权限，FAAR 未读取屏幕。可返回控制中心后重新启动。"
+   if(::statusText.isInitialized) statusText.text="你未授予屏幕采集权限，FAAR 未读取屏幕。可返回首页的实时会话页面后重新启动。"
    statusTextOrToast("未授权屏幕采集，FAAR 未读取屏幕。")
   }
  }
