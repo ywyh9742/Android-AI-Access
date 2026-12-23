@@ -1001,7 +1001,34 @@
       "label": "维修版本",
       "status": "archived",
       "source_archive": "release/source-code/repair-version/build-014/",
-      "notes": "维修源码快照已归档；Build #14 APK 曾记录无法打开。"
+      "notes": "维修源码快照已归档；Build #14 APK 曾记录无法打开。",
+      "apk_evidence": {
+        "repository": "ywyh9742/APK-Test-Warning",
+        "historical_commit": "844b1b0fd0c930c8492f7d498029f025559a9e33",
+        "path": "apks/build-014-app-debug.apk",
+        "size_bytes": 67610240,
+        "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
+        "apk_sha256": null,
+        "mirror_status": "located-in-auxiliary-repository; not-yet-mirrored-to-main-repository",
+        "note": "Git blob SHA is not the APK SHA-256."
+      },
+      "source_side_identity": {
+        "app_version": "0.2.1",
+        "version_code": 3,
+        "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity",
+        "binary_independent_verification": "pending"
+      },
+      "simulator_evidence": {
+        "status": "installed-then-crashed",
+        "diagnostic_artifact_ids": [
+          "17436260663",
+          "17438010987"
+        ],
+        "observed_activity": "dev.feiyu.faar.FaarLegalActivity",
+        "exception": "IllegalArgumentException: needs >= 2 number of colors",
+        "stack_area": "GradientDrawable drawing",
+        "note": "Emulator diagnostic evidence; do not label as physical-device testing."
+      }
     },
     {
       "build_number": 18,
