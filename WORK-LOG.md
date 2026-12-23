@@ -42,4 +42,4 @@
 
 - **2026-12-23｜0.2.9 屏幕采集启动状态与错误反馈** — 在 `ProjectionService` 暴露最近启动/编码错误，在 `MainActivity` 系统授权回调后等待服务及帧解码器状态，避免仅凭授权回调就提示采集成功；15 秒内未就绪时显示明确失败/降级状态。改动：`development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt`、`MainActivity.kt`；更新 0.2.9 台账与实现状态。Buildkite #671 已触发、检查时 Pending；未取得 APK，未执行新 APK 模拟器测试或 Redmi K80 实测。提交：`0fe5578`、`7c15562`、`a3327b3`；文档提交待回填。
 
-- **2026-12-23｜修复 0.2.9 独立分支测试隔离并简化 APK 归档** — 阅读统一入口、工作指南、AGENTS、测试/实现及 Pipeline。为 `CapabilityTaskEngine` 增加可注入 worker semaphore，生产默认仍使用全局容量 2；独立分支单测隔离测试工作槽并补充失败诊断。Pipeline 归档仅保留 APK，报告仍可作为诊断 Artifact；更新 `BUILDING.md` 与 0.2.9 测试台账。根因仍待新一轮 CI 输出验证；未执行本地测试、Lint、APK 构建或实机验证。
+- **2026-12-23｜修复 0.2.9 独立分支测试隔离并简化 APK 归档** — 阅读统一入口、工作指南、AGENTS、测试/实现及 Pipeline。为 `CapabilityTaskEngine` 增加可注入 worker semaphore，生产默认仍使用全局容量 2；独立分支单测隔离测试工作槽并补充失败诊断。Pipeline 归档仅保留 APK，报告仍可作为诊断 Artifact；更新 `BUILDING.md` 与 0.2.9 测试台账。根因仍待新一轮 CI 输出验证；修正后的最终源码提交为 `29d8e05d7ae4f6c2d65665e39e0c8e51051689f5`，Pipeline 最终提交为 `2b47feb1db57ef7214355e7d1474ddbd24482235`；未执行本地测试、Lint、APK 构建或实机验证。
