@@ -45,3 +45,5 @@
 - **2026-12-23｜修复 0.2.9 独立分支测试隔离并简化 APK 归档** — 阅读统一入口、工作指南、AGENTS、测试/实现及 Pipeline。为 `CapabilityTaskEngine` 增加可注入 worker semaphore，生产默认仍使用全局容量 2；独立分支单测隔离测试工作槽并补充失败诊断。Pipeline 归档仅保留 APK，报告仍可作为诊断 Artifact；更新 `BUILDING.md` 与 0.2.9 测试台账。根因仍待新一轮 CI 输出验证；修正后的最终源码提交为 `29d8e05d7ae4f6c2d65665e39e0c8e51051689f5`，Pipeline 最终提交为 `2b47feb1db57ef7214355e7d1474ddbd24482235`；未执行本地测试、Lint、APK 构建或实机验证。
 
 - **2026-12-23｜扩大 0.2.9 任务引擎测试隔离范围** — Buildkite #757 的 114 项单测中，`adapterReportedUnknownOutcomeStopsTheEntireBatch` 失败于 `TIMED_OUT` 状态断言；发现 #745 修复只隔离了计划引擎测试的单个 worker pool，任务引擎测试类其余用例仍共享全局池。将 `CapabilityTaskEngineTest` 全部实例改用测试专属 `Semaphore(2)`，不改变生产默认并发限制。源码提交 `5eb7da87ae263402207473f23910d02ec7c79f61`；新 Buildkite 验证尚未执行。
+
+- **2026-12-24｜创建 0.2.10 并修正启动 UI 回退** — 从 0.2.9 测试分支末端提交 44233cfb062925dd134e02331d286e180f446c55 创建 test/0.2.10-test-build-001；Gradle 版本更新为 0.2.10 / versionCode 6（提交 e0d24f1）。源码核对发现 Manifest 原先将 Launcher 指向旧 FaarControlCenterActivity，而 FaarHomeActivity 未注册为 Launcher；已将启动入口切换到 FaarHomeActivity，旧控制中心保留为内部 Activity（Manifest 提交 6b3ec2b）。新增 0.2.10 修复记录并同步版本三线规则、0.2.9 实机反馈、实现状态与文件目录。未执行 Buildkite、单测、Lint、APK 安装或实机复验；UI 回退修复待 CI 和设备确认。
