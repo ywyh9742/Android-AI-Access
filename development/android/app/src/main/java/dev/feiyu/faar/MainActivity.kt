@@ -477,7 +477,7 @@ class MainActivity:Activity() {
   }
   button("返回上一页",accent) { finish() }
  }
- private fun buildProviderConfig(p:AiProvider) {
+ private fun buildProviderConfig(p:AiProviderDefinition) {
   newRoot()
   root.addView(label(p.name,24f,primary,true))
   root.addView(label(p.region+" · "+p.protocol,12f,accent,true))
