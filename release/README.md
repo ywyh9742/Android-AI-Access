@@ -43,4 +43,13 @@ Passing CI does not promote a test build to official status; official status doe
 
 ## 0.2.10 test build
 
-Branch: test/0.2.10-test-build-001; app version 0.2.10 / versionCode 6. This build corrects the launcher route that previously opened the legacy native control center instead of FaarHomeActivity. CI, installation and on-device UI verification are pending. See ../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md.
+Branch: test/0.2.10-test-build-001; app version 0.2.10 / versionCode 6. This build corrects the launcher route that previously opened the legacy native control center instead of FaarHomeActivity. Buildkite #790 passed CI but failed the user's on-device UI acceptance; it is retained only as a historical test artifact. See ../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md.
+
+
+## 0.2.11 test build
+
+Branch: `test/0.2.11-test-build-001`; app version 0.2.11 / versionCode 7. Buildkite #819 passed CI, but this is not physical-device acceptance. A subsequent audit found duplicate legacy UI/legal entry points and a stale version label; 0.2.12 addresses these.
+
+## 0.2.12 test build
+
+Branch: `test/0.2.12-test-build-001`; app version 0.2.12 / versionCode 8. The branch centralizes legal versioning, removes the unreachable duplicate agreement UI and retired control-center Activity, routes settings/legal review to the current Home owner, and reads the installed versionName dynamically. CI, APK identity inspection and device acceptance are pending. See `../fixes/0.2.12_LEGACY_UI_AND_LEGAL_CLEANUP_2026-12-24.md`.
