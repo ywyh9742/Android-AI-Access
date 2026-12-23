@@ -57,45 +57,45 @@ grep -Fq 'BuildConfig.VERSION_NAME' "$JAVA_SRC/McpHttpClient.kt" || fail "MCP cl
 CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$LEGAL" | head -n1)"
 
 # A child commit may keep the same app version for documentation-only changes,
-# but it must never lower either Android version identity.
+# but the parent must be readable and all version identities must be parseable.
 GIT=(git -c "safe.directory=$ROOT_DIR")
-if PARENT="$("${GIT[@]}" rev-parse HEAD^ 2>/dev/null)" && [[ -n "$PARENT" ]]; then
-  PARENT_GRADLE="$("${GIT[@]}" show "$PARENT:development/android/app/build.gradle.kts" 2>/dev/null || true)"
-  PARENT_CODE="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' | head -n1)"
-  PARENT_NAME="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
-  PARENT_LEGAL="$("${GIT[@]}" show "$PARENT:development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt" 2>/dev/null | sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
-  CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$LEGAL" | head -n1)"
-  if [[ "$PARENT_CODE" =~ ^[0-9]+$ ]] && (( EXPECTED_VERSION_CODE < PARENT_CODE )); then
-    fail "versionCode rollback: current $EXPECTED_VERSION_CODE < parent $PARENT_CODE"
-  fi
-  if [[ -n "$PARENT_NAME" ]]; then
-    python3 - "$EXPECTED_VERSION_NAME" "$PARENT_NAME" <<'PY'
-import re
-import sys
+PARENT="$("${GIT[@]}" rev-parse HEAD^ 2>/dev/null)" || fail "cannot inspect parent commit; refusing to bypass rollback gate"
+[[ -n "$PARENT" ]] || fail "parent commit is empty; refusing to bypass rollback gate"
 
-def version_tuple(value):
-    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", value)
-    return tuple(map(int, match.groups())) if match else None
+PARENT_GRADLE="$("${GIT[@]}" show "$PARENT:development/android/app/build.gradle.kts" 2>/dev/null || true)"
+PARENT_CODE="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' | head -n1)"
+PARENT_NAME="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
+PARENT_LEGAL="$("${GIT[@]}" show "$PARENT:development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt" 2>/dev/null | sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
+CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$LEGAL" | head -n1)"
 
-current, previous = map(version_tuple, sys.argv[1:3])
-if current is not None and previous is not None and current < previous:
-    raise SystemExit(f"versionName rollback: current {sys.argv[1]} < parent {sys.argv[2]}")
-PY
-  fi
-  if [[ -n "$PARENT_LEGAL" && -n "$CURRENT_LEGAL" ]]; then
-    python3 - "$CURRENT_LEGAL" "$PARENT_LEGAL" <<'PY'
-import re
-import sys
-
-def version_tuple(value):
-    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", value)
-    return tuple(map(int, match.groups())) if match else None
-
-current, previous = map(version_tuple, sys.argv[1:3])
-if current is not None and previous is not None and current < previous:
-    raise SystemExit(f"legal agreement version rollback: current {sys.argv[1]} < parent {sys.argv[2]}")
-PY
-  fi
+[[ "$PARENT_CODE" =~ ^[0-9]+$ ]] || fail "parent versionCode is missing or invalid; refusing to bypass rollback gate"
+[[ -n "$PARENT_NAME" ]] || fail "parent versionName is missing; refusing to bypass rollback gate"
+[[ -n "$PARENT_LEGAL" && -n "$CURRENT_LEGAL" ]] || fail "parent/current legal agreement version is missing; refusing to bypass rollback gate"
+if (( EXPECTED_VERSION_CODE < PARENT_CODE )); then
+  fail "versionCode rollback: current $EXPECTED_VERSION_CODE < parent $PARENT_CODE"
 fi
+
+python3 - "$EXPECTED_VERSION_NAME" "$PARENT_NAME" "$CURRENT_LEGAL" "$PARENT_LEGAL" <<'PY'
+import re
+import sys
+
+def parse_version(label, value):
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", value)
+    if not match:
+        raise SystemExit(f"rollback gate cannot parse {label}: {value!r}")
+    return tuple(map(int, match.groups()))
+
+current_app, parent_app, current_legal, parent_legal = [
+    parse_version(label, value)
+    for label, value in zip(
+        ("current versionName", "parent versionName", "current legal version", "parent legal version"),
+        sys.argv[1:5],
+    )
+]
+if current_app < parent_app:
+    raise SystemExit(f"versionName rollback: current {sys.argv[1]} < parent {sys.argv[2]}")
+if current_legal < parent_legal:
+    raise SystemExit(f"legal agreement version rollback: current {sys.argv[3]} < parent {sys.argv[4]}")
+PY
 
 echo "APK identity verified: package=$ACTUAL_APP_ID versionName=$ACTUAL_VERSION_NAME versionCode=$ACTUAL_VERSION_CODE legalVersion=$CURRENT_LEGAL launcher=FaarHomeActivity"
