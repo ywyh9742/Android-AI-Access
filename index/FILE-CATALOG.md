@@ -28,6 +28,10 @@
 | 查 APK 和构建追溯 | `insurance/`、`release/` |
 | 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
 
+### fixes
+
+- `fixes/0.2.9_TEST_TRACKING_2026-12-23.md` — 0.2.9 测试版本身份、0.2.8 实机故障、Run #24–#28 模拟器测试经过、Buildkite #658/#659 失败状态与后续验收台账。
+
 ### index
 
 - `index/WORKING-GUIDE.md` — 无历史上下文时的完整工作指南：解释系统工作方式、目录职责、代码入口、任务导航、构建验证、安全边界和重新进入工作流程。
