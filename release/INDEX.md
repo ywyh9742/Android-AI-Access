@@ -7,7 +7,7 @@
 | 应用版本 / Build（按 Build 编号排序） | APK 安装包与唯一下载入口 | 对应源码 | CI / 自动化 | 模拟器 / 实机 |
 |---|---|---|---|---|
 | Build #12（正式分类） | APK/Artifact 尚无可核验记录 | 未核实 | 未核实 | 未核实 |
-| Build #14 / app 0.2.1（维修测试） | APK 已在辅助仓库 Git 历史定位：`APK-Test-Warning` commit `844b1b0fd0c930c8492f7d498029f025559a9e33`，路径 [APK 原始文件](https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/844b1b0fd0c930c8492f7d498029f025559a9e33/apks/build-014-app-debug.apk)，67,610,240 bytes，Git blob SHA `fac69d3db2e66b161bf3410583a8c01c778f0562`；源码确认 versionName `0.2.1` / versionCode `3`，Launcher=`FaarControlCenterActivity`；尚未复制进主仓库 | [精确源码快照，100 个文件](source-code/repair-version/build-014/README.md)；commit `91086cbaa0dbc66c9d3554119e405058fc47f35e` | APK-Test-Warning 的 Build 014 run #7/#8 安装成功并进入法律页，随后均崩溃；logcat：`IllegalArgumentException: needs >= 2 number of colors`，发生于 `GradientDrawable` 绘制 | 模拟器崩溃原因已从原始日志恢复；APK SHA-256 仍待读取；包内版本由精确源码确认是 `0.2.1` / code `3`，仍待 APK 二进制独立复核 |
+| Build #14 / app 0.2.1（维修测试） | APK 已在辅助仓库 Git 历史定位：`APK-Test-Warning` commit `844b1b0fd0c930c8492f7d498029f025559a9e33`，路径 [APK 原始文件](https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/06fdfacca69b537311e00656f6bc5797ca7c5296/apks/build-014-app-debug.apk)，67,610,240 bytes，Git blob SHA `fac69d3db2e66b161bf3410583a8c01c778f0562`；源码确认 versionName `0.2.1` / versionCode `3`，Launcher=`FaarControlCenterActivity`；尚未复制进主仓库 | [精确源码快照，100 个文件](source-code/repair-version/build-014/README.md)；commit `91086cbaa0dbc66c9d3554119e405058fc47f35e` | APK-Test-Warning 的 Build 014 run #7/#8 安装成功并进入法律页，随后均崩溃；logcat：`IllegalArgumentException: needs >= 2 number of colors`，发生于 `GradientDrawable` 绘制 | 模拟器崩溃原因已从原始日志恢复；APK SHA-256 仍待读取；包内版本由精确源码确认是 `0.2.1` / code `3`，仍待 APK 二进制独立复核 |
 | Build #18（自动化测试） | 有 APK 构建记录（约 64.5 MB）；当前索引未恢复可用下载入口 | APK 源码 commit 未确认；不能把文档提交 `62d92e4` 当源码版本 | Passed，3m23s；SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f` | 未找到人工安装验收 |
 | Build #21（初始测试） | [仓库内 APK](../insurance/Build-021-app-debug.apk)；67,593,852 bytes；[Artifact 查询记录](initial-version/Build-021-app-debug.apk.link.json) | 仅有目录说明，未保存完整源码快照；精确来源 commit 未确认 | Artifact 唯一匹配，state=finished | 安装/启动结果未知 |
 | 0.2.3 / #138 | [唯一 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk) | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/d68e84831906c5933dd006dfeea279b74e01bfcc/development/android) | Release 正文记录 Build #138、SHA；设备验证待定 | 未找到明确实机结果 |
@@ -31,7 +31,7 @@
 
 ## 版本路线与分类
 
-- **测试版本：** `0.2.x`，用于日常修复、构建和验证。
+- **测试版本：** `0.0.x`，用于日常修复、构建和验证。
 - **正式版本：** `0.x.0`，内部验收稳定后确认；不自动由测试版本升级。
 - **实际发行版本：** `x.0.0`，仅用于真正对外发行。
 - **Build #12：** 用户确认属于正式版本路线，但应用语义版本号及 APK/Artifact 尚未恢复；Build 编号不能直接当作应用版本号。
