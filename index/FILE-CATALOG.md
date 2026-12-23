@@ -31,6 +31,7 @@
 ### fixes
 
 - `fixes/0.2.11_LEGAL_HANDOFF_ROUTING_2026-12-24.md` — 0.2.10 协议确认流程仍跳转旧控制中心的根因、0.2.11 修复与验证状态。
+- `fixes/0.2.12_LEGACY_UI_AND_LEGAL_CLEANUP_2026-12-24.md` — 旧控制中心退役、法律文档入口统一、版本身份防回退及验证记录。
 
 - `fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md` — 0.2.9 启动旧版原生控制界面的源码定位、0.2.10 Launcher 路由修正及待验收状态。
 - fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md — 0.2.9 启动旧版原生控制界面的源码定位、0.2.10 Launcher 路由修正及待验收状态。
@@ -126,7 +127,6 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt` — Android 无障碍服务与 UI 树读取/交互；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 应用外观主题配置；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — Application 级初始化；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 原生能力与授权控制中心；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 应用首页与工作区入口；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt` — 首次启动法律声明与同意界面；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FileIntakeReader.kt` — 用户文件导入和受控读取；所属主应用源码模块。
