@@ -38,3 +38,8 @@ See `INDEX.md` for navigation and `manifest.json` for machine-readable provenanc
 - 0.2.3 / Build #138 目前只列历史线索，不能视为 APK 与源码已完整入库。
 
 详细反馈与哈希见 [版本补档记录](../fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md)。
+
+
+## 0.2.9 测试进度
+
+Buildkite #679 已通过构建、单元测试和 Lint，版本身份为 0.2.9 / versionCode 5，来源提交 `b337962f417dd1c115a32fe83de14ff3830dd049`，APK SHA-256：`8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`。APK 仍在 Buildkite Artifact，尚未镜像入主仓库；因此暂不提供下载链接或标记为已归档。测试阶段只保留 APK 与测试记录，不制作源码快照。进度见 [0.2.9 测试追踪台账](../fixes/0.2.9_TEST_TRACKING_2026-12-23.md)。
