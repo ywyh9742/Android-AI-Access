@@ -96,7 +96,7 @@
 ## 0.2.10 测试版本归档
 
 - **唯一 APK 下载入口：** [Buildkite #790 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975)。
-- **应用版本：** 0.2.10 / versionCode 6；测试版本（0.2.x），不提升为 0.3.x 正式版本或 1.0.0 实际发行版本。
+- **历史 APK 内版本身份：** 0.2.10 / versionCode 6；这是历史测试产物，保留 APK 实际写入的版本号。现行测试版本路线为 `0.0.x`，正式版本为 `0.x.0`，实际发行版本为 `x.0.0`；历史 `0.2.x` 不追溯改名，也不据此改变现行编号规则。
 - **构建来源：** `test/0.2.10-test-build-001`，commit `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`；Buildkite #790 Passed（3m45s）。
 - **APK 摘要：** Buildkite Artifact 页面显示 `cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5`；64.5 MB，未本地重新计算摘要。
 - **精确源码：** [Android 工程](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android)；[源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip)。Android tree SHA `42221dd70378469ac17036b5a8343fdb0a2ae6be`，102 files。
