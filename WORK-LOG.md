@@ -6,7 +6,7 @@
 
 ## 最近记录
 
-- **2026-12-23｜校正并归并 0.2.9 测试故障记录** — 将 Run #24–#28 的详细事实统一放在 `fixes/0.2.9_TEST_TRACKING_2026-12-23.md`；补入 Run #28 原始 job log 结论：使用旧 Build 639，API 35 模拟器在点击授权后未保留归属应用的活动 MediaProjection 会话，测试按严格断言失败，Artifact `android-emulator-diagnostics-28`（ID `17637320375`）。技术修复说明改为引用该台账，避免重复维护时间线；未推断 Buildkite #658/#659 失败根因，因原始日志尚未取得。更新文件：上述两份 `fixes/` 文档；未新增文件、未改源码/CI、未执行新构建。提交：台账 `efcb675`、技术说明 `250a558`；本日志提交待回填。
+- **2026-12-23｜校正并归并 0.2.9 测试故障记录** — 将 Run #24–#28 的详细事实统一放在 `fixes/0.2.9_TEST_TRACKING_2026-12-23.md`；补入 Run #28 原始 job log 结论：使用旧 Build 639，API 35 模拟器在点击授权后未保留归属应用的活动 MediaProjection 会话，测试按严格断言失败，Artifact `android-emulator-diagnostics-28`（ID `17637320375`）。技术修复说明改为引用该台账，避免重复维护时间线；`index/IMPLEMENTATION_STATUS.md` 明确区分旧 APK 的失败结果与 0.2.9 待验证状态。未推断 Buildkite #658/#659 失败根因，因原始日志尚未取得。未新增文件、未改源码/CI、未执行新构建。提交：台账 `efcb675`、技术说明 `250a558`、实现状态 `eb7c7e0`；本日志提交待回填。
 
 
 - **2026-12-23｜建立 0.2.9 测试追踪分支与故障台账** — 创建 `test/0.2.9-test-build-001`，新增 `fixes/0.2.9_TEST_TRACKING_2026-12-23.md`，登记 0.2.8 Build 639 的 Redmi K80 / Android 16 实测故障、APK-Test-Warning Run #24–#28 的授权按钮识别/Python 缺少 sys/Run #27 假阳性经过，以及 Buildkite #658/#659 已确认失败但日志根因待查的状态；同步更新文件目录。0.2.9 APK 尚未构建，模拟器与实机复测均待执行。分支提交：`cf5fdb3`、`7c266ab`；本日志更新提交待回填。
