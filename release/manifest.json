@@ -172,6 +172,48 @@
       ],
       "classification": "test",
       "promotion_status": "awaiting-device-acceptance"
+    },
+    {
+      "id": "app-version-0.2.10",
+      "app_version": "0.2.10",
+      "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
+      "label": "测试版｜唯一归档 APK Build #790",
+      "builds": [
+        790
+      ],
+      "archive_status": "buildkite-artifact-canonical; exact-source-commit-and-tree-verified; device-acceptance-pending",
+      "files": [
+        {
+          "id": "app-0.2.10-build-790-apk",
+          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
+          "filename": "app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_as_reported": "64.5 MB",
+          "sha256": "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5",
+          "sha256_source": "Buildkite artifact listing; not independently recalculated",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 790,
+            "branch": "test/0.2.10-test-build-001",
+            "source_commit": "c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780",
+            "job_id": "01a2a4a1-3ebe-4399-a42b-49a13b7ada4a",
+            "artifact_id": "01a2a4a4-9a08-466b-8539-42171771e975"
+          },
+          "role": "0.2.10 唯一归档 APK 下载入口",
+          "derived_from": "Buildkite build #790",
+          "test_status": "ci-passed; device-test-pending",
+          "archive_status": "canonical-buildkite-artifact",
+          "app_version": "0.2.10",
+          "version_code": 6,
+          "source_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be",
+          "source_file_count": 102,
+          "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
+        }
+      ],
+      "classification": "test",
+      "promotion_status": "awaiting-device-acceptance"
     }
   ],
   "global_rules": {
