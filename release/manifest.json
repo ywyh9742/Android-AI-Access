@@ -142,30 +142,30 @@
     {
       "id": "app-version-0.2.2",
       "app_version": "0.2.2",
-      "path": "Buildkite Artifact #762",
-      "label": "测试版追溯｜Build #762 CI Passed，实机待验收",
+      "path": "Buildkite Artifact #776",
+      "label": "测试版｜0.2.2 唯一归档 APK Build #776",
       "builds": [
-        762
+        776
       ],
-      "archive_status": "buildkite-artifact-available; exact-source-commit-linked; device-test-pending",
+      "archive_status": "buildkite-artifact-available; exact-source-tree-verified; device-test-pending",
       "files": [
         {
-          "id": "app-0.2.2-build-762-apk",
-          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a",
+          "id": "app-0.2.2-build-776-apk",
+          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430",
           "filename": "app-debug.apk",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
           "size_as_reported": "64.5 MB",
-          "sha256": "15b0917422444fc617f45cdac61ad7e7883c1c7eac7dafba2e25b75483bb570f",
+          "sha256": "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7",
           "source": {
             "platform": "Buildkite",
             "pipeline": "android-ai-access",
-            "build_number": 762,
+            "build_number": 776,
             "branch": "main",
-            "source_commit": "446069d65c88660f428c93d6988629d33c8579b5"
+            "source_commit": "25576dac3fa333d4cabef6b5189ed5825409004e"
           },
-          "role": "Build #762 对应 APK 下载入口",
-          "derived_from": "Buildkite build #762",
+          "role": "0.2.2 当前唯一归档 APK 下载入口",
+          "derived_from": "Buildkite build #776",
           "test_status": "ci-passed; device-test-pending",
           "archive_status": "buildkite-artifact"
         }
@@ -366,6 +366,21 @@
         "index/FILE-CATALOG.md"
       ],
       "status": "archived"
+    },
+    {
+      "id": "doc-build-776-archive",
+      "path": "fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md",
+      "filename": "0.2.2_BUILD_776_ARCHIVE_2026-12-24.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "Buildkite #776 APK 与精确源码追溯记录",
+      "parent": "fixes/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json",
+        "index/FILE-CATALOG.md"
+      ],
+      "status": "archived"
     }
   ],
   "verification_summary": {
@@ -445,6 +460,20 @@
       "notes": "Buildkite #762 page identifies triggering commit 446069d65c88660f428c93d6988629d33c8579b5. Its parent is 7b5a0d0eb52de43d0966ffea134ecf5612795b91 (Manifest theme fix); the triggering commit itself changes only WORK-LOG.md. Recursive comparison confirms all 102 development/android file paths and blob SHAs are identical between those two commits. The preceding 2c17232 commit differs from 7b5a0d0 only in AndroidManifest.xml, where the invalid theme reference was corrected to @style/Theme.FAAR. Therefore the exact source tree built by #762 includes the fix.",
       "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
       "file_count": 102
+    },
+    {
+      "id": "app-0.2.2-build-776-source",
+      "path": "GitHub commit/archive ZIP",
+      "build_number": 776,
+      "app_version": "0.2.2",
+      "variant": "test-version",
+      "status": "verified-exact-android-git-tree",
+      "source_commit": "25576dac3fa333d4cabef6b5189ed5825409004e",
+      "source_url": "https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android",
+      "source_zip_url": "https://github.com/ywyh9742/Android-AI-Access/archive/25576dac3fa333d4cabef6b5189ed5825409004e.zip",
+      "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
+      "file_count": 102,
+      "notes": "Buildkite #776 触发提交。该提交只改 release/manifest.json；development/android 子树 SHA a27117aa9af00ccc44f35b40311b0e5c30e415df，与 Build #762 已核验的 102 文件源码树一致。"
     }
   ],
   "historical_build_records": [
@@ -612,6 +641,38 @@
       "notes": "Buildkite #762 was triggered from exact commit 446069d65c88660f428c93d6988629d33c8579b5. Parent commit 7b5a0d0 contains the Manifest theme fix; 446069d only changes WORK-LOG.md. Recursive Git tree comparison confirms all 102 development/android paths and blob SHAs are identical between 7b5a0d0 and 446069d, with Android subtree SHA a27117aa9af00ccc44f35b40311b0e5c30e415df. Compared with failed-build commit 2c17232, the only Android source change is AndroidManifest.xml theme reference corrected to @style/Theme.FAAR. Thus the recorded source is the exact Android tree used by #762, not a nearby/current source guess. CI success is not device acceptance.",
       "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
       "source_file_count": 102
+    },
+    {
+      "id": "buildkite-0.2.2-build-776-ci",
+      "platform": "Buildkite",
+      "pipeline": "android-ai-access",
+      "build_number": 776,
+      "app_version": "0.2.2",
+      "version_code": 4,
+      "status": "ci-passed-device-test-pending",
+      "source_branch": "main",
+      "source_commit": "25576dac3fa333d4cabef6b5189ed5825409004e",
+      "artifact": {
+        "type": "debug-apk",
+        "filename": "app-debug.apk",
+        "size_as_reported": "64.5 MB",
+        "sha256": "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7",
+        "url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430"
+      },
+      "verification": {
+        "build_status": "passed",
+        "ci_duration": "3m41s",
+        "python_bridge_tests": "passed",
+        "android_unit_tests": "passed",
+        "lint": "passed",
+        "debug_apk_assembly": "passed",
+        "device_test": "pending-user-validation",
+        "source_commit_matches_buildkite_page": true,
+        "android_tree_sha_verified": true,
+        "android_tree_file_count": 102,
+        "android_tree_matches_build_762_source_tree": true
+      },
+      "notes": "Buildkite #776 页面显示触发提交为 25576dac3fa333d4cabef6b5189ed5825409004e。该提交仅修改 release/manifest.json；递归 Git tree 核验 development/android 子树 SHA 为 a27117aa9af00ccc44f35b40311b0e5c30e415df，共 102 个文件，与 Build #762 已核验源码树一致。Artifact SHA-256 为 Buildkite 页面显示值，未本地重新下载复算。Build #776 取代 #762 成为 0.2.2 唯一归档下载入口；#762 保留历史记录。CI 成功不代表实机验收。"
     }
   ],
   "version_classification": [
