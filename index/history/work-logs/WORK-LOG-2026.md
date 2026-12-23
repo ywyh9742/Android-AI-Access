@@ -43,3 +43,5 @@
 - **2026-12-24｜更正版本号路线并校正 Build #14 原始提交** — 按用户最新确认，测试版本规则统一为 `0.0.x`，正式版本 `0.x.0`，实际发行版本 `x.0.0`；历史 APK 包内 `0.2.x` versionName 保留原始事实，不追溯改写。另从 APK-Test-Warning Git 历史确认 Build #14 APK 实际上传提交为 `06fdfacca69b537311e00656f6bc5797ca7c5296`，之后在 `fbda903414eb27a464c5809d1ab73c64f204e057` 被移除；已修正原始文件直链及 manifest，文件二进制尚未镜像进主仓库。
 
 - **2026-12-24｜建立历史 APK 自动恢复通道** — 在独立分支 `recovery/restore-missing-apk-archives-2026-12-24` 增加一次性 Buildkite 恢复步骤：从同一 pipeline 取回 #679、#776、#790、#825 并校验 Buildkite SHA-256；从 APK-Test-Warning 不可变 Git 历史取回 #14 并校验 Git blob SHA/文件大小；仅将 #825 放入未分配目录，其余按历史 Build 归档。该分支的 Buildkite Android 编译步骤被条件跳过；恢复脚本只在恢复分支执行，并使用已有 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` 推送二进制到 main。尚未确认 Buildkite 是否已自动触发/恢复成功；失败时会上传已取回 APK 作为 Buildkite Artifact 备用。没有创建 Release/Tag。
+
+- **2026-12-24｜完成发行索引入口去重与排序标注** — 将版本台账表头明确标注按 Build 编号排序，方便按构建时间离线查阅。验证：主表排序与三条版本路线说明一致；未改运行代码、未删除任何历史文件或产物、未触发构建。提交：`e96edc715761c339b7f8d41bc1331b73c9f19a35`。
