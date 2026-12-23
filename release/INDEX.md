@@ -82,3 +82,8 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 - **精确源码：** [Android 工程](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android)；[源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip)。Android tree SHA `42221dd70378469ac17036b5a8343fdb0a2ae6be`，102 files。
 - **版本/入口核对：** Gradle 为 0.2.10 / versionCode 6；Manifest Launcher 为 `FaarHomeActivity`，旧控制中心为内部 Activity。
 - **验收状态：** CI 通过；手机实机待测。完整证据见[Build #790 归档记录](../fixes/0.2.10_BUILD_790_ARCHIVE_2026-12-24.md)。
+
+
+### 0.2.10 Build #790 状态更正（2026-12-24）
+
+用户实机安装后仍进入旧版控制中心，故该包 **UI 实机验收失败**。Buildkite CI Passed 仅代表自动化任务成功，不能代表 UI 修复正确。APK 与精确源码记录保留为历史追溯，不再作为修复成功包交付。根因是协议页 `FaarLegalActivity` 的确认按钮仍跳转 `FaarControlCenterActivity`，后续修复版本为 0.2.11。
