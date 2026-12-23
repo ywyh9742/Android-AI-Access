@@ -59,3 +59,8 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 - 目标：修正 0.2.9 启动时进入旧版原生控制界面的路由回退；将 Launcher 指向 FaarHomeActivity，保留 FaarControlCenterActivity 作为内部页面。
 - 状态：源码修改已写入测试分支；CI、APK 安装及实机 UI 验收待执行。该版本目前不是正式版本或实际发行版本。
 - 详细记录：[0.2.10 UI 启动入口回退修复](../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md)。
+
+
+## 0.2.10 Build #790 验收状态更正
+
+Buildkite #790 虽然 CI Passed，但用户安装后仍进入旧版控制中心，故 **UI 实机验收失败**，不得作为修复成功包交付。历史 APK 与源码追溯保留，不删除、不冒充通过。后续修复版本为 0.2.11，分支 `test/0.2.11-test-build-001`，协议确认流程改为进入 `FaarHomeActivity`；Buildkite 与实机复验待完成。详见 [根因与修复记录](../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md)。
