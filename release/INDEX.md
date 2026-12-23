@@ -71,3 +71,14 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 
 - 2026-12-24 曾误将 main 分支 Build #776（应用版本 0.2.2，旧 Launcher）交给用户作为新版 UI 修复包；该包不是 0.2.10。事故原因、证据和永久交付门禁见[事故记录](../fixes/2026-12-24_APK-WRONG-BUILD-INCIDENT.md)。
 - **强制规则：** 每次给出 APK 下载链接前，必须核对目标应用版本、Build 分支、完整 commit SHA、APK 内版本号、关键 Manifest 启动入口和 Artifact 来源一致。任何一项不符或未知都不得交付。#776 只保留为 0.2.2 历史归档，不得再用于 0.2.10 验收。
+
+
+## 0.2.10 测试版本归档
+
+- **唯一 APK 下载入口：** [Buildkite #790 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975)。
+- **应用版本：** 0.2.10 / versionCode 6；测试版本（0.2.x），不提升为 0.3.x 正式版本或 1.0.0 实际发行版本。
+- **构建来源：** `test/0.2.10-test-build-001`，commit `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`；Buildkite #790 Passed（3m45s）。
+- **APK 摘要：** Buildkite Artifact 页面显示 `cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5`；64.5 MB，未本地重新计算摘要。
+- **精确源码：** [Android 工程](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android)；[源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip)。Android tree SHA `42221dd70378469ac17036b5a8343fdb0a2ae6be`，102 files。
+- **版本/入口核对：** Gradle 为 0.2.10 / versionCode 6；Manifest Launcher 为 `FaarHomeActivity`，旧控制中心为内部 Activity。
+- **验收状态：** CI 通过；手机实机待测。完整证据见[Build #790 归档记录](../fixes/0.2.10_BUILD_790_ARCHIVE_2026-12-24.md)。
