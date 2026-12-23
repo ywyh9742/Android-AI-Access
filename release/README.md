@@ -29,3 +29,18 @@ Buildkite #18 passed in 3m23s. Its triggering commit `62d92e4` documents the Bui
 - Build #14 repair source: `source-code/repair-version/build-014/` — 100 Android project files from commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
 
 See `INDEX.md` for navigation and `manifest.json` for machine-readable provenance.
+
+
+## Three independent version tracks
+
+| Track | Numbering | Meaning |
+|---|---|---|
+| Test | 0.2.x | Frequent development, repair and verification builds. |
+| Official | 0.3.x | Internally accepted stable versions; not necessarily public. |
+| Actual public release | Starts independently at 1.0.0 | Only versions explicitly selected and approved for external distribution. |
+
+Passing CI does not promote a test build to official status; official status does not publish it. The tracks are recorded separately.
+
+## 0.2.10 test build
+
+Branch: test/0.2.10-test-build-001; app version 0.2.10 / versionCode 6. This build corrects the launcher route that previously opened the legacy native control center instead of FaarHomeActivity. CI, installation and on-device UI verification are pending. See ../fixes/0.2.10_UI_LAUNCHER_REGRESSION_2026-12-24.md.
