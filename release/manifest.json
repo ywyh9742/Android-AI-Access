@@ -959,7 +959,10 @@
         "path": "apks/build-014-app-debug.apk",
         "size_bytes": 67610240,
         "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
-        "sha256": "not-yet-computed"
+        "sha256": "not-yet-computed",
+        "version_name_from_source": "0.2.1",
+        "version_code_from_source": 3,
+        "launcher_activity_from_source": "dev.feiyu.faar.FaarControlCenterActivity"
       },
       "verification": {
         "emulator_install": "success",
@@ -975,7 +978,10 @@
         "diagnostics_artifacts": [
           17436260663,
           17438010987
-        ]
+        ],
+        "apk_version_name": "0.2.1 (source verified; binary not independently inspected)",
+        "apk_version_code": 3,
+        "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity (source verified; binary not independently inspected)"
       },
       "notes": "The APK binary was found in the APK-Test-Warning repository Git tree at the recorded commit. Two retained emulator diagnostics show successful install and launch into FaarLegalActivity, followed by the same GradientDrawable crash. Binary bytes have not yet been mirrored into Android-AI-Access; APK SHA-256 and embedded versionName/versionCode remain unverified."
     }
