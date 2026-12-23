@@ -57,3 +57,16 @@ Do not delete historical releases or artifacts while selecting a canonical APK u
 ## 操作流程入口
 
 每次 Buildkite APK 的获取、校验、GitHub Release 发布、失败重跑与仓库索引更新，必须遵循 [Android 构建与 APK 归档流程](../development/android/BUILDING.md#apk-archive-workflow-required-for-every-testrelease-build)。当前 `config/.buildkite/pipeline.yml` 已加入成功构建后的 GitHub Release 自动发布：上传 APK、SHA256SUMS、BUILD-INFO.txt；依赖 Buildkite secret `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`。发布成功仍需独立核验下载字节与索引，不能把上传动作等同于完整归档。
+
+
+## Completeness of historical archive searches
+
+An absent row in `release/INDEX.md` is an index defect until the other evidence sources have been checked. Before declaring an APK, source snapshot, build, or test record missing, inspect all of:
+
+1. The complete recursive Git tree for the default branch (confirm `truncated=false`).
+2. `release/manifest.json`, `release/INDEX.md`, `release/README.md`, source archive navigation, and `insurance/`.
+3. Every page of the GitHub Releases API for the repository, including release body, tag, assets, and download URLs.
+4. Buildkite build metadata/artifacts where accessible.
+5. Version-specific records under `fixes/` and `WORK-LOG.md`, plus exact source commits and branches.
+
+Record the search scope and evidence. Distinguish “not indexed”, “not present in the current Git tree”, “not present in GitHub Releases”, “Buildkite artifact link unavailable”, and “no source commit recovered”. Never collapse these into a generic “not found”. Do not claim emulator or physical-device acceptance from CI or a Release description alone.
