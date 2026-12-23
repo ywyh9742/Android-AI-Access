@@ -58,6 +58,17 @@ class AiChatActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (getSharedPreferences("faar_legal", MODE_PRIVATE)
+                .getString("accepted_version", "") != FaarLegalActivity.AGREEMENT_VERSION) {
+            // This Activity is exported for Android share intents. Preserve the
+            // incoming payload while routing first-time users through the same
+            // canonical terms/privacy gate as the launcher.
+            startActivity(Intent(this, FaarLegalActivity::class.java)
+                .putExtra("return_to_ai_chat", true)
+                .putExtra("pending_share_intent", intent))
+            finish()
+            return
+        }
         applyPalette()
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
