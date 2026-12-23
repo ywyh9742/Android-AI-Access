@@ -56,4 +56,4 @@ Do not delete historical releases or artifacts while selecting a canonical APK u
 
 ## 操作流程入口
 
-每次 Buildkite APK 的获取、校验、GitHub Release 发布、失败重跑与仓库索引更新，必须遵循 [Android 构建与 APK 归档流程](../development/android/BUILDING.md#apk-archive-workflow-required-for-every-testrelease-build)。当前 pipeline 只上传 Buildkite Artifacts，未实现 GitHub Release 自动镜像；未经端到端验证不得声称自动归档。
+每次 Buildkite APK 的获取、校验、GitHub Release 发布、失败重跑与仓库索引更新，必须遵循 [Android 构建与 APK 归档流程](../development/android/BUILDING.md#apk-archive-workflow-required-for-every-testrelease-build)。当前 `config/.buildkite/pipeline.yml` 已加入成功构建后的 GitHub Release 自动发布：上传 APK、SHA256SUMS、BUILD-INFO.txt；依赖 Buildkite secret `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`。发布成功仍需独立核验下载字节与索引，不能把上传动作等同于完整归档。
