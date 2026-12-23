@@ -22,7 +22,7 @@
 | 0.2.2 | [唯一 APK](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430) | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android) | Passed，3m41s；versionCode 4 | 历史错发事故中确认旧控制中心；仅作 0.2.2 历史包 |
 | 0.2.10 | [历史 APK Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975) | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android) | Passed；versionName 0.2.10 / code 6 | 实机进入旧界面，UI 验收失败；不作修复交付 |
 | 0.2.11 | 尚无已确认 canonical APK | 分支 HEAD `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`；Gradle `versionName=0.2.11`、`versionCode=7`；Manifest Launcher=`FaarHomeActivity`；同意后启动首页 | 源码侧 CI 记录曾为 Passed；历史 APK 归属未确认 | 源码修复路径已核实；APK 内身份未知；首次同意/升级冷启动实机验收待测 |
-| 0.2.12 | 分支已存在，尚无可确认 APK | `test/0.2.12-test-build-001` HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`；Gradle `versionName=0.2.12`、`versionCode=8`；Manifest Launcher=`FaarHomeActivity` | 未发现可归属该版本的独立 Build 证据；尚无可确认 APK，不得误归入 | 待测 |
+| 0.2.12 | 分支已存在，尚无可确认 APK | `test/0.2.12-test-build-001` HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`；Gradle `versionName=0.2.12`、`versionCode=8`；Manifest Launcher=`FaarHomeActivity` | 未发现可归属该版本的独立 Build 证据；尚无可确认 APK | 待测 |
 
 **检索完整性说明：** 本次已检查 main 分支递归 Git tree（593 项，未截断）、Release API（49 个 Release 条目）及对应 Release 正文/Assets。此前把 0.2.3–0.2.6 写成“未找到”是检索范围错误：APK 实际存在于 GitHub Releases，且 Release 正文包含 Build、commit、分支和 SHA。今后索引缺项不再等同于文件不存在。
 
@@ -121,7 +121,7 @@
 | Build #14 | 精确源码快照 100 文件；APK 已定位于辅助仓库 Git 历史：commit `06fdfacca69b537311e00656f6bc5797ca7c5296`，路径 `apks/build-014-app-debug.apk`，67,610,240 bytes，Git blob SHA `fac69d3db2e66b161bf3410583a8c01c778f0562`；两次模拟器日志确认 GradientDrawable 颜色数不足导致崩溃 | APK 尚未镜像进主仓库；APK SHA-256 待读取；源码已确认 versionName `0.2.1` / versionCode `3`、Launcher `FaarControlCenterActivity`，待 APK 二进制独立复核 |
 | Build #18 | CI Passed 3m23s；APK SHA-256 `70f00c813c08ab25d4434fdbb7689772e9398f19b2a18f9554b5d6c19244a87f`；测试命令见本索引历史记录 | APK 二进制/Artifact 下载地址、准确源码 commit/tree、人工安装与实机结果 |
 | Build #21 | APK 在 `insurance/Build-021-app-debug.apk`，67,593,852 bytes；SHA-256 `fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb`；完整性清单及 Artifact 查询 JSON 在仓库 | 对应源码 commit/tree、包内 versionName/versionCode、安装启动结果 |
-| 0.2.11 | 分支源码已确认 versionName `0.2.11` / code `7`、Launcher `FaarHomeActivity`、同意后转首页；#814 CI 状态记录 | #825 APK 内版本身份及其与实际构建源码的对应关系；真实设备验收 |
+| 0.2.11 | 分支源码已确认 versionName `0.2.11` / code `7`、Launcher `FaarHomeActivity`、同意后转首页；源码侧 CI 记录待独立确认 | APK 归属及真实设备验收待核实 |
 | 0.2.12 | 分支 HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`；versionName `0.2.12` / code `8`；Launcher `FaarHomeActivity` | 独立 Buildkite 构建/Artifact、APK 校验值和测试结果 |
 
 **边界：**“当前仓库没有记录”不等于历史上从未存在。若证据仅存于 Buildkite 远端 Artifact、已删除分支或用户设备，必须先把原始证据取回并校验后才能补录；不能把分支源码推断成某个 APK 的构建来源。当前未恢复项目已明确列出，不再笼统写“未找到”。
