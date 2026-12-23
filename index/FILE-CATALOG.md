@@ -198,6 +198,7 @@
 - `experiments/RESEARCH_TOOL_DIFFERENTIATORS.md` — 研究工具能力差异与定位分析。
 
 ### fixes
+- `fixes/0.2.10_BUILD_790_ARCHIVE_2026-12-24.md` — 0.2.10 Buildkite #790 APK、版本身份、Artifact 摘要、精确源码树与实机待验收记录。
 
 - `fixes/ENGINEERING_AUDIT_2026-12-17.md` — 2026-12-17 工程审计记录。
 - `fixes/ENGINEERING_AUDIT_2026-12-18.md` — 2026-12-18 工程审计记录。
