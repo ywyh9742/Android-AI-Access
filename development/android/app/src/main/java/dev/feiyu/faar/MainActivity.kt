@@ -85,18 +85,18 @@ class MainActivity:Activity() {
    val startupError=ProjectionService.lastStartupError
    when {
     startupError!=null -> {
-     statusText.text="屏幕采集启动失败："+startupError
      refreshStatus()
+     statusText.text="屏幕采集启动失败："+startupError
     }
     ProjectionService.isRunning && ProjectionService.frameSnapshotAvailable -> {
-     statusText.text="屏幕采集运行中 · 画面解码器已就绪"
      refreshStatus()
+     statusText.text="屏幕采集运行中 · 画面解码器已就绪"
     }
     SystemClock.uptimeMillis()>=captureStartupDeadline -> {
+     refreshStatus()
      statusText.text=if(ProjectionService.isRunning)
       "屏幕视频服务已启动，但画面解码器未就绪；请停止后重试，并检查诊断日志。"
      else "屏幕采集服务未能在 15 秒内启动；请检查诊断日志后重试。"
-     refreshStatus()
     }
     else -> mainHandler.postDelayed(this,300)
    }
