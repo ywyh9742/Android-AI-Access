@@ -404,3 +404,8 @@
 ### 2026-12-24｜Buildkite #762 源码一致性复核
 
 - `fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md` — 补充 Build #762 的提交父子关系、Android 子树 SHA `a27117aa9af00ccc44f35b40311b0e5c30e415df`、102 个文件的逐文件 blob 一致性核验，以及 Manifest 修复前后差异。
+
+
+### 2026-12-24｜Buildkite #776 归档
+
+- `fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md` — 0.2.2 Build #776 APK 下载入口、Artifact 摘要、精确源码 commit/tree 和 CI/实机验收状态。
