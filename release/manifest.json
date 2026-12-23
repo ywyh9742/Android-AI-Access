@@ -66,7 +66,7 @@
       "id": "app-version-0.2.7",
       "app_version": "0.2.7",
       "path": "GitHub Release v0.2.7-test-build-627",
-      "label": "测试版｜唯一归档 APK Build #627",
+      "label": "测试版｜唯一归档 APK",
       "builds": [
         627
       ],
@@ -100,7 +100,7 @@
       "id": "app-version-0.2.8",
       "app_version": "0.2.8",
       "path": "GitHub Release v0.2.8-test-build-644",
-      "label": "测试版｜唯一归档 APK Build #644",
+      "label": "测试版｜唯一归档 APK",
       "builds": [
         644
       ],
@@ -143,7 +143,7 @@
       "id": "app-version-0.2.2",
       "app_version": "0.2.2",
       "path": "Buildkite Artifact #776",
-      "label": "测试版｜0.2.2 唯一归档 APK Build #776",
+      "label": "测试版｜0.2.2 唯一归档 APK",
       "builds": [
         776
       ],
@@ -219,7 +219,7 @@
     {
       "id": "app-version-0.2.3",
       "path": "GitHub Release v0.2.3-test",
-      "label": "测试版｜唯一归档 APK Build #138",
+      "label": "测试版｜唯一归档 APK",
       "builds": [
         138
       ],
@@ -245,7 +245,7 @@
     {
       "id": "app-version-0.2.4",
       "path": "GitHub Release v0.2.4-test",
-      "label": "测试版｜唯一归档 APK Build #166",
+      "label": "测试版｜唯一归档 APK",
       "builds": [
         166
       ],
@@ -271,7 +271,7 @@
     {
       "id": "app-version-0.2.5",
       "path": "GitHub Release v0.2.5-test-build-404",
-      "label": "测试版｜唯一归档 APK Build #404",
+      "label": "测试版｜唯一归档 APK",
       "builds": [
         404
       ],
@@ -297,7 +297,7 @@
     {
       "id": "app-version-0.2.6",
       "path": "GitHub Release v0.2.6-test-build-444",
-      "label": "测试版｜唯一归档 APK Build #444",
+      "label": "测试版｜唯一归档 APK",
       "builds": [
         444
       ],
