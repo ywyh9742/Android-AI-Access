@@ -41,3 +41,7 @@ The single canonical APK download per app version is listed in [release index](.
 - [Android 工程源码浏览](https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android)
 - [完整仓库源码 ZIP 下载](https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip)
 - APK：[Buildkite #762 Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a)。源码按 commit 固定，不复制一份与 Git 重复的快照。
+
+## 0.2.10 / Buildkite #790 source
+
+The exact source revision is `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780` on `test/0.2.10-test-build-001`. The Android project tree SHA is `42221dd70378469ac17036b5a8343fdb0a2ae6be` (102 files; recursive tree not truncated). [Browse Android source](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android) · [Download repository ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780.zip). This immutable Git commit is the source archive; no duplicate source copy is created.
