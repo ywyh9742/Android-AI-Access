@@ -4,7 +4,7 @@ This directory stores immutable Android project source snapshots corresponding t
 
 ## Layout
 
-- `initial-version/build-021/` — Build #21 initial-build test candidate. **Pending**: exact Buildkite source commit has not been verified; do not substitute the current development tree. Build #21 remains in the test track until the user completes on-device acceptance.
+- `initial-version/build-021/` — Build #21 lookup/description folder only; it contains a README, not an Android source snapshot. The APK binary is present at `insurance/Build-021-app-debug.apk` (67,593,852 bytes), with its Artifact lookup JSON at `release/initial-version/Build-021-app-debug.apk.link.json` and integrity manifest at `insurance/Build-021-manifest.json`. Exact source commit remains unverified; do not substitute the current development tree.
 - `repair-version/build-014/` — Build #14 repair source. **Archived**: 100 Android project files copied blob-for-blob from source commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
 
 ## Version classification
