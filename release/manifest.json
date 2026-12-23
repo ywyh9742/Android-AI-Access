@@ -129,6 +129,15 @@
       ],
       "classification": "test",
       "promotion_status": "awaiting-device-acceptance"
+    },
+    {
+      "id": "app-version-0.2.9",
+      "path": "Buildkite Artifact #679 (pending APK archive)",
+      "label": "测试版｜0.2.9 CI 已通过，APK 待归档",
+      "builds": [
+        679
+      ],
+      "archive_status": "buildkite-artifact-only; canonical-apk-not-yet-archived"
     }
   ],
   "global_rules": {
@@ -286,6 +295,21 @@
       "extension": ".md",
       "media_type": "text/markdown",
       "role": "版本实机反馈与归档状态台账",
+      "parent": "fixes/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json",
+        "index/FILE-CATALOG.md"
+      ],
+      "status": "archived"
+    },
+    {
+      "id": "doc-version-0.2.9-test-tracking-2026-12-23",
+      "path": "fixes/0.2.9_TEST_TRACKING_2026-12-23.md",
+      "filename": "0.2.9_TEST_TRACKING_2026-12-23.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "0.2.9 Buildkite、APK 归档与模拟器/实机测试进度台账",
       "parent": "fixes/",
       "indexed_by": [
         "release/INDEX.md",
@@ -453,6 +477,44 @@
         "device_test": "details-not-recovered"
       },
       "notes": "Historical paths were recorded in earlier archive notes, but current main does not contain verified APK/source copies or exact hashes/source commit. History-only; not a complete archive."
+    },
+    {
+      "id": "buildkite-0.2.9-build-679-ci",
+      "platform": "Buildkite",
+      "pipeline": "android-ai-access",
+      "build_number": 679,
+      "app_version": "0.2.9",
+      "version_code": 5,
+      "status": "ci-passed-apk-archive-pending",
+      "source_branch": "test/0.2.9-test-build-001",
+      "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
+      "artifact": {
+        "type": "debug-apk",
+        "original_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
+        "size_as_reported": "约 64.5 MB；精确字节数待原始 Artifact 下载后复核",
+        "sha256": "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669",
+        "artifact_count": 31,
+        "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/679/summary",
+        "included_files": [
+          "app-debug.apk",
+          "SHA256SUMS",
+          "BUILD-INFO.txt",
+          "Android test and lint reports"
+        ]
+      },
+      "verification": {
+        "build_status": "passed",
+        "python_bridge_unittest": "passed",
+        "android_unit_tests": "passed",
+        "lint": "passed",
+        "debug_apk_assembly": "passed",
+        "artifact_sha256_recorded": true,
+        "independent_apk_sha256_recalculation": "pending",
+        "main_repository_apk_archive": "pending",
+        "api_35_emulator_test": "pending",
+        "physical_device_test": "pending"
+      },
+      "notes": "Buildkite CI passed. APK remains only in the Buildkite Artifact store and is not yet mirrored to the main repository. No source snapshot is created for this test version by maintainer instruction; exact source branch and commit are recorded for traceability. APK-Test-Warning Run #28 tested 0.2.8 Build #639, not this 0.2.9 build."
     }
   ],
   "version_classification": [
@@ -516,6 +578,18 @@
       "label": "历史记录（不完整）",
       "status": "historical-record-incomplete",
       "notes": "仅保留历史 APK/源码路径线索；当前 main 未核实文件、哈希和来源提交，不标记为完整归档。"
+    },
+    {
+      "app_version": "0.2.9",
+      "build_number": 679,
+      "track": "test",
+      "label": "0.2.9 测试候选",
+      "status": "ci-passed-apk-archive-pending",
+      "source_branch": "test/0.2.9-test-build-001",
+      "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
+      "apk_sha256": "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669",
+      "device_record": "fixes/0.2.9_TEST_TRACKING_2026-12-23.md",
+      "notes": "Buildkite #679 Passed；APK 尚未归档到主仓库。测试阶段只保存 APK 和测试记录，不制作源码快照。模拟器与实机测试待完成。"
     }
   ]
 }
