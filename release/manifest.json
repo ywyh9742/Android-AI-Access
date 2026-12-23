@@ -138,6 +138,40 @@
         679
       ],
       "archive_status": "buildkite-artifact-only; canonical-apk-not-yet-archived"
+    },
+    {
+      "id": "app-version-0.2.2",
+      "app_version": "0.2.2",
+      "path": "Buildkite Artifact #762",
+      "label": "测试版追溯｜Build #762 CI Passed，实机待验收",
+      "builds": [
+        762
+      ],
+      "archive_status": "buildkite-artifact-available; exact-source-commit-linked; device-test-pending",
+      "files": [
+        {
+          "id": "app-0.2.2-build-762-apk",
+          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a",
+          "filename": "app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_as_reported": "64.5 MB",
+          "sha256": "15b0917422444fc617f45cdac61ad7e7883c1c7eac7dafba2e25b75483bb570f",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 762,
+            "branch": "main",
+            "source_commit": "446069d65c88660f428c93d6988629d33c8579b5"
+          },
+          "role": "Build #762 对应 APK 下载入口",
+          "derived_from": "Buildkite build #762",
+          "test_status": "ci-passed; device-test-pending",
+          "archive_status": "buildkite-artifact"
+        }
+      ],
+      "classification": "test",
+      "promotion_status": "awaiting-device-acceptance"
     }
   ],
   "global_rules": {
@@ -317,6 +351,21 @@
         "index/FILE-CATALOG.md"
       ],
       "status": "archived"
+    },
+    {
+      "id": "doc-build-762-archive",
+      "path": "fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md",
+      "filename": "0.2.2_BUILD_762_ARCHIVE_2026-12-24.md",
+      "extension": ".md",
+      "media_type": "text/markdown",
+      "role": "Buildkite #762 APK 与源码追溯记录",
+      "parent": "fixes/",
+      "indexed_by": [
+        "release/INDEX.md",
+        "release/manifest.json",
+        "index/FILE-CATALOG.md"
+      ],
+      "status": "archived"
     }
   ],
   "verification_summary": {
@@ -382,6 +431,18 @@
         639
       ],
       "notes": "Exact Android tree referenced by Build #644; identical to Build #639, so one source snapshot is shared."
+    },
+    {
+      "id": "app-0.2.2-build-762-source",
+      "path": "GitHub commit/archive ZIP",
+      "build_number": 762,
+      "app_version": "0.2.2",
+      "variant": "test-version",
+      "status": "exact-git-commit-reference",
+      "source_commit": "446069d65c88660f428c93d6988629d33c8579b5",
+      "source_url": "https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android",
+      "source_zip_url": "https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip",
+      "notes": "Buildkite #762 source commit; Gradle versionName 0.2.2 and versionCode 4 verified at this commit. Exact source is referenced by commit rather than duplicated as a local snapshot."
     }
   ],
   "historical_build_records": [
@@ -515,6 +576,34 @@
         "physical_device_test": "pending"
       },
       "notes": "Buildkite CI passed. APK remains only in the Buildkite Artifact store and is not yet mirrored to the main repository. No source snapshot is created for this test version by maintainer instruction; exact source branch and commit are recorded for traceability. APK-Test-Warning Run #28 tested 0.2.8 Build #639, not this 0.2.9 build."
+    },
+    {
+      "id": "buildkite-0.2.2-build-762-ci",
+      "platform": "Buildkite",
+      "pipeline": "android-ai-access",
+      "build_number": 762,
+      "app_version": "0.2.2",
+      "version_code": 4,
+      "status": "ci-passed-device-test-pending",
+      "source_branch": "main",
+      "source_commit": "446069d65c88660f428c93d6988629d33c8579b5",
+      "artifact": {
+        "type": "debug-apk",
+        "filename": "app-debug.apk",
+        "size_as_reported": "64.5 MB",
+        "sha256": "15b0917422444fc617f45cdac61ad7e7883c1c7eac7dafba2e25b75483bb570f",
+        "url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a"
+      },
+      "verification": {
+        "build_status": "passed",
+        "ci_duration": "3m41s",
+        "python_bridge_tests": "passed",
+        "android_unit_tests": "passed",
+        "lint": "passed",
+        "debug_apk_assembly": "passed",
+        "device_test": "pending-user-validation"
+      },
+      "notes": "Build #762 revalidated the Manifest theme resource fix after Build #744 failed to resolve @style/Theme.Android AI Access. APK download and exact source commit/ZIP are recorded in fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md. CI success is not device acceptance."
     }
   ],
   "version_classification": [
