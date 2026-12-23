@@ -6,6 +6,8 @@
 
 ## 最近记录
 
+- **2026-12-23｜修正 0.2.8 实机记录措辞** — 根据用户校正，将 Build #639 的结果准确改为“点击屏幕检测授权并成功授权后，随后退出授权面板”；不再写成“应用数秒内退出”或推断应用闪退。版本状态统一使用“有记录”，Build #644 仍是唯一归档 APK。更新 `release/INDEX.md`、`release/README.md`、实机记录和 `release/manifest.json`；未改 APK/源码，未执行构建或新实机测试。
+
 - **2026-12-23｜澄清 0.2.8 版本级实机测试状态** — 更新 `release/INDEX.md`、`release/README.md`、`fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md`：明确 0.2.8 已由用户实测 Build #639，屏幕检测授权成功后数秒应用退出；Build #644 仍是唯一归档 APK，且没有独立实测记录。区分“版本已有实测”与“当前唯一归档构建已单独验收”，避免再次将 0.2.8 标成未测试。仅更新文档；未改 APK/源码，未执行构建或新实机测试。提交：`47b04c3`、`fa47920`、`a6d529a`。
 
 - **2026-12-23｜修复屏幕采集授权流程并统一 AI 服务目录** — Android 14+ 屏幕采集明确请求默认显示屏，所有入口统一走总开关/授权流程；新增 `AiProviderCatalog.kt`，统一接入页、聊天页、首页和控制中心的服务商元数据与就绪状态，补齐百度千帆状态漏检，并新增目录单测。复核 APK-Test-Warning Run #27（`51269487412`）Artifact 后确认原 Success 为假阳性：点击 Start 后停在单应用选择页，MediaProjection 为 null、ProjectionService 不存在；修正公开测试脚本为严格验证应用归属的活动会话和 ProjectionService。新增 `fixes/MEDIA_PROJECTION_AND_PROVIDER_CATALOG_2026-12-23.md` 并更新实现状态/文件索引。Android 源码与文档提交：`d5ec696`、`8c25a17`、`5769668`、`7db7f35`、`7cd58fd`、`8208cce`、`22070e0`、`ba4fa9c`、`4950ed2`、`f228e2b`、`38d75bf`；公开测试仓库脚本提交：`f46bac3`。Buildkite #658 与公开 API 35 Run #28 当时仍在运行；Run #28 使用旧 Build 639，仅验证新断言会识别旧流程问题。未声称新 APK 已构建或真机已通过。
