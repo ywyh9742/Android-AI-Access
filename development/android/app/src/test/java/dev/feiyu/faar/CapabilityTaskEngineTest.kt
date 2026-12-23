@@ -4,8 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.concurrent.Semaphore
 
 class CapabilityTaskEngineTest {
+    private fun engine(bus: NativeCapabilityBus, maxSteps: Int = 20) =
+        CapabilityTaskEngine(bus, maxSteps = maxSteps, workerSlots = Semaphore(2))
+
     private fun readCapability(id: String = "test.read") = AndroidCapability(
         id = id,
         title = "Test read",
@@ -38,7 +42,7 @@ class CapabilityTaskEngineTest {
     fun runsStepsInOrderAndVerifiesRequestedPostconditions() {
         val adapter = Adapter(readCapability())
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
-        val engine = CapabilityTaskEngine(bus)
+        val engine = engine(bus)
         val task = CapabilityTask("ordered", listOf(
             CapabilityTaskStep("first", CapabilityInvocation("test.read", "read"), true),
             CapabilityTaskStep("second", CapabilityInvocation("test.read", "read"), true)
@@ -63,7 +67,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("second", CapabilityInvocation("test.read", "read"))
         ))
 
-        val result = CapabilityTaskEngine(bus).execute(task, approvalProvider = { null }) { _, _ -> false }
+        val result = engine(bus).execute(task, approvalProvider = { null }) { _, _ -> false }
 
         assertEquals(CapabilityTaskStatus.PARTIAL, result.status)
         assertEquals(1, result.stepResults.size)
@@ -80,7 +84,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("first", CapabilityInvocation("test.read", "read"))
         ))
 
-        val result = CapabilityTaskEngine(bus).execute(task, cancellation, approvalProvider = { null })
+        val result = engine(bus).execute(task, cancellation, approvalProvider = { null })
 
         assertEquals(CapabilityTaskStatus.CANCELLED, result.status)
         assertEquals(0, adapter.calls)
@@ -90,7 +94,7 @@ class CapabilityTaskEngineTest {
     fun rejectsDuplicateStepIdsAndUnboundedPlans() {
         val adapter = Adapter(readCapability())
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
-        val engine = CapabilityTaskEngine(bus, maxSteps = 2)
+        val engine = engine(bus, maxSteps = 2)
         val duplicate = CapabilityTask("bad", listOf(
             CapabilityTaskStep("same", CapabilityInvocation("test.read", "read")),
             CapabilityTaskStep("same", CapabilityInvocation("test.read", "read"))
@@ -116,7 +120,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("later", CapabilityInvocation("test.read", "read"), timeoutMs = 500L)
         ), timeoutMs = 1_000L)
 
-        val result = CapabilityTaskEngine(bus).execute(
+        val result = engine(bus).execute(
             task,
             approvalProvider = { null },
             onStepResult = { recorded += it }
@@ -142,7 +146,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("approval", CapabilityInvocation(capability.id, "control"), timeoutMs = 500L)
         ), timeoutMs = 1_000L)
 
-        val result = CapabilityTaskEngine(bus).execute(
+        val result = engine(bus).execute(
             task,
             approvalProvider = { invocation ->
                 val deadline = System.nanoTime() + 2_000_000_000L
@@ -162,7 +166,7 @@ class CapabilityTaskEngineTest {
         val task = CapabilityTask("invalid-timeout", listOf(
             CapabilityTaskStep("step", CapabilityInvocation("test.read", "read"), timeoutMs = 0L)
         ))
-        assertEquals(CapabilityTaskStatus.INVALID, CapabilityTaskEngine(bus).execute(task, approvalProvider = { null }).status)
+        assertEquals(CapabilityTaskStatus.INVALID, engine(bus).execute(task, approvalProvider = { null }).status)
         assertEquals(0, adapter.calls)
     }
 
@@ -180,7 +184,7 @@ class CapabilityTaskEngineTest {
         ), timeoutMs = 1_000L)
         val recorded = mutableListOf<CapabilityTaskResult>()
 
-        val results = CapabilityTaskEngine(bus).executeBatch(
+        val results = engine(bus).executeBatch(
             listOf(first, second),
             approvalProvider = { invocation -> bus.approve(invocation) },
             onTaskResult = { recorded += it }
@@ -199,7 +203,7 @@ class CapabilityTaskEngineTest {
         val task = CapabilityTask("same", listOf(
             CapabilityTaskStep("step", CapabilityInvocation("missing", "read"))
         ))
-        CapabilityTaskEngine(bus).executeBatch(listOf(task, task), approvalProvider = { null })
+        engine(bus).executeBatch(listOf(task, task), approvalProvider = { null })
     }
     @Test
     fun snapshotsMutableTaskPlanBeforeApprovalAndExecution() {
@@ -211,7 +215,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("step-1", CapabilityInvocation("test.read", "control", input = input))
         )
         val task = CapabilityTask("mutable", steps)
-        val result = CapabilityTaskEngine(bus).execute(task, approvalProvider = { invocation ->
+        val result = engine(bus).execute(task, approvalProvider = { invocation ->
             input["value"] = "mutated-after-plan"
             steps.clear()
             bus.approve(invocation)
@@ -232,7 +236,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("tap", CapabilityInvocation("test.read", "tap"))
         ))
 
-        val result = CapabilityTaskEngine(bus).execute(task, approvalProvider = { null })
+        val result = engine(bus).execute(task, approvalProvider = { null })
 
         assertEquals(CapabilityTaskStatus.FAILED, result.status)
         assertEquals(0, adapter.calls)
@@ -270,7 +274,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("read", CapabilityInvocation("test.later", "read"))
         ))
 
-        val results = CapabilityTaskEngine(bus).executeBatch(
+        val results = engine(bus).executeBatch(
             listOf(uncertainTask, laterTask),
             approvalProvider = { invocation -> bus.approve(invocation) }
         )
@@ -292,7 +296,7 @@ class CapabilityTaskEngineTest {
             CapabilityTaskStep("controlled", CapabilityInvocation(controlled.id, "control"))
         ))
 
-        val result = CapabilityTaskEngine(bus).execute(
+        val result = engine(bus).execute(
             task,
             approvalProvider = { throw IllegalStateException("adapter is busy") }
         )
