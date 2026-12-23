@@ -27,6 +27,7 @@ This file separates working code from partial integrations and product proposals
 - `FaarControlCenterActivity` was reachable only from the legacy session Activity's Settings action after the new Home launcher had replaced it. That action now routes to Home settings; the duplicate Activity and its Manifest registration were removed. Historical Build #14 source snapshots remain untouched.
 - The Home version label and MCP clientInfo.version now read the installed package's versionName instead of stale hard-coded values; generated BuildConfig is explicitly enabled.
 - 0.2.12 is versionName 0.2.12 / versionCode 8. Buildkite, APK inspection and physical-device checks for this branch are pending. Do not treat CI success on #819 or the presence of old APKs as acceptance of 0.2.12.
+- Added `ci/verify-apk-identity.sh` to compare the actual APK package/version/versionCode/launcher with Gradle, enforce the shared legal-version entry points and dynamic MCP version, reject retired UI references, and compare version identity with the parent commit. Buildkite and local validation both run this gate.
 
 ## Implemented in the Android app
 
