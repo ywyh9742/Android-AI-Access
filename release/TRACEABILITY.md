@@ -52,3 +52,8 @@ Before marking an application version archived, verify all of the following agai
 6. A version cannot be labelled complete while its canonical APK, exact source tree, integrity data, or test-status field is missing. Historical-only notes must be explicitly labelled incomplete.
 
 Do not delete historical releases or artifacts while selecting a canonical APK unless the maintainer separately authorizes deletion.
+
+
+## 操作流程入口
+
+每次 Buildkite APK 的获取、校验、GitHub Release 发布、失败重跑与仓库索引更新，必须遵循 [Android 构建与 APK 归档流程](../development/android/BUILDING.md#apk-archive-workflow-required-for-every-testrelease-build)。当前 pipeline 只上传 Buildkite Artifacts，未实现 GitHub Release 自动镜像；未经端到端验证不得声称自动归档。
