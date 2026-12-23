@@ -35,7 +35,7 @@ download_build() {
 
 # Same-pipeline Buildkite artifacts: retain only the known canonical APKs.
 download_build 679 "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669" "$TMP/Build-679-app-debug.apk"
-download_build 776 "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5" "$TMP/Build-776-app-debug.apk"
+download_build 776 "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7" "$TMP/Build-776-app-debug.apk"
 download_build 790 "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5" "$TMP/Build-790-app-debug.apk"
 
 
