@@ -223,7 +223,7 @@ class CapabilityTaskEngine(
         try {
             worker.start()
         } catch (_: Exception) {
-            activeWorkers.release()
+            workerSlots.release()
             return ApprovalAttempt(null, errorCode = "WORKER_START_FAILED")
         }
         return try { ApprovalAttempt(future.get(timeoutMs, TimeUnit.MILLISECONDS)) }
@@ -232,15 +232,15 @@ class CapabilityTaskEngine(
         catch (_: InterruptedException) { future.cancel(true); Thread.currentThread().interrupt(); ApprovalAttempt(null, errorCode = "TASK_CANCELLED") }
     }
     private fun runStepWithTimeout(stepId: String, timeoutMs: Long, operation: () -> CapabilityTaskStepResult): CapabilityTaskStepResult {
-        if (!activeWorkers.tryAcquire()) return CapabilityTaskStepResult(
+        if (!workerSlots.tryAcquire()) return CapabilityTaskStepResult(
             stepId, ExecutionStatus.FAILED, "The bounded task worker pool is full; no new operation was dispatched.", "WORKER_CAPACITY_EXHAUSTED"
         )
         val future = FutureTask<CapabilityTaskStepResult> { operation() }
-        val worker = Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-step").apply { isDaemon = true }
+        val worker = Thread({ try { future.run() } finally { workerSlots.release() } }, "faar-task-step").apply { isDaemon = true }
         try {
             worker.start()
         } catch (_: Exception) {
-            activeWorkers.release()
+            workerSlots.release()
             return CapabilityTaskStepResult(stepId, ExecutionStatus.FAILED, "Unable to start a bounded task worker; no operation was dispatched.", "WORKER_START_FAILED")
         }
         return try { future.get(timeoutMs, TimeUnit.MILLISECONDS) }
