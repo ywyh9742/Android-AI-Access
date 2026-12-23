@@ -63,9 +63,13 @@ class AiChatActivity : Activity() {
             // This Activity is exported for Android share intents. Preserve the
             // incoming payload while routing first-time users through the same
             // canonical terms/privacy gate as the launcher.
-            startActivity(Intent(this, FaarLegalActivity::class.java)
+            val legalIntent = Intent(this, FaarLegalActivity::class.java)
                 .putExtra("return_to_ai_chat", true)
-                .putExtra("pending_share_intent", intent))
+                .putExtra("pending_share_intent", intent)
+                .setDataAndType(intent.data, intent.type)
+                .setClipData(intent.clipData)
+                .addFlags(intent.flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION))
+            startActivity(legalIntent)
             finish()
             return
         }
