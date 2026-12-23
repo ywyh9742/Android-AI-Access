@@ -38,8 +38,6 @@ download_build 679 "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a
 download_build 776 "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5" "$TMP/Build-776-app-debug.apk"
 download_build 790 "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5" "$TMP/Build-790-app-debug.apk"
 
-# Keep #825 as unassigned evidence: branch/commit identity conflicts.
-download_build 825 "4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab" "$TMP/Build-825-app-debug.apk"
 
 # Restore Build #14 from its exact historical GitHub commit, checking Git's blob identity.
 curl --fail --location --retry 3 --silent --show-error "$RAW14" -o "$TMP/Build-014-app-debug.apk"
@@ -48,16 +46,14 @@ curl --fail --location --retry 3 --silent --show-error "$RAW14" -o "$TMP/Build-0
 
 git fetch origin main
 git worktree add "$WORKTREE" origin/main
-mkdir -p "$WORKTREE/insurance/unassigned"
 cp "$TMP/Build-014-app-debug.apk" "$WORKTREE/insurance/Build-014-app-debug.apk"
 cp "$TMP/Build-679-app-debug.apk" "$WORKTREE/insurance/Build-679-app-debug.apk"
 cp "$TMP/Build-776-app-debug.apk" "$WORKTREE/insurance/Build-776-app-debug.apk"
 cp "$TMP/Build-790-app-debug.apk" "$WORKTREE/insurance/Build-790-app-debug.apk"
-cp "$TMP/Build-825-app-debug.apk" "$WORKTREE/insurance/unassigned/Build-825-app-debug.apk"
 
 git -C "$WORKTREE" config user.name "Android-AI-Access Archive Recovery"
 git -C "$WORKTREE" config user.email "archive-recovery@users.noreply.github.com"
-git -C "$WORKTREE" add insurance/Build-014-app-debug.apk insurance/Build-679-app-debug.apk insurance/Build-776-app-debug.apk insurance/Build-790-app-debug.apk insurance/unassigned/Build-825-app-debug.apk
+git -C "$WORKTREE" add insurance/Build-014-app-debug.apk insurance/Build-679-app-debug.apk insurance/Build-776-app-debug.apk insurance/Build-790-app-debug.apk
 git -C "$WORKTREE" commit -m "Restore verified historical APK archives"
 
 # Request a one-hour, repository-scoped token authorized by the workflow policy.
