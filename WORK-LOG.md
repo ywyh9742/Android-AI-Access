@@ -45,3 +45,5 @@
 - **2026-12-23｜扩大 0.2.9 任务引擎测试隔离范围** — Buildkite #757 的 114 项单测中，`adapterReportedUnknownOutcomeStopsTheEntireBatch` 失败于 `TIMED_OUT` 状态断言；发现 #745 修复只隔离了计划引擎测试的单个 worker pool，任务引擎测试类其余用例仍共享全局池。将 `CapabilityTaskEngineTest` 全部实例改用测试专属 `Semaphore(2)`，不改变生产默认并发限制。源码提交 `5eb7da87ae263402207473f23910d02ec7c79f61`；新 Buildkite 验证尚未执行。
 
 - **2026-12-24｜创建 0.2.10 并修正启动 UI 回退** — 从 0.2.9 测试分支末端提交 44233cfb062925dd134e02331d286e180f446c55 创建 test/0.2.10-test-build-001；Gradle 版本更新为 0.2.10 / versionCode 6（提交 e0d24f1）。源码核对发现 Manifest 原先将 Launcher 指向旧 FaarControlCenterActivity，而 FaarHomeActivity 未注册为 Launcher；已将启动入口切换到 FaarHomeActivity，旧控制中心保留为内部 Activity（Manifest 提交 6b3ec2b）。新增 0.2.10 修复记录并同步版本三线规则、0.2.9 实机反馈、实现状态与文件目录。未执行 Buildkite、单测、Lint、APK 安装或实机复验；UI 回退修复待 CI 和设备确认。
+
+- **2026-12-24｜修复 0.2.10 协议确认后仍进入旧界面** — 用户实机反馈 Build #790 仍显示旧控制中心。追踪完整启动链后发现 `FaarLegalActivity` 的“同意并进入”仍启动 `FaarControlCenterActivity`，覆盖了 Manifest 的新版 Launcher 路由。创建 `test/0.2.11-test-build-001`，协议确认改为进入 `FaarHomeActivity`，版本升至 0.2.11 / versionCode 7。代码提交 `81a43fc80c879c6c345b491d80f1816f40f4120a`，版本提交 `ddc9d483c50e2c067f266470b2ba61c6abde8171`。Buildkite 和实机复验待执行；0.2.10 #790 标记为 UI 验收失败的历史产物。
