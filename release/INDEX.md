@@ -57,11 +57,11 @@ Build #21 在完成实际安装、启动和功能验收前，保持测试版身�
 - APK-Test-Warning Run #28 测试的是旧版 0.2.8 Build #639，不是 0.2.9；它在 API 35 的第二层单应用选择器处未选择 Android AI Access，不能作为 0.2.9 结果。
 
 
-## 0.2.2 / Buildkite #762 归档追溯
+## 0.2.2 归档追溯
 
-- **唯一 APK 下载入口：** [Buildkite #762 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a)
-- **对应源码：** [精确 commit `446069d65c88660f428c93d6988629d33c8579b5`](https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android)；[完整仓库源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip)
-- 应用版本 `0.2.2` / versionCode `4`；CI Passed，3m41s。APK SHA-256：`15b0917422444fc617f45cdac61ad7e7883c1c7eac7dafba2e25b75483bb570f`。
-- **源码已逐文件核验：** Android 子树 SHA `a27117aa9af00ccc44f35b40311b0e5c30e415df`，共 102 个文件。构建触发提交 `446069d65c88660f428c93d6988629d33c8579b5` 的父提交是 Manifest 修复提交 `7b5a0d0`；触发提交只改 WORK-LOG，前后 Android 子树 102 个文件完全一致。
-- 实机安装/启动/功能验收待用户实测；本条为备份与追溯，不代表发布或实机通过。
-- 详细记录：[Build #762 APK 与源码追溯](../fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md)。
+- **当前唯一 APK 下载入口：** [Buildkite #776 APK（64.5 MB）](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430)
+- **对应源码：** [精确 commit `25576dac3fa333d4cabef6b5189ed5825409004e` 的 Android 工程](https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android)；[完整仓库源码 ZIP](https://github.com/ywyh9742/Android-AI-Access/archive/25576dac3fa333d4cabef6b5189ed5825409004e.zip)
+- 应用版本 `0.2.2` / versionCode `4`；CI Passed，3m41s。Buildkite 页面显示 Artifact SHA-256：`cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7`（未本地复算）。
+- **源码树核验：** Android 子树 SHA `a27117aa9af00ccc44f35b40311b0e5c30e415df`，共 102 个文件；与此前 #762 已核验源码树完全一致。#776 触发提交仅修改归档清单。
+- Build #762 保留为历史构建记录，不再作为 0.2.2 下载入口。实机安装/启动/功能验收待用户实测。
+- 详细记录：[Build #776 APK 与源码追溯](../fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md)。
