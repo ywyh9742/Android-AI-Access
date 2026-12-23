@@ -198,6 +198,7 @@
 - `experiments/RESEARCH_TOOL_DIFFERENTIATORS.md` — 研究工具能力差异与定位分析。
 
 ### fixes
+- `fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md` — 从 GitHub Releases API 恢复 0.2.3–0.2.6 的 APK 下载、Build、来源分支/commit、大小与 SHA-256，并记录此前索引漏项的原因和完整检索规则。
 - `fixes/0.2.10_BUILD_790_ARCHIVE_2026-12-24.md` — 0.2.10 Buildkite #790 APK、版本身份、Artifact 摘要、精确源码树与实机待验收记录。
 
 - `fixes/ENGINEERING_AUDIT_2026-12-17.md` — 2026-12-17 工程审计记录。
