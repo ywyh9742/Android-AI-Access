@@ -29,3 +29,12 @@ Buildkite #18 passed in 3m23s. Its triggering commit `62d92e4` documents the Bui
 - Build #14 repair source: `source-code/repair-version/build-014/` — 100 Android project files from commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
 
 See `INDEX.md` for navigation and `manifest.json` for machine-readable provenance.
+
+
+## 0.2.7 / 0.2.8 唯一下载包
+
+- 0.2.7：Build #627 — [下载 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk)。
+- 0.2.8：Build #644 — [下载 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk)。Build #639 只保留历史实机测试记录，不列为第二个版本下载入口。
+- 0.2.3 / Build #138 目前只列历史线索，不能视为 APK 与源码已完整入库。
+
+详细反馈与哈希见 [版本补档记录](../fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md)。
