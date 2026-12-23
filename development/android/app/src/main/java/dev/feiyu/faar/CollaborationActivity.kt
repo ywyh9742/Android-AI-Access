@@ -149,7 +149,7 @@ class CollaborationActivity : Activity() {
         root.addView(runButton,LinearLayout.LayoutParams(-1,-2))
         rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。中断后可从本机加密检查点继续未完成模型。",13f,muted)
         addButton("恢复上次验证",accent) { restoreLastSession() }
-        addButton("返回 FAAR",accent) { finish() }
+        addButton("返回 Android AI Access",accent) { finish() }
     }
 
     private fun startDiscussion() {

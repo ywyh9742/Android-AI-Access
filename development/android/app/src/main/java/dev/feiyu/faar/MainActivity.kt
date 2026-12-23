@@ -149,7 +149,7 @@ class MainActivity:Activity() {
        if(!isFinishing && !isDestroyed && agreementAccepted && ::statusText.isInitialized) refreshStatus()
       }
      }
-    },"FAAR-Main-Capability-Refresh").start()
+    },"Android AI Access-Main-Capability-Refresh").start()
    } catch(error:Exception) {
     nativeRefreshBusy.set(false)
     if(::statusText.isInitialized) statusText.text="原生能力刷新未能启动；可稍后手动刷新。"
@@ -207,7 +207,7 @@ class MainActivity:Activity() {
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(28)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
-  root.addView(label("FAAR",30f,primary,true))
+  root.addView(label("Android AI Access",22f,primary,true))
   root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
   card {
    addView(label("AI 接入中心",18f,primary,true))
@@ -266,7 +266,7 @@ class MainActivity:Activity() {
      statusTextOrToast("当前配对密钥不可读取；请导入已保存的旧密钥后再复制。")
     } else {
      val clipboard=getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-     clipboard.setPrimaryClip(ClipData.newPlainText("FAAR pairing token",value))
+     clipboard.setPrimaryClip(ClipData.newPlainText("Android AI Access pairing token",value))
      statusText.text="配对密钥已复制。请在重装前保存好它。"
     }
    }
@@ -357,7 +357,7 @@ class MainActivity:Activity() {
   }
   card {
    addView(label("Android 原生能力",17f,primary,true))
-   addView(label("FAAR 核心负责 Android 原生能力的封装、授权与执行；外部工具服务只补充 AI 可调用的工具，不构成另一套设备运行平台。",13f,muted))
+   addView(label("Android AI Access 核心负责 Android 原生能力的封装、授权与执行；外部工具服务只补充 AI 可调用的工具，不构成另一套设备运行平台。",13f,muted))
    developerEntry(this,"Android 能力目录与状态","查看已接入的原生能力、权限状态及尚未完成的适配。")
    developerEntry(this,"原生能力适配规范","能力声明、权限边界、版本兼容、调用结果与错误恢复规范。")
   }
@@ -378,7 +378,7 @@ class MainActivity:Activity() {
   when(title) {
    "运行架构" -> root.addView(label("1. Android MediaProjection 在用户授权后采集屏幕。\n2. MediaCodec 将画面编码为 H.264 视频流。\n3. 本机帧桥提供最新解码帧预览，供需要单帧视觉输入的客户端读取。\n4. 无障碍服务执行经用户授权的点击、滑动等操作。\n5. 本机桥接层负责配对校验与指令分发。\n\n视频流与单帧预览是两种不同接口，不应把连续截图描述成视频。",14f,primary))
    "本机通信协议" -> root.addView(label("视频流：127.0.0.1:18765（H.264）\n帧快照：127.0.0.1:18767（JPEG）\n控制指令：127.0.0.1:18766（JSON Lines）\n\n服务仅应绑定回环地址。视频流、帧快照与控制指令均须携带配对密钥；不得将端口直接暴露到公网或不可信局域网。协议字段以仓库内接口实现为准。",14f,primary))
-   "权限与安全" -> root.addView(label("屏幕采集需要 Android 每次会话授权；触控操作需要用户主动启用 FAAR 无障碍服务。配对密钥用于本机视频流、帧快照与控制接口认证。插件应声明所需权限、用途和数据流向；默认最小权限，提供停用与撤销入口。",14f,primary))
+   "权限与安全" -> root.addView(label("屏幕采集需要 Android 每次会话授权；触控操作需要用户主动启用 Android AI Access 无障碍服务。配对密钥用于本机视频流、帧快照与控制接口认证。插件应声明所需权限、用途和数据流向；默认最小权限，提供停用与撤销入口。",14f,primary))
    "日志与故障排查" -> root.addView(label("建议按顺序确认：屏幕采集授权状态、ProjectionService 是否运行、无障碍服务是否启用、客户端地址与端口、配对密钥是否一致。日志不得输出 API Key、配对密钥、屏幕敏感内容或完整个人数据。",14f,primary))
    "Android 能力目录与状态" -> {
     root.addView(label("当前已接入的 Android 能力",16f,accent,true))
@@ -400,7 +400,7 @@ class MainActivity:Activity() {
    return
   }
   if(!getSharedPreferences("faar_settings",Context.MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
-   statusTextOrToast("请先开启 FAAR 总开关"); finish(); return
+   statusTextOrToast("请先开启 Android AI Access 总开关"); finish(); return
   }
   val manager=getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
   startActivityForResult(createScreenCaptureIntent(manager),requestCode)
@@ -416,7 +416,7 @@ class MainActivity:Activity() {
   private fun buildAiCenter() {
   newRoot()
   root.addView(label("AI 接入中心",25f,primary,true))
-  root.addView(label("FAAR 不绑定任何单一模型厂商。你可以选择下方服务商，也可以填写兼容 API、自建网关或本地模型端点。",13f,muted))
+  root.addView(label("Android AI Access 不绑定任何单一模型厂商。你可以选择下方服务商，也可以填写兼容 API、自建网关或本地模型端点。",13f,muted))
    root.addView(label("可配置托管 API、自建网关或本地模型端点。托管服务的费用由对应服务商决定；本地模型则由你自行提供算力。",12f,muted))
   card {
    addView(label("中国大陆 · 优先",17f,primary,true))
@@ -550,7 +550,7 @@ class MainActivity:Activity() {
           if(!isFinishing && !isDestroyed) statusTextOrToast(error.message ?: "模型服务连接失败")
          }
         }
-       },"FAAR-Model-Catalog").start()
+       },"Android AI Access-Model-Catalog").start()
       }
      }
     }
@@ -633,8 +633,8 @@ class MainActivity:Activity() {
     statusTextOrToast("屏幕采集启动失败：$detail")
    }
   } else {
-   if(::statusText.isInitialized) statusText.text="你未授予屏幕采集权限，FAAR 未读取屏幕。可返回首页的实时会话页面后重新启动。"
-   statusTextOrToast("未授权屏幕采集，FAAR 未读取屏幕。")
+   if(::statusText.isInitialized) statusText.text="你未授予屏幕采集权限，Android AI Access 未读取屏幕。可返回首页的实时会话页面后重新启动。"
+   statusTextOrToast("未授权屏幕采集，Android AI Access 未读取屏幕。")
   }
  }
 }

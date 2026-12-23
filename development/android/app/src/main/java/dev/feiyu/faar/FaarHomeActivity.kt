@@ -18,7 +18,7 @@ import android.widget.Toast
 import android.media.AudioManager
 import java.util.Locale
 
-// FAAR visual system: compact launchpad, focused workspaces, and native Android surfaces.
+// Android AI Access visual system: compact launchpad, focused workspaces, and native Android surfaces.
 class FaarHomeActivity : Activity() {
  private var pendingVoicePreviewCancel: (() -> Unit)? = null
  private var voicePreviewGeneration = 0L
@@ -122,8 +122,8 @@ class FaarHomeActivity : Activity() {
   val brand=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   val top=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL}
   val name=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
-  name.addView(t("FAAR",27f,white,true))
-  name.addView(t("FEIYU ANDROID AGENT RUNTIME",9f,muted,true))
+  name.addView(t("Android AI Access",22f,white,true))
+  name.addView(t("AI ACCESS TO ANDROID",9f,muted,true))
   top.addView(name,LinearLayout.LayoutParams(0,-2,1f))
   top.addView(t(if(bridgeReady) "● ONLINE" else "○ STANDBY",10f,if(bridgeReady) Color.rgb(82,190,145) else muted,true))
   brand.addView(top)
@@ -131,10 +131,10 @@ class FaarHomeActivity : Activity() {
   body.addView(brand,lp().apply{bottomMargin=dp(25)})
 
   val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,22,blue)}
-  hero.addView(t("FAAR  /  GETTING STARTED",9f,blue,true).apply{setPadding(0,0,0,dp(8))})
+  hero.addView(t("Android AI Access  /  GETTING STARTED",9f,blue,true).apply{setPadding(0,0,0,dp(8))})
   hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",22f,white,true))
   hero.addView(t(when(next) {
-   1 -> "先启用无障碍服务。经你逐次确认后，FAAR 可读取可访问的界面结构并执行授权交互。"
+   1 -> "先启用无障碍服务。经你逐次确认后，Android AI Access 可读取可访问的界面结构并执行授权交互。"
    2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
    3 -> "启动屏幕采集，建立实时画面会话。"
    4 -> "配置 AI 服务，让模型开始接入设备能力。"
@@ -149,7 +149,7 @@ class FaarHomeActivity : Activity() {
   body.addView(hero,lp())
 
   section("初始化流程","按顺序完成。每一步都会显示当前状态。")
-  setupStep(1,"启用无障碍服务","允许 FAAR 在逐次确认后读取界面结构、执行授权的点击与滑动",accessibilityReady,"打开系统无障碍设置"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  setupStep(1,"启用无障碍服务","允许 Android AI Access 在逐次确认后读取界面结构、执行授权的点击与滑动",accessibilityReady,"打开系统无障碍设置"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
   setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
   setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
@@ -163,7 +163,7 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("多 AI 协作实验","多个模型独立分析并比较结果","collaboration")
   dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
   dashboardEntry("AI 活动记录","查看模型请求与 Android 能力调用结果","activity")
-  dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
+  dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 Android AI Access 提供","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
@@ -208,11 +208,11 @@ class FaarHomeActivity : Activity() {
 
  private fun nativeCenter() {
   val generation=++nativeCenterGeneration
-  header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
+  header("原生能力中心","ANDROID NATIVE CAPABILITIES","Android AI Access 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
   val runtimeEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)
   if(!runtimeEnabled) {
    section("设备状态","运行总开关关闭，设备数据读取已暂停")
-   info("当前状态","FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。")
+   info("当前状态","Android AI Access 不会主动读取电量、温度、内存、存储、网络或屏幕状态。")
    info("权限状态","Android 已授予的系统权限仍保留；开启总开关后才会恢复设备数据读取。")
    return
   }
@@ -233,14 +233,14 @@ class FaarHomeActivity : Activity() {
     runOnUiThread {
      if(!isFinishing && !isDestroyed && page=="native" && generation==nativeCenterGeneration) {
       body.removeAllViews()
-      header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
+      header("原生能力中心","ANDROID NATIVE CAPABILITIES","Android AI Access 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
       renderNativeCenterContent(result.first,result.second)
      }
     }
-   },"FAAR-Legacy-Native-Center").start()
+   },"Android AI Access-Legacy-Native-Center").start()
   } catch(error:Exception) {
    body.removeAllViews()
-   header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
+   header("原生能力中心","ANDROID NATIVE CAPABILITIES","Android AI Access 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
    renderNativeCenterContent(emptyMap(),error.message ?: "原生能力检测线程未能启动")
   }
  }
@@ -257,15 +257,15 @@ class FaarHomeActivity : Activity() {
   info("系统 TTS",if(VoiceOutputEngine.isReady()) "已就绪" else VoiceOutputEngine.error() ?: "正在初始化或缺少中文语音数据")
   info("音频路由","跟随 Android 当前扬声器、耳机或蓝牙音频设备，不强制抢占通话路由。")
   card("测试原生语音","通过共享 TTS 引擎播放一段测试语音","ANDROID TTS"){
-   previewVoice("FAAR 原生语音输出已就绪。")
+   previewVoice("Android AI Access 原生语音输出已就绪。")
   }
   section("原生操作入口","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
-  card("应用与权限详情","打开 FAAR 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
+  card("应用与权限详情","打开 Android AI Access 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
   card("Wi-Fi 设置","进入 Android Wi-Fi 设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))}
   card("蓝牙设置","进入 Android 蓝牙设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}
   card("显示设置","进入 Android 显示设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS))}
   card("声音设置","进入 Android 声音设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_SOUND_SETTINGS))}
-  section("能力边界","FAAR 不会假装拥有系统级权限")
+  section("能力边界","Android AI Access 不会假装拥有系统级权限")
   info("可以直接读取","电量、热状态、内存、存储、网络传输类型与屏幕方向。")
   info("需要用户参与","应用启动、系统设置跳转、蓝牙/音频设备连接及敏感权限授权。")
   info("不承诺静默控制","普通 APK 不能任意切换飞行模式、移动数据、强制停止其他应用或绕过系统确认。")
@@ -275,7 +275,7 @@ class FaarHomeActivity : Activity() {
   status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机交互服务",BridgeServer.isRunning())
   
   card("打开实时会话","屏幕采集、画面预览、配对信息与交互状态","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
-  card("无障碍授权","在 Android 系统设置中启用 FAAR 交互服务","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  card("无障碍授权","在 Android 系统设置中启用 Android AI Access 交互服务","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   card("应用权限详情","查看 Android 管理的权限与特殊访问","SYSTEM SETTINGS"){openAppSettings()}
   section("本机接口","仅供本机可信客户端使用")
   info("视频流","127.0.0.1:18765 · H.264"); info("画面帧","127.0.0.1:18767 · JPEG"); info("控制指令","127.0.0.1:18766 · JSON Lines")
@@ -288,7 +288,7 @@ class FaarHomeActivity : Activity() {
    orientation=LinearLayout.VERTICAL; setPadding(dp(14),dp(12),dp(14),dp(12)); background=rounded(surface,15)
   }
   panel.addView(t("配对客户端自动化授权",14f,white,true))
-  panel.addView(t("默认关闭。开启后，持有配对密钥的本机客户端可在授权期间直接点击与滑动，不会逐次弹窗；还需要 FAAR 总开关、高权限模式和 Android 无障碍服务同时启用。请只授权可信客户端。",11f,muted))
+  panel.addView(t("默认关闭。开启后，持有配对密钥的本机客户端可在授权期间直接点击与滑动，不会逐次弹窗；还需要 Android AI Access 总开关、高权限模式和 Android 无障碍服务同时启用。请只授权可信客户端。",11f,muted))
   val toggle=android.widget.Switch(this).apply {
    text="允许免逐次确认的自动控制"
    textSize=13f; setTextColor(white); isChecked=enabled
@@ -299,7 +299,7 @@ class FaarHomeActivity : Activity() {
     } else if(checked) {
      android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
       .setTitle("启用配对客户端自动控制？")
-      .setMessage("启用后，任何持有当前配对密钥的本机客户端都可以通过 FAAR 无障碍服务点击和滑动屏幕。请确保密钥未泄露，并在不需要时关闭。")
+      .setMessage("启用后，任何持有当前配对密钥的本机客户端都可以通过 Android AI Access 无障碍服务点击和滑动屏幕。请确保密钥未泄露，并在不需要时关闭。")
       .setPositiveButton("启用") { _, _ -> synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",true).apply() } }
       .setNegativeButton("暂不开启") { _, _ -> button.isChecked=false; synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() } }
       .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { prefs.edit().putBoolean("allow_paired_automation",false).apply() } }
@@ -335,7 +335,7 @@ class FaarHomeActivity : Activity() {
        Toast.makeText(this@FaarHomeActivity,"请先在权限设置中解锁高权限模式。",Toast.LENGTH_LONG).show()
       } else if(checked) android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
        .setTitle("允许 Agent 通过手机说话？")
-       .setMessage("开启后，持有本机配对密钥的客户端可以让 FAAR 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
+       .setMessage("开启后，持有本机配对密钥的客户端可以让 Android AI Access 朗读最多 2000 个字符的文本。语音会通过 Android 当前音频路由播放，可能从扬声器或蓝牙设备发出。")
        .setPositiveButton("允许") { _, _ -> synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",true).apply() } }
        .setNegativeButton("取消") { _, _ -> button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }
        .setOnCancelListener { button.isChecked=false; synchronized(PairedAutomationPolicy) { voicePrefs.edit().putBoolean("allow_paired_voice",false).apply(); VoiceOutputEngine.stop() } }.create().also { FaarAppearance.showReadableDialog(it) }
@@ -345,7 +345,7 @@ class FaarHomeActivity : Activity() {
     body.addView(pairedVoice,lp().apply{topMargin=dp(8)})
     info("Agent 接口","配对桥接端口 18766 新增 speak、stopSpeech、voiceStatus。默认关闭，必须在此处主动授权。")
     info("本机 AI 接口","AI 对话可通过 NativeCapabilityBus 调用 android_speak / android_speak_stop；每次播报都单独确认。")
-    val speech=android.widget.EditText(this).apply { hint="输入一段话，让 FAAR 说出来"; textSize=14f; setTextColor(white); setHintTextColor(muted); minLines=2; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
+    val speech=android.widget.EditText(this).apply { hint="输入一段话，让 Android AI Access 说出来"; textSize=14f; setTextColor(white); setHintTextColor(muted); minLines=2; setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
     body.addView(speech,lp().apply{topMargin=dp(8)})
     val controls=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL}
     val speak=android.widget.Button(this).apply { text="朗读"; isAllCaps=false; setOnClickListener {
@@ -365,13 +365,13 @@ class FaarHomeActivity : Activity() {
   info("语音识别","尚未接入统一 ASR Provider。")
   section("模型辅助工具","可选功能")
   info("模型接入","支持配置兼容服务与模型。")
-  info("模型交叉验证","可选的多模型结果比对功能；FAAR 的核心仍是 Android 原生能力接入 AI。")
+  info("模型交叉验证","可选的多模型结果比对功能；Android AI Access 的核心仍是 Android 原生能力接入 AI。")
   section("创作与执行","扩展方向，未作为已完成能力展示")
   info("内容生成","图片、音频、视频生成 Provider 尚待接入。")
   info("Agent 工具","通过连接器和原生能力总线扩展；每项调用仍受独立权限策略约束。")
  }
  private fun permissionsCenter() {
-  header("权限与授权","PERMISSION CENTER","这里管理 FAAR 能否调用设备能力。系统权限、FAAR 内部授权和 Agent 配对是不同层级。")
+  header("权限与授权","PERMISSION CENTER","这里管理 Android AI Access 能否调用设备能力。系统权限、Android AI Access 内部授权和 Agent 配对是不同层级。")
   section("Android 系统授权","状态会在页面打开时重新读取")
   status("无障碍交互服务",FaarAccessibilityService.active!=null)
   status("屏幕采集会话",ProjectionService.isRunning)
@@ -381,21 +381,21 @@ class FaarHomeActivity : Activity() {
   card("屏幕采集授权","进入实时会话，由 Android 系统弹窗确认","MEDIA PROJECTION"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_screen_capture",true))}
   card("电池后台设置","调整后台运行限制，不代表获得设备控制权限","BATTERY"){openBatterySettings()}
   card("应用权限详情","查看麦克风、通知等 Android 应用权限","APP SETTINGS"){openAppSettings()}
-  section("FAAR 内部授权","这些开关只控制已配对 Agent 的调用范围")
+  section("Android AI Access 内部授权","这些开关只控制已配对 Agent 的调用范围")
   automationConsent()
   val voicePrefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
   val voiceEnabled=voicePrefs.getBoolean("allow_paired_voice",false)
   val voiceEffective=voiceEnabled && voicePrefs.getBoolean("runtime_master_enabled",false) && voicePrefs.getBoolean("high_privilege_mode",false)
   status("配对 Agent 语音输出",voiceEffective)
-  info("语音授权",if(voiceEffective) "FAAR 总开关、高权限模式和语音单项授权均已开启。" else "实际调用需要同时开启 FAAR 总开关、高权限模式和语音单项授权。")
+  info("语音授权",if(voiceEffective) "Android AI Access 总开关、高权限模式和语音单项授权均已开启。" else "实际调用需要同时开启 Android AI Access 总开关、高权限模式和语音单项授权。")
   card("管理语音调用授权","在 AI 能力中心开启或关闭远程语音输出","AI VOICE"){show("ai_capabilities")}
   section("授权原则","授权不等于正在使用")
-  info("系统授权","由 Android 管理；FAAR 只能读取状态并引导用户进入系统设置。")
+  info("系统授权","由 Android 管理；Android AI Access 只能读取状态并引导用户进入系统设置。")
   info("Agent 授权","配对身份、自动化授权和语音授权分别控制，不互相继承。")
-  info("撤销方式","可在本页关闭 FAAR 内部授权，系统权限需在 Android 设置中撤销。")
+  info("撤销方式","可在本页关闭 Android AI Access 内部授权，系统权限需在 Android 设置中撤销。")
  }
  private fun activityCenter() {
-  header("AI 活动记录","AI ACTIVITY & AUDIT","记录 FAAR 已接入的模型请求与配对 Agent 操作。记录保存在本机，最多保留最近 100 条。")
+  header("AI 活动记录","AI ACTIVITY & AUDIT","记录 Android AI Access 已接入的模型请求与配对 Agent 操作。记录保存在本机，最多保留最近 100 条。")
   val events=AuditLog.read(this)
   section("最近活动","不记录提示词正文、语音内容、屏幕画面、坐标或 API 密钥")
   if(events.length()==0) {
@@ -413,7 +413,7 @@ class FaarHomeActivity : Activity() {
     setOnClickListener {
      android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
       .setTitle("清空活动记录？")
-      .setMessage("只清空 FAAR 本机保存的活动记录，不影响模型配置、授权或其他数据。")
+      .setMessage("只清空 Android AI Access 本机保存的活动记录，不影响模型配置、授权或其他数据。")
       .setNegativeButton("取消",null)
       .setPositiveButton("清空") { _, _ -> AuditLog.clear(this@FaarHomeActivity); show("activity") }
       .create().also { FaarAppearance.showReadableDialog(it) }
@@ -427,8 +427,8 @@ class FaarHomeActivity : Activity() {
   info("覆盖范围","多 AI 协作室、第三方插件和尚未接入审计接口的内部操作暂不保证完整记录。")
  }
  private fun plugins() {
-  header("外部工具服务","EXTERNAL AI TOOLS","为 AI 接入外部工具；Android 原生能力由 FAAR 直接提供，并统一管理权限与执行边界。")
-  info("FAAR 原生能力","屏幕、无障碍、蓝牙和设备状态等能力由 Android 应用本身提供，不依赖外部 Agent 平台。")
+  header("外部工具服务","EXTERNAL AI TOOLS","为 AI 接入外部工具；Android 原生能力由 Android AI Access 直接提供，并统一管理权限与执行边界。")
+  info("Android AI Access 原生能力","屏幕、无障碍、蓝牙和设备状态等能力由 Android 应用本身提供，不依赖外部 Agent 平台。")
   section("MCP 外部连接器","连接兼容 MCP Streamable HTTP 的外部工具服务；远程地址必须 HTTPS。")
   val mcpId=android.widget.EditText(this).apply { hint="连接器 ID，例如 local-tools"; setSingleLine(true); setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
   val mcpName=android.widget.EditText(this).apply { hint="显示名称"; setSingleLine(true); setTextColor(white); setHintTextColor(muted); setPadding(dp(12),dp(10),dp(12),dp(10)); background=rounded(surface,12) }
@@ -454,7 +454,7 @@ class FaarHomeActivity : Activity() {
     } catch(error:Exception) {
      runOnUiThread { if(!isFinishing && !isDestroyed) { mcpForm.getChildAt(mcpForm.childCount-1)?.let { view -> (view as? android.widget.Button)?.apply { isEnabled=true; text="测试连接并发现工具" } }; dialog("MCP 连接失败",error.message ?: "请检查地址、认证和服务器状态。") } }
     }
-   },"FAAR-MCP-Connect").start()
+   },"Android AI Access-MCP-Connect").start()
   } }
   mcpForm.addView(connectButton,lp())
   body.addView(mcpForm,lp().apply{topMargin=dp(8)})
@@ -462,15 +462,15 @@ class FaarHomeActivity : Activity() {
    info(connector.name,connector.endpoint + " · " + connector.toolCount + " 个工具 · " + if(connector.enabled) "已启用" else "已停用")
    card(if(connector.enabled) "停用连接器" else "启用连接器","控制此 MCP 服务的工具是否提供给 AI","MCP"){ McpConnectorStore.setEnabled(this,connector.id,!connector.enabled); show("plugins") }
    card("移除 " + connector.name,"删除本机连接配置和加密保存的令牌","REMOVE"){
-    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle("移除 MCP 连接器？").setMessage("只移除 FAAR 本机保存的地址、工具缓存和令牌，不会修改远端服务器。")
+    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle("移除 MCP 连接器？").setMessage("只移除 Android AI Access 本机保存的地址、工具缓存和令牌，不会修改远端服务器。")
      .setNegativeButton("取消",null).setPositiveButton("移除"){_,_->McpConnectorStore.remove(this@FaarHomeActivity,connector.id);show("plugins")}.create().also { FaarAppearance.showReadableDialog(it) }
    }
   }
-  section("外部 AI 客户端","需要由其他 AI 客户端调用 FAAR 时，可使用本机配对接口；这不改变 FAAR 以 Android 原生能力接入 AI 为核心的定位。")
-  info("FAAR Agent Bridge",(if(BridgeServer.isRunning()) "本机桥接服务运行中" else "桥接服务待启动") + " · 127.0.0.1:18766 · 配对密钥认证")
-  info("自定义 AI 客户端","可通过实现 FAAR Bridge 协议接入本机能力服务；配对身份与操作授权分别管理。")
-  info("MCP 工具服务","可连接兼容 MCP Streamable HTTP 的工具服务；每次调用仍需经过 FAAR 的权限与确认策略。")
-  section("扩展安全","外部工具每次调用都需要用户确认；第三方代码不会直接加载进 FAAR 进程。")
+  section("外部 AI 客户端","需要由其他 AI 客户端调用 Android AI Access 时，可使用本机配对接口；这不改变 Android AI Access 以 Android 原生能力接入 AI 为核心的定位。")
+  info("Android AI Access Agent Bridge",(if(BridgeServer.isRunning()) "本机桥接服务运行中" else "桥接服务待启动") + " · 127.0.0.1:18766 · 配对密钥认证")
+  info("自定义 AI 客户端","可通过实现 Android AI Access Bridge 协议接入本机能力服务；配对身份与操作授权分别管理。")
+  info("MCP 工具服务","可连接兼容 MCP Streamable HTTP 的工具服务；每次调用仍需经过 Android AI Access 的权限与确认策略。")
+  section("扩展安全","外部工具每次调用都需要用户确认；第三方代码不会直接加载进 Android AI Access 进程。")
   info("MCP 权限边界","只导入工具描述和 JSON Schema；每次工具执行前展示服务器、工具名和参数，并要求确认。")
   info("第三方插件","签名与 SHA-256 校验目前只验证包身份；未验证的代码不执行，第三方原生适配器尚未开放动态加载。")
   info("数据流","MCP 工具参数会发送到所配置的服务器，工具结果会回传给当前 AI 模型；localhost 只代表连接器本地，不代表模型推理也在本机。请只连接可信服务。")
@@ -480,13 +480,13 @@ class FaarHomeActivity : Activity() {
   info("插件动态加载","暂不执行第三方插件代码；后续需完成签名、沙箱、权限隔离和撤销闭环。")
  }
  private fun settings() {
-  header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
+  header("设置","PREFERENCES","管理 Android AI Access 本身的偏好；系统级权限仍由 Android 管理。")
   section("外观与显示","白天纯白、夜间纯黑；可跟随系统或手动指定。")
   appearanceOption("跟随系统","自动随 Android 日间与夜间模式切换。","system")
   appearanceOption("纯黑 · 夜间","使用纯黑背景。","dark")
   appearanceOption("纯白 · 日间","使用纯白背景。","light")
   section("显示与运行","针对长时间采集与控制场景")
-  preferenceSwitch("保持屏幕常亮","仅 FAAR 位于前台时保持亮屏；会增加耗电。","keep_screen_awake")
+  preferenceSwitch("保持屏幕常亮","仅 Android AI Access 位于前台时保持亮屏；会增加耗电。","keep_screen_awake")
   preferenceSwitch("沉浸式全屏","隐藏系统状态栏与导航栏；从屏幕边缘滑动可临时呼出。","immersive_console")
   section("视频性能","按设备温度与网络条件选择合适的采集档位")
   videoProfileOption("省电 · 低发热","720p / 15 FPS / 1.2 Mbps","economy")
@@ -498,10 +498,10 @@ class FaarHomeActivity : Activity() {
   status("电池后台限制",if(android.os.Build.VERSION.SDK_INT>=23) pm.isIgnoringBatteryOptimizations(packageName) else true)
   status("无障碍服务",FaarAccessibilityService.active!=null)
   status("屏幕采集",ProjectionService.isRunning)
-  card("电池优化设置","为 FAAR 检查并调整后台电池限制","BATTERY"){openBatterySettings()}
-  card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
-  card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
-  card("通知设置","管理 FAAR 通知权限与通知渠道","NOTIFICATIONS"){if(android.os.Build.VERSION.SDK_INT>=26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName)) else openAppSettings()}
+  card("电池优化设置","为 Android AI Access 检查并调整后台电池限制","BATTERY"){openBatterySettings()}
+  card("应用权限","打开 Android AI Access 系统应用详情","APP INFO"){openAppSettings()}
+  card("无障碍服务","管理 Android AI Access Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  card("通知设置","管理 Android AI Access 通知权限与通知渠道","NOTIFICATIONS"){if(android.os.Build.VERSION.SDK_INT>=26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName)) else openAppSettings()}
   section("开发者选项","默认保持简洁，按需展开")
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE); val enabled=prefs.getBoolean("developer_mode",false)
   card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}
@@ -590,7 +590,7 @@ class FaarHomeActivity : Activity() {
   val mark=TextView(this).apply{text="F";textSize=21f;gravity=Gravity.CENTER;setTextColor(FaarAppearance.contentColorFor(blue));setTypeface(typeface,Typeface.BOLD);background=rounded(blue,9);elevation=dp(2).toFloat()}
   row.addView(mark,LinearLayout.LayoutParams(dp(44),dp(44)))
   val name=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(11),0,0,0)}
-  name.addView(t("FAAR",23f,white,true)); name.addView(t("FEIYU ANDROID AGENT RUNTIME  /  01",8f,muted,true))
+  name.addView(t("Android AI Access",18f,white,true)); name.addView(t("AI ACCESS TO ANDROID  /  01",8f,muted,true))
   row.addView(name); body.addView(row,lp().apply{bottomMargin=dp(25)})
   body.addView(t("ANDROID NATIVE CAPABILITY RUNTIME",9f,blue,true).apply{setPadding(0,dp(10),0,dp(2))})
   body.addView(t("让 AI 调用 Android 原生能力",27f,white,true).apply{setPadding(0,dp(4),0,dp(7))})
@@ -602,7 +602,7 @@ class FaarHomeActivity : Activity() {
   val marker=TextView(this).apply{setBackgroundColor(blue);minimumWidth=dp(3);minimumHeight=dp(22)}
   row.addView(marker,LinearLayout.LayoutParams(dp(3),dp(22)).apply{rightMargin=dp(10)})
   row.addView(t(a,18f,white,true),LinearLayout.LayoutParams(0,-2,1f))
-  row.addView(t("FAAR  /  WORKSPACE",8f,muted,true))
+  row.addView(t("Android AI Access  /  WORKSPACE",8f,muted,true))
   body.addView(row,lp().apply{topMargin=dp(20)})
   body.addView(t(b,13f,muted).apply{setPadding(0,dp(3),0,dp(6))})
  }
