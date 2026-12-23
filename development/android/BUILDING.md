@@ -62,7 +62,11 @@ If the artifact is unavailable, expired, incomplete, or fails any check, **rerun
 
 Create or update the release tag for the app version and selected Buildkite build, then attach the verified APK, `SHA256SUMS`, and `BUILD-INFO.txt`. Use a stable, build-specific filename and URL. Do not overwrite a different build's asset or create multiple canonical APK links for the same app version. Older builds remain historical evidence only.
 
-**Current automation boundary:** this publication step is not implemented by the current checked-in Buildkite pipeline. Until a reviewed publishing step is added and verified end-to-end, do not describe mirroring as automatic. Use an authenticated release-publishing workflow and keep credentials in Buildkite secrets; never paste tokens into commands, logs, commits, or chat. A release upload is not complete until the GitHub Release page and all three assets are independently reopened and checked.
+**Automation now implemented in** `config/.buildkite/pipeline.yml`: after all tests, lint, and APK assembly succeed, the EXIT handler uploads the APK/SHA256SUMS/BUILD-INFO.txt to Buildkite and publishes those same verified files as a prerelease in `ywyh9742/Android-AI-Access`. The release tag is `v<versionName>-test-build-<Buildkite build number>`; the publisher reads versionName/versionCode from the checked-out build's Gradle file, verifies the APK hash and BUILD-INFO commit, and refuses to overwrite existing assets.
+
+Required Buildkite secret: `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`. It must have permission to create releases and upload release assets in the target repository (Contents: read/write). Configure it in Buildkite's secret/environment settings; do not put its value in YAML, commands, logs, commits, or chat. Missing secret or any publication/API failure makes the Buildkite step fail rather than silently leaving an unarchived green build. The publisher runs inside the same Docker image and receives only the required environment variables.
+
+A successful pipeline publication is the automated upload step, but archive completion still requires reopening the GitHub Release and verifying the APK download bytes, SHA-256, size, source provenance, and repository indexes. If a run partially creates a release and fails before all assets upload, do not overwrite an existing asset: rerun under a new Buildkite build number and mark the partial release as historical/incomplete.
 
 ### 4. Update repository records in the same task
 
