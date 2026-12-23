@@ -58,6 +58,6 @@ if [ ! -s "$APK" ]; then
   exit 1
 fi
 echo "Running APK identity and version rollback checks..."
-"$ANDROID_DIR/ci/verify-apk-identity.sh" "$APK"
+bash "$ANDROID_DIR/ci/verify-apk-identity.sh" "$APK"
 
 echo "Validation complete. Debug APK: $APK"
