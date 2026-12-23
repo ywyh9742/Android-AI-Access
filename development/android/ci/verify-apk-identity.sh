@@ -60,6 +60,8 @@ if PARENT="$(git rev-parse HEAD^ 2>/dev/null)" && [[ -n "$PARENT" ]]; then
   PARENT_GRADLE="$(git show "$PARENT:development/android/app/build.gradle.kts" 2>/dev/null || true)"
   PARENT_CODE="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' | head -n1)"
   PARENT_NAME="$(printf '%s\n' "$PARENT_GRADLE" | sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
+  PARENT_LEGAL="$(git show "$PARENT:development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt" 2>/dev/null | sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' | head -n1)"
+  CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$LEGAL" | head -n1)"
   if [[ "$PARENT_CODE" =~ ^[0-9]+$ ]] && (( EXPECTED_VERSION_CODE < PARENT_CODE )); then
     fail "versionCode rollback: current $EXPECTED_VERSION_CODE < parent $PARENT_CODE"
   fi
@@ -77,6 +79,20 @@ if current is not None and previous is not None and current < previous:
     raise SystemExit(f"versionName rollback: current {sys.argv[1]} < parent {sys.argv[2]}")
 PY
   fi
+  if [[ -n "$PARENT_LEGAL" && -n "$CURRENT_LEGAL" ]]; then
+    python3 - "$CURRENT_LEGAL" "$PARENT_LEGAL" <<'PY'
+import re
+import sys
+
+def version_tuple(value):
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", value)
+    return tuple(map(int, match.groups())) if match else None
+
+current, previous = map(version_tuple, sys.argv[1:3])
+if current is not None and previous is not None and current < previous:
+    raise SystemExit(f"legal agreement version rollback: current {sys.argv[1]} < parent {sys.argv[2]}")
+PY
+  fi
 fi
 
-echo "APK identity verified: package=$ACTUAL_APP_ID versionName=$ACTUAL_VERSION_NAME versionCode=$ACTUAL_VERSION_CODE launcher=FaarHomeActivity"
+echo "APK identity verified: package=$ACTUAL_APP_ID versionName=$ACTUAL_VERSION_NAME versionCode=$ACTUAL_VERSION_CODE legalVersion=$CURRENT_LEGAL launcher=FaarHomeActivity"
