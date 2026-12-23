@@ -35,7 +35,9 @@ The single canonical APK download per app version is listed in [release index](.
 
 ## Buildkite #762 / 0.2.2 对应源码
 
-- 精确来源 commit：`446069d65c88660f428c93d6988629d33c8579b5`（main，Build #762 触发提交）。
+- 精确来源 commit：`446069d65c88660f428c93d6988629d33c8579b5`（main，Build #762 触发提交；Buildkite 页面显示的 commit）。
+- **精确 Android 子树 SHA：** `a27117aa9af00ccc44f35b40311b0e5c30e415df`；递归 Git tree 中 `development/android/` 共 102 个文件。
+- **修改链核验：** `2c17232` → `7b5a0d0` 只修改 AndroidManifest 主题引用；`7b5a0d0` → `446069d` 只修改 WORK-LOG。后一次提交前后 Android 子树 102 个文件的路径和 blob SHA 完全相同。因此 Build #762 对应的 Android 源码确实是带有 `@style/Theme.FAAR` 修复的那一版。
 - [Android 工程源码浏览](https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android)
 - [完整仓库源码 ZIP 下载](https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip)
 - APK：[Buildkite #762 Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/762/jobs/01a2a48b-441d-45fe-a393-1f2a6f7381cc/artifacts/01a2a48e-8d29-498c-b1e4-5017beea056a)。源码按 commit 固定，不复制一份与 Git 重复的快照。
