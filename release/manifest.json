@@ -633,18 +633,18 @@
     }
   ],
   "verification_summary": {
-    "builds_checked": 1,
+    "builds_checked": "historical_records_and_current_tree_reviewed",
     "unique_matches": 1,
-    "unresolved": 0,
+    "unresolved": 6,
     "matching_fields": [
       "filename",
       "file_size"
     ],
     "artifact_state": "finished",
-    "verified_from": "user-provided authenticated Buildkite API response for retained Build #21",
+    "verified_from": "repository Git tree, retained source commits, repository archive records, and available GitHub metadata",
     "verified_at": "2026-12-20",
-    "download_urls_saved": false,
-    "reason": "仅保留 Build #21 的唯一 Artifact 匹配记录；其他构建的专属版本记录已从当前仓库清除。",
+    "download_urls_saved": true,
+    "reason": "Offline ledger now records the recovered state and explicitly enumerates unresolved evidence for Build #12/#14/#18/#21 and APK identity/build evidence for #825/0.2.12. External remote-only artifacts are not represented as locally archived.",
     "historical_build_records_added": [
       18
     ]
@@ -922,6 +922,31 @@
         "android_tree_matches_build_762_source_tree": true
       },
       "notes": "Buildkite #776 页面显示触发提交为 25576dac3fa333d4cabef6b5189ed5825409004e。该提交仅修改 release/manifest.json；递归 Git tree 核验 development/android 子树 SHA 为 a27117aa9af00ccc44f35b40311b0e5c30e415df，共 102 个文件，与 Build #762 已核验源码树一致。Artifact SHA-256 为 Buildkite 页面显示值，未本地重新下载复算。Build #776 取代 #762 成为 0.2.2 唯一归档下载入口；#762 保留历史记录。CI 成功不代表实机验收。"
+    },
+    {
+      "id": "buildkite-build-825-identity-pending",
+      "platform": "Buildkite",
+      "pipeline": "android-ai-access",
+      "build_number": 825,
+      "status": "passed-artifact-identity-pending",
+      "source_branch_as_reported": "test/0.2.12-test-build-001",
+      "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
+      "artifact": {
+        "type": "debug-apk",
+        "original_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
+        "size_as_reported": "64.5 MB",
+        "sha256": "4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab",
+        "url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/825/jobs/01a2a4d5-e896-478b-93ab-30aba7068e71/artifacts/01a2a4d9-469f-4f2b-99dd-f26957cefa8d"
+      },
+      "verification": {
+        "build_status": "passed",
+        "apk_version_name": "unknown",
+        "apk_version_code": "unknown",
+        "manifest_launcher": "unknown",
+        "emulator_test": "pending",
+        "physical_device_test": "pending"
+      },
+      "notes": "Buildkite 页面分支标签与 commit 所属 0.2.11 分支冲突。源码分支本身分别确认 0.2.11/versionCode 7 与 0.2.12/versionCode 8，但不能据此推断 Artifact 内容。不得作为任一版本 canonical APK。"
     }
   ],
   "version_classification": [
@@ -982,9 +1007,11 @@
       "app_version": "0.2.3",
       "build_number": 138,
       "track": "test",
-      "label": "历史记录（不完整）",
-      "status": "historical-record-incomplete",
-      "notes": "仅保留历史 APK/源码路径线索；当前 main 未核实文件、哈希和来源提交，不标记为完整归档。"
+      "label": "0.2.3 唯一归档 APK",
+      "status": "canonical-apk-and-source-commit-recorded",
+      "notes": "APK、Release 正文 SHA 和精确源码 commit 已恢复并登记于 release/INDEX.md 与 fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md；无明确实机验收记录。",
+      "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc",
+      "canonical_apk": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk"
     },
     {
       "app_version": "0.2.9",
@@ -997,6 +1024,31 @@
       "apk_sha256": "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669",
       "device_record": "fixes/0.2.9_TEST_TRACKING_2026-12-23.md",
       "notes": "Buildkite #679 Passed；APK 尚未归档到主仓库。测试阶段只保存 APK 和测试记录，不制作源码快照。模拟器与实机测试待完成。"
+    },
+    {
+      "app_version": "0.2.11",
+      "build_number": null,
+      "track": "test",
+      "label": "0.2.11 测试分支源码已核实，APK 身份待核验",
+      "status": "source-verified-apk-identity-pending",
+      "source_branch": "test/0.2.11-test-build-001",
+      "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
+      "version_code": 7,
+      "launcher_activity": "dev.feiyu.faar.FaarHomeActivity",
+      "legal_accept_destination": "dev.feiyu.faar.FaarHomeActivity",
+      "notes": "Gradle versionName/versionCode、Manifest Launcher 与 FaarLegalActivity 同意后跳转已从分支源码核验。Build #814 status 曾 Passed；#825 Artifact 不可归属，因 Build 页面分支标记冲突且 APK 内部身份未读取。"
+    },
+    {
+      "app_version": "0.2.12",
+      "build_number": null,
+      "track": "test",
+      "label": "0.2.12 测试分支源码已核实，构建待确认",
+      "status": "branch-source-present-build-artifact-unverified",
+      "source_branch": "test/0.2.12-test-build-001",
+      "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
+      "version_code": 8,
+      "launcher_activity": "dev.feiyu.faar.FaarHomeActivity",
+      "notes": "Gradle versionName/versionCode 与 Manifest Launcher 已从分支源码核验；当前未将 Build #825 分配给该版本。"
     }
   ]
 }
