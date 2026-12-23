@@ -1,0 +1,12 @@
+name: Archive recovery authorization
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Buildkite reads this file's top-level permissions policy."
