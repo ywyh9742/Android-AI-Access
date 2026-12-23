@@ -39,3 +39,16 @@
 - 移动文件时同步更新路径、parent/children、contained_in 和索引。
 - 删除前必须先取得用户明确同意；本目录规范不授予删除权限。
 - 未验证的测试状态不得写成通过；没有闪退构建编号证据时不得把某一构建标为“已确认闪退”。
+
+## Mandatory release archive gate (one APK per app version)
+
+Before marking an application version archived, verify all of the following against actual release/build records:
+
+1. Exactly one canonical APK download entry is selected for that app version. Build numbers are not app versions. Older builds may remain as historical evidence, but must be labelled historical/superseded and must not appear as parallel canonical downloads.
+2. The canonical APK has an immutable download URL, exact byte size, SHA-256 from the uploaded asset or independently downloaded bytes, build number, versionName/versionCode, and release tag. Never derive a hash from metadata or infer a package from a filename.
+3. The source snapshot points to the exact build/source commit and exact Android Git tree. If two builds have identical Android tree SHA, one immutable source snapshot may be shared; record both build references. Never substitute current main or a nearby commit.
+4. The user/device test record is separate from CI. Record device, build number, observed behavior and result; unknown details stay unknown. CI Passed is never a device pass.
+5. Update `release/INDEX.md`, `release/README.md`, `release/source-code/README.md`, `release/manifest.json`, `index/FILE-CATALOG.md`, and the device-test ledger in the same archive task.
+6. A version cannot be labelled complete while its canonical APK, exact source tree, integrity data, or test-status field is missing. Historical-only notes must be explicitly labelled incomplete.
+
+Do not delete historical releases or artifacts while selecting a canonical APK unless the maintainer separately authorizes deletion.
