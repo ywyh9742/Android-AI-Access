@@ -6,6 +6,13 @@ The canonical version ledger is [release/INDEX.md](INDEX.md); machine-readable p
 
 The historical APKs for 0.2.3–0.2.6 were recovered from existing GitHub Releases. Their single canonical download links, exact source commits, sizes, recorded SHA-256 values and evidence notes are maintained in the [offline release index](INDEX.md) and [recovery record](../fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md). This README intentionally does not duplicate the version table.
 
+## Version identity rule (mandatory)
+
+- The application semantic version is the only version identity shown to users and used as the primary key for version tables, archive grouping, and development status: test `0.0.x`, formal `0.x.0`, actual public release `x.0.0`.
+- Buildkite/GitHub Actions run numbers, Job IDs, Artifact IDs, commit SHAs and Release build suffixes are provenance only. They are never software versions, never primary version labels, and never a basis for version ordering. Never report `Build #679` as a version.
+- If the APK's embedded `versionName`/`versionCode` cannot be verified, label it `application version unknown (historical build evidence)`; do not infer a version from a build number, branch name, filename or nearby record.
+- Keep build identifiers only inside the relevant app-version entry's provenance/history details. Historical references remain intact but must not be presented as versions.
+
 ## Archive rules
 
 - One canonical APK download per app version; older builds remain historical evidence.
