@@ -438,11 +438,13 @@
       "build_number": 762,
       "app_version": "0.2.2",
       "variant": "test-version",
-      "status": "exact-git-commit-reference",
+      "status": "verified-exact-android-git-tree",
       "source_commit": "446069d65c88660f428c93d6988629d33c8579b5",
       "source_url": "https://github.com/ywyh9742/Android-AI-Access/tree/446069d65c88660f428c93d6988629d33c8579b5/development/android",
       "source_zip_url": "https://github.com/ywyh9742/Android-AI-Access/archive/446069d65c88660f428c93d6988629d33c8579b5.zip",
-      "notes": "Buildkite #762 source commit; Gradle versionName 0.2.2 and versionCode 4 verified at this commit. Exact source is referenced by commit rather than duplicated as a local snapshot."
+      "notes": "Buildkite #762 page identifies triggering commit 446069d65c88660f428c93d6988629d33c8579b5. Its parent is 7b5a0d0eb52de43d0966ffea134ecf5612795b91 (Manifest theme fix); the triggering commit itself changes only WORK-LOG.md. Recursive comparison confirms all 102 development/android file paths and blob SHAs are identical between those two commits. The preceding 2c17232 commit differs from 7b5a0d0 only in AndroidManifest.xml, where the invalid theme reference was corrected to @style/Theme.FAAR. Therefore the exact source tree built by #762 includes the fix.",
+      "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
+      "file_count": 102
     }
   ],
   "historical_build_records": [
@@ -601,9 +603,15 @@
         "android_unit_tests": "passed",
         "lint": "passed",
         "debug_apk_assembly": "passed",
-        "device_test": "pending-user-validation"
+        "device_test": "pending-user-validation",
+        "source_commit_matches_buildkite_page": true,
+        "android_tree_sha_verified": true,
+        "android_tree_file_count": 102,
+        "android_tree_matches_parent_manifest_fix_commit": true
       },
-      "notes": "Build #762 revalidated the Manifest theme resource fix after Build #744 failed to resolve @style/Theme.Android AI Access. APK download and exact source commit/ZIP are recorded in fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md. CI success is not device acceptance."
+      "notes": "Buildkite #762 was triggered from exact commit 446069d65c88660f428c93d6988629d33c8579b5. Parent commit 7b5a0d0 contains the Manifest theme fix; 446069d only changes WORK-LOG.md. Recursive Git tree comparison confirms all 102 development/android paths and blob SHAs are identical between 7b5a0d0 and 446069d, with Android subtree SHA a27117aa9af00ccc44f35b40311b0e5c30e415df. Compared with failed-build commit 2c17232, the only Android source change is AndroidManifest.xml theme reference corrected to @style/Theme.FAAR. Thus the recorded source is the exact Android tree used by #762, not a nearby/current source guess. CI success is not device acceptance.",
+      "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
+      "source_file_count": 102
     }
   ],
   "version_classification": [
