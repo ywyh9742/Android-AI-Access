@@ -14,7 +14,7 @@
 
 ## 0.2.8｜版本已有实机测试；Build #644 为唯一归档下载包
 
-**版本级实测结论：0.2.8 不是“未实测”。** 用户实际安装测试过 Build #639，已留下明确的失败反馈。Build #644 是当前唯一归档下载包，但没有单独针对 #644 的安装验收记录；两者 Android 工程 Git tree 相同。
+**版本级实测结论：0.2.8 不是“未实测”。** 用户实际安装测试过 Build #639，已留下实机操作记录。Build #644 是当前唯一归档下载包，但没有单独针对 #644 的安装验收记录；两者 Android 工程 Git tree 相同。
 
 ### Build #639（已实测的历史构建）
 - 历史测试包：[Build #639 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-639/Android-AI-Access-0.2.8-test-build-639.apk)
