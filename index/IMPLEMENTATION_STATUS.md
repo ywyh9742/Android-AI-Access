@@ -23,9 +23,9 @@ This file separates working code from partial integrations and product proposals
 - Buildkite #819 for 0.2.11 reports CI success; this is build/test evidence only, not physical-device acceptance.
 - 0.2.12 test branch centralizes the accepted legal-version constant in `FaarLegalActivity.AGREEMENT_VERSION`; the Home and legacy live-session gate read that same value.
 - The duplicated, unreachable agreement/terms UI inside `MainActivity` was removed. The live-session Activity itself remains because Home still launches it for MediaProjection controls.
-- Home settings now opens the canonical read-only legal page, including both terms and privacy policy. The old short, non-canonical legal dialog was removed.
+- Home settings now opens the canonical read-only legal page, including both terms and privacy policy. The exported AI chat share target now checks the same consent version and preserves the incoming share Intent/URI grants while first-time users complete the legal gate. The old short, non-canonical legal dialog was removed.
 - `FaarControlCenterActivity` was reachable only from the legacy session Activity's Settings action after the new Home launcher had replaced it. That action now routes to Home settings; the duplicate Activity and its Manifest registration were removed. Historical Build #14 source snapshots remain untouched.
-- The Home version label now reads the installed package's versionName instead of a stale hard-coded 0.2.1.
+- The Home version label and MCP clientInfo.version now read the installed package's versionName instead of stale hard-coded values; generated BuildConfig is explicitly enabled.
 - 0.2.12 is versionName 0.2.12 / versionCode 8. Buildkite, APK inspection and physical-device checks for this branch are pending. Do not treat CI success on #819 or the presence of old APKs as acceptance of 0.2.12.
 
 ## Implemented in the Android app
