@@ -54,7 +54,7 @@ done
 grep -Fq 'putString("accepted_version", agreementVersion)' "$LEGAL" || fail "legal acceptance is not persisted"
 grep -Fq 'Intent(this, FaarHomeActivity::class.java)' "$LEGAL" || fail "legal acceptance no longer routes to the current Home"
 grep -Fq 'BuildConfig.VERSION_NAME' "$JAVA_SRC/McpHttpClient.kt" || fail "MCP client metadata is not using the APK version"
-CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\\1/p' "$LEGAL" | head -n1)"
+CURRENT_LEGAL="$(sed -nE 's/^[[:space:]]*const val AGREEMENT_VERSION[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$LEGAL" | head -n1)"
 
 # A child commit may keep the same app version for documentation-only changes,
 # but it must never lower either Android version identity.
