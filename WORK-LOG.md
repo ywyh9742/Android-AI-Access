@@ -31,3 +31,5 @@
 - **2026-12-21｜清理冗余占位与配置副本** — 删除 `config/.github/dependabot.yml`、`config/.gitignore`、`trash/.gitkeep`；保留根目录实际生效配置。验证：删除后重新读取完整 Git tree（未截断），共 189 项；未执行 Android 构建/测试/Lint。提交：`b230fcda5e75170f2730fdb4acdbd1f24014c733`。
 
 - **2026-12-21｜清理过期索引与重复文档** — 删除 `index/history/docs/REPOSITORY-INDEX.md`、`index/history/index/navigation/master-index.md`、`index/history/index/overview/project-overview.md`、`index/history/index/standards/development-rules.md`、`index/FILE-RELATION-INDEX.md`；同步移除失效引用，保留当前目录清单与 GitHub 提交历史作为导航/追溯入口。未改运行代码。验证：最新 Git tree 未截断，共 180 项（138 文件、42 目录）；8 个已确认删除路径均不存在；未执行 Android 构建/测试/Lint/实机验证。
+
+- **2026-12-23｜0.2.9 屏幕采集启动状态与错误反馈** — 在 `ProjectionService` 暴露最近启动/编码错误，在 `MainActivity` 系统授权回调后等待服务及帧解码器状态，避免仅凭授权回调就提示采集成功；15 秒内未就绪时显示明确失败/降级状态。改动：`development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt`、`MainActivity.kt`；更新 0.2.9 台账与实现状态。Buildkite #671 已触发、检查时 Pending；未取得 APK，未执行新 APK 模拟器测试或 Redmi K80 实测。提交：`0fe5578`、`7c15562`、`a3327b3`；文档提交待回填。
