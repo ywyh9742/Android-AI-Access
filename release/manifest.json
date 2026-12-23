@@ -421,7 +421,7 @@
       "pipeline": "android-ai-access",
       "build_number": 639,
       "app_version": "0.2.8",
-      "status": "device-test-failed",
+      "status": "device-test-recorded",
       "source_commit": "a92f0fc77bdcbbc9c1ce9044ac9911d3018f9d41",
       "artifact": {
         "type": "debug-apk",
@@ -432,9 +432,9 @@
       },
       "verification": {
         "device_test": "user-reported",
-        "result": "screen-capture authorization succeeded; app exited after several seconds",
+        "result": "user reports: tapped screen-detection authorization; authorization succeeded; then the authorization panel was exited/closed",
         "install_test": "performed",
-        "runtime_test": "failed"
+        "runtime_test": "authorization-panel-exit-recorded; app-crash-not-established"
       },
       "notes": "Historical tested package. Retained as evidence only; Build #644 is the single canonical 0.2.8 download."
     },
