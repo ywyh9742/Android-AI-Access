@@ -6,7 +6,7 @@
 
 ## 最近记录
 
-- **2026-12-23｜修复 0.2.9 Manifest 主题资源链接** — 用户提供的 Buildkite #675 日志确认 Python bridge 9 项测试通过，Gradle 在 `:app:processDebugResources` 因 Manifest 引用未定义的 `@style/Theme.Android AI Access` 失败；核对 `res/values/styles.xml`，实际主题名为 `Theme.FAAR`。已将 Manifest 引用改为 `@style/Theme.FAAR`，提交 `b337962`。Buildkite #679 已触发、当前 Pending；#675 未生成 APK，模拟器与实机测试未执行。
+- **2026-12-23｜修复 0.2.9 Manifest 主题资源链接并产出 APK** — Buildkite #675 日志确认 `:app:processDebugResources` 因 Manifest 主题名不存在而失败；核对资源定义后将引用修正为 `@style/Theme.FAAR`，提交 `b337962`。Buildkite #679 对该提交 Passed（3m09s），31 个 Artifacts；产出 64.5 MB APK，SHA-256 `8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`，并有 BUILD-INFO、SHA256SUMS、Lint 与单测报告。尚未执行 API 35 模拟器或 Redmi K80 实机屏幕采集验证。
 
 - **2026-12-23｜校正 0.2.9 构建版本身份并记录 CI 失败** — 核实 Buildkite #671 对源码提交 `a3327b3` 的状态为 Failed，但当前无法取得原始 job log，失败步骤/根因未知；检查 Gradle 配置发现版本仍标为 `0.2.2`、versionCode `4`，与目标 `0.2.9-test-build-001` 不符，已改为 `0.2.9` / `5`。提交 `4851d91`；同步更新 0.2.9 测试台账。该提交 CI 状态尚未返回；未取得 APK，未执行模拟器/实机验证。
 
