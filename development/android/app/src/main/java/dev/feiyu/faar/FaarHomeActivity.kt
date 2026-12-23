@@ -506,7 +506,6 @@ class FaarHomeActivity : Activity() {
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE); val enabled=prefs.getBoolean("developer_mode",false)
   card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}
   section("隐私与关于","重要信息始终容易找到")
-  card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
   card("用户协议与隐私政策","查看完整用户协议、免责声明与隐私说明","LEGAL"){startActivity(Intent(this,FaarLegalActivity::class.java).putExtra("review_only",true))}
   val appVersion=runCatching { packageManager.getPackageInfo(packageName,0).versionName }.getOrNull() ?: "未知"
   info("版本","Android AI Access · $appVersion")
