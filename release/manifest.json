@@ -958,14 +958,16 @@
       "status": "apk-located-emulator-crash-confirmed-binary-not-mirrored",
       "artifact": {
         "repository": "ywyh9742/APK-Test-Warning",
-        "commit": "844b1b0fd0c930c8492f7d498029f025559a9e33",
+        "commit": "06fdfacca69b537311e00656f6bc5797ca7c5296",
         "path": "apks/build-014-app-debug.apk",
         "size_bytes": 67610240,
         "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
         "sha256": "not-yet-computed",
         "version_name_from_source": "0.2.1",
         "version_code_from_source": 3,
-        "launcher_activity_from_source": "dev.feiyu.faar.FaarControlCenterActivity"
+        "launcher_activity_from_source": "dev.feiyu.faar.FaarControlCenterActivity",
+        "removal_commit": "fbda903414eb27a464c5809d1ab73c64f204e057",
+        "note": "APK introduced in commit 06fdf... and removed from the current auxiliary repository tree by fbda903...; binary is recoverable from the immutable historical raw URL. Git blob SHA is not APK SHA-256."
       },
       "verification": {
         "emulator_install": "success",
