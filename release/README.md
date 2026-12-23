@@ -52,3 +52,8 @@ Buildkite #679 已通过构建、单元测试和 Lint，版本身份为 0.2.9 / 
 - CI Passed（3m41s）；versionName 0.2.2 / versionCode 4。Buildkite 页面显示 Artifact SHA-256：`cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7`（未本地复算）。
 - Android 源码树 SHA `a27117aa9af00ccc44f35b40311b0e5c30e415df`，102 个文件，与 #762 已核验源码树一致。#762 保留为历史构建，不再作为下载入口。
 - 实机验收待测。详细记录见 [Build #776 归档记录](../fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md)。
+
+
+## APK handoff safety gate
+
+A successful build or an available artifact does not make it the correct package for the current task. Before sharing any APK, verify the requested app version, Buildkite branch, full commit SHA, APK versionName/versionCode, relevant Manifest launcher activity, and that the artifact belongs to that exact build. Stop if any field mismatches or is unknown. The 2026-12-24 wrong-build incident is documented in [the incident record](../fixes/2026-12-24_APK-WRONG-BUILD-INCIDENT.md). Build #776 is a 0.2.2 historical package, not a 0.2.10 UI-fix package.
