@@ -57,4 +57,7 @@ if [ ! -s "$APK" ]; then
   echo "Gradle completed but the expected APK is missing: $APK" >&2
   exit 1
 fi
+echo "Running APK identity and version rollback checks..."
+"$ANDROID_DIR/ci/verify-apk-identity.sh" "$APK"
+
 echo "Validation complete. Debug APK: $APK"
