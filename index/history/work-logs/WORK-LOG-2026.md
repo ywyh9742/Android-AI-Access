@@ -39,3 +39,5 @@
 - **2026-12-21｜清理冗余占位与配置副本** — 删除 `config/.github/dependabot.yml`、`config/.gitignore`、`trash/.gitkeep`；保留根目录实际生效配置。验证：删除后重新读取完整 Git tree（未截断），共 189 项；未执行 Android 构建/测试/Lint。提交：`b230fcda5e75170f2730fdb4acdbd1f24014c733`。
 
 - **2026-12-21｜清理过期索引与重复文档** — 删除 `index/history/docs/REPOSITORY-INDEX.md`、`index/history/index/navigation/master-index.md`、`index/history/index/overview/project-overview.md`、`index/history/index/standards/development-rules.md`、`index/FILE-RELATION-INDEX.md`；同步移除失效引用，保留当前目录清单与 GitHub 提交历史作为导航/追溯入口。未改运行代码。验证：最新 Git tree 未截断，共 180 项（138 文件、42 目录）；8 个已确认删除路径均不存在；未执行 Android 构建/测试/Lint/实机验证。
+
+- **2026-12-24｜更正版本号路线并校正 Build #14 原始提交** — 按用户最新确认，测试版本规则统一为 `0.0.x`，正式版本 `0.x.0`，实际发行版本 `x.0.0`；历史 APK 包内 `0.2.x` versionName 保留原始事实，不追溯改写。另从 APK-Test-Warning Git 历史确认 Build #14 APK 实际上传提交为 `06fdfacca69b537311e00656f6bc5797ca7c5296`，之后在 `fbda903414eb27a464c5809d1ab73c64f204e057` 被移除；已修正原始文件直链及 manifest，文件二进制尚未镜像进主仓库。
