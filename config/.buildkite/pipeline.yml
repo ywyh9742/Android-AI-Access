@@ -45,7 +45,7 @@ steps:
       gradle = Path("development/android/app/build.gradle.kts").read_text()
       
       def gradle_value(key):
-      match = re.search(r"\b" + re.escape(key) + r'\s*=\s*(?:"([^"]+)"|(\d+))', gradle)
+          match = re.search(r"\b" + re.escape(key) + r'\s*=\s*(?:"([^"]+)"|(\d+))', gradle)
           if not match:
               raise RuntimeError("Cannot determine {} from app/build.gradle.kts".format(key))
           return match.group(1) or match.group(2)
