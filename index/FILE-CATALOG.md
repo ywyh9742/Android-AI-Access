@@ -27,6 +27,10 @@
 
 ### index
 
+### index/history/work-logs
+
+- `index/history/work-logs/WORK-LOG-2026.md` — 2026 年较早工作日志原文归档；根目录 `WORK-LOG.md` 仅保留最近 20 条。
+
 - `index/WORKING-GUIDE.md` — 无历史上下文时的完整工作指南：解释系统工作方式、目录职责、代码入口、任务导航、构建验证、安全边界和重新进入工作流程。
 
 - `index/FILE-CATALOG.md` — 当前完整逐文件用途目录。
