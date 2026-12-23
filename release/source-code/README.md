@@ -7,12 +7,12 @@ This directory stores immutable Android project source snapshots corresponding t
 - `initial-version/build-021/` — Build #21 lookup/description folder only; it contains a README, not an Android source snapshot. The APK binary is present at `insurance/Build-021-app-debug.apk` (67,593,852 bytes), with its Artifact lookup JSON at `release/initial-version/Build-021-app-debug.apk.link.json` and integrity manifest at `insurance/Build-021-manifest.json`. Exact source commit remains unverified; do not substitute the current development tree.
 - `repair-version/build-014/` — Build #14 repair source. **Archived**: 100 Android project files copied blob-for-blob from source commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`.
 
-## Version classification
+## Historical build evidence (build identifiers are not versions)
 
-- Build #12 — official version (user-confirmed; APK/Artifact record is not currently present in the release index).
-- Build #14 — test track, repair build.
-- Build #18 — test track, automated CI build; no manual device acceptance evidence found.
-- Build #21 — test track, initial build; awaiting user acceptance.
+- Historical build record #12 — user-confirmed as belonging to the formal track; the application's semantic version and APK identity remain unknown.
+- Historical build record #14 — test/repair track; its source snapshot declares app version `0.2.1`, but the APK binary has not been independently checked.
+- Historical build record #18 — test/automation evidence; embedded application version is unknown and no manual device acceptance evidence was found.
+- Historical build record #21 — test/initial evidence; embedded application version and exact source remain unknown.
 
 ## Archive rules
 
@@ -49,7 +49,7 @@ The exact source revision is `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780` on `test
 
 ## Recovered source references: 0.2.3–0.2.6
 
-These test versions have downloadable APKs and exact source commits recorded in their GitHub Release descriptions. Per the archive rule, source is referenced by immutable commit rather than copied again:
+These application versions have downloadable APKs and exact source commits recorded in their GitHub Release descriptions. Build identifiers below are provenance only, not version labels. Per the archive rule, source is referenced by immutable commit rather than copied again:
 
 - **0.2.3 / #138** — `d68e84831906c5933dd006dfeea279b74e01bfcc`.
 - **0.2.4 / #166** — `95fa63a2a6db388863eeb273d6f53fcaf5c08871`.
