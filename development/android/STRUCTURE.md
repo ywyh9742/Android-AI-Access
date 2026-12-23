@@ -34,6 +34,7 @@
 
 - `ci/run-local-validation.sh`：从仓库根目录运行 Python 分析工具测试、Android JVM 测试、Lint 和 Debug APK 构建。
 - `ci/run-emulator-smoke.sh`：模拟器 Smoke Test 入口。
+- `ci/verify-apk-identity.sh`：核对 APK 本体包名、版本名、版本码、Launcher、统一法律入口及父提交版本，阻止错包和版本回退。
 
 这些脚本直接服务于本 Android 工程，留在 `development/android/ci/`。仓库级 Buildkite pipeline 和 CI Dockerfile 则位于 `config/.buildkite/`。
 
