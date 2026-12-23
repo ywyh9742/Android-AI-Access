@@ -13,6 +13,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 
 class FaarLegalActivity : Activity() {
+    companion object {
+        const val AGREEMENT_VERSION = "4.3.0"
+    }
     private var bg = Color.BLACK
     private var panel = Color.rgb(18, 18, 18)
     private var accent = Color.rgb(130, 183, 245)
@@ -37,7 +40,7 @@ class FaarLegalActivity : Activity() {
             try { window.statusBarColor = bg; window.navigationBarColor = bg } catch (_: Throwable) { }
         }
     }
-    private val agreementVersion = "4.3.0"
+    private val agreementVersion = AGREEMENT_VERSION
     private var checked = false
     private var termsViewed = false
     private var privacyViewed = false
@@ -167,7 +170,7 @@ class FaarLegalActivity : Activity() {
             val content = when (key) {
                 "terms" -> termsText
                 "privacy" -> privacyText
-                else -> disclaimerText
+                else -> return@button
             }
             showDocument(title, content) {
                 when (key) {
@@ -219,28 +222,6 @@ class FaarLegalActivity : Activity() {
 当应用新增数据类型、用途或第三方共享方式时，本政策应同步更新，并在必要时重新征求确认。
 
 本政策仅描述当前版本已设计的功能与数据路径；实际行为应以你安装的版本及其启用的功能为准。"""
-
-    private val disclaimerText = """FAAR 免责声明
-
-1. 技术工具属性
-FAAR 提供 Android 设备能力接口及 AI/Agent 连接能力，不是特定 AI 模型、专业顾问或自动化结果保证服务。
-
-2. AI 输出风险
-模型可能产生幻觉、误读屏幕、遗漏信息或提出错误操作。涉及资金、账号、安全、隐私、删除数据或其他重要后果的操作，应由你核实并亲自决定。
-
-3. 设备操作风险
-屏幕识别和无障碍操作可能受到界面变化、系统限制、网络延迟及应用兼容性影响。请勿在无人监督的情况下将其用于高风险或不可逆操作。
-
-4. 权限和数据责任
-你应确认已取得设备、账户、屏幕内容及相关数据的必要授权，并谨慎选择 AI 服务商、插件和连接器。FAAR 不设官方插件认证等级，也不代表任何第三方插件经过官方安全审核。插件可能包含缺陷、恶意行为或不兼容代码；请自行评估并只授予必要权限。FAAR 的权限门控不等于对第三方代码的沙箱隔离。开发者无法控制第三方如何处理其收到的数据。
-
-5. 非保证声明
-FAAR 可能存在缺陷、停机或功能不兼容。对于法律允许排除的范围内，开发者不对间接损失、数据丢失、业务中断或第三方服务造成的后果承担保证责任；任何依法不得排除或限制的责任仍依法承担。
-
-6. 合法使用
-不得使用 FAAR 从事违法活动、侵犯他人权利、绕过安全机制或未经授权控制设备。
-
-使用 FAAR 即表示你理解上述风险，并愿意在法律允许范围内对自己的授权、配置和操作负责。"""
 
     private fun pageRoot() = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
