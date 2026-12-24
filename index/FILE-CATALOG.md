@@ -230,6 +230,10 @@
 
 ### insurance
 
+- `insurance/Android-AI-Access-0.2.9-test.apk` — 0.2.9 历史测试 APK 唯一归档文件（Buildkite #679 恢复，SHA-256 已校验）。
+- `insurance/Android-AI-Access-0.2.9-test.sha256` — 0.2.9 APK SHA-256 校验值。
+- `insurance/Android-AI-Access-0.2.10-test.apk` — 0.2.10 历史测试 APK 唯一归档文件（Buildkite #790 恢复；保留历史实测问题，不作为修复成功包交付）。
+- `insurance/Android-AI-Access-0.2.10-test.sha256` — 0.2.10 APK SHA-256 校验值。
 - `insurance/THIRD_PARTY_NOTICES.md` — 第三方组件、许可证和声明汇总。
 
 ### release
