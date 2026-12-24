@@ -48,7 +48,7 @@ steps:
       copy_container_dir() {
         local source_path="$$1"
         local destination_path="$$2"
-        mkdir -p "$$$destination_path"
+        mkdir -p "$$destination_path"
         if docker cp "$$CONTAINER:$$source_path/." "$$destination_path/"; then
           echo "Copied container output: $$source_path"
         else
@@ -128,15 +128,15 @@ steps:
       docker image inspect "$$IMAGE" >/dev/null
 
       # A retry with this build ID must not collide with a leftover container.
-      docker rm -f "$$$CONTAINER" >/dev/null 2>&1 || true
-      docker create --name "$$$CONTAINER" --platform linux/arm64 \
+      docker rm -f "$$CONTAINER" >/dev/null 2>&1 || true
+      docker create --name "$$CONTAINER" --platform linux/arm64 \
         --mount "type=volume,source=$$GRADLE_CACHE_VOLUME,target=/root/.gradle" \
         --workdir /work \
         "$$IMAGE" \
         bash /work/config/.buildkite/run-android-validation.sh
       CONTAINER_CREATED=1
 
-      if docker start --attach "$$$CONTAINER"; then
+      if docker start --attach "$$CONTAINER"; then
         BUILD_STATUS=0
       else
         BUILD_STATUS=$$?
