@@ -31,6 +31,7 @@
 | 机器可读版本数据 | [版本 manifest](../release/manifest.json) |
 | APK 文件与 SHA-256 | [保险归档目录](../insurance/README.md) |
 | 对应版本的不可变源码 | [源码快照导航](../release/source-code/README.md) |
+| 版本编号（内外双轨） | [版本编号规范](../release/VERSIONING.md) |
 | 版本身份、来源和归档规则 | [版本溯源规范](../release/TRACEABILITY.md) |
 
 ## 4. 开发、构建与验证
