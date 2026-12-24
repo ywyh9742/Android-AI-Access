@@ -1,5 +1,3 @@
-- **2026-12-24｜历史日志归档** — 更早任务记录已迁入 [2026 年工作日志](index/history/work-logs/WORK-LOG-2026.md)，主日志仅保留最近 20 条。
-
 - **2026-12-24｜修复 Buildkite #744 Android 资源链接失败** — `AndroidManifest.xml` 将无效的 `@style/Theme.Android AI Access` 改为工程中实际定义的 `@style/Theme.FAAR`；Build #744 在 `processDebugResources` 因找不到主题资源失败，单测/Lint/APK 组装均未执行。仅修正主题引用；本地构建未执行，等待 Buildkite 复验。Manifest 提交：`7b5a0d0eb52de43d0966ffea134ecf5612795b91`。
 
 
