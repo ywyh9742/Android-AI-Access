@@ -24,7 +24,7 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 - **仓库内完整归档（强制）：** 每个保留的软件版本，其唯一 APK 二进制、对应完整源码快照（或仓库内可直接检出的精确源码树）、SHA-256 校验文件、版本索引和测试记录都必须实际存放在本 GitHub 仓库的 Git 文件树中。仅有 GitHub Release 资产、Buildkite/GitHub Actions Artifact、外部仓库链接、网页下载地址、commit 引用或临时 URL，均不算完成仓库归档；这些只能作为来源证据，不能作为唯一取回方式。用户查找或恢复版本时，只需进入本仓库，不应再被要求去其他网站寻找 APK 或源码。某版本尚未把 APK/源码二进制放入本仓库时，必须明确标为“仓库内归档未完成”，不得标为已归档。不得用占位文件、LFS 指针或外链冒充实际文件内容。
 - **离线可复核：** 版本状态不能只存在于网页、CI 页面或聊天记录。把可恢复的 Build 编号、应用版本/versionCode、来源分支/完整 commit/Android tree SHA、APK 字节数/SHA-256、Artifact/Release 资产标识、CI/模拟器/实机结果及证据位置写入仓库。若来源只在远端且无法取回，明确列为“远端证据未归档”，不得伪称仓库已具备。
 
-- **版本号唯一规则（强制）：** 用户看到的版本、版本表主键、文件夹/归档分组和开发任务标题，一律使用应用自身的语义版本号（测试 `0.0.x`、正式 `0.x.0`、实际发行 `x.0.0`）。Buildkite/GitHub Actions 的运行编号、Job ID、Artifact ID、commit SHA 都只是来源追溯字段，绝不是软件版本，禁止把“Build #12/#679”等写成版本名、版本行或版本排序依据，也不得用构建编号替代尚未知晓的应用版本。无法确认 APK 内 `versionName/versionCode` 时，写“应用版本未知（历史构建证据）”，不得猜测。构建编号只允许放在该软件版本条目的来源/历史证据字段中；对用户汇报开发进度时先报软件版本，必要时才在括号中附构建来源。Build 编号只作为版本条目内的来源字段；不得继续保留独立构建编号档案或以构建编号命名的版本目录。
+- **版本号规则（强制）：** 内部测试版本使用 `0.0.x`，内部正式验证版本使用 `0.x.0`；只有真正对外发行的版本才分配独立外部版本号，并统一加小写 `v` 前缀（如 `v1.0.0`、`v1.0.1`、`v1.1.0`）。内部与外部编号彼此独立，通过发行映射记录关联，绝不互相改写。历史 APK `0.2.1–0.2.10` 保留原始身份，不追溯改名。详细规则以 [版本编号规范](release/VERSIONING.md) 为准。Buildkite/GitHub Actions 的运行编号、Job ID、Artifact ID、commit SHA 都只是来源追溯字段，绝不是软件版本；无法确认 APK 内 `versionName/versionCode` 时不得猜测。
 - **不建立构建档案：** 归档目录、源码快照目录、版本索引和独立记录文件只按软件版本组织；不得为 CI 构建编号、Job、Artifact 或流水线运行单独建立目录、文件或台账。必要的来源编号只写在对应软件版本条目内。同一版本的重复构建不增加 APK 或源码副本。
 - **分类准确：** 完整 Android Gradle 工程归 `development/android/`；仓库级配置归 `config/`；独立辅助工具归 `tools/`。工程含配置文件不等于工程属于配置目录。区分源码、测试、构建产物、来源记录、实验、修复和索引；APK≠源码，Buildkite 编号≠应用版本。
 - **实现状态有证据：** 研究/规划不能证明已实现；以当前源码、测试和可复核运行结果判定。状态区分：已实现、部分实现、需配置、需权限、运行中、不可用、计划中。类名、界面标签、设计稿和路线图不能单独作为证据。
@@ -62,6 +62,7 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 - 文件用途与路径：[文件目录](index/FILE-CATALOG.md)
 - 目录、分支、配置约定：[仓库组织规范](index/history/docs/REPOSITORY-ORGANIZATION.md)
 - 研究与工具：[experiments](experiments/README.md)、[tools](tools/README.md)
+- 版本编号规则：[release/VERSIONING.md](release/VERSIONING.md)
 - APK 与构建追溯：[release](release/INDEX.md)
 - 每次工作记录：[WORK-LOG.md](WORK-LOG.md)
 
