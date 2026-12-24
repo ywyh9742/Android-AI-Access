@@ -23,7 +23,6 @@ private class RoundedClipDrawable(
     private val content: Drawable,
     private val radiusPx: Float
 ) : LayerDrawable(arrayOf(content)) {
-    private val clipPath = android.graphics.Path()
     private val clipBounds = android.graphics.RectF()
 
     override fun draw(canvas: android.graphics.Canvas) {
