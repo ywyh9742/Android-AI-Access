@@ -76,8 +76,12 @@ steps:
       }
       trap archive_outputs EXIT
 
+      # The ARM64 hosted agent runs the x86_64 Android toolchain through QEMU/binfmt.
+      # AGP 8.10.1 currently resolves Linux x86_64 AAPT2; native ARM64 execution fails.
+      docker run --privileged --rm tonistiigi/binfmt --install amd64
+
       docker buildx build \
-        --platform linux/arm64 \
+        --platform linux/amd64 \
         --file config/.buildkite/Dockerfile.android \
         --tag "$$IMAGE" \
         --load .
