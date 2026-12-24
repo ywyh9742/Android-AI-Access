@@ -47,6 +47,15 @@ class FaarHomeActivityUiTest {
         return null
     }
 
+    private fun clickableAncestor(view: View): View? {
+        var current: View? = view
+        while (current != null) {
+            if (current.isClickable) return current
+            current = current.parent as? View
+        }
+        return null
+    }
+
     private fun containsDescription(view: View, expected: String): Boolean {
         if (view.contentDescription?.toString() == expected) return true
         if (view is ViewGroup) {
@@ -110,6 +119,38 @@ class FaarHomeActivityUiTest {
         assertTrue(containsText(root, "实时屏幕会话"))
         assertTrue(containsText(root, "BLE 探索器"))
         assertTrue(containsText(root, "无障碍服务"))
+        activity.finish()
+    }
+
+    @Test
+    fun nativeScreenSessionEntryOpensExistingMainActivity() {
+        val activity = launch("native")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val label = findTextView(root, "实时屏幕会话")
+        assertTrue("Screen session entry must exist", label != null)
+        val target = clickableAncestor(label!!)
+        assertTrue("Screen session card must be clickable", target != null)
+        target!!.performClick()
+        assertEquals(
+            MainActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity?.component?.className
+        )
+        activity.finish()
+    }
+
+    @Test
+    fun nativeBleExplorerEntryOpensExistingBleActivity() {
+        val activity = launch("native")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val label = findTextView(root, "BLE 探索器")
+        assertTrue("BLE Explorer entry must exist", label != null)
+        val target = clickableAncestor(label!!)
+        assertTrue("BLE Explorer card must be clickable", target != null)
+        target!!.performClick()
+        assertEquals(
+            BleExplorerActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity?.component?.className
+        )
         activity.finish()
     }
 
