@@ -230,6 +230,28 @@
 
 ### insurance
 
+- `insurance/Android-AI-Access-0.2.1-test.apk` — 软件版本 0.2.1 的唯一 APK 归档（候选包，二进制版本身份待核验）。
+- `insurance/Android-AI-Access-0.2.1-test.sha256` — 软件版本 0.2.1 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.2-test.apk` — 软件版本 0.2.2 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.2-test.sha256` — 软件版本 0.2.2 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.3-test.apk` — 软件版本 0.2.3 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.3-test.sha256` — 软件版本 0.2.3 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.4-test.apk` — 软件版本 0.2.4 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.4-test.sha256` — 软件版本 0.2.4 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.5-test.apk` — 软件版本 0.2.5 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.5-test.sha256` — 软件版本 0.2.5 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.6-test.apk` — 软件版本 0.2.6 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.6-test.sha256` — 软件版本 0.2.6 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.7-test.apk` — 软件版本 0.2.7 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.7-test.sha256` — 软件版本 0.2.7 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.8-test.apk` — 软件版本 0.2.8 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.8-test.sha256` — 软件版本 0.2.8 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.9-test.apk` — 软件版本 0.2.9 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.9-test.sha256` — 软件版本 0.2.9 的 SHA-256 校验文件。
+- `insurance/Android-AI-Access-0.2.10-test.apk` — 软件版本 0.2.10 的唯一 APK 归档。
+- `insurance/Android-AI-Access-0.2.10-test.sha256` — 软件版本 0.2.10 的 SHA-256 校验文件。
+
+
 - `insurance/Android-AI-Access-0.2.9-test.apk` — 0.2.9 历史测试 APK 唯一归档文件（Buildkite #679 恢复，SHA-256 已校验）。
 - `insurance/Android-AI-Access-0.2.9-test.sha256` — 0.2.9 APK SHA-256 校验值。
 - `insurance/Android-AI-Access-0.2.10-test.apk` — 0.2.10 历史测试 APK 唯一归档文件（Buildkite #790 恢复；保留历史实测问题，不作为修复成功包交付）。
