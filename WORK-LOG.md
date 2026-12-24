@@ -79,3 +79,4 @@
 
 
 - **2026-12-24｜按用户决定移除 0.2.11 与 0.2.12 版本归档** — 从 `release/INDEX.md`、`release/manifest.json`、`release/source-code/README.md`、`index/FILE-CATALOG.md` 移除版本行、候选线索与记录导航；删除 `fixes/0.2.11_TEST_RECORD.md`、`fixes/0.2.12_VERSION_CANDIDATE_RECORD.md`。更新 manifest 版本统计为 10 个已归档版本。远端源码分支和 Buildkite 历史运行未删除。未能通过当前工具下载 Buildkite APK 二进制；0.2.9/0.2.10 尚未镜像。
+- **2026-12-24｜建立 0.2.9/0.2.10 GitHub Actions 历史 APK 恢复入口** — 新增 `.github/workflows/archive-recovery.yml` 与 `tools/archive-recovery/recover-0.2.9-0.2.10.sh`，只处理 Buildkite #679（0.2.9）和 #790（0.2.10），下载后分别校验已记录 SHA-256，再将 APK 与校验文件提交至 `insurance/`；不重新编译、不涉及其他历史版本。工作流与脚本提交：`cc5855de7ba5888f3a08b3a24385add0588c4cad`、`c8e0fc65047dd374e422fd2c25db9c47c5e2b804`。尚未触发运行；需要仓库 Actions secret `BUILDKITE_API_TOKEN`（Buildkite `read_artifacts` 权限），运行成功前不标记 APK 已归档。
