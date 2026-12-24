@@ -239,7 +239,6 @@
 - `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯说明。
 - `release/manifest.json` — 发行/构建产物机器可读清单。
 
-### release/initial-version
 
 
 ### tools
