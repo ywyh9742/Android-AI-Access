@@ -45,7 +45,7 @@
       "app_version": "0.2.2",
       "path": "Canonical APK Artifact for software version 0.2.2",
       "label": "测试版｜0.2.2 唯一归档 APK",
-      "archive_status": "buildkite-artifact-available; exact-source-tree-verified; device-test-pending",
+      "archive_status": "buildkite-artifact-available; exact-source-tree-verified; user-device-feedback-recorded",
       "files": [
         {
           "id": "app-0.2.2-apk",
@@ -69,13 +69,15 @@
         }
       ],
       "classification": "test",
-      "promotion_status": "awaiting-device-acceptance"
+      "promotion_status": "awaiting-device-acceptance",
+      "test_status": "ci-passed; user-device-tested; ui-and-screen-capture-issues-recorded",
+      "notes": "Build #70 自动化检查通过；用户实机安装可打开且未观察到闪退，但应用名称错误、圆角贴图越界、屏幕识别不可用并出现错误面板，连接/启动与就绪面板挤压。"
     },
     {
       "id": "app-version-0.2.3",
       "path": "GitHub Release v0.2.3-test",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
       "files": [
         {
           "id": "app-0.2.3-apk",
@@ -95,13 +97,14 @@
       ],
       "app_version": "0.2.3",
       "test_status": "user-tested; historical-feedback-record-exists",
-      "notes": "用户已确认实际测试过 0.2.3；Build #138 仅作版本来源追溯。"
+      "notes": "用户已确认实际测试过 0.2.3；Build #138 仅作版本来源追溯。",
+      "promotion_status": "not-promoted"
     },
     {
       "id": "app-version-0.2.4",
       "path": "GitHub Release v0.2.4-test",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
       "files": [
         {
           "id": "app-0.2.4-apk",
@@ -121,13 +124,14 @@
       ],
       "app_version": "0.2.4",
       "test_status": "user-tested; ui-gradient-and-permission-category-issues",
-      "notes": "Build #166 用户实测：界面无渐变、观感较差；权限面板分类错误。"
+      "notes": "Build #166 用户实测：界面无渐变、观感较差；权限面板分类错误。",
+      "promotion_status": "not-promoted"
     },
     {
       "id": "app-version-0.2.5",
       "path": "GitHub Release v0.2.5-test-build-404",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
       "files": [
         {
           "id": "app-0.2.5-apk",
@@ -147,13 +151,14 @@
       ],
       "app_version": "0.2.5",
       "test_status": "user-tested; native-ui-logic-and-ai-chat-issues",
-      "notes": "Build #237 用户实测：原生界面逻辑有少量问题；AI 聊天面板观感差且功能不完整。"
+      "notes": "Build #237 用户实测：原生界面逻辑有少量问题；AI 聊天面板观感差且功能不完整。",
+      "promotion_status": "not-promoted"
     },
     {
       "id": "app-version-0.2.6",
       "path": "GitHub Release v0.2.6-test-build-444",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
       "files": [
         {
           "id": "app-0.2.6-apk",
@@ -173,7 +178,8 @@
       ],
       "app_version": "0.2.6",
       "test_status": "user-tested; toggle-card-contrast-chat-and-screen-issues",
-      "notes": "Build #428 用户实测：主开关过大、卡片背景越过圆角、文字背景对比不足、AI 聊天功能缺失、屏幕功能不可用。"
+      "notes": "Build #428 用户实测：主开关过大、卡片背景越过圆角、文字背景对比不足、AI 聊天功能缺失、屏幕功能不可用。",
+      "promotion_status": "not-promoted"
     },
     {
       "id": "app-version-0.2.7",
