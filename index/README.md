@@ -29,6 +29,7 @@
 | Android 工程内部结构与测试分类 | [STRUCTURE.md](../development/android/STRUCTURE.md) |
 | 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
+| 版本编号规则（内部编号与外部发行号） | [版本编号规范](../release/VERSIONING.md) |
 | 当前软件版本、APK 归档和实测结论 | [release/INDEX.md](../release/INDEX.md) |
 | 不可变历史源码快照 | [release/source-code/README.md](../release/source-code/README.md) |
 | 仓库目录与管理规则 | [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md) |
