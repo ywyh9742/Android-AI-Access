@@ -458,3 +458,8 @@
 - `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
 - `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
 - `tools/archive-recovery/README.md` — 历史 APK 全量镜像说明；Buildkite 执行后将 0.2.1–0.2.8 APK 与 SHA-256 校验文件写入本仓库 `insurance/`。
+
+
+### 2026-12-24｜0.0.11 权限中心
+
+- `fixes/0.0.11_PERMISSION-CENTER-USABILITY.md` — 0.0.11 蓝牙、通知、无障碍、屏幕采集等授权入口的审计、修改范围与验证状态。
