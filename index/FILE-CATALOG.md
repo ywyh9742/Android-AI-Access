@@ -58,7 +58,7 @@
 - `config/README.md` — 仓库级配置分类与维护导航。
 
 ### config/.buildkite
-- `fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md` — Buildkite #1220 Docker 命令续行错误、ARM64 平台修正及验证边界记录。
+- `fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md` — Buildkite #1220 Docker 命令续行错误、ARM64 平台修正及验证边界记录。\n- `fixes/0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md` — Buildkite #1227 的 x86_64 AAPT2 与 ARM64 容器不兼容问题、QEMU/binfmt 修复和 CI 验证边界。
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
 - `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
