@@ -47,10 +47,10 @@ steps:
         if [ -f "$$APK" ]; then
           if sha256sum "$$APK" > development/android/app/build/outputs/apk/debug/SHA256SUMS; then
             {
-              printf 'commit=%s\\n' "$$BUILDKITE_COMMIT"
-              printf 'branch=%s\\n' "$$BUILDKITE_BRANCH"
-              printf 'build_id=%s\\n' "$$BUILDKITE_BUILD_ID"
-              printf 'apk_sha256=%s\\n' "$$(cut -d ' ' -f 1 development/android/app/build/outputs/apk/debug/SHA256SUMS)"
+              printf 'commit=%s\n' "$$BUILDKITE_COMMIT"
+              printf 'branch=%s\n' "$$BUILDKITE_BRANCH"
+              printf 'build_id=%s\n' "$$BUILDKITE_BUILD_ID"
+              printf 'apk_sha256=%s\n' "$$(cut -d ' ' -f 1 development/android/app/build/outputs/apk/debug/SHA256SUMS)"
             } > development/android/app/build/outputs/apk/debug/BUILD-INFO.txt || status=1
 
             upload_artifact_with_retry "$$APK" || status=1
@@ -76,16 +76,16 @@ steps:
       }
       trap archive_outputs EXIT
 
-      docker buildx build \\
-        --platform linux/arm64 \\
-        --file config/.buildkite/Dockerfile.android \\
-        --tag "$$IMAGE" \\
+      docker buildx build \
+        --platform linux/arm64 \
+        --file config/.buildkite/Dockerfile.android \
+        --tag "$$IMAGE" \
         --load .
 
-      docker run --rm \\
-        --volume "$$PWD:/work" \\
-        --workdir /work \\
-        "$$IMAGE" \\
+      docker run --rm \
+        --volume "$$PWD:/work" \
+        --workdir /work \
+        "$$IMAGE" \
         bash -lc '
           set -euo pipefail
           python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
