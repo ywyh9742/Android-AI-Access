@@ -229,7 +229,7 @@ class FaarHomeActivity : Activity() {
    setTextColor(white)
    setHintTextColor(muted)
    setPadding(dp(11),dp(9),dp(11),dp(9))
-   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,12,blue)
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,12,blue)
   }
   panel.addView(draft,lp().apply { topMargin=dp(9) })
   val actions=LinearLayout(this).apply {
@@ -266,8 +266,8 @@ class FaarHomeActivity : Activity() {
    text=if(hasModel) "完整聊天" else "配置模型"
    isAllCaps=false
    minHeight=dp(46)
-   setTextColor(FaarAppearance.contentColorFor(surface))
-   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,12,blue)
+   setTextColor(FaarAppearance.contentColorFor(navColor))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,12,blue)
    setOnClickListener {
     if(!AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)) show("ai")
     else startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
