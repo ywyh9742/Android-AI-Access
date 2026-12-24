@@ -56,4 +56,4 @@
 
 - **2026-12-24｜统一版本归档存储位置要求** — 按用户澄清，归档必须实际位于 `ywyh9742/Android-AI-Access` 仓库 Git 文件树中；仅有 GitHub Release 资产、Buildkite/GitHub Actions Artifact、其他仓库文件或外链不算完成。要求每个版本的唯一 APK、SHA-256、对应完整源码快照和测试记录均可从本仓库直接取得；缺项标记“仓库内归档未完成”。同步 `AI-START-HERE.md` 与 `release/INDEX.md`。本次只修订规则，尚未迁移历史二进制；历史版本归档差异仍待按版本逐项补齐，未声称全部完成。提交：规则入口 fff33649d8f3e553cf906af41f13fe6119c7f591；版本索引 536553e72869914904709433ed270e8065ca2576。
 
-
+- **2026-12-24｜修正私有仓库 Release APK 下载认证** — Buildkite #1130 重跑后仍在 0.2.3 下载阶段收到 HTTP 404。进一步核实仓库 `visibility=private`：之前 Release Asset API 请求未携带 GitHub 凭据，GitHub 对未认证的私有资源返回 404；因此此前仅切换 API 下载地址不足以解决问题。现已在资产下载请求中加入已有 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN` Bearer 认证及 GitHub API 版本头，未创建新 Token、未更改权限。修复提交：`c3a30b0925db5645c0e08f53f9c0a4143778eb1f`。尚待下一次 Buildkite 运行验证下载、校验及推送；APK 归档状态未改变。
