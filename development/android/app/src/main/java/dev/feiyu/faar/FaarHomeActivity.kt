@@ -614,15 +614,7 @@ class FaarHomeActivity : Activity() {
   card("权限与授权","Android 系统权限、配对 Agent 范围与撤销入口","PERMISSIONS"){show("permissions")}
   card("MCP 外部工具","配置受信任的外部 MCP 服务与工具","MCP CONNECTORS"){show("plugins")}
   card("AI 活动记录","查看模型请求与配对客户端操作的本机审计记录","ACTIVITY LOG"){show("activity")}
-  section("系统与权限","检查权限状态并打开 Android 对应设置")
-  val pm=getSystemService(POWER_SERVICE) as PowerManager
-  status("电池后台限制",if(android.os.Build.VERSION.SDK_INT>=23) pm.isIgnoringBatteryOptimizations(packageName) else true)
-  status("无障碍服务",FaarAccessibilityService.active!=null)
-  status("屏幕采集",ProjectionService.isRunning)
-  card("电池优化设置","为 FAAR 检查并调整后台电池限制","BATTERY"){openBatterySettings()}
-  card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
-  card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
-  card("通知设置","管理 FAAR 通知权限与通知渠道","NOTIFICATIONS"){if(android.os.Build.VERSION.SDK_INT>=26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName)) else openAppSettings()}
+  info("系统授权","Android 权限、无障碍、屏幕采集、电池后台和通知授权统一在“权限与授权”中心查看；此处不重复创建第二套状态或开关。")
   section("开发者选项","默认保持简洁，按需展开")
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE); val enabled=prefs.getBoolean("developer_mode",false)
   card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}
