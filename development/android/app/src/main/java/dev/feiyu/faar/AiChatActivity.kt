@@ -224,8 +224,13 @@ class AiChatActivity : Activity() {
             textSize = 20f
             isAllCaps = false
             contentDescription = "添加文本、APK、PDF 或图片附件"
-            backgroundTintList = android.content.res.ColorStateList.valueOf(panel)
+            backgroundTintList = null
+            background = FaarAppearance.artSurface(this@AiChatActivity, panel, 14, accent)
             setTextColor(accent)
+            minHeight = dp(48)
+            minimumWidth = dp(48)
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+            elevation = dp(1).toFloat()
             setOnClickListener { openFilePicker() }
         }
         composer.addView(attachButton, LinearLayout.LayoutParams(dp(48), dp(48)).apply { rightMargin = dp(3) })
@@ -235,8 +240,13 @@ class AiChatActivity : Activity() {
             contentDescription = "发送消息"
             textSize = 20f
             isAllCaps = false
-            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            backgroundTintList = null
+            background = FaarAppearance.artSurface(this@AiChatActivity, accent, 14, accent)
             setTextColor(FaarAppearance.contentColorFor(accent))
+            minHeight = dp(48)
+            minimumWidth = dp(48)
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+            elevation = dp(1).toFloat()
             setOnClickListener { sendMessage() }
         }
         composer.addView(send, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) })
@@ -264,6 +274,11 @@ class AiChatActivity : Activity() {
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
         root.requestApplyInsets()
+        root.post {
+            if (root.isAttachedToWindow) {
+                runCatching { FaarAppearance.applyTextContrast(root, bg) }
+            }
+        }
         if (!interruptedPrompt.isNullOrBlank()) {
             input.setText(interruptedPrompt)
             addMessage("FAAR", "检测到上次请求未收到模型回复，已恢复为可编辑草稿。请先检查远端状态再决定是否手动重发：模型请求可能已计费，MCP 外部工具可能已产生副作用；FAAR 不会自动重放。附件图片需重新选择。")
