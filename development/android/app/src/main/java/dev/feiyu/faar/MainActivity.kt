@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Button
 import android.widget.LinearLayout
@@ -77,6 +78,30 @@ class MainActivity:Activity() {
   }
  }
  private val requestCode=4101
+ private var captureStartupDeadline=0L
+ private val captureStartupMonitor=object:Runnable {
+  override fun run() {
+   if(!::statusText.isInitialized || isFinishing || isDestroyed) return
+   val startupError=ProjectionService.lastStartupError
+   when {
+    startupError!=null -> {
+     refreshStatus()
+     statusText.text="屏幕采集启动失败："+startupError
+    }
+    ProjectionService.isRunning && ProjectionService.frameSnapshotAvailable -> {
+     refreshStatus()
+     statusText.text="屏幕采集运行中 · 画面解码器已就绪"
+    }
+    SystemClock.uptimeMillis()>=captureStartupDeadline -> {
+     refreshStatus()
+     statusText.text=if(ProjectionService.isRunning)
+      "屏幕视频服务已启动，但画面解码器未就绪；请停止后重试，并检查诊断日志。"
+     else "屏幕采集服务未能在 15 秒内启动；请检查诊断日志后重试。"
+    }
+    else -> mainHandler.postDelayed(this,300)
+   }
+  }
+ }
  private val agreementVersion="4.3.0"
  private var agreementViewed=false
  private var agreementAccepted=false
@@ -146,6 +171,7 @@ class MainActivity:Activity() {
  override fun onDestroy() {
   previewActive=false
   mainHandler.removeCallbacks(previewLoop)
+  mainHandler.removeCallbacks(captureStartupMonitor)
   previewExecutor.shutdownNow()
   super.onDestroy()
  }
@@ -661,8 +687,12 @@ class MainActivity:Activity() {
    }
    try {
     startForegroundService(serviceIntent)
-    if(::statusText.isInitialized) statusText.text="屏幕授权已开启，正在启动视频与控制服务…"
-    statusTextOrToast("屏幕采集已启动")
+    if(::statusText.isInitialized) {
+     statusText.text="系统授权已返回，正在确认屏幕采集服务与画面解码状态…"
+     mainHandler.removeCallbacks(captureStartupMonitor)
+     captureStartupDeadline=SystemClock.uptimeMillis()+15_000L
+     mainHandler.post(captureStartupMonitor)
+    }
    } catch(error:Exception) {
     val detail=error.message?.take(160) ?: error.javaClass.simpleName
     if(::statusText.isInitialized) statusText.text="屏幕采集启动失败：$detail"
