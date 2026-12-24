@@ -89,3 +89,6 @@
 
 
 - **2026-12-24｜修复历史 APK 下载请求缺少 Buildkite 认证头** — Buildkite #1087 诊断结果：Token preflight HTTP 200，身份为 `APK-Archive-Reader` 且包含 `read_artifacts`；Build #679 Artifact 列表 HTTP 200，说明注入 Secret、Token 身份、权限和列表接口均正常。随后下载请求 HTTP 401，根因是恢复脚本取得 `download_url` 后使用 curl 下载时漏传 `Authorization: Bearer`。已在下载请求加入现有只读 Token，并保留 HTTPS 重定向跟随；curl 默认不会向不同主机转发 Authorization 凭据。修改脚本提交：`f84ade7a0af43482f81eb6523d2b28e2ddf34308`。Buildkite 官方文档确认 Artifact 下载接口要求 `read_artifacts`，返回 302 到临时下载地址。尚未重跑；两个 APK 仍未下载、未归档，需下一次恢复任务验证。
+
+
+- **2026-12-24｜恢复并归档历史 APK 0.2.9、0.2.10** — Buildkite #1090 Passed（40 秒）；ARM64 恢复步骤成功完成。将 Buildkite #679 的 0.2.9 APK（67,610,240 bytes，SHA-256 `8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`）与 #790 的 0.2.10 APK（67,610,244 bytes，SHA-256 `cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5`）及各自 `.sha256` 校验文件写入 `insurance/`。恢复脚本按预存摘要执行校验；GitHub main 目录已回读确认四个文件存在且大小正确。更新 `release/INDEX.md`、`release/manifest.json`、`index/FILE-CATALOG.md`。未修改 Android 源码；未执行新的模拟器或实机测试；0.2.10 原有 UI 实测问题不变。
