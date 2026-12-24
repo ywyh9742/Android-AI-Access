@@ -191,6 +191,7 @@ class FaarHomeActivity : Activity() {
   card.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
   val toggle=android.widget.Switch(this).apply {
    text="运行"
+   contentDescription="FAAR 运行总开关"
    textSize=11f
    setTextColor(white)
    minHeight=dp(44)
