@@ -3,7 +3,7 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Version-first archive manifest. Software versions are the only archive units; CI build identifiers are provenance fields inside the corresponding version entry, never independent records.",
+  "description": "Version-first archive manifest. Internal test versions use 0.0.x, internal formal-validation versions use 0.x.0, and only actual public releases receive independent vX.Y.Z identifiers. Internal and public versions are mapped without renaming historical binaries; CI build identifiers remain provenance fields.",
   "groups": [
     {
       "id": "app-version-0.2.1",
@@ -799,5 +799,24 @@
     "buildkite_build": 1133,
     "result": "10 APK files and 10 SHA-256 sidecars present in main Git tree; historical APKs 0.2.1–0.2.8 SHA-256 verified during recovery; 0.2.9–0.2.10 previously verified.",
     "verified_at": "2026-12-24"
+  },
+  "versioning": {
+    "internal_test": "0.0.x",
+    "internal_formal_validation": "0.x.0",
+    "external_public_release": "vX.Y.Z",
+    "external_release_only_when": "actually distributed to end users",
+    "mapping_required": [
+      "external_version",
+      "internal_formal_version",
+      "source_commit",
+      "android_tree_sha",
+      "apk_version_name",
+      "apk_version_code",
+      "apk_sha256",
+      "repository_apk_path",
+      "source_snapshot_path",
+      "release_date"
+    ],
+    "historical_versions_policy": "Keep historical 0.2.1–0.2.10 identities and archive paths unchanged."
   }
 }
