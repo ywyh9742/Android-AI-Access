@@ -273,7 +273,7 @@
             "build_number": 679
           },
           "role": "0.2.9 唯一归档 APK",
-          "test_status": "ci-passed; emulator-and-device-pending",
+          "test_status": "user-device-tested; automation-passed; emulator-not-independently-reviewed",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
           "size_bytes": 67610240,
