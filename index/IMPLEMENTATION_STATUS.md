@@ -1,3 +1,5 @@
+- **2026-12-25｜修复 #1287 暴露的自定义渐变背景识别缺口** — #1287 的 122 项 JVM 测试中 121 项通过，唯一失败是 glass-retro 浅色模式文字对比度。根因不是卡片颜色本身，而是对比度扫描器只识别系统 Drawable 类型；自定义渐变 Drawable 未提供其实际绘制色，因此扫描器错误回退到外层背景。为自绘 Drawable 增加一个最小颜色提供接口，返回底色与所有渐变 stops；统一扫描器优先读取该接口，保留原有渐变绘制、圆角、描边及 4.5:1 WCAG 阈值。新增回归测试验证自定义渐变的底色/stops 全部进入对比度判断。同步专项诊断、构建指南、实现状态与工作日志；未改 UI 布局或弱化断言。
+
 ## 0.0.11 Robolectric gradient pixel-test correction (2026-12-25)
 
 - The latest diagnostics contain two failures. One is an implementation-class assertion that accepts only GradientDrawable/LayerDrawable, although the production factory intentionally returns a custom subclass of Android Drawable for gradient surfaces. The test now checks the actual user-facing text-contrast behavior instead of constraining the implementation class.

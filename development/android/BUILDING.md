@@ -67,3 +67,8 @@ The CI archive handler copies `app/build/outputs/apk/debug`, `app/build/reports`
 ## Robolectric pixel-rendering assertions
 
 The rounded gradient-surface test uses `@GraphicsMode(GraphicsMode.Mode.NATIVE)` because it reads actual ARGB pixels from a Bitmap after drawing. Robolectric's legacy graphics shadow path does not reliably rasterize the custom Canvas `drawRoundRect` implementation; a zero-alpha pixel there is not evidence that Android's Canvas failed to draw. Keep both pixel assertions active: the outer corner must remain transparent and the center must be fully opaque. Other unit tests retain the default graphics mode. Drawable implementation-class checks are not used as a proxy for rendering correctness; the suite verifies the visible contrast and pixel output instead.
+
+
+## Custom drawable contrast sampling
+
+Custom surface Drawables that paint their own fills or gradients implement `SurfaceColorProvider` so the shared text-contrast pass evaluates the actual base fill and gradient stops. Keep the contrast guard independent of concrete framework Drawable classes; preserve the 4.5:1 minimum against every sampled opaque surface color.

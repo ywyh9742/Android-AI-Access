@@ -18,6 +18,11 @@ data class FaarPalette(
     val muted: Int, val success: Int, val isDark: Boolean, val radiusDp: Int
 )
 
+/** Supplies the colors actually painted by a custom surface to the contrast guard. */
+private interface SurfaceColorProvider {
+    fun surfaceColors(): List<Int>
+}
+
 private class RoundedGradientSurfaceDrawable(
     private val fillColor: Int,
     private val gradientColors: IntArray,
@@ -25,7 +30,7 @@ private class RoundedGradientSurfaceDrawable(
     private val radiusPx: Float,
     private val borderWidthPx: Int,
     private val borderColor: Int
-) : Drawable() {
+) : Drawable(), SurfaceColorProvider {
     private val fillPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         style = android.graphics.Paint.Style.FILL
         color = fillColor
@@ -41,6 +46,9 @@ private class RoundedGradientSurfaceDrawable(
     private val fillBounds = android.graphics.RectF()
     private val gradientBounds = android.graphics.RectF()
     private val borderBounds = android.graphics.RectF()
+
+    override fun surfaceColors(): List<Int> =
+        (listOf(fillColor) + gradientColors.toList()).distinct()
 
     override fun draw(canvas: android.graphics.Canvas) {
         val b = bounds
@@ -464,7 +472,11 @@ object FaarAppearance {
         )
     }
 
-    internal fun drawableSurfaceColors(drawable: Drawable?, fallback: Int): List<Int> = when (drawable) {
+    internal fun drawableSurfaceColors(drawable: Drawable?, fallback: Int): List<Int> =
+        if (drawable is SurfaceColorProvider) {
+            drawable.surfaceColors().map { compositeSurfaceColor(it, fallback) }.distinct()
+                .ifEmpty { listOf(fallback) }
+        } else when (drawable) {
         is ColorDrawable -> listOf(compositeSurfaceColor(drawable.color, fallback))
         is GradientDrawable -> {
             val stops = drawable.colors

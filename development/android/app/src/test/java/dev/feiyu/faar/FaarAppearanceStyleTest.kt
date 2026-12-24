@@ -150,6 +150,24 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun customGradientSurfaceReportsItsPaintedColorsToContrastGuard() {
+        val context = RuntimeEnvironment.getApplication()
+        val style = FaarAppearance.styles.first { it.id == "glass-retro" }
+        val fill = FaarAppearance.surfaceFor(style, false)
+        val drawable = FaarAppearance.artSurface(
+            context, style, fill, style.radiusDp,
+            FaarAppearance.accentFor(style, false, fill), false
+        )
+        val samples = FaarAppearance.drawableSurfaceColors(drawable, android.graphics.Color.BLACK)
+        assertTrue("custom gradient must expose multiple real surface colors", samples.size >= 2)
+        assertTrue("base fill must be included in sampled colors", fill in samples)
+        val readable = FaarAppearance.readableTextColorForSurfaces(
+            android.graphics.Color.WHITE, samples
+        )
+        assertTrue("selected text must contrast with every painted stop",
+            samples.all { FaarAppearance.contrastRatio(readable, it) >= 4.5f })
+    }
+
     @Test fun textContrastCoversEveryGradientStopForAllEightStyles() {
         val context = RuntimeEnvironment.getApplication()
         FaarAppearance.styles.forEach { style ->
