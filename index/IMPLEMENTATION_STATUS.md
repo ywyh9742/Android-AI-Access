@@ -5,6 +5,14 @@ Branch: main
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
+## UI consolidation update (2026-12-24, test/0.0.11-test-build-001)
+
+- The single app launcher is `FaarHomeActivity`, which owns the current home/workspace UI.
+- The duplicate legacy `FaarControlCenterActivity` has been removed from the 0.0.11 application source and Manifest. The live screen-session `MainActivity` remains because it owns MediaProjection/session controls; it is not a second home/control-center launcher.
+- Settings opened from the live-session activity now return to `FaarHomeActivity`.
+- A Robolectric assertion now checks that the package's launcher resolves to `FaarHomeActivity`.
+- This is a source-level consolidation only. Buildkite, emulator rendering/navigation, and physical-device UI have not yet been revalidated.
+
 ## Verification update (2026-12-23)
 
 - API 34+ screen-capture requests now use MediaProjectionConfig.createConfigForDefaultDisplay(); older Android versions retain the legacy intent. Both in-app entry points share the same master-switch and authorization path.
