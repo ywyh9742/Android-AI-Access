@@ -49,10 +49,11 @@ steps:
         local source_path="$$1"
         local destination_path="$$2"
         mkdir -p "$$destination_path"
-        if docker cp "$$CONTAINER:$$source_path/." "$$destination_path/"; then
-          echo "Copied container output: $$source_path"
+        if docker cp "$CONTAINER:$source_path/." "$destination_path/"; then
+          echo "Copied container output: $source_path"
         else
-          echo "Container output was not available: $$source_path" >&2
+          echo "Required container output could not be copied: $source_path" >&2
+          return 1
         fi
       }
 
@@ -63,10 +64,10 @@ steps:
         # Remote-daemon docker cp streams files back to this agent. Do not bind-mount
         # the agent checkout, and do not remove the container before copying outputs.
         if [ "$$CONTAINER_CREATED" -eq 1 ]; then
-          copy_container_dir "/work/development/android/app/build/outputs/apk/debug"             "$$PWD/development/android/app/build/outputs/apk/debug"
-          copy_container_dir "/work/development/android/app/build/reports"             "$$PWD/development/android/app/build/reports"
-          copy_container_dir "/work/development/android/app/build/test-results"             "$$PWD/development/android/app/build/test-results"
-          docker rm "$$CONTAINER" >/dev/null 2>&1 || status=1
+          copy_container_dir "/work/development/android/app/build/outputs/apk/debug" "$PWD/development/android/app/build/outputs/apk/debug" || status=1
+          copy_container_dir "/work/development/android/app/build/reports" "$PWD/development/android/app/build/reports" || status=1
+          copy_container_dir "/work/development/android/app/build/test-results" "$PWD/development/android/app/build/test-results" || status=1
+          docker rm "$CONTAINER" >/dev/null 2>&1 || status=1
         fi
 
         APK="development/android/app/build/outputs/apk/debug/app-debug.apk"
@@ -93,11 +94,19 @@ steps:
           fi
         fi
 
-        if [ -d development/android/app/build/reports ]; then
-          buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
+        REPORT_DIR="development/android/app/build/reports"
+        TEST_RESULTS_DIR="development/android/app/build/test-results"
+        if [ -s "$REPORT_DIR/tests/testDebugUnitTest/index.html" ]; then
+          upload_artifact_with_retry "$REPORT_DIR/**/*" || status=1
+        else
+          echo "Gradle HTML test report is missing; diagnostics cannot be verified." >&2
+          status=1
         fi
-        if [ -d development/android/app/build/test-results ]; then
-          buildkite-agent artifact upload "development/android/app/build/test-results/**/*" || true
+        if [ -d "$TEST_RESULTS_DIR" ] && find "$TEST_RESULTS_DIR" -type f -name 'TEST-*.xml' -print -quit | grep -q .; then
+          upload_artifact_with_retry "$TEST_RESULTS_DIR/**/*" || status=1
+        else
+          echo "JUnit XML test results are missing; CI cannot prove which tests ran." >&2
+          status=1
         fi
 
         docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true

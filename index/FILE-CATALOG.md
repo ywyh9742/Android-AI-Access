@@ -58,6 +58,7 @@
 - `config/README.md` — 仓库级配置分类与维护导航。
 
 ### fixes
+- `fixes/0.0.11_BUILDKITE-ARTIFACT-COLLECTION-FIX.md` — Buildkite required output-copy, HTML test-report and JUnit XML artifact collection failure handling.
 - `fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md` — Buildkite #1220 Docker 命令续行错误、ARM64 平台修正及验证边界记录。
 - `fixes/0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md` — ARM64 容器运行 x86_64 AAPT2 的架构问题，以及 #1228/#1239 镜像交付、#1240 Docker run 平台选择修复记录。
 

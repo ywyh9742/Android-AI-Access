@@ -15,6 +15,8 @@
 
 ## 0.0.11
 
+- [Buildkite test-report collection reliability](0.0.11_BUILDKITE-ARTIFACT-COLLECTION-FIX.md) — required Docker output copies and HTML/JUnit artifact uploads must not fail silently.
+
 - [Buildkite #1266 shell-variable expansion fix](0.0.11_BUILDKITE-1266-SHELL-EXPANSION-FIX.md) — move nested validation logic into a checked-in script so Buildkite interpolation cannot erase local Bash variables.
 
 - [Buildkite #1220 Pipeline 修复记录](0.0.11_BUILDKITE-1220-PIPELINE-FIX.md) — Docker shell 续行与 ARM64 架构不匹配导致的 CI 启动失败。

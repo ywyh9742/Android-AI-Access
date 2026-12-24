@@ -1,3 +1,10 @@
+## Buildkite CI artifact-collection reliability (2026-12-25)
+
+- Required Docker output-copy failures now propagate to the Buildkite step result.
+- Gradle HTML test reports and JUnit XML uploads use bounded retries; missing test evidence or failed uploads fail the step instead of being ignored.
+- This is a CI diagnostics/evidence fix only. No app source, UI, functional behavior or test assertions changed.
+- Static review only; the next single ARM64 CI run is required to validate the updated exit handler and artifact behavior.
+
 # FAAR implementation status
 
 ## Buildkite 自动验证策略（2026-12-25）
