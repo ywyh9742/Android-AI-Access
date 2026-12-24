@@ -8,7 +8,7 @@
 |---|---|
 | `.buildkite/pipeline.yml` | Buildkite 测试、Lint、Debug APK 构建及构件备份上传流程 |
 | `.buildkite/Dockerfile.android` | Android CI 构建容器环境 |
-| `.github/` | GitHub Actions / 仓库自动化配置（如存在） |
+
 
 ## 维护边界
 
