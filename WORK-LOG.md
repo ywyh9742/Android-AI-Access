@@ -1,5 +1,9 @@
 # Work Log
 
+- **2026-12-25｜修复 #1276 渐变卡片中心被裁剪为透明** — 汇总诊断显示 122 项 JVM 测试仅 1 项失败：圆角渐变 Drawable 的中心像素 alpha 预期 255、实际 0；Python bridge 通过，Gradle 已继续执行后续任务。定位到 `RoundedClipDrawable` 的离屏 `saveLayer + DST_IN` 蒙版在 Robolectric 栅格路径中将整个图层清空。移除额外蒙版包装，直接返回具有原生 `cornerRadius` 的 `GradientDrawable`，由系统同时裁剪渐变填充和描边；保留圆角透明与中心不透明断言，只增强中心断言的失败定位信息。源码和测试已提交，尚未运行 Gradle/Lint/APK/Buildkite 验证；下一步只触发一次 ARM64 CI。
+
+# Work Log
+
 - **2026-12-25｜汇总 Android CI 全部错误到单一诊断文件** — 根据 #1275 的诊断过程，为 ARM64 验证脚本增加 Python/Gradle 完整日志捕获，并生成 `CI-DIAGNOSTICS.txt`：遍历所有 JUnit XML 汇总失败/错误用例及堆栈，提取 Android Lint XML 问题、Python 失败标记、Gradle 依赖/编译/任务诊断；Buildkite 在容器清理前复制并单独上传该文件，原始 XML/HTML 报告与 APK 归档保持不变。仅修改 CI 脚本和文档，不改应用源码、UI、测试断言或测试选择。静态检查完成，尚未运行 CI；推送后由活跃测试分支自动触发一次 ARM64 构建。
 
 - **2026-12-25｜修复 Buildkite #1274 Maven Central 限流并缓解 Gradle Metaspace 压力** — #1274 成功编译 Android instrumentation APK 并组装 Debug APK；JVM 单测及 Lint 模型任务因 Maven Central 对 Robolectric `nativeruntime-dist-compat:1.0.20` 返回 HTTP 429 而无法解析依赖，并非测试断言失败。将 Google 托管的 Maven Central 镜像置于中央仓库之前，同时保留 Maven Central 回退；Gradle Metaspace 从 384 MiB 调整为 512 MiB，保留 1 GiB heap、单 worker 和进程内 Kotlin 编译。同步构建指南、实现状态、修复索引和文件目录。未触发下一轮 CI；需在当前提交完成后进行一次集中验证。#1274：Buildkite 失败，AndroidTest 编译与 Debug APK 组装通过，JVM/Lint 依赖解析受 429 阻断。
