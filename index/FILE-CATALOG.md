@@ -71,6 +71,8 @@
 ### development/android
 
 - `development/android/BUILDING.md` — Android 工程构建环境、命令和验证说明。
+- `development/android/REDESIGN-PLAN-0.0.11.md` — 0.0.11 统一重设计计划、页面归属、功能保留矩阵要求和交付步骤。
+- `development/android/APP-EXPERIENCE-0.0.11.md` — 0.0.11 统一导航、视觉、状态来源与功能保留规范。
 - `development/android/PROTOCOL.md` — Android App 与外部客户端之间的本地通信协议。
 - `development/android/README.md` — Android 完整工程说明、功能入口和开发文档导航。
 - `development/android/STRUCTURE.md` — Android 工程源码、资源、测试、Gradle 和 CI 的结构说明。
