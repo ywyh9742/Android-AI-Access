@@ -13,6 +13,10 @@
 | 0.2.10 实测记录 | [0.2.10 测试记录](0.2.10_TEST_RECORD.md) |
 
 
+## 0.0.11
+
+- [Buildkite #1220 Pipeline 修复记录](0.0.11_BUILDKITE-1220-PIPELINE-FIX.md) — Docker shell 续行与 ARM64 架构不匹配导致的 CI 启动失败。
+
 ## 记录规则
 
 - 一份专题记录只维护一个主题；版本总表只保留摘要并链接专题。
