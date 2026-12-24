@@ -1,4 +1,4 @@
-- **2026-12-24｜确立内外双轨版本编号并同步仓库规范** — 新增 `release/VERSIONING.md`：内部测试使用 `0.0.x`、内部正式验证使用 `0.x.0`；只有真正对外发行才分配带小写 `v` 前缀的独立版本号（如 `v1.0.0`），并要求记录外部发行号到内部验证版本、源码树、APK 身份及 SHA-256 的映射。同步 `AI-START-HERE.md`、`release/INDEX.md`、`release/TRACEABILITY.md`、release/insurance/source-code 说明、`release/manifest.json`、快速导航与文件目录。历史 `0.2.1–0.2.10` 未改名，未修改 Android 运行代码、Gradle 版本字段、APK 或源码快照；未触发构建/测试。规则文档与机器清单已提交，待最终回读核验。
+- **2026-12-24｜确立内外双轨版本编号并同步仓库规范** — 新增 `release/VERSIONING.md`：内部测试使用 `0.0.x`、内部正式验证使用 `0.x.0`；只有真正对外发行才分配带小写 `v` 前缀的独立版本号（如 `v1.0.0`），并要求记录外部发行号到内部验证版本、源码树、APK 身份及 SHA-256 的映射。同步 `AI-START-HERE.md`、`release/INDEX.md`、`release/TRACEABILITY.md`、release/insurance/source-code 说明、`release/manifest.json`、快速导航与文件目录。历史 `0.2.1–0.2.10` 未改名，未修改 Android 运行代码、Gradle 版本字段、APK 或源码快照；未触发构建/测试。回读确认规则文档、机器清单、导航、文件目录和历史日志归档均已更新；manifest JSON 解析通过，根日志保持最近 20 条。
 
 - **2026-12-24｜轻量整理索引并修正查找路径** — 检查当前 main 递归 Git tree（1536 项，`truncated=false`）、快速导航和工作日志；修正 `index/QUICK-FIND.md` 中两条历史规范链接的相对路径，并按规则将根日志收敛为最近 20 条，较早 3 条原文追加至年度历史日志。未改 Android 运行代码、APK、源码快照或构建流程；未执行构建/测试。
 
