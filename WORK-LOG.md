@@ -1,7 +1,3 @@
-- **2026-12-24｜修复 Buildkite #1220 的命令续行与架构不匹配** — 根据用户提供的完整日志确认失败发生在 Docker 构建启动前：YAML literal block 中 Docker 命令使用双反斜杠，导致 Docker 将 `\\` 当成错误构建上下文（`path "\\" not found`）；同时 ARM64 队列仍请求 `linux/amd64`，页面显示 AMD64 vCPU 配额耗尽。已将 `docker buildx build`/`docker run` 的续行修正为单反斜杠，将镜像平台改为 `linux/arm64`，并修正 APK 元数据换行转义。修复记录：`fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md`。提交：`9aed686`、`4640330`。回读确认续行符数量正确；未在本地执行 YAML/shell 验证，未重跑 Buildkite，Gradle/测试/Lint/APK/Artifact 仍待新 CI 验证。
-
-> 最近 20 条任务记录；更早记录按年份原文归档至 `index/history/work-logs/`。
-
 - **2026-12-24｜审计并修正 0.0.11 页面跳转与旧面板残留** — 核对 Manifest 中全部 Activity、首页路由、屏幕授权、BLE、AI 聊天、协作页及系统设置返回路径。修复协作页在首页 onResume 时重复自动启动的问题；实时屏幕会话页增加返回新版首页入口，并移除重复的旧 AI 接入/设置首页卡片，保留专用模型配置路径。新增 `fixes/0.0.11_NAVIGATION-CONSISTENCY.md` 与 Robolectric UI 测试 `MainActivityNavigationUiTest.kt`，更新系统地图、实现状态和文件目录。提交：Home `4b55898`、MainActivity `589b74e`/`c452fb8`、测试 `c3f80fd`/`c9e66d6`、审计记录 `c72ed1c`、状态 `3b4775c`、系统地图 `caaf817`、目录 `fc7f559`。未执行 Gradle、Lint、APK、Buildkite、模拟器或实机屏幕授权验证。
 
 - **2026-12-24｜恢复构建备份并建立分类速查导航** — 纠正此前误删普通构建产物上传步骤的问题：保留现有 ARM64 队列和历史 APK 恢复步骤，恢复 Debug APK、SHA-256、BUILD-INFO 与测试报告的 Buildkite Artifact 上传。新增 `index/QUICK-FIND.md` 按任务分类导航，并新增 `fixes/README.md`、`insurance/README.md`、`config/README.md`；同步 `index/README.md` 与 `index/FILE-CATALOG.md` 的入口。未移动或删除现有源码、APK、历史记录；未执行 CI/Android 构建，需后续运行验证 Pipeline。提交：Pipeline `c3e049f4a5f69727395515e80777f55d87901606`；分类导航 `9b6ce79e70ea384a1de9572be47b1bfb65990685`、`71d05fc0bf20ba85745ccff125c18d5b06cbfe55`、`1f51819fd91b2903bf1abedd6877fe87c752a1ac`、`082f583f298e2266c45f7eb77b7591604cba087e`。\n\n- **2026-12-24｜完成 0.2.1–0.2.8 历史 APK 镜像并核验全量仓库归档** — Buildkite #1133 Passed（1m21s），恢复脚本逐包校验 0.2.1–0.2.8 SHA-256 全部通过，并将 8 个 APK、对应 sidecar 及 0.2.1 Git blob SHA 辅助记录提交至 insurance/；远端推送成功，main 从 0332676e 更新至 57f4b208。随后读取 main 递归 Git tree（未截断），确认 0.2.1–0.2.10 共 10 个 APK 与 10 个 SHA-256 sidecar 均真实存在于仓库；十个版本源码快照均已存在。同步修正 manifest、版本索引、逐文件目录和本日志：0.2.1 标记候选包/二进制身份待核验；0.2.2–0.2.8 标记 APK+源码已入库；0.2.9–0.2.10 原归档状态保持。未把 GitHub 大文件警告（约 64.5 MB，超过推荐 50 MB）误判为推送失败；GitHub 已确认 push 成功。未修改 Android 运行代码，未触发新构建或设备测试。
@@ -46,3 +42,5 @@
 - **2026-12-25｜补齐原生子工作区异步刷新与权限入口唯一归属** — 复核导航重排后的实际渲染路径，发现原生能力状态异步返回会清空初始内容，因此将实时会话、BLE 探索器和无障碍入口收敛为共享渲染函数，确保设备状态刷新后仍然可见；同时移除偏好设置页重复的权限开关/系统跳转，权限状态统一由权限中心管理。系统地图补充五入口归属。提交：`b226eed6`、`175be066`、`04b3fd70`。未运行测试或 CI。
 
 - **2026-12-25｜补齐接入页能力目录回归并同步协议导航说明** — 接入页回归测试增加 AI 能力目录可达性断言；系统地图、体验契约和协议说明统一使用“设置 → 权限与授权”作为权限中心路径，未更改本机通信端口、消息字段或授权协议。提交：`c7b978a6`、`8828815a`、`969e3774`、`09d09615`。未运行测试或 CI。
+
+- **2026-12-25｜按仓库规则整理工作日志** — 根目录工作日志原有 40 条，超出最近 20 条保留限制；将较早 20 条原文迁入 `index/history/work-logs/WORK-LOG-2026.md`，根目录保留最近 20 条，未改写历史事实。
