@@ -74,6 +74,19 @@ class FaarHomeActivityUiTest {
     }
 
     @Test
+    fun permissionsCenterExposesActionableBluetoothAndNotificationGrants() {
+        val activity = launch("permissions")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "蓝牙扫描与连接权限"))
+        assertTrue(containsText(root, "授予蓝牙扫描与连接权限"))
+        assertTrue(containsText(root, "通知权限"))
+        assertTrue(containsText(root, "授予通知权限"))
+        assertTrue(containsText(root, "无障碍设置"))
+        assertTrue(containsText(root, "屏幕采集授权"))
+        activity.finish()
+    }
+
+    @Test
     fun settingsDisplaysTheBuiltApplicationVersion() {
         val activity = launch("settings")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
