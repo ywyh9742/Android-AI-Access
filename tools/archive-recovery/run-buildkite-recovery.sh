@@ -26,10 +26,14 @@ download_buildkite() {
   verify_apk "$output" "$expected" "$version"
 }
 
-download_release() {
-  local url="$1" expected="$2" version="$3"
+download_release_asset() {
+  local asset_id="$1" expected="$2" version="$3"
   local output="insurance/Android-AI-Access-${version}-test.apk"
-  curl --fail --location --retry 3 --silent --show-error "$url" -o "$output"
+  local url="https://api.github.com/repos/ywyh9742/Android-AI-Access/releases/assets/${asset_id}"
+  # Use the stable GitHub asset API; it redirects to the actual APK bytes.
+  curl --fail --location --retry 3 --retry-all-errors --silent --show-error \
+    --header "Accept: application/octet-stream" \
+    "$url" -o "$output"
   verify_apk "$output" "$expected" "$version"
 }
 
@@ -64,12 +68,12 @@ FILES+=("insurance/Android-AI-Access-0.2.1-test.git-blob-sha1")
 download_buildkite 776 "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7" "0.2.2"
 
 # Canonical historical GitHub Release assets, mirrored into this repository's Git tree.
-download_release "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk" "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04" "0.2.3"
-download_release "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.4-test/Android-AI-Access-0.2.4-test.apk" "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb" "0.2.4"
-download_release "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-404/Android-AI-Access-0.2.5-test-build-404.apk" "ff243d2ef7e795263ed409a0f3fde6f283a8ddf15f1128a84fc2ecfae790457d" "0.2.5"
-download_release "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-444/Android-AI-Access-0.2.6-test-build-444.apk" "525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a" "0.2.6"
-download_release "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk" "c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156" "0.2.7"
-download_release "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk" "09f96c70232ffeca8a1f40965b0be069d4b7634bc7b4ed417dfb383c8f73d71b" "0.2.8"
+download_release_asset 916836318 "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04" "0.2.3"
+download_release_asset 917144310 "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb" "0.2.4"
+download_release_asset 919108271 "ff243d2ef7e795263ed409a0f3fde6f283a8ddf15f1128a84fc2ecfae790457d" "0.2.5"
+download_release_asset 919480551 "525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a" "0.2.6"
+download_release_asset 922154523 "c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156" "0.2.7"
+download_release_asset 924558289 "09f96c70232ffeca8a1f40965b0be069d4b7634bc7b4ed417dfb383c8f73d71b" "0.2.8"
 
 # 0.2.9 and 0.2.10 are already in insurance/ and are verified on main.
 for version in 0.2.9 0.2.10; do
