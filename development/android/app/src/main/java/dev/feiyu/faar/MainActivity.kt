@@ -272,19 +272,10 @@ class MainActivity:Activity() {
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(28)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
-  root.addView(label("FAAR",30f,primary,true))
-  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  root.addView(label("FAAR  /  LIVE SCREEN SESSION",10f,accent,true))
+  root.addView(label("实时屏幕会话",25f,primary,true))
+  root.addView(label("屏幕采集、实时画面、配对状态与本机交互。模型配置和全局设置统一由新版首页管理。",13f,muted))
   button("返回新版首页",panel) { finish() }
-  card {
-   addView(label("AI 接入中心",18f,primary,true))
-   addView(label("管理 AI 模型 API 与工具服务。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
-   button("打开 AI 接入中心",accent) { buildAiCenter() }
-  }
-  card {
-   addView(label("设置",18f,primary,true))
-   addView(label("常规选项与开发者功能入口。",13f,muted))
-   button("打开设置",accent) { buildSettings() }
-  }
   card {
    addView(label("运行总览",18f,primary,true))
    statusText=label("正在读取状态…",13f,muted); addView(statusText)
