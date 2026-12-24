@@ -26,12 +26,12 @@
     {
       "id": "app-version-0.2.2",
       "app_version": "0.2.2",
-      "path": "Buildkite Artifact #776",
+      "path": "Canonical APK Artifact for software version 0.2.2",
       "label": "测试版｜0.2.2 唯一归档 APK",
       "archive_status": "buildkite-artifact-available; exact-source-tree-verified; device-test-pending",
       "files": [
         {
-          "id": "app-0.2.2-build-776-apk",
+          "id": "app-0.2.2-apk",
           "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430",
           "filename": "app-debug.apk",
           "extension": ".apk",
@@ -61,7 +61,7 @@
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
-          "id": "app-0.2.3-build-138-apk",
+          "id": "app-0.2.3-apk",
           "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk",
           "filename": "Android-AI-Access-0.2.3-test.apk",
           "size_bytes": 67626608,
@@ -85,7 +85,7 @@
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
-          "id": "app-0.2.4-build-166-apk",
+          "id": "app-0.2.4-apk",
           "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.4-test/Android-AI-Access-0.2.4-test.apk",
           "filename": "Android-AI-Access-0.2.4-test.apk",
           "size_bytes": 67626608,
@@ -109,7 +109,7 @@
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
-          "id": "app-0.2.5-build-404-apk",
+          "id": "app-0.2.5-apk",
           "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-404/Android-AI-Access-0.2.5-test-build-404.apk",
           "filename": "Android-AI-Access-0.2.5-test-build-404.apk",
           "size_bytes": 67642988,
@@ -133,7 +133,7 @@
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
-          "id": "app-0.2.6-build-444-apk",
+          "id": "app-0.2.6-apk",
           "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-444/Android-AI-Access-0.2.6-test-build-444.apk",
           "filename": "Android-AI-Access-0.2.6-test-build-444.apk",
           "size_bytes": 67642988,
@@ -153,12 +153,12 @@
     {
       "id": "app-version-0.2.7",
       "app_version": "0.2.7",
-      "path": "release/source-code/test-version/0.2.7/",
+      "path": "Canonical GitHub Release asset for software version 0.2.7",
       "label": "测试版｜唯一归档 APK",
       "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-feedback-recorded",
       "files": [
         {
-          "id": "app-0.2.7-build-627-apk",
+          "id": "app-0.2.7-apk",
           "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk",
           "filename": "Android-AI-Access-0.2.7-test-build-627.apk",
           "extension": ".apk",
@@ -184,12 +184,12 @@
     {
       "id": "app-version-0.2.8",
       "app_version": "0.2.8",
-      "path": "release/source-code/test-version/0.2.8/",
+      "path": "Canonical GitHub Release asset for software version 0.2.8",
       "label": "测试版｜唯一归档 APK",
       "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-acceptance-pending",
       "files": [
         {
-          "id": "app-0.2.8-build-644-apk",
+          "id": "app-0.2.8-apk",
           "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk",
           "filename": "Android-AI-Access-0.2.8-test-build-644.apk",
           "extension": ".apk",
@@ -256,7 +256,7 @@
       "archive_status": "historical; ui-acceptance-failed",
       "files": [
         {
-          "id": "app-0.2.10-build-790-apk",
+          "id": "app-0.2.10-apk",
           "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
           "filename": "app-debug.apk",
           "extension": ".apk",
@@ -446,7 +446,7 @@
       "status": "archived"
     },
     {
-      "id": "doc-version-0.2.9-test-tracking-2026-12-23",
+      "id": "doc-version-0.2.9-test-record",
       "path": "fixes/0.2.9_TEST_RECORD.md",
       "filename": "0.2.9_TEST_RECORD.md",
       "extension": ".md",
@@ -461,7 +461,7 @@
       "status": "archived"
     },
     {
-      "id": "doc-apk-wrong-build-incident-2026-12-24",
+      "id": "doc-version-mismatch-incident-2026-12-24",
       "path": "fixes/2026-12-24_APK-WRONG-VERSION-INCIDENT.md",
       "filename": "2026-12-24_APK-WRONG-VERSION-INCIDENT.md",
       "extension": ".md",
@@ -497,6 +497,12 @@
       "path": "release/source-code/test-version/0.2.8/README.md",
       "filename": "README.md",
       "role": "0.2.8 源码快照说明"
+    },
+    {
+      "id": "doc-source-version-0.2.1",
+      "path": "release/source-code/test-version/0.2.1/README.md",
+      "filename": "README.md",
+      "role": "0.2.1 源码快照说明"
     }
   ],
   "verification_summary": {
@@ -515,21 +521,6 @@
       "source_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
       "file_count": 100,
       "notes": "源码侧 versionName 0.2.1 / versionCode 3；APK 二进制身份待独立核验。"
-    },
-    {
-      "id": "app-version-0.2.7-source",
-      "app_version": "0.2.7",
-      "path": "release/source-code/test-version/0.2.7/development/android/",
-      "source_commit": "9e8e40501d20230282923ca13cebfdb81384ee46",
-      "android_tree_sha": "9802a136a0b7727f6aa4aa11be3f71cacb2795ba"
-    },
-    {
-      "id": "app-version-0.2.8-source",
-      "app_version": "0.2.8",
-      "path": "release/source-code/test-version/0.2.8/development/android/",
-      "source_commit": "df23224c6a822a9848be04273beef8354f6faa00",
-      "android_tree_sha": "cfee1275f0477e72f855e205c63728dd0fca9c72",
-      "notes": "0.2.8 唯一源码快照；同版本历史测试源码树一致。"
     },
     {
       "id": "app-version-0.2.2-source",
@@ -557,6 +548,21 @@
       "id": "app-version-0.2.6-source",
       "app_version": "0.2.6",
       "source_commit": "046c51816299c6d5bbd8ab7bac60d1242cd6b456"
+    },
+    {
+      "id": "app-version-0.2.7-source",
+      "app_version": "0.2.7",
+      "path": "release/source-code/test-version/0.2.7/development/android/",
+      "source_commit": "9e8e40501d20230282923ca13cebfdb81384ee46",
+      "android_tree_sha": "9802a136a0b7727f6aa4aa11be3f71cacb2795ba"
+    },
+    {
+      "id": "app-version-0.2.8-source",
+      "app_version": "0.2.8",
+      "path": "release/source-code/test-version/0.2.8/development/android/",
+      "source_commit": "df23224c6a822a9848be04273beef8354f6faa00",
+      "android_tree_sha": "cfee1275f0477e72f855e205c63728dd0fca9c72",
+      "notes": "0.2.8 唯一源码快照；同版本历史测试源码树一致。"
     },
     {
       "id": "app-version-0.2.9-source-reference",
