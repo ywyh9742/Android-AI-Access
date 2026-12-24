@@ -306,7 +306,12 @@ class FaarAppearanceStyleTest {
                     0,
                     cornerAlpha
                 )
-                assertEquals(255, android.graphics.Color.alpha(bitmap.getPixel(48, 48)))
+                val centerAlpha = android.graphics.Color.alpha(bitmap.getPixel(48, 48))
+                assertEquals(
+                    "${style.id} dark=$dark center fill must be opaque; actual=$centerAlpha",
+                    255,
+                    centerAlpha
+                )
                 bitmap.recycle()
             }
         }
