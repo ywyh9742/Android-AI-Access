@@ -25,13 +25,9 @@
 | **0.2.8** | [唯一 APK](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk)；67,724,908 bytes；SHA-256 `09f96c70232ffeca8a1f40965b0be069d4b7634bc7b4ed417dfb383c8f73d71b` | [版本源码快照](source-code/test-version/0.2.8/README.md)，来源 commit `df23224c6a822a9848be04273beef8354f6faa00` | 版本已实测（历史 #639）：屏幕检测授权成功后，随后退出授权面板；不推断为整个应用闪退。当前唯一归档 APK #644 没有独立验收记录。 |
 | **0.2.9** | [APK Artifact 下载入口](https://buildkite.com/ywyh9742/android-ai-access/builds/679/summary)；CI 记录 SHA-256 `8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`；尚未镜像到主仓库 | 来源分支 `test/0.2.9-test-build-001`；精确 commit `b337962f417dd1c115a32fe83de14ff3830dd049`；versionCode `5` | 已实测：实机 UI 回退旧版原生界面并出现“连接/启用”操作；自动化通过。模拟器结论未独立复核。详见[0.2.9 测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [历史 APK Artifact](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975)；尚未镜像到仓库 | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780/development/android)；versionCode `6`；tree SHA `42221dd70378469ac17036b5a8343fdb0a2ae6be` | [用户实测记录](../fixes/0.2.10_TEST_RECORD.md)：正确安装后仍进入旧界面；协议同意后跳旧 `FaarControlCenterActivity`。#790 CI Passed；不推导整包结论。 |
-| **0.2.11** | APK 身份待核验；当前无可确认的唯一 APK | 分支 `test/0.2.11-test-build-001`；HEAD `c6ffd154a45eebd29f17bd42622986ebcdcbc0b3`；versionCode `7`；Launcher 与同意后跳转均为 `FaarHomeActivity` | [用户实测记录](../fixes/0.2.11_TEST_RECORD.md)：用户反馈：Build #819 修复部分首页跳转，但仍残留旧协议、旧页面、旧版本信息和旧控制中心。 |
+## 版本清理说明
 
-## 尚未确认的软件版本线索
-
-[0.2.12 候选身份核查记录](../fixes/0.2.12_VERSION_CANDIDATE_RECORD.md)：[Buildkite #825 CI 页面](https://buildkite.com/ywyh9742/android-ai-access/builds/825/summary) Passed，Artifact 约 64.5 MB，页面 SHA-256 `4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab`；源码分支/页面 commit 冲突，APK 内版本与用户实测仍未确认。
-
-- **0.2.12 暂不列为已成立的软件测试版本。** 当前仅核实到源码分支 `test/0.2.12-test-build-001`（HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`，源码声明 versionName `0.2.12` / versionCode `8`）及 Buildkite #825 页面线索。#825 页面分支与来源 commit 记录冲突，APK 内部版本未核验，也没有足够证据确认这是用户实际使用过的独立软件版本。保留这些历史线索，不将其计入有效版本总表、不归档为正式版本 APK，也不据此推断实测状态。
+用户决定不再保留 0.2.11 与 0.2.12 版本归档。两者已从版本总表、源码导航和机器清单移除；Buildkite 历史运行与远端源码分支不在本次仓库归档清理范围内。
 
 ## 版本分类
 
