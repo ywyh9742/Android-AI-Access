@@ -9,7 +9,7 @@
       "id": "app-version-0.2.1",
       "app_version": "0.2.1",
       "path": "release/source-code/test-version/0.2.1/",
-      "label": "历史维修测试版本｜源码已归档，APK 二进制身份待核验",
+      "label": "历史测试版本｜源码已归档，APK 二进制身份待核验",
       "archive_status": "source-snapshot-archived; apk-binary-identity-pending",
       "classification": "test",
       "promotion_status": "not-promoted",
@@ -20,7 +20,7 @@
         "android_file_count": 100,
         "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity"
       },
-      "test_status": "emulator-installed-then-crashed; physical-device-test-unknown",
+      "test_status": "emulator-installed-then-crashed; physical-device-result-recorded-separately",
       "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。",
       "files": [
         {
@@ -93,7 +93,9 @@
           }
         }
       ],
-      "app_version": "0.2.3"
+      "app_version": "0.2.3",
+      "test_status": "user-tested; historical-feedback-record-exists",
+      "notes": "用户已确认实际测试过 0.2.3；Build #138 仅作版本来源追溯。"
     },
     {
       "id": "app-version-0.2.4",
@@ -117,7 +119,9 @@
           }
         }
       ],
-      "app_version": "0.2.4"
+      "app_version": "0.2.4",
+      "test_status": "user-tested; ui-gradient-and-permission-category-issues",
+      "notes": "Build #166 用户实测：界面无渐变、观感较差；权限面板分类错误。"
     },
     {
       "id": "app-version-0.2.5",
@@ -141,7 +145,9 @@
           }
         }
       ],
-      "app_version": "0.2.5"
+      "app_version": "0.2.5",
+      "test_status": "user-tested; native-ui-logic-and-ai-chat-issues",
+      "notes": "Build #237 用户实测：原生界面逻辑有少量问题；AI 聊天面板观感差且功能不完整。"
     },
     {
       "id": "app-version-0.2.6",
@@ -165,7 +171,9 @@
           }
         }
       ],
-      "app_version": "0.2.6"
+      "app_version": "0.2.6",
+      "test_status": "user-tested; toggle-card-contrast-chat-and-screen-issues",
+      "notes": "Build #428 用户实测：主开关过大、卡片背景越过圆角、文字背景对比不足、AI 聊天功能缺失、屏幕功能不可用。"
     },
     {
       "id": "app-version-0.2.7",
@@ -263,7 +271,8 @@
         "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
         "version_code": 5
       },
-      "test_status": "ci-passed; emulator-and-device-pending"
+      "test_status": "user-device-tested; ui-regression-to-legacy-control-center",
+      "notes": "用户已安装实测，UI 回退到旧版原生界面并出现“连接/启用”操作。CI 记录独立保留。"
     },
     {
       "id": "app-version-0.2.10",
@@ -303,12 +312,13 @@
       ],
       "classification": "test",
       "promotion_status": "rejected-ui-acceptance",
-      "test_status": "ci-passed; device-ui-test-failed"
+      "test_status": "ci-passed; device-ui-acceptance-failed",
+      "notes": "用户正确安装 Build #790 后仍进入旧版界面；协议同意按钮跳转旧 FaarControlCenterActivity，尽管 Manifest Launcher 为 FaarHomeActivity。"
     },
     {
       "id": "app-version-0.2.11",
       "app_version": "0.2.11",
-      "label": "历史测试版本｜APK 尚未核实",
+      "label": "历史测试版本｜部分跳转修复，整包仍有残留问题",
       "archive_status": "source-verified-apk-pending",
       "classification": "test",
       "promotion_status": "not-promoted",
@@ -317,12 +327,14 @@
         "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
         "version_code": 7,
         "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
-      }
+      },
+      "test_status": "ci-passed; partial-navigation-fix; package-acceptance-not-passed",
+      "notes": "Build #819 修复协议确认后跳新版首页，但仍残留旧协议、旧页面、旧版本信息和旧控制中心；整包未通过验收。"
     },
     {
       "id": "app-version-0.2.12",
       "app_version": "0.2.12",
-      "label": "历史测试版本｜APK 尚未核实",
+      "label": "最新测试版本｜Build #825 APK 身份待核验",
       "archive_status": "source-verified-apk-pending",
       "classification": "test",
       "promotion_status": "not-promoted",
@@ -331,7 +343,9 @@
         "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
         "version_code": 8,
         "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
-      }
+      },
+      "test_status": "ci-passed-artifact-identity-conflict; latest-package-device-validation-not-confirmed",
+      "notes": "Build #825 页面分支为 test/0.2.12-test-build-001，但来源 commit 指向 0.2.11 的 c6ffd154...；APK 内部版本身份未核验。"
     }
   ],
   "global_rules": {
