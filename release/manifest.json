@@ -18,7 +18,8 @@
         "version_name_from_source": "0.2.1",
         "version_code_from_source": 3,
         "android_file_count": 100,
-        "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity"
+        "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity",
+        "android_tree_sha": "3e33960a51281ebb451060f9f75c7d23d3e6d8e8"
       },
       "test_status": "emulator-installed-then-crashed; physical-device-record-exists",
       "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。",
@@ -77,7 +78,11 @@
       "promotion_status": "awaiting-device-acceptance",
       "test_status": "ci-passed; historical-user-device-test-recorded-on-separate-build; canonical-artifact-not-independently-device-accepted",
       "notes": "版本级历史实测来自 Build #70，不是当前唯一归档 APK Build #776 的独立设备验收。反馈：实机可打开、未观察到闪退；应用名称错误、圆角贴图越界、屏幕识别不可用并出现错误面板，连接/启动与就绪面板挤压。Build #776 CI 通过。",
-      "source_snapshot_path": "release/source-code/test-version/0.2.2/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.2/",
+      "source": {
+        "android_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
+        "android_file_count": 102
+      }
     },
     {
       "id": "app-version-0.2.3",
@@ -107,7 +112,11 @@
       "test_status": "user-tested; full-record-exists; feedback-summary-relink-pending",
       "notes": "用户确认该软件版本完整实测记录存在；当前索引摘要尚未由助手正确关联，不代表用户记录缺失。",
       "promotion_status": "not-promoted",
-      "source_snapshot_path": "release/source-code/test-version/0.2.3/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.3/",
+      "source": {
+        "android_tree_sha": "24066ffe4692faca5323434811ca5fb4318e41c0",
+        "android_file_count": 103
+      }
     },
     {
       "id": "app-version-0.2.4",
@@ -137,7 +146,11 @@
       "test_status": "user-tested; ui-gradient-and-permission-category-issues",
       "notes": "Build #166 用户实测：界面无渐变、观感较差；权限面板分类错误。",
       "promotion_status": "not-promoted",
-      "source_snapshot_path": "release/source-code/test-version/0.2.4/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.4/",
+      "source": {
+        "android_tree_sha": "8d18bff1d4ad3e309a7c1237a04018869fe3d396",
+        "android_file_count": 103
+      }
     },
     {
       "id": "app-version-0.2.5",
@@ -167,7 +180,11 @@
       "test_status": "user-tested; native-ui-logic-and-ai-chat-issues",
       "notes": "Build #237 用户实测：原生界面逻辑有少量问题；AI 聊天面板观感差且功能不完整。",
       "promotion_status": "not-promoted",
-      "source_snapshot_path": "release/source-code/test-version/0.2.5/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.5/",
+      "source": {
+        "android_tree_sha": "4e784ce0208e6756a64deb36a4b7e3b163d042e9",
+        "android_file_count": 103
+      }
     },
     {
       "id": "app-version-0.2.6",
@@ -197,14 +214,18 @@
       "test_status": "user-tested; toggle-card-contrast-chat-and-screen-issues",
       "notes": "Build #428 用户实测：主开关过大、卡片背景越过圆角、文字背景对比不足、AI 聊天功能缺失、屏幕功能不可用。",
       "promotion_status": "not-promoted",
-      "source_snapshot_path": "release/source-code/test-version/0.2.6/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.6/",
+      "source": {
+        "android_tree_sha": "021e8196a706eb13fc3bdf02a6938713728c0740",
+        "android_file_count": 103
+      }
     },
     {
       "id": "app-version-0.2.7",
       "app_version": "0.2.7",
       "path": "Canonical GitHub Release asset for software version 0.2.7",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "apk-and-source-snapshot-in-repository",
+      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
       "files": [
         {
           "id": "app-0.2.7-apk",
@@ -233,14 +254,18 @@
       "promotion_status": "not-promoted",
       "test_status": "user-device-tested; configuration-screen-entry-chat-and-theme-issues",
       "notes": "用户实测反馈：配置项混乱、屏幕识别不可用、点击入口闪退、AI 聊天界面观感差、主题文字与背景对比不足。",
-      "source_snapshot_path": "release/source-code/test-version/0.2.7/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.7/",
+      "source": {
+        "android_tree_sha": "9802a136a0b7727f6aa4aa11be3f71cacb2795ba",
+        "android_file_count": 104
+      }
     },
     {
       "id": "app-version-0.2.8",
       "app_version": "0.2.8",
       "path": "Canonical GitHub Release asset for software version 0.2.8",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "apk-and-source-snapshot-in-repository",
+      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
       "files": [
         {
           "id": "app-0.2.8-apk",
@@ -275,7 +300,11 @@
       },
       "test_status": "version-user-tested-on-build-639; canonical-build-644-device-acceptance-not-recorded",
       "notes": "Build #639 的实机记录：屏幕检测授权成功后，随后退出授权面板。Build #644 是唯一归档 APK，未找到针对 #644 的独立设备验收；两者 Android tree 相同。",
-      "source_snapshot_path": "release/source-code/test-version/0.2.8/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.8/",
+      "source": {
+        "android_tree_sha": "cfee1275f0477e72f855e205c63728dd0fca9c72",
+        "android_file_count": 104
+      }
     },
     {
       "id": "app-version-0.2.9",
@@ -309,7 +338,9 @@
       "source": {
         "source_branch": "test/0.2.9-test-build-001",
         "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
-        "version_code": 5
+        "version_code": 5,
+        "android_tree_sha": "09b06289811610c50141d47c6fdcfa8cd41bb383",
+        "android_file_count": 102
       },
       "test_status": "user-device-tested; ui-regression-to-legacy-control-center; automation-passed",
       "notes": "用户实测反馈：UI 回退到旧版原生界面并出现“连接/启用”操作；CI 自动化通过。模拟器状态未独立复核。",
@@ -358,7 +389,11 @@
       "test_status": "ci-passed; user-device-tested; ui-regression-to-legacy-control-center",
       "notes": "用户实测反馈：正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。Build #790 CI Passed。APK 已从历史 Artifact 恢复并按原 SHA-256 校验归档；仍不得作为 UI 修复成功包交付。",
       "test_record": "fixes/0.2.10_TEST_RECORD.md",
-      "source_snapshot_path": "release/source-code/test-version/0.2.10/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.10/",
+      "source": {
+        "android_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be",
+        "android_file_count": 102
+      }
     }
   ],
   "global_rules": {
