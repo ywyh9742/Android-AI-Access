@@ -276,9 +276,10 @@
 
 ### release
 
-- `release/INDEX.md` — 构建产物、版本和来源记录导航。
+- `release/INDEX.md` — 当前软件版本、APK 归档与实测结论总表。
+- `release/VERSIONING.md` — 内部测试/正式验证编号与外部 `vX.Y.Z` 发行编号的唯一规范。
 - `release/README.md` — Release 目录用途和记录约定。
-- `release/TRACEABILITY.md` — 构建编号、Artifact 和来源追溯说明。
+- `release/TRACEABILITY.md` — 软件版本身份、内外版本映射、Artifact 和来源追溯说明。
 - `release/manifest.json` — 发行/构建产物机器可读清单。
 
 
