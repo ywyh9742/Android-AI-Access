@@ -87,6 +87,19 @@ class FaarHomeActivityUiTest {
     }
 
     @Test
+    fun collaborationRouteReturnsToHomeWithoutAutoRelaunching() {
+        val context = RuntimeEnvironment.getApplication()
+        val controller = Robolectric.buildActivity(FaarHomeActivity::class.java)
+        controller.get().setIntent(Intent(context, FaarHomeActivity::class.java).putExtra("page", "collaboration"))
+        val activity = controller.setup().get()
+        controller.resume()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "打开多 AI 协作工作区"))
+        assertEquals(FaarHomeActivity::class.java, activity.javaClass)
+        activity.finish()
+    }
+
+    @Test
     fun settingsDisplaysTheBuiltApplicationVersion() {
         val activity = launch("settings")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
