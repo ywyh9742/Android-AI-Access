@@ -48,7 +48,8 @@ download_verify() {
   metadata="$(api_get "${ARTIFACTS_API}/${build}/artifacts?path=${ARTIFACT_PATH//\//%2F}" "Build ${build} artifact-list request")"
   url="$(printf '%s' "$metadata" | jq -er --arg path "$ARTIFACT_PATH" \
     '[.[] | select(.path == $path and .state == "finished")][0].download_url')"
-  curl --fail --location --retry 3 --silent --show-error "$url" -o "$output"
+  curl --fail --location --retry 3 --silent --show-error \
+    --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "$url" -o "$output"
   test -s "$output"
   actual="$(sha256sum "$output" | awk '{print $1}')"
   [[ "$actual" == "$expected" ]] || {
