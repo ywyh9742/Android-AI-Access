@@ -18,7 +18,7 @@ chmod +x gradlew
 
 gradle_status=0
 ./gradlew --no-daemon --build-cache --continue --stacktrace \
-  :app:testDebugUnitTest :app:lintDebug :app:assembleDebug || gradle_status=$?
+  :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug :app:assembleDebug || gradle_status=$?
 
 if [ "$python_status" -ne 0 ]; then
   exit "$python_status"

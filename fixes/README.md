@@ -15,6 +15,8 @@
 
 ## 0.0.11
 
+- [Android instrumentation-test compilation coverage](0.0.11_ANDROIDTEST-CI-COVERAGE.md) — CI now compiles the androidTest APK so instrumentation test sources cannot silently escape compilation checks.
+
 - [Buildkite test-report collection reliability](0.0.11_BUILDKITE-ARTIFACT-COLLECTION-FIX.md) — required Docker output copies and HTML/JUnit artifact uploads must not fail silently.
 
 - [Buildkite #1266 shell-variable expansion fix](0.0.11_BUILDKITE-1266-SHELL-EXPANSION-FIX.md) — move nested validation logic into a checked-in script so Buildkite interpolation cannot erase local Bash variables.

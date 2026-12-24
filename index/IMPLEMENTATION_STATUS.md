@@ -1,3 +1,9 @@
+## Android CI build coverage (2026-12-25)
+
+- Buildkite and local validation now include `:app:assembleDebugAndroidTest` in addition to JVM tests, lint and application Debug APK assembly.
+- This catches instrumentation-test source compilation errors; the current ARM64 CI job does not launch an emulator or execute instrumentation tests.
+- Static change prepared; CI validation pending.
+
 ## Buildkite CI artifact-collection reliability (2026-12-25)
 
 - Required Docker output-copy failures now propagate to the Buildkite step result.

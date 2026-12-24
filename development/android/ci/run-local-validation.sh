@@ -50,6 +50,7 @@ echo "Running Android unit tests, lint, and debug APK build..."
 GRADLE_STATUS=0
 "${GRADLE_CMD[@]}" -p "$ANDROID_DIR" --no-daemon --continue \
   :app:testDebugUnitTest \
+  :app:assembleDebugAndroidTest \
   :app:lintDebug \
   :app:assembleDebug || GRADLE_STATUS=$?
 

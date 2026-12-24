@@ -13,7 +13,7 @@ steps:
       - ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN
     command: bash tools/archive-recovery/run-buildkite-recovery.sh
 
-  - label: ":android: Android unit tests, lint, and debug APK"
+  - label: ":android: Android unit tests, androidTest compile, lint, and debug APK"
     key: android-validation
     # Run full Android validation automatically for every push to the active test branch.
     # Keep unrelated branches and historical recovery runs off the Android agent.

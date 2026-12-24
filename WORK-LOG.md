@@ -62,3 +62,6 @@
 
 
 - **2026-12-25｜修复 Buildkite 测试报告回传可能静默失败的问题** — 静态审查发现远程 Docker 输出目录复制失败只打印警告且返回成功，HTML/JUnit 报告上传使用 `|| true`，可能导致测试证据缺失却不影响构建结果。现将必需目录复制失败纳入失败状态，HTML 测试报告与 JUnit XML 上传改为三次重试，并要求报告文件实际存在；新增专项记录并同步构建说明、修复索引、文件目录和实现状态。仅修改 CI/文档，不改 Android 功能、界面或测试断言。未触发 CI，待集中审查结束后统一验证。
+
+
+- **2026-12-25｜补齐 Android CI 的 instrumentation 测试编译覆盖** — 检查发现工程有 `src/androidTest` 测试源码及 AndroidJUnitRunner 依赖，但 Buildkite 和本地验证只执行 JVM 单测、Lint、Debug APK 组装，完全没有编译 androidTest 源码。现将 `:app:assembleDebugAndroidTest` 加入两套验证任务，并在 BUILDING 中明确区分“编译 instrumentation APK”和“模拟器执行测试”。仅涉及构建/测试配置与文档，不改应用功能和测试断言。静态修改待提交；未触发新 CI。
