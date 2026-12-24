@@ -12,13 +12,13 @@
 
 以下版本均已按来源 commit 将完整 `development/android/` Git tree 镜像为不可变源码快照：
 
-- **0.2.2** — `25576dac3fa333d4cabef6b5189ed5825409004e`
-- **0.2.3** — `d68e84831906c5933dd006dfeea279b74e01bfcc`
-- **0.2.4** — `95fa63a2a6db388863eeb273d6f53fcaf5c08871`
-- **0.2.5** — `8601f5745e76a80d1f2cf882750c617c0c14a091`
-- **0.2.6** — `046c51816299c6d5bbd8ab7bac60d1242cd6b456`
-- **0.2.9** — `b337962f417dd1c115a32fe83de14ff3830dd049`
-- **0.2.10** — `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`；[版本实测与归档记录](../../fixes/0.2.10_TEST_RECORD.md)
+- **0.2.2** — [仓库内快照](test-version/0.2.2/README.md)；来源 commit `25576dac3fa333d4cabef6b5189ed5825409004e`
+- **0.2.3** — [仓库内快照](test-version/0.2.3/README.md)；来源 commit `d68e84831906c5933dd006dfeea279b74e01bfcc`
+- **0.2.4** — [仓库内快照](test-version/0.2.4/README.md)；来源 commit `95fa63a2a6db388863eeb273d6f53fcaf5c08871`
+- **0.2.5** — [仓库内快照](test-version/0.2.5/README.md)；来源 commit `8601f5745e76a80d1f2cf882750c617c0c14a091`
+- **0.2.6** — [仓库内快照](test-version/0.2.6/README.md)；来源 commit `046c51816299c6d5bbd8ab7bac60d1242cd6b456`
+- **0.2.9** — [仓库内快照](test-version/0.2.9/README.md)；来源 commit `b337962f417dd1c115a32fe83de14ff3830dd049`
+- **0.2.10** — [仓库内快照](test-version/0.2.10/README.md)；来源 commit `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`；[版本实测与归档记录](../../fixes/0.2.10_TEST_RECORD.md)
 
 0.2.11 和 0.2.12 已按此前决定从有效版本归档中移除。
 
