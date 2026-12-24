@@ -15,7 +15,9 @@ steps:
 
   - label: ":android: Android unit tests, lint, and debug APK"
     key: android-validation
-    if: build.env("RECOVER_HISTORICAL_APKS") != "1"
+    # Android validation is opt-in; ordinary commits must not allocate hosted minutes.
+    # Set RUN_ANDROID_CI=1 only for the one reviewed validation run.
+    if: build.env("RECOVER_HISTORICAL_APKS") != "1" && build.env("RUN_ANDROID_CI") == "1"
     agents:
       queue: "linux-arm64-small"
     timeout_in_minutes: 30
@@ -24,6 +26,8 @@ steps:
       IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
       IMAGE_TAR="/tmp/android-ai-access-ci-${BUILDKITE_BUILD_ID}.tar"
       GRADLE_CACHE_VOLUME="android-ai-access-gradle-cache"
+      CONTAINER="android-ai-access-ci-${BUILDKITE_BUILD_ID}"
+      CONTAINER_CREATED=0
 
       upload_artifact_with_retry() {
         local path="$$1"
@@ -41,12 +45,32 @@ steps:
         return 1
       }
 
+      copy_container_dir() {
+        local source_path="$$1"
+        local destination_path="$$2"
+        mkdir -p "$$destination_path"
+        if docker cp "$$CONTAINER:$$source_path/." "$$destination_path/"; then
+          echo "Copied container output: $$source_path"
+        else
+          echo "Container output was not available: $$source_path" >&2
+        fi
+      }
+
       archive_outputs() {
         status=$$?
         trap - EXIT
 
+        # Remote-daemon docker cp streams files back to this agent. Do not bind-mount
+        # the agent checkout, and do not remove the container before copying outputs.
+        if [ "$$CONTAINER_CREATED" -eq 1 ]; then
+          copy_container_dir "/work/development/android/app/build/outputs/apk/debug"             "$$PWD/development/android/app/build/outputs/apk/debug"
+          copy_container_dir "/work/development/android/app/build/reports"             "$$PWD/development/android/app/build/reports"
+          copy_container_dir "/work/development/android/app/build/test-results"             "$$PWD/development/android/app/build/test-results"
+          docker rm "$$CONTAINER" >/dev/null 2>&1 || status=1
+        fi
+
         APK="development/android/app/build/outputs/apk/debug/app-debug.apk"
-        if [ -f "$$APK" ]; then
+        if [ -s "$$APK" ]; then
           if sha256sum "$$APK" > development/android/app/build/outputs/apk/debug/SHA256SUMS; then
             {
               printf 'commit=%s\n' "$$BUILDKITE_COMMIT"
@@ -72,6 +96,9 @@ steps:
         if [ -d development/android/app/build/reports ]; then
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
+        if [ -d development/android/app/build/test-results ]; then
+          buildkite-agent artifact upload "development/android/app/build/test-results/**/*" || true
+        fi
 
         docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
         rm -f "$$IMAGE_TAR"
@@ -79,9 +106,7 @@ steps:
       }
       trap archive_outputs EXIT
 
-      # Build and run natively on ARM64. The image supplies a pinned ARM64
-      # AAPT2 binary through android.aapt2FromMavenOverride; no QEMU is needed.
-      # Export/import explicitly because the hosted Buildx builder is remote.
+      # Build and run natively on ARM64 with the pinned native AAPT2.
       docker buildx build \
         --platform linux/arm64 \
         --file config/.buildkite/Dockerfile.android \
@@ -93,18 +118,39 @@ steps:
       docker load --input "$$IMAGE_TAR"
       docker image inspect "$$IMAGE" >/dev/null
 
-      # Run the ARM64 image natively with the pinned ARM64 AAPT2 override.
-      # Persist Gradle distributions/dependencies in a daemon-side named volume.
-      docker run --platform linux/arm64 --rm \
+      # A retry with this build ID must not collide with a leftover container.
+      docker rm -f "$$CONTAINER" >/dev/null 2>&1 || true
+      docker create --name "$$CONTAINER" --platform linux/arm64 \
         --mount "type=volume,source=$$GRADLE_CACHE_VOLUME,target=/root/.gradle" \
         --workdir /work \
         "$$IMAGE" \
         bash -lc '
           set -euo pipefail
-          (cd tools/android-analysis/androguard-mcp-bridge && python3 -m unittest -v test_server)
-          cd development/android
-          chmod +x gradlew
           echo "Native build architecture: $(uname -m)"
           java -version
-          ./gradlew --no-daemon --build-cache --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+          # Run Android validation even if the independent Python suite fails.
+          python_status=0
+          (cd tools/android-analysis/androguard-mcp-bridge && python3 -m unittest -v test_server) || python_status=$?
+
+          cd development/android
+          chmod +x gradlew
+
+          # Continue independent tasks so lint and APK packaging still run on test failure.
+          gradle_status=0
+          ./gradlew --no-daemon --build-cache --continue --stacktrace \
+            :app:testDebugUnitTest :app:lintDebug :app:assembleDebug || gradle_status=$?
+
+          if [ "$python_status" -ne 0 ]; then
+            exit "$python_status"
+          fi
+          exit "$gradle_status"
         '
+      CONTAINER_CREATED=1
+
+      if docker start --attach "$$CONTAINER"; then
+        BUILD_STATUS=0
+      else
+        BUILD_STATUS=$$?
+      fi
+      exit "$$BUILD_STATUS"

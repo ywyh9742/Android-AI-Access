@@ -1,10 +1,10 @@
 # Work Log
 
+- **2026-12-24｜一次性修复 0.0.11 ARM64 测试运行库与 CI 产物回传** — #1249 的 41 项失败共同指向 Robolectric Native Runtime；确认 app target SDK 为 API 35，而 4.14.1 不支持 Linux ARM64 原生运行库，升级至支持 API 35–37 ARM64 的 4.18.1。重构 Buildkite 容器生命周期，先停止容器并将 APK、Gradle HTML 报告和 JUnit XML 复制回 Agent，再清理；Python 与 Gradle 独立执行，Gradle 使用 `--continue` 保留 lint/APK 结果。增加 `RUN_ANDROID_CI=1` 手动门禁，避免普通提交消耗 CI 额度。同步构建说明、专题修复记录与年度日志归档。未触发 CI；Robolectric 运行、远程 `docker cp`、报告上传及 APK Artifact 仍待一次受控端到端验证。
+
 - **2026-12-24｜修复 #1247 Dockerfile 的 printf 换行转义** — #1247 已成功下载并校验 ARM64 AAPT2 压缩包、提取二进制且通过 `aapt2 version`，但 Dockerfile 最后一层将 printf 的换行写成双重反斜杠，输出了字面量 `\\n`，导致 gradle.properties 追加内容后的精确 grep 失败。改为 Dockerfile 源码中的单层 `\n` 转义，保留 grep 断言；同步更新 Pipeline 注释、专题修复记录和工作日志。#1247 未启动容器或测试、未生成 APK。修复后待一次 CI 验证。
 
-
 - **2026-12-24｜改用原生 ARM64 AAPT2 修复 #1246** — #1246 的 ARM64 容器、Gradle 缓存卷和 Gradle 启动均成功，但 AGP 下载的 x86_64 AAPT2 在 QEMU 下异常退出，未生成 APK。移除 binfmt/QEMU 依赖；Dockerfile 固定安装 AOSP Android 16.0.0_r1 / android-sdk-tools 36.0.0 ARM64 AAPT2，校验 SHA-256 并执行版本启动检查；仅在 CI 镜像内设置 `android.aapt2FromMavenOverride`，不改变开发者本机 Gradle 配置。同步更新 Pipeline、BUILDING、专题修复记录和修复索引。静态内容已回读；尚未执行新 CI，AGP 兼容、完整测试和 APK 仍待单次构建验证。技术修复提交：`2bf60db835c4905e85e2cfa2879efb861e92c7f2`。
-
 
 - **2026-12-24｜优化 0.0.11 CI 的 ARM64 执行路径** — #1244 Python bridge 9/9 通过并进入 Gradle Android 资源任务，但整套 AMD64 容器在 ARM64 2-vCPU agent 上通过 QEMU 模拟，JVM/Gradle/Python 均承担模拟开销，运行时间过长后取消；未能据此判断 Android 源码测试失败。将下一轮 CI 容器改为原生 ARM64，仅注册 AMD64 binfmt 供 x86_64 AAPT2 使用；为 Docker daemon 配置 Gradle named volume 复用 wrapper/依赖缓存；保留 Python、Android JVM 单测、Lint、APK 组装、SHA-256 与 Artifact 检查，并将单步超时由 45 分钟收紧至 30 分钟。同步更新 `config/.buildkite/pipeline.yml`、`development/android/BUILDING.md`、`fixes/0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md` 和 `fixes/README.md`。本次仅完成静态配置/文档修改，未在当前环境执行 Docker/QEMU；AAPT2 在 ARM64 容器中的实际启动与完整构建仍待一次 CI 验证。
 
@@ -15,7 +15,9 @@
 - **2026-12-24｜修复 Buildkite #1240 ARM64 主机未显式选择 AMD64 容器平台** — #1240 日志确认 Buildx Docker TAR 导出成功，`docker load` 已加载带正确 tag 的镜像，`docker image inspect` 也成功；失败发生在 `docker run`，ARM64 daemon 未收到平台参数，转而尝试查找 ARM64 镜像并访问 Docker Hub，最终 exit 125。QEMU/binfmt 已成功安装，因此修复是在实际 Android 容器启动命令增加 `--platform linux/amd64`，让 ARM64 主机通过 QEMU 执行 AMD64 容器。同步更新 `development/android/BUILDING.md`、#1227 专题记录、修复索引和文件目录。#1240 未启动 Python/Gradle/Lint/APK，0 artifacts；本修复尚未 CI 验证。按单次提交更新全部文件，之后只触发一次 CI。
 
 - **2026-12-24｜修复 Buildkite #1239 远程镜像未导入 Agent 的问题** — #1239 日志确认 `docker build` 实际仍使用远程 Buildx builder，镜像仅留在远端缓存，后续 `docker run` 因本地无镜像退出 125；Python、Gradle、Lint、APK 均未启动。将 pipeline 改为显式使用 Buildx Docker archive exporter 输出单平台 TAR，Agent 执行 `docker load` 并通过 `docker image inspect` 后才运行容器；EXIT 清理临时 TAR。同步更新 BUILDING、#1227 专题记录、修复索引和文件目录。提交后仅触发一次 CI；结果待该次构建验证。
+
 - **2026-12-24｜修复 Buildkite #1228 的远端 Buildx 镜像加载失败** — 日志确认 QEMU/binfmt AMD64 安装成功，AMD64 镜像构建完整结束；但 Buildx 使用 hosted remote builder 的 OCI 导出路径，`--load` 后镜像标签未出现在 Agent Docker daemon，导致 `docker run` 报 image not found（exit 125），Android job process 未启动，0 artifacts。将 pipeline 改为在 Agent Docker daemon 上直接执行 `docker build --platform linux/amd64`，再 `docker run`；同步更新 BUILDING、#1227/#1228 专题记录、修复索引和文件目录。尚未执行新 CI；Gradle、Lint、APK 与 Artifact 仍未验证。
+
 - **2026-12-24｜修复 Buildkite #1220 的命令续行与架构不匹配** — 根据用户提供的完整日志确认失败发生在 Docker 构建启动前：YAML literal block 中 Docker 命令使用双反斜杠，导致 Docker 将 `\\` 当成错误构建上下文（`path "\\" not found`）；同时 ARM64 队列仍请求 `linux/amd64`，页面显示 AMD64 vCPU 配额耗尽。已将 `docker buildx build`/`docker run` 的续行修正为单反斜杠，将镜像平台改为 `linux/arm64`，并修正 APK 元数据换行转义。修复记录：`fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md`。提交：`9aed686`、`4640330`。回读确认续行符数量正确；未在本地执行 YAML/shell 验证，未重跑 Buildkite，Gradle/测试/Lint/APK/Artifact 仍待新 CI 验证。
 
 > 最近 20 条任务记录；更早记录按年份原文归档至 `index/history/work-logs/`。
@@ -40,31 +42,4 @@
 
 - **2026-12-24｜统一用户实测反馈口径并纠正版本归档** — 按用户确认，明确用户实际使用后反馈的内容就是该版本实测结果；用户明确给出的判断按原意记录，不另设推断验收层，不将观察到的问题擅自扩大为整包不通过。修正 0.2.7、0.2.10、0.2.11 的错误验收措辞；将 0.2.12 从有效版本总表移至未确认历史线索，保留其分支与 #825 身份冲突证据。同步更新 `AI-START-HERE.md`、`release/INDEX.md`、`release/README.md`、`release/manifest.json` 和 APK 错发事故记录。manifest JSON 解析与版本分组复核通过；未改 Android 运行代码、APK 或源码，未执行构建/模拟器/实机测试。
 
-- **2026-12-24｜补建 0.2.11 用户实测专页并关联版本索引** — 新增 `fixes/0.2.11_TEST_RECORD.md`，按用户反馈原意记录 Build #819 的部分首页跳转修复及旧协议、旧页面、旧版本信息和旧控制中心残留；区分源码侧版本身份、CI、模拟器、实机和 APK 归档状态。更新 `release/INDEX.md` 与 `index/FILE-CATALOG.md` 建立入口。提交：记录 `8b7801168d3742b7d7b85e91fb9bfec9ef2fdd3b`；索引 `89b4244d3d9b2e6444903a7dc012314aa1e78635`；目录 `2d641764bcf979ada67428e365bcd2f10c613944`。未修改 APK 或 Android 运行代码，未执行构建/模拟器测试。
-
-- **2026-12-24｜补齐版本级实测记录与来源索引** — 新增 `fixes/0.2.10_TEST_RECORD.md`，归纳用户安装 0.2.10 后仍进入旧界面、协议同意后跳旧 `FaarControlCenterActivity` 的实测反馈，并区分 #790 CI、源码身份和未镜像 APK；新增 `fixes/0.2.12_VERSION_CANDIDATE_RECORD.md`，保留源码分支与 #825 页面 commit 冲突、APK 内版本和独立用户实测尚未确认的事实。更新 `release/INDEX.md`、`release/manifest.json`、`release/source-code/README.md`、`index/FILE-CATALOG.md`，将 0.2.10/0.2.11 实测专页和 0.2.12 候选核查链接接入版本导航。0.2.9、0.2.10、0.2.11 APK 原始字节仍无法从当前可用工具直接取回，未伪称已镜像；对应远端 Artifact/来源链接与 SHA 记录保留。未改 Android 运行代码、未改 APK、未执行构建/模拟器/实机测试。提交：0.2.10 记录 `22ffa69f77010435cfbcd43adec5625bcdcd1292`；0.2.12 记录 `6dbae509ae74f84bd8def2675f331b9c753cd075`；索引 `fbeb5dde3e276d93e480f4f9ebcfc3d87cbc1bbb`；manifest `0709a0051a90d20a29a76dc5073c4934afdb32ef`；源码导航 `67476a6636d8b4d500ae53d86fc16e146164e320`；文件目录 `792e4d1997b4f2ca9b054ff405d168a5cc53b544`。
-
-- **2026-12-24｜恢复完整逐文件目录并补齐版本记录入口** — 回读发现 `index/FILE-CATALOG.md` 在前序更新中被截断为局部条目；从 Git 历史提交 `972b8f895fce2b1a90d2cf35a3bc1410ceee9460` 恢复完整 32 KB 文件目录，并补入 0.2.10、0.2.11、0.2.12 实测/候选记录入口。恢复后文件约 33 KB，原有逐文件导航与目录说明保留。未改 APK、Android 运行代码或源码。提交 `385cbbd84dce1c03317e8e20c4cf5967f3e3f237`。
-
-- **2026-12-24｜补齐 0.2.12 候选构建证据并同步索引** — 从历史对话重新取回 Buildkite #825 的准确来源信息：CI Passed（分析桥测试、Android JVM 单测、Lint、Debug APK 组装）；Artifact `app-debug.apk`，约 64.5 MB，页面登记 SHA-256 `4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab`，摘要尚未独立复算。将 Build #825 页面、CI 检查、APK 文件名/大小/摘要及模拟器/用户实测未知状态补入 `fixes/0.2.12_VERSION_CANDIDATE_RECORD.md`、`release/manifest.json` 和 `release/INDEX.md`。仍因页面 commit 与候选源码 HEAD 冲突，未认定 APK 属于 0.2.12 或 0.2.11。记录提交 `f94b26d14e656357553337dbf1f8023d33ade9c9`；manifest `93d5a8c63bc71852b02a4ebd82b401e3ca656653`；索引 `0c8621d180aded6df652ee40cd69b0a509863525`。未下载 APK 原始字节，未执行实机测试。
-
-- **2026-12-24｜按用户决定移除 0.2.11 与 0.2.12 版本归档** — 从 `release/INDEX.md`、`release/manifest.json`、`release/source-code/README.md`、`index/FILE-CATALOG.md` 移除版本行、候选线索与记录导航；删除 `fixes/0.2.11_TEST_RECORD.md`、`fixes/0.2.12_VERSION_CANDIDATE_RECORD.md`。更新 manifest 版本统计为 10 个已归档版本。远端源码分支和 Buildkite 历史运行未删除。未能通过当前工具下载 Buildkite APK 二进制；0.2.9/0.2.10 尚未镜像。
-
-- **2026-12-24｜建立 0.2.9/0.2.10 GitHub Actions 历史 APK 恢复入口** — 新增 `.github/workflows/archive-recovery.yml` 与 `tools/archive-recovery/recover-0.2.9-0.2.10.sh`，只处理 Buildkite #679（0.2.9）和 #790（0.2.10），下载后分别校验已记录 SHA-256，再将 APK 与校验文件提交至 `insurance/`；不重新编译、不涉及其他历史版本。工作流与脚本提交：`cc5855de7ba5888f3a08b3a24385add0588c4cad`、`c8e0fc65047dd374e422fd2c25db9c47c5e2b804`。尚未触发运行；需要仓库 Actions secret `BUILDKITE_API_TOKEN`（Buildkite `read_artifacts` 权限），运行成功前不标记 APK 已归档。
-
-- **2026-12-24｜建立 ARM64 历史 APK 恢复任务** — 确认 Default cluster 存在 `linux-arm64-small` Hosted Linux ARM64 队列；在 `config/.buildkite/pipeline.yml` 增加仅当 `main` 分支且显式设置 `RECOVER_HISTORICAL_APKS=1` 时运行的恢复步骤，限定 ARM64 队列，并仅向该步骤注入现有 `ARTIFACTS_READ_TOKEN` 与 `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`。新增 `tools/archive-recovery/run-buildkite-recovery.sh`：只下载 #679/0.2.9 与 #790/0.2.10，校验既有 SHA-256，先上传 Buildkite 备份 Artifact，再尝试将 APK/校验文件推入仓库。提交：pipeline `95dc885f88c7fe8a61988d00ef8da48d1c8b2b96`；脚本 `32d5bd3e2b520dda893d78d45b794e8ba9d4fc54`。**尚未运行**；GitHub 写入 Secret 的访问策略/权限仍需由实际任务验证；尚未更新版本索引/manifest，只有在 APK 成功进入仓库后再同步归档台账。
-
-- **2026-12-24｜修正历史 APK 恢复任务的队列隔离** — 根据 Buildkite #1079 页面，失败发生在 `Load Android CI`（0 秒，分配到 `linux-small`/AMD64），恢复步骤尚未启动；该页面不能证明恢复环境变量已传入。将 pipeline 上传/默认队列改为 `linux-arm64-small`，普通 Android validation 显式保留 `linux-small`，并在 `RECOVER_HISTORICAL_APKS=1` 时跳过普通 AMD64 构建，避免恢复任务误触发耗尽额度的队列。先阅读 `AI-START-HERE.md`、工作指南及 `development/android/BUILDING.md`。Pipeline 修复提交：`1033853a668cc4b102cfaae873ca2a9ca403bc0d`。尚未触发或验证新的 Build；0.2.9/0.2.10 APK 尚未恢复归档。
-
-- **2026-12-24｜诊断历史 APK 恢复任务的 Buildkite 401** — 根据 #1083 的首个 Artifact 列表请求返回 HTTP 401，调整 `tools/archive-recovery/run-buildkite-recovery.sh`：下载前先调用无需额外 scope 的 `GET /v2/access-token`，仅输出 Token 描述、scope 与过期信息并验证 `read_artifacts`；随后对 Artifact 列表请求输出 HTTP 状态及错误响应正文，绝不输出凭据或 Authorization header。核对 Buildkite 官方 REST 文档，Artifact 列表路径、Build number 用法及 `read_artifacts` 要求与当前请求一致。脚本提交：`d202d6862fe1b23c1975efc199ea426167c041a5`；诊断输出修正提交：`4d6f2e6ae787f58613c09ae6b6b1cc4702777b01`。尚未重跑；尚未下载或归档 0.2.9/0.2.10 APK，根因待诊断运行结果确认。
-
-- **2026-12-24｜0.0.11 收敛为唯一新版主界面** — 按用户要求不保留两套主 UI：确认 0.0.11 的 Launcher 已指向 `FaarHomeActivity`，但旧 `FaarControlCenterActivity` 仍残留在源码与 Manifest，且实时会话页的“设置”还会跳回旧控制中心。现将该入口改为新版首页设置、从 Manifest 注销并删除旧控制中心 Activity；保留 `MainActivity` 作为独立实时屏幕会话/MediaProjection 页面，不把它误删为重复首页。新增 Robolectric 断言，要求应用唯一 Launcher 解析到 `FaarHomeActivity`。同步新增 `fixes/0.0.11_UI_CONSOLIDATION.md`、更新实现状态与文件目录。源码提交：MainActivity `9a8062f`、Manifest `31bd2f4`、旧 Activity 删除 `43e66df`、Launcher 测试 `b447c12`。尚未执行 Buildkite、模拟器渲染或实机验收；旧 #1193 的具体失败日志仍未取得。
-
-- **2026-12-24｜修复 Buildkite #1227 ARM64 容器运行 AAPT2 失败** — Python 分析桥 9 项通过；Gradle 在 Android 资源处理阶段启动 x86_64 AAPT2 时因 ARM64 环境不兼容失败，Lint/APK/Artifact 未完成。保持 `linux-arm64-small` hosted agent，Pipeline 先安装 AMD64 QEMU/binfmt，再以 `linux/amd64` 构建并运行 Android CI 容器，避免申请独立 AMD64 hosted agent；更新 `development/android/BUILDING.md`，新增 `fixes/0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md`，同步修复索引与目录。提交：Pipeline `ec34ac7`、构建文档 `2643b4d`、修复记录 `e0b4f67`、修复索引 `ddb045d`、文件目录 `1d3c81b`。已回读配置和文档；未执行本地 Docker/QEMU 验证，方案尚未经 CI 证实，需新 Buildkite run 验证 binfmt、Gradle 单测、Lint、APK 及 Artifact。
-
-
-- **2026-12-24｜修复 Buildkite #1243 仍残留的远程工作区挂载** — #1243 的 Dockerfile 已成功把 Android 工程和 Python bridge 复制进镜像，镜像内文件检查、Buildx TAR 导出、docker load、image inspect、AMD64 容器启动均成功；但实际 pipeline 仍给 docker run 传入 `--volume "$PWD:/work"`。远程 Docker daemon 在自身主机解析 agent 本地路径，该挂载覆盖镜像内已有的 `/work`，导致 Python 测试目录再次不可见。移除该挂载，直接使用镜像内 `/work`；同步更新构建说明和 #1227 专题记录。#1243 未启动 Python/Gradle/Lint/APK，Artifacts 0；本次修复提交后只触发一次 CI 验证。
-- **2026-12-24｜修复 0.0.11 CI 缓存卷变量展开错误** — #1245 在约 1 分钟内完成 binfmt 注册、ARM64 镜像构建与导入；启动容器前因 Buildkite YAML 将单美元变量 `$GRADLE_CACHE_VOLUME` 当作环境插值，渲染成空值，Docker 报 `invalid value for 'source': value is empty`。Python 与 Gradle 均未启动，无 APK。将其改为 Buildkite 转义形式 `$GRADLE_CACHE_VOLUME`，并同步构建说明与专题修复记录。下一轮验证变量展开及完整测试流程；未在本地执行 Docker/QEMU。
-
-
-- **2026-12-24｜修复 0.0.11 BuildConfig 未生成导致 Kotlin 编译失败** — Buildkite #1248 验证原生 ARM64 AAPT2 已正常工作，Python 分析桥 9/9 通过，Android 资源处理完成；随后 `FaarHomeActivity.kt:610` 引用 `BuildConfig.VERSION_NAME` 时编译失败。检查 app 模块 Gradle 配置确认未启用 AGP 8 默认关闭的 BuildConfig 生成。仅在 `development/android/app/build.gradle.kts` 增加 `buildFeatures { buildConfig = true }`，同步 `BUILDING.md` 与 #1227 专题记录。未改业务代码、依赖或版本号；未本地运行 Gradle。下一次单次 CI 验证 Kotlin 编译、JVM 单测、Lint、APK 与 Artifact。
+> 最近 20 条任务记录；更早记录按年份原文归档至 `index/history/work-logs/`。

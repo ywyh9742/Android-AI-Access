@@ -47,14 +47,21 @@ echo "Running Python bridge tests..."
 (cd "$ROOT_DIR/tools/android-analysis/androguard-mcp-bridge" && python3 -m unittest -v test_server)
 
 echo "Running Android unit tests, lint, and debug APK build..."
-"${GRADLE_CMD[@]}" -p "$ANDROID_DIR" --no-daemon \
+GRADLE_STATUS=0
+"${GRADLE_CMD[@]}" -p "$ANDROID_DIR" --no-daemon --continue \
   :app:testDebugUnitTest \
   :app:lintDebug \
-  :app:assembleDebug
+  :app:assembleDebug || GRADLE_STATUS=$?
 
 APK="$ANDROID_DIR/app/build/outputs/apk/debug/app-debug.apk"
-if [ ! -s "$APK" ]; then
-  echo "Gradle completed but the expected APK is missing: $APK" >&2
-  exit 1
+if [ -s "$APK" ]; then
+  echo "Debug APK available: $APK"
+else
+  echo "Debug APK was not produced: $APK" >&2
+  if [ "$GRADLE_STATUS" -eq 0 ]; then GRADLE_STATUS=1; fi
+fi
+if [ "$GRADLE_STATUS" -ne 0 ]; then
+  echo "One or more Gradle validation tasks failed." >&2
+  exit "$GRADLE_STATUS"
 fi
 echo "Validation complete. Debug APK: $APK"
