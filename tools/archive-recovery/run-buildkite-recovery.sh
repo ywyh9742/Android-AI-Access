@@ -21,7 +21,7 @@ api_get() {
       echo "${label}: network/TLS request failed." >&2
       return 1
     }
-  echo "${label}: HTTP ${status}"
+  echo "${label}: HTTP ${status}" >&2
   if [[ "$status" != "200" ]]; then
     echo "Buildkite response body (first 20 lines):" >&2
     sed -n '1,20p' "$body" >&2
