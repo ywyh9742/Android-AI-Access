@@ -99,8 +99,26 @@ class FaarHomeActivity : Activity() {
   shell.requestApplyInsets()
   scroll.post { scroll.scrollTo(0,previousScrollY) }
   when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "collaboration"->collaboration(); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
-  listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
-   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
+  val selectedTab=when(page) {
+   "device" -> "native"
+   "ai_capabilities" -> "ai"
+   "permissions","activity","plugins","settings" -> "settings"
+   "collaboration" -> "home"
+   else -> page
+  }
+  listOf("home" to "大厅","native" to "原生","ai" to "接入","chat" to "聊天","settings" to "设置").forEach { (key,title)->
+   val selected=selectedTab==key
+   nav.addView(TextView(this).apply {
+    text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(3),0,dp(3),0)
+    setTextColor(if(selected) blue else muted)
+    setTypeface(typeface,if(selected) Typeface.BOLD else Typeface.NORMAL)
+    background=if(selected) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null
+    isClickable=true; isFocusable=true
+    setOnClickListener {
+     if(key=="chat") startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java))
+     else show(key)
+    }
+   },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
   val renderedShell = shell
   val renderedBackground = bg
