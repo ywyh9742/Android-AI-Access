@@ -1,5 +1,8 @@
 # Work Log
 
+- **2026-12-24｜改用原生 ARM64 AAPT2 修复 #1246** — #1246 的 ARM64 容器、Gradle 缓存卷和 Gradle 启动均成功，但 AGP 下载的 x86_64 AAPT2 在 QEMU 下异常退出，未生成 APK。移除 binfmt/QEMU 依赖；Dockerfile 固定安装 AOSP Android 16.0.0_r1 / android-sdk-tools 36.0.0 ARM64 AAPT2，校验 SHA-256 并执行版本启动检查；仅在 CI 镜像内设置 `android.aapt2FromMavenOverride`，不改变开发者本机 Gradle 配置。同步更新 Pipeline、BUILDING、专题修复记录和修复索引。静态内容已回读；尚未执行新 CI，AGP 兼容、完整测试和 APK 仍待单次构建验证。技术修复提交：`2bf60db835c4905e85e2cfa2879efb861e92c7f2`。
+
+
 - **2026-12-24｜优化 0.0.11 CI 的 ARM64 执行路径** — #1244 Python bridge 9/9 通过并进入 Gradle Android 资源任务，但整套 AMD64 容器在 ARM64 2-vCPU agent 上通过 QEMU 模拟，JVM/Gradle/Python 均承担模拟开销，运行时间过长后取消；未能据此判断 Android 源码测试失败。将下一轮 CI 容器改为原生 ARM64，仅注册 AMD64 binfmt 供 x86_64 AAPT2 使用；为 Docker daemon 配置 Gradle named volume 复用 wrapper/依赖缓存；保留 Python、Android JVM 单测、Lint、APK 组装、SHA-256 与 Artifact 检查，并将单步超时由 45 分钟收紧至 30 分钟。同步更新 `config/.buildkite/pipeline.yml`、`development/android/BUILDING.md`、`fixes/0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md` 和 `fixes/README.md`。本次仅完成静态配置/文档修改，未在当前环境执行 Docker/QEMU；AAPT2 在 ARM64 容器中的实际启动与完整构建仍待一次 CI 验证。
 
 - **2026-12-24｜修复 Buildkite #1242 远程 Docker 工作区未挂载** — #1242 的 QEMU/binfmt、Buildx Docker TAR 导出/导入、镜像检查和 AMD64 容器启动全部成功；Python 测试命令因容器内缺少 `/work/tools/android-analysis/androguard-mcp-bridge` 退出。根因是 Buildkite agent 的工作区路径被当作 bind-mount source，但 Docker daemon 位于远端；bind mount 在 daemon 主机解析，无法看到 agent 本地 checkout。Python/Gradle/Lint/APK 均未执行，0 artifacts，不能归类为代码测试失败。修复方案：Dockerfile 只将 `development/android/` 与 `tools/android-analysis/androguard-mcp-bridge/` 从 Buildx 构建上下文复制进镜像，并在镜像构建时检查 Gradle wrapper 与 Python 测试文件；移除 `docker run` 的 agent 本地 bind mount。同步更新 Dockerfile、Pipeline、BUILDING、专题修复记录与修复索引。未触发下一次 CI；修复待单次 CI 验证。
