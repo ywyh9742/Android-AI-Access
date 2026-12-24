@@ -1,7 +1,7 @@
 ## 0.0.11 unified redesign — implementation in progress (2026-12-25)
 
 - Work is isolated on `design/0.0.11-unified-experience`; the active test branch `test/0.0.11-test-build-001` has not been changed.
-- Primary navigation is unified to 大厅、原生、接入、聊天、设置. Existing child workspaces remain under one owner; live screen session, BLE Explorer and Accessibility are reachable from 原生; permission center, MCP and audit log are reachable from 设置.
+- Primary navigation is unified to 大厅、原生、接入、聊天、设置, using compact glyph/label/underline selection. 大厅 restores the inline AI chat composer with one-shot draft handoff into `AiChatActivity`; when no model is ready the draft is retained without network egress. Existing child workspaces remain under one owner; live screen session, BLE Explorer and Accessibility are reachable from 原生; permission center, MCP and audit log are reachable from 设置.
 - The feature-route matrix records source owner, state source, authorization boundary and existing test coverage. No Manifest permission, runtime service, persistence key, bridge protocol or capability implementation was removed or changed.
 - Regression tests were added for the five destinations, existing chat Activity launch, native workspace routes, settings management routes and AI capability catalogue reachability.
 - Source/document changes are committed, but no Gradle/JVM test, Lint, APK assembly, Buildkite, emulator or physical-device validation has been run on this redesign branch. This is not a verified release candidate. Old 0.2.6 APK screen inspection is also still pending; only its source structure has been reviewed.
