@@ -1,7 +1,3 @@
-- **2026-12-24｜整理 Buildkite #762 APK 与源码链接** — 新增 `fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md`；同步 `release/INDEX.md`、`release/README.md`、`release/source-code/README.md`、`index/FILE-CATALOG.md`。记录 APK Artifact 直链、源码精确 commit `446069d65c88660f428c93d6988629d33c8579b5` 与 ZIP 下载链接、应用版本 0.2.2/versionCode 4、CI Passed 和 SHA-256；实机验收标待测。未复制源码快照、未改 APK、未执行新构建或实机测试。
-
-
-
 - **2026-12-24｜复核 Buildkite #762 源码与 APK 对应关系** — 通过 GitHub commit/tree API 核对 #762 页面显示的触发提交 `446069d65c88660f428c93d6988629d33c8579b5`、父提交 `7b5a0d0eb52de43d0966ffea134ecf5612795b91` 和失败构建前提交 `2c17232db4fbe3370d9a666730bd95be78f6ae79`。确认 `2c17232` → `7b5a0d0` 只修改 `development/android/app/src/main/AndroidManifest.xml` 的主题引用；`7b5a0d0` → `446069d` 只修改 `WORK-LOG.md`。递归比较 `development/android/` 的 102 个 tracked 文件，`7b5a0d0` 与 #762 触发提交的路径及 blob SHA 全部一致；精确 Android 子树 SHA 为 `a27117aa9af00ccc44f35b40311b0e5c30e415df`。因此 #762 构建源码已包含 `@style/Theme.FAAR` 修复，后续 WORK-LOG 变更未改变 APK 源码。同步修正 Build #762 归档追溯、release 索引/README、源码导航和文件目录。未改 Android 运行代码、未重新构建 APK。
 
 
@@ -67,3 +63,5 @@
 - **2026-12-24｜纠正实测记录口径并核验版本索引** — 更新 `release/INDEX.md` 与 `release/TRACEABILITY.md`：明确“未关联摘要≠未实测”，禁止将实测写成“待修缮/维修中”；用户确认已有的历史测试统一标记为已实测，缺少摘要只列为关联待办。纠正 0.2.3–0.2.6、0.2.9、0.2.11、0.2.12 的实测状态表述；将 0.2.12 Build #825 明确标为身份待核验候选，不认定为 0.2.11 或 0.2.12 的正式归档 APK。核对入口规则后仅修改索引/追溯/工作日志，未改 Android 运行代码、APK 或源码。
 
 - **2026-12-24｜恢复版本实测摘要并纠正归档状态** — 更新 `release/INDEX.md`、`release/manifest.json`、`fixes/0.2.3-0.2.6_VERSION_ARCHIVE.md`、`fixes/0.2.9_TEST_RECORD.md` 与 APK 错发事故记录：补入 0.2.4/#166、0.2.5/#237、0.2.6/#428 的用户实测现象；补回 0.2.9 UI 回退和 0.2.10/#790 协议确认后仍跳旧控制中心的实测结论；记录 0.2.11/#819 部分修复及残留问题；明确 #825 身份冲突。0.2.3 已确认实测，不因摘要展示情况标记未测。仅修改归档文档/机器清单，未修改 Android 运行代码、APK 或源码；未运行构建。
+
+- **2026-12-24｜复核并纠正 0.2.1–0.2.12 版本总表** — 重新以当前 main 为准检查 `AI-START-HERE.md`、release 规则、版本索引、manifest、源码导航及版本实测原始记录；发现索引中 0.2.4–0.2.6、0.2.9、0.2.11、0.2.12 仍有旧的“待关联”摘要，且 0.2.2 未区分 Build #70 版本级实测与 #776 唯一归档 APK。已同步修正 `release/INDEX.md` 与 `release/manifest.json`：分别记录 APK/源码归档、用户实测、CI、设备验收及身份待核验；明确 0.2.8 的 #639 实测不等于 #644 独立验收，0.2.10/#790 实机失败，0.2.11/#819 部分修复仍未整包通过，0.2.12/#825 身份冲突。未修改 Android 运行代码、APK 或源码；未触发构建。
