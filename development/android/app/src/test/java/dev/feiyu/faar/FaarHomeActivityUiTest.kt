@@ -5,6 +5,7 @@ import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.EditText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -42,6 +43,16 @@ class FaarHomeActivityUiTest {
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) {
                 findTextView(view.getChildAt(index), expected)?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun findEditText(view: View, expectedHint: String): EditText? {
+        if (view is EditText && view.hint?.toString() == expectedHint) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                findEditText(view.getChildAt(index), expectedHint)?.let { return it }
             }
         }
         return null
@@ -108,6 +119,25 @@ class FaarHomeActivityUiTest {
         clickableAncestor(configure!!)?.performClick()
         root = activity.findViewById(android.R.id.content)
         assertTrue("Model setup should open the existing Access workspace", containsText(root, "AI 模型与服务"))
+        activity.finish()
+    }
+
+    @Test
+    fun lobbySendHandsOffDraftWithoutAutoSendingWhenNoModelIsConfigured() {
+        val activity = launch("home")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val draft = findEditText(root, "输入消息…")
+        assertTrue("Lobby composer input must be available", draft != null)
+        draft!!.setText("保留这条大厅草稿")
+        val send = findTextView(root, "发送")
+        assertTrue("Lobby composer send action must be available", send != null)
+        clickableAncestor(send!!)?.performClick()
+
+        val intent = shadowOf(activity).nextStartedActivity
+        assertEquals(AiChatActivity::class.java.name, intent?.component?.className)
+        assertEquals("保留这条大厅草稿", intent?.getStringExtra("draft_prompt"))
+        assertTrue("No model is configured in this test; the draft must not be sent automatically",
+            !intent!!.getBooleanExtra("auto_send", true))
         activity.finish()
     }
 
