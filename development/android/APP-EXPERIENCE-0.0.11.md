@@ -21,7 +21,7 @@
 | 顺序 | 入口 | 主职责 | 进入的现有实现 |
 |---|---|---|---|
 | 1 | 大厅 | 全局运行总开关、初始化引导、核心状态摘要、工作区快捷入口 | `FaarHomeActivity.overview` |
-| 2 | 原生 | Android 设备状态、无障碍、屏幕采集、BLE、TTS 与系统设置 | `FaarHomeActivity.nativeCenter`；屏幕/BLE 子工作区沿用现有 Activity/Service |
+| 2 | 原生 | Android 设备状态、无障碍、屏幕采集、BLE、TTS、本机接口状态与系统设置 | `FaarHomeActivity.nativeCenter`；屏幕/BLE 子工作区沿用现有 Activity/Service |
 | 3 | 接入 | Provider、API endpoint、模型 ID、密钥、模型发现、AI 能力目录 | `FaarHomeActivity.ai`、`MainActivity` 的现有 Provider 配置路由 |
 | 4 | 聊天 | 完整聊天、历史、新对话、文件/图片导入、工具审批与结果 | 现有 `AiChatActivity` |
 | 5 | 设置 | 权限中心、配对授权、MCP/外部工具、活动记录、外观、显示、法律与诊断 | `FaarHomeActivity.settings` 及其既有子路由 |
