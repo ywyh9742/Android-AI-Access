@@ -246,11 +246,10 @@ class FaarHomeActivity : Activity() {
     val message=draft.text.toString().trim()
     if(message.isBlank()) {
      Toast.makeText(this@FaarHomeActivity,"先输入一条消息。",Toast.LENGTH_SHORT).show()
-    } else if(!AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)) {
-     show("ai")
     } else {
+     val autoSend=AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)
      startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
-      .putExtra("draft_prompt",message).putExtra("auto_send",true))
+      .putExtra("draft_prompt",message).putExtra("auto_send",autoSend))
     }
    }
   }
