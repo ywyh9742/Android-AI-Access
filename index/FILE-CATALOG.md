@@ -127,7 +127,6 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt` — Android 无障碍服务与 UI 树读取/交互；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 应用外观主题配置；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — Application 级初始化；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 原生能力与授权控制中心；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 应用首页与工作区入口；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt` — 首次启动法律声明与同意界面；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FileIntakeReader.kt` — 用户文件导入和受控读取；所属主应用源码模块。
@@ -207,6 +206,7 @@
 - `experiments/RESEARCH_TOOL_DIFFERENTIATORS.md` — 研究工具能力差异与定位分析。
 
 ### fixes
+- `fixes/0.0.11_UI_CONSOLIDATION.md` — 0.0.11 单一新版 UI 收敛记录：移除旧控制中心 Activity，将实时会话设置返回新版首页，并增加唯一 Launcher 自动化断言。
 - `fixes/0.2.3-0.2.6_VERSION_ARCHIVE.md` — 从 GitHub Releases API 恢复 0.2.3–0.2.6 的 APK 下载、Build、来源分支/commit、大小与 SHA-256，并记录此前索引漏项的原因和完整检索规则。
 
 - `fixes/ENGINEERING_AUDIT_2026-12-17.md` — 2026-12-17 工程审计记录。
