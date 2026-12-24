@@ -3,73 +3,31 @@
   "project": "FAAR",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Traceability manifest for release installables, immutable source snapshots, and user-confirmed version classification.",
+  "description": "Version-first archive manifest. Software versions are the only archive units; CI build identifiers are provenance fields inside the corresponding version entry, never independent records.",
   "groups": [
     {
-      "id": "initial-version",
-      "path": "release/initial-version/",
-      "label": "测试版｜初始版本（待实机验收）",
-      "builds": [
-        21
-      ],
-      "archive_status": "source-artifact-verified; APK binary mirrored to insurance/",
-      "files": [
-        {
-          "id": "faar-bk-21-apk",
-          "path": "release/initial-version/Build-021-app-debug.apk.link.json",
-          "filename": "Build-021-app-debug.apk.link.json",
-          "extension": ".json",
-          "media_type": "application/json",
-          "size_bytes": 2279,
-          "sha256": null,
-          "git_blob_sha": "2811cc7cdab721217fa940dd731097a9cc0b2cbb",
-          "source": {
-            "platform": "Buildkite",
-            "pipeline": "https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git",
-            "build_number": 21,
-            "artifact_id": "01a2870f-cb31-455c-8df0-8b5f7dd7f56c",
-            "original_filename": "app-debug.apk",
-            "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json",
-            "artifact_list_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/21/artifacts",
-            "job_id": "01a2870c-9ffc-4f43-abaf-0c8453038e5c",
-            "artifact_api_url": "https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/https-github-dot-com-ywyh9742-feiyu-android-agent-runtime-dot-git/builds/21/jobs/01a2870c-9ffc-4f43-abaf-0c8453038e5c/artifacts/01a2870f-cb31-455c-8df0-8b5f7dd7f56c",
-            "buildkite_sha1": "0ac24dfe0747d94d9ab49e947d86acf25ba78678"
-          },
-          "role": "Buildkite #21 原始 APK 的稳定查询入口",
-          "parent": "release/initial-version/",
-          "children": [],
-          "derived_from": "Buildkite build #21",
-          "contained_in": null,
-          "indexed_by": [
-            "release/INDEX.md",
-            "release/manifest.json",
-            "release/initial-version/Build-021-app-debug.apk.link.json"
-          ],
-          "test_status": "unknown",
-          "crash_status": "unconfirmed",
-          "notes": "本条 path 指向 2,279-byte JSON 查询元数据文件（Git blob SHA 2811cc7cdab721217fa940dd731097a9cc0b2cbb），不是 APK 本体。被引用的 Build #21 APK 位于 insurance/Build-021-app-debug.apk，大小 67,593,852 bytes，SHA-256 fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb；详情见 insurance/Build-021-manifest.json。 用户实机反馈及后续 UI 调整要求见 release/INDEX.md。",
-          "archive_status": "source-artifact-verified; binary-mirrored",
-          "artifact_state": "finished",
-          "lookup_record": "release/initial-version/Build-021-app-debug.apk.link.json",
-          "related_to": [
-            "insurance/Build-021-app-debug.apk",
-            "insurance/Build-021-manifest.json"
-          ],
-          "artifact_size_bytes": 67593852,
-          "artifact_sha256": "fcd415780a41675898ecb75ce8c885308f6e01856a999418f6a3287558ac0beb"
-        }
-      ],
+      "id": "app-version-0.2.1",
+      "app_version": "0.2.1",
+      "path": "release/source-code/test-version/0.2.1/",
+      "label": "历史维修测试版本｜源码已归档，APK 二进制身份待核验",
+      "archive_status": "source-snapshot-archived; apk-binary-identity-pending",
       "classification": "test",
-      "promotion_status": "awaiting-user-acceptance"
+      "promotion_status": "not-promoted",
+      "source": {
+        "source_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
+        "version_name_from_source": "0.2.1",
+        "version_code_from_source": 3,
+        "android_file_count": 100,
+        "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity"
+      },
+      "test_status": "emulator-installed-then-crashed; physical-device-test-unknown",
+      "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。"
     },
     {
       "id": "app-version-0.2.7",
       "app_version": "0.2.7",
-      "path": "GitHub Release v0.2.7-test-build-627",
+      "path": "release/source-code/test-version/0.2.7/",
       "label": "测试版｜唯一归档 APK",
-      "builds": [
-        627
-      ],
       "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-feedback-recorded",
       "files": [
         {
@@ -99,11 +57,8 @@
     {
       "id": "app-version-0.2.8",
       "app_version": "0.2.8",
-      "path": "GitHub Release v0.2.8-test-build-644",
+      "path": "release/source-code/test-version/0.2.8/",
       "label": "测试版｜唯一归档 APK",
-      "builds": [
-        644
-      ],
       "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-acceptance-pending",
       "files": [
         {
@@ -128,25 +83,49 @@
         }
       ],
       "classification": "test",
-      "promotion_status": "awaiting-device-acceptance"
+      "promotion_status": "awaiting-device-acceptance",
+      "version_test": {
+        "historical_tested_apk_url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-639/Android-AI-Access-0.2.8-test-build-639.apk",
+        "result": "屏幕检测授权成功后，授权面板随后退出；不推断为整个应用闪退。",
+        "source_build_number": 639,
+        "apk_sha256": "8527401f6352be6476dc52d2cb68be6139628c0809771db5f8e259e098d98805"
+      }
     },
     {
       "id": "app-version-0.2.9",
-      "path": "Buildkite Artifact #679 (pending APK archive)",
+      "path": "Buildkite Artifact download for app version 0.2.9",
       "label": "测试版｜0.2.9 CI 已通过，APK 待归档",
-      "builds": [
-        679
+      "archive_status": "buildkite-artifact-only; canonical-apk-not-yet-archived",
+      "app_version": "0.2.9",
+      "files": [
+        {
+          "id": "app-0.2.9-canonical-apk",
+          "path": "https://buildkite.com/ywyh9742/android-ai-access/builds/679/summary",
+          "filename": "app-debug.apk",
+          "sha256": "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "source_branch": "test/0.2.9-test-build-001",
+            "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
+            "build_number": 679
+          },
+          "role": "0.2.9 唯一可用 APK Artifact 入口",
+          "test_status": "ci-passed; emulator-and-device-pending"
+        }
       ],
-      "archive_status": "buildkite-artifact-only; canonical-apk-not-yet-archived"
+      "source": {
+        "source_branch": "test/0.2.9-test-build-001",
+        "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
+        "version_code": 5
+      },
+      "test_status": "ci-passed; emulator-and-device-pending"
     },
     {
       "id": "app-version-0.2.2",
       "app_version": "0.2.2",
       "path": "Buildkite Artifact #776",
       "label": "测试版｜0.2.2 唯一归档 APK",
-      "builds": [
-        776
-      ],
       "archive_status": "buildkite-artifact-available; exact-source-tree-verified; device-test-pending",
       "files": [
         {
@@ -178,9 +157,6 @@
       "app_version": "0.2.10",
       "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
       "label": "历史测试产物｜UI 实机验收失败，不作修复交付",
-      "builds": [
-        790
-      ],
       "archive_status": "historical; ui-acceptance-failed",
       "files": [
         {
@@ -220,9 +196,6 @@
       "id": "app-version-0.2.3",
       "path": "GitHub Release v0.2.3-test",
       "label": "测试版｜唯一归档 APK",
-      "builds": [
-        138
-      ],
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
@@ -240,15 +213,13 @@
             "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc"
           }
         }
-      ]
+      ],
+      "app_version": "0.2.3"
     },
     {
       "id": "app-version-0.2.4",
       "path": "GitHub Release v0.2.4-test",
       "label": "测试版｜唯一归档 APK",
-      "builds": [
-        166
-      ],
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
@@ -266,15 +237,13 @@
             "source_commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871"
           }
         }
-      ]
+      ],
+      "app_version": "0.2.4"
     },
     {
       "id": "app-version-0.2.5",
       "path": "GitHub Release v0.2.5-test-build-404",
       "label": "测试版｜唯一归档 APK",
-      "builds": [
-        404
-      ],
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
@@ -292,15 +261,13 @@
             "source_commit": "8601f5745e76a80d1f2cf882750c617c0c14a091"
           }
         }
-      ]
+      ],
+      "app_version": "0.2.5"
     },
     {
       "id": "app-version-0.2.6",
       "path": "GitHub Release v0.2.6-test-build-444",
       "label": "测试版｜唯一归档 APK",
-      "builds": [
-        444
-      ],
       "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
       "files": [
         {
@@ -318,29 +285,8 @@
             "source_commit": "046c51816299c6d5bbd8ab7bac60d1242cd6b456"
           }
         }
-      ]
-    },
-    {
-      "id": "build-014-repair-source",
-      "path": "release/source-code/repair-version/build-014/",
-      "label": "测试维修构建｜仅源码快照归档",
-      "builds": [
-        14
       ],
-      "archive_status": "exact-source-snapshot-archived; apk-binary-not-present-in-current-archive-tree",
-      "files": [
-        {
-          "id": "build-014-source",
-          "path": "release/source-code/repair-version/build-014/",
-          "filename": "Android project source snapshot",
-          "source": {
-            "platform": "Git",
-            "source_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
-            "application_fix_commit": "be80519289a410356e9ac6dd352107948d180728",
-            "file_count": 100
-          }
-        }
-      ]
+      "app_version": "0.2.6"
     }
   ],
   "global_rules": {
@@ -442,32 +388,6 @@
       "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
     },
     {
-      "id": "doc-release-initial-version-README-md",
-      "path": "release/initial-version/README.md",
-      "filename": "README.md",
-      "extension": ".md",
-      "media_type": "text/markdown",
-      "size_bytes": null,
-      "sha256": null,
-      "git_blob_sha": "5be3cb879a1cbe210eb902ff0807e32c64ba0431",
-      "source": {
-        "platform": "GitHub",
-        "repository": "ywyh9742/Android-AI-Access",
-        "branch": "main"
-      },
-      "role": "归档导航/溯源规范文档",
-      "parent": "release/initial-version/",
-      "children": [],
-      "derived_from": "FAAR release archive documentation",
-      "contained_in": null,
-      "indexed_by": [
-        "release/INDEX.md",
-        "release/manifest.json"
-      ],
-      "status": "archived",
-      "notes": "Git blob SHA 已记录；size_bytes 与 SHA-256 可在检出文件后复算。"
-    },
-    {
       "id": "doc-release-source-code-README-md",
       "path": "release/source-code/README.md",
       "filename": "README.md",
@@ -481,20 +401,6 @@
       ],
       "status": "archived",
       "git_blob_sha": "6b5d7c720ed4726692816d0dace444306f8ff9d5"
-    },
-    {
-      "id": "doc-release-source-code-build-014-README-md",
-      "path": "release/source-code/repair-version/build-014/README.md",
-      "filename": "README.md",
-      "extension": ".md",
-      "media_type": "text/markdown",
-      "role": "Build #14 源码快照说明",
-      "parent": "release/source-code/repair-version/build-014/",
-      "indexed_by": [
-        "release/INDEX.md",
-        "release/manifest.json"
-      ],
-      "status": "archived"
     },
     {
       "id": "doc-version-archive-device-records-2026-12-23",
@@ -513,26 +419,11 @@
     },
     {
       "id": "doc-version-0.2.9-test-tracking-2026-12-23",
-      "path": "fixes/0.2.9_TEST_TRACKING_2026-12-23.md",
-      "filename": "0.2.9_TEST_TRACKING_2026-12-23.md",
+      "path": "fixes/0.2.9_TEST_RECORD.md",
+      "filename": "0.2.9_TEST_RECORD.md",
       "extension": ".md",
       "media_type": "text/markdown",
-      "role": "0.2.9 Buildkite、APK 归档与模拟器/实机测试进度台账",
-      "parent": "fixes/",
-      "indexed_by": [
-        "release/INDEX.md",
-        "release/manifest.json",
-        "index/FILE-CATALOG.md"
-      ],
-      "status": "archived"
-    },
-    {
-      "id": "doc-build-776-archive",
-      "path": "fixes/0.2.2_BUILD_776_ARCHIVE_2026-12-24.md",
-      "filename": "0.2.2_BUILD_776_ARCHIVE_2026-12-24.md",
-      "extension": ".md",
-      "media_type": "text/markdown",
-      "role": "Buildkite #776 APK 与精确源码追溯记录",
+      "role": "0.2.9 软件版本测试记录",
       "parent": "fixes/",
       "indexed_by": [
         "release/INDEX.md",
@@ -543,8 +434,8 @@
     },
     {
       "id": "doc-apk-wrong-build-incident-2026-12-24",
-      "path": "fixes/2026-12-24_APK-WRONG-BUILD-INCIDENT.md",
-      "filename": "2026-12-24_APK-WRONG-BUILD-INCIDENT.md",
+      "path": "fixes/2026-12-24_APK-WRONG-VERSION-INCIDENT.md",
+      "filename": "2026-12-24_APK-WRONG-VERSION-INCIDENT.md",
       "extension": ".md",
       "media_type": "text/markdown",
       "size_bytes": null,
@@ -554,7 +445,7 @@
         "repository": "ywyh9742/Android-AI-Access",
         "branch": "main"
       },
-      "role": "Buildkite #776 错发事故根因、证据与 APK 交付强制门禁",
+      "role": "版本错配事故与 APK 交付门禁",
       "parent": "fixes/",
       "children": [],
       "derived_from": "2026-12-24 wrong APK handoff incident",
@@ -566,391 +457,162 @@
         "index/FILE-CATALOG.md"
       ],
       "status": "active-rule"
+    },
+    {
+      "id": "doc-source-version-0.2.7",
+      "path": "release/source-code/test-version/0.2.7/README.md",
+      "filename": "README.md",
+      "role": "0.2.7 源码快照说明"
+    },
+    {
+      "id": "doc-source-version-0.2.8",
+      "path": "release/source-code/test-version/0.2.8/README.md",
+      "filename": "README.md",
+      "role": "0.2.8 源码快照说明"
     }
   ],
   "verification_summary": {
-    "builds_checked": "historical_records_and_current_tree_reviewed",
-    "unique_matches": 1,
-    "unresolved": 6,
-    "matching_fields": [
-      "filename",
-      "file_size"
-    ],
-    "artifact_state": "finished",
-    "verified_from": "repository Git tree, retained source commits, repository archive records, and available GitHub metadata",
-    "verified_at": "2026-12-20",
-    "download_urls_saved": true,
-    "reason": "Offline ledger now records the recovered state and explicitly enumerates unresolved evidence for Build #12/#14/#18/#21 and APK identity/build evidence for #825/0.2.12. External remote-only artifacts are not represented as locally archived.",
-    "historical_build_records_added": [
-      18
-    ]
+    "scope": "software-version-ledger",
+    "versions_reviewed": 12,
+    "version_groups": 10,
+    "independent_build_records": 0,
+    "canonical_apk_policy": "one entry per software version",
+    "unresolved": "Only version-level gaps remain: 0.2.1 APK binary identity, 0.2.9 APK mirror, 0.2.11 and 0.2.12 APK identity/availability."
   },
   "source_archives": [
     {
-      "id": "build-021-original-source",
-      "path": "release/source-code/initial-version/build-021/",
-      "build_number": 21,
-      "variant": "initial-version",
-      "status": "pending-source-commit-verification",
-      "source_commit": null,
-      "notes": "Build #21 APK and artifact identity are retained, but the Buildkite source commit has not yet been recovered. No guessed source snapshot is stored."
-    },
-    {
-      "id": "build-014-repair-source",
-      "path": "release/source-code/repair-version/build-014/",
-      "build_number": 14,
-      "variant": "repair-version",
-      "status": "archived",
+      "id": "app-version-0.2.1-source",
+      "app_version": "0.2.1",
+      "path": "release/source-code/test-version/0.2.1/",
       "source_commit": "91086cbaa0dbc66c9d3554119e405058fc47f35e",
-      "application_code_fix_commit": "be80519289a410356e9ac6dd352107948d180728",
-      "snapshot_root": "release/source-code/repair-version/build-014/development/android/",
       "file_count": 100,
-      "notes": "Exact Git blob snapshot of development/android at recorded Build #14 source commit."
+      "notes": "源码侧 versionName 0.2.1 / versionCode 3；APK 二进制身份待独立核验。"
     },
     {
-      "id": "app-0.2.7-build-627-source",
-      "path": "release/source-code/test-version/build-627/development/android/",
-      "build_number": 627,
+      "id": "app-version-0.2.7-source",
       "app_version": "0.2.7",
-      "variant": "test-version",
-      "status": "archived-exact-git-tree-reference",
+      "path": "release/source-code/test-version/0.2.7/development/android/",
       "source_commit": "9e8e40501d20230282923ca13cebfdb81384ee46",
-      "source_tree_sha": "9802a136a0b7727f6aa4aa11be3f71cacb2795ba",
-      "notes": "Immutable Android tree reference from exact release/build commit; not current development tree."
+      "android_tree_sha": "9802a136a0b7727f6aa4aa11be3f71cacb2795ba"
     },
     {
-      "id": "app-0.2.8-build-644-source",
-      "path": "release/source-code/test-version/build-644/development/android/",
-      "build_number": 644,
+      "id": "app-version-0.2.8-source",
       "app_version": "0.2.8",
-      "variant": "test-version",
-      "status": "archived-exact-git-tree-reference",
+      "path": "release/source-code/test-version/0.2.8/development/android/",
       "source_commit": "df23224c6a822a9848be04273beef8354f6faa00",
-      "source_tree_sha": "cfee1275f0477e72f855e205c63728dd0fca9c72",
-      "shared_with_builds": [
-        639
-      ],
-      "notes": "Exact Android tree referenced by Build #644; identical to Build #639, so one source snapshot is shared."
+      "android_tree_sha": "cfee1275f0477e72f855e205c63728dd0fca9c72",
+      "notes": "0.2.8 唯一源码快照；同版本历史测试源码树一致。"
     },
     {
-      "id": "app-0.2.2-build-776-source",
-      "path": "GitHub commit/archive ZIP",
-      "build_number": 776,
+      "id": "app-version-0.2.2-source",
       "app_version": "0.2.2",
-      "variant": "test-version",
-      "status": "verified-exact-android-git-tree",
       "source_commit": "25576dac3fa333d4cabef6b5189ed5825409004e",
-      "source_url": "https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android",
-      "source_zip_url": "https://github.com/ywyh9742/Android-AI-Access/archive/25576dac3fa333d4cabef6b5189ed5825409004e.zip",
-      "source_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
-      "file_count": 102,
-      "notes": "Buildkite #776 触发提交。该提交只改 release/manifest.json；development/android 子树 SHA a27117aa9af00ccc44f35b40311b0e5c30e415df，与 Build #762 已核验的 102 文件源码树一致。"
-    }
-  ],
-  "historical_build_records": [
-    {
-      "id": "buildkite-0.2.8-build-639-device-test",
-      "platform": "Buildkite",
-      "pipeline": "android-ai-access",
-      "build_number": 639,
-      "app_version": "0.2.8",
-      "status": "device-test-recorded",
-      "source_commit": "a92f0fc77bdcbbc9c1ce9044ac9911d3018f9d41",
-      "artifact": {
-        "type": "debug-apk",
-        "filename": "Android-AI-Access-0.2.8-test-build-639.apk",
-        "size_bytes": 67724908,
-        "sha256": "8527401f6352be6476dc52d2cb68be6139628c0809771db5f8e259e098d98805",
-        "url": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-639/Android-AI-Access-0.2.8-test-build-639.apk"
-      },
-      "verification": {
-        "device_test": "user-reported",
-        "result": "user reports: tapped screen-detection authorization; authorization succeeded; then the authorization panel was exited/closed",
-        "install_test": "performed",
-        "runtime_test": "authorization-panel-exit-recorded; app-crash-not-established"
-      },
-      "notes": "Historical tested package. Retained as evidence only; Build #644 is the single canonical 0.2.8 download."
+      "android_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
+      "file_count": 102
     },
     {
-      "id": "buildkite-0.2.3-build-138-history",
-      "platform": "Buildkite",
-      "build_number": 138,
+      "id": "app-version-0.2.3-source",
       "app_version": "0.2.3",
-      "status": "historical-record-incomplete",
-      "artifact": {
-        "type": "debug-apk",
-        "historical_path": "insurance/Build-138-app-debug.apk"
-      },
-      "source_archive_historical_path": "release/source-code/test-version/build-138/development/android/",
-      "verification": {
-        "device_test": "details-not-recovered"
-      },
-      "notes": "Historical paths were recorded in earlier archive notes, but current main does not contain verified APK/source copies or exact hashes/source commit. History-only; not a complete archive."
+      "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc"
     },
     {
-      "id": "buildkite-0.2.9-build-679-ci",
-      "platform": "Buildkite",
-      "pipeline": "android-ai-access",
-      "build_number": 679,
+      "id": "app-version-0.2.4-source",
+      "app_version": "0.2.4",
+      "source_commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871"
+    },
+    {
+      "id": "app-version-0.2.5-source",
+      "app_version": "0.2.5",
+      "source_commit": "8601f5745e76a80d1f2cf882750c617c0c14a091"
+    },
+    {
+      "id": "app-version-0.2.6-source",
+      "app_version": "0.2.6",
+      "source_commit": "046c51816299c6d5bbd8ab7bac60d1242cd6b456"
+    },
+    {
+      "id": "app-version-0.2.9-source-reference",
       "app_version": "0.2.9",
-      "version_code": 5,
-      "status": "ci-passed-apk-archive-pending",
-      "source_branch": "test/0.2.9-test-build-001",
       "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
-      "artifact": {
-        "type": "debug-apk",
-        "original_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
-        "size_as_reported": "约 64.5 MB；精确字节数待原始 Artifact 下载后复核",
-        "sha256": "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669",
-        "artifact_count": 31,
-        "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/679/summary",
-        "included_files": [
-          "app-debug.apk",
-          "SHA256SUMS",
-          "BUILD-INFO.txt",
-          "Android test and lint reports"
-        ]
-      },
-      "verification": {
-        "build_status": "passed",
-        "python_bridge_unittest": "passed",
-        "android_unit_tests": "passed",
-        "lint": "passed",
-        "debug_apk_assembly": "passed",
-        "artifact_sha256_recorded": true,
-        "independent_apk_sha256_recalculation": "pending",
-        "main_repository_apk_archive": "pending",
-        "api_35_emulator_test": "pending",
-        "physical_device_test": "pending"
-      },
-      "notes": "Buildkite CI passed. APK remains only in the Buildkite Artifact store and is not yet mirrored to the main repository. No source snapshot is created for this test version by maintainer instruction; exact source branch and commit are recorded for traceability. APK-Test-Warning Run #28 tested 0.2.8 Build #639, not this 0.2.9 build."
-    },
-    {
-      "id": "buildkite-0.2.2-build-776-ci",
-      "platform": "Buildkite",
-      "pipeline": "android-ai-access",
-      "build_number": 776,
-      "app_version": "0.2.2",
-      "version_code": 4,
-      "status": "ci-passed-device-test-pending",
-      "source_branch": "main",
-      "source_commit": "25576dac3fa333d4cabef6b5189ed5825409004e",
-      "artifact": {
-        "type": "debug-apk",
-        "filename": "app-debug.apk",
-        "size_as_reported": "64.5 MB",
-        "sha256": "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7",
-        "url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430"
-      },
-      "verification": {
-        "build_status": "passed",
-        "ci_duration": "3m41s",
-        "python_bridge_tests": "passed",
-        "android_unit_tests": "passed",
-        "lint": "passed",
-        "debug_apk_assembly": "passed",
-        "device_test": "pending-user-validation",
-        "source_commit_matches_buildkite_page": true,
-        "android_tree_sha_verified": true,
-        "android_tree_file_count": 102,
-        "android_tree_matches_build_762_source_tree": true
-      },
-      "notes": "Buildkite #776 页面显示触发提交为 25576dac3fa333d4cabef6b5189ed5825409004e。该提交仅修改 release/manifest.json；递归 Git tree 核验 development/android 子树 SHA 为 a27117aa9af00ccc44f35b40311b0e5c30e415df，共 102 个文件，与 Build #762 已核验源码树一致。Artifact SHA-256 为 Buildkite 页面显示值，未本地重新下载复算。Build #776 取代 #762 成为 0.2.2 唯一归档下载入口；#762 保留历史记录。CI 成功不代表实机验收。"
-    },
-    {
-      "id": "buildkite-build-014-apk-and-emulator-evidence-recovered",
-      "platform": "GitHub repository history and APK-Test-Warning emulator diagnostics",
-      "build_number": 14,
-      "status": "apk-located-emulator-crash-confirmed-binary-not-mirrored",
-      "artifact": {
-        "repository": "ywyh9742/APK-Test-Warning",
-        "commit": "06fdfacca69b537311e00656f6bc5797ca7c5296",
-        "path": "apks/build-014-app-debug.apk",
-        "size_bytes": 67610240,
-        "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
-        "sha256": "not-yet-computed",
-        "version_name_from_source": "0.2.1",
-        "version_code_from_source": 3,
-        "launcher_activity_from_source": "dev.feiyu.faar.FaarControlCenterActivity",
-        "removal_commit": "fbda903414eb27a464c5809d1ab73c64f204e057",
-        "note": "APK introduced in commit 06fdf... and removed from the current auxiliary repository tree by fbda903...; binary is recoverable from the immutable historical raw URL. Git blob SHA is not APK SHA-256."
-      },
-      "verification": {
-        "emulator_install": "success",
-        "launcher_start": "success",
-        "legal_activity_reached": true,
-        "emulator_crash": "confirmed",
-        "exception": "java.lang.IllegalArgumentException: needs >= 2 number of colors",
-        "stack_origin": "android.graphics.LinearGradient -> GradientDrawable.ensureValidRect -> GradientDrawable.draw",
-        "evidence_runs": [
-          50793584438,
-          50797779442
-        ],
-        "diagnostics_artifacts": [
-          17436260663,
-          17438010987
-        ],
-        "apk_version_name": "0.2.1 (source verified; binary not independently inspected)",
-        "apk_version_code": 3,
-        "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity (source verified; binary not independently inspected)"
-      },
-      "notes": "The APK binary was found in the APK-Test-Warning repository Git tree at the recorded commit. Two retained emulator diagnostics show successful install and launch into FaarLegalActivity, followed by the same GradientDrawable crash. Binary bytes have not yet been mirrored into Android-AI-Access; APK SHA-256 and embedded versionName/versionCode remain unverified."
-    },
-    {
-      "id": "buildkite-0.2.9-build-737-incomplete-upload",
-      "platform": "Buildkite",
-      "pipeline": "android-ai-access",
-      "build_number": 737,
-      "app_version": "0.2.9",
       "source_branch": "test/0.2.9-test-build-001",
-      "source_commit": "4e1811f5",
-      "source_commit_sha_completeness": "short-sha-only",
-      "status": "failed-after-apk-artifact-upload-started",
-      "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/737",
-      "artifact": {
-        "type": "debug-apk",
-        "original_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
-        "artifact_id": "01a2a243-77e7-49c2-8d36-2eda863a66f6",
-        "upload_progress": "stopped at part 8 of 10",
-        "complete_artifact_availability": "unknown"
-      },
-      "verification": {
-        "gradle_build": "successful",
-        "artifact_upload": "started-but-build-failed",
-        "final_artifact_download": "not-confirmed",
-        "canonical_apk": "no; Build #679 remains the recorded CI-passed artifact for 0.2.9"
-      },
-      "notes": "Historical failed upload attempt. Do not treat the partial upload UUID as a downloadable APK or as a successful build."
+      "snapshot_policy": "no-duplicate-source-snapshot"
     }
   ],
+  "historical_build_records": [],
   "version_classification": [
     {
-      "build_number": 12,
-      "track": "official",
-      "label": "正式版",
-      "status": "user-confirmed",
-      "artifact_record": "not-present-in-current-release-index",
-      "notes": "用户确认 Build #12 为正式版；APK/Artifact 详情尚未在当前归档索引中找到，不补造文件或下载链接。"
+      "app_version": "0.2.1",
+      "track": "test",
+      "label": "历史维修测试",
+      "status": "source-identity-confirmed-apk-binary-pending",
+      "source_archive": "release/source-code/test-version/0.2.1/",
+      "source_build_number": 14
     },
     {
-      "build_number": 14,
+      "app_version": "0.2.2",
       "track": "test",
-      "label": "维修版本",
-      "status": "archived",
-      "source_archive": "release/source-code/repair-version/build-014/",
-      "notes": "维修源码快照已归档；Build #14 APK 曾记录无法打开。",
-      "apk_evidence": {
-        "repository": "ywyh9742/APK-Test-Warning",
-        "historical_commit": "06fdfacca69b537311e00656f6bc5797ca7c5296",
-        "path": "apks/build-014-app-debug.apk",
-        "size_bytes": 67610240,
-        "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
-        "apk_sha256": null,
-        "mirror_status": "located-in-auxiliary-repository; not-yet-mirrored-to-main-repository",
-        "note": "APK was uploaded in the historical commit and later removed from the auxiliary repository's current tree. Git blob SHA is not the APK SHA-256.",
-        "removal_commit": "fbda903414eb27a464c5809d1ab73c64f204e057"
-      },
-      "source_side_identity": {
-        "app_version": "0.2.1",
-        "version_code": 3,
-        "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity",
-        "binary_independent_verification": "pending"
-      },
-      "simulator_evidence": {
-        "status": "installed-then-crashed",
-        "diagnostic_artifact_ids": [
-          "17436260663",
-          "17438010987"
-        ],
-        "observed_activity": "dev.feiyu.faar.FaarLegalActivity",
-        "exception": "IllegalArgumentException: needs >= 2 number of colors",
-        "stack_area": "GradientDrawable drawing",
-        "note": "Emulator diagnostic evidence; do not label as physical-device testing."
-      }
-    },
-    {
-      "build_number": 18,
-      "track": "test",
-      "label": "自动化测试版",
-      "status": "ci-passed-device-test-unverified",
-      "notes": "Buildkite CI Passed；未找到人工安装、启动或实机操作记录。"
-    },
-    {
-      "build_number": 21,
-      "track": "test",
-      "label": "初始版本（待实机验收）",
-      "status": "awaiting-user-acceptance",
-      "artifact_record": "release/initial-version/Build-021-app-debug.apk.link.json",
-      "binary": "insurance/Build-021-app-debug.apk",
-      "notes": "用户实机反馈：部分文字与背景同色/对比不足，导致文字不可见；后续 UI 显示以 Build #18 的 UI 为基准，保留布局与结构，仅轻微调整 UI 背景色、弱化边框和圆角的突出感，并确保文字对比度。待修正及重新实机验收；当前仍为测试版。"
-    },
-    {
-      "app_version": "0.2.7",
-      "build_number": 627,
-      "track": "test",
-      "label": "0.2.7 唯一归档包",
-      "status": "device-issues-recorded",
-      "canonical_apk": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk",
-      "source_archive": "release/source-code/test-version/build-627/development/android/",
-      "device_record": "fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md"
-    },
-    {
-      "app_version": "0.2.8",
-      "build_number": 644,
-      "track": "test",
-      "label": "0.2.8 唯一归档包",
-      "status": "device-acceptance-pending",
-      "canonical_apk": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk",
-      "source_archive": "release/source-code/test-version/build-644/development/android/",
-      "device_record": "fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md",
-      "historical_tested_build": 639
+      "label": "历史测试版本",
+      "status": "canonical-apk-recorded"
     },
     {
       "app_version": "0.2.3",
-      "build_number": 138,
       "track": "test",
-      "label": "0.2.3 唯一归档 APK",
-      "status": "canonical-apk-and-source-commit-recorded",
-      "notes": "APK、Release 正文 SHA 和精确源码 commit 已恢复并登记于 release/INDEX.md 与 fixes/0.2.3-0.2.6_ARCHIVE_RECOVERY_2026-12-24.md；无明确实机验收记录。",
-      "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc",
-      "canonical_apk": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk"
+      "label": "历史测试版本",
+      "status": "canonical-apk-and-source-recorded"
+    },
+    {
+      "app_version": "0.2.4",
+      "track": "test",
+      "label": "历史测试版本",
+      "status": "canonical-apk-and-source-recorded"
+    },
+    {
+      "app_version": "0.2.5",
+      "track": "test",
+      "label": "历史测试版本",
+      "status": "canonical-apk-and-source-recorded"
+    },
+    {
+      "app_version": "0.2.6",
+      "track": "test",
+      "label": "历史测试版本",
+      "status": "canonical-apk-and-source-recorded"
+    },
+    {
+      "app_version": "0.2.7",
+      "track": "test",
+      "label": "历史测试版本",
+      "status": "device-issues-recorded"
+    },
+    {
+      "app_version": "0.2.8",
+      "track": "test",
+      "label": "历史测试版本",
+      "status": "device-test-recorded"
     },
     {
       "app_version": "0.2.9",
-      "build_number": 679,
       "track": "test",
-      "label": "0.2.9 测试候选",
-      "status": "ci-passed-apk-archive-pending",
-      "source_branch": "test/0.2.9-test-build-001",
-      "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
-      "apk_sha256": "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669",
-      "device_record": "fixes/0.2.9_TEST_TRACKING_2026-12-23.md",
-      "notes": "Buildkite #679 Passed；APK 尚未归档到主仓库。测试阶段只保存 APK 和测试记录，不制作源码快照。模拟器与实机测试待完成。"
+      "label": "历史测试版本",
+      "status": "ci-passed-apk-artifact-not-mirrored"
+    },
+    {
+      "app_version": "0.2.10",
+      "track": "test",
+      "label": "历史测试版本",
+      "status": "device-ui-acceptance-failed"
     },
     {
       "app_version": "0.2.11",
-      "build_number": null,
       "track": "test",
-      "label": "0.2.11 测试分支源码已核实，APK 身份待核验",
-      "status": "source-verified-apk-identity-pending",
-      "source_branch": "test/0.2.11-test-build-001",
-      "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
-      "version_code": 7,
-      "launcher_activity": "dev.feiyu.faar.FaarHomeActivity",
-      "legal_accept_destination": "dev.feiyu.faar.FaarHomeActivity",
-      "notes": "Gradle versionName/versionCode、Manifest Launcher 与 FaarLegalActivity 同意后跳转已从分支源码核验。Build #814 status 曾 Passed；#825 Artifact 不可归属，因 Build 页面分支标记冲突且 APK 内部身份未读取。"
+      "label": "历史测试版本",
+      "status": "source-verified-apk-pending"
     },
     {
       "app_version": "0.2.12",
-      "build_number": null,
       "track": "test",
-      "label": "0.2.12 测试分支源码已核实，构建待确认",
-      "status": "branch-source-present-build-artifact-unverified",
-      "source_branch": "test/0.2.12-test-build-001",
-      "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
-      "version_code": 8,
-      "launcher_activity": "dev.feiyu.faar.FaarHomeActivity",
-      "notes": "Gradle versionName/versionCode 与 Manifest Launcher 已从分支源码核验；当前未将 Build #825 分配给该版本。"
+      "label": "历史测试版本",
+      "status": "source-verified-apk-pending"
     }
   ],
   "version_tracks": {
