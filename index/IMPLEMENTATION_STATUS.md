@@ -17,7 +17,7 @@ This file separates working code from partial integrations and product proposals
 
 - Glass, nature and clay card art now uses an outer rounded-path clip around the complete native gradient and stroke, keeping rendered pixels within the intended card silhouette.
 - The rounded-corner Robolectric assertion now includes theme ID, light/dark mode and observed corner alpha in its failure message, so the next CI log can identify the exact failing case without manually extracting XML.
-- Source/test change is committed but not yet validated by Gradle, lint, APK packaging, Buildkite, emulator or physical-device testing. Buildkite #1253 remains the last executed Android validation and failed only this assertion.
+- Source/test change is committed as `c17f91e4fec06a12bdfe32ae468df5a792576e47` but not yet validated by Gradle, lint, APK packaging, Buildkite, emulator or physical-device testing. Buildkite #1253 remains the last executed Android validation and failed only this assertion.
 
 ## UI consolidation update (2026-12-24, test/0.0.11-test-build-001)
 
