@@ -387,7 +387,7 @@ class MainActivity:Activity() {
  private fun buildSettings() {
   // Keep one canonical settings surface across the launcher and legacy
   // AI/developer workspace. This avoids duplicate controls drifting apart.
-  startActivity(Intent(this,FaarControlCenterActivity::class.java).putExtra("page","settings"))
+  startActivity(Intent(this,FaarHomeActivity::class.java).putExtra("page","settings"))
   finish()
  }
  private fun applyDisplayPreferences() {
