@@ -42,3 +42,8 @@ When an APK exists, the EXIT handler creates and uploads the APK, `SHA256SUMS`, 
 After a build, verify all three artifacts under that exact Buildkite build's **Artifacts** tab. Recompute the APK SHA-256 after download and compare it with `SHA256SUMS`; confirm the source commit and branch in `BUILD-INFO.txt`. A green build alone is not proof that the APK artifact is present and complete.
 
 The Buildkite artifact is the build output archive, not a public app release. Version classification, canonical APK selection, and repository release indexes are maintained separately when explicitly required.
+
+
+## BuildConfig generation
+
+The app module explicitly enables `android.buildFeatures.buildConfig` because application code reads `BuildConfig.VERSION_NAME`. Android Gradle Plugin 8 does not generate the class by default when this feature is disabled; keep this setting enabled unless all `BuildConfig` references are removed deliberately.
