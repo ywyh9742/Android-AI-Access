@@ -1,5 +1,7 @@
 # Work Log
 
+- **2026-12-24｜修复 Buildkite #1241 Python unittest 发现路径错误** — #1241 已成功完成 QEMU/binfmt、AMD64 Docker TAR 导出/导入、镜像检查及 `docker run --platform linux/amd64`；容器实际启动后，Python `unittest discover -s tools/android-analysis/androguard-mcp-bridge` 因目录名含连字符且不是可导入包而报 `Start directory is not importable`。测试文件实际为 `test_server.py`，并以同目录 `import server`，因此改为进入该目录执行 `python3 -m unittest -v test_server`。同步修正 Buildkite pipeline 与本地验证脚本，并更新构建说明、专题修复记录、修复索引、文件目录和工作日志。#1241 未启动 Gradle/Lint/APK，0 artifacts；本修复待下一次单次 CI 验证。
+
 - **2026-12-24｜修复 Buildkite #1240 ARM64 主机未显式选择 AMD64 容器平台** — #1240 日志确认 Buildx Docker TAR 导出成功，`docker load` 已加载带正确 tag 的镜像，`docker image inspect` 也成功；失败发生在 `docker run`，ARM64 daemon 未收到平台参数，转而尝试查找 ARM64 镜像并访问 Docker Hub，最终 exit 125。QEMU/binfmt 已成功安装，因此修复是在实际 Android 容器启动命令增加 `--platform linux/amd64`，让 ARM64 主机通过 QEMU 执行 AMD64 容器。同步更新 `development/android/BUILDING.md`、#1227 专题记录、修复索引和文件目录。#1240 未启动 Python/Gradle/Lint/APK，0 artifacts；本修复尚未 CI 验证。按单次提交更新全部文件，之后只触发一次 CI。
 
 - **2026-12-24｜修复 Buildkite #1239 远程镜像未导入 Agent 的问题** — #1239 日志确认 `docker build` 实际仍使用远程 Buildx builder，镜像仅留在远端缓存，后续 `docker run` 因本地无镜像退出 125；Python、Gradle、Lint、APK 均未启动。将 pipeline 改为显式使用 Buildx Docker archive exporter 输出单平台 TAR，Agent 执行 `docker load` 并通过 `docker image inspect` 后才运行容器；EXIT 清理临时 TAR。同步更新 BUILDING、#1227 专题记录、修复索引和文件目录。提交后仅触发一次 CI；结果待该次构建验证。
