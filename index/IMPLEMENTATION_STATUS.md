@@ -12,6 +12,13 @@ This file separates working code from partial integrations and product proposals
 - Follow-up fixes target the CONTROL approval test's 20 ms timing assumption, the redundant rounded-gradient base layer, and the collaboration UI test's missing legal-agreement setup.
 - The source/test corrections are prepared for the next single ARM64 run. No follow-up CI, emulator, or physical-device validation has yet been executed.
 
+
+## 0.0.11 gradient surface clipping follow-up (2026-12-25)
+
+- Glass, nature and clay card art now uses an outer rounded-path clip around the complete native gradient and stroke, keeping rendered pixels within the intended card silhouette.
+- The rounded-corner Robolectric assertion now includes theme ID, light/dark mode and observed corner alpha in its failure message, so the next CI log can identify the exact failing case without manually extracting XML.
+- Source/test change is committed but not yet validated by Gradle, lint, APK packaging, Buildkite, emulator or physical-device testing. Buildkite #1253 remains the last executed Android validation and failed only this assertion.
+
 ## UI consolidation update (2026-12-24, test/0.0.11-test-build-001)
 
 - The single app launcher is `FaarHomeActivity`, which owns the current home/workspace UI.

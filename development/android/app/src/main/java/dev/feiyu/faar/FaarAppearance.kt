@@ -18,6 +18,36 @@ data class FaarPalette(
     val muted: Int, val success: Int, val isDark: Boolean, val radiusDp: Int
 )
 
+/** Clips native art surfaces to the exact rounded card boundary, including gradient stops and stroke. */
+private class RoundedClipDrawable(
+    private val content: Drawable,
+    private val radiusPx: Float
+) : Drawable() {
+    private val clipPath = android.graphics.Path()
+    private val clipBounds = android.graphics.RectF()
+
+    override fun draw(canvas: android.graphics.Canvas) {
+        clipBounds.set(bounds)
+        clipPath.reset()
+        val radius = radiusPx.coerceAtMost(minOf(clipBounds.width(), clipBounds.height()) / 2f)
+        clipPath.addRoundRect(clipBounds, radius, radius, android.graphics.Path.Direction.CW)
+        val save = canvas.save()
+        canvas.clipPath(clipPath)
+        content.bounds = bounds
+        content.draw(canvas)
+        canvas.restoreToCount(save)
+    }
+
+    override fun onBoundsChange(bounds: android.graphics.Rect) {
+        content.bounds = bounds
+    }
+
+    override fun setAlpha(alpha: Int) = content.setAlpha(alpha)
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) = content.setColorFilter(colorFilter)
+    @Suppress("DEPRECATION")
+    override fun getOpacity(): Int = content.opacity
+}
+
 object FaarAppearance {
     /** Layout metrics based on the available window width, not a specific handset model. */
     fun horizontalGutterDp(context: Context): Int {
@@ -315,10 +345,11 @@ object FaarAppearance {
             val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
             setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
         }
-        // Keep the base fill as the final stop of the same rounded drawable.
-        // A separate base layer can render beyond the gradient's clipped outline
-        // on some Drawable/LayerDrawable implementations.
-        return surfaceDrawable
+        // Clip the complete gradient and stroke to one card-shaped boundary.
+        // This prevents any native gradient/base-stop edge from painting into square corners.
+        return if (family in setOf("glass", "nature", "clay")) {
+            RoundedClipDrawable(surfaceDrawable, radiusDp.coerceAtLeast(0) * density)
+        } else surfaceDrawable
     }
 
     fun dialogContext(activity: Activity): Context {

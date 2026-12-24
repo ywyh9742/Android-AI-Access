@@ -300,10 +300,11 @@ class FaarAppearanceStyleTest {
                 )
                 drawable.setBounds(0, 0, 96, 96)
                 drawable.draw(android.graphics.Canvas(bitmap))
+                val cornerAlpha = android.graphics.Color.alpha(bitmap.getPixel(0, 0))
                 assertEquals(
-                    "${style.id} dark=$dark must keep the base fill inside the rounded card",
+                    "${style.id} dark=$dark rounded-corner alpha must be transparent; actual=$cornerAlpha",
                     0,
-                    android.graphics.Color.alpha(bitmap.getPixel(0, 0))
+                    cornerAlpha
                 )
                 assertEquals(255, android.graphics.Color.alpha(bitmap.getPixel(48, 48)))
                 bitmap.recycle()
