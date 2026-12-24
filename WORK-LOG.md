@@ -1,5 +1,7 @@
 # Work Log
 
+- **2026-12-25｜启用 0.0.11 活跃测试分支自动执行完整 Android CI** — 用户无法打开 Buildkite New Build 页面，取消手动设置 `RUN_ANDROID_CI=1` 的流程。将完整 Android CI 限定为 `test/0.0.11-test-build-001` 分支每次 push 自动执行；其他分支及历史 APK 恢复任务不触发 Android Agent。后续按单次构建结果逐项修复，不并发推送。该提交推送后应自动触发一次完整 ARM64 CI；构建结果尚待核验。
+
 - **2026-12-25｜修复 Buildkite #1266 嵌套 Shell 变量被提前展开** — #1266 的 Android 容器已启动，Kotlin 主源码编译完成并进入单测 Kotlin 编译；任务随后以 status 2 退出。Buildkite 输出中的嵌套脚本已变成 `if [ "" -ne 0 ]; then exit ""; fi`，表明 `python_status`/`gradle_status` 在内层 Bash 执行前被命令插值清空，导致空字符串数值比较返回 2；这不是已确认的 Android 单测失败。将 Python 与 Gradle 验证逻辑移入 `config/.buildkite/run-android-validation.sh`，由 Dockerfile 复制进 ARM64 镜像并直接调用，避免 YAML 命令二次插值；保留 Python、JVM 单测、Lint、APK 组装及两组状态独立收集。新增专项修复记录并更新索引。仅完成静态修改，尚未触发新 CI；#1266 仍为失败，下一轮需从新提交执行一次完整 ARM64 CI。
 
 - **2026-12-25｜根据 Buildkite #1256 修复圆角像素与 ARM64 构建内存** — #1256 使用旧提交 32306a902f067417b011fa250a1b39c9ebe2aab0 执行 122 项 JVM 测试，失败为圆角角点仍有非透明像素、以及当时包装器尚未继承 LayerDrawable；后者已由后续提交 fac1c658b7044fa5e02e1e9d0fdd2547ea63011f 修正。进一步将圆角处理改为隔离图层 + 抗锯齿 DST_IN 圆角 Alpha 蒙版，明确清除轮廓外像素；针对 4 GB ARM64 Agent 的 Gradle daemon 消失，将 Gradle heap 降至 1 GiB、Metaspace 降至 384 MiB，并将 Kotlin 编译改为进程内执行以避免独立 Kotlin daemon。更新专项修复记录和实现状态。尚未执行新 Gradle、Lint、APK、Buildkite、模拟器或实机验证；需下一次单独 ARM64 完整 CI。提交待回读。

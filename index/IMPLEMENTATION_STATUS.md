@@ -1,5 +1,11 @@
 # FAAR implementation status
 
+## Buildkite 自动验证策略（2026-12-25）
+
+- `test/0.0.11-test-build-001` 每次 push 自动运行完整 ARM64 Android CI：Python bridge tests、JVM unit tests、Lint 和 Debug APK assembly。
+- 不再要求手动打开 Buildkite New Build 页面或设置 `RUN_ANDROID_CI=1`。其他分支不触发此自动 Android step；每轮只推送一次，等待结果后再继续。
+
+
 Last reviewed: 2026-12-23 (MediaProjection default-display flow and centralized AI provider catalog)  
 Branch: main
 
