@@ -13,6 +13,13 @@ This file separates working code from partial integrations and product proposals
 - A Robolectric assertion now checks that the package's launcher resolves to `FaarHomeActivity`.
 - This is a source-level consolidation only. Buildkite, emulator rendering/navigation, and physical-device UI have not yet been revalidated.
 
+## Permission-center usability update (2026-12-24, test/0.0.11-test-build-001)
+
+- The unified permission center now reports Bluetooth scan/connect runtime permission state (Android 12+: SCAN + CONNECT; Android 6–11: fine location) and Android 13+ notification permission state.
+- Added direct in-context runtime permission requests for Bluetooth and notifications, with explicit granted/denied feedback and page refresh. BLE Explorer retains its own feature-entry permission check; this does not bypass Android permission prompts.
+- Accessibility, MediaProjection, battery optimization and app-details remain separate Android-managed authorization/settings flows. FAAR internal paired-agent automation and voice grants remain independent gates.
+- Added a Robolectric UI assertion for the permission-center entries. This is source/test coverage only; Gradle, CI, emulator and device execution are not yet verified.
+
 ## Verification update (2026-12-23)
 
 - API 34+ screen-capture requests now use MediaProjectionConfig.createConfigForDefaultDisplay(); older Android versions retain the legacy intent. Both in-app entry points share the same master-switch and authorization path.
