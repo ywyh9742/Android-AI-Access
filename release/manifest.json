@@ -325,23 +325,6 @@
       "test_status": "ci-passed; user-device-tested; ui-regression-to-legacy-control-center",
       "notes": "用户实测反馈：正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。Build #790 CI Passed。未镜像 APK 原始字节；SHA-256 为 CI 页面记录，尚未独立复算。不额外推导整包验收结论。",
       "test_record": "fixes/0.2.10_TEST_RECORD.md"
-    },
-    {
-      "id": "app-version-0.2.11",
-      "app_version": "0.2.11",
-      "label": "历史测试版本｜部分跳转修复，整包仍有残留问题",
-      "archive_status": "source-and-user-test-record-verified; canonical-apk-pending",
-      "classification": "test",
-      "promotion_status": "not-promoted",
-      "source": {
-        "source_branch": "test/0.2.11-test-build-001",
-        "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
-        "version_code": 7,
-        "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
-      },
-      "test_status": "user-tested; build-819-partial-navigation-fix; legacy-content-remains",
-      "notes": "用户实测反馈：Build #819 修复部分首页跳转，但仍残留旧协议、旧页面、旧版本信息和旧控制中心。",
-      "test_record": "fixes/0.2.11_TEST_RECORD.md"
     }
   ],
   "global_rules": {
@@ -536,11 +519,11 @@
   ],
   "verification_summary": {
     "scope": "software-version-ledger",
-    "versions_reviewed": 11,
-    "version_groups": 11,
+    "versions_reviewed": 10,
+    "version_groups": 10,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "Confirmed software-version records: 0.2.1–0.2.11. Remaining archive gaps: 0.2.1 APK binary identity, 0.2.9 APK mirror, 0.2.11 APK identity/availability. The 0.2.12 branch and Buildkite #825 remain unconfirmed historical clues, not an established software-version entry."
+    "unresolved": "Confirmed software-version records: 0.2.1–0.2.10. Remaining archive gaps: 0.2.1 APK binary identity, 0.2.9 APK mirror. User requested removal of 0.2.11 and 0.2.12 from the version archive; remote branches and Buildkite history remain untouched."
   },
   "source_archives": [
     {
@@ -605,18 +588,6 @@
       "app_version": "0.2.10",
       "source_commit": "c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780",
       "android_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be"
-    },
-    {
-      "id": "app-version-0.2.11-source-reference",
-      "app_version": "0.2.11",
-      "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
-      "source_branch": "test/0.2.11-test-build-001"
-    },
-    {
-      "id": "app-version-0.2.12-source-reference",
-      "app_version": "0.2.12",
-      "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
-      "source_branch": "test/0.2.12-test-build-001"
     }
   ],
   "version_classification": [
@@ -704,40 +675,5 @@
     },
     "historical_note": "Existing historical APKs retain their embedded 0.2.x versionName values; do not rename or rewrite historical binary identity. New test sequence uses 0.0.x."
   },
-  "unconfirmed_version_candidates": [
-    {
-      "id": "candidate-0.2.12",
-      "source_branch": "test/0.2.12-test-build-001",
-      "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
-      "source_version_name": "0.2.12",
-      "source_version_code": 8,
-      "buildkite_reference": "https://buildkite.com/ywyh9742/android-ai-access/builds/825",
-      "buildkite_page_branch": "test/0.2.12-test-build-001",
-      "buildkite_page_source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
-      "apk_internal_version": "unverified",
-      "classification": "not-confirmed-as-an-established-user-tested-software-version",
-      "notes": "仅保留源码分支与 Buildkite #825 的冲突线索。当前没有足够证据确认 0.2.12 是实际建立并由用户使用的独立软件测试版本；不得列入有效版本总表或归档为 canonical APK。"
-    },
-    {
-      "app_version": "0.2.12",
-      "record": "fixes/0.2.12_VERSION_CANDIDATE_RECORD.md",
-      "source_branch": "test/0.2.12-test-build-001",
-      "source_head": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
-      "source_version_code": 8,
-      "buildkite_build": 825,
-      "page_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
-      "identity_status": "branch-head-and-build-page-commit-conflict; apk-internal-version-unverified",
-      "user_test_status": "no independently attributable 0.2.12 user-test summary; do not inherit 0.2.11 result",
-      "archive_status": "not-canonical; retain historical evidence only",
-      "buildkite_summary_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/825/summary",
-      "apk_filename": "app-debug.apk",
-      "apk_size_reported": "64.5 MB",
-      "apk_sha256_reported": "4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab",
-      "ci_status": "passed",
-      "ci_checks": "androguard bridge tests; Android JVM unit tests; lintDebug; assembleDebug",
-      "emulator_status": "not independently verified",
-      "user_device_status": "no attributable test result",
-      "apk_binary_identity": "versionName/versionCode/Manifest not read from APK"
-    }
-  ]
+  "unconfirmed_version_candidates": []
 }
