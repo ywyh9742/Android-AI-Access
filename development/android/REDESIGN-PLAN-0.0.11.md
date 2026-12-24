@@ -6,6 +6,16 @@
 
 Deliver one coherent 0.0.11 application: consistent navigation and visual language, every existing capability still reachable and working through its real runtime/service, and no parallel or duplicated page implementations.
 
+## Implementation progress
+
+- Completed source-level inventory of the current candidate Manifest, launcher, primary Activity routes, home page workspaces, native/AI/settings entry points, core service/store owners and the existing test catalog.
+- Added `FEATURE-ROUTE-MATRIX-0.0.11.md` as the feature-preservation checklist. Every listed capability is tied to its owner, state source, authorization boundary and existing test evidence where identified.
+- Unified the primary bottom navigation to five destinations: 大厅、原生、接入、聊天、设置. Secondary workspaces remain under their canonical owner.
+- Reduced duplicate workspace shortcuts on 大厅; moved permission center, MCP connectors and audit log shortcuts into 设置; made live screen session, BLE Explorer and Accessibility entry points available under 原生, including while the runtime master switch is paused.
+- Added Robolectric regression coverage for the five destinations, retained secondary workspace access, native entry points and settings management routes.
+- No service/runtime/protocol/persistence/Manifest permissions were changed. No existing tests were removed or weakened.
+- Pending: inspect the archived 0.2.6 APK's actual rendered pages (source structure was inspected, APK visual inspection is not yet evidenced); complete the remaining shared visual review and inspect current known style-test failures; then perform one final validation/CI run. No CI has been triggered for this redesign yet.
+
 ## Evidence reviewed
 
 - Current redesign branch: `design/0.0.11-unified-experience`.
