@@ -335,6 +335,7 @@ class FaarHomeActivity : Activity() {
  private fun nativeWorkspaceEntries() {
   section("原生工作区","这些入口始终可见；具体操作仍会独立检查系统权限与运行状态")
   card("实时屏幕会话","屏幕采集授权、实时画面预览、帧状态与本机配对信息","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
+  card("本机接口与配对状态","查看 loopback 视频、帧与控制桥状态","LOCAL BRIDGE"){show("device")}
   card("BLE 探索器","扫描附近设备、连接 GATT 并查看服务/特征/通知","BLUETOOTH LE"){startActivity(Intent(this,BleExplorerActivity::class.java))}
   card("无障碍服务","查看并启用 Android AI Access 的界面读取与交互服务","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
  }
