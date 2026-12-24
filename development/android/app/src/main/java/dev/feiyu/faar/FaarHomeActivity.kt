@@ -457,12 +457,24 @@ class FaarHomeActivity : Activity() {
   section("Android 系统授权","状态会在页面打开时重新读取")
   status("无障碍交互服务",FaarAccessibilityService.active!=null)
   status("屏幕采集会话",ProjectionService.isRunning)
+  val bluetoothReady = if(android.os.Build.VERSION.SDK_INT>=31) {
+   checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN)==android.content.pm.PackageManager.PERMISSION_GRANTED &&
+    checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)==android.content.pm.PackageManager.PERMISSION_GRANTED
+  } else if(android.os.Build.VERSION.SDK_INT>=23) {
+   checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED
+  } else true
+  status("蓝牙扫描与连接权限",bluetoothReady)
+  val notificationsReady = android.os.Build.VERSION.SDK_INT<33 ||
+   checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)==android.content.pm.PackageManager.PERMISSION_GRANTED
+  status("通知权限",notificationsReady)
   val pm=getSystemService(POWER_SERVICE) as PowerManager
   status("忽略电池优化",android.os.Build.VERSION.SDK_INT<23 || pm.isIgnoringBatteryOptimizations(packageName))
+  card(if(bluetoothReady) "蓝牙权限已授予" else "授予蓝牙扫描与连接权限","扫描设备需要 Android 运行时授权；拒绝后仍可使用其他功能","BLUETOOTH PERMISSION"){requestBluetoothPermissions()}
+  card(if(notificationsReady) "通知权限已授予" else "授予通知权限","用于显示持续运行服务状态；Android 13 及以上需要单独确认","NOTIFICATION PERMISSION"){requestNotificationPermission()}
   card("无障碍设置","由 Android 系统管理点击、滑动等交互授权","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   card("屏幕采集授权","进入实时会话，由 Android 系统弹窗确认","MEDIA PROJECTION"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_screen_capture",true))}
   card("电池后台设置","调整后台运行限制，不代表获得设备控制权限","BATTERY"){openBatterySettings()}
-  card("应用权限详情","查看麦克风、通知等 Android 应用权限","APP SETTINGS"){openAppSettings()}
+  card("应用权限详情","查看 Android 管理的其他应用权限","APP SETTINGS"){openAppSettings()}
   section("FAAR 内部授权","这些开关只控制已配对 Agent 的调用范围")
   automationConsent()
   val voicePrefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
@@ -629,6 +641,24 @@ class FaarHomeActivity : Activity() {
    @Suppress("DEPRECATION")
    attrs.layoutInDisplayCutoutMode=if(immersive) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
    window.attributes=attrs
+  }
+ }
+ private fun requestBluetoothPermissions() {
+  val permissions = if(android.os.Build.VERSION.SDK_INT>=31) arrayOf(
+   android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT
+  ) else if(android.os.Build.VERSION.SDK_INT>=23) arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION) else emptyArray()
+  if(permissions.isNotEmpty()) requestPermissions(permissions, 702)
+ }
+ private fun requestNotificationPermission() {
+  if(android.os.Build.VERSION.SDK_INT>=33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 703)
+  else Toast.makeText(this,"当前 Android 版本不需要单独申请通知权限。",Toast.LENGTH_SHORT).show()
+ }
+ override fun onRequestPermissionsResult(requestCode:Int,permissions:Array<out String>,grantResults:IntArray) {
+  super.onRequestPermissionsResult(requestCode,permissions,grantResults)
+  if(requestCode==702 || requestCode==703) {
+   val granted=grantResults.isNotEmpty() && grantResults.all { it==android.content.pm.PackageManager.PERMISSION_GRANTED }
+   Toast.makeText(this,if(granted) "权限已授予，相关功能现在可以使用。" else "权限未授予；对应功能会保持不可用，其他功能不受影响。",Toast.LENGTH_LONG).show()
+   show(page)
   }
  }
  private fun openBatterySettings() {
