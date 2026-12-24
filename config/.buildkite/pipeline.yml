@@ -21,7 +21,8 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      IMAGE="android-ai-access-ci:$${BUILDKITE_BUILD_ID}"
+      IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
+      IMAGE_TAR="/tmp/android-ai-access-ci-${BUILDKITE_BUILD_ID}.tar"
 
       upload_artifact_with_retry() {
         local path="$$1"
@@ -72,6 +73,7 @@ steps:
         fi
 
         docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
+        rm -f "$$IMAGE_TAR"
         exit "$$status"
       }
       trap archive_outputs EXIT
@@ -80,13 +82,18 @@ steps:
       # AGP 8.10.1 currently resolves Linux x86_64 AAPT2; native ARM64 execution fails.
       docker run --privileged --rm tonistiigi/binfmt --install amd64
 
-      # Use the agent Docker daemon directly. The hosted remote Buildx builder
-      # exported an OCI image but did not load the requested tag into this daemon.
-      docker build \
+      # Export a Docker image archive from the remote Buildx builder to this agent.
+      # Then explicitly import it into the agent Docker daemon before running it.
+      docker buildx build \
         --platform linux/amd64 \
         --file config/.buildkite/Dockerfile.android \
         --tag "$$IMAGE" \
+        --output "type=docker,dest=$$IMAGE_TAR" \
         .
+
+      test -s "$$IMAGE_TAR"
+      docker load --input "$$IMAGE_TAR"
+      docker image inspect "$$IMAGE" >/dev/null
 
       docker run --rm \
         --volume "$$PWD:/work" \
