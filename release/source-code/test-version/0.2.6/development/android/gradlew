@@ -1,0 +1,55 @@
+#!/usr/bin/env sh
+# Minimal verified Gradle bootstrap launcher for Linux, macOS and Termux.
+# The official distribution URL and SHA-256 are pinned in gradle-wrapper.properties.
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+PROPERTIES="$SCRIPT_DIR/gradle/wrapper/gradle-wrapper.properties"
+if [ ! -f "$PROPERTIES" ]; then
+  echo "Missing Gradle distribution properties: $PROPERTIES" >&2
+  exit 2
+fi
+
+DIST_URL=$(sed -n 's/^distributionUrl=//p' "$PROPERTIES" | sed 's/\\:/:/g')
+EXPECTED_SHA=$(sed -n 's/^distributionSha256Sum=//p' "$PROPERTIES")
+case "$DIST_URL" in
+  https://services.gradle.org/distributions/gradle-8.11.1-bin.zip) ;;
+  *) echo "Untrusted or unsupported Gradle distribution URL: $DIST_URL" >&2; exit 2 ;;
+esac
+if [ "$EXPECTED_SHA" != "f397b287023acdba1e9f6fc5ea72d22dd63669d59ed4a289a29b1a76eee151c6" ]; then
+  echo "Gradle distribution checksum does not match the pinned release." >&2
+  exit 2
+fi
+
+GRADLE_USER_HOME=${GRADLE_USER_HOME:-"$HOME/.gradle"}
+GRADLE_HOME="$GRADLE_USER_HOME/faar-bootstrap/gradle-8.11.1"
+GRADLE_BIN="$GRADLE_HOME/bin/gradle"
+if [ ! -x "$GRADLE_BIN" ]; then
+  for tool in curl unzip; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      echo "Missing required bootstrap tool: $tool" >&2
+      exit 2
+    fi
+  done
+  mkdir -p "$GRADLE_USER_HOME/faar-bootstrap"
+  TEMP_DIR=$(mktemp -d "$GRADLE_USER_HOME/faar-bootstrap/.download.XXXXXX")
+  trap 'rm -rf "$TEMP_DIR"' EXIT HUP INT TERM
+  curl --fail --location --retry 3 --proto '=https' --tlsv1.2 "$DIST_URL" -o "$TEMP_DIR/gradle.zip"
+  if command -v sha256sum >/dev/null 2>&1; then
+    ACTUAL_SHA=$(sha256sum "$TEMP_DIR/gradle.zip" | awk '{print $1}')
+  elif command -v shasum >/dev/null 2>&1; then
+    ACTUAL_SHA=$(shasum -a 256 "$TEMP_DIR/gradle.zip" | awk '{print $1}')
+  else
+    echo "Missing SHA-256 utility (sha256sum or shasum)." >&2
+    exit 2
+  fi
+  if [ "$ACTUAL_SHA" != "$EXPECTED_SHA" ]; then
+    echo "Gradle ZIP checksum mismatch; refusing to execute it." >&2
+    exit 3
+  fi
+  unzip -q "$TEMP_DIR/gradle.zip" -d "$TEMP_DIR"
+  if [ -e "$GRADLE_HOME" ]; then rm -rf "$GRADLE_HOME"; fi
+  mv "$TEMP_DIR/gradle-8.11.1" "$GRADLE_HOME"
+fi
+
+exec "$GRADLE_BIN" "$@"
