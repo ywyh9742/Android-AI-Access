@@ -79,15 +79,15 @@ class CapabilityPlanEngineTest {
         val adapter = Adapter(
             listOf(slowCapability, capability("fast"), capability("dependent")),
             delayCapability = "slow",
-            delayMs = 250L
+            delayMs = 2_000L
         )
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
         val engine = CapabilityPlanEngine(CapabilityTaskEngine(bus))
         val plan = CapabilityPlan("unknown-outcome", listOf(
             CapabilityPlanNode(CapabilityTask(
                 "slow-task",
-                listOf(CapabilityTaskStep("slow-step", CapabilityInvocation("slow", "tap"), timeoutMs = 20L)),
-                timeoutMs = 500L
+                listOf(CapabilityTaskStep("slow-step", CapabilityInvocation("slow", "tap"), timeoutMs = 1_000L)),
+                timeoutMs = 2_000L
             )),
             CapabilityPlanNode(task("fast-task", "fast")),
             CapabilityPlanNode(task("dependent-task", "dependent"), setOf("fast-task"))

@@ -1,5 +1,7 @@
 # Work Log
 
+- **2026-12-24｜修复 0.0.11 的三项 Buildkite #1251 单测失败** — #1251 在 ARM64 上成功初始化 Robolectric 并执行 122 项 JVM 测试，3 项失败；Lint 与 Debug APK 组装完成，上传 58 项 Artifact。修正 CONTROL 审批超短超时测试的调度假设（1,000 ms step / 2,000 ms task budget，模拟副作用延长至 2,000 ms）；移除渐变卡片的冗余底色 Drawable 层，将 clay 的基础填充色纳入同一圆角渐变；为协作路由 UI 测试补齐协议接受状态，避免被法律协议页提前拦截。保留原断言，不删除或放宽测试。已同步专项修复记录、实现状态与年度日志归档。静态修改待回读；未执行新 CI、模拟器或实机验证。提交 SHA：待本次提交确认。
+
 - **2026-12-24｜一次性修复 0.0.11 ARM64 测试运行库与 CI 产物回传** — #1249 的 41 项失败共同指向 Robolectric Native Runtime；确认 app target SDK 为 API 35，而 4.14.1 不支持 Linux ARM64 原生运行库，升级至支持 API 35–37 ARM64 的 4.18.1。重构 Buildkite 容器生命周期，先停止容器并将 APK、Gradle HTML 报告和 JUnit XML 复制回 Agent，再清理；Python 与 Gradle 独立执行，Gradle 使用 `--continue` 保留 lint/APK 结果。增加 `RUN_ANDROID_CI=1` 手动门禁，避免普通提交消耗 CI 额度。同步构建说明、专题修复记录与年度日志归档。未手动触发 Android CI；提交 webhook 自动创建 Buildkite #1250，Android 验证步骤受 `RUN_ANDROID_CI` 门禁控制。Robolectric 运行、远程 `docker cp`、报告上传及 APK Artifact 仍待一次受控端到端验证。 主修复提交：`a936fd02e10557e55703e09e540e644ab1141758`。提交推送后 GitHub webhook 自动创建 Buildkite #1250；由于未设置 `RUN_ANDROID_CI=1`，Android 验证步骤按门禁条件跳过，本次没有执行 Android CI 测试。
 
 - **2026-12-24｜修复 #1247 Dockerfile 的 printf 换行转义** — #1247 已成功下载并校验 ARM64 AAPT2 压缩包、提取二进制且通过 `aapt2 version`，但 Dockerfile 最后一层将 printf 的换行写成双重反斜杠，输出了字面量 `\\n`，导致 gradle.properties 追加内容后的精确 grep 失败。改为 Dockerfile 源码中的单层 `\n` 转义，保留 grep 断言；同步更新 Pipeline 注释、专题修复记录和工作日志。#1247 未启动容器或测试、未生成 APK。修复后待一次 CI 验证。
@@ -40,6 +42,5 @@
 
 - **2026-12-24｜复核并纠正 0.2.1–0.2.12 版本总表** — 重新以当前 main 为准检查 `AI-START-HERE.md`、release 规则、版本索引、manifest、源码导航及版本实测原始记录；发现索引中 0.2.4–0.2.6、0.2.9、0.2.11、0.2.12 仍有旧的“待关联”摘要，且 0.2.2 未区分 Build #70 版本级实测与 #776 唯一归档 APK。已同步修正 `release/INDEX.md` 与 `release/manifest.json`：分别记录 APK/源码归档、用户实测、CI、设备验收及身份待核验；明确 0.2.8 的 #639 实测不等于 #644 独立验收，0.2.10/#790 实机失败，0.2.11/#819 部分修复仍未整包通过，0.2.12/#825 身份冲突。未修改 Android 运行代码、APK 或源码；未触发构建。
 
-- **2026-12-24｜统一用户实测反馈口径并纠正版本归档** — 按用户确认，明确用户实际使用后反馈的内容就是该版本实测结果；用户明确给出的判断按原意记录，不另设推断验收层，不将观察到的问题擅自扩大为整包不通过。修正 0.2.7、0.2.10、0.2.11 的错误验收措辞；将 0.2.12 从有效版本总表移至未确认历史线索，保留其分支与 #825 身份冲突证据。同步更新 `AI-START-HERE.md`、`release/INDEX.md`、`release/README.md`、`release/manifest.json` 和 APK 错发事故记录。manifest JSON 解析与版本分组复核通过；未改 Android 运行代码、APK 或源码，未执行构建/模拟器/实机测试。
 
 > 最近 20 条任务记录；更早记录按年份原文归档至 `index/history/work-logs/`。

@@ -285,7 +285,7 @@ object FaarAppearance {
         val colors = when (family) {
             "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.10f else 0.30f), blend(fill, accent, if (dark) 0.12f else 0.07f), fill)
             "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.10f else 0.07f), fill)
-            "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.07f else 0.20f), blend(fill, accent, if (dark) 0.08f else 0.06f))
+            "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.07f else 0.20f), blend(fill, accent, if (dark) 0.08f else 0.06f), fill)
             else -> intArrayOf(fill)
         }
         val orientation = when (family) {
@@ -315,17 +315,10 @@ object FaarAppearance {
             val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
             setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
         }
-        // Both layers must share the same rounded outline. A square ColorDrawable
-        // underneath a rounded gradient leaks through its transparent corners, making
-        // card backgrounds visibly escape their rounded bounds on-device.
-        return if (colors.size > 1) {
-            val roundedBase = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(fill)
-                cornerRadius = radiusDp.coerceAtLeast(0) * density
-            }
-            LayerDrawable(arrayOf(roundedBase, surfaceDrawable))
-        } else surfaceDrawable
+        // Keep the base fill as the final stop of the same rounded drawable.
+        // A separate base layer can render beyond the gradient's clipped outline
+        // on some Drawable/LayerDrawable implementations.
+        return surfaceDrawable
     }
 
     fun dialogContext(activity: Activity): Context {

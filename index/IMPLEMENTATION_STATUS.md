@@ -5,6 +5,13 @@ Branch: main
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
+## Buildkite #1251 validation and follow-up (2026-12-24, test/0.0.11-test-build-001)
+
+- The native ARM64 Robolectric runtime now initializes correctly: all 122 JVM tests ran. 3 assertions failed; the other 119 completed without failure.
+- `lintDebug` and `assembleDebug` both completed, and the Buildkite run exposed 58 artifacts. This is a failed test run, not a fully passing validation.
+- Follow-up fixes target the CONTROL approval test's 20 ms timing assumption, the redundant rounded-gradient base layer, and the collaboration UI test's missing legal-agreement setup.
+- The source/test corrections are prepared for the next single ARM64 run. No follow-up CI, emulator, or physical-device validation has yet been executed.
+
 ## UI consolidation update (2026-12-24, test/0.0.11-test-build-001)
 
 - The single app launcher is `FaarHomeActivity`, which owns the current home/workspace UI.

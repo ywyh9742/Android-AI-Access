@@ -89,6 +89,8 @@ class FaarHomeActivityUiTest {
     @Test
     fun collaborationRouteReturnsToHomeWithoutAutoRelaunching() {
         val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
+            .putString("accepted_version", "4.3.0").commit()
         val controller = Robolectric.buildActivity(FaarHomeActivity::class.java)
         controller.get().setIntent(Intent(context, FaarHomeActivity::class.java).putExtra("page", "collaboration"))
         val activity = controller.setup().get()
