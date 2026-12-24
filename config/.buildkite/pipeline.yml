@@ -79,11 +79,8 @@ steps:
       }
       trap archive_outputs EXIT
 
-      # Register AMD64 binfmt on the Docker host. The Android container and JVM
-      # remain native ARM64; only AGP's x86_64 AAPT2 executable uses QEMU.
-      docker run --privileged --rm tonistiigi/binfmt --install amd64
-
-      # Build an ARM64 image so Gradle/JVM/Python execute natively.
+      # Build and run natively on ARM64. The image supplies a pinned ARM64
+      # AAPT2 binary through android.aapt2FromMavenOverride; no QEMU is needed.
       # Export/import explicitly because the hosted Buildx builder is remote.
       docker buildx build \
         --platform linux/arm64 \
