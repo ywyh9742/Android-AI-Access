@@ -7,7 +7,7 @@ steps:
     if: build.branch == "main" && build.env("RECOVER_HISTORICAL_APKS") == "1"
     agents:
       queue: "linux-arm64-small"
-    timeout_in_minutes: 15
+    timeout_in_minutes: 60
     secrets:
       - ARTIFACTS_READ_TOKEN
       - ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN
