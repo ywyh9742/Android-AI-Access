@@ -20,7 +20,7 @@ The unified shell exposes five stable destinations. These are navigation boundar
 
 | Destination | Canonical owner | Child workspaces |
 |---|---|---|
-| 大厅 | `FaarHomeActivity.overview` | Global runtime switch, setup guidance, collaboration entry |
+| 大厅 | `FaarHomeActivity.overview` | Global runtime switch, setup guidance, inline chat composer, collaboration entry |
 | 原生 | `FaarHomeActivity.nativeCenter` | Live screen session (`MainActivity`), local bridge/pairing status, BLE Explorer, Accessibility settings, device snapshot |
 | 接入 | `FaarHomeActivity.ai` | Provider configuration route, AI capability catalogue |
 | 聊天 | `AiChatActivity` | Conversation history, file/image intake, tool approval |
