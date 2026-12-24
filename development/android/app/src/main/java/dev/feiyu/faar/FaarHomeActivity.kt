@@ -185,16 +185,8 @@ class FaarHomeActivity : Activity() {
   setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
   setupStep(5,"可选：本机能力接口","仅供外部 AI 客户端按需连接；应用内 AI 使用 Android 原生能力不依赖此配对",bridgeReady,"查看接口状态"){show("device")}
 
-  section("工作区","核心能力与偏好设置")
-  dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
-  dashboardEntry("原生能力中心","设备状态 · 系统入口 · Android 原生能力","native")
-  dashboardEntry("AI 能力中心","模型服务 · AI 能力目录","ai")
-  dashboardEntry("AI 能力目录","语音 · 感知 · 创作 · Agent 工具","ai_capabilities")
-  dashboardEntry("多 AI 协作实验","多个模型独立分析并比较结果","collaboration")
-  dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
-  dashboardEntry("AI 活动记录","查看模型请求与 Android 能力调用结果","activity")
-  dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
-  dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
+  section("协作工作区","需要多个模型独立分析与交叉复核时再进入")
+  dashboardEntry("多 AI 协作","选择已配置模型，执行独立分析与结果交叉复核","collaboration")
  }
  private fun runtimeMasterCard(enabled:Boolean) {
   val card=LinearLayout(this).apply {
@@ -348,7 +340,11 @@ class FaarHomeActivity : Activity() {
   info("可用存储",values["storageAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it/1073741824.0) } ?: "暂不可用")
   info("网络",values["networkTransport"] ?: "暂不可用")
   info("屏幕方向",when(values["displayRotation"]) { "0"->"竖屏 / 0°"; "1"->"横屏 / 90°"; "2"->"竖屏倒置 / 180°"; "3"->"横屏倒置 / 270°"; else->"未知" })
-  section("原生操作入口","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
+  section("原生工作区","设备能力与实时会话统一从这里进入")
+  card("实时屏幕会话","屏幕采集授权、实时画面预览、帧状态与本机配对信息","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
+  card("BLE 探索器","扫描附近设备、连接 GATT 并查看服务/特征/通知","BLUETOOTH LE"){startActivity(Intent(this,BleExplorerActivity::class.java))}
+  card("无障碍服务","查看并启用 Android AI Access 的界面读取与交互服务","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  section("Android 系统设置","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
   card("应用与权限详情","打开 FAAR 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
   card("Wi-Fi 设置","进入 Android Wi-Fi 设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))}
   card("蓝牙设置","进入 Android 蓝牙设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}
@@ -610,6 +606,10 @@ class FaarHomeActivity : Activity() {
   videoProfileOption("均衡 · 推荐","720p / 20 FPS / 2.5 Mbps","balanced")
   videoProfileOption("清晰 · 高负载","1080p / 30 FPS / 5 Mbps","quality")
   info("动态降载","系统温度达到严重等级时，编码码率自动降低；温度恢复后回到所选档位。切换视频档位需重新启动屏幕采集。")
+  section("管理中心","每项设置只有一个权威入口，不在不同页面复制开关")
+  card("权限与授权","Android 系统权限、配对 Agent 范围与撤销入口","PERMISSIONS"){show("permissions")}
+  card("MCP 外部工具","配置受信任的外部 MCP 服务与工具","MCP CONNECTORS"){show("plugins")}
+  card("AI 活动记录","查看模型请求与配对客户端操作的本机审计记录","ACTIVITY LOG"){show("activity")}
   section("系统与权限","检查权限状态并打开 Android 对应设置")
   val pm=getSystemService(POWER_SERVICE) as PowerManager
   status("电池后台限制",if(android.os.Build.VERSION.SDK_INT>=23) pm.isIgnoringBatteryOptimizations(packageName) else true)
