@@ -96,8 +96,9 @@ steps:
       docker image inspect "$$IMAGE" >/dev/null
 
       # The host is ARM64; explicitly select the AMD64 image so QEMU handles x86_64 AAPT2.
+      # The source trees are already copied into the image by Dockerfile.android.
+      # Do not bind-mount the agent checkout: the Docker daemon is remote.
       docker run --platform linux/amd64 --rm \
-        --volume "$PWD:/work" \
         --workdir /work \
         "$$IMAGE" \
         bash -lc '
