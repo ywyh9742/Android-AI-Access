@@ -1,3 +1,9 @@
+## 0.0.11 gradient drawable rendering repair (2026-12-25)
+
+- Buildkite #1276 consolidated diagnostics found 1 failure among 122 JVM tests: the gradient card's center pixel was fully transparent after the custom off-screen DST_IN mask.
+- Removed the custom rounded-mask Drawable wrapper and returned the native GradientDrawable, which already applies cornerRadius to gradient fill and stroke. The corner-alpha and center-alpha assertions remain intact.
+- Repair is committed but not yet validated by Gradle, lint, APK packaging or Buildkite. No pass is claimed.
+
 ## Android CI build coverage (2026-12-25)
 
 - Buildkite and local validation now include `:app:assembleDebugAndroidTest` in addition to JVM tests, lint and application Debug APK assembly.
