@@ -188,3 +188,5 @@
 - **2026-12-24｜修复 Buildkite #1220 的命令续行与架构不匹配** — 根据用户提供的完整日志确认失败发生在 Docker 构建启动前：YAML literal block 中 Docker 命令使用双反斜杠，导致 Docker 将 `\\` 当成错误构建上下文（`path "\\" not found`）；同时 ARM64 队列仍请求 `linux/amd64`，页面显示 AMD64 vCPU 配额耗尽。已将 `docker buildx build`/`docker run` 的续行修正为单反斜杠，将镜像平台改为 `linux/arm64`，并修正 APK 元数据换行转义。修复记录：`fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md`。提交：`9aed686`、`4640330`。回读确认续行符数量正确；未在本地执行 YAML/shell 验证，未重跑 Buildkite，Gradle/测试/Lint/APK/Artifact 仍待新 CI 验证。
 
 > 最近 20 条任务记录；更早记录按年份原文归档至 `index/history/work-logs/`。
+
+- **2026-12-24｜审计并修正 0.0.11 页面跳转与旧面板残留** — 核对 Manifest 中全部 Activity、首页路由、屏幕授权、BLE、AI 聊天、协作页及系统设置返回路径。修复协作页在首页 onResume 时重复自动启动的问题；实时屏幕会话页增加返回新版首页入口，并移除重复的旧 AI 接入/设置首页卡片，保留专用模型配置路径。新增 `fixes/0.0.11_NAVIGATION-CONSISTENCY.md` 与 Robolectric UI 测试 `MainActivityNavigationUiTest.kt`，更新系统地图、实现状态和文件目录。提交：Home `4b55898`、MainActivity `589b74e`/`c452fb8`、测试 `c3f80fd`/`c9e66d6`、审计记录 `c72ed1c`、状态 `3b4775c`、系统地图 `caaf817`、目录 `fc7f559`。未执行 Gradle、Lint、APK、Buildkite、模拟器或实机屏幕授权验证。
