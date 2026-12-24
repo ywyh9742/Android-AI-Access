@@ -32,7 +32,9 @@ download_release_asset() {
   local url="https://api.github.com/repos/ywyh9742/Android-AI-Access/releases/assets/${asset_id}"
   # Use the stable GitHub asset API; it redirects to the actual APK bytes.
   curl --fail --location --retry 3 --retry-all-errors --silent --show-error \
+    --header "Authorization: Bearer ${ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN}" \
     --header "Accept: application/octet-stream" \
+    --header "X-GitHub-Api-Version: 2022-11-28" \
     "$url" -o "$output"
   verify_apk "$output" "$expected" "$version"
 }
