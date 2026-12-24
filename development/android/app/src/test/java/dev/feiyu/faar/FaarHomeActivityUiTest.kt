@@ -98,6 +98,20 @@ class FaarHomeActivityUiTest {
     }
 
     @Test
+    fun lobbyRestoresInlineChatComposerAndOffersModelSetup() {
+        val activity = launch("home")
+        var root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "AI 聊天"))
+        assertTrue(containsText(root, "发送"))
+        val configure = findTextView(root, "配置模型")
+        assertTrue("Unconfigured lobby must offer a model setup route", configure != null)
+        clickableAncestor(configure!!)?.performClick()
+        root = activity.findViewById(android.R.id.content)
+        assertTrue("Model setup should open the existing Access workspace", containsText(root, "AI 模型与服务"))
+        activity.finish()
+    }
+
+    @Test
     fun chatDestinationOpensTheExistingFullChatActivity() {
         val activity = launch("home")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
