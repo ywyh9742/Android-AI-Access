@@ -29,7 +29,7 @@
 
 ## 尚未确认的软件版本线索
 
-[0.2.12 候选身份核查记录](../fixes/0.2.12_VERSION_CANDIDATE_RECORD.md)：仅有源码分支与 #825 页面线索，commit 身份冲突；APK 内版本和独立实测均未确认。
+[0.2.12 候选身份核查记录](../fixes/0.2.12_VERSION_CANDIDATE_RECORD.md)：[Buildkite #825 CI 页面](https://buildkite.com/ywyh9742/android-ai-access/builds/825/summary) Passed，Artifact 约 64.5 MB，页面 SHA-256 `4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab`；源码分支/页面 commit 冲突，APK 内版本与用户实测仍未确认。
 
 - **0.2.12 暂不列为已成立的软件测试版本。** 当前仅核实到源码分支 `test/0.2.12-test-build-001`（HEAD `f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec`，源码声明 versionName `0.2.12` / versionCode `8`）及 Buildkite #825 页面线索。#825 页面分支与来源 commit 记录冲突，APK 内部版本未核验，也没有足够证据确认这是用户实际使用过的独立软件版本。保留这些历史线索，不将其计入有效版本总表、不归档为正式版本 APK，也不据此推断实测状态。
 
