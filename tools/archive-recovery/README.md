@@ -14,7 +14,7 @@ The job uses the existing Buildkite secrets `ARTIFACTS_READ_TOKEN` and `ANDROID_
 
 ## Scope and verification
 
-- Downloads the historical candidate for 0.2.1, Buildkite artifact for 0.2.2, and retained Release assets for 0.2.3–0.2.8.
+- Downloads the historical candidate for 0.2.1, Buildkite artifact for 0.2.2, and retained GitHub Release assets for 0.2.3–0.2.8 through the GitHub Release Asset API.
 - Re-checks recorded SHA-256 values for 0.2.2–0.2.8; verifies the 0.2.1 candidate's recorded Git blob SHA-1 and byte size, then calculates its SHA-256.
 - Confirms the already archived 0.2.9 and 0.2.10 APKs against their repository sidecars.
 - Writes one APK and one SHA-256 sidecar per software version under `insurance/`, then commits them to `main`.
