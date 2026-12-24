@@ -81,8 +81,13 @@ class FaarHomeActivity : Activity() {
   val bodyWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(body,android.widget.FrameLayout.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue); setPadding(dp(8),dp(5),dp(8),dp(5)) }
-  shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62))); setContentView(shell)
+  val compactHeight=FaarAppearance.isCompactHeight(this)
+  nav=LinearLayout(this).apply {
+   orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue)
+   setPadding(dp(5),dp(if(compactHeight) 3 else 7),dp(5),dp(if(compactHeight) 3 else 7))
+  }
+  shell.addView(nav,LinearLayout.LayoutParams(-1,-2)); setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
   shell.setOnApplyWindowInsetsListener { view, insets ->
@@ -99,8 +104,39 @@ class FaarHomeActivity : Activity() {
   shell.requestApplyInsets()
   scroll.post { scroll.scrollTo(0,previousScrollY) }
   when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "collaboration"->collaboration(); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
-  listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
-   nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
+  val selectedTab=when(page) {
+   "device" -> "native"
+   "ai_capabilities" -> "ai"
+   "permissions","activity","plugins","settings" -> "settings"
+   "collaboration" -> "home"
+   else -> page
+  }
+  listOf(
+   Triple("home","⌂","大厅"),
+   Triple("native","◈","原生"),
+   Triple("ai","✳","接入"),
+   Triple("chat","☰","聊天"),
+   Triple("settings","⚙","设置")
+  ).forEach { (key,glyph,title)->
+   val selected=selectedTab==key
+   val item=LinearLayout(this).apply {
+    orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
+    setPadding(0,dp(if(compactHeight) 3 else 5),0,dp(if(compactHeight) 3 else 5))
+    minimumHeight=dp(48); background=null
+    isClickable=true; isFocusable=true
+    setOnClickListener {
+     if(key=="chat") startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java))
+     else show(key)
+    }
+   }
+   item.addView(t(glyph,19f,if(selected) blue else muted,true).apply { gravity=Gravity.CENTER })
+   item.addView(t(title,10.5f,if(selected) white else muted,selected).apply { gravity=Gravity.CENTER })
+   item.addView(View(this).apply {
+    setBackgroundColor(if(selected) blue else Color.TRANSPARENT)
+   },LinearLayout.LayoutParams(dp(if(selected) 20 else 8),dp(2)).apply { topMargin=dp(4) })
+   nav.addView(item,LinearLayout.LayoutParams(0,-2,1f).apply {
+    leftMargin=dp(3); rightMargin=dp(3)
+   })
   }
   val renderedShell = shell
   val renderedBackground = bg
@@ -167,17 +203,83 @@ class FaarHomeActivity : Activity() {
   setupStep(4,"配置 AI 服务","填写兼容 API 地址、模型 ID 与密钥",aiConfigured,"配置 AI 服务"){show("ai")}
   setupStep(5,"可选：本机能力接口","仅供外部 AI 客户端按需连接；应用内 AI 使用 Android 原生能力不依赖此配对",bridgeReady,"查看接口状态"){show("device")}
 
-  section("工作区","核心能力与偏好设置")
-  dashboardEntry("实时会话","屏幕画面 · 配对信息 · 交互状态","device")
-  dashboardEntry("原生能力中心","设备状态 · 系统入口 · Android 原生能力","native")
-  dashboardEntry("AI 能力中心","模型服务 · AI 能力目录","ai")
-  dashboardEntry("AI 能力目录","语音 · 感知 · 创作 · Agent 工具","ai_capabilities")
-  dashboardEntry("多 AI 协作实验","多个模型独立分析并比较结果","collaboration")
-  dashboardEntry("权限与授权","查看已授权能力、运行状态与撤销入口","permissions")
-  dashboardEntry("AI 活动记录","查看模型请求与 Android 能力调用结果","activity")
-  dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
-  dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
+  section("协作工作区","需要多个模型独立分析与交叉复核时再进入")
+  dashboardEntry("多 AI 协作","选择已配置模型，执行独立分析与结果交叉复核","collaboration")
+  aiChatLobbyPanel()
  }
+ private fun aiChatLobbyPanel() {
+  section("AI 聊天","在大厅直接输入消息；完整聊天保留历史、附件与工具审批。")
+  val hasModel=AiProviderCatalog.hasConfiguredProvider(this)
+  val panel=LinearLayout(this).apply {
+   orientation=LinearLayout.VERTICAL
+   setPadding(dp(14),dp(13),dp(14),dp(13))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,18,blue)
+   clipChildren=true
+   clipToPadding=true
+  }
+  panel.addView(t(if(hasModel) "模型服务已配置" else "尚未配置模型",
+   12f,if(hasModel) Color.rgb(91,190,145) else blue,true))
+  panel.addView(t(if(hasModel) "当前模型：${configuredAiSummary()}" else "先在“接入”中配置服务商、模型 ID 和 API Key。",
+   11f,muted))
+  val draft=android.widget.EditText(this).apply {
+   hint="输入消息…"
+   textSize=14f
+   minLines=2
+   maxLines=4
+   setTextColor(white)
+   setHintTextColor(muted)
+   setPadding(dp(11),dp(9),dp(11),dp(9))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,12,blue)
+  }
+  panel.addView(draft,lp().apply { topMargin=dp(9) })
+  val actions=LinearLayout(this).apply {
+   orientation=LinearLayout.HORIZONTAL
+   gravity=Gravity.CENTER_VERTICAL
+  }
+  val sendDraft=android.widget.Button(this)
+  sendDraft.text="发送"
+  sendDraft.isAllCaps=false
+  sendDraft.minHeight=dp(46)
+  sendDraft.setTextColor(FaarAppearance.contentColorFor(blue))
+  sendDraft.background=rounded(blue,12)
+  sendDraft.setOnClickListener {
+   val message=draft.text.toString().trim()
+   if(message.isBlank()) {
+    Toast.makeText(this@FaarHomeActivity,"先输入一条消息。",Toast.LENGTH_SHORT).show()
+   } else if(sendDraft.isEnabled) {
+    sendDraft.isEnabled=false
+    val autoSend=AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)
+    try {
+     startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
+      .putExtra("draft_prompt",message).putExtra("auto_send",autoSend))
+    } catch(error:Exception) {
+     sendDraft.isEnabled=true
+     Toast.makeText(this@FaarHomeActivity,
+      "无法打开聊天页面：${error.message ?: error.javaClass.simpleName}",
+      Toast.LENGTH_LONG).show()
+    }
+   }
+  }
+  actions.addView(sendDraft,LinearLayout.LayoutParams(0,dp(46),1f))
+  val openChat=android.widget.Button(this).apply {
+   text=if(hasModel) "完整聊天" else "配置模型"
+   isAllCaps=false
+   minHeight=dp(46)
+   setTextColor(FaarAppearance.contentColorFor(navColor))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,12,blue)
+   setOnClickListener {
+    if(!AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)) show("ai")
+    else startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
+     .putExtra("draft_prompt",draft.text.toString().trim()))
+   }
+  }
+  actions.addView(openChat,LinearLayout.LayoutParams(0,dp(46),1f).apply { leftMargin=dp(7) })
+  panel.addView(actions,lp().apply { topMargin=dp(8) })
+  panel.addView(t("只有点击“发送”才会把这条消息交给当前模型；屏幕、设备状态和文件不会自动附加。",
+   10f,muted).apply { setPadding(0,dp(7),0,0) })
+  body.addView(panel,lp())
+ }
+
  private fun runtimeMasterCard(enabled:Boolean) {
   val card=LinearLayout(this).apply {
    orientation=LinearLayout.HORIZONTAL
@@ -286,6 +388,7 @@ class FaarHomeActivity : Activity() {
  private fun nativeCenter() {
   val generation=++nativeCenterGeneration
   header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
+  nativeWorkspaceEntries()
   val runtimeEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)
   if(!runtimeEnabled) {
    section("设备状态","运行总开关关闭，设备数据读取已暂停")
@@ -321,7 +424,15 @@ class FaarHomeActivity : Activity() {
    renderNativeCenterContent(emptyMap(),error.message ?: "原生能力检测线程未能启动")
   }
  }
+ private fun nativeWorkspaceEntries() {
+  section("原生工作区","这些入口始终可见；具体操作仍会独立检查系统权限与运行状态")
+  card("实时屏幕会话","屏幕采集授权、实时画面预览、帧状态与本机配对信息","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
+  card("本机接口与配对状态","查看 loopback 视频、帧与控制桥状态","LOCAL BRIDGE"){show("device")}
+  card("BLE 探索器","扫描附近设备、连接 GATT 并查看服务/特征/通知","BLUETOOTH LE"){startActivity(Intent(this,BleExplorerActivity::class.java))}
+  card("无障碍服务","查看并启用 Android AI Access 的界面读取与交互服务","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+ }
  private fun renderNativeCenterContent(values:Map<String,String>,error:String?) {
+  nativeWorkspaceEntries()
   section("设备状态","只读信息，不会修改系统设置")
   if(error!=null) info("检测状态","读取失败：$error")
   info("电量",values["batteryPercent"]?.let { "$it%" } ?: "暂不可用")
@@ -330,7 +441,7 @@ class FaarHomeActivity : Activity() {
   info("可用存储",values["storageAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it/1073741824.0) } ?: "暂不可用")
   info("网络",values["networkTransport"] ?: "暂不可用")
   info("屏幕方向",when(values["displayRotation"]) { "0"->"竖屏 / 0°"; "1"->"横屏 / 90°"; "2"->"竖屏倒置 / 180°"; "3"->"横屏倒置 / 270°"; else->"未知" })
-  section("原生操作入口","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
+  section("Android 系统设置","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
   card("应用与权限详情","打开 FAAR 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
   card("Wi-Fi 设置","进入 Android Wi-Fi 设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))}
   card("蓝牙设置","进入 Android 蓝牙设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))}
@@ -592,15 +703,11 @@ class FaarHomeActivity : Activity() {
   videoProfileOption("均衡 · 推荐","720p / 20 FPS / 2.5 Mbps","balanced")
   videoProfileOption("清晰 · 高负载","1080p / 30 FPS / 5 Mbps","quality")
   info("动态降载","系统温度达到严重等级时，编码码率自动降低；温度恢复后回到所选档位。切换视频档位需重新启动屏幕采集。")
-  section("系统与权限","检查权限状态并打开 Android 对应设置")
-  val pm=getSystemService(POWER_SERVICE) as PowerManager
-  status("电池后台限制",if(android.os.Build.VERSION.SDK_INT>=23) pm.isIgnoringBatteryOptimizations(packageName) else true)
-  status("无障碍服务",FaarAccessibilityService.active!=null)
-  status("屏幕采集",ProjectionService.isRunning)
-  card("电池优化设置","为 FAAR 检查并调整后台电池限制","BATTERY"){openBatterySettings()}
-  card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}
-  card("无障碍服务","管理 FAAR Touch Control 授权","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
-  card("通知设置","管理 FAAR 通知权限与通知渠道","NOTIFICATIONS"){if(android.os.Build.VERSION.SDK_INT>=26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,packageName)) else openAppSettings()}
+  section("管理中心","每项设置只有一个权威入口，不在不同页面复制开关")
+  card("权限与授权","Android 系统权限、配对 Agent 范围与撤销入口","PERMISSIONS"){show("permissions")}
+  card("MCP 外部工具","配置受信任的外部 MCP 服务与工具","MCP CONNECTORS"){show("plugins")}
+  card("AI 活动记录","查看模型请求与配对客户端操作的本机审计记录","ACTIVITY LOG"){show("activity")}
+  info("系统授权","Android 权限、无障碍、屏幕采集、电池后台和通知授权统一在“权限与授权”中心查看；此处不重复创建第二套状态或开关。")
   section("开发者选项","默认保持简洁，按需展开")
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE); val enabled=prefs.getBoolean("developer_mode",false)
   card(if(enabled) "关闭开发者模式" else "开启开发者模式","运行架构、协议说明、连接器规范与诊断信息","DEVELOPER MODE"){prefs.edit().putBoolean("developer_mode",!enabled).apply(); if(!enabled) startActivity(Intent(this,MainActivity::class.java).putExtra("open_developer",true)); show("settings")}

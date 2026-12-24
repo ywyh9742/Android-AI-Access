@@ -284,6 +284,20 @@ class AiChatActivity : Activity() {
             addMessage("FAAR", "检测到上次请求未收到模型回复，已恢复为可编辑草稿。请先检查远端状态再决定是否手动重发：模型请求可能已计费，MCP 外部工具可能已产生副作用；FAAR 不会自动重放。附件图片需重新选择。")
         }
         handleIncomingShare(intent)
+        val launchDraft = intent.getStringExtra("draft_prompt")
+        val autoSendDraft = savedInstanceState == null && intent.getBooleanExtra("auto_send", false)
+        intent.removeExtra("draft_prompt")
+        intent.removeExtra("auto_send")
+        if (!launchDraft.isNullOrBlank()) {
+            input.setText(launchDraft)
+            if (autoSendDraft) {
+                // Only the explicit lobby Send action may trigger this one-shot
+                // request. Never replay it when Android recreates the Activity.
+                input.post {
+                    if (!isFinishing && !isDestroyed) sendMessage()
+                }
+            }
+        }
     }
 
     private val providerConfigRequestCode = 7201

@@ -1,3 +1,11 @@
+## 0.0.11 unified redesign — implementation in progress (2026-12-25)
+
+- Work is isolated on `design/0.0.11-unified-experience`; the active test branch `test/0.0.11-test-build-001` has not been changed.
+- Primary navigation is unified to 大厅、原生、接入、聊天、设置, using compact glyph/label/underline selection. 大厅 restores the inline AI chat composer with one-shot draft handoff into `AiChatActivity`; when no model is ready the draft is retained without network egress. Existing child workspaces remain under one owner; live screen session, BLE Explorer and Accessibility are reachable from 原生; permission center, MCP and audit log are reachable from 设置.
+- The feature-route matrix records source owner, state source, authorization boundary and existing test coverage. No Manifest permission, runtime service, persistence key, bridge protocol or capability implementation was removed or changed.
+- Regression tests were added for the five destinations, existing chat Activity launch, native workspace routes, settings management routes and AI capability catalogue reachability.
+- Source/document changes are committed, but no Gradle/JVM test, Lint, APK assembly, Buildkite, emulator or physical-device validation has been run on this redesign branch. This is not a verified release candidate. Old 0.2.6 APK screen inspection is also still pending; only its source structure has been reviewed.
+
 - **2026-12-25｜修复 #1287 暴露的自定义渐变背景识别缺口** — #1287 的 122 项 JVM 测试中 121 项通过，唯一失败是 glass-retro 浅色模式文字对比度。根因不是卡片颜色本身，而是对比度扫描器只识别系统 Drawable 类型；自定义渐变 Drawable 未提供其实际绘制色，因此扫描器错误回退到外层背景。为自绘 Drawable 增加一个最小颜色提供接口，返回底色与所有渐变 stops；统一扫描器优先读取该接口，保留原有渐变绘制、圆角、描边及 4.5:1 WCAG 阈值。新增回归测试验证自定义渐变的底色/stops 全部进入对比度判断。同步专项诊断、构建指南、实现状态与工作日志；未改 UI 布局或弱化断言。
 
 ## 0.0.11 Robolectric gradient pixel-test correction (2026-12-25)
