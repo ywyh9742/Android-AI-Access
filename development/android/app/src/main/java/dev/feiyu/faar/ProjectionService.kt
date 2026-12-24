@@ -36,6 +36,7 @@ class ProjectionService:Service() {
   private const val CHANNEL="faar_projection"; private const val PORT=18765
   @Volatile var isRunning=false; private set
   @Volatile var frameSnapshotAvailable=false; private set
+  @Volatile var lastStartupError:String?=null; private set
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -79,8 +80,12 @@ class ProjectionService:Service() {
   createChannel()
  }
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
-  if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) { stopSelf(); return START_NOT_STICKY }
+  if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
+   lastStartupError="FAAR 运行总开关已关闭"
+   stopSelf(); return START_NOT_STICKY
+  }
   if(isRunning) return START_NOT_STICKY
+  lastStartupError=null
   try {
    // startForeground() can throw on Android 14+ when mediaProjection
    // foreground-service prerequisites are not satisfied. Keep it inside
@@ -114,7 +119,8 @@ class ProjectionService:Service() {
    isRunning=false
    frameSnapshotAvailable=false
    running.set(false)
-   try { AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
+   lastStartupError=(error.message ?: error.javaClass.simpleName).take(240)
+   try { AuditLog.record(this,"屏幕采集服务","启动失败",lastStartupError ?: "未知错误") } catch(_:Exception) {}
    try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
    stopSelf()
   }
@@ -286,6 +292,7 @@ class ProjectionService:Service() {
   if(!running.getAndSet(false)) return
   isRunning=false
   frameSnapshotAvailable=false
+  lastStartupError=(stage+"："+(error.message ?: error.javaClass.simpleName)).take(240)
   try { AuditLog.record(this,"屏幕采集编码器",stage,error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
   Handler(Looper.getMainLooper()).post { stopSelf() }
  }
