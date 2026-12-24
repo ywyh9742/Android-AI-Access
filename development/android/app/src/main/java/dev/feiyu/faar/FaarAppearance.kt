@@ -28,13 +28,18 @@ private class RoundedClipDrawable(
 
     override fun draw(canvas: android.graphics.Canvas) {
         clipBounds.set(bounds)
-        clipPath.reset()
         val radius = radiusPx.coerceAtMost(minOf(clipBounds.width(), clipBounds.height()) / 2f)
-        clipPath.addRoundRect(clipBounds, radius, radius, android.graphics.Path.Direction.CW)
-        val save = canvas.save()
-        canvas.clipPath(clipPath)
+        // Render the complete native drawable into an isolated layer, then apply an
+        // anti-aliased alpha mask. Canvas.clipPath alone did not reliably clear the
+        // outermost corner pixels in the Robolectric raster path.
+        val save = canvas.saveLayer(clipBounds, null)
         content.bounds = bounds
         content.draw(canvas)
+        val maskPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = android.graphics.Color.WHITE
+            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
+        }
+        canvas.drawRoundRect(clipBounds, radius, radius, maskPaint)
         canvas.restoreToCount(save)
     }
 
