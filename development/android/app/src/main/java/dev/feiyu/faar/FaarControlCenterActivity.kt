@@ -402,7 +402,7 @@ class FaarControlCenterActivity : Activity() {
         statusRow("Android 无障碍服务", FaarAccessibilityService.active != null, "这里只表示系统无障碍服务状态；Agent 点击/滑动还需要 FAAR 总开关、高权限模式和单项授权", if (FaarAccessibilityService.active != null) "服务已启用" else "未启用") {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
-        statusRow("AI 服务配置", hasAi(), "显示本机是否保存了可用模型配置；实际网络连通性以模型连接测试和对话结果为准", if (hasAi()) "已配置" else "未配置") { page = "ai"; render() }
+        statusRow("AI 服务配置", hasAi(), configuredAiSummary(), if (hasAi()) "已配置" else "未配置") { page = "ai"; render() }
         card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
             startActivity(Intent(this, CollaborationActivity::class.java))
         }
@@ -410,7 +410,7 @@ class FaarControlCenterActivity : Activity() {
     }
 
     private fun nativePanel() {
-        section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
+        section("原生数据状态", "查看各项 Android 原生能力的可用状态、系统授权与连接情况。")
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
         if (!runtimeEnabled) {
@@ -627,11 +627,6 @@ class FaarControlCenterActivity : Activity() {
                 dataRow(state.capability.title, "本机不支持", false, capabilityDetail(state))
             }
         }
-        section("原生语音输出", "使用 Android 系统 TextToSpeech；测试语音只在本机播放，不会发送给 AI。")
-        val ttsReady = VoiceOutputEngine.isReady()
-        statusRow("Android TextToSpeech", ttsReady,
-            VoiceOutputEngine.error() ?: if (ttsReady) "系统语音引擎已就绪。" else "尚未初始化；首次测试会按需初始化并检查中文语音数据。",
-            if (ttsReady) "已就绪" else "待初始化") { testNativeVoice() }
     }
 
     private fun testNativeVoice() {
@@ -1148,6 +1143,16 @@ class FaarControlCenterActivity : Activity() {
     private fun showResponsiveDialog(dialog: android.app.AlertDialog) {
         FaarAppearance.showReadableDialog(dialog)
         dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
+    }
+
+    private fun configuredAiSummary(): String {
+        val ids = AiProviderCatalog.configuredProviderIds(this)
+        if (ids.isEmpty()) return "尚未配置可用模型。点击进入 AI 接入可添加服务商。"
+        val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
+        return "当前可用：" + ids.joinToString("、") { id ->
+            val model = prefs.getString(id + "_model", "").orEmpty()
+            "${AiProviderCatalog.names[id] ?: id} · ${model.ifBlank { "模型 ID 未填写" }}"
+        } + "。网络连通性以连接测试和实际对话为准。"
     }
 
     private fun hasAi(): Boolean {
