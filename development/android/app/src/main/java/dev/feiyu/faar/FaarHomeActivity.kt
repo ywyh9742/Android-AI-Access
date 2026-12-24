@@ -102,16 +102,25 @@ class FaarHomeActivity : Activity() {
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
+  val renderedShell = shell
+  val renderedBackground = bg
+  renderedShell.post {
+   if (renderedShell.isAttachedToWindow) {
+    runCatching { FaarAppearance.applyTextContrast(renderedShell, renderedBackground) }
+   }
+  }
  }
  private fun overview() {
   // Guided setup: make the next useful action unmistakable.
   val pm=getSystemService(POWER_SERVICE) as PowerManager
   val batteryReady=android.os.Build.VERSION.SDK_INT<23 || pm.isIgnoringBatteryOptimizations(packageName)
   val accessibilityReady=FaarAccessibilityService.active!=null
-  val captureReady=ProjectionService.isRunning
+  val captureReady=ProjectionService.isRunning && ProjectionService.frameSnapshotAvailable
   val bridgeReady=BridgeServer.isRunning()
-   val aiConfigured=AiProviderCatalog.hasConfiguredProvider(this)
+  val aiConfigured=AiProviderCatalog.hasConfiguredProvider(this)
+  val runtimeEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)
   val next=when {
+   !runtimeEnabled -> 0
    !accessibilityReady -> 1
    !batteryReady -> 2
    !captureReady -> 3
@@ -128,12 +137,14 @@ class FaarHomeActivity : Activity() {
   top.addView(t(if(bridgeReady) "● ONLINE" else "○ STANDBY",10f,if(bridgeReady) Color.rgb(82,190,145) else muted,true))
   brand.addView(top)
   brand.addView(t("让 AI 安全地理解并操作 Android。",13f,muted).apply{setPadding(0,dp(8),0,0)})
-  body.addView(brand,lp().apply{bottomMargin=dp(25)})
+  body.addView(brand,lp().apply{bottomMargin=dp(14)})
+  runtimeMasterCard(runtimeEnabled)
 
   val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,22,blue)}
   hero.addView(t("FAAR  /  GETTING STARTED",9f,blue,true).apply{setPadding(0,0,0,dp(8))})
-  hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",22f,white,true))
+  hero.addView(t(when(next) { 0 -> "先启用 FAAR"; 5 -> "设备已准备就绪"; else -> "完成初始化" },22f,white,true))
   hero.addView(t(when(next) {
+   0 -> "打开运行总开关后，FAAR 才会启动本机能力服务；系统权限和具体操作授权仍由你分别控制。"
    1 -> "先启用无障碍服务。经你逐次确认后，FAAR 可读取可访问的界面结构并执行授权交互。"
    2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
    3 -> "启动屏幕采集，建立实时画面会话。"
@@ -141,14 +152,15 @@ class FaarHomeActivity : Activity() {
    else -> "核心环境已就绪。现在可以进入 AI 会话，调用已授权的 Android 原生能力。"
   },12f,muted).apply{setPadding(0,dp(6),0,dp(15))})
   val primary=android.widget.Button(this).apply {
-   text=when(next){1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
-   isAllCaps=false;textSize=13f;setTextColor(FaarAppearance.contentColorFor(blue));background=rounded(blue,12);setPadding(dp(12),dp(4),dp(12),dp(4))
-   setOnClickListener{when(next){1->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));2->openBatterySettings();3->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java));4->show("ai");else->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java))}}
+   text=when(next){0->"启用 FAAR 运行总开关";1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
+   isAllCaps=false;textSize=13f;minHeight=dp(46);setTextColor(FaarAppearance.contentColorFor(blue));background=rounded(blue,12);setPadding(dp(12),dp(4),dp(12),dp(4))
+   setOnClickListener{when(next){0->setRuntimeMasterEnabled(true);1->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));2->openBatterySettings();3->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java));4->show("ai");else->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java))}}
   }
   hero.addView(primary,LinearLayout.LayoutParams(-1,dp(46)))
   body.addView(hero,lp())
 
   section("初始化流程","按顺序完成。每一步都会显示当前状态。")
+  setupStep(0,"启用 FAAR 运行总开关","控制本机服务是否运行；不会替你授予 Android 系统权限",runtimeEnabled,"启用 FAAR"){setRuntimeMasterEnabled(true)}
   setupStep(1,"启用无障碍服务","允许 FAAR 在逐次确认后读取界面结构、执行授权的点击与滑动",accessibilityReady,"打开系统无障碍设置"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
   setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
@@ -166,9 +178,73 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
+ private fun runtimeMasterCard(enabled:Boolean) {
+  val card=LinearLayout(this).apply {
+   orientation=LinearLayout.HORIZONTAL
+   gravity=Gravity.CENTER_VERTICAL
+   setPadding(dp(14),dp(10),dp(12),dp(10))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,15,blue)
+  }
+  val labels=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+  labels.addView(t("FAAR 运行总开关",14f,white,true))
+  labels.addView(t(if(enabled) "已启用 · 本机服务可按授权运行" else "已关闭 · 自动化与本机服务暂停",11f,muted))
+  card.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
+  val toggle=android.widget.Switch(this).apply {
+   text="运行"
+   textSize=11f
+   setTextColor(white)
+   minHeight=dp(44)
+   minimumWidth=dp(64)
+   setPadding(dp(3),0,dp(3),0)
+   isChecked=enabled
+   if(android.os.Build.VERSION.SDK_INT>=21) {
+    thumbTintList=android.content.res.ColorStateList.valueOf(if(enabled) blue else muted)
+    trackTintList=android.content.res.ColorStateList.valueOf(
+     if(enabled) Color.argb(150,Color.red(blue),Color.green(blue),Color.blue(blue))
+     else Color.argb(90,Color.red(muted),Color.green(muted),Color.blue(muted))
+    )
+   }
+   setOnCheckedChangeListener { _, checked -> setRuntimeMasterEnabled(checked) }
+  }
+  card.addView(toggle)
+  body.addView(card,lp().apply{bottomMargin=dp(12)})
+ }
+ private fun setRuntimeMasterEnabled(enabled:Boolean) {
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  synchronized(PairedAutomationPolicy) {
+   prefs.edit().putBoolean("runtime_master_enabled",enabled).apply()
+   if(!enabled) prefs.edit()
+    .putBoolean("allow_paired_automation",false)
+    .putBoolean("allow_paired_voice",false)
+    .putBoolean("allow_paired_ble_export",false)
+    .putBoolean("allow_ai_intents",false)
+    .putBoolean("high_privilege_mode",false).apply()
+  }
+  if(!enabled) {
+   stopService(Intent(this,ProjectionService::class.java))
+   VoiceOutputEngine.stop()
+  } else {
+   try {
+    Thread({
+     try {
+      BridgeServer.start(applicationContext)
+      NativeCapabilityRuntime.initialize(applicationContext)
+      NativeCapabilityRuntime.refresh()
+     } catch(error:Exception) {
+      try { AuditLog.record(applicationContext,"原生能力","首页运行总开关启动","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
+     }
+     runOnUiThread { if(!isFinishing && !isDestroyed && page=="home") show("home") }
+    },"FAAR-Home-Runtime-Start").start()
+   } catch(error:Exception) {
+    try { AuditLog.record(applicationContext,"原生能力","首页运行总开关线程","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
+   }
+  }
+  Toast.makeText(this,if(enabled) "FAAR 已启用；各项权限仍由你单独控制。" else "FAAR 已关闭，内部授权已撤销。",Toast.LENGTH_SHORT).show()
+  show(page)
+ }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
   val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);isClickable=true;isFocusable=true;setOnClickListener{click()}}
-  val marker=TextView(this).apply{text=if(ready) "✓" else number.toString();textSize=13f;gravity=Gravity.CENTER;setTextColor(if(ready) Color.rgb(91,190,145) else blue);typeface=Typeface.DEFAULT_BOLD;background=rounded(navColor,10)}
+  val marker=TextView(this).apply{text=if(ready) "✓" else if(number==0) "●" else number.toString();textSize=13f;gravity=Gravity.CENTER;setTextColor(if(ready) Color.rgb(91,190,145) else blue);typeface=Typeface.DEFAULT_BOLD;background=rounded(navColor,10)}
   item.addView(marker,LinearLayout.LayoutParams(dp(34),dp(34)))
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),0,dp(6),0)}
   labels.addView(t(title,13f,white,true))
@@ -315,6 +391,7 @@ class FaarHomeActivity : Activity() {
  private fun ai() {
   header("AI 工作区","AI WORKSPACE","模型连接与 AI 能力目录分开管理；设备权限始终由独立授权中心控制。")
   card("AI 模型与服务","配置模型供应商、API 地址、模型 ID 与密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
+  card("打开完整 AI 聊天","进入独立对话界面，可切换已配置模型、发送消息和添加文件","FULL CHAT"){startActivity(Intent(this,AiChatActivity::class.java))}
   card("AI 能力目录","查看语音、感知、创作与 Agent 工具的实际实现状态","CAPABILITY CATALOG"){show("ai_capabilities")}
   section("连接边界","模型接入不会自动获得设备权限")
   info("模型服务","只提供推理，不自动获得屏幕、麦克风或设备控制权限。")
@@ -508,7 +585,7 @@ class FaarHomeActivity : Activity() {
   section("隐私与关于","重要信息始终容易找到")
   card("隐私与数据流","屏幕画面、模型请求、API 密钥与本机通信","PRIVACY"){dialog("隐私与数据流","屏幕采集仅在 Android 系统授权并启动会话后运行。若向外部 AI 发送画面或文本，数据将按该服务商政策处理。API Key 使用 Android Keystore 加密保存在本机。配对密钥用于本机客户端认证。")}
   card("用户协议与免责声明","使用边界与风险说明","LEGAL"){dialog("用户协议与免责声明","FAAR 面向开发者、研究人员及具备相关技术能力使用者。设备操作须获授权并遵守所在地法律与平台规则。AI 输出可能错误，请监督自动化操作。屏幕采集与无障碍控制需主动授权。第三方模型、插件与连接器由其提供方维护。不得用于侵犯隐私或未经授权控制设备。")}
-  info("版本","FAAR Android Runtime · 0.2.1")
+  info("版本","Android AI Access · ${BuildConfig.VERSION_NAME}")
  }
  private fun preferenceSwitch(title:String,description:String,key:String) {
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
