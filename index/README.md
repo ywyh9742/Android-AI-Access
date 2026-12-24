@@ -17,6 +17,7 @@
 | **AI 从零了解仓库、规则和工作流程（首选）** | [AI 工作总入口](../AI-START-HERE.md) |
 | 仓库工作指南（兼容旧链接） | [仓库工作指南](WORKING-GUIDE.md) |
 | **每次工作结束后的持续记录** | [持续工作日志](../WORK-LOG.md) |
+| **按任务分类查找** | [分类速查表](QUICK-FIND.md) |
 | **查找当前文件路径与用途** | [完整文件目录](FILE-CATALOG.md) |
 
 | 想了解什么 | 直接打开 |
@@ -28,11 +29,11 @@
 | Android 工程内部结构与测试分类 | [STRUCTURE.md](../development/android/STRUCTURE.md) |
 | 独立开发、分析和测试工具 | [tools/README.md](../tools/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
-| 历史 APK、构建编号和下载查询 | [release/INDEX.md](../release/INDEX.md) |
+| 当前软件版本、APK 归档和实测结论 | [release/INDEX.md](../release/INDEX.md) |
 | 不可变历史源码快照 | [release/source-code/README.md](../release/source-code/README.md) |
-| 仓库目录与管理规则 | [history/docs/REPOSITORY-ORGANIZATION.md](history/docs/REPOSITORY-ORGANIZATION.md) |
+| 仓库目录与管理规则 | [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md) |
 | 当前文件导航 | [完整文件目录](FILE-CATALOG.md) |
-| 配置速查 | [CONFIGURATION-INDEX.md](history/docs/CONFIGURATION-INDEX.md) |
+| 配置速查 | [配置索引](history/docs/CONFIGURATION-INDEX.md) |
 
 ## 目录分类
 
