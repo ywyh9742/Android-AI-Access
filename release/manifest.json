@@ -24,6 +24,133 @@
       "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。"
     },
     {
+      "id": "app-version-0.2.2",
+      "app_version": "0.2.2",
+      "path": "Buildkite Artifact #776",
+      "label": "测试版｜0.2.2 唯一归档 APK",
+      "archive_status": "buildkite-artifact-available; exact-source-tree-verified; device-test-pending",
+      "files": [
+        {
+          "id": "app-0.2.2-build-776-apk",
+          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430",
+          "filename": "app-debug.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_as_reported": "64.5 MB",
+          "sha256": "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 776,
+            "branch": "main",
+            "source_commit": "25576dac3fa333d4cabef6b5189ed5825409004e"
+          },
+          "role": "0.2.2 当前唯一归档 APK 下载入口",
+          "derived_from": "Buildkite build #776",
+          "test_status": "ci-passed; device-test-pending",
+          "archive_status": "buildkite-artifact"
+        }
+      ],
+      "classification": "test",
+      "promotion_status": "awaiting-device-acceptance"
+    },
+    {
+      "id": "app-version-0.2.3",
+      "path": "GitHub Release v0.2.3-test",
+      "label": "测试版｜唯一归档 APK",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "files": [
+        {
+          "id": "app-0.2.3-build-138-apk",
+          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk",
+          "filename": "Android-AI-Access-0.2.3-test.apk",
+          "size_bytes": 67626608,
+          "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
+          "source": {
+            "platform": "GitHub Release",
+            "repository": "ywyh9742/Android-AI-Access",
+            "tag": "v0.2.3-test",
+            "build_number": 138,
+            "branch": "fix/android-theme-resource-linking",
+            "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc"
+          }
+        }
+      ],
+      "app_version": "0.2.3"
+    },
+    {
+      "id": "app-version-0.2.4",
+      "path": "GitHub Release v0.2.4-test",
+      "label": "测试版｜唯一归档 APK",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "files": [
+        {
+          "id": "app-0.2.4-build-166-apk",
+          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.4-test/Android-AI-Access-0.2.4-test.apk",
+          "filename": "Android-AI-Access-0.2.4-test.apk",
+          "size_bytes": 67626608,
+          "sha256": "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb",
+          "source": {
+            "platform": "GitHub Release",
+            "repository": "ywyh9742/Android-AI-Access",
+            "tag": "v0.2.4-test",
+            "build_number": 166,
+            "branch": "fix/android-theme-resource-linking",
+            "source_commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871"
+          }
+        }
+      ],
+      "app_version": "0.2.4"
+    },
+    {
+      "id": "app-version-0.2.5",
+      "path": "GitHub Release v0.2.5-test-build-404",
+      "label": "测试版｜唯一归档 APK",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "files": [
+        {
+          "id": "app-0.2.5-build-404-apk",
+          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-404/Android-AI-Access-0.2.5-test-build-404.apk",
+          "filename": "Android-AI-Access-0.2.5-test-build-404.apk",
+          "size_bytes": 67642988,
+          "sha256": "ff243d2ef7e795263ed409a0f3fde6f283a8ddf15f1128a84fc2ecfae790457d",
+          "source": {
+            "platform": "GitHub Release",
+            "repository": "ywyh9742/Android-AI-Access",
+            "tag": "v0.2.5-test-build-404",
+            "build_number": 404,
+            "branch": "feature/0.2.5-ui-permissions-chat",
+            "source_commit": "8601f5745e76a80d1f2cf882750c617c0c14a091"
+          }
+        }
+      ],
+      "app_version": "0.2.5"
+    },
+    {
+      "id": "app-version-0.2.6",
+      "path": "GitHub Release v0.2.6-test-build-444",
+      "label": "测试版｜唯一归档 APK",
+      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
+      "files": [
+        {
+          "id": "app-0.2.6-build-444-apk",
+          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-444/Android-AI-Access-0.2.6-test-build-444.apk",
+          "filename": "Android-AI-Access-0.2.6-test-build-444.apk",
+          "size_bytes": 67642988,
+          "sha256": "525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a",
+          "source": {
+            "platform": "GitHub Release",
+            "repository": "ywyh9742/Android-AI-Access",
+            "tag": "v0.2.6-test-build-444",
+            "build_number": 444,
+            "branch": "feature/0.2.6-ai-chat-redesign",
+            "source_commit": "046c51816299c6d5bbd8ab7bac60d1242cd6b456"
+          }
+        }
+      ],
+      "app_version": "0.2.6"
+    },
+    {
       "id": "app-version-0.2.7",
       "app_version": "0.2.7",
       "path": "release/source-code/test-version/0.2.7/",
@@ -122,37 +249,6 @@
       "test_status": "ci-passed; emulator-and-device-pending"
     },
     {
-      "id": "app-version-0.2.2",
-      "app_version": "0.2.2",
-      "path": "Buildkite Artifact #776",
-      "label": "测试版｜0.2.2 唯一归档 APK",
-      "archive_status": "buildkite-artifact-available; exact-source-tree-verified; device-test-pending",
-      "files": [
-        {
-          "id": "app-0.2.2-build-776-apk",
-          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430",
-          "filename": "app-debug.apk",
-          "extension": ".apk",
-          "media_type": "application/vnd.android.package-archive",
-          "size_as_reported": "64.5 MB",
-          "sha256": "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7",
-          "source": {
-            "platform": "Buildkite",
-            "pipeline": "android-ai-access",
-            "build_number": 776,
-            "branch": "main",
-            "source_commit": "25576dac3fa333d4cabef6b5189ed5825409004e"
-          },
-          "role": "0.2.2 当前唯一归档 APK 下载入口",
-          "derived_from": "Buildkite build #776",
-          "test_status": "ci-passed; device-test-pending",
-          "archive_status": "buildkite-artifact"
-        }
-      ],
-      "classification": "test",
-      "promotion_status": "awaiting-device-acceptance"
-    },
-    {
       "id": "app-version-0.2.10",
       "app_version": "0.2.10",
       "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
@@ -193,100 +289,32 @@
       "test_status": "ci-passed; device-ui-test-failed"
     },
     {
-      "id": "app-version-0.2.3",
-      "path": "GitHub Release v0.2.3-test",
-      "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
-      "files": [
-        {
-          "id": "app-0.2.3-build-138-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk",
-          "filename": "Android-AI-Access-0.2.3-test.apk",
-          "size_bytes": 67626608,
-          "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
-          "source": {
-            "platform": "GitHub Release",
-            "repository": "ywyh9742/Android-AI-Access",
-            "tag": "v0.2.3-test",
-            "build_number": 138,
-            "branch": "fix/android-theme-resource-linking",
-            "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc"
-          }
-        }
-      ],
-      "app_version": "0.2.3"
+      "id": "app-version-0.2.11",
+      "app_version": "0.2.11",
+      "label": "历史测试版本｜APK 尚未核实",
+      "archive_status": "source-verified-apk-pending",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "source_branch": "test/0.2.11-test-build-001",
+        "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
+        "version_code": 7,
+        "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
+      }
     },
     {
-      "id": "app-version-0.2.4",
-      "path": "GitHub Release v0.2.4-test",
-      "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
-      "files": [
-        {
-          "id": "app-0.2.4-build-166-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.4-test/Android-AI-Access-0.2.4-test.apk",
-          "filename": "Android-AI-Access-0.2.4-test.apk",
-          "size_bytes": 67626608,
-          "sha256": "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb",
-          "source": {
-            "platform": "GitHub Release",
-            "repository": "ywyh9742/Android-AI-Access",
-            "tag": "v0.2.4-test",
-            "build_number": 166,
-            "branch": "fix/android-theme-resource-linking",
-            "source_commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871"
-          }
-        }
-      ],
-      "app_version": "0.2.4"
-    },
-    {
-      "id": "app-version-0.2.5",
-      "path": "GitHub Release v0.2.5-test-build-404",
-      "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
-      "files": [
-        {
-          "id": "app-0.2.5-build-404-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-404/Android-AI-Access-0.2.5-test-build-404.apk",
-          "filename": "Android-AI-Access-0.2.5-test-build-404.apk",
-          "size_bytes": 67642988,
-          "sha256": "ff243d2ef7e795263ed409a0f3fde6f283a8ddf15f1128a84fc2ecfae790457d",
-          "source": {
-            "platform": "GitHub Release",
-            "repository": "ywyh9742/Android-AI-Access",
-            "tag": "v0.2.5-test-build-404",
-            "build_number": 404,
-            "branch": "feature/0.2.5-ui-permissions-chat",
-            "source_commit": "8601f5745e76a80d1f2cf882750c617c0c14a091"
-          }
-        }
-      ],
-      "app_version": "0.2.5"
-    },
-    {
-      "id": "app-version-0.2.6",
-      "path": "GitHub Release v0.2.6-test-build-444",
-      "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; device-validation-pending",
-      "files": [
-        {
-          "id": "app-0.2.6-build-444-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-444/Android-AI-Access-0.2.6-test-build-444.apk",
-          "filename": "Android-AI-Access-0.2.6-test-build-444.apk",
-          "size_bytes": 67642988,
-          "sha256": "525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a",
-          "source": {
-            "platform": "GitHub Release",
-            "repository": "ywyh9742/Android-AI-Access",
-            "tag": "v0.2.6-test-build-444",
-            "build_number": 444,
-            "branch": "feature/0.2.6-ai-chat-redesign",
-            "source_commit": "046c51816299c6d5bbd8ab7bac60d1242cd6b456"
-          }
-        }
-      ],
-      "app_version": "0.2.6"
+      "id": "app-version-0.2.12",
+      "app_version": "0.2.12",
+      "label": "历史测试版本｜APK 尚未核实",
+      "archive_status": "source-verified-apk-pending",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "source_branch": "test/0.2.12-test-build-001",
+        "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
+        "version_code": 8,
+        "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
+      }
     }
   ],
   "global_rules": {
@@ -474,10 +502,10 @@
   "verification_summary": {
     "scope": "software-version-ledger",
     "versions_reviewed": 12,
-    "version_groups": 10,
+    "version_groups": 12,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "Only version-level gaps remain: 0.2.1 APK binary identity, 0.2.9 APK mirror, 0.2.11 and 0.2.12 APK identity/availability."
+    "unresolved": "Only software-version gaps remain: 0.2.1 APK binary identity, 0.2.9 APK mirror, 0.2.11 and 0.2.12 APK identity/availability."
   },
   "source_archives": [
     {
@@ -536,9 +564,26 @@
       "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
       "source_branch": "test/0.2.9-test-build-001",
       "snapshot_policy": "no-duplicate-source-snapshot"
+    },
+    {
+      "id": "app-version-0.2.10-source-reference",
+      "app_version": "0.2.10",
+      "source_commit": "c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780",
+      "android_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be"
+    },
+    {
+      "id": "app-version-0.2.11-source-reference",
+      "app_version": "0.2.11",
+      "source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
+      "source_branch": "test/0.2.11-test-build-001"
+    },
+    {
+      "id": "app-version-0.2.12-source-reference",
+      "app_version": "0.2.12",
+      "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
+      "source_branch": "test/0.2.12-test-build-001"
     }
   ],
-  "historical_build_records": [],
   "version_classification": [
     {
       "app_version": "0.2.1",
