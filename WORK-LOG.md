@@ -1,9 +1,5 @@
 
 
-- **2026-12-24｜补齐 Build #14 包内版本的源码侧证据** — 从已归档的 100 文件精确源码快照读取 Gradle 与 Manifest：versionName `0.2.1`、versionCode `3`、Launcher `FaarControlCenterActivity`；与 APK-Test-Warning 原始模拟器启动记录中的组件一致。更新 `release/INDEX.md` 与 `release/manifest.json`。注意这些值来自构建源码，尚未对 APK 二进制独立读取验证。
-
-- **2026-12-24｜继续整理版本台账与历史日志** — 将 `release/INDEX.md` 按 Build 编号重新排序，明确 Build #14 对应源码侧版本 0.2.1；在 `release/manifest.json` 补入 Build #14 辅助仓库 APK 的精确历史位置、Git blob SHA、字节数、源码侧版本身份和模拟器崩溃证据，并明确 Git blob SHA 不等于 APK SHA-256。将根目录 `WORK-LOG.md` 压缩为最近 20 条，较早记录原文迁入 `index/history/work-logs/WORK-LOG-2026.md`。验证：manifest JSON 解析通过；归档与保留条数复核；未改 Android 运行代码、未删除 APK/源码/历史 Release、未触发构建或测试。索引提交：`24be825a638f33ae53b28e60d4a86531a38b0092`；manifest 提交：`b1f25bcf4385c06630a577efa9dfe512a4307fb0`。
-
 - **2026-12-24｜精简发行索引重复内容** — 将三条版本路线（测试 `0.2.x`、正式 `0.x.0`、实际发行 `x.0.0`）集中写入 `release/INDEX.md`，删除重复的 Build 分类/安装包/源码清单段落，保留 #18 CI 细节、#21 UI 待办及各版本专属追溯记录；增加 Build #14 辅助仓库 APK 原始文件直链。将 `release/README.md` 改为简短入口，不再复制 0.2.3–0.2.6 版本表。验证：索引主表按 Build 编号排序；相关专属记录保留；未删除任何 APK、源码或历史 Release，未改 Android 运行代码、未触发构建。索引提交：`2c6c8bb5c7ad5fca78ce0eaa9d207a0b8050937c`、`697517a2ef2e3e4fa42c7c06f31137e8136bff8b`；README 提交：`03bccf0ecc5f34201c0b66b5606844ecbea6b151`。
 
 - **2026-12-24｜按软件版本清理独立构建档案** — 清理无明确软件版本归属的待核验构建记录，以及与 0.2.2 同一源码树重复的旧构建记录；保留 0.2.2 唯一 APK/源码入口、0.2.10 版本记录及必要来源字段。同步版本索引与机器清单；未删除 APK、源码快照或既有 GitHub Releases，未触发 Android 构建/测试。
@@ -41,3 +37,6 @@
 - **2026-12-24｜恢复并归档历史 APK 0.2.9、0.2.10** — Buildkite #1090 Passed（40 秒）；ARM64 恢复步骤成功完成。将 Buildkite #679 的 0.2.9 APK（67,610,240 bytes，SHA-256 `8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669`）与 #790 的 0.2.10 APK（67,610,244 bytes，SHA-256 `cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5`）及各自 `.sha256` 校验文件写入 `insurance/`。恢复脚本按预存摘要执行校验；GitHub main 目录已回读确认四个文件存在且大小正确。更新 `release/INDEX.md`、`release/manifest.json`、`index/FILE-CATALOG.md`。未修改 Android 源码；未执行新的模拟器或实机测试；0.2.10 原有 UI 实测问题不变。
 
 - **2026-12-24｜统一版本归档存储位置要求** — 按用户澄清，归档必须实际位于 `ywyh9742/Android-AI-Access` 仓库 Git 文件树中；仅有 GitHub Release 资产、Buildkite/GitHub Actions Artifact、其他仓库文件或外链不算完成。要求每个版本的唯一 APK、SHA-256、对应完整源码快照和测试记录均可从本仓库直接取得；缺项标记“仓库内归档未完成”。同步 `AI-START-HERE.md` 与 `release/INDEX.md`。本次只修订规则，尚未迁移历史二进制；历史版本归档差异仍待按版本逐项补齐，未声称全部完成。提交：规则入口 fff33649d8f3e553cf906af41f13fe6119c7f591；版本索引 536553e72869914904709433ed270e8065ca2576。
+
+
+- **2026-12-24｜补齐历史版本源码快照并准备 APK 全量镜像** — 将 0.2.2–0.2.6、0.2.9、0.2.10 的精确 Android Git tree（共 7 个版本、718 个文件）写入 `release/source-code/test-version/<version>/development/android/`；核对 0.2.1–0.2.10 十个版本的源码快照路径均存在，tree SHA 与对应来源 commit 一致。更新 0.2.9/0.2.10 测试记录，纠正已归档 APK/源码状态；更新 manifest、版本索引与文件目录。扩展 `tools/archive-recovery/run-buildkite-recovery.sh`，准备从历史来源取回 0.2.1–0.2.8 APK，校验后写入本仓库 `insurance/`；恢复步骤超时提高至 60 分钟，新增恢复说明。修正入口文档中的换行格式。**本次尚未实际执行 APK 全量下载/镜像**；0.2.1 APK 仍标记为历史候选、内部版本身份待核验；0.2.2–0.2.8 APK 镜像待 Buildkite 恢复任务成功。源码快照提交 `cab65964287755f12617e1e91c63da1d90d2c0bf`；恢复脚本 `97031bea1aebf9dd81bef0a1e52e289fb9e5421b`；Pipeline `3e68afcecf510a38d383d79d38456a5d6945c232`；manifest `7d0cba5012566c5aef2f711586338d04a07ccad1`；版本索引 `e3a7d71dfbae3081b276da7a92fc29eb1cfe06d6`；恢复说明 `496ba1c94198695925af6823173d6765b1ea92bc`；文件目录 `26a018b4f98ccc7156610f5aadc4d039c29b30cc`。
