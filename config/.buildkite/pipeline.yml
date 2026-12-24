@@ -18,11 +18,12 @@ steps:
     if: build.env("RECOVER_HISTORICAL_APKS") != "1"
     agents:
       queue: "linux-arm64-small"
-    timeout_in_minutes: 45
+    timeout_in_minutes: 30
     command: |
       set -euo pipefail
       IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
       IMAGE_TAR="/tmp/android-ai-access-ci-${BUILDKITE_BUILD_ID}.tar"
+      GRADLE_CACHE_VOLUME="android-ai-access-gradle-cache"
 
       upload_artifact_with_retry() {
         local path="$$1"
@@ -78,14 +79,14 @@ steps:
       }
       trap archive_outputs EXIT
 
-      # The ARM64 hosted agent runs the x86_64 Android toolchain through QEMU/binfmt.
-      # AGP 8.10.1 currently resolves Linux x86_64 AAPT2; native ARM64 execution fails.
+      # Register AMD64 binfmt on the Docker host. The Android container and JVM
+      # remain native ARM64; only AGP's x86_64 AAPT2 executable uses QEMU.
       docker run --privileged --rm tonistiigi/binfmt --install amd64
 
-      # Export a Docker image archive from the remote Buildx builder to this agent.
-      # Then explicitly import it into the agent Docker daemon before running it.
+      # Build an ARM64 image so Gradle/JVM/Python execute natively.
+      # Export/import explicitly because the hosted Buildx builder is remote.
       docker buildx build \
-        --platform linux/amd64 \
+        --platform linux/arm64 \
         --file config/.buildkite/Dockerfile.android \
         --tag "$$IMAGE" \
         --output "type=docker,dest=$$IMAGE_TAR" \
@@ -95,10 +96,11 @@ steps:
       docker load --input "$$IMAGE_TAR"
       docker image inspect "$$IMAGE" >/dev/null
 
-      # The host is ARM64; explicitly select the AMD64 image so QEMU handles x86_64 AAPT2.
-      # The source trees are already copied into the image by Dockerfile.android.
-      # Do not bind-mount the agent checkout: the Docker daemon is remote.
-      docker run --platform linux/amd64 --rm \
+      # Run the ARM64 image natively. binfmt/QEMU is used only when the
+      # Android Gradle Plugin launches its x86_64 AAPT2 binary.
+      # Persist Gradle distributions/dependencies in a daemon-side named volume.
+      docker run --platform linux/arm64 --rm \
+        --mount "type=volume,source=$GRADLE_CACHE_VOLUME,target=/root/.gradle" \
         --workdir /work \
         "$$IMAGE" \
         bash -lc '
@@ -106,5 +108,7 @@ steps:
           (cd tools/android-analysis/androguard-mcp-bridge && python3 -m unittest -v test_server)
           cd development/android
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+          echo "Native build architecture: $(uname -m)"
+          java -version
+          ./gradlew --no-daemon --build-cache --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
         '

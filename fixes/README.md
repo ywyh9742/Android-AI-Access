@@ -16,7 +16,7 @@
 ## 0.0.11
 
 - [Buildkite #1220 Pipeline 修复记录](0.0.11_BUILDKITE-1220-PIPELINE-FIX.md) — Docker shell 续行与 ARM64 架构不匹配导致的 CI 启动失败。
-- [Buildkite #1227 AAPT2 架构修复记录](0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md) — ARM64 容器运行 x86_64 AAPT2 的兼容问题，以及 #1228/#1239 镜像交付、#1240 容器平台选择、#1242 远程 Docker 工作区挂载问题的连续修正。
+- [Buildkite #1227 AAPT2 架构修复记录](0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md) — ARM64 上 AAPT2 架构兼容、远程 Docker 工作区问题，以及 #1244 后改为原生 ARM64 容器、仅让 AAPT2 使用 QEMU 的优化记录。
 
 ## 记录规则
 
