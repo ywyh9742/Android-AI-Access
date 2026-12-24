@@ -5,6 +5,7 @@ import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,6 +44,14 @@ class FaarHomeActivityUiTest {
             }
         }
         return false
+    }
+
+    @Test
+    fun launcherResolvesToTheSingleUnifiedHomeActivity() {
+        val context = RuntimeEnvironment.getApplication()
+        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        assertTrue("The app must expose a launcher intent", launchIntent != null)
+        assertEquals(FaarHomeActivity::class.java.name, launchIntent?.component?.className)
     }
 
     @Test
