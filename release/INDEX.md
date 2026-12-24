@@ -12,7 +12,7 @@
 
 ## 版本总表
 
-| 软件版本 | APK / 唯一下载入口 | 对应源码 | 自动化 / 验收状态 |
+| 软件版本 | APK / 唯一下载入口 | 对应源码 | 实测记录 / 自动化状态 |
 |---|---|---|---|
 | **0.2.1**（历史测试版本） | [历史 APK 候选链接](https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/06fdfacca69b537311e00656f6bc5797ca7c5296/apks/build-014-app-debug.apk)；67,610,240 bytes，Git blob SHA `fac69d3db2e66b161bf3410583a8c01c778f0562`；尚未镜像到本仓库，APK 二进制内部版本尚未独立读取 | [版本源码快照](source-code/test-version/0.2.1/README.md)，来源 commit `91086cbaa0dbc66c9d3554119e405058fc47f35e`；源码 Gradle 声明 versionName `0.2.1` / versionCode `3` | 已实测；历史模拟器安装后在法律页启动阶段崩溃，logcat 为 `IllegalArgumentException: needs >= 2 number of colors`（GradientDrawable）。APK 二进制身份仍待独立核验。 |
 | **0.2.2** | [唯一 APK 下载入口](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430)；页面记录 SHA-256 `cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7` | [精确源码 commit](https://github.com/ywyh9742/Android-AI-Access/tree/25576dac3fa333d4cabef6b5189ed5825409004e/development/android)，versionCode `4` | 已有历史测试记录；CI 通过。该历史包启动入口仍指向旧控制中心，不是后续 UI 修复包。 |
