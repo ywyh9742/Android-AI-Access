@@ -58,3 +58,4 @@
 
 
 - **2026-12-24｜修复 Buildkite #1243 仍残留的远程工作区挂载** — #1243 的 Dockerfile 已成功把 Android 工程和 Python bridge 复制进镜像，镜像内文件检查、Buildx TAR 导出、docker load、image inspect、AMD64 容器启动均成功；但实际 pipeline 仍给 docker run 传入 `--volume "$PWD:/work"`。远程 Docker daemon 在自身主机解析 agent 本地路径，该挂载覆盖镜像内已有的 `/work`，导致 Python 测试目录再次不可见。移除该挂载，直接使用镜像内 `/work`；同步更新构建说明和 #1227 专题记录。#1243 未启动 Python/Gradle/Lint/APK，Artifacts 0；本次修复提交后只触发一次 CI 验证。
+- **2026-12-24｜修复 0.0.11 CI 缓存卷变量展开错误** — #1245 在约 1 分钟内完成 binfmt 注册、ARM64 镜像构建与导入；启动容器前因 Buildkite YAML 将单美元变量 `$GRADLE_CACHE_VOLUME` 当作环境插值，渲染成空值，Docker 报 `invalid value for 'source': value is empty`。Python 与 Gradle 均未启动，无 APK。将其改为 Buildkite 转义形式 `$GRADLE_CACHE_VOLUME`，并同步构建说明与专题修复记录。下一轮验证变量展开及完整测试流程；未在本地执行 Docker/QEMU。

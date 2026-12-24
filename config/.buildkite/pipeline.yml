@@ -100,7 +100,7 @@ steps:
       # Android Gradle Plugin launches its x86_64 AAPT2 binary.
       # Persist Gradle distributions/dependencies in a daemon-side named volume.
       docker run --platform linux/arm64 --rm \
-        --mount "type=volume,source=$GRADLE_CACHE_VOLUME,target=/root/.gradle" \
+        --mount "type=volume,source=$$GRADLE_CACHE_VOLUME,target=/root/.gradle" \
         --workdir /work \
         "$$IMAGE" \
         bash -lc '
