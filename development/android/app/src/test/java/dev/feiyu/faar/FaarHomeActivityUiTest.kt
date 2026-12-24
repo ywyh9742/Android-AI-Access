@@ -117,6 +117,7 @@ class FaarHomeActivityUiTest {
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "原生能力中心"))
         assertTrue(containsText(root, "实时屏幕会话"))
+        assertTrue(containsText(root, "本机接口与配对状态"))
         assertTrue(containsText(root, "BLE 探索器"))
         assertTrue(containsText(root, "无障碍服务"))
         activity.finish()
