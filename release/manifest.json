@@ -9,8 +9,8 @@
       "id": "app-version-0.2.1",
       "app_version": "0.2.1",
       "path": "release/source-code/test-version/0.2.1/",
-      "label": "历史测试版本｜源码已归档，APK 二进制身份待核验",
-      "archive_status": "source-snapshot-in-repository; candidate-apk-mirror-pending; apk-binary-version-identity-pending",
+      "label": "历史测试版本｜候选 APK 与源码已入库，APK 二进制身份待核验",
+      "archive_status": "candidate-apk-and-source-snapshot-in-repository; binary-version-identity-pending",
       "classification": "test",
       "promotion_status": "not-promoted",
       "source": {
@@ -21,13 +21,13 @@
         "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity",
         "android_tree_sha": "3e33960a51281ebb451060f9f75c7d23d3e6d8e8"
       },
-      "test_status": "emulator-installed-then-crashed; physical-device-record-exists",
-      "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。",
+      "test_status": "emulator-installed-then-crashed; physical-device-record-exists; apk-binary-version-identity-pending",
+      "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。 候选 APK 已镜像至本仓库 insurance/，SHA-256 已校验；APK 内 versionName/versionCode 尚未独立读取。",
       "files": [
         {
           "id": "app-0.2.1-apk-candidate",
-          "path": "https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/06fdfacca69b537311e00656f6bc5797ca7c5296/apks/build-014-app-debug.apk",
-          "filename": "app-debug.apk",
+          "path": "insurance/Android-AI-Access-0.2.1-test.apk",
+          "filename": "Android-AI-Access-0.2.1-test.apk",
           "size_bytes": 67610240,
           "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
           "source": {
@@ -36,25 +36,32 @@
             "historical_commit": "06fdfacca69b537311e00656f6bc5797ca7c5296",
             "build_number": 14
           },
-          "role": "0.2.1 候选 APK；源码侧版本匹配，APK 二进制身份待独立核验",
+          "role": "候选 APK；已进入本仓库，APK 二进制内部版本身份仍待独立核验",
           "test_status": "emulator-installed-then-crashed; apk-version-binary-pending",
           "repository_target_path": "insurance/Android-AI-Access-0.2.1-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "candidate-in-main; binary-version-identity-pending",
+          "source_path": "https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/06fdfacca69b537311e00656f6bc5797ca7c5296/apks/build-014-app-debug.apk",
+          "sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.1-test.sha256"
         }
       ],
-      "source_snapshot_path": "release/source-code/test-version/0.2.1/"
+      "source_snapshot_path": "release/source-code/test-version/0.2.1/",
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.1-test.apk",
+      "sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.1-test.sha256"
     },
     {
       "id": "app-version-0.2.2",
       "app_version": "0.2.2",
       "path": "Canonical APK Artifact for software version 0.2.2",
       "label": "测试版｜0.2.2 唯一归档 APK",
-      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
+      "archive_status": "apk-and-source-snapshot-in-repository",
       "files": [
         {
           "id": "app-0.2.2-apk",
-          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430",
-          "filename": "app-debug.apk",
+          "path": "insurance/Android-AI-Access-0.2.2-test.apk",
+          "filename": "Android-AI-Access-0.2.2-test.apk",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
           "size_as_reported": "64.5 MB",
@@ -71,7 +78,9 @@
           "test_status": "ci-passed; device-test-pending",
           "archive_status": "buildkite-artifact",
           "repository_target_path": "insurance/Android-AI-Access-0.2.2-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "verified-in-main",
+          "source_path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/776/jobs/01a2a494-4abf-44c7-912a-11c4d23efbff/artifacts/01a2a497-93e3-4ad8-81e1-f9bb99c96430",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.2-test.sha256"
         }
       ],
       "classification": "test",
@@ -82,17 +91,21 @@
       "source": {
         "android_tree_sha": "a27117aa9af00ccc44f35b40311b0e5c30e415df",
         "android_file_count": 102
-      }
+      },
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.2-test.apk",
+      "sha256": "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.2-test.sha256"
     },
     {
       "id": "app-version-0.2.3",
       "path": "GitHub Release v0.2.3-test",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
+      "archive_status": "apk-and-source-snapshot-in-repository",
       "files": [
         {
           "id": "app-0.2.3-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk",
+          "path": "insurance/Android-AI-Access-0.2.3-test.apk",
           "filename": "Android-AI-Access-0.2.3-test.apk",
           "size_bytes": 67626608,
           "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
@@ -105,7 +118,9 @@
             "source_commit": "d68e84831906c5933dd006dfeea279b74e01bfcc"
           },
           "repository_target_path": "insurance/Android-AI-Access-0.2.3-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "verified-in-main",
+          "source_path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.3-test.sha256"
         }
       ],
       "app_version": "0.2.3",
@@ -116,17 +131,21 @@
       "source": {
         "android_tree_sha": "24066ffe4692faca5323434811ca5fb4318e41c0",
         "android_file_count": 103
-      }
+      },
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.3-test.apk",
+      "sha256": "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.3-test.sha256"
     },
     {
       "id": "app-version-0.2.4",
       "path": "GitHub Release v0.2.4-test",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
+      "archive_status": "apk-and-source-snapshot-in-repository",
       "files": [
         {
           "id": "app-0.2.4-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.4-test/Android-AI-Access-0.2.4-test.apk",
+          "path": "insurance/Android-AI-Access-0.2.4-test.apk",
           "filename": "Android-AI-Access-0.2.4-test.apk",
           "size_bytes": 67626608,
           "sha256": "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb",
@@ -139,7 +158,9 @@
             "source_commit": "95fa63a2a6db388863eeb273d6f53fcaf5c08871"
           },
           "repository_target_path": "insurance/Android-AI-Access-0.2.4-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "verified-in-main",
+          "source_path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.4-test/Android-AI-Access-0.2.4-test.apk",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.4-test.sha256"
         }
       ],
       "app_version": "0.2.4",
@@ -150,18 +171,22 @@
       "source": {
         "android_tree_sha": "8d18bff1d4ad3e309a7c1237a04018869fe3d396",
         "android_file_count": 103
-      }
+      },
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.4-test.apk",
+      "sha256": "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.4-test.sha256"
     },
     {
       "id": "app-version-0.2.5",
       "path": "GitHub Release v0.2.5-test-build-404",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
+      "archive_status": "apk-and-source-snapshot-in-repository",
       "files": [
         {
           "id": "app-0.2.5-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-404/Android-AI-Access-0.2.5-test-build-404.apk",
-          "filename": "Android-AI-Access-0.2.5-test-build-404.apk",
+          "path": "insurance/Android-AI-Access-0.2.5-test.apk",
+          "filename": "Android-AI-Access-0.2.5-test.apk",
           "size_bytes": 67642988,
           "sha256": "ff243d2ef7e795263ed409a0f3fde6f283a8ddf15f1128a84fc2ecfae790457d",
           "source": {
@@ -173,7 +198,9 @@
             "source_commit": "8601f5745e76a80d1f2cf882750c617c0c14a091"
           },
           "repository_target_path": "insurance/Android-AI-Access-0.2.5-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "verified-in-main",
+          "source_path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.5-test-build-404/Android-AI-Access-0.2.5-test-build-404.apk",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.5-test.sha256"
         }
       ],
       "app_version": "0.2.5",
@@ -184,18 +211,22 @@
       "source": {
         "android_tree_sha": "4e784ce0208e6756a64deb36a4b7e3b163d042e9",
         "android_file_count": 103
-      }
+      },
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.5-test.apk",
+      "sha256": "ff243d2ef7e795263ed409a0f3fde6f283a8ddf15f1128a84fc2ecfae790457d",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.5-test.sha256"
     },
     {
       "id": "app-version-0.2.6",
       "path": "GitHub Release v0.2.6-test-build-444",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
+      "archive_status": "apk-and-source-snapshot-in-repository",
       "files": [
         {
           "id": "app-0.2.6-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-444/Android-AI-Access-0.2.6-test-build-444.apk",
-          "filename": "Android-AI-Access-0.2.6-test-build-444.apk",
+          "path": "insurance/Android-AI-Access-0.2.6-test.apk",
+          "filename": "Android-AI-Access-0.2.6-test.apk",
           "size_bytes": 67642988,
           "sha256": "525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a",
           "source": {
@@ -207,7 +238,9 @@
             "source_commit": "046c51816299c6d5bbd8ab7bac60d1242cd6b456"
           },
           "repository_target_path": "insurance/Android-AI-Access-0.2.6-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "verified-in-main",
+          "source_path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.6-test-build-444/Android-AI-Access-0.2.6-test-build-444.apk",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.6-test.sha256"
         }
       ],
       "app_version": "0.2.6",
@@ -218,19 +251,23 @@
       "source": {
         "android_tree_sha": "021e8196a706eb13fc3bdf02a6938713728c0740",
         "android_file_count": 103
-      }
+      },
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.6-test.apk",
+      "sha256": "525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.6-test.sha256"
     },
     {
       "id": "app-version-0.2.7",
       "app_version": "0.2.7",
       "path": "Canonical GitHub Release asset for software version 0.2.7",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
+      "archive_status": "apk-and-source-snapshot-in-repository",
       "files": [
         {
           "id": "app-0.2.7-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk",
-          "filename": "Android-AI-Access-0.2.7-test-build-627.apk",
+          "path": "insurance/Android-AI-Access-0.2.7-test.apk",
+          "filename": "Android-AI-Access-0.2.7-test.apk",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
           "size_bytes": 67708528,
@@ -247,7 +284,9 @@
           "test_status": "device-issues-recorded",
           "archive_status": "canonical-release-asset",
           "repository_target_path": "insurance/Android-AI-Access-0.2.7-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "verified-in-main",
+          "source_path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.7-test-build-627/Android-AI-Access-0.2.7-test-build-627.apk",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.7-test.sha256"
         }
       ],
       "classification": "test",
@@ -258,19 +297,23 @@
       "source": {
         "android_tree_sha": "9802a136a0b7727f6aa4aa11be3f71cacb2795ba",
         "android_file_count": 104
-      }
+      },
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.7-test.apk",
+      "sha256": "c61aaa19b48585e49b82f83684cd42573953dd105d84515b196fe71829ecc156",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.7-test.sha256"
     },
     {
       "id": "app-version-0.2.8",
       "app_version": "0.2.8",
       "path": "Canonical GitHub Release asset for software version 0.2.8",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "source-snapshot-in-repository; apk-mirror-pending",
+      "archive_status": "apk-and-source-snapshot-in-repository",
       "files": [
         {
           "id": "app-0.2.8-apk",
-          "path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk",
-          "filename": "Android-AI-Access-0.2.8-test-build-644.apk",
+          "path": "insurance/Android-AI-Access-0.2.8-test.apk",
+          "filename": "Android-AI-Access-0.2.8-test.apk",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
           "size_bytes": 67724908,
@@ -287,7 +330,9 @@
           "test_status": "pending-device-acceptance",
           "archive_status": "canonical-release-asset",
           "repository_target_path": "insurance/Android-AI-Access-0.2.8-test.apk",
-          "repository_archive_status": "pending"
+          "repository_archive_status": "verified-in-main",
+          "source_path": "https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.8-test-build-644/Android-AI-Access-0.2.8-test-build-644.apk",
+          "sha256_sidecar": "insurance/Android-AI-Access-0.2.8-test.sha256"
         }
       ],
       "classification": "test",
@@ -304,7 +349,11 @@
       "source": {
         "android_tree_sha": "cfee1275f0477e72f855e205c63728dd0fca9c72",
         "android_file_count": 104
-      }
+      },
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.2.8-test.apk",
+      "sha256": "09f96c70232ffeca8a1f40965b0be069d4b7634bc7b4ed417dfb383c8f73d71b",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.8-test.sha256"
     },
     {
       "id": "app-version-0.2.9",
@@ -744,5 +793,11 @@
     },
     "historical_note": "Existing historical APKs retain their embedded 0.2.x versionName values; do not rename or rewrite historical binary identity. New test sequence uses 0.0.x."
   },
-  "unconfirmed_version_candidates": []
+  "unconfirmed_version_candidates": [],
+  "archive_verification": {
+    "verified_commit": "57f4b208e373c01069910e5a1b8040419461409e",
+    "buildkite_build": 1133,
+    "result": "10 APK files and 10 SHA-256 sidecars present in main Git tree; historical APKs 0.2.1–0.2.8 SHA-256 verified during recovery; 0.2.9–0.2.10 previously verified.",
+    "verified_at": "2026-12-24"
+  }
 }
