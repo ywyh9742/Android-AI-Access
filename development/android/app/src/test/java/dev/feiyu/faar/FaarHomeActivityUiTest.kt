@@ -63,12 +63,7 @@ class FaarHomeActivityUiTest {
         }
         assertTrue("Legacy duplicate home tab should not remain", !containsText(root, "首页"))
         assertTrue("Legacy connection tab should not remain", !containsText(root, "连接"))
-        listOf(
-            "实时会话", "原生能力中心", "AI 能力中心", "AI 能力目录",
-            "多 AI 协作实验", "权限与授权", "AI 活动记录", "外部工具服务", "偏好设置"
-        ).forEach {
-            assertTrue("Secondary workspace is no longer reachable: $it", containsText(root, it))
-        }
+        assertTrue("Lobby collaboration workspace must remain reachable", containsText(root, "多 AI 协作"))
         activity.finish()
     }
 
@@ -79,6 +74,27 @@ class FaarHomeActivityUiTest {
         assertTrue(containsText(root, "FAAR 运行总开关"))
         assertTrue(containsText(root, "启用 FAAR 运行总开关"))
         assertTrue(containsDescription(root, "FAAR 运行总开关"))
+        activity.finish()
+    }
+
+    @Test
+    fun nativeWorkspaceExposesScreenSessionAccessibilityAndBleExplorer() {
+        val activity = launch("native")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "原生能力中心"))
+        assertTrue(containsText(root, "实时屏幕会话"))
+        assertTrue(containsText(root, "BLE 探索器"))
+        assertTrue(containsText(root, "无障碍服务"))
+        activity.finish()
+    }
+
+    @Test
+    fun settingsWorkspaceExposesPermissionsMcpAndAuditWorkspaces() {
+        val activity = launch("settings")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "权限与授权"))
+        assertTrue(containsText(root, "MCP 外部工具"))
+        assertTrue(containsText(root, "AI 活动记录"))
         activity.finish()
     }
 
