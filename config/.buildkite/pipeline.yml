@@ -80,11 +80,13 @@ steps:
       # AGP 8.10.1 currently resolves Linux x86_64 AAPT2; native ARM64 execution fails.
       docker run --privileged --rm tonistiigi/binfmt --install amd64
 
-      docker buildx build \
+      # Use the agent Docker daemon directly. The hosted remote Buildx builder
+      # exported an OCI image but did not load the requested tag into this daemon.
+      docker build \
         --platform linux/amd64 \
         --file config/.buildkite/Dockerfile.android \
         --tag "$$IMAGE" \
-        --load .
+        .
 
       docker run --rm \
         --volume "$$PWD:/work" \
