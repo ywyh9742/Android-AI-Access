@@ -24,7 +24,7 @@ The first invocation may download the pinned Gradle 8.11.1 distribution and veri
 
 ## Build configuration
 
-The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`. The hosted agent queue is ARM64, but Android Gradle Plugin 8.10.1 resolves the Linux x86_64 AAPT2 executable. The pipeline installs QEMU/binfmt AMD64 emulation and builds/runs an x86_64 Linux container on the ARM64 agent so AAPT2 executes with a matching userspace architecture; this does not request a separate Buildkite AMD64 hosted agent.
+The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`. The hosted agent queue is ARM64, but Android Gradle Plugin 8.10.1 resolves the Linux x86_64 AAPT2 executable. The pipeline installs QEMU/binfmt AMD64 emulation, then uses the agent Docker daemon's `docker build --platform linux/amd64` and `docker run` directly. Do not use the hosted remote Buildx builder here: Buildkite #1228 showed that its `--load` path exported an OCI image but did not make the tagged image available to the agent Docker daemon. This avoids requesting a separate Buildkite AMD64 hosted agent.
 
 The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
