@@ -236,28 +236,27 @@ class FaarHomeActivity : Activity() {
    orientation=LinearLayout.HORIZONTAL
    gravity=Gravity.CENTER_VERTICAL
   }
-  val sendDraft=android.widget.Button(this).apply {
-   text="发送"
-   isAllCaps=false
-   minHeight=dp(46)
-   setTextColor(FaarAppearance.contentColorFor(blue))
-   background=rounded(blue,12)
-   setOnClickListener {
-    val message=draft.text.toString().trim()
-    if(message.isBlank()) {
-     Toast.makeText(this@FaarHomeActivity,"先输入一条消息。",Toast.LENGTH_SHORT).show()
-    } else if(isEnabled) {
-     isEnabled=false
-     val autoSend=AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)
-     try {
-      startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
-       .putExtra("draft_prompt",message).putExtra("auto_send",autoSend))
-     } catch(error:Exception) {
-      isEnabled=true
-      Toast.makeText(this@FaarHomeActivity,
-       "无法打开聊天页面：${error.message ?: error.javaClass.simpleName}",
-       Toast.LENGTH_LONG).show()
-     }
+  val sendDraft=android.widget.Button(this)
+  sendDraft.text="发送"
+  sendDraft.isAllCaps=false
+  sendDraft.minHeight=dp(46)
+  sendDraft.setTextColor(FaarAppearance.contentColorFor(blue))
+  sendDraft.background=rounded(blue,12)
+  sendDraft.setOnClickListener {
+   val message=draft.text.toString().trim()
+   if(message.isBlank()) {
+    Toast.makeText(this@FaarHomeActivity,"先输入一条消息。",Toast.LENGTH_SHORT).show()
+   } else if(sendDraft.isEnabled) {
+    sendDraft.isEnabled=false
+    val autoSend=AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)
+    try {
+     startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
+      .putExtra("draft_prompt",message).putExtra("auto_send",autoSend))
+    } catch(error:Exception) {
+     sendDraft.isEnabled=true
+     Toast.makeText(this@FaarHomeActivity,
+      "无法打开聊天页面：${error.message ?: error.javaClass.simpleName}",
+      Toast.LENGTH_LONG).show()
     }
    }
   }
