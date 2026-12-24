@@ -256,14 +256,14 @@
     {
       "id": "app-version-0.2.9",
       "path": "Buildkite Artifact download for app version 0.2.9",
-      "label": "测试版｜0.2.9 CI 已通过，APK 待归档",
-      "archive_status": "buildkite-artifact-only; canonical-apk-not-yet-archived",
+      "label": "测试版｜0.2.9 APK 已恢复归档",
+      "archive_status": "canonical-apk-and-sha256-sidecar-archived",
       "app_version": "0.2.9",
       "files": [
         {
           "id": "app-0.2.9-canonical-apk",
-          "path": "https://buildkite.com/ywyh9742/android-ai-access/builds/679/summary",
-          "filename": "app-debug.apk",
+          "path": "insurance/Android-AI-Access-0.2.9-test.apk",
+          "filename": "Android-AI-Access-0.2.9-test.apk",
           "sha256": "8c03d9d470971b4ea42a235091281dee284f04a125e7db92c69d0a28fe5a7669",
           "source": {
             "platform": "Buildkite",
@@ -272,8 +272,13 @@
             "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
             "build_number": 679
           },
-          "role": "0.2.9 唯一可用 APK Artifact 入口",
-          "test_status": "ci-passed; emulator-and-device-pending"
+          "role": "0.2.9 唯一归档 APK",
+          "test_status": "ci-passed; emulator-and-device-pending",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67610240,
+          "sha256_source": "Buildkite #1090 recovery script sha256sum verification against previously recorded expected SHA-256; matching .sha256 sidecar committed alongside APK",
+          "archive_status": "canonical-apk-mirrored-to-main"
         }
       ],
       "source": {
@@ -288,18 +293,18 @@
       "id": "app-version-0.2.10",
       "app_version": "0.2.10",
       "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
-      "label": "历史测试产物｜用户实测记录已关联；APK 待镜像",
-      "archive_status": "historical-buildkite-artifact-only; canonical-apk-not-mirrored",
+      "label": "历史测试产物｜0.2.10 APK 已恢复归档；实机 UI 问题仍保留",
+      "archive_status": "canonical-apk-and-sha256-sidecar-archived",
       "files": [
         {
           "id": "app-0.2.10-apk",
-          "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
-          "filename": "app-debug.apk",
+          "path": "insurance/Android-AI-Access-0.2.10-test.apk",
+          "filename": "Android-AI-Access-0.2.10-test.apk",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
           "size_as_reported": "64.5 MB",
           "sha256": "cd4f9d8612628b876135708351364c15ccfbc815912f432afef5314d6e037bb5",
-          "sha256_source": "Buildkite artifact listing; not independently recalculated",
+          "sha256_source": "Buildkite #1090 recovery script sha256sum verification against previously recorded expected SHA-256; matching .sha256 sidecar committed alongside APK",
           "source": {
             "platform": "Buildkite",
             "pipeline": "android-ai-access",
@@ -309,21 +314,22 @@
             "job_id": "01a2a4a1-3ebe-4399-a42b-49a13b7ada4a",
             "artifact_id": "01a2a4a4-9a08-466b-8539-42171771e975"
           },
-          "role": "历史测试 APK，仅用于追溯；不得作为 0.2.10 UI 修复成功包交付",
+          "role": "0.2.10 唯一历史归档 APK；仅用于追溯，不作为 UI 修复成功包交付",
           "derived_from": "Buildkite build #790",
           "test_status": "ci-passed; device-ui-test-failed",
-          "archive_status": "historical-not-approved-for-delivery",
+          "archive_status": "canonical-apk-mirrored-to-main",
           "app_version": "0.2.10",
           "version_code": 6,
           "source_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be",
           "source_file_count": 102,
-          "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
+          "launcher_activity": "dev.feiyu.faar.FaarHomeActivity",
+          "size_bytes": 67610244
         }
       ],
       "classification": "test",
       "promotion_status": "rejected-ui-acceptance",
       "test_status": "ci-passed; user-device-tested; ui-regression-to-legacy-control-center",
-      "notes": "用户实测反馈：正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。Build #790 CI Passed。未镜像 APK 原始字节；SHA-256 为 CI 页面记录，尚未独立复算。不额外推导整包验收结论。",
+      "notes": "用户实测反馈：正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。Build #790 CI Passed。APK 已从历史 Artifact 恢复并按原 SHA-256 校验归档；仍不得作为 UI 修复成功包交付。",
       "test_record": "fixes/0.2.10_TEST_RECORD.md"
     }
   ],
@@ -523,7 +529,7 @@
     "version_groups": 10,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "Confirmed software-version records: 0.2.1–0.2.10. Remaining archive gaps: 0.2.1 APK binary identity, 0.2.9 APK mirror. User requested removal of 0.2.11 and 0.2.12 from the version archive; remote branches and Buildkite history remain untouched."
+    "unresolved": "Confirmed software-version records: 0.2.1–0.2.10. Remaining archive gap: 0.2.1 APK binary identity. Historical APKs 0.2.9 and 0.2.10 are mirrored under insurance/ with matching SHA-256 sidecars."
   },
   "source_archives": [
     {
