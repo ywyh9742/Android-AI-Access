@@ -25,62 +25,89 @@ private class RoundedGradientSurfaceDrawable(
     private val radiusPx: Float,
     private val borderWidthPx: Int,
     private val borderColor: Int
-) : GradientDrawable() {
-    private val gradientPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
-    private val roundedPath = android.graphics.Path()
-    private val gradientBounds = android.graphics.RectF()
-
-    init {
-        shape = GradientDrawable.RECTANGLE
-        cornerRadius = radiusPx
-        setColor(fillColor)
-        setStroke(borderWidthPx, borderColor)
+) : Drawable() {
+    private val fillPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.FILL
+        color = fillColor
     }
+    private val gradientPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.FILL
+    }
+    private val borderPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.STROKE
+        strokeWidth = borderWidthPx.toFloat()
+        color = borderColor
+    }
+    private val fillBounds = android.graphics.RectF()
+    private val gradientBounds = android.graphics.RectF()
+    private val borderBounds = android.graphics.RectF()
 
     override fun draw(canvas: android.graphics.Canvas) {
-        // Draw the opaque native base and border first. Gradient output is decorative.
-        super.draw(canvas)
-        val drawableBounds = bounds
-        if (drawableBounds.isEmpty || gradientColors.size < 2) return
+        val b = bounds
+        if (b.isEmpty) return
 
-        val inset = borderWidthPx / 2f
-        gradientBounds.set(
-            drawableBounds.left + inset,
-            drawableBounds.top + inset,
-            drawableBounds.right - inset,
-            drawableBounds.bottom - inset
-        )
-        if (gradientBounds.width() <= 0f || gradientBounds.height() <= 0f) return
+        fillBounds.set(b)
+        // Use Canvas primitives instead of framework GradientDrawable rendering.
+        canvas.drawRoundRect(fillBounds, radiusPx, radiusPx, fillPaint)
 
-        val innerRadius = (radiusPx - inset).coerceAtLeast(0f)
-        roundedPath.reset()
-        roundedPath.addRoundRect(
-            gradientBounds, innerRadius, innerRadius, android.graphics.Path.Direction.CW
-        )
-        val shader = when (gradientOrientation) {
-            GradientDrawable.Orientation.TOP_BOTTOM -> android.graphics.LinearGradient(
-                gradientBounds.centerX(), gradientBounds.top,
-                gradientBounds.centerX(), gradientBounds.bottom,
-                gradientColors, null, android.graphics.Shader.TileMode.CLAMP
+        if (gradientColors.size >= 2) {
+            val inset = borderWidthPx / 2f
+            gradientBounds.set(
+                b.left + inset, b.top + inset,
+                b.right - inset, b.bottom - inset
             )
-            GradientDrawable.Orientation.TL_BR -> android.graphics.LinearGradient(
-                gradientBounds.left, gradientBounds.top,
-                gradientBounds.right, gradientBounds.bottom,
-                gradientColors, null, android.graphics.Shader.TileMode.CLAMP
-            )
-            else -> android.graphics.LinearGradient(
-                gradientBounds.left, gradientBounds.centerY(),
-                gradientBounds.right, gradientBounds.centerY(),
-                gradientColors, null, android.graphics.Shader.TileMode.CLAMP
-            )
+            if (gradientBounds.width() > 0f && gradientBounds.height() > 0f) {
+                val innerRadius = (radiusPx - inset).coerceAtLeast(0f)
+                gradientPaint.shader = when (gradientOrientation) {
+                    GradientDrawable.Orientation.TOP_BOTTOM -> android.graphics.LinearGradient(
+                        gradientBounds.centerX(), gradientBounds.top,
+                        gradientBounds.centerX(), gradientBounds.bottom,
+                        gradientColors, null, android.graphics.Shader.TileMode.CLAMP
+                    )
+                    GradientDrawable.Orientation.TL_BR -> android.graphics.LinearGradient(
+                        gradientBounds.left, gradientBounds.top,
+                        gradientBounds.right, gradientBounds.bottom,
+                        gradientColors, null, android.graphics.Shader.TileMode.CLAMP
+                    )
+                    else -> android.graphics.LinearGradient(
+                        gradientBounds.left, gradientBounds.centerY(),
+                        gradientBounds.right, gradientBounds.centerY(),
+                        gradientColors, null, android.graphics.Shader.TileMode.CLAMP
+                    )
+                }
+                canvas.drawRoundRect(gradientBounds, innerRadius, innerRadius, gradientPaint)
+                gradientPaint.shader = null
+            }
         }
-        val saveCount = canvas.save()
-        canvas.clipPath(roundedPath)
-        gradientPaint.shader = shader
-        canvas.drawRect(gradientBounds, gradientPaint)
-        gradientPaint.shader = null
-        canvas.restoreToCount(saveCount)
+
+        val halfStroke = borderPaint.strokeWidth / 2f
+        borderBounds.set(
+            b.left + halfStroke, b.top + halfStroke,
+            b.right - halfStroke, b.bottom - halfStroke
+        )
+        if (borderBounds.width() > 0f && borderBounds.height() > 0f) {
+            val borderRadius = (radiusPx - halfStroke).coerceAtLeast(0f)
+            canvas.drawRoundRect(borderBounds, borderRadius, borderRadius, borderPaint)
+        }
     }
+
+    override fun setAlpha(alpha: Int) {
+        val safeAlpha = alpha.coerceIn(0, 255)
+        fillPaint.alpha = safeAlpha
+        gradientPaint.alpha = safeAlpha
+        borderPaint.alpha = safeAlpha
+        invalidateSelf()
+    }
+
+    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {
+        fillPaint.colorFilter = colorFilter
+        gradientPaint.colorFilter = colorFilter
+        borderPaint.colorFilter = colorFilter
+        invalidateSelf()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
 }
 
 object FaarAppearance {

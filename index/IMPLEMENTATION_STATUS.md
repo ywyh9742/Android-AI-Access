@@ -437,3 +437,9 @@ Reuse decisions:
 - The summary enumerates failures/errors from every JUnit XML suite, Android Lint XML issues, Python failure markers, Gradle dependency/compiler diagnostics and task outcomes.
 - Buildkite copies and uploads the summary even when validation fails; original XML/HTML reports and APK artifacts remain available.
 - CI diagnostics only: app code, UI, test assertions and test selection are unchanged. Static review only; the next single ARM64 run must verify generation and upload.
+
+## 0.0.11 rounded gradient rendering follow-up
+
+- Buildkite #1285 confirms the GradientDrawable subclass still leaves the glass light-mode center pixel transparent (alpha 0 instead of 255); 121/122 JVM tests pass and Python bridge exits 0.
+- Replace the framework drawable inheritance path with a plain Drawable that paints the opaque base, inset gradient and border using Canvas.drawRoundRect. Preserve the existing corner-alpha and center-alpha assertions. Verification is pending one new ARM64 run.
+- Detailed record: fixes/0.0.11_ANDROID-CI-DIAGNOSTICS.md.

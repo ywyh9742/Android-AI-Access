@@ -79,3 +79,5 @@
 
 
 - **2026-12-25｜补齐 Android CI 的 instrumentation 测试编译覆盖** — 检查发现工程有 `src/androidTest` 测试源码及 AndroidJUnitRunner 依赖，但 Buildkite 和本地验证只执行 JVM 单测、Lint、Debug APK 组装，完全没有编译 androidTest 源码。现将 `:app:assembleDebugAndroidTest` 加入两套验证任务，并在 BUILDING 中明确区分“编译 instrumentation APK”和“模拟器执行测试”。仅涉及构建/测试配置与文档，不改应用功能和测试断言。静态修改待提交；未触发新 CI。
+
+- **2026-12-25｜Buildkite #1285：自定义 GradientDrawable 子类仍未绘制中心底色** — #1285 执行提交 48c80ab2，122 项 JVM 测试中仍只有圆角渐变中心 alpha 失败（glass light：0/255）；Python bridge 通过，Gradle 验证因单测失败退出。复核发现此前方案仍继承 Android GradientDrawable，依赖其框架绘制实现；在当前 Robolectric raster 路径中，原生底色绘制并未形成像素。下一次改为直接继承 Drawable，使用 Canvas.drawRoundRect 分别绘制不透明底色、内缩渐变和描边，不再调用 GradientDrawable.draw 或依赖 clipPath/saveLayer。保持圆角角点透明、中心不透明的原测试断言不变；尚未运行新 CI，不能宣称修复通过。
