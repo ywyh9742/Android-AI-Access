@@ -1,157 +1,73 @@
 # 0.0.11 — Unified application redesign contract
 
-> Status: implementation contract for the 0.0.11 redesign. This is the single source of truth for page ownership, navigation, shared visual rules and feature-preservation checks. It is not a claim that every listed capability is complete.
+> 本文件是 0.0.11 导航、页面归属与视觉行为的唯一设计契约。完整功能保留映射见 [功能—入口—状态—授权矩阵](FEATURE-ROUTE-MATRIX-0.0.11.md)。
 
-## 1. Non-negotiable rules
+## 1. 不可违反的规则
 
-1. One application shell, one launcher (FaarHomeActivity), one visual language and one navigation model. No parallel home screen or legacy control-center page.
-2. Redesign the whole application as one connected product. A page may link to another domain, but it must not create a second copy of that domain's settings or state.
-3. Preserve existing runtime capabilities, stored user data, permission gates, security checks, external protocols and working routes. UI cleanup is not permission to delete functionality.
-4. Every feature has one owner, one canonical state source, one entry point and explicit cross-links. No feature is implemented independently of the shared navigation/state contract.
-5. Never label a capability as ready merely because a card exists. Show availability, configuration, permission, enabled and running as separate states.
-6. No speculative rewrite of native services, AI transport, BLE, MediaProjection, accessibility, pairing, persistence or security policies as part of visual redesign.
-7. All pages use shared appearance tokens, typography, spacing, card, status, button, form, dialog and safe-area helpers. No page-local palette or one-off component style.
-8. Do not trigger CI while the integrated design and implementation are incomplete. When ready, push once and wait for that single build.
+1. 一个应用外壳、一个 Launcher（`FaarHomeActivity`）、一套导航模型和一套共享视觉规范。
+2. 重设计以整理入口和呈现为主；保留既有 Activity、Service、Runtime、Store、协议、持久化键、Intent、Manifest 权限和授权逻辑。
+3. 不因页面重排删除功能、数据、权限、安全检查、测试或外部协议。
+4. 每项能力只有一个权威 owner 和状态源；其他页面通过入口跳转，不复制配置或维护第二份状态。
+5. 可用、需配置、需权限、已启用、运行中、失败/不可用必须分开呈现。
+6. 不能因为卡片存在就显示“可用”，不能用演示状态覆盖真实运行状态。
+7. 不进行无关重构、批量改名、包名/Gradle source set 调整或服务协议改动。
+8. 保留所有现有测试和断言；不删除测试、不放宽断言、不绕过权限来获得 CI 通过。
+9. 所有代码和文档修改均在独立设计分支完成；未完成集成前不触发 CI。最终只触发一次完整 CI。
 
-## 2. Product structure
+## 2. 五个主入口
 
-The product has four connected layers:
+底部导航固定为五项，顺序和名称如下：
 
-- Experience shell: global navigation, theme, safe areas, typography, shared components and route restoration.
-- Workspace pages: Home, Native, AI, Connections and Settings. These are destinations inside the same shell, not separate mini-apps.
-- Capability/runtime layer: native adapters, capability bus, permission and consent policies, AI runtime, providers, bridge, BLE and screen-session services.
-- Persistence/integration layer: existing encrypted stores, chat/history stores, collaboration checkpoints, MCP connector store, audit log and local bridge protocol.
+| 顺序 | 入口 | 主职责 | 进入的现有实现 |
+|---|---|---|---|
+| 1 | 大厅 | 全局运行总开关、初始化引导、核心状态摘要、工作区快捷入口 | `FaarHomeActivity.overview` |
+| 2 | 原生 | Android 设备状态、无障碍、屏幕采集、BLE、TTS 与系统设置 | `FaarHomeActivity.nativeCenter`；屏幕/BLE 子工作区沿用现有 Activity/Service |
+| 3 | 接入 | Provider、API endpoint、模型 ID、密钥、模型发现、AI 能力目录 | `FaarHomeActivity.ai`、`MainActivity` 的现有 Provider 配置路由 |
+| 4 | 聊天 | 完整聊天、历史、新对话、文件/图片导入、工具审批与结果 | 现有 `AiChatActivity` |
+| 5 | 设置 | 权限中心、配对授权、MCP/外部工具、活动记录、外观、显示、法律与诊断 | `FaarHomeActivity.settings` 及其既有子路由 |
 
-The experience shell must not own business logic. Workspace pages must call existing runtime/services rather than recreating their logic.
+### 子工作区规则
 
-## 3. Canonical navigation
+- 实时会话、权限中心、AI 能力目录、多 AI 协作、AI 活动记录、MCP/外部工具等仍保留为子工作区。
+- 子工作区在底部导航中高亮其所属主入口：实时会话归原生；AI 能力目录归接入；权限、活动记录、MCP 和偏好归设置；多 AI 协作归大厅。
+- 子工作区继续复用当前实现，不新建重复页面、不改变运行逻辑。
+- 聊天主入口打开现有 `AiChatActivity`，保留 Manifest 中的 SEND/SEND_MULTIPLE 分享入口和返回行为。
+- `MainActivity` 仅作为屏幕会话及已有 Provider/开发者专用路由，不恢复为 Launcher 或第二个首页。
 
-Use the five-destination navigation model found in the earlier reference implementation, pending visual review of its APK/screenshots:
+## 3. 视觉规范
 
-| Destination | Responsibility | Canonical contents |
-|---|---|---|
-| 大厅 | Overall runtime overview | Compact global switch, unified status, inline AI chat composer, multi-AI collaboration entry and next action |
-| 原生 | Android native capabilities | Device diagnostics, Accessibility, screen capture/live session, BLE Explorer, native voice/TTS and supported Android settings actions |
-| 接入 | AI and capability access configuration | Provider/model profiles, endpoint discovery, model selection/strength, AI capability catalog and AI-related configuration |
-| 聊天 | Full AI conversation workspace | Chat history, new conversation, attachments, image/file intake, model selection, approvals and tool interactions |
-| 设置 | App-wide preferences and authorization | Permission center, paired-client consent, bridge/MCP connection management, appearance, display/video preferences, privacy/legal and diagnostics |
+- 以当前 `FaarAppearance` 为统一主题入口；保留八套现有主题的身份与用户选择，不擅自删减主题。
+- 所有页面统一使用相同的内容最大宽度、安全区、间距、圆角、标题层级、卡片、状态行、按钮和输入控件。
+- 五项底部导航尺寸紧凑、标签清晰；不使用大块标签按钮。
+- 大厅运行总开关保持醒目但不过度占据空间；开关与说明同一张卡片内，触控区域可用。
+- 渐变、底色、描边均裁切在圆角卡片内部；不得越过卡片边界。
+- 文字对比度按真实绘制的底色及渐变 stops 检查，浅色/深色模式均满足 WCAG AA 4.5:1。
+- 刘海屏、系统栏、手势导航、键盘、窄屏、横屏和大字体必须保持可滚动且不遮挡主要操作。
+- 删除重复标题、重复状态摘要、纯装饰标签和无意义空白，但不删除任何能力入口。
 
-This is a reference-based starting point, not a blind restoration of old code. The earlier branch `feature/0.2.6-ai-chat-redesign` contains `FaarControlCenterActivity` with this five-tab structure and the launcher declaration; its Buildkite #428 APK is the visual/behavioral sample to retrieve and inspect before finalizing layout details. The current 0.0.11 implementation has `FaarHomeActivity` as launcher and a different page structure. Compare both implementations and the sample APK before deciding which controls move, merge or remain focused subpages.
+## 4. 状态与授权模型
 
-Live screen session, BLE Explorer, collaboration, permission center, activity log, bridge pairing and MCP configuration remain focused workspaces opened from their canonical owner. They are not duplicated as extra tabs. Back returns to the exact caller; app relaunch restores the last safe primary destination.
+- Android 系统权限由 Android 管理；FAAR 不代替系统授权。
+- FAAR 内部同意、运行总开关、配对客户端授权、高权限模式、模型连接和数据外发同意是独立边界。
+- 关闭运行总开关继续执行既有撤销和停止逻辑。
+- Accessibility、MediaProjection、BLE、TTS、Bridge、MCP、AI 工具均沿用自己的真实状态与安全策略。
+- Provider 密钥、聊天历史、文件授权、配对令牌、协作历史、审计日志和设置保持原有持久化方式。
+- 失败、超时或结果未知的操作不得因 UI 重绘而自动重放。
 
-## 4. Home page contract
+## 5. 集成与验收
 
-Home is a status dashboard, not a directory of every feature.
+1. 对照功能矩阵确认每项功能的入口、owner、状态源、授权边界和测试。
+2. 统一导航与子路由高亮，不重写服务或数据层。
+3. 补充主入口和关键子工作区的回归测试；原有测试全部保留。
+4. 检查布局、渐变圆角、对比度、安全区、键盘和滚动。
+5. 检查 Manifest、权限、Intent、持久化键、协议常量、调用方和文件分享路径无意外变化。
+6. 执行完整验证后，最终只触发一次 Buildkite CI；检查完整诊断、APK、SHA-256 与来源信息。
+7. CI 不能证明实机功能；屏幕采集、无障碍、BLE、TTS、后台运行和 HyperOS 兼容仍需设备验证。
 
-Order:
-1. Compact identity/header and a truthful runtime state.
-2. Small but clearly visible global runtime switch with an explanation of what it controls and what it does not grant.
-3. One unified readiness panel: AI provider, Accessibility, screen session, battery/background state and bridge; each item has a direct route to its canonical owner.
-4. One contextual next action, chosen from real state, not a static wizard.
-5. Current session summary when a session exists.
-6. A compact set of shortcuts to Native, AI chat, Connections and Permission Center.
-7. Recent activity summary, with a route to the full audit page.
+## 6. 不在本次范围内
 
-Do not repeat the full setup checklist and then repeat the same capabilities as another large workspace directory. Do not display a second set of configuration controls on Home.
-
-## 5. Workspace contracts
-
-### Native
-- Device diagnostics remain read-only and come from AndroidDeviceAdapter / NativeCapabilityRuntime.
-- Accessibility status and UI-tree access remain governed by FaarAccessibilityService and existing privacy filters.
-- Screen capture remains a user-started MediaProjection session through MainActivity / ProjectionService; Android system consent remains mandatory.
-- BLE remains user-initiated through BleExplorerActivity, BleSessionController and Android runtime permissions. Preserve scan, connect, GATT inspection, samples and analysis context.
-- TTS remains Android TextToSpeech through VoiceOutputEngine, with explicit status and stop controls.
-- The workspace must distinguish capability availability from permission and live session state.
-
-### AI
-- Provider catalogue, endpoint/model discovery, encrypted credential storage and provider policy remain owned by AiProviderCatalog, AiProviderStore, AiProviderPolicy and AiProviderHttpClient.
-- Chat history, file intake, attachment consent, model requests, cancellation, error classification and per-tool approval remain owned by AiChatActivity and its existing stores/runtime.
-- AI tool calls continue through AiToolRuntime, fixed schemas, permission gates and confirmation policy. Never replace these with arbitrary intents or unrestricted commands.
-- Multi-AI collaboration remains a distinct workspace backed by its encrypted checkpoint/session stores. Do not merge it into ordinary chat or provider settings.
-- AI tool catalog must describe actual registered capabilities and truthful implementation status.
-
-### Connections
-- Local bridge remains loopback-only and pairing-token authenticated. Preserve all three existing bridge ports/protocol roles, token encryption/migration, and independent paired automation/voice/BLE-export opt-ins.
-- MCP remains Streamable HTTP with existing HTTPS/loopback rules, encrypted bearer tokens and per-call confirmation.
-- External clients and MCP connectors consume bounded capabilities; neither can grant Android permissions or bypass in-app authorization.
-- Keep connector configuration separate from model-provider credentials.
-
-### Settings and permissions
-- One canonical permission/authorization center. Android runtime permissions, special settings access, AccessibilityService, MediaProjection session consent, internal FAAR consent and paired-client consent must remain separate.
-- Preserve direct Android settings links, current live state, denial feedback and revocation guidance.
-- Appearance, display, video profile, legal/privacy and developer diagnostics remain app-wide settings.
-- The runtime master switch is not a substitute for Android permission grants and must not silently grant them.
-
-## 6. Shared visual system
-
-- One shared FaarAppearance palette and component layer for every Activity/workspace.
-- Use one consistent spacing scale, type hierarchy, corner-radius scale, elevation/border treatment and button sizing.
-- Card backgrounds must be clipped to their own rounded bounds; no gradient or decoration may bleed beyond the card.
-- Text contrast is computed against the actual rendered surface and must meet the existing 4.5:1 body-text target.
-- Dark mode uses a restrained dark canvas and readable layered surfaces; light mode uses a clean neutral canvas. Accent color is for actions/status, not every label.
-- Keep text concise, avoid repeated eyebrow labels, decorative jargon, oversized hero blocks and stacks of near-identical cards.
-- Respect cutouts, status/navigation bars, IME, compact height, tablets and large font settings. Scrolling and focus must remain usable.
-- Buttons, cards and switches must have accessible labels, clear touch targets and visible enabled/disabled/loading states.
-
-## 7. Shared state and integration contract
-
-Every visible state is sourced from its owning service/store:
-- Runtime master state: faar_settings.
-- Provider readiness and selected model: provider catalog/store/policy.
-- Capability availability and invocation: NativeCapabilityRuntime / CapabilityHub.
-- Android permissions and special access: Android framework APIs, refreshed on resume.
-- Screen session: ProjectionService.
-- Accessibility: FaarAccessibilityService.
-- Bridge and pairing: BridgeServer / PairingStore / paired automation policy.
-- BLE: BleSessionController and current user-driven session.
-- Chat and collaboration: their existing history/session stores.
-- Activity log: AuditLog.
-- MCP: McpConnectorStore.
-
-No UI page may maintain a second authoritative copy of these states. Refresh on resume and after returning from Android settings or a child workspace. Failed, denied, unavailable and unknown outcomes must be shown distinctly; do not silently convert errors into off or ready.
-
-## 8. Feature-preservation inventory
-
-Before removing, renaming or hiding any route/control, verify its owner and current runtime path. The redesign must preserve:
-
-- First-launch agreement and agreement-version re-acceptance.
-- Runtime master switch and its independent authorization behavior.
-- Device diagnostics: battery, charging, thermal, memory, storage, network and display rotation.
-- Accessibility service status, filtered UI-tree snapshot and gated tap/swipe.
-- MediaProjection permission, foreground service, live session, H.264 stream, JPEG frame endpoint and stop/recovery.
-- AI provider catalogue, regional endpoints, custom OpenAI-compatible profiles, endpoint/model discovery and encrypted API keys.
-- AI chat, model selection, history, new conversation, image/file intake, outbound data consent, cancellation and error details.
-- Fixed AI tool schemas, runtime context, action dependency validation, individual high-risk approvals and safe handling of unknown outcomes.
-- Native TTS preview, speak/stop/status and paired voice opt-in.
-- BLE permissions, scan, connect, GATT services/characteristics, read/notification samples and AI analysis context.
-- Local paired bridge, token display/import/migration, loopback-only authentication, tap/swipe gate and BLE-export opt-in.
-- MCP connector add/test/discover/enable/disable/remove, encrypted token and per-call approval.
-- Multi-AI collaboration, independent model analysis, checkpoints, resume and unknown-outcome handling.
-- AI capability catalogue, audit/activity log, appearance, display, video profiles, privacy/legal and developer diagnostics.
-- Existing external protocol compatibility and stored user data.
-
-This list is a preservation checklist, not a promise that every item is fully implemented or supported on every device. Implementation status remains documented separately.
-
-## 9. Delivery sequence and acceptance gates
-
-Work must proceed as one coordinated redesign, in this order:
-
-1. Inventory and route audit: map every Activity, page, control, service, store, permission and test to its owner. Record all existing routes before changing UI.
-2. Shared shell/components: consolidate palette, safe-area, navigation, route/back handling, reusable cards/forms/status/buttons and text contrast.
-3. Workspace integration: implement Home, Native, AI, Connections and Settings against the canonical ownership table. Keep existing feature implementations and route them through the shared shell.
-4. Feature-preservation tests: assert launcher uniqueness, every canonical route, every preserved entry point, permission gates, stored-data keys, external protocol constants and critical runtime service wiring.
-5. Visual/accessibility tests: light/dark, all supported themes if retained, rounded-corner clipping, text contrast, compact screen, IME, cutout and large-screen layout.
-6. Functional validation: JVM tests, AndroidTest compilation, lint, Debug APK. Then one CI run only; inspect the consolidated diagnostics and artifacts.
-7. Device acceptance: install on the target device and verify launch, navigation, theme, AI setup/chat, file intake, screen capture, Accessibility, BLE, TTS, paired bridge and MCP as supported.
-
-A gate cannot be marked complete based only on compilation or a passing unit-test suite. No feature is considered preserved until its route, implementation and relevant authorization path are all accounted for.
-
-## 10. Change discipline
-
-- One integrated design change set; no page-by-page redesigns that invent their own navigation or component rules.
-- Each code change must update this contract only when the contract itself changes, plus the implementation status, work log and file catalog as appropriate.
-- Do not delete a feature because it is inconvenient to fit in the new UI. Re-home it under its canonical owner.
-- Do not replace real state with hardcoded demo status.
-- Do not run CI on intermediate design commits. Run exactly one full CI after the integrated implementation and preservation tests are ready.
+- 不替换 AI Provider HTTP 实现、模型协议、聊天历史格式或凭据加密方式。
+- 不重写 MediaProjection、Accessibility、BLE、TTS、Bridge、Pairing、MCP、Collaboration 的业务实现。
+- 不改变本机 loopback 通信协议、端口、消息格式或安全策略。
+- 不新增依赖于特定 Agent 平台的安装插件或权限通道。
+- 不进行无关资源替换、图标重绘、目录迁移或版本发布流程改造。
