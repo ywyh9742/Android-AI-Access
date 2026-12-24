@@ -92,8 +92,18 @@ for i, line in enumerate(glog):
 add("GRADLE / COMPILATION / DEPENDENCY DIAGNOSTICS", ghits)
 tasks = [x for x in glog if re.match(r"> Task .* (FAILED|UP-TO-DATE|FROM-CACHE|SKIPPED)$", x)]
 add("GRADLE TASK OUTCOMES", tasks)
-if not junit_files: lines.append("WARNING: No JUnit XML files were found.")
-if not lint_files: lines.append("WARNING: No Android Lint XML report was found.")
+
+# Distinguish a clean report from a stage that never ran because an upstream
+# compilation/dependency task failed. Missing reports are not "zero issues".
+not_run = []
+if not junit_files:
+    not_run.append("JVM unit-test results unavailable: no JUnit XML was produced; inspect Gradle task outcomes and the first upstream failure.")
+if not lint_files:
+    not_run.append("Android Lint results unavailable: no lint XML was produced; lint may not have started because an upstream task failed.")
+if not_run:
+    add("VALIDATION STAGES WITHOUT REPORTS", not_run)
+if not junit_files: lines.append("WARNING: No JUnit XML files were found; this is not evidence that tests passed.")
+if not lint_files: lines.append("WARNING: No Android Lint XML report was found; this is not evidence that lint passed.")
 if not any((junit_issues, lint_issues, pyhits, ghits)):
     lines.append("No structured failure details detected; inspect full HTML reports and logs.")
 Path("/work/CI-DIAGNOSTICS.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")

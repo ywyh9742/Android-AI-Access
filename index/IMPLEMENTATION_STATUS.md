@@ -1,3 +1,9 @@
+## 0.0.11 #1282 Kotlin compile repair (2026-12-25)
+
+- #1282 Python bridge tests passed; Kotlin compilation stopped at `FaarAppearance.kt:323` because a block-bodied function ended with an expression but no explicit return.
+- Added `return surfaceDrawable`. Also improved CI diagnostics so absent JUnit/Lint reports are marked unavailable/not-run when upstream compilation prevents those stages, not reported as zero findings.
+- No test assertions or runtime behavior were changed. Awaiting one ARM64 CI validation.
+
 ## 0.0.11 gradient drawable rendering repair (2026-12-25)
 
 - Buildkite #1276 consolidated diagnostics found 1 failure among 122 JVM tests: the gradient card's center pixel was fully transparent after the custom off-screen DST_IN mask.

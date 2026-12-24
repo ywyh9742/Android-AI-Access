@@ -319,7 +319,7 @@ object FaarAppearance {
         // and stroke natively. Keep it as the returned drawable: wrapping it in an
         // off-screen DST_IN layer made the full card transparent on the Robolectric
         // raster path and added an unnecessary per-draw compositing pass.
-        surfaceDrawable
+        return surfaceDrawable
     }
 
     fun dialogContext(activity: Activity): Context {
