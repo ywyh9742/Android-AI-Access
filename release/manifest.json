@@ -97,7 +97,7 @@
       ],
       "app_version": "0.2.3",
       "test_status": "user-tested; full-record-exists; feedback-summary-relink-pending",
-      "notes": "用户确认该软件版本完整实测记录存在；当前只待重新关联具体反馈摘要，不代表记录缺失。",
+      "notes": "用户确认该软件版本完整实测记录存在；当前索引摘要尚未由助手正确关联，不代表用户记录缺失。",
       "promotion_status": "not-promoted"
     },
     {
@@ -211,7 +211,8 @@
       ],
       "classification": "test",
       "promotion_status": "not-promoted",
-      "test_status": "user-device-tested; configuration-screen-entry-chat-and-theme-issues"
+      "test_status": "user-device-tested; configuration-screen-entry-chat-and-theme-issues",
+      "notes": "用户实测反馈：配置项混乱、屏幕识别不可用、点击入口闪退、AI 聊天界面观感差、主题文字与背景对比不足。"
     },
     {
       "id": "app-version-0.2.8",
@@ -281,14 +282,14 @@
         "version_code": 5
       },
       "test_status": "user-device-tested; ui-regression-to-legacy-control-center; automation-passed",
-      "notes": "用户实测 UI 回退到旧版原生界面并出现“连接/启用”操作；CI 自动化通过。模拟器状态未独立复核。"
+      "notes": "用户实测反馈：UI 回退到旧版原生界面并出现“连接/启用”操作；CI 自动化通过。模拟器状态未独立复核。"
     },
     {
       "id": "app-version-0.2.10",
       "app_version": "0.2.10",
       "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
       "label": "历史测试产物｜UI 实机验收失败，不作修复交付",
-      "archive_status": "historical-artifact-retained; ui-acceptance-failed",
+      "archive_status": "historical-artifact-retained; device-feedback-recorded",
       "files": [
         {
           "id": "app-0.2.10-apk",
@@ -321,8 +322,8 @@
       ],
       "classification": "test",
       "promotion_status": "rejected-ui-acceptance",
-      "test_status": "ci-passed; user-device-ui-acceptance-failed; consent-route-regression",
-      "notes": "正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。CI 通过但 UI 实机验收失败。"
+      "test_status": "ci-passed; user-device-tested; ui-regression-to-legacy-control-center",
+      "notes": "用户实测反馈：正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。CI 通过；不额外推导整包验收结论。"
     },
     {
       "id": "app-version-0.2.11",
@@ -337,24 +338,8 @@
         "version_code": 7,
         "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
       },
-      "test_status": "user-tested; build-819-partial-navigation-fix; package-acceptance-failed",
-      "notes": "Build #819 修复协议确认后的部分首页跳转，但仍残留旧协议、旧页面、旧版本信息和旧控制中心；整包验收未通过。"
-    },
-    {
-      "id": "app-version-0.2.12",
-      "app_version": "0.2.12",
-      "label": "最新测试版本｜Build #825 APK 身份待核验",
-      "archive_status": "source-verified; build-825-artifact-identity-conflict; canonical-apk-pending",
-      "classification": "test",
-      "promotion_status": "not-promoted",
-      "source": {
-        "source_branch": "test/0.2.12-test-build-001",
-        "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
-        "version_code": 8,
-        "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
-      },
-      "test_status": "user-test-record-exists; artifact-identity-not-verified",
-      "notes": "Build #825 页面分支标记为 test/0.2.12-test-build-001，但来源 commit c6ffd154... 与 0.2.11 相同；APK 内 versionName/versionCode 尚未核验，不归属任何一个 canonical APK。"
+      "test_status": "user-tested; build-819-partial-navigation-fix; legacy-content-remains",
+      "notes": "用户实测反馈：Build #819 修复部分首页跳转，但仍残留旧协议、旧页面、旧版本信息和旧控制中心。"
     }
   ],
   "global_rules": {
@@ -374,7 +359,9 @@
     "never_substitute_latest_or_default_branch_build": true,
     "test_version_pattern": "0.0.x",
     "official_version_pattern": "0.x.0",
-    "public_release_version_pattern": "x.0.0"
+    "public_release_version_pattern": "x.0.0",
+    "user_feedback_is_test_result": true,
+    "do_not_infer_acceptance_from_observed_issue": true
   },
   "documentation_files": [
     {
@@ -547,11 +534,11 @@
   ],
   "verification_summary": {
     "scope": "software-version-ledger",
-    "versions_reviewed": 12,
-    "version_groups": 12,
+    "versions_reviewed": 11,
+    "version_groups": 11,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "Only software-version gaps remain: 0.2.1 APK binary identity, 0.2.9 APK mirror, 0.2.11 and 0.2.12 APK identity/availability."
+    "unresolved": "Confirmed software-version records: 0.2.1–0.2.11. Remaining archive gaps: 0.2.1 APK binary identity, 0.2.9 APK mirror, 0.2.11 APK identity/availability. The 0.2.12 branch and Buildkite #825 remain unconfirmed historical clues, not an established software-version entry."
   },
   "source_archives": [
     {
@@ -691,16 +678,10 @@
       "app_version": "0.2.10",
       "track": "test",
       "label": "历史测试版本",
-      "status": "device-ui-acceptance-failed"
+      "status": "device-feedback-recorded"
     },
     {
       "app_version": "0.2.11",
-      "track": "test",
-      "label": "历史测试版本",
-      "status": "source-verified-apk-pending"
-    },
-    {
-      "app_version": "0.2.12",
       "track": "test",
       "label": "历史测试版本",
       "status": "source-verified-apk-pending"
@@ -720,5 +701,20 @@
       "purpose": "真正对外发行的版本"
     },
     "historical_note": "Existing historical APKs retain their embedded 0.2.x versionName values; do not rename or rewrite historical binary identity. New test sequence uses 0.0.x."
-  }
+  },
+  "unconfirmed_version_candidates": [
+    {
+      "id": "candidate-0.2.12",
+      "source_branch": "test/0.2.12-test-build-001",
+      "source_commit": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
+      "source_version_name": "0.2.12",
+      "source_version_code": 8,
+      "buildkite_reference": "https://buildkite.com/ywyh9742/android-ai-access/builds/825",
+      "buildkite_page_branch": "test/0.2.12-test-build-001",
+      "buildkite_page_source_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
+      "apk_internal_version": "unverified",
+      "classification": "not-confirmed-as-an-established-user-tested-software-version",
+      "notes": "仅保留源码分支与 Buildkite #825 的冲突线索。当前没有足够证据确认 0.2.12 是实际建立并由用户使用的独立软件测试版本；不得列入有效版本总表或归档为 canonical APK。"
+    }
+  ]
 }
