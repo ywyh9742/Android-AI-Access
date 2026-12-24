@@ -178,6 +178,7 @@
 
 ### development/android/app/src/test/java/dev/feiyu/faar
 
+- `development/android/app/src/test/java/dev/feiyu/faar/AiChatActivityDraftTest.kt` — JVM/Robolectric 测试：大厅草稿进入完整聊天、未配置模型时保留草稿且不发起网络请求。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — JVM 单元测试：AiImagePayloadBuilder；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — JVM 单元测试：AiProviderHttpClient；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — JVM 单元测试：AiProviderPolicy；验证对应逻辑与策略。
