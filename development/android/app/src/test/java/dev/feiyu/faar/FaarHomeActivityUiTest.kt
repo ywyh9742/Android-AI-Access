@@ -55,6 +55,24 @@ class FaarHomeActivityUiTest {
     }
 
     @Test
+    fun primaryNavigationHasFiveStableDestinationsAndKeepsSecondaryWorkspacesReachable() {
+        val activity = launch("home")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        listOf("大厅", "原生", "接入", "聊天", "设置").forEach {
+            assertTrue("Missing primary destination: $it", containsText(root, it))
+        }
+        assertTrue("Legacy duplicate home tab should not remain", !containsText(root, "首页"))
+        assertTrue("Legacy connection tab should not remain", !containsText(root, "连接"))
+        listOf(
+            "实时会话", "原生能力中心", "AI 能力中心", "AI 能力目录",
+            "多 AI 协作实验", "权限与授权", "AI 活动记录", "外部工具服务", "偏好设置"
+        ).forEach {
+            assertTrue("Secondary workspace is no longer reachable: $it", containsText(root, it))
+        }
+        activity.finish()
+    }
+
+    @Test
     fun homeShowsCompactRuntimeMasterControlAndGuidedEnableAction() {
         val activity = launch("home")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
