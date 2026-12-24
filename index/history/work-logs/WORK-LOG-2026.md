@@ -109,3 +109,4 @@
 
 - **2026-12-24｜轻量整理索引并修正查找路径** — 检查当前 main 递归 Git tree（1536 项，`truncated=false`）、快速导航和工作日志；修正 `index/QUICK-FIND.md` 中两条历史规范链接的相对路径，并按规则将根日志收敛为最近 20 条，较早 3 条原文追加至年度历史日志。未改 Android 运行代码、APK、源码快照或构建流程；未执行构建/测试。
 
+- **2026-12-24｜补齐 0.0.11 权限中心的蓝牙与通知授权入口** — 检查 `FaarHomeActivity`、`BleExplorerActivity`、Manifest 与现有权限测试；确认 BLE 页面已有 Android 原生运行时请求，但统一权限中心此前未显示/提供蓝牙与 Android 13+ 通知权限的直接请求。现增加蓝牙权限状态与请求（Android 12+ SCAN/CONNECT，Android 6–11 定位权限）、通知权限状态与请求、请求结果反馈和页面刷新；保留无障碍、MediaProjection、电池优化等系统专属授权路径，不绕过系统确认。新增权限中心 Robolectric UI 断言及 `fixes/0.0.11_PERMISSION-CENTER-USABILITY.md`，同步实现状态和文件目录。提交：实现 `64d5e6f`、测试 `0e45209`、状态文档 `01fff911`、修复记录 `900f3d5`、文件目录 `PENDING`。Gradle、Lint、APK、Buildkite 与设备授权实测均未执行；当前仅完成源码和记录整理，不能宣称功能已实测可用。
