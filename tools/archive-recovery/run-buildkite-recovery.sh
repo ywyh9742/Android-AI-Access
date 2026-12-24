@@ -7,27 +7,55 @@ set +x
 [[ "${BUILDKITE_BRANCH:-}" == "main" ]] || { echo "Recovery is restricted to main." >&2; exit 2; }
 [[ "${BUILDKITE_PIPELINE_SLUG:-}" == "android-ai-access" ]] || { echo "Unexpected pipeline." >&2; exit 2; }
 
-API="https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds"
+API="https://api.buildkite.com/v2"
+ARTIFACTS_API="${API}/organizations/ywyh9742/pipelines/android-ai-access/builds"
 ARTIFACT_PATH="development/android/app/build/outputs/apk/debug/app-debug.apk"
+
+# Diagnose the injected secret without ever printing its value or Authorization header.
+api_get() {
+  local url="$1" label="$2" body status
+  body="$(mktemp)"
+  status="$(curl --silent --show-error --output "$body" --write-out '%{http_code}' \
+    --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "$url")" || {
+      rm -f "$body"
+      echo "${label}: network/TLS request failed." >&2
+      return 1
+    }
+  echo "${label}: HTTP ${status}"
+  if [[ "$status" != "200" ]]; then
+    echo "Buildkite response body (first 20 lines):" >&2
+    sed -n '1,20p' "$body" >&2
+    rm -f "$body"
+    return 1
+  fi
+  cat "$body"
+  rm -f "$body"
+}
+
+echo "Checking injected Buildkite token identity and scopes..."
+token_info="$(api_get "${API}/access-token" "Token preflight")"
+printf '%s' "$token_info" | jq -r '"Token description: " + (.description // "unknown") + "\nScopes: " + ((.scopes // []) | join(", ")) + "\nExpires: " + (.expires_at // "never/unspecified")'
+if ! printf '%s' "$token_info" | jq -e '(.scopes // []) | index("read_artifacts") != null' >/dev/null; then
+  echo "The injected token does not report the required read_artifacts scope." >&2
+  exit 1
+fi
 
 download_verify() {
   local build="$1" expected="$2" version="$3"
   local output="insurance/Android-AI-Access-${version}-test.apk"
   local metadata url actual
 
-  metadata="$(curl --fail --silent --show-error \
-    --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" \
-    --get --data-urlencode "path=${ARTIFACT_PATH}" "${API}/${build}/artifacts")"
-  url="$(printf '%s' "${metadata}" | jq -er --arg path "${ARTIFACT_PATH}" \
+  metadata="$(api_get "${ARTIFACTS_API}/${build}/artifacts?path=${ARTIFACT_PATH//\//%2F}" "Build ${build} artifact-list request")"
+  url="$(printf '%s' "$metadata" | jq -er --arg path "$ARTIFACT_PATH" \
     '[.[] | select(.path == $path and .state == "finished")][0].download_url')"
-  curl --fail --location --retry 3 --silent --show-error "${url}" -o "${output}"
-  test -s "${output}"
-  actual="$(sha256sum "${output}" | awk '{print $1}')"
-  [[ "${actual}" == "${expected}" ]] || {
-    echo "Build #${build} SHA-256 mismatch for ${version}: ${actual}" >&2
+  curl --fail --location --retry 3 --silent --show-error "$url" -o "$output"
+  test -s "$output"
+  actual="$(sha256sum "$output" | awk '{print $1}')"
+  [[ "$actual" == "$expected" ]] || {
+    echo "Build ${build} SHA-256 mismatch for ${version}: ${actual}" >&2
     return 1
   }
-  printf '%s  %s\n' "${actual}" "$(basename "${output}")" > "${output%.apk}.sha256"
+  printf '%s  %s\n' "$actual" "$(basename "$output")" > "${output%.apk}.sha256"
   echo "Verified ${version} APK."
 }
 
