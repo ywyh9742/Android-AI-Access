@@ -1,3 +1,5 @@
+- **2026-12-25｜修复 #1283 渐变卡片中心像素透明** — #1283 已通过 Kotlin 编译并执行 122 项 JVM 测试，其中 121 项通过、1 项失败：glass 浅色模式中心 alpha 为 0，圆角透明断言未失败。原因是仅依赖颜色数组 GradientDrawable 的渐变层在 Robolectric 栅格路径未产生不透明中心。为渐变卡片增加同圆角的纯色 GradientDrawable 底层，保留上层渐变与描边；原测试断言不变。复核 Lint：同步 commit 用于需要确认持久化成功的加密凭据/历史写入；BridgeServer 单例只持有 applicationContext；BouncyCastle 信任管理器告警来自依赖缓存。其他本地化、SDK 分支和控件告警列为后续质量清理，不作为已确认运行缺陷。源码及记录待单次 ARM64 CI 验证。
+
 # Work Log
 
 - **2026-12-25｜修复 #1282 Kotlin 编译缺少 return，并纠正 CI 缺失报告的解释** — #1282 的 Python bridge 通过，但 Kotlin 在 `FaarAppearance.kt:323` 报 `Missing return statement`，导致 JUnit 与 Lint 阶段未产生报告。为 block-bodied Drawable 工厂函数补上 `return surfaceDrawable`；同步调整 CI 汇总脚本，将缺失的 JUnit/Lint 报告明确标记为阶段未运行/结果不可用，而不是“没有问题”。未修改测试断言或应用行为；待下一次单次 ARM64 CI 验证。

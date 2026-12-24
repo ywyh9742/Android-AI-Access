@@ -1,3 +1,9 @@
+## 0.0.11 #1283 gradient center-opacity follow-up (2026-12-25)
+
+- #1283 compiled successfully and ran 122 JVM tests; 121 passed and one failed because the glass light-mode gradient center rendered alpha 0. The rounded-corner alpha assertion passed.
+- Gradient surfaces now use an opaque rounded solid base under the gradient/stroke layer. Both layers use the same corner radius, preserving transparent outer corners and a guaranteed opaque center.
+- Test assertions are unchanged. Awaiting one new ARM64 CI run; no pass is claimed.
+
 ## 0.0.11 #1282 Kotlin compile repair (2026-12-25)
 
 - #1282 Python bridge tests passed; Kotlin compilation stopped at `FaarAppearance.kt:323` because a block-bodied function ended with an expression but no explicit return.

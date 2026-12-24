@@ -293,33 +293,44 @@ object FaarAppearance {
             "nature" -> GradientDrawable.Orientation.TOP_BOTTOM
             else -> GradientDrawable.Orientation.LEFT_RIGHT
         }
-        // Android's color-array GradientDrawable constructor requires at least
-        // two stops. Presets without a gradient must use the solid-color constructor.
-        val surfaceDrawable = (if (colors.size >= 2) {
-            GradientDrawable(orientation, colors)
-        } else {
-            GradientDrawable().apply { setColor(colors.firstOrNull() ?: fill) }
-        }).apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radiusDp.coerceAtLeast(0) * density
-            val edge = when (family) {
-                "paper" -> blend(accent, fill, 0.48f)
-                "terminal" -> blend(accent, fill, if (dark) 0.24f else 0.34f)
-                "glass" -> blend(Color.WHITE, accent, if (dark) 0.35f else 0.18f)
-                "nature" -> blend(accent, fill, 0.52f)
-                "retro" -> blend(accent, Color.BLACK, if (dark) 0.08f else 0.20f)
-                "clay" -> blend(accent, fill, 0.56f)
-                "oled" -> blend(Color.WHITE, fill, if (dark) 0.30f else 0.18f)
-                else -> if (dark) Color.rgb(75, 88, 110) else Color.rgb(218, 224, 234)
-            }
-            val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
-            setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
+        val radiusPx = radiusDp.coerceAtLeast(0) * density
+        val edge = when (family) {
+            "paper" -> blend(accent, fill, 0.48f)
+            "terminal" -> blend(accent, fill, if (dark) 0.24f else 0.34f)
+            "glass" -> blend(Color.WHITE, accent, if (dark) 0.35f else 0.18f)
+            "nature" -> blend(accent, fill, 0.52f)
+            "retro" -> blend(accent, Color.BLACK, if (dark) 0.08f else 0.20f)
+            "clay" -> blend(accent, fill, 0.56f)
+            "oled" -> blend(Color.WHITE, fill, if (dark) 0.30f else 0.18f)
+            else -> if (dark) Color.rgb(75, 88, 110) else Color.rgb(218, 224, 234)
         }
-        // GradientDrawable applies its rounded geometry to both the gradient fill
-        // and stroke natively. Keep it as the returned drawable: wrapping it in an
-        // off-screen DST_IN layer made the full card transparent on the Robolectric
-        // raster path and added an unnecessary per-draw compositing pass.
-        return surfaceDrawable
+        val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
+        val strokeWidth = (strokeDp * density).toInt().coerceAtLeast(1)
+
+        if (colors.size >= 2) {
+            // Keep an opaque rounded base beneath the gradient. Robolectric's
+            // raster implementation can leave a GradientDrawable color-array
+            // shader transparent; the base preserves the card's real fill while
+            // the upper drawable supplies the gradient and edge treatment.
+            val baseFill = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = radiusPx
+                setColor(fill)
+            }
+            val gradient = GradientDrawable(orientation, colors).apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = radiusPx
+                setStroke(strokeWidth, edge)
+            }
+            return LayerDrawable(arrayOf(baseFill, gradient))
+        }
+
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusPx
+            setColor(colors.firstOrNull() ?: fill)
+            setStroke(strokeWidth, edge)
+        }
     }
 
     fun dialogContext(activity: Activity): Context {
