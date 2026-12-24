@@ -22,7 +22,7 @@ data class FaarPalette(
 private class RoundedClipDrawable(
     private val content: Drawable,
     private val radiusPx: Float
-) : Drawable() {
+) : LayerDrawable(arrayOf(content)) {
     private val clipPath = android.graphics.Path()
     private val clipBounds = android.graphics.RectF()
 
