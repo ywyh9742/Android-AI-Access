@@ -1,3 +1,9 @@
+## 0.0.11 #1284 gradient raster follow-up (2026-12-25)
+
+- #1284 repeated the same single failure among 122 JVM tests: glass light-mode center alpha remained 0. The LayerDrawable solid-under-gradient approach did not render its base as expected on this Robolectric path.
+- Gradient surfaces now use a GradientDrawable subclass that first draws a solid opaque rounded base and border, then paints the decorative LinearGradient within an inset rounded clip. The center fill no longer depends on gradient shader output.
+- Existing corner-opacity and center-opacity assertions are unchanged. Awaiting one ARM64 CI run; no pass is claimed.
+
 ## 0.0.11 #1283 gradient center-opacity follow-up (2026-12-25)
 
 - #1283 compiled successfully and ran 122 JVM tests; 121 passed and one failed because the glass light-mode gradient center rendered alpha 0. The rounded-corner alpha assertion passed.

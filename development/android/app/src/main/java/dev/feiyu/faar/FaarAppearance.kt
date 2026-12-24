@@ -18,6 +18,71 @@ data class FaarPalette(
     val muted: Int, val success: Int, val isDark: Boolean, val radiusDp: Int
 )
 
+private class RoundedGradientSurfaceDrawable(
+    private val fillColor: Int,
+    private val gradientColors: IntArray,
+    private val gradientOrientation: GradientDrawable.Orientation,
+    private val radiusPx: Float,
+    private val borderWidthPx: Int,
+    private val borderColor: Int
+) : GradientDrawable() {
+    private val gradientPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val roundedPath = android.graphics.Path()
+    private val gradientBounds = android.graphics.RectF()
+
+    init {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = radiusPx
+        setColor(fillColor)
+        setStroke(borderWidthPx, borderColor)
+    }
+
+    override fun draw(canvas: android.graphics.Canvas) {
+        // Draw the opaque native base and border first. Gradient output is decorative.
+        super.draw(canvas)
+        val drawableBounds = bounds
+        if (drawableBounds.isEmpty || gradientColors.size < 2) return
+
+        val inset = borderWidthPx / 2f
+        gradientBounds.set(
+            drawableBounds.left + inset,
+            drawableBounds.top + inset,
+            drawableBounds.right - inset,
+            drawableBounds.bottom - inset
+        )
+        if (gradientBounds.width() <= 0f || gradientBounds.height() <= 0f) return
+
+        val innerRadius = (radiusPx - inset).coerceAtLeast(0f)
+        roundedPath.reset()
+        roundedPath.addRoundRect(
+            gradientBounds, innerRadius, innerRadius, android.graphics.Path.Direction.CW
+        )
+        val shader = when (gradientOrientation) {
+            GradientDrawable.Orientation.TOP_BOTTOM -> android.graphics.LinearGradient(
+                gradientBounds.centerX(), gradientBounds.top,
+                gradientBounds.centerX(), gradientBounds.bottom,
+                gradientColors, null, android.graphics.Shader.TileMode.CLAMP
+            )
+            GradientDrawable.Orientation.TL_BR -> android.graphics.LinearGradient(
+                gradientBounds.left, gradientBounds.top,
+                gradientBounds.right, gradientBounds.bottom,
+                gradientColors, null, android.graphics.Shader.TileMode.CLAMP
+            )
+            else -> android.graphics.LinearGradient(
+                gradientBounds.left, gradientBounds.centerY(),
+                gradientBounds.right, gradientBounds.centerY(),
+                gradientColors, null, android.graphics.Shader.TileMode.CLAMP
+            )
+        }
+        val saveCount = canvas.save()
+        canvas.clipPath(roundedPath)
+        gradientPaint.shader = shader
+        canvas.drawRect(gradientBounds, gradientPaint)
+        gradientPaint.shader = null
+        canvas.restoreToCount(saveCount)
+    }
+}
+
 object FaarAppearance {
     /** Layout metrics based on the available window width, not a specific handset model. */
     fun horizontalGutterDp(context: Context): Int {
@@ -308,21 +373,16 @@ object FaarAppearance {
         val strokeWidth = (strokeDp * density).toInt().coerceAtLeast(1)
 
         if (colors.size >= 2) {
-            // Keep an opaque rounded base beneath the gradient. Robolectric's
-            // raster implementation can leave a GradientDrawable color-array
-            // shader transparent; the base preserves the card's real fill while
-            // the upper drawable supplies the gradient and edge treatment.
-            val baseFill = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = radiusPx
-                setColor(fill)
-            }
-            val gradient = GradientDrawable(orientation, colors).apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = radiusPx
-                setStroke(strokeWidth, edge)
-            }
-            return LayerDrawable(arrayOf(baseFill, gradient))
+            // The solid native fill is authoritative; the gradient is decorative.
+            // This avoids depending on LayerDrawable child compositing or shader alpha.
+            return RoundedGradientSurfaceDrawable(
+                fillColor = fill,
+                gradientColors = colors,
+                gradientOrientation = orientation,
+                radiusPx = radiusPx,
+                borderWidthPx = strokeWidth,
+                borderColor = edge
+            )
         }
 
         return GradientDrawable().apply {

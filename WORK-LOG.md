@@ -1,3 +1,5 @@
+- **2026-12-25｜修复 #1284 渐变层仍导致中心透明** — #1284 再次执行 122 项 JVM 测试，唯一失败仍是 glass 浅色卡片中心 alpha=0；上一轮 LayerDrawable 底层方案没有在 Robolectric 的该绘制路径中提供可见填充。改为继承原生 GradientDrawable：先由原生 Drawable 绘制不透明圆角底色与边框，再将装饰性 LinearGradient 绘制到内缩的同圆角裁剪路径中；即使渐变 shader 不可用，底色也不会依赖渐变层。保持原测试断言不变。仅提交源码与追踪文档，等待下一次单独 ARM64 CI 验证。
+
 - **2026-12-25｜修复 #1283 渐变卡片中心像素透明** — #1283 已通过 Kotlin 编译并执行 122 项 JVM 测试，其中 121 项通过、1 项失败：glass 浅色模式中心 alpha 为 0，圆角透明断言未失败。原因是仅依赖颜色数组 GradientDrawable 的渐变层在 Robolectric 栅格路径未产生不透明中心。为渐变卡片增加同圆角的纯色 GradientDrawable 底层，保留上层渐变与描边；原测试断言不变。复核 Lint：同步 commit 用于需要确认持久化成功的加密凭据/历史写入；BridgeServer 单例只持有 applicationContext；BouncyCastle 信任管理器告警来自依赖缓存。其他本地化、SDK 分支和控件告警列为后续质量清理，不作为已确认运行缺陷。源码及记录待单次 ARM64 CI 验证。
 
 # Work Log
