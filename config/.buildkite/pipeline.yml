@@ -77,7 +77,7 @@ steps:
       trap archive_outputs EXIT
 
       docker buildx build \\
-        --platform linux/amd64 \\
+        --platform linux/arm64 \\
         --file config/.buildkite/Dockerfile.android \\
         --tag "$$IMAGE" \\
         --load .
