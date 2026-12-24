@@ -1,3 +1,9 @@
+## 0.0.11 Robolectric gradient pixel-test correction (2026-12-25)
+
+- The latest diagnostics contain two failures. One is an implementation-class assertion that accepts only GradientDrawable/LayerDrawable, although the production factory intentionally returns a custom subclass of Android Drawable for gradient surfaces. The test now checks the actual user-facing text-contrast behavior instead of constraining the implementation class.
+- The rounded-gradient test reads Bitmap pixels after custom Canvas drawing. It now runs in Robolectric NATIVE graphics mode so the assertion exercises actual rasterization rather than the legacy graphics shadow path.
+- The corner-alpha = 0 and center-alpha = 255 assertions are unchanged. Production rendering code is untouched. Static edits only; ARM64 CI has not yet validated the native graphics runtime or pixel output.
+
 ## 0.0.11 #1284 gradient raster follow-up (2026-12-25)
 
 - #1284 repeated the same single failure among 122 JVM tests: glass light-mode center alpha remained 0. The LayerDrawable solid-under-gradient approach did not render its base as expected on this Robolectric path.

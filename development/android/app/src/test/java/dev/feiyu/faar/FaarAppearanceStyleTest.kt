@@ -6,6 +6,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.GraphicsMode
 import android.graphics.drawable.ColorDrawable
 import android.widget.TextView
 
@@ -126,7 +127,7 @@ class FaarAppearanceStyleTest {
         ) >= 4.5f)
     }
 
-    @Test fun everyPresetUsesNativeDrawableSurfacesInBothColorModes() {
+    @Test fun everyPresetDrawableSurfacesKeepTextReadableInBothColorModes() {
         val context = RuntimeEnvironment.getApplication()
         FaarAppearance.styles.forEach { style ->
             listOf(false, true).forEach { dark ->
@@ -135,9 +136,6 @@ class FaarAppearanceStyleTest {
                     context, style, surface, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, surface), dark
                 )
-                assertTrue("${style.id} must use native Android drawables in dark=$dark",
-                    drawable is android.graphics.drawable.GradientDrawable ||
-                        drawable is android.graphics.drawable.LayerDrawable)
                 val label = TextView(context).apply {
                     setTextColor(android.graphics.Color.WHITE)
                     background = drawable
@@ -284,6 +282,7 @@ class FaarAppearanceStyleTest {
     }
 
 
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
     @Test fun gradientSurfaceBaseFillDoesNotLeakOutsideRoundedCorners() {
         val context = RuntimeEnvironment.getApplication()
         val gradientStyles = FaarAppearance.styles.filter { it.family in setOf("glass", "nature", "clay") }
