@@ -1,0 +1,68 @@
+package dev.feiyu.faar
+
+import android.content.Context
+import android.content.Intent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+
+@RunWith(RobolectricTestRunner::class)
+class FaarHomeActivityUiTest {
+    private fun launch(page: String): FaarHomeActivity {
+        val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
+            .putString("accepted_version", "4.3.0").commit()
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()
+            .clear().commit()
+        val controller = Robolectric.buildActivity(FaarHomeActivity::class.java)
+        controller.get().setIntent(Intent(context, FaarHomeActivity::class.java).putExtra("page", page))
+        return controller.setup().get()
+    }
+
+    private fun containsText(view: View, expected: String): Boolean {
+        if (view is TextView && view.text?.toString() == expected) return true
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                if (containsText(view.getChildAt(index), expected)) return true
+            }
+        }
+        return false
+    }
+
+    @Test
+    fun homeShowsCompactRuntimeMasterControlAndGuidedEnableAction() {
+        val activity = launch("home")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "FAAR 运行总开关"))
+        assertTrue(containsText(root, "启用 FAAR 运行总开关"))
+        val switches = mutableListOf<View>()
+        root.findViewsWithText(switches, "运行", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+        assertTrue(
+            root.findViewById<View>(android.R.id.content).let { containsText(it, "FAAR 运行总开关") }
+        )
+        activity.finish()
+    }
+
+    @Test
+    fun aiWorkspaceShowsFullChatEntryAndConfiguredModelStatus() {
+        val activity = launch("ai")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "打开完整 AI 聊天"))
+        assertTrue(containsText(root, "当前模型"))
+        activity.finish()
+    }
+
+    @Test
+    fun settingsDisplaysTheBuiltApplicationVersion() {
+        val activity = launch("settings")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "Android AI Access · ${BuildConfig.VERSION_NAME}"))
+        activity.finish()
+    }
+}
