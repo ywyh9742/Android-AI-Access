@@ -728,7 +728,16 @@
       "page_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
       "identity_status": "branch-head-and-build-page-commit-conflict; apk-internal-version-unverified",
       "user_test_status": "no independently attributable 0.2.12 user-test summary; do not inherit 0.2.11 result",
-      "archive_status": "not-canonical; retain historical evidence only"
+      "archive_status": "not-canonical; retain historical evidence only",
+      "buildkite_summary_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/825/summary",
+      "apk_filename": "app-debug.apk",
+      "apk_size_reported": "64.5 MB",
+      "apk_sha256_reported": "4ff3083b3b03bd3292e837975ec6587e7e6ec60c85ee51992d81df349c70a6ab",
+      "ci_status": "passed",
+      "ci_checks": "androguard bridge tests; Android JVM unit tests; lintDebug; assembleDebug",
+      "emulator_status": "not independently verified",
+      "user_device_status": "no attributable test result",
+      "apk_binary_identity": "versionName/versionCode/Manifest not read from APK"
     }
   ]
 }
