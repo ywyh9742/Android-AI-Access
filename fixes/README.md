@@ -15,6 +15,8 @@
 
 ## 0.0.11
 
+- [Consolidated Android CI diagnostics](0.0.11_ANDROID-CI-DIAGNOSTICS.md) — one text artifact aggregates JVM JUnit failures, Lint issues, Python failures and Gradle/build diagnostics.
+
 - [Maven Central rate-limit and Gradle memory hardening](0.0.11_ANDROID-CI-DEPENDENCY-RESILIENCE.md) — #1274 HTTP 429 dependency-resolution failure, mirror-first repository ordering and Metaspace adjustment.
 
 - [Android instrumentation-test compilation coverage](0.0.11_ANDROIDTEST-CI-COVERAGE.md) — CI now compiles the androidTest APK so instrumentation test sources cannot silently escape compilation checks.

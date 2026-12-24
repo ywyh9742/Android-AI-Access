@@ -58,6 +58,7 @@
 - `config/README.md` — 仓库级配置分类与维护导航。
 
 ### fixes
+- `fixes/0.0.11_ANDROID-CI-DIAGNOSTICS.md` — Consolidated JVM JUnit, Android Lint, Python and Gradle failure details into one Buildkite text artifact.
 - `fixes/0.0.11_ANDROIDTEST-CI-COVERAGE.md` — Android CI instrumentation-test APK compilation coverage.
 - `fixes/0.0.11_BUILDKITE-ARTIFACT-COLLECTION-FIX.md` — Buildkite required output-copy, HTML test-report and JUnit XML artifact collection failure handling.
 - `fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md` — Buildkite #1220 Docker 命令续行错误、ARM64 平台修正及验证边界记录。

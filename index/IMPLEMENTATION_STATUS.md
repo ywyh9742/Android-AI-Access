@@ -405,3 +405,11 @@ Reuse decisions:
 - The corner fix now uses an isolated drawing layer and anti-aliased DST_IN rounded-rectangle mask instead of relying on Canvas.clipPath.
 - #1256 also ended with the Gradle daemon disappearing during dex/package work on the 4 GB ARM64 agent. Gradle memory is reduced and Kotlin compilation moved in-process to avoid a separate Kotlin daemon.
 - These follow-ups are source/configuration changes only; a fresh ARM64 CI run is required. No pass is claimed.
+
+
+## Consolidated Android CI diagnostics (2026-12-25)
+
+- The ARM64 validation script captures Python and Gradle output and generates one `CI-DIAGNOSTICS.txt` file.
+- The summary enumerates failures/errors from every JUnit XML suite, Android Lint XML issues, Python failure markers, Gradle dependency/compiler diagnostics and task outcomes.
+- Buildkite copies and uploads the summary even when validation fails; original XML/HTML reports and APK artifacts remain available.
+- CI diagnostics only: app code, UI, test assertions and test selection are unchanged. Static review only; the next single ARM64 run must verify generation and upload.
