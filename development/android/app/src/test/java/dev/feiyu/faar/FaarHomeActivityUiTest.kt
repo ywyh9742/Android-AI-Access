@@ -128,6 +128,7 @@ class FaarHomeActivityUiTest {
         val activity = launch("ai")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "打开完整 AI 聊天"))
+        assertTrue(containsText(root, "AI 能力目录"))
         assertTrue(containsText(root, "当前模型"))
         activity.finish()
     }
