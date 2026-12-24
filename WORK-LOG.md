@@ -1,5 +1,6 @@
 # Work Log
 
+- **2026-12-24｜修复 Buildkite #1228 的远端 Buildx 镜像加载失败** — 日志确认 QEMU/binfmt AMD64 安装成功，AMD64 镜像构建完整结束；但 Buildx 使用 hosted remote builder 的 OCI 导出路径，`--load` 后镜像标签未出现在 Agent Docker daemon，导致 `docker run` 报 image not found（exit 125），Android job process 未启动，0 artifacts。将 pipeline 改为在 Agent Docker daemon 上直接执行 `docker build --platform linux/amd64`，再 `docker run`；同步更新 BUILDING、#1227/#1228 专题记录、修复索引和文件目录。尚未执行新 CI；Gradle、Lint、APK 与 Artifact 仍未验证。
 - **2026-12-24｜修复 Buildkite #1220 的命令续行与架构不匹配** — 根据用户提供的完整日志确认失败发生在 Docker 构建启动前：YAML literal block 中 Docker 命令使用双反斜杠，导致 Docker 将 `\\` 当成错误构建上下文（`path "\\" not found`）；同时 ARM64 队列仍请求 `linux/amd64`，页面显示 AMD64 vCPU 配额耗尽。已将 `docker buildx build`/`docker run` 的续行修正为单反斜杠，将镜像平台改为 `linux/arm64`，并修正 APK 元数据换行转义。修复记录：`fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md`。提交：`9aed686`、`4640330`。回读确认续行符数量正确；未在本地执行 YAML/shell 验证，未重跑 Buildkite，Gradle/测试/Lint/APK/Artifact 仍待新 CI 验证。
 
 > 最近 20 条任务记录；更早记录按年份原文归档至 `index/history/work-logs/`。
