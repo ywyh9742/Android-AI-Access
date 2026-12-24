@@ -1,5 +1,5 @@
 agents:
-  queue: "linux-small"
+  queue: "linux-arm64-small"
 
 steps:
   - label: ":package: Recover historical 0.2.9 and 0.2.10 APKs"
@@ -14,6 +14,9 @@ steps:
     command: bash tools/archive-recovery/run-buildkite-recovery.sh
   - label: ":android: Android unit tests, lint, and debug APK"
     key: android-validation
+    if: build.env("RECOVER_HISTORICAL_APKS") != "1"
+    agents:
+      queue: "linux-small"
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
