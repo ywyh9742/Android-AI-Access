@@ -296,10 +296,7 @@ class FaarHomeActivity : Activity() {
  private fun nativeCenter() {
   val generation=++nativeCenterGeneration
   header("原生能力中心","ANDROID NATIVE CAPABILITIES","FAAR 将 Android 系统与设备能力封装为统一接口；每项能力都会报告权限、可用性与执行边界。")
-  section("原生工作区","这些入口始终可见；具体操作仍会独立检查系统权限与运行状态")
-  card("实时屏幕会话","屏幕采集授权、实时画面预览、帧状态与本机配对信息","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
-  card("BLE 探索器","扫描附近设备、连接 GATT 并查看服务/特征/通知","BLUETOOTH LE"){startActivity(Intent(this,BleExplorerActivity::class.java))}
-  card("无障碍服务","查看并启用 Android AI Access 的界面读取与交互服务","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+  nativeWorkspaceEntries()
   val runtimeEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)
   if(!runtimeEnabled) {
    section("设备状态","运行总开关关闭，设备数据读取已暂停")
@@ -335,7 +332,14 @@ class FaarHomeActivity : Activity() {
    renderNativeCenterContent(emptyMap(),error.message ?: "原生能力检测线程未能启动")
   }
  }
+ private fun nativeWorkspaceEntries() {
+  section("原生工作区","这些入口始终可见；具体操作仍会独立检查系统权限与运行状态")
+  card("实时屏幕会话","屏幕采集授权、实时画面预览、帧状态与本机配对信息","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
+  card("BLE 探索器","扫描附近设备、连接 GATT 并查看服务/特征/通知","BLUETOOTH LE"){startActivity(Intent(this,BleExplorerActivity::class.java))}
+  card("无障碍服务","查看并启用 Android AI Access 的界面读取与交互服务","ACCESSIBILITY"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
+ }
  private fun renderNativeCenterContent(values:Map<String,String>,error:String?) {
+  nativeWorkspaceEntries()
   section("设备状态","只读信息，不会修改系统设置")
   if(error!=null) info("检测状态","读取失败：$error")
   info("电量",values["batteryPercent"]?.let { "$it%" } ?: "暂不可用")
