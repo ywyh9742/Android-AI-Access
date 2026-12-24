@@ -329,12 +329,6 @@ class FaarHomeActivity : Activity() {
   info("可用存储",values["storageAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it/1073741824.0) } ?: "暂不可用")
   info("网络",values["networkTransport"] ?: "暂不可用")
   info("屏幕方向",when(values["displayRotation"]) { "0"->"竖屏 / 0°"; "1"->"横屏 / 90°"; "2"->"竖屏倒置 / 180°"; "3"->"横屏倒置 / 270°"; else->"未知" })
-  section("原生语音输出","AI 与配对 Agent 共用 Android TextToSpeech 能力，播放前由各自的授权流程确认")
-  info("系统 TTS",if(VoiceOutputEngine.isReady()) "已就绪" else VoiceOutputEngine.error() ?: "正在初始化或缺少中文语音数据")
-  info("音频路由","跟随 Android 当前扬声器、耳机或蓝牙音频设备，不强制抢占通话路由。")
-  card("测试原生语音","通过共享 TTS 引擎播放一段测试语音","ANDROID TTS"){
-   previewVoice("FAAR 原生语音输出已就绪。")
-  }
   section("原生操作入口","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
   card("应用与权限详情","打开 FAAR 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
   card("Wi-Fi 设置","进入 Android Wi-Fi 设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))}
@@ -388,9 +382,19 @@ class FaarHomeActivity : Activity() {
   panel.addView(toggle)
   body.addView(panel,lp().apply{topMargin=dp(10)})
  }
+ private fun configuredAiSummary():String {
+  val ids=AiProviderCatalog.configuredProviderIds(this)
+  if(ids.isEmpty()) return "尚未配置可用模型"
+  val prefs=getSharedPreferences("faar_ai_provider_config",MODE_PRIVATE)
+  return ids.joinToString("、") { id ->
+   val model=prefs.getString(id+"_model","").orEmpty()
+   "${AiProviderCatalog.names[id] ?: id} · ${model.ifBlank { "模型 ID 未填写" }}"
+  }
+ }
  private fun ai() {
   header("AI 工作区","AI WORKSPACE","模型连接与 AI 能力目录分开管理；设备权限始终由独立授权中心控制。")
   card("AI 模型与服务","配置模型供应商、API 地址、模型 ID 与密钥","MODEL PROVIDERS"){startActivity(Intent(this,MainActivity::class.java).putExtra("open_ai_center",true))}
+  info("当前模型",configuredAiSummary())
   card("打开完整 AI 聊天","进入独立对话界面，可切换已配置模型、发送消息和添加文件","FULL CHAT"){startActivity(Intent(this,AiChatActivity::class.java))}
   card("AI 能力目录","查看语音、感知、创作与 Agent 工具的实际实现状态","CAPABILITY CATALOG"){show("ai_capabilities")}
   section("连接边界","模型接入不会自动获得设备权限")
