@@ -18,40 +18,6 @@ data class FaarPalette(
     val muted: Int, val success: Int, val isDark: Boolean, val radiusDp: Int
 )
 
-/** Clips native art surfaces to the exact rounded card boundary, including gradient stops and stroke. */
-private class RoundedClipDrawable(
-    private val content: Drawable,
-    private val radiusPx: Float
-) : LayerDrawable(arrayOf(content)) {
-    private val clipBounds = android.graphics.RectF()
-
-    override fun draw(canvas: android.graphics.Canvas) {
-        clipBounds.set(bounds)
-        val radius = radiusPx.coerceAtMost(minOf(clipBounds.width(), clipBounds.height()) / 2f)
-        // Render the complete native drawable into an isolated layer, then apply an
-        // anti-aliased alpha mask. Canvas.clipPath alone did not reliably clear the
-        // outermost corner pixels in the Robolectric raster path.
-        val save = canvas.saveLayer(clipBounds, null)
-        content.bounds = bounds
-        content.draw(canvas)
-        val maskPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.WHITE
-            xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
-        }
-        canvas.drawRoundRect(clipBounds, radius, radius, maskPaint)
-        canvas.restoreToCount(save)
-    }
-
-    override fun onBoundsChange(bounds: android.graphics.Rect) {
-        content.bounds = bounds
-    }
-
-    override fun setAlpha(alpha: Int) = content.setAlpha(alpha)
-    override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) = content.setColorFilter(colorFilter)
-    @Suppress("DEPRECATION")
-    override fun getOpacity(): Int = content.opacity
-}
-
 object FaarAppearance {
     /** Layout metrics based on the available window width, not a specific handset model. */
     fun horizontalGutterDp(context: Context): Int {
@@ -349,11 +315,11 @@ object FaarAppearance {
             val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
             setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
         }
-        // Clip the complete gradient and stroke to one card-shaped boundary.
-        // This prevents any native gradient/base-stop edge from painting into square corners.
-        return if (family in setOf("glass", "nature", "clay")) {
-            RoundedClipDrawable(surfaceDrawable, radiusDp.coerceAtLeast(0) * density)
-        } else surfaceDrawable
+        // GradientDrawable applies its rounded geometry to both the gradient fill
+        // and stroke natively. Keep it as the returned drawable: wrapping it in an
+        // off-screen DST_IN layer made the full card transparent on the Robolectric
+        // raster path and added an unnecessary per-draw compositing pass.
+        surfaceDrawable
     }
 
     fun dialogContext(activity: Activity): Context {
