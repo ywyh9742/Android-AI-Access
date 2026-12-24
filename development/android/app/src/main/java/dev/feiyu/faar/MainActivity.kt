@@ -274,6 +274,7 @@ class MainActivity:Activity() {
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   root.addView(label("FAAR",30f,primary,true))
   root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  button("返回新版首页",panel) { finish() }
   card {
    addView(label("AI 接入中心",18f,primary,true))
    addView(label("管理 AI 模型 API 与工具服务。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
