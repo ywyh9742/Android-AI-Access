@@ -63,3 +63,5 @@
 - **2026-12-24｜补录 0.2.9 Build #737 失败上传线索** — 将历史 Build #737 的 Gradle 成功但 APK Artifact 上传中断记录写入 `release/manifest.json` 和 `release/INDEX.md`：保留分支、短 commit、Artifact UUID 与第 8/10 分片中断信息，明确最终 APK 可用性未知，不能当作完整产物；0.2.9 唯一已确认 CI Passed 产物仍为 #679。未改运行代码、未触发构建。manifest 提交：`695026112e931fa06aedecdae0806ce032561319`；索引提交：`979b2023ee20dd8ce4b4b53cf5aa9932a4f1632f`。
 
 - **2026-12-24｜修复 Buildkite #744 Android 资源链接失败** — `AndroidManifest.xml` 将无效的 `@style/Theme.Android AI Access` 改为工程中实际定义的 `@style/Theme.FAAR`；Build #744 在 `processDebugResources` 因找不到主题资源失败，单测/Lint/APK 组装均未执行。仅修正主题引用；本地构建未执行，等待 Buildkite 复验。Manifest 提交：`7b5a0d0eb52de43d0966ffea134ecf5612795b91`。
+
+- **2026-12-24｜整理 Buildkite #762 APK 与源码链接** — 新增 `fixes/0.2.2_BUILD_762_ARCHIVE_2026-12-24.md`；同步 `release/INDEX.md`、`release/README.md`、`release/source-code/README.md`、`index/FILE-CATALOG.md`。记录 APK Artifact 直链、源码精确 commit `446069d65c88660f428c93d6988629d33c8579b5` 与 ZIP 下载链接、应用版本 0.2.2/versionCode 4、CI Passed 和 SHA-256；实机验收标待测。未复制源码快照、未改 APK、未执行新构建或实机测试。
