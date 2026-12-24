@@ -26,17 +26,19 @@ The experience shell must not own business logic. Workspace pages must call exis
 
 ## 3. Canonical navigation
 
-Use five primary destinations, in this order:
+Use the five-destination navigation model found in the earlier reference implementation, pending visual review of its APK/screenshots:
 
-| Destination | Primary responsibility | Canonical contents |
+| Destination | Responsibility | Canonical contents |
 |---|---|---|
-| Home | Overall status and next action | Runtime master switch, concise readiness summary, current session, next setup action, recent activity and shortcuts |
-| Native | Android device and native capabilities | Device diagnostics, Accessibility, screen capture/session, BLE Explorer, native voice/TTS, supported app/settings actions |
-| AI | AI model and AI workspaces | Provider/model configuration, AI chat, model selection/strength where supported, multi-AI collaboration, AI capability catalog |
-| Connections | External and paired connectivity | Local paired-client bridge, pairing token/migration, MCP connectors, connection status and data-flow/security boundaries |
-| Settings | App-wide preferences and authorization | Appearance, display/video preferences, permission center, authorization/revocation, legal/privacy, developer diagnostics |
+| 大厅 | Overall runtime overview | Compact global switch, unified status, inline AI chat composer, multi-AI collaboration entry and next action |
+| 原生 | Android native capabilities | Device diagnostics, Accessibility, screen capture/live session, BLE Explorer, native voice/TTS and supported Android settings actions |
+| 接入 | AI and capability access configuration | Provider/model profiles, endpoint discovery, model selection/strength, AI capability catalog and AI-related configuration |
+| 聊天 | Full AI conversation workspace | Chat history, new conversation, attachments, image/file intake, model selection, approvals and tool interactions |
+| 设置 | App-wide preferences and authorization | Permission center, paired-client consent, bridge/MCP connection management, appearance, display/video preferences, privacy/legal and diagnostics |
 
-Routes such as live screen session, AI chat, provider configuration, collaboration, permission center, activity log and BLE Explorer remain focused workspaces opened from their canonical owner. They are not duplicate primary tabs. Back always returns to the exact caller; app relaunch restores the last safe primary destination, never an unrelated or obsolete page.
+This is a reference-based starting point, not a blind restoration of old code. The earlier branch `feature/0.2.6-ai-chat-redesign` contains `FaarControlCenterActivity` with this five-tab structure and the launcher declaration; its Buildkite #428 APK is the visual/behavioral sample to retrieve and inspect before finalizing layout details. The current 0.0.11 implementation has `FaarHomeActivity` as launcher and a different page structure. Compare both implementations and the sample APK before deciding which controls move, merge or remain focused subpages.
+
+Live screen session, BLE Explorer, collaboration, permission center, activity log, bridge pairing and MCP configuration remain focused workspaces opened from their canonical owner. They are not duplicated as extra tabs. Back returns to the exact caller; app relaunch restores the last safe primary destination.
 
 ## 4. Home page contract
 
