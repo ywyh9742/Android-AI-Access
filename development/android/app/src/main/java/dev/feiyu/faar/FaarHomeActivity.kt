@@ -246,10 +246,18 @@ class FaarHomeActivity : Activity() {
     val message=draft.text.toString().trim()
     if(message.isBlank()) {
      Toast.makeText(this@FaarHomeActivity,"先输入一条消息。",Toast.LENGTH_SHORT).show()
-    } else {
+    } else if(sendDraft.isEnabled) {
+     sendDraft.isEnabled=false
      val autoSend=AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)
-     startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
-      .putExtra("draft_prompt",message).putExtra("auto_send",autoSend))
+     try {
+      startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
+       .putExtra("draft_prompt",message).putExtra("auto_send",autoSend))
+     } catch(error:Exception) {
+      sendDraft.isEnabled=true
+      Toast.makeText(this@FaarHomeActivity,
+       "无法打开聊天页面：${error.message ?: error.javaClass.simpleName}",
+       Toast.LENGTH_LONG).show()
+     }
     }
    }
   }
