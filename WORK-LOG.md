@@ -1,5 +1,8 @@
 # Work Log
 
+- **2026-12-25｜修正圆角裁剪包装器的 Drawable 类型兼容性** — 回查 0.0.11 渐变卡片修复后的现有测试契约，发现 `everyPresetUsesNativeDrawableSurfacesInBothColorModes` 明确要求每个预设返回 `GradientDrawable` 或 `LayerDrawable`；此前新增的包装器直接继承 `Drawable`，会破坏该契约。将包装器改为继承 `LayerDrawable`，继续对完整内容执行圆角路径裁剪，同时保留原生 Drawable 类型。同步更新专项修复记录。未执行 Gradle、Lint、APK、Buildkite、模拟器或实机验证；需要下一次单独的 ARM64 完整 CI 验证。提交待回读。
+
+
 - **2026-12-24｜修复 0.0.11 的三项 Buildkite #1251 单测失败** — #1251 在 ARM64 上成功初始化 Robolectric 并执行 122 项 JVM 测试，3 项失败；Lint 与 Debug APK 组装完成，上传 58 项 Artifact。修正 CONTROL 审批超短超时测试的调度假设（1,000 ms step / 2,000 ms task budget，模拟副作用延长至 2,000 ms）；移除渐变卡片的冗余底色 Drawable 层，将 clay 的基础填充色纳入同一圆角渐变；为协作路由 UI 测试补齐协议接受状态，避免被法律协议页提前拦截。保留原断言，不删除或放宽测试。已同步专项修复记录、实现状态与年度日志归档。静态修改待回读；未执行新 CI、模拟器或实机验证。提交：`5aef246a40f66de8be93bd00b2c0fdd943e948ec`。
 
 - **2026-12-24｜一次性修复 0.0.11 ARM64 测试运行库与 CI 产物回传** — #1249 的 41 项失败共同指向 Robolectric Native Runtime；确认 app target SDK 为 API 35，而 4.14.1 不支持 Linux ARM64 原生运行库，升级至支持 API 35–37 ARM64 的 4.18.1。重构 Buildkite 容器生命周期，先停止容器并将 APK、Gradle HTML 报告和 JUnit XML 复制回 Agent，再清理；Python 与 Gradle 独立执行，Gradle 使用 `--continue` 保留 lint/APK 结果。增加 `RUN_ANDROID_CI=1` 手动门禁，避免普通提交消耗 CI 额度。同步构建说明、专题修复记录与年度日志归档。未手动触发 Android CI；提交 webhook 自动创建 Buildkite #1250，Android 验证步骤受 `RUN_ANDROID_CI` 门禁控制。Robolectric 运行、远程 `docker cp`、报告上传及 APK Artifact 仍待一次受控端到端验证。 主修复提交：`a936fd02e10557e55703e09e540e644ab1141758`。提交推送后 GitHub webhook 自动创建 Buildkite #1250；由于未设置 `RUN_ANDROID_CI=1`，Android 验证步骤按门禁条件跳过，本次没有执行 Android CI 测试。
