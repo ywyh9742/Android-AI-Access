@@ -81,8 +81,13 @@ class FaarHomeActivity : Activity() {
   val bodyWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(body,android.widget.FrameLayout.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
-  nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue); setPadding(dp(8),dp(5),dp(8),dp(5)) }
-  shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62))); setContentView(shell)
+  val compactHeight=FaarAppearance.isCompactHeight(this)
+  nav=LinearLayout(this).apply {
+   orientation=LinearLayout.HORIZONTAL; gravity=Gravity.CENTER
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue)
+   setPadding(dp(5),dp(if(compactHeight) 3 else 7),dp(5),dp(if(compactHeight) 3 else 7))
+  }
+  shell.addView(nav,LinearLayout.LayoutParams(-1,-2)); setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
   shell.setOnApplyWindowInsetsListener { view, insets ->
@@ -106,19 +111,32 @@ class FaarHomeActivity : Activity() {
    "collaboration" -> "home"
    else -> page
   }
-  listOf("home" to "大厅","native" to "原生","ai" to "接入","chat" to "聊天","settings" to "设置").forEach { (key,title)->
+  listOf(
+   Triple("home","⌂","大厅"),
+   Triple("native","◈","原生"),
+   Triple("ai","✳","接入"),
+   Triple("chat","☰","聊天"),
+   Triple("settings","⚙","设置")
+  ).forEach { (key,glyph,title)->
    val selected=selectedTab==key
-   nav.addView(TextView(this).apply {
-    text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(3),0,dp(3),0)
-    setTextColor(if(selected) blue else muted)
-    setTypeface(typeface,if(selected) Typeface.BOLD else Typeface.NORMAL)
-    background=if(selected) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null
+   val item=LinearLayout(this).apply {
+    orientation=LinearLayout.VERTICAL; gravity=Gravity.CENTER
+    setPadding(0,dp(if(compactHeight) 3 else 5),0,dp(if(compactHeight) 3 else 5))
+    minimumHeight=dp(48); background=null
     isClickable=true; isFocusable=true
     setOnClickListener {
      if(key=="chat") startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java))
      else show(key)
     }
-   },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
+   }
+   item.addView(t(glyph,19f,if(selected) blue else muted,true).apply { gravity=Gravity.CENTER })
+   item.addView(t(title,10.5f,if(selected) white else muted,selected).apply { gravity=Gravity.CENTER })
+   item.addView(View(this).apply {
+    setBackgroundColor(if(selected) blue else Color.TRANSPARENT)
+   },LinearLayout.LayoutParams(dp(if(selected) 20 else 8),dp(2)).apply { topMargin=dp(4) })
+   nav.addView(item,LinearLayout.LayoutParams(0,-2,1f).apply {
+    leftMargin=dp(3); rightMargin=dp(3)
+   })
   }
   val renderedShell = shell
   val renderedBackground = bg
