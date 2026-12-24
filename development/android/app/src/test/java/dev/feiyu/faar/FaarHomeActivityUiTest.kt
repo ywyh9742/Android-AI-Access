@@ -11,6 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
@@ -34,6 +35,16 @@ class FaarHomeActivityUiTest {
             }
         }
         return false
+    }
+
+    private fun findTextView(view: View, expected: String): TextView? {
+        if (view is TextView && view.text?.toString() == expected) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                findTextView(view.getChildAt(index), expected)?.let { return it }
+            }
+        }
+        return null
     }
 
     private fun containsDescription(view: View, expected: String): Boolean {
@@ -74,6 +85,20 @@ class FaarHomeActivityUiTest {
         assertTrue(containsText(root, "FAAR 运行总开关"))
         assertTrue(containsText(root, "启用 FAAR 运行总开关"))
         assertTrue(containsDescription(root, "FAAR 运行总开关"))
+        activity.finish()
+    }
+
+    @Test
+    fun chatDestinationOpensTheExistingFullChatActivity() {
+        val activity = launch("home")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val chatTab = findTextView(root, "聊天")
+        assertTrue("Chat destination must be clickable", chatTab != null)
+        chatTab!!.performClick()
+        assertEquals(
+            AiChatActivity::class.java.name,
+            shadowOf(activity).nextStartedActivity?.component?.className
+        )
         activity.finish()
     }
 
