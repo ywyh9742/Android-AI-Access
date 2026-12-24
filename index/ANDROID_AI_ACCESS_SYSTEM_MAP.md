@@ -14,6 +14,20 @@ This document defines the ownership boundaries for the Android runtime UI and ca
 
 The multi-AI collaboration implementation is retained and exposed as a distinct workspace card on the home dashboard. It is not embedded inside AI connection or ordinary chat panels; its UI and history remain owned by CollaborationActivity.
 
+## 0.0.11 primary navigation
+
+The unified shell exposes five stable destinations. These are navigation boundaries, not separate implementations:
+
+| Destination | Canonical owner | Child workspaces |
+|---|---|---|
+| 大厅 | `FaarHomeActivity.overview` | Global runtime switch, setup guidance, collaboration entry |
+| 原生 | `FaarHomeActivity.nativeCenter` | Live screen session (`MainActivity`), BLE Explorer, Accessibility settings, device snapshot |
+| 接入 | `FaarHomeActivity.ai` | Provider configuration route, AI capability catalogue |
+| 聊天 | `AiChatActivity` | Conversation history, file/image intake, tool approval |
+| 设置 | `FaarHomeActivity.settings` | Permission center, MCP connectors, audit activity, appearance and diagnostics |
+
+Secondary workspaces keep one owner. Their bottom-navigation highlight follows the owning destination; they do not create duplicate stores or settings. The permission center is the only canonical UI for Android and FAAR authorization status. Settings links to that center rather than maintaining duplicate permission switches.
+
 ## State vocabulary
 
 Every capability must distinguish:
