@@ -8,19 +8,19 @@
 - **0.2.7** — [Android 工程源码](test-version/0.2.7/development/android/)；来源 commit `9e8e40501d20230282923ca13cebfdb81384ee46`；Android tree SHA `9802a136a0b7727f6aa4aa11be3f71cacb2795ba`。
 - **0.2.8** — [Android 工程源码](test-version/0.2.8/development/android/)；来源 commit `df23224c6a822a9848be04273beef8354f6faa00`；Android tree SHA `cfee1275f0477e72f855e205c63728dd0fca9c72`。同版本另一次测试的 Android tree 完全相同，因此只保存这一份源码快照。
 
-## 仅引用精确 commit 的版本
+## 完整源码快照（全部已存入本仓库）
 
-以下版本不复制第二份源码，直接引用不可变 Git commit：
+以下版本均已按来源 commit 将完整 `development/android/` Git tree 镜像为不可变源码快照：
 
 - **0.2.2** — `25576dac3fa333d4cabef6b5189ed5825409004e`
 - **0.2.3** — `d68e84831906c5933dd006dfeea279b74e01bfcc`
 - **0.2.4** — `95fa63a2a6db388863eeb273d6f53fcaf5c08871`
 - **0.2.5** — `8601f5745e76a80d1f2cf882750c617c0c14a091`
 - **0.2.6** — `046c51816299c6d5bbd8ab7bac60d1242cd6b456`
-- **0.2.9** — `b337962f417dd1c115a32fe83de14ff3830dd049`（按用户要求不另存源码快照）
+- **0.2.9** — `b337962f417dd1c115a32fe83de14ff3830dd049`
 - **0.2.10** — `c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780`；[版本实测与归档记录](../../fixes/0.2.10_TEST_RECORD.md)
 
-0.2.11 和 0.2.12 当前只有各自版本分支源码状态，尚未建立 APK 归档；见[软件版本总表](../INDEX.md)。
+0.2.11 和 0.2.12 已按此前决定从有效版本归档中移除。
 
 ## 规则
 
