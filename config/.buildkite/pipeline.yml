@@ -93,8 +93,7 @@ steps:
       docker load --input "$$IMAGE_TAR"
       docker image inspect "$$IMAGE" >/dev/null
 
-      # Run the ARM64 image natively. binfmt/QEMU is used only when the
-      # Android Gradle Plugin launches its x86_64 AAPT2 binary.
+      # Run the ARM64 image natively with the pinned ARM64 AAPT2 override.
       # Persist Gradle distributions/dependencies in a daemon-side named volume.
       docker run --platform linux/arm64 --rm \
         --mount "type=volume,source=$$GRADLE_CACHE_VOLUME,target=/root/.gradle" \

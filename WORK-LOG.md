@@ -1,5 +1,8 @@
 # Work Log
 
+- **2026-12-24｜修复 #1247 Dockerfile 的 printf 换行转义** — #1247 已成功下载并校验 ARM64 AAPT2 压缩包、提取二进制且通过 `aapt2 version`，但 Dockerfile 最后一层将 printf 的换行写成双重反斜杠，输出了字面量 `\\n`，导致 gradle.properties 追加内容后的精确 grep 失败。改为 Dockerfile 源码中的单层 `\n` 转义，保留 grep 断言；同步更新 Pipeline 注释、专题修复记录和工作日志。#1247 未启动容器或测试、未生成 APK。修复后待一次 CI 验证。
+
+
 - **2026-12-24｜改用原生 ARM64 AAPT2 修复 #1246** — #1246 的 ARM64 容器、Gradle 缓存卷和 Gradle 启动均成功，但 AGP 下载的 x86_64 AAPT2 在 QEMU 下异常退出，未生成 APK。移除 binfmt/QEMU 依赖；Dockerfile 固定安装 AOSP Android 16.0.0_r1 / android-sdk-tools 36.0.0 ARM64 AAPT2，校验 SHA-256 并执行版本启动检查；仅在 CI 镜像内设置 `android.aapt2FromMavenOverride`，不改变开发者本机 Gradle 配置。同步更新 Pipeline、BUILDING、专题修复记录和修复索引。静态内容已回读；尚未执行新 CI，AGP 兼容、完整测试和 APK 仍待单次构建验证。技术修复提交：`2bf60db835c4905e85e2cfa2879efb861e92c7f2`。
 
 
