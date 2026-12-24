@@ -366,3 +366,10 @@ Reuse decisions:
 - The live screen session is a focused workspace with an explicit return action to the existing unified-home back stack. Duplicate AI configuration and settings cards were removed from that dashboard; dedicated AI configuration and unified settings routes remain.
 - Added Robolectric UI coverage for the collaboration landing route and the live-session return/duplicate-panel contract. Tests, lint, APK build, CI, simulator navigation and device MediaProjection flows have not yet been run for these commits.
 - Audit record: `fixes/0.0.11_NAVIGATION-CONSISTENCY.md`.
+
+## Buildkite #1256 failure analysis and follow-up (2026-12-25)
+
+- #1256 executed commit 32306a902f067417b011fa250a1b39c9ebe2aab0 and ran all 122 JVM tests; 2 failed: rounded-corner alpha leakage and native Drawable type contract. The type failure was already addressed afterward by changing RoundedClipDrawable to extend LayerDrawable (commit fac1c658b7044fa5e02e1e9d0fdd2547ea63011f).
+- The corner fix now uses an isolated drawing layer and anti-aliased DST_IN rounded-rectangle mask instead of relying on Canvas.clipPath.
+- #1256 also ended with the Gradle daemon disappearing during dex/package work on the 4 GB ARM64 agent. Gradle memory is reduced and Kotlin compilation moved in-process to avoid a separate Kotlin daemon.
+- These follow-ups are source/configuration changes only; a fresh ARM64 CI run is required. No pass is claimed.
