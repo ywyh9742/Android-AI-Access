@@ -288,8 +288,8 @@
       "id": "app-version-0.2.10",
       "app_version": "0.2.10",
       "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
-      "label": "历史测试产物｜UI 实机验收失败，不作修复交付",
-      "archive_status": "historical-artifact-retained; device-feedback-recorded",
+      "label": "历史测试产物｜用户实测记录已关联；APK 待镜像",
+      "archive_status": "historical-buildkite-artifact-only; canonical-apk-not-mirrored",
       "files": [
         {
           "id": "app-0.2.10-apk",
@@ -323,13 +323,14 @@
       "classification": "test",
       "promotion_status": "rejected-ui-acceptance",
       "test_status": "ci-passed; user-device-tested; ui-regression-to-legacy-control-center",
-      "notes": "用户实测反馈：正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。CI 通过；不额外推导整包验收结论。"
+      "notes": "用户实测反馈：正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。Build #790 CI Passed。未镜像 APK 原始字节；SHA-256 为 CI 页面记录，尚未独立复算。不额外推导整包验收结论。",
+      "test_record": "fixes/0.2.10_TEST_RECORD.md"
     },
     {
       "id": "app-version-0.2.11",
       "app_version": "0.2.11",
       "label": "历史测试版本｜部分跳转修复，整包仍有残留问题",
-      "archive_status": "source-verified; canonical-apk-pending",
+      "archive_status": "source-and-user-test-record-verified; canonical-apk-pending",
       "classification": "test",
       "promotion_status": "not-promoted",
       "source": {
@@ -339,7 +340,8 @@
         "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
       },
       "test_status": "user-tested; build-819-partial-navigation-fix; legacy-content-remains",
-      "notes": "用户实测反馈：Build #819 修复部分首页跳转，但仍残留旧协议、旧页面、旧版本信息和旧控制中心。"
+      "notes": "用户实测反馈：Build #819 修复部分首页跳转，但仍残留旧协议、旧页面、旧版本信息和旧控制中心。",
+      "test_record": "fixes/0.2.11_TEST_RECORD.md"
     }
   ],
   "global_rules": {
@@ -715,6 +717,18 @@
       "apk_internal_version": "unverified",
       "classification": "not-confirmed-as-an-established-user-tested-software-version",
       "notes": "仅保留源码分支与 Buildkite #825 的冲突线索。当前没有足够证据确认 0.2.12 是实际建立并由用户使用的独立软件测试版本；不得列入有效版本总表或归档为 canonical APK。"
+    },
+    {
+      "app_version": "0.2.12",
+      "record": "fixes/0.2.12_VERSION_CANDIDATE_RECORD.md",
+      "source_branch": "test/0.2.12-test-build-001",
+      "source_head": "f56ea8252e52cf887c2671c8a2a0dcb4b900f2ec",
+      "source_version_code": 8,
+      "buildkite_build": 825,
+      "page_commit": "c6ffd154a45eebd29f17bd42622986ebcdcbc0b3",
+      "identity_status": "branch-head-and-build-page-commit-conflict; apk-internal-version-unverified",
+      "user_test_status": "no independently attributable 0.2.12 user-test summary; do not inherit 0.2.11 result",
+      "archive_status": "not-canonical; retain historical evidence only"
     }
   ]
 }
