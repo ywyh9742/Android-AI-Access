@@ -20,7 +20,7 @@
         "android_file_count": 100,
         "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity"
       },
-      "test_status": "emulator-installed-then-crashed; physical-device-result-recorded-separately",
+      "test_status": "emulator-installed-then-crashed; physical-device-record-exists",
       "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。",
       "files": [
         {
@@ -45,7 +45,7 @@
       "app_version": "0.2.2",
       "path": "Canonical APK Artifact for software version 0.2.2",
       "label": "测试版｜0.2.2 唯一归档 APK",
-      "archive_status": "buildkite-artifact-available; exact-source-tree-verified; user-device-feedback-recorded",
+      "archive_status": "canonical-artifact-available; source-tree-verified",
       "files": [
         {
           "id": "app-0.2.2-apk",
@@ -70,14 +70,14 @@
       ],
       "classification": "test",
       "promotion_status": "awaiting-device-acceptance",
-      "test_status": "ci-passed; user-device-tested; ui-and-screen-capture-issues-recorded",
-      "notes": "Build #70 自动化检查通过；用户实机安装可打开且未观察到闪退，但应用名称错误、圆角贴图越界、屏幕识别不可用并出现错误面板，连接/启动与就绪面板挤压。"
+      "test_status": "ci-passed; historical-user-device-test-recorded-on-separate-build; canonical-artifact-not-independently-device-accepted",
+      "notes": "版本级历史实测来自 Build #70，不是当前唯一归档 APK Build #776 的独立设备验收。反馈：实机可打开、未观察到闪退；应用名称错误、圆角贴图越界、屏幕识别不可用并出现错误面板，连接/启动与就绪面板挤压。Build #776 CI 通过。"
     },
     {
       "id": "app-version-0.2.3",
       "path": "GitHub Release v0.2.3-test",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
+      "archive_status": "canonical-apk-and-exact-source-commit-recorded",
       "files": [
         {
           "id": "app-0.2.3-apk",
@@ -96,15 +96,15 @@
         }
       ],
       "app_version": "0.2.3",
-      "test_status": "user-tested; historical-feedback-record-exists",
-      "notes": "用户已确认实际测试过 0.2.3；Build #138 仅作版本来源追溯。",
+      "test_status": "user-tested; full-record-exists; feedback-summary-relink-pending",
+      "notes": "用户确认该软件版本完整实测记录存在；当前只待重新关联具体反馈摘要，不代表记录缺失。",
       "promotion_status": "not-promoted"
     },
     {
       "id": "app-version-0.2.4",
       "path": "GitHub Release v0.2.4-test",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
+      "archive_status": "canonical-apk-and-exact-source-commit-recorded",
       "files": [
         {
           "id": "app-0.2.4-apk",
@@ -131,7 +131,7 @@
       "id": "app-version-0.2.5",
       "path": "GitHub Release v0.2.5-test-build-404",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
+      "archive_status": "canonical-apk-and-exact-source-commit-recorded",
       "files": [
         {
           "id": "app-0.2.5-apk",
@@ -158,7 +158,7 @@
       "id": "app-version-0.2.6",
       "path": "GitHub Release v0.2.6-test-build-444",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-commit-recorded; user-test-recorded",
+      "archive_status": "canonical-apk-and-exact-source-commit-recorded",
       "files": [
         {
           "id": "app-0.2.6-apk",
@@ -186,7 +186,7 @@
       "app_version": "0.2.7",
       "path": "Canonical GitHub Release asset for software version 0.2.7",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-feedback-recorded",
+      "archive_status": "canonical-apk-and-source-snapshot-archived",
       "files": [
         {
           "id": "app-0.2.7-apk",
@@ -210,14 +210,15 @@
         }
       ],
       "classification": "test",
-      "promotion_status": "not-promoted"
+      "promotion_status": "not-promoted",
+      "test_status": "user-device-tested; configuration-screen-entry-chat-and-theme-issues"
     },
     {
       "id": "app-version-0.2.8",
       "app_version": "0.2.8",
       "path": "Canonical GitHub Release asset for software version 0.2.8",
       "label": "测试版｜唯一归档 APK",
-      "archive_status": "canonical-apk-release-asset; exact-source-tree-referenced; device-acceptance-pending",
+      "archive_status": "canonical-apk-and-source-snapshot-archived",
       "files": [
         {
           "id": "app-0.2.8-apk",
@@ -247,7 +248,9 @@
         "result": "屏幕检测授权成功后，授权面板随后退出；不推断为整个应用闪退。",
         "source_build_number": 639,
         "apk_sha256": "8527401f6352be6476dc52d2cb68be6139628c0809771db5f8e259e098d98805"
-      }
+      },
+      "test_status": "version-user-tested-on-build-639; canonical-build-644-device-acceptance-not-recorded",
+      "notes": "Build #639 的实机记录：屏幕检测授权成功后，随后退出授权面板。Build #644 是唯一归档 APK，未找到针对 #644 的独立设备验收；两者 Android tree 相同。"
     },
     {
       "id": "app-version-0.2.9",
@@ -277,15 +280,15 @@
         "source_commit": "b337962f417dd1c115a32fe83de14ff3830dd049",
         "version_code": 5
       },
-      "test_status": "user-device-tested; ui-regression-to-legacy-control-center",
-      "notes": "用户已安装实测，UI 回退到旧版原生界面并出现“连接/启用”操作。CI 记录独立保留。"
+      "test_status": "user-device-tested; ui-regression-to-legacy-control-center; automation-passed",
+      "notes": "用户实测 UI 回退到旧版原生界面并出现“连接/启用”操作；CI 自动化通过。模拟器状态未独立复核。"
     },
     {
       "id": "app-version-0.2.10",
       "app_version": "0.2.10",
       "path": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/790/jobs/01a2a4a1-3ebe-4399-a42b-49a13b7ada4a/artifacts/01a2a4a4-9a08-466b-8539-42171771e975",
       "label": "历史测试产物｜UI 实机验收失败，不作修复交付",
-      "archive_status": "historical; ui-acceptance-failed",
+      "archive_status": "historical-artifact-retained; ui-acceptance-failed",
       "files": [
         {
           "id": "app-0.2.10-apk",
@@ -318,14 +321,14 @@
       ],
       "classification": "test",
       "promotion_status": "rejected-ui-acceptance",
-      "test_status": "ci-passed; device-ui-acceptance-failed",
-      "notes": "用户正确安装 Build #790 后仍进入旧版界面；协议同意按钮跳转旧 FaarControlCenterActivity，尽管 Manifest Launcher 为 FaarHomeActivity。"
+      "test_status": "ci-passed; user-device-ui-acceptance-failed; consent-route-regression",
+      "notes": "正确安装后仍进入旧版界面；协议同意后跳转旧 FaarControlCenterActivity。CI 通过但 UI 实机验收失败。"
     },
     {
       "id": "app-version-0.2.11",
       "app_version": "0.2.11",
       "label": "历史测试版本｜部分跳转修复，整包仍有残留问题",
-      "archive_status": "source-verified-apk-pending",
+      "archive_status": "source-verified; canonical-apk-pending",
       "classification": "test",
       "promotion_status": "not-promoted",
       "source": {
@@ -334,14 +337,14 @@
         "version_code": 7,
         "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
       },
-      "test_status": "ci-passed; partial-navigation-fix; package-acceptance-not-passed",
-      "notes": "Build #819 修复协议确认后跳新版首页，但仍残留旧协议、旧页面、旧版本信息和旧控制中心；整包未通过验收。"
+      "test_status": "user-tested; build-819-partial-navigation-fix; package-acceptance-failed",
+      "notes": "Build #819 修复协议确认后的部分首页跳转，但仍残留旧协议、旧页面、旧版本信息和旧控制中心；整包验收未通过。"
     },
     {
       "id": "app-version-0.2.12",
       "app_version": "0.2.12",
       "label": "最新测试版本｜Build #825 APK 身份待核验",
-      "archive_status": "source-verified-apk-pending",
+      "archive_status": "source-verified; build-825-artifact-identity-conflict; canonical-apk-pending",
       "classification": "test",
       "promotion_status": "not-promoted",
       "source": {
@@ -350,8 +353,8 @@
         "version_code": 8,
         "launcher_activity": "dev.feiyu.faar.FaarHomeActivity"
       },
-      "test_status": "ci-passed-artifact-identity-conflict; latest-package-device-validation-not-confirmed",
-      "notes": "Build #825 页面分支为 test/0.2.12-test-build-001，但来源 commit 指向 0.2.11 的 c6ffd154...；APK 内部版本身份未核验。"
+      "test_status": "user-test-record-exists; artifact-identity-not-verified",
+      "notes": "Build #825 页面分支标记为 test/0.2.12-test-build-001，但来源 commit c6ffd154... 与 0.2.11 相同；APK 内 versionName/versionCode 尚未核验，不归属任何一个 canonical APK。"
     }
   ],
   "global_rules": {
