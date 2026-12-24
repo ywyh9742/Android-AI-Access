@@ -463,3 +463,9 @@
 ### 2026-12-24｜0.0.11 权限中心
 
 - `fixes/0.0.11_PERMISSION-CENTER-USABILITY.md` — 0.0.11 蓝牙、通知、无障碍、屏幕采集等授权入口的审计、修改范围与验证状态。
+
+ 
+### 2026-12-24｜0.0.11 页面跳转一致性
+
+- `fixes/0.0.11_NAVIGATION-CONSISTENCY.md` — 0.0.11 页面/Activity 跳转审计、屏幕授权返回路径、协作页重复启动问题及旧首页面板收敛记录。
+- `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt` — Robolectric UI 测试：实时屏幕会话页具有返回新版首页入口，且不重复显示旧 AI/设置首页面板。
