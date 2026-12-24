@@ -9,6 +9,8 @@
 
 ## 按任务查找
 
+| 快速分类导航 | `index/QUICK-FIND.md` |
+
 | 任务 | 入口 |
 |---|---|
 | 快速理解项目与规则 | `index/README.md`、`index/AGENTS.md` |
@@ -26,6 +28,8 @@
 | 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
 
 ### index
+
+- `index/QUICK-FIND.md` — 按项目、架构、版本归档、构建验证、修复记录等任务分类的快速查找入口。
 
 ### index/history/work-logs
 
@@ -48,6 +52,10 @@
 ### 仓库根目录
 
 - `.gitignore` — Git 根目录实际生效的忽略规则。
+
+### config
+
+- `config/README.md` — 仓库级配置分类与维护导航。
 
 ### config/.buildkite
 
@@ -257,6 +265,14 @@
 - `insurance/Android-AI-Access-0.2.10-test.apk` — 0.2.10 历史测试 APK 唯一归档文件（Buildkite #790 恢复；保留历史实测问题，不作为修复成功包交付）。
 - `insurance/Android-AI-Access-0.2.10-test.sha256` — 0.2.10 APK SHA-256 校验值。
 - `insurance/THIRD_PARTY_NOTICES.md` — 第三方组件、许可证和声明汇总。
+
+### fixes
+
+- `fixes/README.md` — 缺陷调查、修复说明和版本实测专题索引。
+
+### insurance
+
+- `insurance/README.md` — APK 保险归档规则、文件命名和 SHA-256 校验入口。
 
 ### release
 
