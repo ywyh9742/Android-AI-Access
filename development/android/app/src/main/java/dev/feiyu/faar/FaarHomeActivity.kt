@@ -98,7 +98,7 @@ class FaarHomeActivity : Activity() {
   }
   shell.requestApplyInsets()
   scroll.post { scroll.scrollTo(0,previousScrollY) }
-  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "collaboration"->startActivity(Intent(this,CollaborationActivity::class.java)); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
+  when(id) { "device"->device(); "native"->nativeCenter(); "ai"->ai(); "ai_capabilities"->aiCapabilities(); "collaboration"->collaboration(); "permissions"->permissionsCenter(); "activity"->activityCenter(); "plugins"->plugins(); "settings"->settings(); else->overview() }
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
@@ -487,6 +487,11 @@ class FaarHomeActivity : Activity() {
   info("系统授权","由 Android 管理；FAAR 只能读取状态并引导用户进入系统设置。")
   info("Agent 授权","配对身份、自动化授权和语音授权分别控制，不互相继承。")
   info("撤销方式","可在本页关闭 FAAR 内部授权，系统权限需在 Android 设置中撤销。")
+ }
+ private fun collaboration() {
+  header("多 AI 协作","MULTI-AI COLLABORATION","独立工作区。返回时仍停留在当前新版首页，不会重复自动打开。")
+  card("打开多 AI 协作工作区","选择至少两个已配置模型，进行独立分析与交叉复核","COLLABORATION WORKSPACE"){startActivity(Intent(this,CollaborationActivity::class.java))}
+  info("费用与数据","每个模型都会收到任务内容并可能产生服务费用；请先确认服务商的数据政策和价格。")
  }
  private fun activityCenter() {
   header("AI 活动记录","AI ACTIVITY & AUDIT","记录 FAAR 已接入的模型请求与配对 Agent 操作。记录保存在本机，最多保留最近 100 条。")
