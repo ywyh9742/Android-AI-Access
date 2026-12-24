@@ -42,6 +42,9 @@ The internal capability bus is the authority for in-app native capability availa
 
 ## Current Android UI ownership
 
+The Launcher is the single `FaarHomeActivity`. `MainActivity` is a focused live screen-session workspace, not a second home/control center; it returns to its caller. The home collaboration route is a landing page that explicitly opens `CollaborationActivity`, so Activity resume never relaunches it. AI provider configuration is a dedicated route; global settings remain owned by the unified home.
+
+
 - **原生能力中心**: live device snapshot and Android system settings entry points.
 - **权限与授权**: Accessibility state, MediaProjection session state, battery exemption status, paired automation consent and paired voice consent.
 - **AI 接入**: provider/model/API configuration only.
