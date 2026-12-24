@@ -5,6 +5,12 @@ Branch: main
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
+## Buildkite #1266 pipeline failure and repair (2026-12-25, test/0.0.11-test-build-001)
+
+- #1266 started the ARM64 container and completed main Kotlin compilation, then exited with status 2 during the unit-test compilation phase.
+- The rendered nested shell command showed local status variables replaced with empty strings (`[ "" -ne 0 ]`), which explains the shell status 2. This is a pipeline interpolation defect, not evidence that Android tests failed.
+- Validation logic has been moved to `config/.buildkite/run-android-validation.sh` and copied into the CI image. The repaired pipeline has not yet been run; Android tests, lint and APK packaging remain unverified after this change.
+
 ## Buildkite #1251 validation and follow-up (2026-12-24, test/0.0.11-test-build-001)
 
 - The native ARM64 Robolectric runtime now initializes correctly: all 122 JVM tests ran. 3 assertions failed; the other 119 completed without failure.

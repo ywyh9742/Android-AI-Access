@@ -15,6 +15,8 @@
 
 ## 0.0.11
 
+- [Buildkite #1266 shell-variable expansion fix](0.0.11_BUILDKITE-1266-SHELL-EXPANSION-FIX.md) — move nested validation logic into a checked-in script so Buildkite interpolation cannot erase local Bash variables.
+
 - [Buildkite #1220 Pipeline 修复记录](0.0.11_BUILDKITE-1220-PIPELINE-FIX.md) — Docker shell 续行与 ARM64 架构不匹配导致的 CI 启动失败。
 - [Buildkite #1227 AAPT2 架构修复记录](0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md) — ARM64 上 AAPT2 架构兼容、远程 Docker 工作区问题，以及 #1246 后改用原生 ARM64 AAPT2 的 CI 修复记录。
 

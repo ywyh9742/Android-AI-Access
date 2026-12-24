@@ -37,7 +37,9 @@ WORKDIR /work
 # Copy only the two required source trees into the image instead.
 COPY development/android/ ./development/android/
 COPY tools/android-analysis/androguard-mcp-bridge/ ./tools/android-analysis/androguard-mcp-bridge/
-RUN printf '\n# Buildkite ARM64 CI: use the pinned native AAPT2 binary.\nandroid.aapt2FromMavenOverride=/usr/local/bin/aapt2\n' \
+COPY config/.buildkite/run-android-validation.sh ./config/.buildkite/run-android-validation.sh
+RUN chmod 0755 /work/config/.buildkite/run-android-validation.sh \
+    && printf '\n# Buildkite ARM64 CI: use the pinned native AAPT2 binary.\nandroid.aapt2FromMavenOverride=/usr/local/bin/aapt2\n' \
       >> /work/development/android/gradle.properties \
     && grep -Fx 'android.aapt2FromMavenOverride=/usr/local/bin/aapt2' /work/development/android/gradle.properties \
     && test -f /work/development/android/gradlew \

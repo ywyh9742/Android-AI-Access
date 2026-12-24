@@ -472,3 +472,9 @@
 
 - `fixes/0.0.11_NAVIGATION-CONSISTENCY.md` — 0.0.11 页面/Activity 跳转审计、屏幕授权返回路径、协作页重复启动问题及旧首页面板收敛记录。
 - `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt` — Robolectric UI 测试：实时屏幕会话页具有返回新版首页入口，且不重复显示旧 AI/设置首页面板。
+
+
+## Buildkite CI shell runner
+
+- `config/.buildkite/run-android-validation.sh` — Executes the Python bridge suite and Android JVM tests, lint and debug APK assembly inside the ARM64 CI container; keeps shell-local exit status handling outside Buildkite YAML interpolation.
+- `fixes/0.0.11_BUILDKITE-1266-SHELL-EXPANSION-FIX.md` — Root-cause analysis and repair record for Buildkite #1266.

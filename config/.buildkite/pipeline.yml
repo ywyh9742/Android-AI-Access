@@ -124,28 +124,7 @@ steps:
         --mount "type=volume,source=$$GRADLE_CACHE_VOLUME,target=/root/.gradle" \
         --workdir /work \
         "$$IMAGE" \
-        bash -lc '
-          set -euo pipefail
-          echo "Native build architecture: $(uname -m)"
-          java -version
-
-          # Run Android validation even if the independent Python suite fails.
-          python_status=0
-          (cd tools/android-analysis/androguard-mcp-bridge && python3 -m unittest -v test_server) || python_status=$?
-
-          cd development/android
-          chmod +x gradlew
-
-          # Continue independent tasks so lint and APK packaging still run on test failure.
-          gradle_status=0
-          ./gradlew --no-daemon --build-cache --continue --stacktrace \
-            :app:testDebugUnitTest :app:lintDebug :app:assembleDebug || gradle_status=$?
-
-          if [ "$python_status" -ne 0 ]; then
-            exit "$python_status"
-          fi
-          exit "$gradle_status"
-        '
+        bash /work/config/.buildkite/run-android-validation.sh
       CONTAINER_CREATED=1
 
       if docker start --attach "$$CONTAINER"; then
