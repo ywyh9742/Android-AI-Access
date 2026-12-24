@@ -1,6 +1,6 @@
 # Work Log
 
-- **2026-12-24｜一次性修复 0.0.11 ARM64 测试运行库与 CI 产物回传** — #1249 的 41 项失败共同指向 Robolectric Native Runtime；确认 app target SDK 为 API 35，而 4.14.1 不支持 Linux ARM64 原生运行库，升级至支持 API 35–37 ARM64 的 4.18.1。重构 Buildkite 容器生命周期，先停止容器并将 APK、Gradle HTML 报告和 JUnit XML 复制回 Agent，再清理；Python 与 Gradle 独立执行，Gradle 使用 `--continue` 保留 lint/APK 结果。增加 `RUN_ANDROID_CI=1` 手动门禁，避免普通提交消耗 CI 额度。同步构建说明、专题修复记录与年度日志归档。未触发 CI；Robolectric 运行、远程 `docker cp`、报告上传及 APK Artifact 仍待一次受控端到端验证。
+- **2026-12-24｜一次性修复 0.0.11 ARM64 测试运行库与 CI 产物回传** — #1249 的 41 项失败共同指向 Robolectric Native Runtime；确认 app target SDK 为 API 35，而 4.14.1 不支持 Linux ARM64 原生运行库，升级至支持 API 35–37 ARM64 的 4.18.1。重构 Buildkite 容器生命周期，先停止容器并将 APK、Gradle HTML 报告和 JUnit XML 复制回 Agent，再清理；Python 与 Gradle 独立执行，Gradle 使用 `--continue` 保留 lint/APK 结果。增加 `RUN_ANDROID_CI=1` 手动门禁，避免普通提交消耗 CI 额度。同步构建说明、专题修复记录与年度日志归档。未手动触发 Android CI；提交 webhook 自动创建 Buildkite #1250，Android 验证步骤受 `RUN_ANDROID_CI` 门禁控制。Robolectric 运行、远程 `docker cp`、报告上传及 APK Artifact 仍待一次受控端到端验证。 主修复提交：`a936fd02e10557e55703e09e540e644ab1141758`。提交推送后 GitHub webhook 自动创建 Buildkite #1250；由于未设置 `RUN_ANDROID_CI=1`，Android 验证步骤按门禁条件跳过，本次没有执行 Android CI 测试。
 
 - **2026-12-24｜修复 #1247 Dockerfile 的 printf 换行转义** — #1247 已成功下载并校验 ARM64 AAPT2 压缩包、提取二进制且通过 `aapt2 version`，但 Dockerfile 最后一层将 printf 的换行写成双重反斜杠，输出了字面量 `\\n`，导致 gradle.properties 追加内容后的精确 grep 失败。改为 Dockerfile 源码中的单层 `\n` 转义，保留 grep 断言；同步更新 Pipeline 注释、专题修复记录和工作日志。#1247 未启动容器或测试、未生成 APK。修复后待一次 CI 验证。
 
