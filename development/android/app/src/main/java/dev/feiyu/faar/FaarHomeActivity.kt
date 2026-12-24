@@ -205,7 +205,75 @@ class FaarHomeActivity : Activity() {
 
   section("协作工作区","需要多个模型独立分析与交叉复核时再进入")
   dashboardEntry("多 AI 协作","选择已配置模型，执行独立分析与结果交叉复核","collaboration")
+  aiChatLobbyPanel()
  }
+ private fun aiChatLobbyPanel() {
+  section("AI 聊天","在大厅直接输入消息；完整聊天保留历史、附件与工具审批。")
+  val hasModel=AiProviderCatalog.hasConfiguredProvider(this)
+  val panel=LinearLayout(this).apply {
+   orientation=LinearLayout.VERTICAL
+   setPadding(dp(14),dp(13),dp(14),dp(13))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,18,blue)
+   clipChildren=true
+   clipToPadding=true
+  }
+  panel.addView(t(if(hasModel) "模型服务已配置" else "尚未配置模型",
+   12f,if(hasModel) Color.rgb(91,190,145) else blue,true))
+  panel.addView(t(if(hasModel) "当前模型：${configuredAiSummary()}" else "先在“接入”中配置服务商、模型 ID 和 API Key。",
+   11f,muted))
+  val draft=android.widget.EditText(this).apply {
+   hint="输入消息…"
+   textSize=14f
+   minLines=2
+   maxLines=4
+   setTextColor(white)
+   setHintTextColor(muted)
+   setPadding(dp(11),dp(9),dp(11),dp(9))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,12,blue)
+  }
+  panel.addView(draft,lp().apply { topMargin=dp(9) })
+  val actions=LinearLayout(this).apply {
+   orientation=LinearLayout.HORIZONTAL
+   gravity=Gravity.CENTER_VERTICAL
+  }
+  val sendDraft=android.widget.Button(this).apply {
+   text="发送"
+   isAllCaps=false
+   minHeight=dp(46)
+   setTextColor(FaarAppearance.contentColorFor(blue))
+   background=rounded(blue,12)
+   setOnClickListener {
+    val message=draft.text.toString().trim()
+    if(message.isBlank()) {
+     Toast.makeText(this@FaarHomeActivity,"先输入一条消息。",Toast.LENGTH_SHORT).show()
+    } else if(!AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)) {
+     show("ai")
+    } else {
+     startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
+      .putExtra("draft_prompt",message).putExtra("auto_send",true))
+    }
+   }
+  }
+  actions.addView(sendDraft,LinearLayout.LayoutParams(0,dp(46),1f))
+  val openChat=android.widget.Button(this).apply {
+   text=if(hasModel) "完整聊天" else "配置模型"
+   isAllCaps=false
+   minHeight=dp(46)
+   setTextColor(FaarAppearance.contentColorFor(surface))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,12,blue)
+   setOnClickListener {
+    if(!AiProviderCatalog.hasConfiguredProvider(this@FaarHomeActivity)) show("ai")
+    else startActivity(Intent(this@FaarHomeActivity,AiChatActivity::class.java)
+     .putExtra("draft_prompt",draft.text.toString().trim()))
+   }
+  }
+  actions.addView(openChat,LinearLayout.LayoutParams(0,dp(46),1f).apply { leftMargin=dp(7) })
+  panel.addView(actions,lp().apply { topMargin=dp(8) })
+  panel.addView(t("只有点击“发送”才会把这条消息交给当前模型；屏幕、设备状态和文件不会自动附加。",
+   10f,muted).apply { setPadding(0,dp(7),0,0) })
+  body.addView(panel,lp())
+ }
+
  private fun runtimeMasterCard(enabled:Boolean) {
   val card=LinearLayout(this).apply {
    orientation=LinearLayout.HORIZONTAL
