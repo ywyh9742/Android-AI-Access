@@ -6,7 +6,7 @@
 
 | 主入口 | 页面/子工作区 | 现有入口与实现归属 | 状态源 / 持久化 | 授权与安全边界 | 现有验证 |
 |---|---|---|---|---|---|
-| 大厅 | 全局运行总开关、启动引导、就绪摘要 | `FaarHomeActivity.overview/runtimeMasterCard/setRuntimeMasterEnabled` | `faar_settings.runtime_master_enabled`；运行状态由服务/能力运行时读取 | 关闭总开关会停止 ProjectionService，并撤销配对自动化、语音、BLE 导出、AI intent、高权限等内部授权；不代替 Android 系统权限 | `FaarHomeActivityUiTest`：主开关与引导、五入口与子工作区可达 |
+| 大厅 | 全局运行总开关、启动引导、就绪摘要与大厅 inline chat composer | `FaarHomeActivity.overview/runtimeMasterCard/setRuntimeMasterEnabled` | `faar_settings.runtime_master_enabled`；运行状态由服务/能力运行时读取 | 关闭总开关会停止 ProjectionService，并撤销配对自动化、语音、BLE 导出、AI intent、高权限等内部授权；不代替 Android 系统权限 | `FaarHomeActivityUiTest`：主开关与引导、五入口与子工作区可达 |
 | 原生 | 实时会话、配对状态、视频帧、控制状态与本机接口状态 | 原生子路由 `device`（loopback 状态）与实时会话 `MainActivity`；`ProjectionService`、`FrameSnapshotBridge`、`BridgeServer`、`PairingStore` | 服务运行状态、帧快照、配对存储；本机回环端口由协议文档定义 | MediaProjection 系统同意；配对令牌与客户端范围独立授权；桥接仅限 loopback | `MainActivityNavigationUiTest`、`BridgeServerLifecycleTest`、`PairingStoreTest`；系统弹窗/实机流仍需设备验证 |
 | 原生 | 设备状态与系统设置入口 | 首页主路由 `native`；`AndroidDeviceAdapter`、`NativeCapabilityRuntime`、`NativeCapabilityBus` | 能力总线刷新结果；设备状态即时读取 | 总开关关闭时暂停主动设备数据读取；系统设置由 Android 自己处理 | `NativeCapabilityBusTest`；设备读数需实机验证 |
 | 原生 | 无障碍树读取、点击/滑动 | `FaarAccessibilityService`、`AndroidInteractionAdapter`、`GestureRequestPolicy` | Android 无障碍服务连接状态；策略由请求上下文评估 | 必须由用户在 Android 设置启用服务；敏感动作仍受调用策略/确认控制 | `GestureRequestPolicyTest`、相关 instrumentation 覆盖；系统授权与 HyperOS 行为需实测 |
