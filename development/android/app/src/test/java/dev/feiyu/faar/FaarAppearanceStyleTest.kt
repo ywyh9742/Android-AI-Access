@@ -284,6 +284,33 @@ class FaarAppearanceStyleTest {
     }
 
 
+    @Test fun gradientSurfaceBaseFillDoesNotLeakOutsideRoundedCorners() {
+        val context = RuntimeEnvironment.getApplication()
+        val gradientStyles = FaarAppearance.styles.filter { it.family in setOf("glass", "nature", "clay") }
+        assertEquals(3, gradientStyles.size)
+        gradientStyles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val fill = FaarAppearance.surfaceFor(style, dark)
+                val drawable = FaarAppearance.artSurface(
+                    context, style, fill, style.radiusDp,
+                    FaarAppearance.accentFor(style, dark, fill), dark
+                )
+                val bitmap = android.graphics.Bitmap.createBitmap(
+                    96, 96, android.graphics.Bitmap.Config.ARGB_8888
+                )
+                drawable.setBounds(0, 0, 96, 96)
+                drawable.draw(android.graphics.Canvas(bitmap))
+                assertEquals(
+                    "${style.id} dark=$dark must keep the base fill inside the rounded card",
+                    0,
+                    android.graphics.Color.alpha(bitmap.getPixel(0, 0))
+                )
+                assertEquals(255, android.graphics.Color.alpha(bitmap.getPixel(48, 48)))
+                bitmap.recycle()
+            }
+        }
+    }
+
     @Test fun everyPresetDrawableCanBeRenderedWithoutInvalidGradientStops() {
         val context = RuntimeEnvironment.getApplication()
         val bitmap = android.graphics.Bitmap.createBitmap(
