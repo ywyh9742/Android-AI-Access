@@ -1,5 +1,7 @@
 # Work Log
 
+- **2026-12-25｜根据 Buildkite #1256 修复圆角像素与 ARM64 构建内存** — #1256 使用旧提交 32306a902f067417b011fa250a1b39c9ebe2aab0 执行 122 项 JVM 测试，失败为圆角角点仍有非透明像素、以及当时包装器尚未继承 LayerDrawable；后者已由后续提交 fac1c658b7044fa5e02e1e9d0fdd2547ea63011f 修正。进一步将圆角处理改为隔离图层 + 抗锯齿 DST_IN 圆角 Alpha 蒙版，明确清除轮廓外像素；针对 4 GB ARM64 Agent 的 Gradle daemon 消失，将 Gradle heap 降至 1 GiB、Metaspace 降至 384 MiB，并将 Kotlin 编译改为进程内执行以避免独立 Kotlin daemon。更新专项修复记录和实现状态。尚未执行新 Gradle、Lint、APK、Buildkite、模拟器或实机验证；需下一次单独 ARM64 完整 CI。提交待回读。
+
 - **2026-12-25｜修正圆角裁剪包装器的 Drawable 类型兼容性** — 回查 0.0.11 渐变卡片修复后的现有测试契约，发现 `everyPresetUsesNativeDrawableSurfacesInBothColorModes` 明确要求每个预设返回 `GradientDrawable` 或 `LayerDrawable`；此前新增的包装器直接继承 `Drawable`，会破坏该契约。将包装器改为继承 `LayerDrawable`，继续对完整内容执行圆角路径裁剪，同时保留原生 Drawable 类型。同步更新专项修复记录。未执行 Gradle、Lint、APK、Buildkite、模拟器或实机验证；需要下一次单独的 ARM64 完整 CI 验证。提交待回读。
 
 
