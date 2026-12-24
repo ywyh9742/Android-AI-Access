@@ -380,7 +380,7 @@
 
 ### 2026-12-23 版本归档补档
 
-- `fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md` — 0.2.7 0.2.7、0.2.8 Build #639/#644 的已恢复实机反馈、唯一归档包、SHA-256 与 0.2.3 Build #138 历史线索。
+- `fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md` — 0.2.7、0.2.8 的版本实机反馈、唯一归档包、SHA-256 与 0.2.3 历史归档线索。
 - `release/source-code/test-version/0.2.7/README.md` — 0.2.7 0.2.7 的不可变 Android 源码树说明。
 - `release/source-code/test-version/0.2.7/development/android/` — 0.2.7 的精确 Android Git tree 快照。
 - `release/source-code/test-version/0.2.8/README.md` — 0.2.8 0.2.8 的不可变 Android 源码树说明；与 #639 共用相同 Android tree。
@@ -389,15 +389,15 @@
 
 ### 2026-12-23｜0.2.9 测试追踪
 
-- `fixes/0.2.9_TEST_RECORD.md` — Buildkite #679 的 CI、APK SHA-256、源码来源标识及模拟器测试时间线；APK 尚未归档，未创建源码快照。
+- `fixes/0.2.9_TEST_RECORD.md` — 0.2.9 的 CI 结果、APK SHA-256、源码来源及验收状态；APK 尚未镜像，未创建重复源码快照。
 
 
 
 
-### 2026-12-24｜Buildkite #776 归档
+### 0.2.2 软件版本归档
 
 
 
 ### 2026-12-24｜APK 错发事故与交付门禁
 
-- `fixes/2026-12-24_APK-WRONG-VERSION-INCIDENT.md` — 记录 Buildkite #776 被误交付为新版 UI 修复包的直接原因、证据及每次交付 APK 前必须执行的版本/分支/commit/Manifest/Artifact 一致性检查。
+- `fixes/2026-12-24_APK-WRONG-VERSION-INCIDENT.md` — 记录 0.2.2 历史 APK 被误当成新版 UI 修复包交付的原因、证据及版本/分支/commit/Manifest/Artifact 一致性检查。
