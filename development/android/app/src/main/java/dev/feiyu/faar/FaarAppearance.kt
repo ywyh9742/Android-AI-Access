@@ -315,10 +315,16 @@ object FaarAppearance {
             val strokeDp = when (family) { "retro" -> 2.0f; "glass", "clay" -> 1.25f; "terminal" -> 1.5f; else -> 0.8f }
             setStroke((strokeDp * density).toInt().coerceAtLeast(1), edge)
         }
-        // Keep the real base fill inspectable so contrast correction sees the control's
-        // actual color instead of inheriting the page canvas behind a gradient.
+        // Both layers must share the same rounded outline. A square ColorDrawable
+        // underneath a rounded gradient leaks through its transparent corners, making
+        // card backgrounds visibly escape their rounded bounds on-device.
         return if (colors.size > 1) {
-            LayerDrawable(arrayOf(ColorDrawable(fill), surfaceDrawable))
+            val roundedBase = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(fill)
+                cornerRadius = radiusDp.coerceAtLeast(0) * density
+            }
+            LayerDrawable(arrayOf(roundedBase, surfaceDrawable))
         } else surfaceDrawable
     }
 
