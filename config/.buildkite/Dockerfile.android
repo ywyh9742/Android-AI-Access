@@ -20,3 +20,11 @@ RUN yes | sdkmanager --licenses >/dev/null || true
 RUN sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
 
 WORKDIR /work
+
+# The hosted Docker daemon is remote: bind-mounting the agent workspace into
+# this container does not expose the agent's checkout on the daemon host.
+# Copy only the two required source trees into the image instead.
+COPY development/android/ ./development/android/
+COPY tools/android-analysis/androguard-mcp-bridge/ ./tools/android-analysis/androguard-mcp-bridge/
+RUN test -f /work/development/android/gradlew \
+    && test -f /work/tools/android-analysis/androguard-mcp-bridge/test_server.py
