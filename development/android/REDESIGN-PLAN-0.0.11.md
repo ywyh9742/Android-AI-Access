@@ -11,8 +11,10 @@ Deliver one coherent 0.0.11 application: consistent navigation and visual langua
 - Current redesign branch: `design/0.0.11-unified-experience`.
 - Current 0.0.11 candidate branch: `test/0.0.11-test-build-001`; launcher is `FaarHomeActivity`.
 - Earlier reference branch: `feature/0.2.6-ai-chat-redesign`; its manifest launches `FaarControlCenterActivity`.
+- Archived sample package: `insurance/Android-AI-Access-0.2.6-test.apk`; SHA-256 `525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a`.
+- Exact archived source snapshot: `release/source-code/test-version/0.2.6/`; source commit `046c51816299c6d5bbd8ab7bac60d1242cd6b456`, Android tree `021e8196a706eb13fc3bdf02a6938713728c0740`.
 - Earlier reference `FaarControlCenterActivity` has five compact bottom destinations: 大厅、原生、接入、聊天、设置. Its lobby includes the runtime master switch, status, multi-AI entry and an inline chat composer. Native, AI access, chat and settings have separate page renderers.
-- The earlier reference is a source-level reference only at this stage. Buildkite #428 is the known APK sample to retrieve and inspect next; its actual visual output has not yet been reviewed in this task.
+- Buildkite #428 is the known sample build associated with the earlier 0.2.6 design. Its source and archived APK have been located; actual APK rendering still needs visual inspection before finalizing layout details.
 
 ## What changes
 
