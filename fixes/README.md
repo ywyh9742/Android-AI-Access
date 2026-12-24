@@ -15,6 +15,8 @@
 
 ## 0.0.11
 
+- [Maven Central rate-limit and Gradle memory hardening](0.0.11_ANDROID-CI-DEPENDENCY-RESILIENCE.md) — #1274 HTTP 429 dependency-resolution failure, mirror-first repository ordering and Metaspace adjustment.
+
 - [Android instrumentation-test compilation coverage](0.0.11_ANDROIDTEST-CI-COVERAGE.md) — CI now compiles the androidTest APK so instrumentation test sources cannot silently escape compilation checks.
 
 - [Buildkite test-report collection reliability](0.0.11_BUILDKITE-ARTIFACT-COLLECTION-FIX.md) — required Docker output copies and HTML/JUnit artifact uploads must not fail silently.

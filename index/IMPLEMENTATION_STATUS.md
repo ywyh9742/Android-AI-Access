@@ -11,6 +11,13 @@
 - This is a CI diagnostics/evidence fix only. No app source, UI, functional behavior or test assertions changed.
 - Static review only; the next single ARM64 CI run is required to validate the updated exit handler and artifact behavior.
 
+## Android CI dependency and memory hardening (2026-12-25)
+
+- Maven Central's hosted endpoint returned HTTP 429 for Robolectric's ARM64 native-runtime compatibility artifact in Buildkite #1274, blocking JVM test runtime resolution and the related lint model.
+- Added Google's Maven Central mirror ahead of the canonical endpoint, retaining Maven Central as fallback.
+- Increased Gradle Metaspace from 384 MiB to 512 MiB; kept the 1 GiB heap, one worker and in-process Kotlin compilation for the 4 GB ARM64 runner.
+- #1274 did compile the instrumentation-test APK and assemble the application Debug APK. JVM test execution and lint model resolution were blocked by dependency download throttling; no new CI run has yet verified the mirror.
+
 # FAAR implementation status
 
 ## Buildkite 自动验证策略（2026-12-25）

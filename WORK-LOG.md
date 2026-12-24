@@ -1,5 +1,7 @@
 # Work Log
 
+- **2026-12-25｜修复 Buildkite #1274 Maven Central 限流并缓解 Gradle Metaspace 压力** — #1274 成功编译 Android instrumentation APK 并组装 Debug APK；JVM 单测及 Lint 模型任务因 Maven Central 对 Robolectric `nativeruntime-dist-compat:1.0.20` 返回 HTTP 429 而无法解析依赖，并非测试断言失败。将 Google 托管的 Maven Central 镜像置于中央仓库之前，同时保留 Maven Central 回退；Gradle Metaspace 从 384 MiB 调整为 512 MiB，保留 1 GiB heap、单 worker 和进程内 Kotlin 编译。同步构建指南、实现状态、修复索引和文件目录。未触发下一轮 CI；需在当前提交完成后进行一次集中验证。#1274：Buildkite 失败，AndroidTest 编译与 Debug APK 组装通过，JVM/Lint 依赖解析受 429 阻断。
+
 - **2026-12-25｜启用 0.0.11 活跃测试分支自动执行完整 Android CI** — 用户无法打开 Buildkite New Build 页面，取消手动设置 `RUN_ANDROID_CI=1` 的流程。将完整 Android CI 限定为 `test/0.0.11-test-build-001` 分支每次 push 自动执行；其他分支及历史 APK 恢复任务不触发 Android Agent。后续按单次构建结果逐项修复，不并发推送。该提交推送后应自动触发一次完整 ARM64 CI；构建结果尚待核验。
 
 - **2026-12-25｜修复 Buildkite #1266 嵌套 Shell 变量被提前展开** — #1266 的 Android 容器已启动，Kotlin 主源码编译完成并进入单测 Kotlin 编译；任务随后以 status 2 退出。Buildkite 输出中的嵌套脚本已变成 `if [ "" -ne 0 ]; then exit ""; fi`，表明 `python_status`/`gradle_status` 在内层 Bash 执行前被命令插值清空，导致空字符串数值比较返回 2；这不是已确认的 Android 单测失败。将 Python 与 Gradle 验证逻辑移入 `config/.buildkite/run-android-validation.sh`，由 Dockerfile 复制进 ARM64 镜像并直接调用，避免 YAML 命令二次插值；保留 Python、JVM 单测、Lint、APK 组装及两组状态独立收集。新增专项修复记录并更新索引。仅完成静态修改，尚未触发新 CI；#1266 仍为失败，下一轮需从新提交执行一次完整 ARM64 CI。

@@ -28,6 +28,14 @@ The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`;
 
 The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
+## Dependency resolution and CI memory
+
+The dependency repositories place Google's Maven Central mirror before the canonical Maven Central endpoint. This reduces the impact of transient HTTP 429 rate limiting from `repo.maven.apache.org` on hosted ARM64 runners while retaining Maven Central as a fallback. The mirror is a transport source only; dependency coordinates and versions remain declared by the project.
+
+Gradle runs with a 1 GiB heap, 512 MiB Metaspace, one worker and in-process Kotlin compilation. The Metaspace limit was raised from 384 MiB after #1273 and #1274 reported Gradle's daemon-expiry warning. Keep worker parallelism disabled on the 4 GB hosted runner unless resource measurements justify changing it.
+
+Buildkite #1274 successfully compiled `:app:assembleDebugAndroidTest` and assembled the Debug APK. Its JVM test and lint-model tasks could not resolve Robolectric's `nativeruntime-dist-compat:1.0.20` artifact because Maven Central returned HTTP 429. This is a repository rate-limit failure, not a failed test assertion or Android source compilation error.
+
 ## What local validation does not prove
 
 A successful run proves compilation, JVM tests, lint, and debug APK packaging in that environment. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior.

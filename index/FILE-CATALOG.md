@@ -480,3 +480,8 @@
 
 - `config/.buildkite/run-android-validation.sh` — Executes the Python bridge suite and Android JVM tests, lint and debug APK assembly inside the ARM64 CI container; keeps shell-local exit status handling outside Buildkite YAML interpolation.
 - `fixes/0.0.11_BUILDKITE-1266-SHELL-EXPANSION-FIX.md` — Root-cause analysis and repair record for Buildkite #1266.
+
+
+### 2026-12-25｜Android CI 依赖解析与内存稳定性
+
+- `fixes/0.0.11_ANDROID-CI-DEPENDENCY-RESILIENCE.md` — Buildkite #1274 Maven Central HTTP 429 根因、镜像优先解析策略、Gradle Metaspace 调整与验证边界。
