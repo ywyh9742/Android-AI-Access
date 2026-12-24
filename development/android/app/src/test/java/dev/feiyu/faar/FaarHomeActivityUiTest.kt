@@ -35,17 +35,23 @@ class FaarHomeActivityUiTest {
         return false
     }
 
+    private fun containsDescription(view: View, expected: String): Boolean {
+        if (view.contentDescription?.toString() == expected) return true
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                if (containsDescription(view.getChildAt(index), expected)) return true
+            }
+        }
+        return false
+    }
+
     @Test
     fun homeShowsCompactRuntimeMasterControlAndGuidedEnableAction() {
         val activity = launch("home")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "FAAR 运行总开关"))
         assertTrue(containsText(root, "启用 FAAR 运行总开关"))
-        val switches = mutableListOf<View>()
-        root.findViewsWithText(switches, "运行", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
-        assertTrue(
-            root.findViewById<View>(android.R.id.content).let { containsText(it, "FAAR 运行总开关") }
-        )
+        assertTrue(containsDescription(root, "FAAR 运行总开关"))
         activity.finish()
     }
 
