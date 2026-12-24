@@ -393,8 +393,8 @@
 
 ### 2026-12-23｜0.2.9 测试追踪
 
-- `fixes/0.2.9_TEST_RECORD.md` — 0.2.9 的 CI 结果、APK SHA-256、源码来源及验收状态；APK 尚未镜像，未创建重复源码快照。
-- `fixes/0.2.10_TEST_RECORD.md` — 0.2.10 用户实测、CI、源码身份和 APK 归档状态。
+- `fixes/0.2.9_TEST_RECORD.md` — 0.2.9 的用户实测、CI、仓库内 APK 与精确源码快照。
+- `fixes/0.2.10_TEST_RECORD.md` — 0.2.10 用户实测、CI、仓库内 APK 与精确源码快照。
 
 
 
@@ -411,3 +411,11 @@
 ## 版本归档清理（2026-12-24）
 
 - 用户决定移除 0.2.11、0.2.12 版本归档；对应测试/候选记录文件与归档导航条目已删除。远端源码分支和 Buildkite 历史运行未删除。
+
+### 历史版本仓库内源码快照（2026-12-24）
+
+- `release/source-code/test-version/0.2.1/` — 0.2.1 精确 Android 源码快照（100 个文件）。
+- `release/source-code/test-version/0.2.2/` 至 `0.2.6/` — 0.2.2–0.2.6 精确 Android 源码快照，分别对应来源 commit；每个目录包含 README、完整 `development/android/` Git tree。
+- `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
+- `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
+- `tools/archive-recovery/README.md` — 历史 APK 全量镜像说明；Buildkite 执行后将 0.2.1–0.2.8 APK 与 SHA-256 校验文件写入本仓库 `insurance/`。
