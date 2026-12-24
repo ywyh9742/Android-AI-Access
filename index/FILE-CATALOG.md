@@ -59,7 +59,7 @@
 
 ### fixes
 - `fixes/0.0.11_BUILDKITE-1220-PIPELINE-FIX.md` — Buildkite #1220 Docker 命令续行错误、ARM64 平台修正及验证边界记录。
-- `fixes/0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md` — ARM64 容器运行 x86_64 AAPT2 的架构问题，以及 #1228/#1239 远程镜像导出、Docker TAR 导入修复记录。
+- `fixes/0.0.11_BUILDKITE-1227-AAPT2-ARM64-FIX.md` — ARM64 容器运行 x86_64 AAPT2 的架构问题，以及 #1228/#1239 镜像交付、#1240 Docker run 平台选择修复记录。
 
 ### config/.buildkite
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。

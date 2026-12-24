@@ -95,8 +95,9 @@ steps:
       docker load --input "$$IMAGE_TAR"
       docker image inspect "$$IMAGE" >/dev/null
 
-      docker run --rm \
-        --volume "$$PWD:/work" \
+      # The host is ARM64; explicitly select the AMD64 image so QEMU handles x86_64 AAPT2.
+      docker run --platform linux/amd64 --rm \
+        --volume "$PWD:/work" \
         --workdir /work \
         "$$IMAGE" \
         bash -lc '
