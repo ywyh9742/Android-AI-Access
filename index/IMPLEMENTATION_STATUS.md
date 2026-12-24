@@ -344,3 +344,11 @@ Reuse decisions:
 
 - The last pre-change Android workflow run (`49941673449`) failed before any workflow step appeared. Its job had no step records and its log download returned `BlobNotFound`; rerunning the job produced the same runner-startup failure. This is an external Actions runner/dispatch failure, not a reported Kotlin or test failure.
 - The recovery implementation and Robolectric tests are committed on `feature/faar-android-runtime-apk`, but no CI run has yet executed against these new commits. Do not treat them as build-verified or release-ready until a runner executes the tests, lint and APK build.
+
+ 
+## 0.0.11 navigation consistency audit (2026-12-24)
+
+- The unified home now renders a stable collaboration landing page; returning from `CollaborationActivity` no longer re-enters the activity automatically.
+- The live screen session is a focused workspace with an explicit return action to the existing unified-home back stack. Duplicate AI configuration and settings cards were removed from that dashboard; dedicated AI configuration and unified settings routes remain.
+- Added Robolectric UI coverage for the collaboration landing route and the live-session return/duplicate-panel contract. Tests, lint, APK build, CI, simulator navigation and device MediaProjection flows have not yet been run for these commits.
+- Audit record: `fixes/0.0.11_NAVIGATION-CONSISTENCY.md`.
