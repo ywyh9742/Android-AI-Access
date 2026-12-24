@@ -21,7 +21,24 @@
         "launcher_activity": "dev.feiyu.faar.FaarControlCenterActivity"
       },
       "test_status": "emulator-installed-then-crashed; physical-device-test-unknown",
-      "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。"
+      "notes": "源码侧版本身份为 0.2.1。历史模拟器在法律页启动阶段因 GradientDrawable 颜色数不足崩溃；APK 二进制尚未独立读取，不能声称已核验 APK 内版本。",
+      "files": [
+        {
+          "id": "app-0.2.1-apk-candidate",
+          "path": "https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/06fdfacca69b537311e00656f6bc5797ca7c5296/apks/build-014-app-debug.apk",
+          "filename": "app-debug.apk",
+          "size_bytes": 67610240,
+          "git_blob_sha": "fac69d3db2e66b161bf3410583a8c01c778f0562",
+          "source": {
+            "platform": "Git history",
+            "repository": "ywyh9742/APK-Test-Warning",
+            "historical_commit": "06fdfacca69b537311e00656f6bc5797ca7c5296",
+            "build_number": 14
+          },
+          "role": "0.2.1 候选 APK；源码侧版本匹配，APK 二进制身份待独立核验",
+          "test_status": "emulator-installed-then-crashed; apk-version-binary-pending"
+        }
+      ]
     },
     {
       "id": "app-version-0.2.2",
