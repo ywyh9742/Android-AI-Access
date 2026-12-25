@@ -360,34 +360,34 @@ override fun onBackPressed() {
         val enabled = prefs.getBoolean("runtime_master_enabled", false)
         section("设备运行", "FAAR 的能力总开关")
         val masterCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 20, accent)
-            clipToOutline = Build.VERSION.SDK_INT >= 21
-            clipChildren = true
-            clipToPadding = true
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(10), dp(12), dp(10))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 15, accent)
         }
-        masterCard.addView(label("运行总开关", 16f, white, true))
-        masterCard.addView(label("CORE RUNTIME  ·  ${if (enabled) "ACTIVE" else "STANDBY"}", 9f, accent, true))
-        masterCard.addView(label(if (enabled) "已开启 · Agent 可使用已授权能力" else "已关闭 · Agent 操作接口暂不可用", 13f, muted))
+        val masterLabels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        masterLabels.addView(label("FAAR 运行总开关", 14f, white, true))
+        masterLabels.addView(label(
+            if (enabled) "已启用 · 本机服务可按授权运行" else "已关闭 · 自动化与本机服务暂停",
+            11f, muted
+        ))
+        masterCard.addView(masterLabels, LinearLayout.LayoutParams(0, -2, 1f))
         val masterToggle = Switch(this).apply {
-            text = if (enabled) "FAAR 已启用" else "点击启用 FAAR"
-            textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
+            text = "运行"
+            contentDescription = "FAAR 运行总开关"
+            textSize = 11f
             setTextColor(white)
-            minHeight = dp(56)
-            minimumWidth = dp(0)
-            scaleX = 1f
-            scaleY = 1f
-            setPadding(dp(8), dp(6), dp(8), dp(6))
+            minHeight = dp(44)
+            minimumWidth = dp(64)
+            setPadding(dp(3), 0, dp(3), 0)
+            isChecked = enabled
             if (Build.VERSION.SDK_INT >= 21) {
-                thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) Color.WHITE else accent)
+                thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) accent else muted)
                 trackTintList = android.content.res.ColorStateList.valueOf(
-                    if (enabled) Color.argb(210, Color.red(accent), Color.green(accent), Color.blue(accent))
-                    else Color.argb(100, Color.red(muted), Color.green(muted), Color.blue(muted))
+                    if (enabled) Color.argb(150, Color.red(accent), Color.green(accent), Color.blue(accent))
+                    else Color.argb(90, Color.red(muted), Color.green(muted), Color.blue(muted))
                 )
             }
-            isChecked = enabled
             setOnCheckedChangeListener { _, checked ->
                 synchronized(PairedAutomationPolicy) {
                     prefs.edit().putBoolean("runtime_master_enabled", checked).apply()
@@ -406,7 +406,7 @@ override fun onBackPressed() {
             }
         }
         masterCard.addView(masterToggle)
-        content.addView(masterCard, itemParams())
+        content.addView(masterCard, itemParams().apply { bottomMargin = dp(12) })
         runtimeStatusPanel(enabled)
         card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
             startActivity(Intent(this, CollaborationActivity::class.java))
