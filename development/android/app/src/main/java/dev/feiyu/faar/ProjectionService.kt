@@ -36,6 +36,8 @@ class ProjectionService:Service() {
   private const val CHANNEL="faar_projection"; private const val PORT=18765
   @Volatile var isRunning=false; private set
   @Volatile var frameSnapshotAvailable=false; private set
+  @Volatile var lastStartupError:String?=null; private set
+  @Volatile var frameSnapshotError:String?=null; private set
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -81,6 +83,8 @@ class ProjectionService:Service() {
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
   if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) { stopSelf(); return START_NOT_STICKY }
   if(isRunning) return START_NOT_STICKY
+  lastStartupError=null
+  frameSnapshotError=null
   try {
    // startForeground() can throw on Android 14+ when mediaProjection
    // foreground-service prerequisites are not satisfied. Keep it inside
@@ -111,6 +115,7 @@ class ProjectionService:Service() {
    }
    isRunning=true
   } catch(error:Exception) {
+   lastStartupError=error.message ?: error.javaClass.simpleName
    isRunning=false
    frameSnapshotAvailable=false
    running.set(false)
@@ -121,10 +126,12 @@ class ProjectionService:Service() {
   return START_NOT_STICKY
  }
  private fun startEncoder() {
+  frameSnapshotError=null
   frameBridge=try {
    FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
   } catch(error:Exception) {
    // JPEG snapshots are auxiliary to the primary H.264 stream.
+   frameSnapshotError=error.message ?: error.javaClass.simpleName
    AuditLog.record(this,"帧快照桥接","启动失败",error.message ?: error.javaClass.simpleName)
    null
   }
@@ -237,6 +244,7 @@ class ProjectionService:Service() {
        try {
         frameBridge?.configure(current.outputFormat)
         frameSnapshotAvailable=frameBridge?.decoderReady==true
+        if(frameSnapshotAvailable) frameSnapshotError=null
        } catch(error:Exception) {
         if(running.get()) {
          failCaptureSession("输出格式读取失败",error)
@@ -252,6 +260,7 @@ class ProjectionService:Service() {
          buffer.get(bytes)
          frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
          frameSnapshotAvailable=frameBridge?.decoderReady==true
+         if(frameSnapshotAvailable) frameSnapshotError=null
          val packet=ByteBuffer.allocate(16+bytes.size)
           .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
          if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {

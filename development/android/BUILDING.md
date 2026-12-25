@@ -83,3 +83,8 @@ Build #1441 loaded the exported Docker archive successfully, but `docker run` st
 ### Build #1452: container platform mismatch
 
 Build #1452 successfully loaded and inspected the linux/amd64 image on the linux-arm64-small agent, but Docker selected the host platform (linux/arm64) when starting the container and rejected the image because it did not provide linux/arm64. No container process started; Python bridge, Gradle/JVM tests, androidTest compilation, Lint, and APK assembly did not run. The pipeline now passes --platform linux/amd64 explicitly to docker run, matching the image built for the Android SDK toolchain. This requires the agent Docker runtime to support amd64 emulation; the next run must verify that before Android tasks can proceed.
+
+
+### Buildkite #1459: ARM64 AAPT2 override succeeded; Kotlin source exposed stale diagnostics
+
+Build #1459 ran on `linux-arm64-small` and the ARM64 AAPT2 override worked: resource processing completed and Kotlin compilation began. Compilation then failed in `FaarControlCenterActivity.kt` because the configuration catalogue referenced `ProjectionService.lastStartupError` and `ProjectionService.frameSnapshotError`, but those diagnostic properties were absent from the service. Python bridge tests had completed before Gradle; JVM tests, androidTest compilation, Lint, and APK assembly did not complete. No APK/artifacts were produced. The follow-up source fix adds volatile, read-only diagnostic properties to `ProjectionService`, records projection startup and optional JPEG snapshot-bridge errors, clears them on a new session, and clears the snapshot error once snapshots become available. This preserves the existing control-centre diagnostics rather than removing their UI. Pending CI verification.

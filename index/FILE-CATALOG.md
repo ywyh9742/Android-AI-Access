@@ -64,7 +64,7 @@
 
 ### development/android
 
-- `development/android/BUILDING.md` — Android 工程构建环境、命令、验证范围、原生 ARM64 工具链来源/校验及 Buildkite 故障排查说明（含 AGP Maven AAPT2 架构覆盖）。
+- `development/android/BUILDING.md` — Android 工程构建环境、命令、验证范围、原生 ARM64 工具链来源/校验及 Buildkite 故障排查说明（含 AGP Maven AAPT2 架构覆盖和 #1459 Kotlin 编译问题）。
 - `development/android/PROTOCOL.md` — Android App 与外部客户端之间的本地通信协议。
 - `development/android/README.md` — Android 完整工程说明、功能入口和开发文档导航。
 - `development/android/STRUCTURE.md` — Android 工程源码、资源、测试、Gradle 和 CI 的结构说明。
