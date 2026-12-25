@@ -45,6 +45,14 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     @Volatile var decoderReady: Boolean = false
         private set
 
+    /** True only while a decoded JPEG frame is available and no older than five seconds. */
+    val hasFreshFrame: Boolean
+        get() {
+            val timestamp = latestTimestampMs
+            return latestJpeg != null && timestamp > 0L &&
+                System.currentTimeMillis() - timestamp in 0L..5000L
+        }
+
     @Synchronized
     fun start() {
         if (!running.compareAndSet(false, true)) return

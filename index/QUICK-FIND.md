@@ -22,6 +22,7 @@
 | Android 工程结构 | [工程结构](../development/android/STRUCTURE.md) |
 | Android 工程说明 | [Android README](../development/android/README.md) |
 | 本地客户端通信协议 | [通信协议](../development/android/PROTOCOL.md) |
+| 0.0.11 重设计、功能入口和授权保留清单 | [功能路由矩阵](../development/android/FEATURE-ROUTE-MATRIX-0.0.11.md) |
 
 ## 3. 版本、APK 与源码归档
 

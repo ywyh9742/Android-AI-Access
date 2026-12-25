@@ -71,6 +71,9 @@
 ### development/android
 
 - `development/android/BUILDING.md` — Android 工程构建环境、命令和验证说明。
+- `development/android/REDESIGN-PLAN-0.0.11.md` — 0.0.11 统一重设计计划、页面归属、功能保留矩阵要求和交付步骤。
+- `development/android/APP-EXPERIENCE-0.0.11.md` — 0.0.11 统一导航、视觉、状态来源与功能保留规范。
+- `development/android/FEATURE-ROUTE-MATRIX-0.0.11.md` — 0.0.11 各项功能的主入口、子工作区、源码 owner、状态源、授权边界与现有测试映射。
 - `development/android/PROTOCOL.md` — Android App 与外部客户端之间的本地通信协议。
 - `development/android/README.md` — Android 完整工程说明、功能入口和开发文档导航。
 - `development/android/STRUCTURE.md` — Android 工程源码、资源、测试、Gradle 和 CI 的结构说明。
@@ -175,6 +178,7 @@
 
 ### development/android/app/src/test/java/dev/feiyu/faar
 
+- `development/android/app/src/test/java/dev/feiyu/faar/AiChatActivityDraftTest.kt` — JVM/Robolectric 测试：大厅草稿进入完整聊天、未配置模型时保留草稿且不发起网络请求。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — JVM 单元测试：AiImagePayloadBuilder；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — JVM 单元测试：AiProviderHttpClient；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — JVM 单元测试：AiProviderPolicy；验证对应逻辑与策略。
