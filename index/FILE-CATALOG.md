@@ -470,3 +470,9 @@
 - `insurance/Android-AI-Access-0.0.11-test.apk` — 目标唯一 APK 路径；Buildkite #1363 Artifact 尚未写入 Git 文件树，当前未归档完成。
 - `insurance/Android-AI-Access-0.0.11-test.sha256` — APK 原始字节取回并校验后生成；尚未创建。
 - `release/source-code/test-version/0.0.11/README.md` — 已入库源码快照与来源说明。
+
+
+### 2026-12-26｜0.0.12 APK 恢复入口
+
+- `tools/archive-recovery/run-buildkite-recovery.sh` — 新增 Buildkite #1497 的精确 APK 与 SHA256SUMS 恢复/身份核验流程。
+- `tools/archive-recovery/README.md` — 更新 0.0.12 恢复范围与运行说明。
