@@ -76,17 +76,9 @@ steps:
       }
       trap archive_outputs EXIT
 
-      docker buildx build \\
-        --platform linux/amd64 \\
-        --file config/.buildkite/Dockerfile.android \\
-        --tag "$$IMAGE" \\
-        --load .
+      docker buildx build --platform linux/arm64 --file config/.buildkite/Dockerfile.android --tag "$$IMAGE" --load .
 
-      docker run --rm \\
-        --volume "$$PWD:/work" \\
-        --workdir /work \\
-        "$$IMAGE" \\
-        bash -lc '
+      docker run --rm --volume "$$PWD:/work" --workdir /work "$$IMAGE" bash -lc '
           set -euo pipefail
           python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
           cd development/android
