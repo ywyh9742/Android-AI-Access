@@ -1,5 +1,6 @@
 package dev.feiyu.faar
 
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
 import java.util.concurrent.Semaphore
@@ -218,32 +219,58 @@ class CapabilityTaskEngine(
         if (timeoutMs <= 0L) return ApprovalAttempt(null, timedOut = true)
         if (!activeWorkers.tryAcquire()) return ApprovalAttempt(null, errorCode = "WORKER_CAPACITY_EXHAUSTED")
         val future = FutureTask<CapabilityApproval?> { provider() }
-        val worker = Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-approval").apply { isDaemon = true }
+        val workerExited = CountDownLatch(1)
+        val worker = Thread({
+            try { future.run() } finally {
+                activeWorkers.release()
+                workerExited.countDown()
+            }
+        }, "faar-task-approval").apply { isDaemon = true }
         try {
             worker.start()
         } catch (_: Exception) {
             activeWorkers.release()
             return ApprovalAttempt(null, errorCode = "WORKER_START_FAILED")
         }
-        return try { ApprovalAttempt(future.get(timeoutMs, TimeUnit.MILLISECONDS)) }
-        catch (_: TimeoutException) { future.cancel(true); ApprovalAttempt(null, timedOut = true) }
-        catch (_: ExecutionException) { ApprovalAttempt(null, errorCode = "APPROVAL_PROVIDER_FAILED") }
-        catch (_: InterruptedException) { future.cancel(true); Thread.currentThread().interrupt(); ApprovalAttempt(null, errorCode = "TASK_CANCELLED") }
+        return try {
+            val approval = future.get(timeoutMs, TimeUnit.MILLISECONDS)
+            awaitWorkerExit(workerExited)
+            ApprovalAttempt(approval)
+        } catch (_: TimeoutException) {
+            future.cancel(true)
+            ApprovalAttempt(null, timedOut = true)
+        } catch (_: ExecutionException) {
+            awaitWorkerExit(workerExited)
+            ApprovalAttempt(null, errorCode = "APPROVAL_PROVIDER_FAILED")
+        } catch (_: InterruptedException) {
+            future.cancel(true)
+            Thread.currentThread().interrupt()
+            ApprovalAttempt(null, errorCode = "TASK_CANCELLED")
+        }
     }
     private fun runStepWithTimeout(stepId: String, timeoutMs: Long, operation: () -> CapabilityTaskStepResult): CapabilityTaskStepResult {
         if (!activeWorkers.tryAcquire()) return CapabilityTaskStepResult(
             stepId, ExecutionStatus.FAILED, "The bounded task worker pool is full; no new operation was dispatched.", "WORKER_CAPACITY_EXHAUSTED"
         )
         val future = FutureTask<CapabilityTaskStepResult> { operation() }
-        val worker = Thread({ try { future.run() } finally { activeWorkers.release() } }, "faar-task-step").apply { isDaemon = true }
+        val workerExited = CountDownLatch(1)
+        val worker = Thread({
+            try { future.run() } finally {
+                activeWorkers.release()
+                workerExited.countDown()
+            }
+        }, "faar-task-step").apply { isDaemon = true }
         try {
             worker.start()
         } catch (_: Exception) {
             activeWorkers.release()
             return CapabilityTaskStepResult(stepId, ExecutionStatus.FAILED, "Unable to start a bounded task worker; no operation was dispatched.", "WORKER_START_FAILED")
         }
-        return try { future.get(timeoutMs, TimeUnit.MILLISECONDS) }
-        catch (_: TimeoutException) {
+        return try {
+            val result = future.get(timeoutMs, TimeUnit.MILLISECONDS)
+            awaitWorkerExit(workerExited)
+            result
+        } catch (_: TimeoutException) {
             future.cancel(true)
             CapabilityTaskStepResult(
                 stepId, ExecutionStatus.FAILED,
@@ -253,12 +280,31 @@ class CapabilityTaskEngine(
                 outcomeUnknown = true
             )
         } catch (error: ExecutionException) {
+            awaitWorkerExit(workerExited)
             CapabilityTaskStepResult(stepId, ExecutionStatus.FAILED, error.cause?.message ?: "Step execution failed.", "STEP_EXECUTION_EXCEPTION")
         } catch (_: InterruptedException) {
             future.cancel(true)
             Thread.currentThread().interrupt()
             CapabilityTaskStepResult(stepId, ExecutionStatus.NOT_STARTED, "Task worker was interrupted.", "TASK_CANCELLED")
         }
+    }
+
+    /**
+     * FutureTask publishes completion before its worker wrapper releases the
+     * semaphore permit. Wait for that wrapper only after normal completion so
+     * the next phase of the same step cannot spuriously exhaust worker capacity.
+     */
+    private fun awaitWorkerExit(workerExited: CountDownLatch) {
+        var interrupted = false
+        while (true) {
+            try {
+                workerExited.await()
+                break
+            } catch (_: InterruptedException) {
+                interrupted = true
+            }
+        }
+        if (interrupted) Thread.currentThread().interrupt()
     }
 
     private fun safelyNotify(callback: (CapabilityTaskStepResult) -> Unit, result: CapabilityTaskStepResult) {
