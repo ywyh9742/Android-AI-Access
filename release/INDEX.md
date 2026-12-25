@@ -85,4 +85,4 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 - **开发分支：** [`test/0.0.12-panel-logic-rebuild`](https://github.com/ywyh9742/Android-AI-Access/tree/test/0.0.12-panel-logic-rebuild)。
 - **Android 源码树：** `fcf4f54354210927f25668018fd371476319930d`（开发分支当前源码树；不是不可变版本归档）。
 - **当前状态：** 源码移植、模型目录持久化、回归测试和 androidTest 编译门禁已写入分支；尚未执行 Gradle、Buildkite CI、模拟器或实机验证。因此不能标记为构建通过或功能验收通过。
-- **归档状态：** 当前代码提交：`73303b96f3a086c3e1dfbb78583b70a28af2ebf5`。尚无 0.0.12 APK、SHA-256 sidecar 或不可变源码快照；不创建 Release/Tag。完成验证后再按既有归档方式保留唯一 APK 与源码快照。
+- **归档状态：** 当前代码提交：`d4e504a71a86913337c69bb0f122f9f38cd760e0`。尚无 0.0.12 APK、SHA-256 sidecar 或不可变源码快照；不创建 Release/Tag。完成验证后再按既有归档方式保留唯一 APK 与源码快照。
