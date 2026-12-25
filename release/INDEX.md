@@ -107,4 +107,5 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 - **身份门禁：** #1482 对应源码的 Gradle 字段仍为 `versionName = "0.2.2"`、`versionCode = 4`，所以该 APK 不能作为 0.0.12 归档包；不将其计入 0.0.12 唯一 APK，也不覆盖任何历史 APK。
 - **已修正源码：** `development/android/app/build.gradle.kts` 现为 `versionName = "0.0.12"`、`versionCode = 7`。采用 7 是因为仓库历史清单已记录 0.2.9 的 versionCode 5、0.2.10 的 versionCode 6，保持 Android versionCode 单调递增；不采用先前误提的 5。
 - **修正提交：** `99ab13aca73a1584bb429ec47c210fbdefbf53ae`；Android tree SHA：`4b7be0aeb8431044b9f1fe118e01258fe01f04ea`（134 项路径）。后续文档同步提交在同一分支。
-- **当前归档状态：** 仓库内 APK、SHA-256 sidecar 和 0.0.12 不可变源码快照均尚未完成。#1482 的远端 Artifact 仅作为构建来源证据；修正版本字段后须再执行一次单独 CI，确认新 APK 内版本身份，再按软件版本归档唯一 APK、校验文件和完整源码快照。CI 通过不代表模拟器或实机通过。
+- **当时归档状态（#1482 后）：** APK 身份不匹配，未归档；此状态已由后续 #1497 验证结果更新。
+- **当前归档状态（2026-12-26）：** Buildkite [#1497 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)，ARM64 全流程通过。完整 Android 源码快照已进入 `release/source-code/test-version/0.0.12/`，108 个文件与来源 tree 的路径及 Git blob SHA 逐项一致。APK Artifact（64.6 MB）和 `SHA256SUMS` 尚未取回并写入本仓库；APK 二进制 `versionName/versionCode` 与 SHA-256 尚未独立核验。因此本版本**仓库内归档未完成**，缺少唯一 APK 与 `.sha256` sidecar；CI 通过不代表模拟器或实机通过。
