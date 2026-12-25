@@ -134,3 +134,8 @@ Buildkite [#1477](https://buildkite.com/ywyh9742/android-ai-access/builds/1477) 
 ### Buildkite #1482: CI passed, APK application identity did not match 0.0.12
 
 Buildkite [#1482](https://buildkite.com/ywyh9742/android-ai-access/builds/1482) passed on the native Linux ARM64 agent and uploaded the Debug APK (64.6 MB), `SHA256SUMS`, and `BUILD-INFO.txt`. The source commit used by that build still declared `versionName = "0.2.2"` and `versionCode = 4` in `app/build.gradle.kts`; therefore the produced APK is not a correctly identified 0.0.12 package and must not be archived or delivered as 0.0.12. The build's CI result remains valid for the source and tasks it actually tested, but does not override the APK identity mismatch. Historical manifest records show versionCode 5 for 0.2.9 and 6 for 0.2.10, so the next internal test package uses the next monotonic value, `versionCode = 7`, together with `versionName = "0.0.12"`. This correction is committed on `test/0.0.12-panel-logic-rebuild`; one new CI run is required to validate the corrected package. No emulator or physical-device validation is implied.
+
+
+### 0.0.12 仓库源码快照归档（2026-12-26）
+
+Buildkite [#1497](https://buildkite.com/ywyh9742/android-ai-access/builds/1497) 的来源 Android tree（`92dc5404ecc424bcc1bbfb62a77270468f393db2`）已将 108 个文件完整镜像至 `release/source-code/test-version/0.0.12/development/android/`，源码内容复用原 Git blob，未改写。来源 commit：`c7537ca5883a3f87295b18f195443a66f42298df`。APK Artifact 与 `SHA256SUMS` 当前无法由工具环境取回，尚未入库；Buildkite Artifact 列表摘要不替代 APK 二进制 SHA-256 核验。CI 通过不代表模拟器或实机验证。
