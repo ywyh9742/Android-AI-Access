@@ -481,12 +481,10 @@ class FaarHomeActivity : Activity() {
  }
  private fun settings() {
   header("设置","PREFERENCES","管理 FAAR 本身的偏好；系统级权限仍由 Android 管理。")
-  section("外观与显示","明暗模式与界面风格分别设置；主题会同步应用到大厅、原生、接入、聊天和设置。")
+  section("外观与显示","白天纯白、夜间纯黑；可跟随系统或手动指定。")
   appearanceOption("跟随系统","自动随 Android 日间与夜间模式切换。","system")
-  appearanceOption("深色模式","保留所选主题的深色配色。","dark")
-  appearanceOption("浅色模式","保留所选主题的浅色配色。","light")
-  section("界面风格","八套不同的色彩与材质方向，共用同一套布局和交互。")
-  themeStylePickerRow()
+  appearanceOption("纯黑 · 夜间","使用纯黑背景。","dark")
+  appearanceOption("纯白 · 日间","使用纯白背景。","light")
   section("显示与运行","针对长时间采集与控制场景")
   preferenceSwitch("保持屏幕常亮","仅 FAAR 位于前台时保持亮屏；会增加耗电。","keep_screen_awake")
   preferenceSwitch("沉浸式全屏","隐藏系统状态栏与导航栏；从屏幕边缘滑动可临时呼出。","immersive_console")
@@ -553,83 +551,6 @@ class FaarHomeActivity : Activity() {
  }
  private fun openBatterySettings() {
   try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch(_:Exception) { openAppSettings() }
- }
- private fun themeStylePickerRow() {
-  val current = FaarAppearance.selectedStyle(this)
-  val dark = FaarAppearance.resolve(this).isDark
-  val currentSurface = FaarAppearance.surfaceFor(current, dark)
-  val currentAccent = FaarAppearance.accentFor(current, dark, currentSurface)
-  val row = LinearLayout(this).apply {
-   orientation = LinearLayout.HORIZONTAL
-   gravity = Gravity.CENTER_VERTICAL
-   setPadding(dp(14), dp(13), dp(14), dp(13))
-   background = FaarAppearance.artSurface(this@FaarHomeActivity, currentSurface, 15, currentAccent)
-   clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
-   isClickable = true
-   isFocusable = true
-   setOnClickListener {
-    val list = LinearLayout(this@FaarHomeActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), dp(4), dp(12), dp(8)) }
-    val scroll = ScrollView(this@FaarHomeActivity).apply { addView(list); isFillViewport = false }
-    val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity))
-     .setTitle("选择界面风格").setView(scroll).setNegativeButton("关闭", null).create()
-    FaarAppearance.styles.forEach { style ->
-     val previewSurface = FaarAppearance.surfaceFor(style, dark)
-     val previewAccent = FaarAppearance.accentFor(style, dark, previewSurface)
-     val item = LinearLayout(this@FaarHomeActivity).apply {
-      orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-      setPadding(dp(10), dp(9), dp(10), dp(9)); minimumHeight = dp(54)
-      isClickable = true; isFocusable = true
-      background = FaarAppearance.artSurface(this@FaarHomeActivity, style, previewSurface, 12, previewAccent, dark)
-      clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
-      setOnClickListener {
-       getSharedPreferences("faar_settings", MODE_PRIVATE).edit().putString("ui_style", style.id).commit()
-       dialog.dismiss(); applyPalette(); applyWindowPalette(); show("settings")
-       Toast.makeText(this@FaarHomeActivity, "已切换为：${FaarAppearance.styleLabel(style, dark)}", Toast.LENGTH_SHORT).show()
-      }
-     }
-     val preview = TextView(this@FaarHomeActivity).apply {
-      text = "Aa"; textSize = 15f; typeface = FaarAppearance.typefaceFor(style, true); gravity = Gravity.CENTER
-      background = FaarAppearance.artSurface(this@FaarHomeActivity, style, previewAccent, 9, previewAccent, dark)
-      setTextColor(FaarAppearance.readableTextColorForSurfaces(FaarAppearance.contentColorFor(previewAccent), FaarAppearance.drawableSurfaceColors(background, previewAccent)))
-     }
-     item.addView(preview, LinearLayout.LayoutParams(dp(48), dp(36)))
-     val backgrounds = FaarAppearance.drawableSurfaceColors(item.background, previewSurface)
-     val labels = LinearLayout(this@FaarHomeActivity).apply {
-      orientation = LinearLayout.VERTICAL
-      addView(TextView(this@FaarHomeActivity).apply {
-       text = FaarAppearance.styleLabel(style, dark); textSize = 13f
-       typeface = FaarAppearance.typefaceFor(style, style.id == current.id)
-       setTextColor(FaarAppearance.readableTextColorForSurfaces(FaarAppearance.contentColorFor(previewSurface), backgrounds))
-      })
-      addView(TextView(this@FaarHomeActivity).apply {
-       text = FaarAppearance.styleDescription(style); textSize = 11f; typeface = FaarAppearance.typefaceFor(style)
-       setTextColor(FaarAppearance.readableTextColorForSurfaces(FaarAppearance.contentColorFor(previewSurface), backgrounds))
-      })
-     }
-     item.addView(labels, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12) })
-     item.addView(TextView(this@FaarHomeActivity).apply {
-      text = if (style.id == current.id) "✓ 当前" else "预览"; textSize = 11f; typeface = FaarAppearance.typefaceFor(style, true)
-      val intended = if (style.id == current.id) previewAccent else FaarAppearance.contentColorFor(previewSurface)
-      setTextColor(FaarAppearance.readableTextColorForSurfaces(intended, backgrounds))
-     })
-     list.addView(item, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
-    }
-    FaarAppearance.showReadableDialog(dialog)
-    dialog.window?.setBackgroundDrawable(rounded(surface, 18))
-    dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setTextColor(blue)
-    dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this@FaarHomeActivity, 0.92f), FaarAppearance.dialogHeightPx(this@FaarHomeActivity, 0.82f))
-   }
-  }
-  val labels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-  labels.addView(t(FaarAppearance.styleLabel(current, dark), 13f, white, true))
-  labels.addView(t(FaarAppearance.styleDescription(current), 11f, muted))
-  labels.addView(t("8 种视觉主题 · 统一布局与交互", 10f, muted))
-  row.addView(labels, LinearLayout.LayoutParams(0, -2, 1f))
-  row.addView(View(this).apply { background = rounded(FaarAppearance.backgroundFor(current, dark), 6) }, LinearLayout.LayoutParams(dp(24), dp(28)).apply { rightMargin = dp(4) })
-  row.addView(View(this).apply { background = rounded(currentSurface, 6) }, LinearLayout.LayoutParams(dp(24), dp(28)).apply { rightMargin = dp(4) })
-  row.addView(View(this).apply { background = rounded(currentAccent, 8) }, LinearLayout.LayoutParams(dp(24), dp(28)).apply { rightMargin = dp(8) })
-  row.addView(t("更换 →", 11f, blue, true))
-  body.addView(row, lp().apply { topMargin = dp(8) })
  }
  private fun appearanceOption(name:String,desc:String,key:String) {
   val active=selectedTheme==key
