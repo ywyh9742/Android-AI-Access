@@ -15,7 +15,7 @@ steps:
 
   - label: ":android: Android unit tests, androidTest compile, lint, and debug APK"
     key: android-validation
-    if: build.branch == "test/0.0.11-test-build-001" && build.env("RECOVER_HISTORICAL_APKS") != "1"
+    if: build.branch == "test/0.0.11-screen-ui-recovery" && build.env("RECOVER_HISTORICAL_APKS") != "1"
     agents:
       queue: "linux-arm64-small"
     timeout_in_minutes: 30
