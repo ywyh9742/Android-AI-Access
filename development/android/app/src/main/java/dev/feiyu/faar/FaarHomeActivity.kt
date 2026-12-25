@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.os.PowerManager
 import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.ImageView
 import android.widget.ScrollView
