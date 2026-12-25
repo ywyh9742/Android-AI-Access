@@ -88,3 +88,8 @@ Build #1452 successfully loaded and inspected the linux/amd64 image on the linux
 ### Buildkite #1459: ARM64 AAPT2 override succeeded; Kotlin source exposed stale diagnostics
 
 Build #1459 ran on `linux-arm64-small` and the ARM64 AAPT2 override worked: resource processing completed and Kotlin compilation began. Compilation then failed in `FaarControlCenterActivity.kt` because the configuration catalogue referenced `ProjectionService.lastStartupError` and `ProjectionService.frameSnapshotError`, but those diagnostic properties were absent from the service. Python bridge tests had completed before Gradle; JVM tests, androidTest compilation, Lint, and APK assembly did not complete. No APK/artifacts were produced. The follow-up source fix adds volatile, read-only diagnostic properties to `ProjectionService`, records projection startup and optional JPEG snapshot-bridge errors, clears them on a new session, and clears the snapshot error once snapshots become available. This preserves the existing control-centre diagnostics rather than removing their UI. Pending CI verification.
+
+
+### Buildkite #1460: missing fresh-frame state accessor
+
+Build #1460 ran on the native ARM64 agent. Resource processing and main Kotlin compilation completed; the JVM test source compilation then failed because `FrameSnapshotBridgeTest` referenced `FrameSnapshotBridge.hasFreshFrame`, which the bridge did not expose. No JVM tests executed, and androidTest compilation, Lint, and APK assembly did not complete; no APK/artifacts were produced. The bridge now exposes a read-only freshness check that requires a non-null JPEG and a timestamp no older than five seconds, matching the snapshot server's existing freshness window. Pending the next single CI run.
