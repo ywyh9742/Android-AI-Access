@@ -39,3 +39,11 @@
 - 来源 commit：`a5cf3ad09987a23d4690e7f206293e42f926c0b5`
 - Android tree SHA：`2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`（133 项路径）
 - 快照直接复用该 commit 的完整 `development/android/` Git tree，保留文件内容及目录结构。
+
+## 0.0.12（内部测试｜源码快照已归档）
+
+- [完整 Android 源码快照说明](test-version/0.0.12/README.md)
+- 来源分支：`test/0.0.12-panel-logic-rebuild`
+- 来源 commit：`c7537ca5883a3f87295b18f195443a66f42298df`
+- Android tree SHA：`92dc5404ecc424bcc1bbfb62a77270468f393db2`
+- Android 文件数：108；完整 `development/android/` tree 已镜像入库，APK 与 SHA-256 sidecar 仍待归档。
