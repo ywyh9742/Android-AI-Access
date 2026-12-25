@@ -1290,6 +1290,28 @@ fun applyThinkingStrength(
         return row
     }
 
+fun styledSpinnerAdapter(values: List<String>): ArrayAdapter<String> =
+        object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, values) {
+            init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+
+            override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                return (super.getView(position, convertView, parent) as TextView).apply {
+                    setTextColor(FaarAppearance.readableTextColor(primary, bg))
+                    textSize = 13f
+                    setPadding(dp(10), dp(7), dp(10), dp(7))
+                }
+            }
+
+            override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                return (super.getDropDownView(position, convertView, parent) as TextView).apply {
+                    setTextColor(FaarAppearance.readableTextColor(primary, panel))
+                    setBackgroundColor(panel)
+                    textSize = 14f
+                    setPadding(dp(12), dp(11), dp(12), dp(11))
+                }
+            }
+        }
+
     private fun text(value: String, size: Float, color: Int, bold: Boolean = false) =
         TextView(this).apply {
             text = value; textSize = size; setTextColor(color)
