@@ -60,6 +60,10 @@ Buildkite #1488 exposed a race in `CapabilityTaskEngine`: `FutureTask.get()` can
 
 The engine now waits for the worker wrapper to exit after normal completion (including approval-provider completion) before starting the next phase. Timed-out workers are not awaited: their permit remains held until the worker actually exits, preserving the bounded-worker safety limit when an operation ignores interruption. The existing timeout and unknown-outcome behavior is unchanged. The regression test is `CapabilityTaskEngineTest.batchStopsAfterAnUnknownSideEffectOutcome`; rerun the complete CI validation before treating the fix as verified.
 
+### Buildkite #1497: 0.0.12 full ARM64 validation passed
+
+Buildkite [#1497](https://buildkite.com/ywyh9742/android-ai-access/builds/1497) ran on `linux-arm64-small` from commit `c7537ca5883a3f87295b18f195443a66f42298df`. The Python bridge tests, JVM unit tests, `:app:assembleDebugAndroidTest`, `:app:lintDebug`, and `:app:assembleDebug` all completed successfully. This also verifies the #1488 worker-permit regression test now passes. The Debug APK Artifact is 64.6 MB; Buildkite reports SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`. The source Gradle configuration declares `versionName=0.0.12` and `versionCode=7`, but the APK binary identity has not yet been independently read. The Artifact, checksum sidecar, and exact source snapshot have not yet been committed into this repository, so the version remains **not archived**. No emulator or physical-device validation is implied.
+
 ## What local validation does not prove
 
 A successful run proves compilation, JVM tests, lint, and debug APK packaging in that environment. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior.
