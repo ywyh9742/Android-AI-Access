@@ -26,6 +26,7 @@
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
+| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化；尚未执行 CI、模拟器或实机验证。 |
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 
@@ -75,3 +76,13 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 - APK 与 SHA-256 sidecar 已进入本仓库 `insurance/`；SHA-256：`485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f`。
 - 归档提交：[`c23615deb77e56b2cf212e0ad029a22d61ad7821`](https://github.com/ywyh9742/Android-AI-Access/commit/c23615deb77e56b2cf212e0ad029a22d61ad7821)。
 - APK 内 `versionName/versionCode` 尚未从二进制独立读取；CI 通过不代表设备实测通过。
+
+## 0.0.12 开发记录（2026-12-25）
+
+- **面板结构基线：** 历史测试版 0.2.8，来源 commit `df23224c6a822a9848be04273beef8354f6faa00`，Android tree SHA `cfee1275f0477e72f855e205c63728dd0fca9c72`。使用其控制中心分区、配置目录、授权目录和权限边界作为结构依据；不是 0.0.8。
+- **视觉与交互参考：** 内部测试版 0.0.11，来源 commit `a5cf3ad09987a23d4690e7f206293e42f926c0b5`，Android tree SHA `2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`。保留 0.0.11 的界面质感与交互优化，不继承其被精简掉的功能。
+- **已写入开发分支的源码改动：** 恢复控制中心的运行状态、配置/授权目录、大厅 AI 内嵌聊天、模型选择和思考强度、独立系统权限与 AI 操作权限页面；恢复加密多会话历史、会话抽屉和单条删除；完整聊天页重新支持多模型选择、思考强度与内嵌聊天入口传入的模型/草稿参数；八套主题的深浅配色已重新校准，并保留文字对比度约束。
+- **开发分支：** [`test/0.0.12-panel-logic-rebuild`](https://github.com/ywyh9742/Android-AI-Access/tree/test/0.0.12-panel-logic-rebuild)。
+- **Android 源码树：** `fcf4f54354210927f25668018fd371476319930d`（开发分支当前源码树；不是不可变版本归档）。
+- **当前状态：** 源码移植与测试用例已写入分支；尚未执行 Gradle、Buildkite CI、模拟器或实机验证。因此不能标记为构建通过或功能验收通过。
+- **归档状态：** 尚无 0.0.12 APK、SHA-256 sidecar 或不可变源码快照；不创建 Release/Tag。完成验证后再按既有归档方式保留唯一 APK 与源码快照。
