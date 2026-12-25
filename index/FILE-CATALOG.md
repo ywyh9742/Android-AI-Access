@@ -458,3 +458,15 @@
 - `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
 - `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
 - `tools/archive-recovery/README.md` — 历史 APK 全量镜像说明；Buildkite 执行后将 0.2.1–0.2.8 APK 与 SHA-256 校验文件写入本仓库 `insurance/`。
+
+
+### release/source-code/test-version/0.0.11
+
+- `release/source-code/test-version/0.0.11/README.md` — 0.0.11 内部测试版本源码快照说明，记录精确来源分支、commit 与 Android tree SHA。
+- `release/source-code/test-version/0.0.11/development/android/` — 完整 Android Gradle 工程源码快照（133 项路径），对应 UI 恢复分支 CI #1363。
+
+### 0.0.11 归档追溯
+
+- `insurance/Android-AI-Access-0.0.11-test.apk` — 目标唯一 APK 路径；Buildkite #1363 Artifact 尚未写入 Git 文件树，当前未归档完成。
+- `insurance/Android-AI-Access-0.0.11-test.sha256` — APK 原始字节取回并校验后生成；尚未创建。
+- `release/source-code/test-version/0.0.11/README.md` — 已入库源码快照与来源说明。

@@ -30,3 +30,12 @@
 4. 当前开发继续在 `development/android/`；版本快照不可直接修改。
 
 返回[软件版本总表](../INDEX.md)和[机器清单](../manifest.json)。
+
+
+## 0.0.11（内部测试｜UI 恢复）
+
+- [完整源码快照说明](test-version/0.0.11/README.md)
+- 来源分支：`test/0.0.11-screen-ui-recovery`
+- 来源 commit：`a5cf3ad09987a23d4690e7f206293e42f926c0b5`
+- Android tree SHA：`2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`（133 项路径）
+- 快照直接复用该 commit 的完整 `development/android/` Git tree，保留文件内容及目录结构。

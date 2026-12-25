@@ -443,6 +443,28 @@
         "android_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be",
         "android_file_count": 102
       }
+    },
+    {
+      "id": "app-version-0.0.11",
+      "app_version": "0.0.11",
+      "label": "内部测试版｜UI 恢复分支 CI 通过；APK 仓库内归档进行中",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "source-snapshot-in-repository; apk-binary-pending",
+      "source": {
+        "source_branch": "test/0.0.11-screen-ui-recovery",
+        "source_commit": "a5cf3ad09987a23d4690e7f206293e42f926c0b5",
+        "android_tree_sha": "2c77c04ef60e4d23c0b000fb11c43b75a2feeef7",
+        "android_file_count": 133
+      },
+      "test_status": "buildkite-1363-passed; device-test-not-recorded; apk-binary-not-yet-in-repository",
+      "notes": "CI #1363 Passed：Android JVM 单测、androidTest 编译、Lint、Debug APK 组装。来源 APK Artifact 约 64.4 MB；APK 内 versionName/versionCode 和 SHA-256 尚待二进制核验。仓库内 APK 归档未完成。",
+      "source_snapshot_path": "release/source-code/test-version/0.0.11/",
+      "source_snapshot_status": "committed-source-tree",
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.11-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.11-test.sha256",
+      "source_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/1363/jobs/01a2ab7a-5865-4098-a9b1-c9e0bc2293d0/artifacts/01a2ab82-8347-4f48-97be-4f8d99f8f441",
+      "source_build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1363"
     }
   ],
   "global_rules": {

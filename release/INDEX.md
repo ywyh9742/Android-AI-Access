@@ -24,7 +24,8 @@
 | **0.2.7** | [唯一 APK](../insurance/Android-AI-Access-0.2.7-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.7-test.sha256) | [源码快照](source-code/test-version/0.2.7/README.md) | 已实测：配置混乱、屏幕识别不可用、入口闪退、聊天观感和主题对比有问题。 |
 | **0.2.8** | [唯一 APK](../insurance/Android-AI-Access-0.2.8-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.8-test.sha256) | [源码快照](source-code/test-version/0.2.8/README.md) | 已实测：屏幕检测授权成功后，随后退出授权面板；不推断为整个应用闪退。 |
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
-| **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。 |
+| **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
+| **0.0.11**（内部测试恢复 UI） | APK：归档处理中（Buildkite #1363） | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | CI #1363 Passed：JVM 单测、androidTest 编译、Lint、Debug APK；设备实测尚未记录。 |
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 
@@ -63,3 +64,12 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 交付 APK 前核对目标软件版本、来源分支和完整 commit、APK 内版本号、Manifest 启动入口及下载 Artifact 对应关系。任一项不符或未知，不交付。CI 通过不等于模拟器或实机通过。
 
 相关版本级测试与设备反馈见 [0.2.7/0.2.8 版本记录](../fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md)、[0.2.3–0.2.6 版本归档记录](../fixes/0.2.3-0.2.6_VERSION_ARCHIVE.md)。
+
+
+## 0.0.11 仓库归档进度（2026-12-25）
+
+- 来源分支：`test/0.0.11-screen-ui-recovery`
+- 来源 commit：[`a5cf3ad09987a23d4690e7f206293e42f926c0b5`](https://github.com/ywyh9742/Android-AI-Access/commit/a5cf3ad09987a23d4690e7f206293e42f926c0b5)
+- Android 源码树 SHA：`2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`（133 项路径；精确源码快照已提交）
+- CI 来源：[#1363 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1363)，APK Artifact 约 64.4 MB。
+- APK 二进制当前仍在 Buildkite Artifact，尚未进入本仓库 Git 文件树；本版本状态明确为**仓库内归档未完成**。APK 内 versionName/versionCode 与独立 SHA-256 尚待从二进制核验，不能以源码值替代。
