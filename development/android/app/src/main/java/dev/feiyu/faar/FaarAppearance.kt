@@ -68,12 +68,12 @@ object FaarAppearance {
     // Text contrast is enforced against the actual rendered surface at layout time.
     val styles = listOf(
         FaarStyle("swiss", "瑞士极简", "instrument", Color.rgb(49, 86, 224), 14),
-        FaarStyle("japanese-editorial", "纸感编辑", "paper", Color.rgb(151, 83, 48), 8),
-        FaarStyle("terminal", "终端绿", "terminal", Color.rgb(34, 196, 130), 6),
-        FaarStyle("glass-retro", "极光玻璃", "glass", Color.rgb(91, 125, 255), 18),
-        FaarStyle("biophilic", "森境自然", "nature", Color.rgb(54, 139, 94), 16),
-        FaarStyle("retro-95", "复古像素", "retro", Color.rgb(214, 78, 62), 4),
-        FaarStyle("clay", "柔陶暖调", "clay", Color.rgb(193, 112, 64), 22),
+        FaarStyle("japanese-editorial", "纸感编辑", "paper", Color.rgb(181, 107, 74), 8),
+        FaarStyle("terminal", "终端绿", "terminal", Color.rgb(23, 155, 112), 6),
+        FaarStyle("glass-retro", "极光玻璃", "glass", Color.rgb(145, 167, 255), 18),
+        FaarStyle("biophilic", "森境自然", "nature", Color.rgb(75, 145, 105), 16),
+        FaarStyle("retro-95", "复古像素", "retro", Color.rgb(217, 91, 80), 4),
+        FaarStyle("clay", "柔陶暖调", "clay", Color.rgb(201, 120, 76), 22),
         FaarStyle("dark-oled", "OLED 黑曜", "oled", Color.WHITE, 6)
     )
 
@@ -140,25 +140,25 @@ object FaarAppearance {
      */
     fun backgroundFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
         "instrument" -> if (dark) Color.rgb(13, 18, 28) else Color.rgb(244, 246, 250)
-        "paper" -> if (dark) Color.rgb(29, 25, 21) else Color.rgb(244, 237, 222)
-        "terminal" -> if (dark) Color.rgb(4, 15, 14) else Color.rgb(222, 237, 232)
-        "glass" -> if (dark) Color.rgb(12, 17, 34) else Color.rgb(230, 236, 250)
-        "nature" -> if (dark) Color.rgb(14, 27, 22) else Color.rgb(231, 239, 228)
-        "retro" -> if (dark) Color.rgb(26, 19, 20) else Color.rgb(244, 230, 216)
-        "clay" -> if (dark) Color.rgb(31, 23, 20) else Color.rgb(244, 225, 210)
+        "paper" -> if (dark) Color.rgb(33, 26, 22) else Color.rgb(245, 235, 221)
+        "terminal" -> if (dark) Color.rgb(6, 23, 21) else Color.rgb(226, 241, 235)
+        "glass" -> if (dark) Color.rgb(16, 22, 45) else Color.rgb(232, 237, 255)
+        "nature" -> if (dark) Color.rgb(18, 34, 27) else Color.rgb(232, 240, 228)
+        "retro" -> if (dark) Color.rgb(38, 26, 28) else Color.rgb(245, 232, 218)
+        "clay" -> if (dark) Color.rgb(41, 29, 25) else Color.rgb(245, 227, 212)
         "oled" -> if (dark) Color.BLACK else Color.rgb(232, 236, 240)
         else -> if (dark) Color.rgb(13, 18, 28) else Color.rgb(244, 246, 250)
     }
 
     fun surfaceFor(style: FaarStyle, dark: Boolean): Int = when (style.family) {
         "instrument" -> if (dark) Color.rgb(25, 32, 45) else Color.WHITE
-        "paper" -> if (dark) Color.rgb(38, 31, 25) else Color.rgb(252, 247, 235)
-        "terminal" -> if (dark) Color.rgb(9, 24, 22) else Color.rgb(241, 249, 245)
-        "glass" -> if (dark) Color.rgb(24, 34, 56) else Color.rgb(247, 249, 255)
-        "nature" -> if (dark) Color.rgb(25, 41, 33) else Color.rgb(246, 249, 239)
-        "retro" -> if (dark) Color.rgb(43, 30, 29) else Color.rgb(255, 244, 230)
-        "clay" -> if (dark) Color.rgb(48, 36, 29) else Color.rgb(251, 237, 222)
-        "oled" -> if (dark) Color.rgb(7, 9, 12) else Color.rgb(247, 249, 251)
+        "paper" -> if (dark) Color.rgb(51, 40, 32) else Color.rgb(255, 249, 239)
+        "terminal" -> if (dark) Color.rgb(14, 42, 37) else Color.rgb(245, 251, 247)
+        "glass" -> if (dark) Color.rgb(32, 46, 75) else Color.rgb(248, 250, 255)
+        "nature" -> if (dark) Color.rgb(33, 58, 44) else Color.rgb(247, 251, 243)
+        "retro" -> if (dark) Color.rgb(58, 39, 42) else Color.rgb(255, 246, 232)
+        "clay" -> if (dark) Color.rgb(60, 43, 36) else Color.rgb(255, 244, 232)
+        "oled" -> if (dark) Color.rgb(7, 9, 13) else Color.rgb(248, 250, 252)
         else -> if (dark) Color.rgb(25, 32, 45) else Color.WHITE
     }
 
