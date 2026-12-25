@@ -51,11 +51,13 @@ class AiChatActivity : Activity() {
     private var fileEgressApproved = false
     private val filePickerRequestCode = 7101
     private lateinit var providerSelect: Spinner
+    private lateinit var effortSelect: Spinner
     private lateinit var historyButton: TextView
     private var activeConversationId: String = ""
+    private var preferredEffortOverride: String? = null
     private var progressMessage: View? = null
     private var history = JSONArray()
-    private val ids = mutableListOf<String>()
+    private val ids = mutableListOf<AiModelChoice>()
     private val names = AiProviderCatalog.names
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -155,13 +157,12 @@ class AiChatActivity : Activity() {
         root.addView(header)
 
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
-        ids.addAll(names.keys.filter { id ->
-            AiProviderPolicy.isChatReady(
-                id,
-                prefs.getString(id + "_base", "").orEmpty(),
-                prefs.getString(id + "_model", "").orEmpty(),
-                AiProviderStore.get(this, id)
-            )
+        ids.addAll(names.keys.flatMap { id ->
+            val base = prefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(this, id)
+            AiModelSelectionStore.read(prefs.getString(id + "_models", null), prefs.getString(id + "_model", ""))
+                .filter { AiProviderPolicy.isChatReady(id, base, it, key) }
+                .map { AiModelChoice(id, it) }
         })
         val modelCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -181,11 +182,28 @@ class AiChatActivity : Activity() {
             }
         }
         providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
-            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { id ->
-                val modelId = prefs.getString(id + "_model", "") ?: ""
-                "${names[id] ?: id} · $modelId"
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { choice ->
+                "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             })
         modelCard.addView(providerSelect)
+        modelCard.addView(text("思考强度", 11f, muted, true))
+        effortSelect = Spinner(this)
+        modelCard.addView(effortSelect)
+        val preferredProvider = intent.getStringExtra("preferred_provider_id")
+        val preferredModel = intent.getStringExtra("preferred_model_id")
+        val preferredIndex = ids.indexOfFirst { choice ->
+            (preferredProvider == null || choice.providerId == preferredProvider) &&
+                (preferredModel == null || choice.modelId == preferredModel)
+        }
+        if (preferredIndex >= 0) providerSelect.setSelection(preferredIndex)
+        preferredEffortOverride = intent.getStringExtra("preferred_effort")
+        providerSelect.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                configureThinkingStrength(ids.getOrNull(position))
+            }
+        }
+        configureThinkingStrength(ids.getOrNull(providerSelect.selectedItemPosition))
         root.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply {
             leftMargin = gutter; rightMargin = gutter; bottomMargin = dp(5)
         })
@@ -281,6 +299,14 @@ class AiChatActivity : Activity() {
             addMessage("FAAR", "检测到上次请求未收到模型回复，已恢复为可编辑草稿。请先检查远端状态再决定是否手动重发：模型请求可能已计费，MCP 外部工具可能已产生副作用；FAAR 不会自动重放。附件图片需重新选择。")
         }
         handleIncomingShare(intent)
+        val launchDraft = intent.getStringExtra("draft_prompt")
+        if (!launchDraft.isNullOrBlank()) {
+            input.setText(launchDraft)
+            input.setSelection(input.text.length)
+        }
+        if (intent.getBooleanExtra("auto_send", false) && !launchDraft.isNullOrBlank()) {
+            input.post { if (!isFinishing && !isDestroyed && input.text.isNotBlank()) sendMessage() }
+        }
     }
 
     private val providerConfigRequestCode = 7201
@@ -291,7 +317,7 @@ class AiChatActivity : Activity() {
         if (requestCode == providerConfigRequestCode && resultCode == RESULT_OK) {
             val providerId = data?.getStringExtra("configured_provider_id")
             refreshProviders(providerId)
-            val visible = providerId != null && ids.contains(providerId)
+            val visible = providerId != null && ids.any { it.providerId == providerId }
             Toast.makeText(
                 this,
                 if (visible) "模型已加入聊天列表：${providerId?.let { names[it] ?: it } ?: "模型"}"
@@ -474,10 +500,8 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
     }
 
     private fun currentModelLabel(): String {
-        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: return "未配置"
-        val model = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
-            .getString(id + "_model", "").orEmpty()
-        return "${names[id] ?: id} · $model"
+        val choice = ids.getOrNull(providerSelect.selectedItemPosition) ?: return "未配置"
+        return "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
     }
 
     private fun expireStagedFileIfNeeded() {
@@ -492,29 +516,31 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
         }
     }
 
-    private fun refreshProviders(preferredProviderId: String? = null) {
+    private fun refreshProviders(preferredProviderId: String? = null, preferredModelId: String? = null) {
         val previous = ids.getOrNull(providerSelect.selectedItemPosition)
         ids.clear()
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
-        ids.addAll(names.keys.filter { id ->
-            AiProviderPolicy.isChatReady(
-                id,
-                prefs.getString(id + "_base", "").orEmpty(),
-                prefs.getString(id + "_model", "").orEmpty(),
-                AiProviderStore.get(this, id)
-            )
+        ids.addAll(names.keys.flatMap { id ->
+            val base = prefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(this, id)
+            AiModelSelectionStore.read(prefs.getString(id + "_models", null), prefs.getString(id + "_model", ""))
+                .filter { AiProviderPolicy.isChatReady(id, base, it, key) }
+                .map { AiModelChoice(id, it) }
         })
         providerSelect.adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_dropdown_item,
-            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { id ->
-                val modelId = prefs.getString(id + "_model", "") ?: ""
-                "${names[id] ?: id} · $modelId"
+            if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { choice ->
+                "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             }
         )
-        val preferred = preferredProviderId?.let { ids.indexOf(it) } ?: -1
+        val preferred = ids.indexOfFirst { choice ->
+            (preferredProviderId == null || choice.providerId == preferredProviderId) &&
+                (preferredModelId == null || choice.modelId == preferredModelId)
+        }
         val selected = if (preferred >= 0) preferred else previous?.let { ids.indexOf(it) } ?: -1
         if (selected >= 0) providerSelect.setSelection(selected)
+        configureThinkingStrength(ids.getOrNull(providerSelect.selectedItemPosition))
     }
 
     private fun openFilePicker() {
@@ -632,7 +658,9 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
             sending.set(false)
             return
         }
-        val id = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
+        val choice = ids.getOrNull(providerSelect.selectedItemPosition) ?: ids.first()
+        val id = choice.providerId
+        val model = choice.modelId
         if (files.isNotEmpty() && !fileEgressApproved) {
             sending.set(false)
             val manifest = files.joinToString("\n") { "• ${it.displayName} · ${it.mimeType} · ${it.byteCount} 字节" }
@@ -655,20 +683,20 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
         fileEgressApproved = false
         val prefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
         val base = prefs.getString(id + "_base", "") ?: ""
-        val model = prefs.getString(id + "_model", "") ?: ""
         val key = AiProviderStore.get(this, id)
         val visiblePrompt = if (files.isEmpty()) prompt else typedPrompt + (if (typedPrompt.isBlank()) "" else "\n\n") + "[已附加 ${files.size} 个文件：${files.joinToString("、") { it.displayName }}]"
         addMessage("你", visiblePrompt)
         history.put(JSONObject().put("role", "user").put("content", prompt))
         trimHistory()
-        ChatHistoryStore.save(this, history)
+        saveActiveHistory()
         input.text.clear()
         send.isEnabled = false
         attachButton.isEnabled = false
         progressMessage = addMessage("FAAR", "正在思考…")
         val requestHistory = JSONArray(history.toString())
+        val reasoningEffort = selectedThinkingStrength()
         worker.execute {
-            val answer = try { requestModel(id, base, model, key, requestHistory, files.filter { it.imageBytes != null }) }
+            val answer = try { requestModel(id, base, model, key, requestHistory, reasoningEffort, files.filter { it.imageBytes != null }) }
             catch (e: Exception) { if (e is java.io.IOException) "请求失败：" + AiRequestFailureClassifier.networkMessage(e) else "请求失败：${e.message ?: "未知错误"}" }
             try {
                 val auditResult = if (answer.startsWith("请求失败：") && (answer.contains("180-second deadline") || answer.contains("SocketTimeoutException") || answer.contains("timed out", ignoreCase = true))) "TIMED_OUT" else if (answer.startsWith("请求失败：")) "失败" else "完成"
@@ -710,6 +738,7 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
         model: String,
         key: String,
         messages: JSONArray,
+        reasoningEffort: String = "standard",
         imageAttachments: List<FileIntakeItem> = emptyList()
     ): String {
         val parsed = URL(base.trim())
@@ -817,6 +846,7 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
                         }
                     }
             }
+            applyThinkingStrength(body, providerId, model, anthropic, gemini, reasoningEffort)
             val response = try {
                 providerHttpClient.post(endpoint, key, body, anthropic, gemini, remainingRequestMs)
             } catch (error: IllegalStateException) {
@@ -935,6 +965,101 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
         }
     }
 
+
+fun supportsThinkingStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
+        "openai" -> choice.modelId.matches(Regex("(?i)^(o[134]|gpt-5).*"))
+        "deepseek" -> choice.modelId.contains("reasoner", true) ||
+            choice.modelId.contains("flash", true) || choice.modelId.contains("v4", true)
+        "qwen" -> choice.modelId.contains("qwen3.5-plus", true) || choice.modelId.contains("qwen3.6-plus", true) ||
+            choice.modelId.contains("qwen3.7-plus", true) || choice.modelId.contains("qwen3.7-max", true) ||
+            choice.modelId.contains("qwen4-max", true)
+        "anthropic" -> choice.modelId.contains("claude-3-7", true) ||
+            choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true) || choice.modelId.contains("claude-haiku-4-5", true)
+        "gemini" -> choice.modelId.contains("2.5", true) || choice.modelId.contains("3", true)
+        else -> false
+    }
+
+fun configureThinkingStrength(choice: AiModelChoice?) {
+        val supported = choice != null && supportsThinkingStrength(choice)
+        val options = if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）")
+        effortSelect.adapter = styledSpinnerAdapter(options)
+        effortSelect.isEnabled = supported
+        effortSelect.alpha = if (supported) 1f else 0.62f
+        if (supported && choice != null) {
+            val prefs = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
+            val saved = prefs.getString("effort_${choice.providerId}_${choice.modelId}", "standard")
+            effortSelect.setSelection(when (saved) { "enhanced" -> 1; "deep" -> 2; else -> 0 })
+            effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+                override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    val value = when (position) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
+                    prefs.edit().putString("effort_${choice.providerId}_${choice.modelId}", value).apply()
+                }
+            }
+        } else {
+            effortSelect.onItemSelectedListener = null
+        }
+    }
+
+fun selectedThinkingStrength(): String {
+        if (!effortSelect.isEnabled) return "standard"
+        return when (effortSelect.selectedItemPosition) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
+    }
+
+fun applyThinkingStrength(
+        body: JSONObject,
+        providerId: String,
+        model: String,
+        anthropic: Boolean,
+        gemini: Boolean,
+        strength: String
+    ) {
+        val budget = when (strength) { "standard" -> 1024; "enhanced" -> 4096; "deep" -> 8192; else -> return }
+        when {
+            anthropic && (model.contains("claude-opus-4-6", true) || model.contains("claude-sonnet-4-6", true) ||
+                model.contains("claude-opus-4-7", true) || model.contains("claude-sonnet-4-7", true)) -> {
+                body.put("thinking", JSONObject().put("type", "adaptive"))
+                body.put("output_config", JSONObject().put("effort", when (strength) {
+                    "standard" -> "low"; "enhanced" -> "medium"; else -> "high"
+                }))
+                body.put("max_tokens", maxOf(body.optInt("max_tokens", 8192), 8192))
+            }
+            anthropic && strength != "standard" && (model.contains("claude-3-7", true) ||
+                model.contains("claude-sonnet-4", true) || model.contains("claude-opus-4", true) || model.contains("claude-haiku-4-5", true)) -> {
+                body.put("thinking", JSONObject().put("type", "enabled").put("budget_tokens", budget))
+                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 1024))
+            }
+            providerId == "deepseek" && (model.contains("reasoner", true) ||
+                model.contains("flash", true) || model.contains("v4", true)) -> {
+                body.put("thinking", JSONObject().put("type", "enabled"))
+                body.put("reasoning_effort", when (strength) {
+                    "standard" -> "low"; "enhanced" -> "high"; else -> "max"
+                })
+            }
+            providerId == "qwen" && (model.contains("qwen3.5-plus", true) ||
+                model.contains("qwen3.6-plus", true) || model.contains("qwen3.7-plus", true) ||
+                model.contains("qwen3.7-max", true) || model.contains("qwen4-max", true)) -> {
+                // These mixed/deep-thinking DashScope models default to thinking mode;
+                // thinking_budget is the documented non-streaming-compatible control.
+                body.put("thinking_budget", budget)
+            }
+            gemini && (model.contains("2.5", true) || model.contains("3", true)) -> {
+                val config = body.optJSONObject("generationConfig") ?: JSONObject()
+                config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
+                config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
+                body.put("generationConfig", config)
+            }
+            providerId == "openai" && model.matches(Regex("(?i)^(o[134]|gpt-5).*")) -> {
+                body.remove("max_tokens")
+                body.put("max_completion_tokens", maxOf(body.optInt("max_completion_tokens", 4096), budget + 1024))
+                body.put("reasoning_effort", when (strength) {
+                    "standard" -> "low"
+                    "enhanced" -> "medium"
+                    else -> "high"
+                })
+            }
+        }
+    }
 
     private fun executeToolInvocation(call: AiPendingToolCall): JSONObject {
         val external = McpConnectorStore.find(this, call.name) ?: return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
