@@ -60,11 +60,11 @@
 ### config/.buildkite
 
 - `config/.buildkite/Dockerfile.android` — Ubuntu 24.04/JDK 17 的原生 Linux ARM64 Android 构建镜像；固定 SDK 36.0.0，并校验 AOSP 衍生 ARM64 原生工具的 SHA-256 与 ELF 架构。
-- `config/.buildkite/pipeline.yml` — Buildkite 原生 linux/arm64 测试、Lint、APK 构建与产物步骤；Shell 多行续行使用单反斜杠。
+- `config/.buildkite/pipeline.yml` — Buildkite 原生 linux/arm64 测试、Lint、APK 构建与产物步骤；Gradle 显式使用 SDK Build Tools 中经校验的 ARM64 AAPT2，避免 AGP 下载 x86_64 Maven AAPT2；Shell 多行续行使用单反斜杠。
 
 ### development/android
 
-- `development/android/BUILDING.md` — Android 工程构建环境、命令、验证范围、原生 ARM64 工具链来源/校验及 Buildkite 故障排查说明。
+- `development/android/BUILDING.md` — Android 工程构建环境、命令、验证范围、原生 ARM64 工具链来源/校验及 Buildkite 故障排查说明（含 AGP Maven AAPT2 架构覆盖）。
 - `development/android/PROTOCOL.md` — Android App 与外部客户端之间的本地通信协议。
 - `development/android/README.md` — Android 完整工程说明、功能入口和开发文档导航。
 - `development/android/STRUCTURE.md` — Android 工程源码、资源、测试、Gradle 和 CI 的结构说明。

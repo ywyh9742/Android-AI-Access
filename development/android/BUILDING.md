@@ -44,6 +44,12 @@ The AGP/Gradle/Kotlin versions and application source are otherwise unchanged. A
 
 Build #1457 loaded and inspected the AMD64 image, but the ARM64 agent failed to execute it with `exec /usr/bin/bash: exec format error`. This confirms the agent does not provide usable AMD64 emulation. The container never started, so no Python bridge tests, Gradle/JVM tests, androidTest compilation, Lint, or APK assembly ran. The pipeline has therefore moved to a native ARM64 image and container instead of retrying AMD64 with another platform flag.
 
+### Buildkite #1458: AGP Maven AAPT2 is x86_64 on the ARM64 agent
+
+Build #1458 successfully built and started the native `linux/arm64` container. The Python bridge test command completed because the shell proceeded to Gradle. Gradle then failed at `:app:processDebugResources`: AGP 8.10.1 downloaded its own `aapt2-8.10.1-12782657-linux` executable from Maven and attempted to run it, even though the Docker image had already installed and verified the ARM64 Build Tools `aapt2`. The shell reported `Syntax error: "(" unexpected`, consistent with trying to execute an incompatible x86_64 binary on ARM64. JVM unit tests, androidTest APK compilation, Lint, and APK assembly did not complete; no APK/artifacts were produced.
+
+The fix is to pass AGP's supported `android.aapt2FromMavenOverride` project option to Gradle, pointing directly at `/opt/android-sdk/build-tools/36.0.0/aapt2`. This makes AGP use the already checksum-verified ARM64 SDK executable instead of the Maven-hosted Linux binary. The override is supplied only by the Buildkite command so local builds are not tied to the container's absolute SDK path. This option is documented in the [Android Gradle Plugin source](https://android.googlesource.com/platform/tools/base/+/studio-master-dev/build-system/gradle-core/src/main/java/com/android/build/gradle/internal/res/Aapt2MavenUtils.kt).
+
 ## Buildkite shell troubleshooting
 
 The pipeline uses a YAML literal block for its shell command. Shell line continuations in that block must end with **one** backslash; two backslashes escape each other and leave a literal `\\` argument, causing Buildx to treat it as a build-context path. Build #1428 stopped at `docker buildx build` with `unable to prepare context: path "\\" not found`; Docker image creation and all Android validation tasks were therefore never reached. The pipeline continuation syntax was corrected in commit `06044fb79817d6bacd9d0f7f3d9fa3e2604f8a48`. No Android source failure can be inferred from that run.

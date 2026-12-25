@@ -100,5 +100,5 @@ steps:
           python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
           cd development/android
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace -Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2 :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug :app:assembleDebug
         '
