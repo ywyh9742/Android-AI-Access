@@ -537,14 +537,18 @@ class MainActivity:Activity() {
      endpointError!=null -> statusTextOrToast(endpointError.message ?: "API 地址不符合安全要求")
      effectiveKey.isBlank() && !AiProviderPolicy.allowsEmptyApiKey(p.id,endpoint) ->
       statusTextOrToast("请填写 API Key；只有本机 localhost 模型服务允许留空。")
-     enteredKey.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,enteredKey) ->
-      statusTextOrToast("API Key 加密保存失败；模型配置未写入。")
+     modelId.length > 160 || modelId.any { it.isISOControl() } ->
+      statusTextOrToast("模型 ID 长度或字符格式无效。")
      else -> {
       val existing=AiModelSelectionStore.read(
        prefs.getString(p.id+"_models",null),prefs.getString(p.id+"_model","")
       )
       val merged=runCatching { AiModelSelectionStore.mergeCatalog(existing,listOf(modelId)) }
        .getOrElse { statusTextOrToast(it.message ?: "模型 ID 无效"); return@buttonIn }
+      if(enteredKey.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,enteredKey)) {
+       statusTextOrToast("API Key 加密保存失败；模型配置未写入。")
+       return@buttonIn
+      }
       val saved=prefs.edit().putString(p.id+"_base",endpoint)
        .putString(p.id+"_models",AiModelSelectionStore.encode(merged))
        .putString(p.id+"_model",modelId).commit()
