@@ -28,6 +28,22 @@ The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`;
 
 The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
+## Native Linux ARM64 Buildkite environment
+
+The Android validation job now builds and runs a **linux/arm64** container on the `linux-arm64-small` agent. It no longer builds an AMD64 image or depends on QEMU/binfmt emulation.
+
+The image uses Ubuntu 24.04 (glibc 2.39) and JDK 17. The SDK manager is pinned to the Java-based Google Command-line Tools package `11076708`; the newer Rust-based Android CLI is not used because its Linux ARM64 support is not available in the currently documented toolchain. The image installs only `platforms;android-36` and `build-tools;36.0.0`.
+
+AGP 8.10.1 defaults to Build Tools 35.0.0. This project explicitly pins `buildToolsVersion = "36.0.0"` because the selected ARM64 native binaries are published for that exact Build Tools release. The image replaces only the four native executables used by the normal AGP app-build path: `aapt2`, `aidl`, `zipalign`, and `split-select`. Java-based tools remain from Google's SDK package. The legacy `aapt` binary is not part of this build path.
+
+The ARM64 executables come from the third-party [Commit451/android-arm-build-tools](https://github.com/Commit451/android-arm-build-tools) release `platform-tools-36.0.0`, built from the corresponding AOSP Build Tools source. This is **not a Google-published binary package**. The Dockerfile pins the SHA-256 of the release checksum file (`59201e95c7092875bf21a77332cf746ba66baf3c0416758ef90590afc411335e`), verifies all four executable checksums, and checks each ELF header reports AArch64 before installation. The upstream project documents its build process in [DEV.md](https://github.com/Commit451/android-arm-build-tools/blob/main/DEV.md).
+
+The AGP/Gradle/Kotlin versions and application source are otherwise unchanged. A successful native ARM64 run must still pass the Python bridge tests, Gradle JVM tests, androidTest APK compilation, Lint, and Debug APK assembly; merely starting the container is not a successful validation.
+
+## Buildkite #1457: AMD64 emulation unavailable
+
+Build #1457 loaded and inspected the AMD64 image, but the ARM64 agent failed to execute it with `exec /usr/bin/bash: exec format error`. This confirms the agent does not provide usable AMD64 emulation. The container never started, so no Python bridge tests, Gradle/JVM tests, androidTest compilation, Lint, or APK assembly ran. The pipeline has therefore moved to a native ARM64 image and container instead of retrying AMD64 with another platform flag.
+
 ## Buildkite shell troubleshooting
 
 The pipeline uses a YAML literal block for its shell command. Shell line continuations in that block must end with **one** backslash; two backslashes escape each other and leave a literal `\\` argument, causing Buildx to treat it as a build-context path. Build #1428 stopped at `docker buildx build` with `unable to prepare context: path "\\" not found`; Docker image creation and all Android validation tasks were therefore never reached. The pipeline continuation syntax was corrected in commit `06044fb79817d6bacd9d0f7f3d9fa3e2604f8a48`. No Android source failure can be inferred from that run.

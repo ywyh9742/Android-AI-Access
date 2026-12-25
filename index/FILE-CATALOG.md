@@ -59,12 +59,12 @@
 
 ### config/.buildkite
 
-- `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
-- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤；Shell 多行续行使用单反斜杠。
+- `config/.buildkite/Dockerfile.android` — Ubuntu 24.04/JDK 17 的原生 Linux ARM64 Android 构建镜像；固定 SDK 36.0.0，并校验 AOSP 衍生 ARM64 原生工具的 SHA-256 与 ELF 架构。
+- `config/.buildkite/pipeline.yml` — Buildkite 原生 linux/arm64 测试、Lint、APK 构建与产物步骤；Shell 多行续行使用单反斜杠。
 
 ### development/android
 
-- `development/android/BUILDING.md` — Android 工程构建环境、命令、验证范围及 Buildkite Shell 续行故障排查说明。
+- `development/android/BUILDING.md` — Android 工程构建环境、命令、验证范围、原生 ARM64 工具链来源/校验及 Buildkite 故障排查说明。
 - `development/android/PROTOCOL.md` — Android App 与外部客户端之间的本地通信协议。
 - `development/android/README.md` — Android 完整工程说明、功能入口和开发文档导航。
 - `development/android/STRUCTURE.md` — Android 工程源码、资源、测试、Gradle 和 CI 的结构说明。
@@ -76,7 +76,7 @@
 
 ### development/android/app
 
-- `development/android/app/build.gradle.kts` — Android app 模块 SDK、依赖、构建类型和测试配置。
+- `development/android/app/build.gradle.kts` — Android app 模块 SDK、固定 Build Tools 36.0.0、依赖、构建类型和测试配置。
 
 ### development/android/app/src/androidTest/java/dev/feiyu/faar
 

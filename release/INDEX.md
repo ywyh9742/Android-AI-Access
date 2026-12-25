@@ -26,7 +26,7 @@
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
-| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化；尚未执行 CI、模拟器或实机验证。 |
+| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化。CI #1428/#1436/#1441/#1452/#1457 均在 Android 验证任务启动前失败；#1457 确认 ARM64 Agent 无 AMD64 仿真能力。现已切换为原生 ARM64 构建环境，等待下一次 CI 验证；尚无 APK，未进行模拟器/实机验证。 |
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 

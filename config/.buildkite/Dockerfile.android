@@ -1,22 +1,43 @@
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
     ANDROID_HOME=/opt/android-sdk \
     ANDROID_SDK_ROOT=/opt/android-sdk
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash ca-certificates curl git openjdk-17-jdk python3 unzip \
+    bash binutils ca-certificates curl git openjdk-17-jdk python3 unzip \
     && rm -rf /var/lib/apt/lists/*
 
+# Keep the Java-based sdkmanager package: the newer Rust Android CLI does
+# not currently provide a Linux ARM64 executable.
 RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
     && curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-tools.zip \
     && unzip -q /tmp/android-tools.zip -d "$ANDROID_HOME/cmdline-tools" \
     && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
     && rm /tmp/android-tools.zip
 
-ENV PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+ENV PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
 
 RUN yes | sdkmanager --licenses >/dev/null || true
-RUN sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
+RUN sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+# Pin the AOSP-derived Linux ARM64 Build Tools release. The checksum file's
+# own digest is pinned separately, then every executable is verified before
+# replacing the x86_64 binaries installed by sdkmanager.
+RUN set -eux; \
+    TOOL_DIR="$ANDROID_HOME/build-tools/36.0.0"; \
+    BASE_URL="https://github.com/Commit451/android-arm-build-tools/releases/download/platform-tools-36.0.0"; \
+    mkdir -p /tmp/android-arm64-tools; \
+    cd /tmp/android-arm64-tools; \
+    curl -fsSL "$BASE_URL/SHA256SUMS" -o SHA256SUMS; \
+    echo "59201e95c7092875bf21a77332cf746ba66baf3c0416758ef90590afc411335e  SHA256SUMS" | sha256sum -c -; \
+    for tool in aapt2 aidl zipalign split-select; do curl -fsSL "$BASE_URL/$tool" -o "$tool"; done; \
+    sha256sum -c SHA256SUMS; \
+    for tool in aapt2 aidl zipalign split-select; do \
+      install -m 0755 "$tool" "$TOOL_DIR/$tool"; \
+      readelf -h "$TOOL_DIR/$tool" | grep -F "AArch64"; \
+    done; \
+    "$TOOL_DIR/aapt2" version; \
+    cd /; rm -rf /tmp/android-arm64-tools
 
 WORKDIR /work

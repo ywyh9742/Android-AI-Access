@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "dev.feiyu.faar"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "dev.feiyu.faar"
