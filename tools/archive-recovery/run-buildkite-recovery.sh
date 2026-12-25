@@ -13,16 +13,39 @@ ARTIFACT_PATH="development/android/app/build/outputs/apk/debug/app-debug.apk"
 mkdir -p insurance
 FILES=()
 
-download_buildkite() {
-  local build="$1" expected="$2" version="$3"
-  local output="insurance/Android-AI-Access-${version}-test.apk" metadata url actual
+fetch_buildkite_artifact() {
+  local build="$1" expected_path="$2" output="$3"
+  local expected_id="${4:-}" expected_job="${5:-}"
+  local metadata artifact artifact_id job_id artifact_detail url
+
   metadata="$(curl --fail --silent --show-error \
     --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" \
-    "${ARTIFACTS_API}/${build}/artifacts?path=${ARTIFACT_PATH//\//%2F}")"
-  url="$(printf '%s' "$metadata" | jq -er --arg path "$ARTIFACT_PATH" \
-    '[.[] | select(.path == $path and .state == "finished")][0].download_url')"
-  curl --fail --location --retry 3 --silent --show-error \
-    --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "$url" -o "$output"
+    "${ARTIFACTS_API}/${build}/artifacts")"
+  artifact="$(printf '%s' "${metadata}" | jq -cer \
+    --arg path "${expected_path}" --arg id "${expected_id}" --arg job "${expected_job}" \
+    '[.[] | select(.path == $path and .state == "finished" and ($id == "" or .id == $id) and ($job == "" or .job_id == $job))] |
+     if length == 1 then .[0] else error("Expected exactly one finished artifact match; found " + (length|tostring)) end')"
+  artifact_id="$(printf '%s' "${artifact}" | jq -er '.id')"
+  job_id="$(printf '%s' "${artifact}" | jq -er '.job_id')"
+
+  # Current Buildkite list endpoints omit download_url. Fetch the single
+  # artifact detail using its id + job_id before using its short-lived URL.
+  artifact_detail="$(curl --fail --silent --show-error \
+    --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" \
+    "${ARTIFACTS_API}/${build}/jobs/${job_id}/artifacts/${artifact_id}")"
+  url="$(printf '%s' "${artifact_detail}" | jq -er \
+    --arg id "${artifact_id}" --arg job "${job_id}" --arg path "${expected_path}" \
+    'select(.id == $id and .job_id == $job and .path == $path and .state == "finished") | .download_url')"
+
+  curl --fail --location --retry 3 --retry-all-errors --silent --show-error \
+    "$url" -o "$output"
+  test -s "$output"
+}
+
+download_buildkite() {
+  local build="$1" expected="$2" version="$3"
+  local output="insurance/Android-AI-Access-${version}-test.apk"
+  fetch_buildkite_artifact "$build" "$ARTIFACT_PATH" "$output"
   verify_apk "$output" "$expected" "$version"
 }
 
@@ -75,14 +98,8 @@ download_buildkite 776 "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd
 build="1363"
 apk_path="development/android/app/build/outputs/apk/debug/app-debug.apk"
 sum_path="development/android/app/build/outputs/apk/debug/SHA256SUMS"
-metadata="$(curl --fail --silent --show-error \
-  --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" \
-  "${ARTIFACTS_API}/${build}/artifacts?path=${sum_path//\//%2F}")"
-sum_url="$(printf '%s' "${metadata}" | jq -er --arg path "${sum_path}" \
-  '[.[] | select(.path == $path and .state == "finished")][0].download_url')"
 sum_file="$(mktemp)"
-curl --fail --location --retry 3 --silent --show-error \
-  --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "${sum_url}" -o "${sum_file}"
+fetch_buildkite_artifact "${build}" "${sum_path}" "${sum_file}"
 expected="$(awk 'NR==1 {print $1}' "${sum_file}")"
 rm -f "${sum_file}"
 [[ "${expected}" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Build #1363 SHA256SUMS is invalid." >&2; exit 1; }
@@ -100,11 +117,8 @@ build_info="$(curl --fail --silent --show-error --header "Authorization: Bearer 
 [[ "$(printf '%s' "$build_info" | jq -r '.branch')" == "$expected_branch" ]] || { echo "Build #1497 branch mismatch." >&2; exit 1; }
 [[ "$(printf '%s' "$build_info" | jq -r '.commit')" == "$expected_commit" ]] || { echo "Build #1497 commit mismatch." >&2; exit 1; }
 fetch_exact_artifact() {
-  local artifact_id="$1" expected_path="$2" output="$3" metadata url
-  metadata="$(curl --fail --silent --show-error --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "${ARTIFACTS_API}/${build}/artifacts")"
-  url="$(printf '%s' "$metadata" | jq -er --arg id "$artifact_id" --arg path "$expected_path" --arg job "$expected_job_id" '[.[] | select(.id == $id and .path == $path and .job_id == $job and .state == "finished")][0].download_url')"
-  curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "$url" -o "$output"
-  test -s "$output"
+  local artifact_id="$1" expected_path="$2" output="$3"
+  fetch_buildkite_artifact "${build}" "${expected_path}" "${output}" "${artifact_id}" "${expected_job_id}"
 }
 apk_path="development/android/app/build/outputs/apk/debug/app-debug.apk"
 sum_path="development/android/app/build/outputs/apk/debug/SHA256SUMS"
