@@ -51,3 +51,8 @@ The Buildkite artifact is the build output archive, not a public app release. Ve
 ### Buildx image handoff troubleshooting
 
 Build #1436 successfully completed the Buildx image build, but the subsequent `docker run` could not find the tagged image. The log showed an OCI image export/import handoff rather than a usable local image tag. The pipeline now requests an explicit Docker archive with `--output type=docker,dest=...`, loads it into the agent daemon using `docker load`, and verifies the exact tag with `docker image inspect` before starting tests. The temporary image archive is removed by the EXIT handler. Build #1436 did not start the container, so no Python bridge, Gradle, JVM, androidTest compilation, Lint, or APK task ran.
+
+
+### Build #1441: local image tag resolution
+
+Build #1441 loaded the exported Docker archive successfully, but `docker run` still attempted to resolve the tag through the daemon and failed with `Unable to find image ... locally`. The pipeline now captures the loaded image's immutable Docker image ID with `docker image inspect`, logs that ID and the matching image listing, and starts the test container by image ID with `--pull=never`. The EXIT handler also uses Buildkite-escaped shell variables when removing the image and temporary archive. #1441 did not start the test container; no Android validation task ran.
