@@ -25,8 +25,8 @@
 | **0.2.8** | [唯一 APK](../insurance/Android-AI-Access-0.2.8-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.8-test.sha256) | [源码快照](source-code/test-version/0.2.8/README.md) | 已实测：屏幕检测授权成功后，随后退出授权面板；不推断为整个应用闪退。 |
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
-| **0.0.12**（内部测试） | **未归档**：APK 二进制尚未进入 `insurance/` | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md)（108 个 Android 文件，精确来源 tree 已入库） | Buildkite #1497：ARM64 全流程 Passed；模拟器/实机测试未记录。CI 通过不等于设备验收。 |
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
+| **0.0.12**（内部测试） | **未归档**：APK 二进制尚未进入 `insurance/` | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md)（108 个 Android 文件，精确来源 tree 已入库） | Buildkite #1497：ARM64 全流程 Passed；模拟器/实机测试未记录。CI 通过不等于设备验收。 |
 
 ## 0.0.12 设计继承基线与版本状态
 
@@ -85,6 +85,6 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 - 归档提交：[`c23615deb77e56b2cf212e0ad029a22d61ad7821`](https://github.com/ywyh9742/Android-AI-Access/commit/c23615deb77e56b2cf212e0ad029a22d61ad7821)。
 - APK 内 `versionName/versionCode` 尚未从二进制独立读取；CI 通过不代表设备实测通过。
 
-## 0.0.12 仓库归档待办
+## 0.0.12 仓库归档状态
 
-Buildkite #1497（Passed，分支 `test/0.0.12-panel-logic-rebuild`，commit `c7537ca5883a3f87295b18f195443a66f42298df`）已加入 `tools/archive-recovery/run-buildkite-recovery.sh` 的精确恢复流程。恢复任务会校验构建状态、分支、commit、Artifact/Job ID、SHA256SUMS，并使用 `apkanalyzer` 独立读取 APK 的 `versionName=0.0.12`、`versionCode=7`。当前 APK 尚未进入 main 的 Git 文件树；源码快照也仍在测试分支，故本版本仓库内归档仍未完成。
+Buildkite #1497（Passed，来源分支 `test/0.0.12-panel-logic-rebuild`，commit `c7537ca5883a3f87295b18f195443a66f42298df`）的 Android 源码快照（108 个文件）已按精确 tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7` 保存于本仓库 `release/source-code/test-version/0.0.12/`。APK 原始二进制尚未进入 main 的 `insurance/`，因此本版本仍标记为仓库内归档未完成。历史恢复脚本只作为未完成任务的工具记录，不代表 APK 已恢复；CI Artifact 不能替代仓库内 APK。
