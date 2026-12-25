@@ -840,6 +840,22 @@
       "status": "canonical-apk-and-source-recorded",
       "source_archive": "release/source-code/test-version/0.0.11/",
       "source_build_number": 1363
+    },
+    {
+      "app_version": "0.0.12",
+      "track": "test",
+      "label": "内部测试版",
+      "status": "buildkite-1497-passed; apk-recovery-script-added; repository-apk-pending; source-snapshot-pending-main",
+      "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
+      "source_branch": "test/0.0.12-panel-logic-rebuild",
+      "android_tree_sha": "92dc5404ecc424bcc1bbfb62a77270468f393db2",
+      "source_archive": "release/source-code/test-version/0.0.12/",
+      "source_file_count": 108,
+      "buildkite_build": 1497,
+      "apk_version_name": "0.0.12",
+      "apk_version_code": 7,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.12-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.12-test.sha256"
     }
   ],
   "version_tracks": {
@@ -862,7 +878,17 @@
     "verified_commit": "57f4b208e373c01069910e5a1b8040419461409e",
     "buildkite_build": 1133,
     "result": "10 APK files and 10 SHA-256 sidecars present in main Git tree; historical APKs 0.2.1–0.2.8 SHA-256 verified during recovery; 0.2.9–0.2.10 previously verified.",
-    "verified_at": "2026-12-24"
+    "verified_at": "2026-12-24",
+    "0.0.12_recovery": {
+      "buildkite_build": 1497,
+      "state": "passed",
+      "branch": "test/0.0.12-panel-logic-rebuild",
+      "commit": "c7537ca5883a3f87295b18f195443a66f42298df",
+      "apk_artifact_id": "01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1",
+      "sha256sums_artifact_id": "01a2ae3b-4f36-42d0-b7cd-14ce7c321f84",
+      "job_id": "01a2ae30-716e-4d8e-8908-621ee6d94b24",
+      "status": "recovery-script-added; apk-binary-not-yet-downloaded-or-verified; repository-archive-incomplete"
+    }
   },
   "versioning": {
     "internal_test": "0.0.x",

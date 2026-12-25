@@ -78,21 +78,25 @@ class CapabilityPlanEngineTest {
         val adapter = Adapter(
             listOf(slowCapability, capability("fast"), capability("dependent")),
             delayCapability = "slow",
-            delayMs = 250L
+            delayMs = 1_500L
         )
         val bus = NativeCapabilityBus().apply { registerAdapter(adapter) }
+        val slowInvocation = CapabilityInvocation("slow", "tap")
+        // Pre-authorize this exact invocation so the test budget measures execution,
+        // not the separate approval-provider worker startup.
+        val slowApproval = bus.approve(slowInvocation)
         val engine = CapabilityPlanEngine(CapabilityTaskEngine(bus))
         val plan = CapabilityPlan("unknown-outcome", listOf(
             CapabilityPlanNode(CapabilityTask(
                 "slow-task",
-                listOf(CapabilityTaskStep("slow-step", CapabilityInvocation("slow", "tap"), timeoutMs = 20L)),
-                timeoutMs = 500L
+                listOf(CapabilityTaskStep("slow-step", slowInvocation, timeoutMs = 1_000L)),
+                timeoutMs = 2_000L
             )),
             CapabilityPlanNode(task("fast-task", "fast")),
             CapabilityPlanNode(task("dependent-task", "dependent"), setOf("fast-task"))
         ))
 
-        val result = engine.execute(plan, approvalProvider = { bus.approve(it) })
+        val result = engine.execute(plan, approvalProvider = { slowApproval })
 
         assertEquals(CapabilityPlanStatus.FAILED, result.status)
         assertTrue(result.taskResults.first { it.taskId == "slow-task" }.stepResults.single().outcomeUnknown)

@@ -2,7 +2,7 @@ agents:
   queue: "linux-arm64-small"
 
 steps:
-  - label: ":package: Mirror historical 0.2.1–0.2.8 APKs into repository"
+  - label: ":package: Mirror verified historical and retained test APKs into repository"
     key: recover-historical-apks
     if: build.branch == "main" && build.env("RECOVER_HISTORICAL_APKS") == "1"
     agents:
@@ -76,20 +76,12 @@ steps:
       }
       trap archive_outputs EXIT
 
-      docker buildx build \\
-        --platform linux/amd64 \\
-        --file config/.buildkite/Dockerfile.android \\
-        --tag "$$IMAGE" \\
-        --load .
+      docker buildx build --platform linux/arm64 --file config/.buildkite/Dockerfile.android --tag "$$IMAGE" --load .
 
-      docker run --rm \\
-        --volume "$$PWD:/work" \\
-        --workdir /work \\
-        "$$IMAGE" \\
-        bash -lc '
+      docker run --rm --volume "$$PWD:/work" --workdir /work "$$IMAGE" bash -lc '
           set -euo pipefail
           python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
           cd development/android
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace -Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2 :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
         '
