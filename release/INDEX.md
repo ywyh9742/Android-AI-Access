@@ -83,6 +83,6 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 - **视觉与交互参考：** 内部测试版 0.0.11，来源 commit `a5cf3ad09987a23d4690e7f206293e42f926c0b5`，Android tree SHA `2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`。保留 0.0.11 的界面质感与交互优化，不继承其被精简掉的功能。
 - **已写入开发分支的源码改动：** 恢复控制中心运行状态、配置/授权目录、大厅 AI 内嵌聊天、独立系统权限与 AI 操作权限页面；总开关采用 0.0.11 的紧凑横向样式，聊天消息气泡保留 0.0.11 的视觉风格；恢复多模型选择、手动模型录入、完整目录导入及不保存密钥的持久化 last-known-good 模型缓存；完整聊天页恢复思考强度、多会话历史抽屉、会话切换/删除和入口草稿参数；八套主题的深浅配色已重新校准，并保留文字对比度约束。
 - **开发分支：** [`test/0.0.12-panel-logic-rebuild`](https://github.com/ywyh9742/Android-AI-Access/tree/test/0.0.12-panel-logic-rebuild)。
-- **Android 源码树：** `b739a22ee65ff226143908e8dd30b88e2a725f2a`（开发分支当前源码树；不是不可变版本归档）。
-- **当前状态：** 源码移植、模型目录持久化、回归测试和 androidTest 编译门禁已写入分支；尚未执行 Gradle、Buildkite CI、模拟器或实机验证。因此不能标记为构建通过或功能验收通过。
+- **Android 源码树：** `57bbd3728334c5454d5bc233992916513a7d058c`（开发分支当前 Android 工程树；不是不可变版本归档）。
+- **CI 记录：** Buildkite [#1428](https://buildkite.com/ywyh9742/android-ai-access/builds/1428) Failed（33 秒）。失败发生在 `docker buildx build` 参数解析：YAML 命令块中的双反斜杠被 Shell 作为字面参数，Buildx 将 `\\` 当作构建上下文路径并报 `path \\\\ not found`。Docker 镜像未构建，Gradle/JVM 测试、androidTest 编译、Lint 和 APK 组装均未开始；这不是 Android 源码测试失败。已在分支提交修正为单反斜杠续行（pipeline commit `06044fb79817d6bacd9d0f7f3d9fa3e2604f8a48`），尚未重跑。Buildkite 页面同时显示 Linux AMD64 Evaluation Plan 分钟已用尽，下一次构建是否能继续运行仍需观察。\n- **当前状态：** 源码移植、模型目录持久化、回归测试和 androidTest 编译门禁已写入分支；Gradle、JVM 测试、androidTest 编译、Lint、APK 组装、模拟器及实机验证均未完成。因此不能标记为构建通过或功能验收通过。
 - **归档状态：** 当前代码提交：`d4e504a71a86913337c69bb0f122f9f38cd760e0`。尚无 0.0.12 APK、SHA-256 sidecar 或不可变源码快照；不创建 Release/Tag。完成验证后再按既有归档方式保留唯一 APK 与源码快照。
