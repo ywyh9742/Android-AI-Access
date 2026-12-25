@@ -110,7 +110,7 @@ steps:
                 status="$${PIPESTATUS[0]}"
               fi
 
-              if ! grep -Eiq 'HTTP 429|status code 429|Too Many Requests' "$$log"; then
+              if ! grep -Eiq "HTTP 429|status code 429|Too Many Requests" "$$log"; then
                 echo "Gradle failed for a reason other than Maven HTTP 429; no automatic retry." >&2
                 return "$$status"
               fi
