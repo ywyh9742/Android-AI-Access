@@ -93,3 +93,10 @@ Build #1459 ran on `linux-arm64-small` and the ARM64 AAPT2 override worked: reso
 ### Buildkite #1460: missing fresh-frame state accessor
 
 Build #1460 ran on the native ARM64 agent. Resource processing and main Kotlin compilation completed; the JVM test source compilation then failed because `FrameSnapshotBridgeTest` referenced `FrameSnapshotBridge.hasFreshFrame`, which the bridge did not expose. No JVM tests executed, and androidTest compilation, Lint, and APK assembly did not complete; no APK/artifacts were produced. The bridge now exposes a read-only freshness check that requires a non-null JPEG and a timestamp no older than five seconds, matching the snapshot server's existing freshness window. Pending the next single CI run.
+
+
+### Buildkite #1461: Robolectric native runtime does not support Linux ARM64
+
+Build #1461 ran on `linux-arm64-small`; Python bridge and main Kotlin compilation completed. JVM tests started (127 tests) but 40 failed at `DefaultNativeRuntimeLoader.java:159` while Robolectric attempted to load its native runtime. The failures span unrelated theme, frame bridge, Gemini, navigation, and model-catalog tests, so they are a shared test-runtime initialization failure rather than evidence of 40 independent application defects. AndroidTest compilation, Lint, and APK assembly did not run; no APK was produced.
+
+The test dependency is upgraded from Robolectric 4.14.1 to 4.18.1. Robolectric 4.18 added Linux ARM64 native-runtime libraries and SDK 36+ native-resource support; 4.18.1 is the patch release. This changes only the JVM test dependency; AGP 8.10.1, Gradle 8.11.1, Kotlin 2.1.20, application code, and test assertions remain unchanged. The next single ARM64 CI run must confirm the native runtime loads and then evaluate the actual test assertions. No emulator or physical-device validation is implied.

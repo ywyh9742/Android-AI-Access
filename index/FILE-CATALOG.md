@@ -76,7 +76,7 @@
 
 ### development/android/app
 
-- `development/android/app/build.gradle.kts` — Android app 模块 SDK、固定 Build Tools 36.0.0、依赖、构建类型和测试配置。
+- `development/android/app/build.gradle.kts` — Android app 模块 SDK、固定 Build Tools 36.0.0、应用依赖及测试依赖（Robolectric 4.18.1 提供 Linux ARM64 原生测试运行时）。
 
 ### development/android/app/src/androidTest/java/dev/feiyu/faar
 

@@ -26,7 +26,7 @@
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
-| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化。#1458 已验证 ARM64 AAPT2 覆盖有效；#1459 的 Kotlin 编译问题已补齐 ProjectionService 诊断字段；#1460 主源码 Kotlin 编译通过，但 JVM 测试源码编译发现 FrameSnapshotBridge.hasFreshFrame 缺失，已按现有 5 秒帧新鲜度窗口补齐只读属性，待下一次单次 CI 验证。尚无 APK，未进行模拟器/实机验证。 |
+| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化。#1458 ARM64 AAPT2 覆盖有效；#1459 ProjectionService 诊断字段已补齐；#1460 主源码编译通过，测试源码缺少帧新鲜度接口后已补齐；#1461 主源码编译通过，但 127 项 JVM 测试中 40 项在 Robolectric 原生运行时加载阶段失败。已将 Robolectric 升至 4.18.1 以支持 Linux ARM64，待单次 CI 验证。尚无 APK，未进行模拟器/实机验证。 |
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 
@@ -89,3 +89,8 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 - **CI #1459：** [Buildkite #1459](https://buildkite.com/ywyh9742/android-ai-access/builds/1459) Failed（4 分 40 秒）：原生 ARM64 容器与 AAPT2 覆盖均正常，资源处理通过；Kotlin 编译在 `FaarControlCenterActivity.kt` 报 `ProjectionService.lastStartupError`、`ProjectionService.frameSnapshotError` 未定义。Python bridge 已执行；JVM 单测、androidTest 编译、Lint、APK 组装未执行，无 Artifact。根因是控制中心配置目录引用了未在屏幕采集服务中实现的诊断字段。后续为服务补充只读诊断状态并记录启动/帧快照桥接错误，保留现有诊断 UI；待下一次单次 CI 验证。
 - **CI #1460：** [Buildkite #1460](https://buildkite.com/ywyh9742/android-ai-access/builds/1460) Failed（4 分 30 秒）：原生 ARM64 容器、AAPT2 资源处理及主源码 Kotlin 编译通过；JVM 测试源码编译因 `FrameSnapshotBridgeTest` 引用不存在的 `FrameSnapshotBridge.hasFreshFrame` 而失败。JVM 测试未执行，androidTest 编译、Lint、APK 组装未完成，无 Artifact。后续补充只读帧新鲜度属性，按服务端既有 5 秒有效窗口判断；待下一次单次 CI 验证。
 - **归档状态：** 当前代码提交：`901647096402480d8547a073a45afe4de9a56768`（本次修复前 HEAD）。尚无 0.0.12 APK、SHA-256 sidecar 或不可变源码快照；不创建 Release/Tag。完成验证后再按既有归档方式保留唯一 APK 与源码快照。
+
+
+### Buildkite #1461
+
+[Buildkite #1461](https://buildkite.com/ywyh9742/android-ai-access/builds/1461) ran on the native ARM64 agent. Python bridge and main Kotlin compilation completed; 127 JVM tests started and 40 failed at Robolectric's `DefaultNativeRuntimeLoader.java:159` during native runtime initialization. Failures affected unrelated test classes, indicating a shared test-runtime issue. AndroidTest compilation, Lint, and APK assembly did not run; no APK was produced. The test dependency is updated to Robolectric 4.18.1, whose 4.18 line adds Linux ARM64 native-runtime support and SDK 36+ native-resource support. Application source and test assertions are unchanged. Pending one ARM64 CI verification.
