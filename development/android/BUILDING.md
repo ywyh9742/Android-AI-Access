@@ -54,6 +54,12 @@ The fix is to pass AGP's supported `android.aapt2FromMavenOverride` project opti
 
 The pipeline uses a YAML literal block for its shell command. Shell line continuations in that block must end with **one** backslash; two backslashes escape each other and leave a literal `\\` argument, causing Buildx to treat it as a build-context path. Build #1428 stopped at `docker buildx build` with `unable to prepare context: path "\\" not found`; Docker image creation and all Android validation tasks were therefore never reached. The pipeline continuation syntax was corrected in commit `06044fb79817d6bacd9d0f7f3d9fa3e2604f8a48`. No Android source failure can be inferred from that run.
 
+## Bounded task worker completion ordering
+
+Buildkite #1488 exposed a race in `CapabilityTaskEngine`: `FutureTask.get()` can return as soon as the task result is published, just before the worker wrapper releases its semaphore permit. A step that immediately moves from the initial capability check to approval and approved execution could therefore see a transiently exhausted worker pool and report `FAILED` without dispatching the side effect.
+
+The engine now waits for the worker wrapper to exit after normal completion (including approval-provider completion) before starting the next phase. Timed-out workers are not awaited: their permit remains held until the worker actually exits, preserving the bounded-worker safety limit when an operation ignores interruption. The existing timeout and unknown-outcome behavior is unchanged. The regression test is `CapabilityTaskEngineTest.batchStopsAfterAnUnknownSideEffectOutcome`; rerun the complete CI validation before treating the fix as verified.
+
 ## What local validation does not prove
 
 A successful run proves compilation, JVM tests, lint, and debug APK packaging in that environment. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior.
