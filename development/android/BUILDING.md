@@ -46,3 +46,8 @@ When an APK exists, the EXIT handler creates and uploads the APK, `SHA256SUMS`, 
 After a build, verify all three artifacts under that exact Buildkite build's **Artifacts** tab. Recompute the APK SHA-256 after download and compare it with `SHA256SUMS`; confirm the source commit and branch in `BUILD-INFO.txt`. A green build alone is not proof that the APK artifact is present and complete.
 
 The Buildkite artifact is the build output archive, not a public app release. Version classification, canonical APK selection, and repository release indexes are maintained separately when explicitly required.
+
+
+### Buildx image handoff troubleshooting
+
+Build #1436 successfully completed the Buildx image build, but the subsequent `docker run` could not find the tagged image. The log showed an OCI image export/import handoff rather than a usable local image tag. The pipeline now requests an explicit Docker archive with `--output type=docker,dest=...`, loads it into the agent daemon using `docker load`, and verifies the exact tag with `docker image inspect` before starting tests. The temporary image archive is removed by the EXIT handler. Build #1436 did not start the container, so no Python bridge, Gradle, JVM, androidTest compilation, Lint, or APK task ran.
