@@ -534,10 +534,12 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             }
         )
-        val preferred = ids.indexOfFirst { choice ->
-            (preferredProviderId == null || choice.providerId == preferredProviderId) &&
-                (preferredModelId == null || choice.modelId == preferredModelId)
-        }
+        val preferred = if (preferredProviderId != null || preferredModelId != null) {
+            ids.indexOfFirst { choice ->
+                (preferredProviderId == null || choice.providerId == preferredProviderId) &&
+                    (preferredModelId == null || choice.modelId == preferredModelId)
+            }
+        } else -1
         val selected = if (preferred >= 0) preferred else previous?.let { ids.indexOf(it) } ?: -1
         if (selected >= 0) providerSelect.setSelection(selected)
         configureThinkingStrength(ids.getOrNull(providerSelect.selectedItemPosition))
