@@ -37,6 +37,13 @@ class AiModelSelectionStoreTest {
         }
     }
 
+    @Test fun rejectsModelCatalogsAboveTheSafetyLimit() {
+        val oversized = (0..200).map { "model-$it" }
+        assertThrows(IllegalArgumentException::class.java) {
+            AiModelSelectionStore.mergeCatalog(emptyList(), oversized)
+        }
+    }
+
     @Test fun encodesAndReadsTheEntireProviderModelList() {
         val encoded = AiModelSelectionStore.encode(listOf("model-a", "model-b", "model-c"))
         assertEquals(listOf("model-a", "model-b", "model-c"), AiModelSelectionStore.read(encoded))
