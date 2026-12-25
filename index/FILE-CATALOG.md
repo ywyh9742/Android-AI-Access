@@ -4,7 +4,7 @@
 
 - 仓库：`ywyh9742/Android-AI-Access`
 - 核验规则：文件数量与路径以每次更新时重新读取的 `main` Git tree 为准，不把固定 tree SHA 当作永久基准。
-- 本次 0.0.12 开发分支递归 Git tree 核验为 1679 项（`truncated=false`）；合并后以 main 的最新递归树再次核验。
+- 本次 0.0.12 开发分支递归 Git tree 核验为 1683 项（`truncated=false`）；合并后以 main 的最新递归树再次核验。
 - 二进制文件仅登记路径、类别和关联元数据，不把二进制内容伪装成可读源码。
 
 ## 按任务查找
@@ -135,7 +135,7 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/FrameSnapshotBridge.kt` — 屏幕视频帧/快照桥接；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/GeminiApi.kt` — Gemini 原生 API 请求适配；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/GestureRequestPolicy.kt` — 点击/滑动请求安全策略；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt` — 主界面/应用入口 Activity；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt` — 主界面、服务商配置、手动模型配置与完整模型目录导入；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/McpConnectorStore.kt` — MCP 连接器配置存储；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/McpHttpClient.kt` — MCP HTTP 客户端；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/NativeCapabilityBus.kt` — Android 原生能力总线；所属主应用源码模块。
@@ -143,7 +143,7 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/PairedAutomationPolicy.kt` — 配对客户端自动化授权策略；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt` — 配对凭据与授权状态存储；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt` — MediaProjection 屏幕采集服务；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt` — Provider 模型目录与发现；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt` — Provider 模型目录发现、分页安全上限及不含密钥的持久化 last-known-good 缓存；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputAdapter.kt` — 本地语音输出能力适配；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputEngine.kt` — Android TextToSpeech 输出引擎；所属主应用源码模块。
 
@@ -171,6 +171,7 @@
 
 ### development/android/app/src/test/java/dev/feiyu/faar
 
+- `development/android/app/src/test/java/dev/feiyu/faar/AiChatActivityDraftTest.kt` — Robolectric 回归测试：聊天入口草稿预填与自动发送参数。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — JVM 单元测试：AiImagePayloadBuilder；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiModelSelectionStoreTest.kt` — JVM 单元测试：AiModelSelectionStore；验证多模型目录读取、合并、迁移与输入校验。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — JVM 单元测试：AiProviderHttpClient；验证对应逻辑与策略。
@@ -186,17 +187,20 @@
 - `development/android/app/src/test/java/dev/feiyu/faar/CapabilityTaskEngineTest.kt` — JVM 单元测试：CapabilityTaskEngine；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/ExtensionTrustPolicyTest.kt` — JVM 单元测试：ExtensionTrustPolicy；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — JVM 单元测试：FaarAppearanceStyle；验证八套主题的颜色区分、明暗适配与文字对比度。
+- `development/android/app/src/test/java/dev/feiyu/faar/FrameSnapshotBridgeTest.kt` — JVM 单元测试：FrameSnapshotBridge；验证帧解码就绪与新帧状态。
 - `development/android/app/src/test/java/dev/feiyu/faar/GeminiApiTest.kt` — JVM 单元测试：GeminiApi；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/GestureRequestPolicyTest.kt` — JVM 单元测试：GestureRequestPolicy；验证对应逻辑与策略。
+- `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt` — Robolectric 回归测试：主 Activity 导航与新版首页入口。
 - `development/android/app/src/test/java/dev/feiyu/faar/McpHttpClientTest.kt` — JVM 单元测试：McpHttpClient；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/NativeCapabilityBusTest.kt` — JVM 单元测试：NativeCapabilityBus；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/PairedAutomationPolicyTest.kt` — JVM 单元测试：PairedAutomationPolicy；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/ProviderModelCatalogTest.kt` — JVM 单元测试：ProviderModelCatalog；验证对应逻辑与策略。
+- `development/android/app/src/test/java/dev/feiyu/faar/ProviderModelCatalogPersistenceTest.kt` — Robolectric 回归测试：持久化模型目录缓存、进程内缓存重置后的复用及离线回退。
 
 ### development/android/ci
 
 - `development/android/ci/run-emulator-smoke.sh` — 模拟器烟雾验证脚本。
-- `development/android/ci/run-local-validation.sh` — 本地 Android 工程验证入口脚本。
+- `development/android/ci/run-local-validation.sh` — 本地 Android 工程验证入口脚本，覆盖 JVM 测试、androidTest 编译、Lint 和 Debug APK。
 
 ### development/android/gradle/wrapper
 
