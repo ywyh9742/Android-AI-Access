@@ -28,6 +28,10 @@ The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`;
 
 The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
+## Buildkite shell troubleshooting
+
+The pipeline uses a YAML literal block for its shell command. Shell line continuations in that block must end with **one** backslash; two backslashes escape each other and leave a literal `\\` argument, causing Buildx to treat it as a build-context path. Build #1428 stopped at `docker buildx build` with `unable to prepare context: path "\\" not found`; Docker image creation and all Android validation tasks were therefore never reached. The pipeline continuation syntax was corrected in commit `06044fb79817d6bacd9d0f7f3d9fa3e2604f8a48`. No Android source failure can be inferred from that run.
+
 ## What local validation does not prove
 
 A successful run proves compilation, JVM tests, lint, and debug APK packaging in that environment. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior.
