@@ -13,11 +13,14 @@ data class AiModelChoice(
  * Catalogue imports merge all valid IDs in one operation while preserving existing choices.
  */
 object AiModelSelectionStore {
+    private const val MAX_MODELS = 200
+
     fun read(encodedModels: String?, legacyModel: String? = null): List<String> {
         val result = linkedSetOf<String>()
         if (!encodedModels.isNullOrBlank()) {
             try {
                 val array = JSONArray(encodedModels)
+                require(array.length() <= MAX_MODELS) { "模型列表超过 200 个安全上限。" }
                 for (index in 0 until array.length()) {
                     val model = array.optString(index).trim()
                     if (isValidModelId(model)) result.add(model)
@@ -46,6 +49,7 @@ object AiModelSelectionStore {
             result.add(normalized)
         }
         require(result.isNotEmpty()) { "服务商没有返回可用模型。" }
+        require(result.size <= MAX_MODELS) { "模型列表超过 200 个安全上限。" }
         return result.toList()
     }
 
