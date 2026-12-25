@@ -14,7 +14,7 @@ From the repository root, run:
 ./development/android/ci/run-local-validation.sh
 ```
 
-The runner executes the Python bridge unit tests, Android JVM unit tests, Android Lint, and debug APK assembly.
+The runner executes the Python bridge unit tests, Android JVM unit tests, Android Lint, and debug APK assembly. JVM tests use Robolectric 4.18.1; this is the version already validated by the retained 0.0.12 ARM64 build, whereas the mainline's older 4.14.1 produced native-runtime initialization failures on the ARM64 runner.
 
 Expected APK:
 
