@@ -23,6 +23,7 @@ steps:
       set -euo pipefail
       IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
       IMAGE_TAR="/tmp/android-ai-access-ci-${BUILDKITE_BUILD_ID}.tar"
+      IMAGE_ID=""
 
       upload_artifact_with_retry() {
         local path="$$1"
@@ -72,7 +73,7 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
-        docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
+        if [ -n "$IMAGE_ID" ]; then docker image rm -f "$IMAGE_ID" >/dev/null 2>&1 || true; fi
         rm -f "$IMAGE_TAR"
         exit "$$status"
       }
@@ -86,12 +87,14 @@ steps:
 
       docker load --input "$$IMAGE_TAR"
       rm -f "$$IMAGE_TAR"
-      docker image inspect "$$IMAGE" >/dev/null
+      IMAGE_ID="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
+      echo "Loaded CI image ID: $IMAGE_ID"
+      docker image ls --no-trunc --filter "reference=$IMAGE"
 
-      docker run --rm \
+      docker run --pull=never --rm \
         --volume "$$PWD:/work" \
         --workdir /work \
-        "$$IMAGE" \
+        "$IMAGE_ID" \
         bash -lc '
           set -euo pipefail
           python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
