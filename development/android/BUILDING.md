@@ -24,7 +24,7 @@ The first invocation may download the pinned Gradle 8.11.1 distribution and veri
 
 ## Build configuration
 
-The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`.
+The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`. On the ARM64 hosted queue it targets `linux/arm64` and passes `-Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2`; this avoids Gradle selecting the x86-64 AAPT2 Maven binary on an ARM64 runner.
 
 The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
