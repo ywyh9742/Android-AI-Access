@@ -2,7 +2,7 @@ agents:
   queue: "linux-arm64-small"
 
 steps:
-  - label: ":package: Mirror historical 0.2.1–0.2.8 APKs into repository"
+  - label: ":package: Mirror verified historical and retained test APKs into repository"
     key: recover-historical-apks
     if: build.branch == "main" && build.env("RECOVER_HISTORICAL_APKS") == "1"
     agents:
