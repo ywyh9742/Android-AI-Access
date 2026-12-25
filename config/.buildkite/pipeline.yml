@@ -73,7 +73,7 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
-        if [ -n "${IMAGE_ID}" ]; then docker image rm -f "${IMAGE_ID}" >/dev/null 2>&1 || true; fi
+        if [ -n "$IMAGE_ID" ]; then docker image rm -f "$IMAGE_ID" >/dev/null 2>&1 || true; fi
         rm -f "$IMAGE_TAR"
         exit "$$status"
       }
@@ -88,13 +88,13 @@ steps:
       docker load --input "$$IMAGE_TAR"
       rm -f "$$IMAGE_TAR"
       IMAGE_ID="$(docker image inspect --format '{{.Id}}' "$IMAGE")"
-      echo "Loaded CI image ID: ${IMAGE_ID}"
+      echo "Loaded CI image ID: $IMAGE_ID"
       docker image ls --no-trunc --filter "reference=$IMAGE"
 
       docker run --pull=never --rm \
         --volume "$$PWD:/work" \
         --workdir /work \
-        "${IMAGE_ID}" \
+        "$IMAGE_ID" \
         bash -lc '
           set -euo pipefail
           python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
