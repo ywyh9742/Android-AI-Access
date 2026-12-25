@@ -69,6 +69,25 @@ FILES+=("insurance/Android-AI-Access-0.2.1-test.git-blob-sha1")
 # Buildkite artifact: 0.2.2.
 download_buildkite 776 "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd47dc09e7" "0.2.2"
 
+# Buildkite #1363: Android-AI-Access 0.0.11 UI recovery test APK.
+# Obtain its expected SHA-256 from the same build's archived SHA256SUMS artifact,
+# then download the exact debug APK artifact and verify it before committing.
+build="1363"
+apk_path="development/android/app/build/outputs/apk/debug/app-debug.apk"
+sum_path="development/android/app/build/outputs/apk/debug/SHA256SUMS"
+metadata="$(curl --fail --silent --show-error \
+  --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" \
+  "${ARTIFACTS_API}/${build}/artifacts?path=${sum_path//\//%2F}")"
+sum_url="$(printf '%s' "${metadata}" | jq -er --arg path "${sum_path}" \
+  '[.[] | select(.path == $path and .state == "finished")][0].download_url')"
+sum_file="$(mktemp)"
+curl --fail --location --retry 3 --silent --show-error \
+  --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "${sum_url}" -o "${sum_file}"
+expected="$(awk 'NR==1 {print $1}' "${sum_file}")"
+rm -f "${sum_file}"
+[[ "${expected}" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Build #1363 SHA256SUMS is invalid." >&2; exit 1; }
+download_buildkite "${build}" "${expected}" "0.0.11"
+
 # Canonical historical GitHub Release assets, mirrored into this repository's Git tree.
 download_release_asset 916836318 "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04" "0.2.3"
 download_release_asset 917144310 "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb" "0.2.4"
