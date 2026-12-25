@@ -14,7 +14,7 @@ From the repository root, run:
 ./development/android/ci/run-local-validation.sh
 ```
 
-The runner executes the Python bridge unit tests, Android JVM unit tests, Android Lint, and debug APK assembly.
+The runner executes the Python bridge unit tests, Android JVM unit tests, Android instrumentation-test APK compilation, Android Lint, and debug APK assembly.
 
 Expected APK:
 
@@ -24,7 +24,7 @@ The first invocation may download the pinned Gradle 8.11.1 distribution and veri
 
 ## Build configuration
 
-The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`.
+The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:assembleDebugAndroidTest` (compile/package instrumentation tests without running them), `:app:lintDebug`, and `:app:assembleDebug`.
 
 The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
