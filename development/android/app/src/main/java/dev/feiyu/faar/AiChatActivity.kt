@@ -51,14 +51,17 @@ class AiChatActivity : Activity() {
     private var fileEgressApproved = false
     private val filePickerRequestCode = 7101
     private lateinit var providerSelect: Spinner
+    private lateinit var historyButton: TextView
+    private var activeConversationId: String = ""
     private var progressMessage: View? = null
-    private val history = JSONArray()
+    private var history = JSONArray()
     private val ids = mutableListOf<String>()
     private val names = AiProviderCatalog.names
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyPalette()
+        activeConversationId = ChatHistoryStore.activeConversationId(this)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val compactHeight = FaarAppearance.isCompactHeight(this)
@@ -119,6 +122,18 @@ class AiChatActivity : Activity() {
             setOnClickListener { confirmNewConversation() }
         }
         header.addView(newChat)
+        historyButton = TextView(this).apply {
+            text = "历史"
+            contentDescription = "对话管理"
+            textSize = 12f
+            setTextColor(primary)
+            gravity = Gravity.CENTER
+            background = FaarAppearance.artSurface(this@AiChatActivity, panel, 12, accent)
+            minimumHeight = dp(44)
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            setOnClickListener { openConversationDrawer(Gravity.LEFT) }
+        }
+        header.addView(historyButton)
         val configure = TextView(this).apply {
             text = "模型接入"
             contentDescription = "打开模型接入设置"
@@ -244,16 +259,13 @@ class AiChatActivity : Activity() {
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
         root.addView(composerShell)
 
-        val restored = ChatHistoryStore.load(this)
-        for (index in 0 until restored.length()) {
-            val item = restored.optJSONObject(index) ?: continue
+        history = ChatHistoryStore.loadConversation(this, activeConversationId)
+        for (index in 0 until history.length()) {
+            val item = history.optJSONObject(index) ?: continue
             val role = item.optString("role")
             val content = item.optString("content")
-            if (role == "user" || role == "assistant") {
-                if (content.isNotBlank()) {
-                    history.put(JSONObject().put("role", role).put("content", content))
-                    addMessage(if (role == "user") "你" else "FAAR", content)
-                }
+            if ((role == "user" || role == "assistant") && content.isNotBlank()) {
+                addMessage(if (role == "user") "你" else "FAAR", content)
             }
         }
         trimHistory()
@@ -311,24 +323,153 @@ class AiChatActivity : Activity() {
         if (::providerSelect.isInitialized) refreshProviders()
     }
 
-    private fun confirmNewConversation() {
+fun confirmNewConversation() {
         if (sending.get()) {
             Toast.makeText(this, "请等待当前回复完成后再新建对话。", Toast.LENGTH_SHORT).show()
             return
         }
         AlertDialog.Builder(FaarAppearance.dialogContext(this))
             .setTitle("新建对话")
-            .setMessage("清空当前屏幕中的对话并开始新的会话？已保存的历史记录也会一并清除。")
+            .setMessage("保留现有历史记录，并创建一个独立的新会话？")
             .setNegativeButton("取消", null)
             .setPositiveButton("新建") { _, _ ->
-                while (history.length() > 0) history.remove(0)
-                ChatHistoryStore.save(this, history)
+                val nextId = ChatHistoryStore.newConversation(this)
+                if (nextId.isBlank()) {
+                    Toast.makeText(this, "历史会话已达到 12 个上限，请先整理旧会话。", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                activeConversationId = nextId
+                history = JSONArray()
                 messagesView.removeAllViews()
                 stagedFile = null
                 stagedFiles = emptyList()
                 stagedFileAtElapsedMs = 0L
                 fileEgressApproved = false
-                addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已准备好。当前模型：${currentModelLabel()}。")
+                addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已创建。当前模型：${currentModelLabel()}。")
+                saveActiveHistory()
+            }.create().also { FaarAppearance.showReadableDialog(it) }
+    }
+
+fun saveActiveHistory(): Boolean {
+        val saved = ChatHistoryStore.saveConversation(this, activeConversationId, history)
+        if (!saved) Toast.makeText(this,
+            "本地加密对话保存失败；请检查存储空间，或删除不再需要的历史会话。",
+            Toast.LENGTH_LONG).show()
+        return saved
+    }
+
+fun switchConversation(id: String) {
+        if (sending.get() || id == activeConversationId) return
+        if (!saveActiveHistory()) return
+        activeConversationId = id
+        history = ChatHistoryStore.loadConversation(this, id)
+        messagesView.removeAllViews()
+        for (index in 0 until history.length()) {
+            val item = history.optJSONObject(index) ?: continue
+            val role = item.optString("role")
+            val content = item.optString("content")
+            if (content.isNotBlank() && (role == "user" || role == "assistant")) {
+                addMessage(if (role == "user") "你" else "FAAR", content)
+            }
+        }
+        stagedFile = null
+        stagedFiles = emptyList()
+        stagedFileAtElapsedMs = 0L
+        fileEgressApproved = false
+        addMessage("FAAR", "已切换到「${ChatHistoryStore.listConversations(this).firstOrNull { it.id == id }?.title ?: "历史对话"}」。")
+    }
+
+fun openConversationDrawer(edge: Int) {
+        if (isFinishing || isDestroyed || sending.get()) return
+        val popupContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent)
+            clipToOutline = true
+        }
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        header.addView(text("对话管理", 17f, primary, true), LinearLayout.LayoutParams(0, -2, 1f))
+        val close = TextView(this).apply {
+            text = "×"; textSize = 24f; gravity = Gravity.CENTER
+            setTextColor(primary); minWidth = dp(40); minHeight = dp(40)
+        }
+        header.addView(close)
+        popupContent.addView(header)
+        var popup: PopupWindow? = null
+        val create = Button(this).apply {
+            text = "＋ 新建对话"; isAllCaps = false
+            setTextColor(FaarAppearance.contentColorFor(accent))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            setOnClickListener { popup?.dismiss(); confirmNewConversation() }
+        }
+        popupContent.addView(create, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8); bottomMargin = dp(8) })
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = ScrollView(this).apply { addView(list) }
+        popupContent.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        val drawerWidth = minOf(dp(320), resources.displayMetrics.widthPixels - dp(24)).coerceAtLeast(dp(240))
+        popup = PopupWindow(popupContent, drawerWidth, -1, true).apply {
+            setBackgroundDrawable(FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent))
+            isOutsideTouchable = true
+            elevation = dp(16).toFloat()
+        }
+        close.setOnClickListener { popup?.dismiss() }
+        val conversations = ChatHistoryStore.listConversations(this)
+        if (conversations.isEmpty()) {
+            list.addView(text("还没有保存的历史对话。", 13f, muted))
+        } else conversations.forEach { item ->
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(10), dp(9), dp(10), dp(9))
+                background = FaarAppearance.artSurface(this@AiChatActivity, bg, 12, accent)
+                clipToOutline = true
+            }
+            row.addView(text(item.title, 13f, primary, true))
+            row.addView(text("${item.messageCount} 条消息 · ${java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date(item.updatedAt))}", 10f, muted))
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
+            val open = Button(this).apply {
+                text = if (item.id == activeConversationId) "当前对话" else "打开"
+                isAllCaps = false
+                isEnabled = item.id != activeConversationId
+                setOnClickListener { popup?.dismiss(); switchConversation(item.id) }
+            }
+            val delete = Button(this).apply {
+                text = "删除"; isAllCaps = false
+                setOnClickListener { confirmDeleteConversation(item.id, item.title, popup!!) }
+            }
+            actions.addView(open)
+            actions.addView(delete)
+            row.addView(actions)
+            list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        }
+        val gravity = edge or Gravity.TOP
+        popup?.showAtLocation(window.decorView, gravity, 0, 0)
+    }
+
+fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
+        AlertDialog.Builder(FaarAppearance.dialogContext(this))
+            .setTitle("删除历史对话")
+            .setMessage("确定删除「$title」？此操作只删除这一条本地加密会话，不能撤销。")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("删除") { _, _ ->
+                if (!ChatHistoryStore.deleteConversation(this, id)) {
+                    Toast.makeText(this, "删除失败，原会话仍保留。", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                if (id == activeConversationId) {
+                    activeConversationId = ChatHistoryStore.activeConversationId(this)
+                    history = ChatHistoryStore.loadConversation(this, activeConversationId)
+                    messagesView.removeAllViews()
+                    for (index in 0 until history.length()) {
+                        val item = history.optJSONObject(index) ?: continue
+                        val role = item.optString("role")
+                        val content = item.optString("content")
+                        if (content.isNotBlank() && (role == "user" || role == "assistant")) {
+                            addMessage(if (role == "user") "你" else "FAAR", content)
+                        }
+                    }
+                }
+                popup.dismiss()
+                Toast.makeText(this, "已删除所选历史对话。", Toast.LENGTH_SHORT).show()
             }.create().also { FaarAppearance.showReadableDialog(it) }
     }
 
@@ -1033,6 +1174,7 @@ class AiChatActivity : Activity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     override fun onDestroy() {
+        if (activeConversationId.isNotBlank()) runCatching { saveActiveHistory() }
         // Teardown must be best-effort: a stale dialog/window or a disconnect
         // callback must not prevent the worker from being stopped.
         try { pendingApprovalDialog?.dismiss() } catch (_: RuntimeException) { }
