@@ -503,6 +503,14 @@ class MainActivity:Activity() {
    inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
    imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_DONE
   }
+  val model=EditText(this).apply {
+   hint="模型 ID / 推理接入点 ID"
+   setText(prefs.getString(p.id+"_model",p.model))
+   textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true
+   minHeight=dp(48); setPadding(dp(12),dp(9),dp(12),dp(9)); background=fieldBackground()
+   inputType=android.text.InputType.TYPE_CLASS_TEXT
+   imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+  }
   if(AiProviderStore.get(this,p.id).isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
   val currentModels=AiModelSelectionStore.read(
    prefs.getString(p.id+"_models",null),prefs.getString(p.id+"_model","")
@@ -512,6 +520,47 @@ class MainActivity:Activity() {
    addView(base,LinearLayout.LayoutParams(-1,-2))
    addView(label("API Key",14f,muted,true))
    addView(key,LinearLayout.LayoutParams(-1,-2))
+   addView(label("模型 ID / 推理接入点 ID",14f,muted,true))
+   addView(model,LinearLayout.LayoutParams(-1,-2))
+   buttonIn(this,"保存当前模型配置",panel) {
+    val endpoint=base.text.toString().trim()
+    val modelId=model.text.toString().trim()
+    val enteredKey=key.text.toString()
+    val existingKey=AiProviderStore.get(this@MainActivity,p.id)
+    val effectiveKey=enteredKey.ifBlank { existingKey }
+    val endpointError=if(endpoint.isBlank()) null else runCatching {
+     AiProviderPolicy.validateEndpoint(URL(endpoint))
+    }.exceptionOrNull()
+    when {
+     endpoint.isBlank() -> statusTextOrToast("请填写 API Base URL")
+     modelId.isBlank() -> statusTextOrToast("请填写模型 ID 或推理接入点 ID")
+     endpointError!=null -> statusTextOrToast(endpointError.message ?: "API 地址不符合安全要求")
+     effectiveKey.isBlank() && !AiProviderPolicy.allowsEmptyApiKey(p.id,endpoint) ->
+      statusTextOrToast("请填写 API Key；只有本机 localhost 模型服务允许留空。")
+     enteredKey.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,enteredKey) ->
+      statusTextOrToast("API Key 加密保存失败；模型配置未写入。")
+     else -> {
+      val existing=AiModelSelectionStore.read(
+       prefs.getString(p.id+"_models",null),prefs.getString(p.id+"_model","")
+      )
+      val merged=runCatching { AiModelSelectionStore.mergeCatalog(existing,listOf(modelId)) }
+       .getOrElse { statusTextOrToast(it.message ?: "模型 ID 无效"); return@buttonIn }
+      val saved=prefs.edit().putString(p.id+"_base",endpoint)
+       .putString(p.id+"_models",AiModelSelectionStore.encode(merged))
+       .putString(p.id+"_model",modelId).commit()
+      if(!saved) statusTextOrToast("模型配置写入失败，请检查设备存储空间。")
+      else {
+       key.text.clear()
+       statusTextOrToast("模型配置已保存；当前提供商共保留 "+merged.size+" 个模型。")
+       if(intent.getBooleanExtra("open_ai_center",false)) {
+        setResult(RESULT_OK,Intent().putExtra("configured_provider_id",p.id)
+         .putExtra("configured_model_id",modelId))
+        finish()
+       } else buildProviderConfig(p)
+      }
+     }
+    }
+   }
    addView(label(
     if(currentModels.isEmpty()) "尚未导入模型目录" else "已配置 "+currentModels.size+" 个模型；添加或刷新时会一次性导入完整目录。",
     12f,muted
