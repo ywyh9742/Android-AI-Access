@@ -496,108 +496,44 @@ class MainActivity:Activity() {
    inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
    imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
   }
-  val model=EditText(this).apply {
-   hint="模型 ID / 推理接入点 ID"; setText(prefs.getString(p.id+"_model",p.model))
-   textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true
-   minHeight=dp(48); setPadding(dp(12),dp(9),dp(12),dp(9)); background=fieldBackground()
-   imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_NEXT
-  }
   val key=EditText(this).apply {
-   hint=if (p.id == "custom") "API Key（本机 localhost Ollama 可留空）" else "API Key（仅保存在本机加密存储）"
+   hint=if(p.id=="custom") "API Key（本机 localhost Ollama 可留空）" else "API Key（仅保存在本机加密存储）"
    textSize=14f; setTextColor(primary); setHintTextColor(muted); isSingleLine=true
    minHeight=dp(48); setPadding(dp(12),dp(9),dp(12),dp(9)); background=fieldBackground()
    inputType=android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
    imeOptions=android.view.inputmethod.EditorInfo.IME_ACTION_DONE
   }
-  val savedKey=AiProviderStore.get(this,p.id)
-  if(savedKey.isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
+  if(AiProviderStore.get(this,p.id).isNotEmpty()) key.hint="已保存密钥；输入新密钥可替换"
+  val currentModels=AiModelSelectionStore.read(
+   prefs.getString(p.id+"_models",null),prefs.getString(p.id+"_model","")
+  )
   card {
-   addView(label("API Base URL",14f,muted,true)); addView(base,LinearLayout.LayoutParams(-1,-2))
-   addView(label("模型 ID",14f,muted,true)); addView(model,LinearLayout.LayoutParams(-1,-2))
-   addView(label("API Key",14f,muted,true)); addView(key,LinearLayout.LayoutParams(-1,-2))
-   buttonIn(this,"保存配置",accent) {
-    val endpoint=base.text.toString().trim()
-    val modelId=model.text.toString().trim()
-    val secret=key.text.toString()
-    val endpointError=if(endpoint.isBlank()) null else runCatching { AiProviderPolicy.validateEndpoint(URL(endpoint)) }.exceptionOrNull()
-    val existingKey=AiProviderStore.get(this@MainActivity,p.id)
-    val effectiveKey=secret.ifBlank { existingKey }
-    val localEmptyKeyAllowed=runCatching {
-     AiProviderPolicy.allowsEmptyApiKey(p.id, endpoint)
-    }.getOrDefault(false)
-    if(endpoint.isBlank()) {
-     statusTextOrToast("请填写 API Base URL")
-    } else if(modelId.isBlank()) {
-     statusTextOrToast("请填写模型 ID；可使用“模型发现”读取服务商提供的可用型号。")
-    } else if(endpointError!=null) {
-     statusTextOrToast(endpointError.message ?: "API 地址不符合安全要求")
-    } else if(effectiveKey.isBlank() && !localEmptyKeyAllowed) {
-     statusTextOrToast("请填写 API Key；只有本机 localhost 模型服务允许留空。")
-    } else if(secret.isNotBlank() && !AiProviderStore.put(this@MainActivity,p.id,secret)) {
-     statusTextOrToast("密钥加密保存失败，请检查系统安全存储")
-    } else {
-     val saved=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE).edit()
-      .putString(p.id+"_base",endpoint).putString(p.id+"_model",modelId).commit()
-     if(!saved) {
-      statusTextOrToast("配置写入失败，请检查设备存储空间后重试。")
-     } else {
-      key.text.clear()
-      statusTextOrToast("配置已保存，正在返回 AI 聊天。")
-      if(intent.getBooleanExtra("open_ai_center",false)) {
-       setResult(RESULT_OK, Intent().putExtra("configured_provider_id",p.id))
-       finish()
-      }
-     }
+   addView(label("API Base URL",14f,muted,true))
+   addView(base,LinearLayout.LayoutParams(-1,-2))
+   addView(label("API Key",14f,muted,true))
+   addView(key,LinearLayout.LayoutParams(-1,-2))
+   addView(label(
+    if(currentModels.isEmpty()) "尚未导入模型目录" else "已配置 "+currentModels.size+" 个模型；添加或刷新时会一次性导入完整目录。",
+    12f,muted
+   ))
+   buttonIn(this,"添加提供商并导入全部模型",accent) {
+    importProviderCatalog(p,base.text.toString().trim(),key.text.toString())
+   }
+   buttonIn(this,"刷新完整模型目录",panel) {
+    importProviderCatalog(p,base.text.toString().trim(),key.text.toString())
+   }
+   if(currentModels.isNotEmpty()) {
+    buttonIn(this,"查看已导入模型（"+currentModels.size+"）",panel) {
+     android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
+      .setTitle(p.name+" · 已导入模型")
+      .setItems(currentModels.toTypedArray(),null)
+      .setPositiveButton("关闭",null).create().also { FaarAppearance.showReadableDialog(it) }
     }
    }
   }
-   if(p.protocol.contains("OpenAI 兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") {
-    card {
-     addView(label("模型发现",15f,primary,true))
-     addView(label("从服务商的模型目录接口读取可用模型 ID，不会保存或显示 API Key。",12f,muted))
-     buttonIn(this,"测试连接并获取模型列表",accent) {
-      val endpoint=base.text.toString().trim()
-      val secret=key.text.toString().ifBlank { savedKey }
-      if(endpoint.isBlank()) {
-       statusTextOrToast("请先填写 API Base URL")
-      } else {
-       statusTextOrToast("正在连接模型服务…")
-       Thread({
-        try {
-         val catalog=ProviderModelCatalog.refreshCached(p.id,endpoint,secret) {
-          when(p.id) {
-           "anthropic" -> ProviderModelCatalog.fetchAnthropic(endpoint,secret)
-           "gemini" -> ProviderModelCatalog.fetchGemini(endpoint,secret)
-           else -> ProviderModelCatalog.fetch(endpoint,secret)
-          }
-         }
-         val models=catalog.models
-         runOnUiThread {
-          if(!isFinishing && !isDestroyed) {
-           if(models.isEmpty()) statusTextOrToast(catalog.error ?: "模型目录暂不可用。")
-           else {
-            val title=if(catalog.stale) "上次成功模型目录 · 刷新失败 · ${models.size}" else "可用模型 · ${models.size}"
-            android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
-             .setTitle(title)
-             .setItems(models.toTypedArray()) { _, selected -> model.setText(models[selected]) }
-             .setMessage(catalog.error?.let { "本次刷新失败，以下为上次成功的模型列表：$it" })
-             .setNegativeButton("关闭",null).create().also { FaarAppearance.showReadableDialog(it) }
-           }
-          }
-         }
-        } catch(error:Exception) {
-         runOnUiThread {
-          if(!isFinishing && !isDestroyed) statusTextOrToast(error.message ?: "模型服务连接失败")
-         }
-        }
-       },"FAAR-Model-Catalog").start()
-      }
-     }
-    }
-   }
   card {
    addView(label("API Key",15f,primary,true))
-   addView(label("前往模型厂商获取 API Key，再返回这里填写。",12f,muted))
+   addView(label("前往模型厂商获取 API Key，再返回这里填写。密钥使用 Android Keystore 加密保存在本机。",12f,muted))
    if(p.consoleUrl.isNotBlank()) buttonIn(this,"前往厂商获取 API Key",accent) {
     try { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(p.consoleUrl))) }
     catch(_:Exception) { statusTextOrToast("无法打开浏览器") }
@@ -609,7 +545,87 @@ class MainActivity:Activity() {
   }
   button("返回 AI 接入中心",accent) { buildAiCenter() }
  }
- private fun statusTextOrToast(message:String) {
+
+private fun importProviderCatalog(p:AiProviderDefinition,endpoint:String,enteredKey:String) {
+  val endpointError=if(endpoint.isBlank()) null else runCatching {
+   AiProviderPolicy.validateEndpoint(URL(endpoint))
+  }.exceptionOrNull()
+  val existingKey=AiProviderStore.get(this,p.id)
+  val effectiveKey=enteredKey.ifBlank { existingKey }
+  val localEmptyKeyAllowed=AiProviderPolicy.allowsEmptyApiKey(p.id,endpoint)
+  when {
+   endpoint.isBlank() -> { statusTextOrToast("请填写 API Base URL"); return }
+   endpointError!=null -> { statusTextOrToast(endpointError.message ?: "API 地址不符合安全要求"); return }
+   p.id=="baidu" -> {
+    statusTextOrToast("百度千帆当前使用平台专用目录/鉴权方式，尚未接入可验证的完整模型目录接口；暂不能将其标记为已添加。")
+    return
+   }
+   effectiveKey.isBlank() && !localEmptyKeyAllowed -> {
+    statusTextOrToast("请填写 API Key；只有本机 localhost 模型服务允许留空。"); return
+   }
+   !(p.protocol.contains("兼容") || p.id=="custom" || p.id=="anthropic" || p.id=="gemini") -> {
+    statusTextOrToast("该服务商暂未实现完整模型目录适配，不能保证导入全部模型。"); return
+   }
+  }
+  statusTextOrToast("正在读取 "+p.name+" 的完整模型目录…")
+  Thread({
+   try {
+    val catalog=ProviderModelCatalog.refreshCached(
+     this,p.id,endpoint,effectiveKey
+    ) {
+     when(p.id) {
+      "anthropic" -> ProviderModelCatalog.fetchAnthropic(endpoint,effectiveKey)
+      "gemini" -> ProviderModelCatalog.fetchGemini(endpoint,effectiveKey)
+      else -> ProviderModelCatalog.fetch(endpoint,effectiveKey)
+     }
+    }
+    if(catalog.models.isEmpty()) {
+     throw IllegalStateException(catalog.error ?: "服务商未返回可用模型目录。")
+    }
+    if(enteredKey.isNotBlank() && !AiProviderStore.put(this,p.id,enteredKey)) {
+     throw IllegalStateException("API Key 加密保存失败；未写入提供商配置。")
+    }
+    val configPrefs=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE)
+    val existing=AiModelSelectionStore.read(
+     configPrefs.getString(p.id+"_models",null),configPrefs.getString(p.id+"_model","")
+    )
+    val merged=AiModelSelectionStore.mergeCatalog(existing,catalog.models)
+    val defaultModel=configPrefs.getString(p.id+"_model","").orEmpty()
+     .takeIf { it.isNotBlank() && merged.contains(it) } ?: merged.first()
+    val saved=configPrefs.edit()
+     .putString(p.id+"_base",endpoint)
+     .putString(p.id+"_models",AiModelSelectionStore.encode(merged))
+     .putString(p.id+"_model",defaultModel)
+     .commit()
+    if(!saved) throw IllegalStateException("模型目录写入失败，请检查设备存储空间。")
+    runOnUiThread {
+     if(!isFinishing && !isDestroyed) {
+      val message=if(catalog.stale) {
+       "已保留上次成功的目录并导入 "+merged.size+" 个模型；本次刷新失败："+(catalog.error ?: "未知原因")
+      } else {
+       "提供商已添加，完整导入 "+catalog.models.size+" 个模型（当前共 "+merged.size+" 个）。"
+      }
+      statusTextOrToast(message)
+      if(intent.getBooleanExtra("open_ai_center",false)) {
+       setResult(RESULT_OK,Intent().putExtra("configured_provider_id",p.id)
+        .putExtra("configured_model_id",defaultModel))
+       finish()
+      } else {
+       buildProviderConfig(p)
+      }
+     }
+    }
+   } catch(error:Exception) {
+    runOnUiThread {
+     if(!isFinishing && !isDestroyed) statusTextOrToast(
+      error.message ?: "读取模型目录失败；未将提供商标记为已添加。"
+     )
+    }
+   }
+  },"FAAR-Model-Catalog-Import").start()
+ }
+
+private fun statusTextOrToast(message:String) {
   android.widget.Toast.makeText(this,message,android.widget.Toast.LENGTH_LONG).show()
  }
  private fun refreshStatus() {
