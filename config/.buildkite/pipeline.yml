@@ -21,7 +21,8 @@ steps:
     timeout_in_minutes: 45
     command: |
       set -euo pipefail
-      IMAGE="android-ai-access-ci:$${BUILDKITE_BUILD_ID}"
+      IMAGE="android-ai-access-ci:${BUILDKITE_BUILD_ID}"
+      IMAGE_TAR="/tmp/android-ai-access-ci-${BUILDKITE_BUILD_ID}.tar"
 
       upload_artifact_with_retry() {
         local path="$$1"
@@ -71,7 +72,8 @@ steps:
           buildkite-agent artifact upload "development/android/app/build/reports/**/*" || true
         fi
 
-        docker image rm -f "$$IMAGE" >/dev/null 2>&1 || true
+        docker image rm -f "$IMAGE" >/dev/null 2>&1 || true
+        rm -f "$IMAGE_TAR"
         exit "$$status"
       }
       trap archive_outputs EXIT
@@ -80,7 +82,11 @@ steps:
         --platform linux/amd64 \
         --file config/.buildkite/Dockerfile.android \
         --tag "$$IMAGE" \
-        --load .
+        --output "type=docker,dest=$$IMAGE_TAR" .
+
+      docker load --input "$$IMAGE_TAR"
+      rm -f "$$IMAGE_TAR"
+      docker image inspect "$$IMAGE" >/dev/null
 
       docker run --rm \
         --volume "$$PWD:/work" \
