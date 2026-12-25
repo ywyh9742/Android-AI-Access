@@ -42,9 +42,49 @@ class ChatHistoryStoreTest {
         ChatHistoryStore.clear(context)
         val valid = JSONArray().put(JSONObject().put("role", "user").put("content", "small"))
         assertTrue(ChatHistoryStore.save(context, valid))
-        val oversized = JSONArray().put(JSONObject().put("role", "user").put("content", "x".repeat(70_000)))
+        val oversized = JSONArray().put(JSONObject().put("role", "user").put("content", "x".repeat(300_000)))
         assertFalse(ChatHistoryStore.save(context, oversized))
         assertEquals("small", ChatHistoryStore.load(context).getJSONObject(0).getString("content"))
         ChatHistoryStore.clear(context)
     }
+    @Test
+    fun conversationsRemainSeparateAndCanBeDeletedIndividually() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ChatHistoryStore.clear(context)
+        val firstId = ChatHistoryStore.activeConversationId(context)
+        val first = JSONArray().put(JSONObject().put("role", "user").put("content", "first conversation"))
+        assertTrue(ChatHistoryStore.saveConversation(context, firstId, first))
+
+        val secondId = ChatHistoryStore.newConversation(context)
+        assertTrue(secondId.isNotBlank())
+        val second = JSONArray().put(JSONObject().put("role", "user").put("content", "second conversation"))
+        assertTrue(ChatHistoryStore.saveConversation(context, secondId, second))
+
+        assertEquals(2, ChatHistoryStore.listConversations(context).size)
+        assertEquals("first conversation", ChatHistoryStore.loadConversation(context, firstId)
+            .getJSONObject(0).getString("content"))
+        assertEquals("second conversation", ChatHistoryStore.loadConversation(context, secondId)
+            .getJSONObject(0).getString("content"))
+        assertTrue(ChatHistoryStore.deleteConversation(context, firstId))
+        assertEquals(1, ChatHistoryStore.listConversations(context).size)
+        assertEquals(secondId, ChatHistoryStore.activeConversationId(context))
+        assertEquals("second conversation", ChatHistoryStore.load(context)
+            .getJSONObject(0).getString("content"))
+        ChatHistoryStore.clear(context)
+    }
+
+    @Test
+    fun conversationLimitIsBoundedAtTwelve() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        ChatHistoryStore.clear(context)
+        repeat(12) { index ->
+            val id = if (index == 0) ChatHistoryStore.activeConversationId(context)
+                else ChatHistoryStore.newConversation(context)
+            assertTrue("conversation $index should be created", id.isNotBlank())
+        }
+        assertEquals(12, ChatHistoryStore.listConversations(context).size)
+        assertEquals("", ChatHistoryStore.newConversation(context))
+        ChatHistoryStore.clear(context)
+    }
+
 }
