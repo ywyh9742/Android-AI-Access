@@ -17,6 +17,13 @@ class FaarAppearanceStyleTest {
         assertEquals(8, FaarAppearance.styles.map { it.family }.toSet().size)
     }
 
+    @Test fun everyThemeKeepsA distinctBrandAccentInBothColorModes() {
+        val darkAccents = FaarAppearance.styles.map { FaarAppearance.accentFor(it, true) }
+        val lightAccents = FaarAppearance.styles.map { FaarAppearance.accentFor(it, false) }
+        assertEquals(8, darkAccents.toSet().size)
+        assertEquals(8, lightAccents.toSet().size)
+    }
+
     @Test fun everyThemeExplainsItsDistinctArtTreatment() {
         val descriptions = FaarAppearance.styles.map { FaarAppearance.styleDescription(it) }
         assertTrue(descriptions.toSet().size >= 8)
