@@ -60,11 +60,11 @@
 ### config/.buildkite
 
 - `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
-- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
+- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤；Shell 多行续行使用单反斜杠。
 
 ### development/android
 
-- `development/android/BUILDING.md` — Android 工程构建环境、命令和验证说明。
+- `development/android/BUILDING.md` — Android 工程构建环境、命令、验证范围及 Buildkite Shell 续行故障排查说明。
 - `development/android/PROTOCOL.md` — Android App 与外部客户端之间的本地通信协议。
 - `development/android/README.md` — Android 完整工程说明、功能入口和开发文档导航。
 - `development/android/STRUCTURE.md` — Android 工程源码、资源、测试、Gradle 和 CI 的结构说明。
