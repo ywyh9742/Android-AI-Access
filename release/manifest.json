@@ -6,6 +6,86 @@
   "description": "Version-first archive manifest. Internal test versions use 0.0.x, internal formal-validation versions use 0.x.0, and only actual public releases receive independent vX.Y.Z identifiers. Internal and public versions are mapped without renaming historical binaries; CI build identifiers remain provenance fields.",
   "groups": [
     {
+      "id": "app-version-0.0.11",
+      "app_version": "0.0.11",
+      "label": "内部测试版｜UI 恢复；APK 与源码均已进入仓库",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "apk-and-source-snapshot-in-repository",
+      "source": {
+        "source_branch": "test/0.0.11-screen-ui-recovery",
+        "source_commit": "a5cf3ad09987a23d4690e7f206293e42f926c0b5",
+        "android_tree_sha": "2c77c04ef60e4d23c0b000fb11c43b75a2feeef7",
+        "android_file_count": 133
+      },
+      "test_status": "buildkite-1363-passed; device-test-not-recorded",
+      "notes": "CI #1363 Passed：Android JVM 单测、androidTest 编译、Lint、Debug APK 组装。APK 与 SHA-256 sidecar 已提交至本仓库 main，并由恢复脚本按 Buildkite #1363 SHA256SUMS 校验。APK 内 versionName/versionCode 尚未从二进制独立读取；设备实测尚未记录。",
+      "source_snapshot_path": "release/source-code/test-version/0.0.11/",
+      "source_snapshot_status": "committed-source-tree",
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.11-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.11-test.sha256",
+      "source_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/1363/jobs/01a2ab7a-5865-4098-a9b1-c9e0bc2293d0/artifacts/01a2ab82-8347-4f48-97be-4f8d99f8f441",
+      "source_build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1363",
+      "files": [
+        {
+          "id": "app-0.0.11-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.11-test.apk",
+          "filename": "Android-AI-Access-0.0.11-test.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "sha256": "485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f",
+          "sha256_source": "Buildkite #1363 SHA256SUMS artifact; recovery script verified the downloaded APK against this digest before committing it to main.",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 1363,
+            "branch": "test/0.0.11-screen-ui-recovery",
+            "source_commit": "a5cf3ad09987a23d4690e7f206293e42f926c0b5",
+            "job_id": "01a2ab7a-5865-4098-a9b1-c9e0bc2293d0",
+            "artifact_id": "01a2ab82-8347-4f48-97be-4f8d99f8f441"
+          },
+          "role": "0.0.11 唯一测试 APK；用于备份、还原和设备测试",
+          "derived_from": "Buildkite build #1363",
+          "test_status": "ci-passed; device-test-not-recorded",
+          "archive_status": "canonical-apk-mirrored-to-main",
+          "app_version": "0.0.11",
+          "source_tree_sha": "2c77c04ef60e4d23c0b000fb11c43b75a2feeef7",
+          "repository_archive_status": "verified-in-main"
+        },
+        {
+          "id": "app-0.0.11-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.11-test.sha256",
+          "filename": "Android-AI-Access-0.0.11-test.sha256",
+          "role": "0.0.11 唯一 APK 的 SHA-256 校验 sidecar",
+          "sha256": "485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f"
+        }
+      ]
+    },
+    {
+      "id": "app-version-0.0.12",
+      "app_version": "0.0.12",
+      "label": "内部测试版｜源码快照已入库，APK 尚未归档",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "source-snapshot-in-repository; apk-binary-not-archived",
+      "test_status": "buildkite-1497-passed; emulator-and-device-test-not-recorded",
+      "notes": "Buildkite #1497 的 ARM64 全流程通过。源码快照按精确来源 commit 保存于本仓库；APK 原始二进制尚未进入 main 的 insurance/，因此本版本仓库内归档未完成。CI 结果不代表模拟器或实机测试。",
+      "source": {
+        "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
+        "version_name_from_source": "0.0.12",
+        "version_code_from_source": 7,
+        "android_file_count": 108,
+        "android_tree_sha": "d5af494cf0243d365d987b56f6df0805a46685f7",
+        "branch": "test/0.0.12-panel-logic-rebuild",
+        "buildkite_build_number": 1497
+      },
+      "source_snapshot_path": "release/source-code/test-version/0.0.12/",
+      "repository_archive_status": "source-snapshot-present; apk-binary-missing",
+      "apk_archive_path": null,
+      "sha256": null,
+      "sha256_sidecar": null
+    },
+    {
       "id": "app-version-0.2.1",
       "app_version": "0.2.1",
       "path": "release/source-code/test-version/0.2.1/",
@@ -443,62 +523,6 @@
         "android_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be",
         "android_file_count": 102
       }
-    },
-    {
-      "id": "app-version-0.0.11",
-      "app_version": "0.0.11",
-      "label": "内部测试版｜UI 恢复；APK 与源码均已进入仓库",
-      "classification": "test",
-      "promotion_status": "not-promoted",
-      "archive_status": "apk-and-source-snapshot-in-repository",
-      "source": {
-        "source_branch": "test/0.0.11-screen-ui-recovery",
-        "source_commit": "a5cf3ad09987a23d4690e7f206293e42f926c0b5",
-        "android_tree_sha": "2c77c04ef60e4d23c0b000fb11c43b75a2feeef7",
-        "android_file_count": 133
-      },
-      "test_status": "buildkite-1363-passed; device-test-not-recorded",
-      "notes": "CI #1363 Passed：Android JVM 单测、androidTest 编译、Lint、Debug APK 组装。APK 与 SHA-256 sidecar 已提交至本仓库 main，并由恢复脚本按 Buildkite #1363 SHA256SUMS 校验。APK 内 versionName/versionCode 尚未从二进制独立读取；设备实测尚未记录。",
-      "source_snapshot_path": "release/source-code/test-version/0.0.11/",
-      "source_snapshot_status": "committed-source-tree",
-      "apk_repository_path": "insurance/Android-AI-Access-0.0.11-test.apk",
-      "sha256_sidecar": "insurance/Android-AI-Access-0.0.11-test.sha256",
-      "source_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/1363/jobs/01a2ab7a-5865-4098-a9b1-c9e0bc2293d0/artifacts/01a2ab82-8347-4f48-97be-4f8d99f8f441",
-      "source_build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1363",
-      "files": [
-        {
-          "id": "app-0.0.11-canonical-apk",
-          "path": "insurance/Android-AI-Access-0.0.11-test.apk",
-          "filename": "Android-AI-Access-0.0.11-test.apk",
-          "extension": ".apk",
-          "media_type": "application/vnd.android.package-archive",
-          "sha256": "485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f",
-          "sha256_source": "Buildkite #1363 SHA256SUMS artifact; recovery script verified the downloaded APK against this digest before committing it to main.",
-          "source": {
-            "platform": "Buildkite",
-            "pipeline": "android-ai-access",
-            "build_number": 1363,
-            "branch": "test/0.0.11-screen-ui-recovery",
-            "source_commit": "a5cf3ad09987a23d4690e7f206293e42f926c0b5",
-            "job_id": "01a2ab7a-5865-4098-a9b1-c9e0bc2293d0",
-            "artifact_id": "01a2ab82-8347-4f48-97be-4f8d99f8f441"
-          },
-          "role": "0.0.11 唯一测试 APK；用于备份、还原和设备测试",
-          "derived_from": "Buildkite build #1363",
-          "test_status": "ci-passed; device-test-not-recorded",
-          "archive_status": "canonical-apk-mirrored-to-main",
-          "app_version": "0.0.11",
-          "source_tree_sha": "2c77c04ef60e4d23c0b000fb11c43b75a2feeef7",
-          "repository_archive_status": "verified-in-main"
-        },
-        {
-          "id": "app-0.0.11-apk-sha256",
-          "path": "insurance/Android-AI-Access-0.0.11-test.sha256",
-          "filename": "Android-AI-Access-0.0.11-test.sha256",
-          "role": "0.0.11 唯一 APK 的 SHA-256 校验 sidecar",
-          "sha256": "485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f"
-        }
-      ]
     }
   ],
   "global_rules": {

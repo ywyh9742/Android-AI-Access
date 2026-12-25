@@ -25,16 +25,16 @@
 | **0.2.8** | [唯一 APK](../insurance/Android-AI-Access-0.2.8-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.8-test.sha256) | [源码快照](source-code/test-version/0.2.8/README.md) | 已实测：屏幕检测授权成功后，随后退出授权面板；不推断为整个应用闪退。 |
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
-| **0.0.12**（内部测试，#1497 CI Passed） | Buildkite #1497 原始 APK 与 SHA-256 已具备精确恢复入口；仓库内 APK 待恢复任务执行 | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md)（108/108 blobs 已在独立测试分支核验，尚未同步至 main） | CI：Python bridge、JVM 单测、androidTest 编译、Lint、Debug APK 全部 Passed；模拟器/实机结果未记录。APK 二进制版本身份及仓库内归档待恢复任务独立核验。 |
+| **0.0.12**（内部测试） | **未归档**：APK 二进制尚未进入 `insurance/` | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md)（108 个 Android 文件，精确来源 tree 已入库） | Buildkite #1497：ARM64 全流程 Passed；模拟器/实机测试未记录。CI 通过不等于设备验收。 |
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
 
-## 0.0.12 设计继承基线（开发中）
+## 0.0.12 设计继承基线与版本状态
 
 - **面板结构基线：** 历史测试版本 `0.2.8`（不是 `0.0.8`）。本次按用户明确指定的 0.2.8 面板构建作为结构基础；对应不可变源码快照：[`release/source-code/test-version/0.2.8/`](source-code/test-version/0.2.8/)，来源 commit `df23224c6a822a9848be04273beef8354f6faa00`，Android tree SHA `cfee1275f0477e72f855e205c63728dd0fca9c72`。
 - **视觉与交互优化参考：** 内部测试版本 `0.0.11`。保留用户认可的 UI 风格和优化方向，重点包括首页总开关、AI 聊天界面的视觉与交互表现；不将 0.0.11 的页面逻辑直接视为正确实现。
 - **本轮目标：** 以 0.2.8 面板结构为骨架，选择性吸收 0.0.11 的视觉与交互优化，重新梳理面板职责、状态来源、权限边界、入口跳转和操作反馈，修复 0.0.11 中逻辑性差的问题；保留已有原生能力和可用功能，不另起炉灶、不因 UI 调整删减功能。
 - **版本身份：** `0.0.12` 是新内部测试版本。0.2.8 与 0.0.11 仅作为历史设计/源码参考，历史版本号、APK 和源码快照均不改名、不覆盖。
-- **开发分支：** [`test/0.0.12-panel-logic-rebuild`](https://github.com/ywyh9742/Android-AI-Access/tree/test/0.0.12-panel-logic-rebuild)，已从当前 `main` 创建。当前仅建立分支并记录设计基线；尚未移植 0.2.8 面板代码、修改 Android 运行代码或执行构建/测试。
+- **源码快照：** Buildkite #1497 实际构建来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`，Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`，108 个文件已保存于本仓库 `release/source-code/test-version/0.0.12/`。CI 全流程 Passed。APK 二进制尚未进入 `insurance/`，因此 0.0.12 的仓库内归档仍未完成；不以 Buildkite Artifact 或下载入口代替仓库文件。
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 

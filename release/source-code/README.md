@@ -39,3 +39,5 @@
 - 来源 commit：`a5cf3ad09987a23d4690e7f206293e42f926c0b5`
 - Android tree SHA：`2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`（133 项路径）
 - 快照直接复用该 commit 的完整 `development/android/` Git tree，保留文件内容及目录结构。
+
+- **0.0.12** — [仓库内完整源码快照](test-version/0.0.12/README.md)；来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`；Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`；108 个文件。Buildkite #1497 全流程 Passed；APK 尚未归档。
