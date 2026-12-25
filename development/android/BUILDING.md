@@ -56,3 +56,8 @@ Build #1436 successfully completed the Buildx image build, but the subsequent `d
 ### Build #1441: local image tag resolution
 
 Build #1441 loaded the exported Docker archive successfully, but `docker run` still attempted to resolve the tag through the daemon and failed with `Unable to find image ... locally`. The pipeline now captures the loaded image's immutable Docker image ID with `docker image inspect`, logs that ID and the matching image listing, and starts the test container by image ID with `--pull=never`. The EXIT handler also uses Buildkite-escaped shell variables when removing the image and temporary archive. #1441 did not start the test container; no Android validation task ran.
+
+
+### Build #1452: container platform mismatch
+
+Build #1452 successfully loaded and inspected the linux/amd64 image on the linux-arm64-small agent, but Docker selected the host platform (linux/arm64) when starting the container and rejected the image because it did not provide linux/arm64. No container process started; Python bridge, Gradle/JVM tests, androidTest compilation, Lint, and APK assembly did not run. The pipeline now passes --platform linux/amd64 explicitly to docker run, matching the image built for the Android SDK toolchain. This requires the agent Docker runtime to support amd64 emulation; the next run must verify that before Android tasks can proceed.
