@@ -624,7 +624,7 @@ private fun importProviderCatalog(p:AiProviderDefinition,endpoint:String,entered
   Thread({
    try {
     val catalog=ProviderModelCatalog.refreshCached(
-     p.id,endpoint,effectiveKey
+     this@MainActivity,p.id,endpoint,effectiveKey
     ) {
      when(p.id) {
       "anthropic" -> ProviderModelCatalog.fetchAnthropic(endpoint,effectiveKey)
