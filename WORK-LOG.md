@@ -46,3 +46,5 @@
 
 
 - **2026-12-25｜修正 0.0.12 Buildkite #1462 的过期导航测试断言** — [#1462](https://buildkite.com/ywyh9742/android-ai-access/builds/1462) 在 ARM64 上成功加载 Robolectric 4.18.1，127 项 JVM 测试中 126 项通过；唯一失败的测试无导航 Intent 地启动默认 `MainActivity`，却断言当前源码不存在的“实时屏幕会话/返回新版首页”文案。核对主界面源码后确认默认入口实际为统一首页，含 AI 接入中心、设置与屏幕视频入口；因此只修正测试断言与测试名，不改应用 UI/导航行为。同步 BUILDING 与 0.0.12 版本索引。#1462 在 JVM 测试阶段终止，androidTest 编译、Lint、APK 组装未执行，无 APK。下一步仅触发一次 ARM64 CI 验证；未进行模拟器/实机测试。
+
+- **2026-12-25｜修复 0.0.12 Buildkite #1477 内层 Shell 引号截断** — #1477 在原生 ARM64 Agent 成功加载 Pipeline、构建并启动容器，9 项 Python bridge 测试全部通过；随后内层 `bash -lc '…'` 被 grep 正则中的单引号提前闭合，导致脚本截断、Gradle 未启动、无 APK/Artifact。将该正则改为双引号，未改变 429 定向重试策略、Gradle 任务或 ARM64 队列。Pipeline 提交 `869b4879e25a667bb329725926a8e0360e900019`；同步 BUILDING 与 0.0.12 版本索引。修复尚未经过 CI 验证；未进行模拟器/实机测试。
