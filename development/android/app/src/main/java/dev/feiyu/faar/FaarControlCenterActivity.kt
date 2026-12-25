@@ -1362,6 +1362,35 @@ private fun aiChatLobbyPanel() {
         content.addView(panel, itemParams())
     }
 
+    private fun openCapabilitySetup(runtimeState: CapabilityRuntimeState) {
+        when (runtimeState.capability.id) {
+            AndroidInteractionAdapter.ACCESSIBILITY_CONTROL -> {
+                val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+                when {
+                    FaarAccessibilityService.active == null ->
+                        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    !prefs.getBoolean("runtime_master_enabled", false) -> {
+                        page = "home"
+                        render()
+                        toast("请先在大厅开启 FAAR 总开关")
+                    }
+                    else -> {
+                        page = "settings"
+                        render()
+                    }
+                }
+            }
+            BluetoothCapabilityAdapter.BLE_EXPLORE ->
+                startActivity(Intent(this, BleExplorerActivity::class.java))
+            AndroidInteractionAdapter.SCREEN_SESSION_STATUS -> openScreenCaptureSetup()
+            VoiceOutputAdapter.VOICE_OUTPUT -> {
+                page = "settings"
+                render()
+            }
+            else -> openAppSettings()
+        }
+    }
+
 private fun configurationCataloguePanel() {
         val entries = mutableListOf<ConfigCatalogEntry>()
         val providersReady = configuredModelLabel() != null
