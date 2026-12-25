@@ -349,7 +349,7 @@ class AiChatActivity : Activity() {
         if (::providerSelect.isInitialized) refreshProviders()
     }
 
-fun confirmNewConversation() {
+private fun confirmNewConversation() {
         if (sending.get()) {
             Toast.makeText(this, "请等待当前回复完成后再新建对话。", Toast.LENGTH_SHORT).show()
             return
@@ -376,7 +376,7 @@ fun confirmNewConversation() {
             }.create().also { FaarAppearance.showReadableDialog(it) }
     }
 
-fun saveActiveHistory(): Boolean {
+private fun saveActiveHistory(): Boolean {
         val saved = ChatHistoryStore.saveConversation(this, activeConversationId, history)
         if (!saved) Toast.makeText(this,
             "本地加密对话保存失败；请检查存储空间，或删除不再需要的历史会话。",
@@ -384,7 +384,7 @@ fun saveActiveHistory(): Boolean {
         return saved
     }
 
-fun switchConversation(id: String) {
+private fun switchConversation(id: String) {
         if (sending.get() || id == activeConversationId) return
         if (!saveActiveHistory()) return
         activeConversationId = id
@@ -405,7 +405,7 @@ fun switchConversation(id: String) {
         addMessage("FAAR", "已切换到「${ChatHistoryStore.listConversations(this).firstOrNull { it.id == id }?.title ?: "历史对话"}」。")
     }
 
-fun openConversationDrawer(edge: Int) {
+private fun openConversationDrawer(edge: Int) {
         if (isFinishing || isDestroyed || sending.get()) return
         val popupContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -471,7 +471,7 @@ fun openConversationDrawer(edge: Int) {
         popup?.showAtLocation(window.decorView, gravity, 0, 0)
     }
 
-fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
+private fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
         AlertDialog.Builder(FaarAppearance.dialogContext(this))
             .setTitle("删除历史对话")
             .setMessage("确定删除「$title」？此操作只删除这一条本地加密会话，不能撤销。")
@@ -721,7 +721,7 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
                     }
                 } else {
                     if (history.length() > 0 && history.optJSONObject(history.length() - 1)?.optString("role") == "user") history.remove(history.length() - 1)
-                    ChatHistoryStore.save(this, history)
+                    saveActiveHistory()
                     input.setText(typedPrompt)
                     fileEgressApproved = false
                 }
@@ -966,7 +966,7 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
     }
 
 
-fun supportsThinkingStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
+private fun supportsThinkingStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
         "openai" -> choice.modelId.matches(Regex("(?i)^(o[134]|gpt-5).*"))
         "deepseek" -> choice.modelId.contains("reasoner", true) ||
             choice.modelId.contains("flash", true) || choice.modelId.contains("v4", true)
@@ -979,7 +979,7 @@ fun supportsThinkingStrength(choice: AiModelChoice): Boolean = when (choice.prov
         else -> false
     }
 
-fun configureThinkingStrength(choice: AiModelChoice?) {
+private fun configureThinkingStrength(choice: AiModelChoice?) {
         val supported = choice != null && supportsThinkingStrength(choice)
         val options = if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）")
         effortSelect.adapter = styledSpinnerAdapter(options)
@@ -1002,12 +1002,12 @@ fun configureThinkingStrength(choice: AiModelChoice?) {
         }
     }
 
-fun selectedThinkingStrength(): String {
+private fun selectedThinkingStrength(): String {
         if (!effortSelect.isEnabled) return "standard"
         return when (effortSelect.selectedItemPosition) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
     }
 
-fun applyThinkingStrength(
+private fun applyThinkingStrength(
         body: JSONObject,
         providerId: String,
         model: String,
@@ -1291,7 +1291,7 @@ fun applyThinkingStrength(
         return row
     }
 
-fun styledSpinnerAdapter(values: List<String>): ArrayAdapter<String> =
+private fun styledSpinnerAdapter(values: List<String>): ArrayAdapter<String> =
         object : ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, values) {
             init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
 
