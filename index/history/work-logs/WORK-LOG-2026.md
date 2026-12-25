@@ -146,3 +146,6 @@
 - **2026-12-24｜确立内外双轨版本编号并同步仓库规范** — 新增 `release/VERSIONING.md`：内部测试使用 `0.0.x`、内部正式验证使用 `0.x.0`；只有真正对外发行才分配带小写 `v` 前缀的独立版本号（如 `v1.0.0`），并要求记录外部发行号到内部验证版本、源码树、APK 身份及 SHA-256 的映射。同步 `AI-START-HERE.md`、`release/INDEX.md`、`release/TRACEABILITY.md`、release/insurance/source-code 说明、`release/manifest.json`、快速导航与文件目录。历史 `0.2.1–0.2.10` 未改名，未修改 Android 运行代码、Gradle 版本字段、APK 或源码快照；未触发构建/测试。回读确认规则文档、机器清单、导航、文件目录和历史日志归档均已更新；manifest JSON 解析通过，根日志保持最近 20 条。
 
 - **2026-12-24｜轻量整理索引并修正查找路径** — 检查当前 main 递归 Git tree（1536 项，`truncated=false`）、快速导航和工作日志；修正 `index/QUICK-FIND.md` 中两条历史规范链接的相对路径，并按规则将根日志收敛为最近 20 条，较早 3 条原文追加至年度历史日志。未改 Android 运行代码、APK、源码快照或构建流程；未执行构建/测试。
+
+- **2026-12-24｜恢复构建备份并建立分类速查导航** — 纠正此前误删普通构建产物上传步骤的问题：保留现有 ARM64 队列和历史 APK 恢复步骤，恢复 Debug APK、SHA-256、BUILD-INFO 与测试报告的 Buildkite Artifact 上传。新增 `index/QUICK-FIND.md` 按任务分类导航，并新增 `fixes/README.md`、`insurance/README.md`、`config/README.md`；同步 `index/README.md` 与 `index/FILE-CATALOG.md` 的入口。未移动或删除现有源码、APK、历史记录；未执行 CI/Android 构建，需后续运行验证 Pipeline。提交：Pipeline `c3e049f4a5f69727395515e80777f55d87901606`；分类导航 `9b6ce79e70ea384a1de9572be47b1bfb65990685`、`71d05fc0bf20ba85745ccff125c18d5b06cbfe55`、`1f51819fd91b2903bf1abedd6877fe87c752a1ac`、`082f583f298e2266c45f7eb77b7591604cba087e`。\n\n
+
