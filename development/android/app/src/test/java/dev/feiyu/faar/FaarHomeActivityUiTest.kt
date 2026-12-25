@@ -146,8 +146,10 @@ class FaarHomeActivityUiTest {
         val activity = launch("home")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         val chatTab = findTextView(root, "聊天")
-        assertTrue("Chat destination must be clickable", chatTab != null)
-        chatTab!!.performClick()
+        assertTrue("Chat destination must exist", chatTab != null)
+        val chatTarget = clickableAncestor(chatTab!!)
+        assertTrue("Chat destination container must be clickable", chatTarget != null)
+        chatTarget!!.performClick()
         assertEquals(
             AiChatActivity::class.java.name,
             shadowOf(activity).nextStartedActivity?.component?.className
