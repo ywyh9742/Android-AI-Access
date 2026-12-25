@@ -713,7 +713,7 @@ fun confirmDeleteConversation(id: String, title: String, popup: PopupWindow) {
                 if (!answer.startsWith("请求失败：")) {
                     history.put(JSONObject().put("role", "assistant").put("content", answer))
                     trimHistory()
-                    ChatHistoryStore.save(this, history)
+                    saveActiveHistory()
                     if (files.isNotEmpty() && stagedFiles == files) {
                         stagedFile = null
                         stagedFiles = emptyList()
@@ -987,7 +987,8 @@ fun configureThinkingStrength(choice: AiModelChoice?) {
         effortSelect.alpha = if (supported) 1f else 0.62f
         if (supported && choice != null) {
             val prefs = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
-            val saved = prefs.getString("effort_${choice.providerId}_${choice.modelId}", "standard")
+            val saved = preferredEffortOverride ?: prefs.getString("effort_${choice.providerId}_${choice.modelId}", "standard")
+            preferredEffortOverride = null
             effortSelect.setSelection(when (saved) { "enhanced" -> 1; "deep" -> 2; else -> 0 })
             effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
