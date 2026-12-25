@@ -27,6 +27,14 @@
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
 
+## 0.0.12 设计继承基线（开发中）
+
+- **面板结构基线：** 历史测试版本 `0.2.8`（不是 `0.0.8`）。本次按用户明确指定的 0.2.8 面板构建作为结构基础；对应不可变源码快照：[`release/source-code/test-version/0.2.8/`](source-code/test-version/0.2.8/)，来源 commit `df23224c6a822a9848be04273beef8354f6faa00`，Android tree SHA `cfee1275f0477e72f855e205c63728dd0fca9c72`。
+- **视觉与交互优化参考：** 内部测试版本 `0.0.11`。保留用户认可的 UI 风格和优化方向，重点包括首页总开关、AI 聊天界面的视觉与交互表现；不将 0.0.11 的页面逻辑直接视为正确实现。
+- **本轮目标：** 以 0.2.8 面板结构为骨架，选择性吸收 0.0.11 的视觉与交互优化，重新梳理面板职责、状态来源、权限边界、入口跳转和操作反馈，修复 0.0.11 中逻辑性差的问题；保留已有原生能力和可用功能，不另起炉灶、不因 UI 调整删减功能。
+- **版本身份：** `0.0.12` 是新内部测试版本。0.2.8 与 0.0.11 仅作为历史设计/源码参考，历史版本号、APK 和源码快照均不改名、不覆盖。
+- **开发分支：** [`test/0.0.12-panel-logic-rebuild`](https://github.com/ywyh9742/Android-AI-Access/tree/test/0.0.12-panel-logic-rebuild)，已从当前 `main` 创建。当前仅建立分支并记录设计基线；尚未移植 0.2.8 面板代码、修改 Android 运行代码或执行构建/测试。
+
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 
 已从 main 递归 Git tree 核验：0.2.1–0.2.10 共 **10 个 APK + 10 个 SHA-256 sidecar** 均实际存在于 insurance/；0.2.1–0.2.8 在 #1133 恢复任务中逐包 SHA-256 校验通过，0.2.9–0.2.10 此前已校验。十个版本对应源码快照均位于 release/source-code/test-version/<版本>/。0.2.1 仍为候选包，APK 内部版本身份未核验，不提升为确认版。
