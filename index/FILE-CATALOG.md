@@ -96,7 +96,7 @@
 
 ### development/android/app/src/main/java/dev/feiyu/faar
 
-- `development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — AI 聊天界面、多会话历史、模型选择、思考强度与受控工具调用入口；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — 保留 0.0.11 消息气泡风格的 AI 聊天界面，支持多会话历史、模型选择、思考强度与受控工具调用；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiProviderCatalog.kt` — AI 服务商、显示名称、协议元数据与配置就绪状态的统一目录；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiImagePayloadBuilder.kt` — 图片输入载荷构造；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiModelSelectionStore.kt` — Provider 多模型列表读取、旧单模型设置迁移与模型目录合并；所属主应用源码模块。
@@ -128,7 +128,7 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt` — Android 无障碍服务与 UI 树读取/交互；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 八套明暗配色主题、对比度约束和卡片材质样式；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — Application 级初始化；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 大厅、原生能力、配置目录、授权目录、AI 聊天与独立权限页面的控制中心；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 大厅、0.0.11 紧凑运行总开关、原生能力、配置/授权目录、AI 聊天与独立权限页面；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 应用首页与工作区入口；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt` — 首次启动法律声明与同意界面；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/FileIntakeReader.kt` — 用户文件导入和受控读取；所属主应用源码模块。
