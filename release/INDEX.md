@@ -26,7 +26,7 @@
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
-| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化。#1458 ARM64 AAPT2 覆盖有效；#1459 ProjectionService 诊断字段已补齐；#1460 主源码编译通过，测试源码缺少帧新鲜度接口后已补齐；#1461 主源码编译通过，但 127 项 JVM 测试中 40 项在 Robolectric 原生运行时加载阶段失败。已将 Robolectric 升至 4.18.1 以支持 Linux ARM64，待单次 CI 验证。尚无 APK，未进行模拟器/实机验证。 |
+| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化。#1458 ARM64 AAPT2 覆盖有效；#1459 ProjectionService 诊断字段已补齐；#1460 主源码编译通过，测试源码缺少帧新鲜度接口后已补齐；#1461 主源码编译通过，但 127 项 JVM 测试中 40 项在 Robolectric 原生运行时加载阶段失败；升级 Robolectric 4.18.1 后，#1462 已确认 ARM64 原生运行时正常，127 项测试中 126 项通过、1 项因导航测试断言与实际 MainActivity 默认首页不符而失败。该测试已按当前首页入口修正，待单次 CI 验证。尚无 APK，未进行模拟器/实机验证。 |
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 
@@ -94,3 +94,8 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 ### Buildkite #1461
 
 [Buildkite #1461](https://buildkite.com/ywyh9742/android-ai-access/builds/1461) ran on the native ARM64 agent. Python bridge and main Kotlin compilation completed; 127 JVM tests started and 40 failed at Robolectric's `DefaultNativeRuntimeLoader.java:159` during native runtime initialization. Failures affected unrelated test classes, indicating a shared test-runtime issue. AndroidTest compilation, Lint, and APK assembly did not run; no APK was produced. The test dependency is updated to Robolectric 4.18.1, whose 4.18 line adds Linux ARM64 native-runtime support and SDK 36+ native-resource support. Application source and test assertions are unchanged. Pending one ARM64 CI verification.
+
+
+### Buildkite #1462
+
+[Buildkite #1462](https://buildkite.com/ywyh9742/android-ai-access/builds/1462) ran on the native ARM64 agent. Robolectric 4.18.1 loaded successfully and all 127 JVM tests executed: 126 passed, one failed because a stale navigation test launched the default `MainActivity` but expected live-session labels that are absent from the current dashboard. The test now checks the actual AI access-centre, settings, and screen-video entry actions; application UI behavior is unchanged. The Gradle task stopped at the JVM test failure, so androidTest compilation, Lint, and APK assembly did not run; no APK was produced. Awaiting one CI run for verification.
