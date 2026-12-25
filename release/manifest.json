@@ -499,6 +499,33 @@
           "sha256": "485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f"
         }
       ]
+    },
+    {
+      "id": "app-version-0.0.12",
+      "app_version": "0.0.12",
+      "path": "release/source-code/test-version/0.0.12/",
+      "label": "内部测试版｜CI #1482 通过但 APK 版本身份不符；已修正源码，待复验",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "not-archived; corrected-source-awaiting-ci",
+      "source": {
+        "source_branch": "test/0.0.12-panel-logic-rebuild",
+        "source_commit": "99ab13aca73a1584bb429ec47c210fbdefbf53ae",
+        "android_tree_sha": "4b7be0aeb8431044b9f1fe118e01258fe01f04ea",
+        "android_file_count": 134,
+        "version_name_from_source": "0.0.12",
+        "version_code_from_source": 7
+      },
+      "test_status": "buildkite-1482-passed-on-previous-commit; previous-apk-version-identity-mismatch; corrected-source-awaiting-ci; device-test-not-recorded",
+      "notes": "Buildkite #1482（来源 commit 56f7c9a02d232bd67120e869ff80e80969117b40）Passed 并生成 APK、SHA256SUMS 与 BUILD-INFO.txt，但该提交 Gradle 声明 versionName 0.2.2/versionCode 4，故该 APK 不得作为 0.0.12 归档。依据历史版本清单中 0.2.9 versionCode 5、0.2.10 versionCode 6，已将源码修正为 versionName 0.0.12/versionCode 7。待新 CI 验证并将唯一 APK、SHA-256 与精确源码快照实际提交到仓库；CI 不等于设备实测。",
+      "source_snapshot_path": "release/source-code/test-version/0.0.12/",
+      "source_snapshot_status": "pending-corrected-ci",
+      "source_build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1482",
+      "source_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/1482/jobs/01a2adde-9fb6-47b8-b38f-dacbbe75937a/artifacts/01a2ade7-a397-4ea6-b851-bd573be04f6d",
+      "source_build_number": 1482,
+      "source_commit_before_identity_correction": "56f7c9a02d232bd67120e869ff80e80969117b40",
+      "source_job_id": "01a2adde-9fb6-47b8-b38f-dacbbe75937a",
+      "source_artifact_id": "01a2ade7-a397-4ea6-b851-bd573be04f6d"
     }
   ],
   "global_rules": {
@@ -840,6 +867,13 @@
       "status": "canonical-apk-and-source-recorded",
       "source_archive": "release/source-code/test-version/0.0.11/",
       "source_build_number": 1363
+    },
+    {
+      "app_version": "0.0.12",
+      "track": "test",
+      "label": "内部测试版",
+      "status": "apk-identity-correction-awaiting-ci",
+      "source_archive": "release/source-code/test-version/0.0.12/"
     }
   ],
   "version_tracks": {
