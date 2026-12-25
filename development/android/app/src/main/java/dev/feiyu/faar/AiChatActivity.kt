@@ -316,7 +316,8 @@ class AiChatActivity : Activity() {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == providerConfigRequestCode && resultCode == RESULT_OK) {
             val providerId = data?.getStringExtra("configured_provider_id")
-            refreshProviders(providerId)
+            val modelId = data?.getStringExtra("configured_model_id")
+            refreshProviders(providerId, modelId)
             val visible = providerId != null && ids.any { it.providerId == providerId }
             Toast.makeText(
                 this,
