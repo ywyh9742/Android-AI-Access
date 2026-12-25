@@ -88,6 +88,42 @@ rm -f "${sum_file}"
 [[ "${expected}" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Build #1363 SHA256SUMS is invalid." >&2; exit 1; }
 download_buildkite "${build}" "${expected}" "0.0.11"
 
+# Buildkite #1497: exact 0.0.12 recovery. Never substitute another run/artifact.
+build="1497"
+expected_branch="test/0.0.12-panel-logic-rebuild"
+expected_commit="c7537ca5883a3f87295b18f195443a66f42298df"
+apk_artifact_id="01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1"
+sums_artifact_id="01a2ae3b-4f36-42d0-b7cd-14ce7c321f84"
+expected_job_id="01a2ae30-716e-4d8e-8908-621ee6d94b24"
+build_info="$(curl --fail --silent --show-error --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "${ARTIFACTS_API}/${build}")"
+[[ "$(printf '%s' "$build_info" | jq -r '.state')" == "passed" ]] || { echo "Build #1497 is not passed." >&2; exit 1; }
+[[ "$(printf '%s' "$build_info" | jq -r '.branch')" == "$expected_branch" ]] || { echo "Build #1497 branch mismatch." >&2; exit 1; }
+[[ "$(printf '%s' "$build_info" | jq -r '.commit')" == "$expected_commit" ]] || { echo "Build #1497 commit mismatch." >&2; exit 1; }
+fetch_exact_artifact() {
+  local artifact_id="$1" expected_path="$2" output="$3" metadata url
+  metadata="$(curl --fail --silent --show-error --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "${ARTIFACTS_API}/${build}/artifacts")"
+  url="$(printf '%s' "$metadata" | jq -er --arg id "$artifact_id" --arg path "$expected_path" --arg job "$expected_job_id" '[.[] | select(.id == $id and .path == $path and .job_id == $job and .state == "finished")][0].download_url')"
+  curl --fail --location --retry 3 --silent --show-error --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" "$url" -o "$output"
+  test -s "$output"
+}
+apk_path="development/android/app/build/outputs/apk/debug/app-debug.apk"
+sum_path="development/android/app/build/outputs/apk/debug/SHA256SUMS"
+apk_file="insurance/Android-AI-Access-0.0.12-test.apk"
+sum_file="$(mktemp)"
+fetch_exact_artifact "$sums_artifact_id" "$sum_path" "$sum_file"
+expected="$(awk 'NR==1 {print $1; exit}' "$sum_file")"
+rm -f "$sum_file"
+[[ "$expected" =~ ^[a-fA-F0-9]{64}$ ]] || { echo "Build #1497 SHA256SUMS is invalid." >&2; exit 1; }
+fetch_exact_artifact "$apk_artifact_id" "$apk_path" "$apk_file"
+verify_apk "$apk_file" "$expected" "0.0.12"
+APK_ANALYZER="${ANDROID_HOME:-/opt/android-sdk}/cmdline-tools/latest/bin/apkanalyzer"
+if [[ ! -x "$APK_ANALYZER" ]]; then APK_ANALYZER="$(command -v apkanalyzer || true)"; fi
+[[ -n "$APK_ANALYZER" && -x "$APK_ANALYZER" ]] || { echo "apkanalyzer unavailable; refusing unverified APK identity." >&2; exit 1; }
+apk_version_name="$("$APK_ANALYZER" manifest version-name "$apk_file")"
+apk_version_code="$("$APK_ANALYZER" manifest version-code "$apk_file")"
+[[ "$apk_version_name" == "0.0.12" && "$apk_version_code" == "7" ]] || { echo "APK identity mismatch: versionName=${apk_version_name}, versionCode=${apk_version_code}" >&2; exit 1; }
+echo "Verified APK identity: versionName=${apk_version_name}, versionCode=${apk_version_code}"
+
 # Canonical historical GitHub Release assets, mirrored into this repository's Git tree.
 download_release_asset 916836318 "35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04" "0.2.3"
 download_release_asset 917144310 "9a48e2724b47ec902fd8ce0654b6fc86890b58d9ee05bca2c38ec03b84ba1ecb" "0.2.4"
