@@ -99,3 +99,12 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 ### Buildkite #1462
 
 [Buildkite #1462](https://buildkite.com/ywyh9742/android-ai-access/builds/1462) ran on the native ARM64 agent. Robolectric 4.18.1 loaded successfully and all 127 JVM tests executed: 126 passed, one failed because a stale navigation test launched the default `MainActivity` but expected live-session labels that are absent from the current dashboard. The test now checks the actual AI access-centre, settings, and screen-video entry actions; application UI behavior is unchanged. The Gradle task stopped at the JVM test failure, so androidTest compilation, Lint, and APK assembly did not run; no APK was produced. Awaiting one CI run for verification.
+
+
+### 0.0.12 状态更新（Buildkite #1482 与版本身份修正）
+
+- **Buildkite #1482：** [Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1482)，来源分支 `test/0.0.12-panel-logic-rebuild`，来源 commit `56f7c9a02d232bd67120e869ff80e80969117b40`。Artifacts 包含 64.6 MB Debug APK、`SHA256SUMS`、`BUILD-INFO.txt` 和测试/Lint 报告。
+- **身份门禁：** #1482 对应源码的 Gradle 字段仍为 `versionName = "0.2.2"`、`versionCode = 4`，所以该 APK 不能作为 0.0.12 归档包；不将其计入 0.0.12 唯一 APK，也不覆盖任何历史 APK。
+- **已修正源码：** `development/android/app/build.gradle.kts` 现为 `versionName = "0.0.12"`、`versionCode = 7`。采用 7 是因为仓库历史清单已记录 0.2.9 的 versionCode 5、0.2.10 的 versionCode 6，保持 Android versionCode 单调递增；不采用先前误提的 5。
+- **修正提交：** `99ab13aca73a1584bb429ec47c210fbdefbf53ae`；Android tree SHA：`4b7be0aeb8431044b9f1fe118e01258fe01f04ea`（134 项路径）。后续文档同步提交在同一分支。
+- **当前归档状态：** 仓库内 APK、SHA-256 sidecar 和 0.0.12 不可变源码快照均尚未完成。#1482 的远端 Artifact 仅作为构建来源证据；修正版本字段后须再执行一次单独 CI，确认新 APK 内版本身份，再按软件版本归档唯一 APK、校验文件和完整源码快照。CI 通过不代表模拟器或实机通过。
