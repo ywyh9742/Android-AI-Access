@@ -26,7 +26,7 @@
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；设备实测尚未记录。 |
-| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化。#1458 ARM64 AAPT2 覆盖有效；#1459 ProjectionService 诊断字段已补齐；#1460 主源码编译通过，测试源码缺少帧新鲜度接口后已补齐；#1461 主源码编译通过，但 127 项 JVM 测试中 40 项在 Robolectric 原生运行时加载阶段失败；升级 Robolectric 4.18.1 后，#1462 已确认 ARM64 原生运行时正常，127 项测试中 126 项通过、1 项因导航测试断言与实际 MainActivity 默认首页不符而失败。该测试已按当前首页入口修正，待单次 CI 验证。尚无 APK，未进行模拟器/实机验证。 |
+| **0.0.12**（内部测试开发中） | 暂无 APK | 开发分支，尚未形成不可变源码归档 | 正在恢复 0.2.8 面板与历史功能，并吸收 0.0.11 的 UI 优化。#1458 ARM64 AAPT2 覆盖有效；#1459 ProjectionService 诊断字段已补齐；#1460 帧新鲜度接口已补齐；#1461 Robolectric ARM64 原生运行时问题通过升级 4.18.1 解决；#1462 127 项 JVM 测试中 126 项通过，唯一失败的过期导航断言已修正。#1466 Python bridge 与 Kotlin 编译通过，但依赖解析 nativeruntime-dist-compat:1.0.20 时 Maven Central 返回 HTTP 429，JVM 测试尚未执行，无 APK。Pipeline 已增加最多 3 次、仅对 HTTP 429 生效的 Gradle 重试（20s/40s 间隔），其他失败不重试；待单次 CI 验证。尚无 APK，未进行模拟器/实机验证。 |
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 
