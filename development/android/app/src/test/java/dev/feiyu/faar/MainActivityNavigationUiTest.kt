@@ -24,16 +24,16 @@ class MainActivityNavigationUiTest {
     }
 
     @Test
-    fun liveSessionHasOneClearReturnToUnifiedHomeAction() {
+    fun defaultLaunchShowsUnifiedDashboardEntryActions() {
         val context = RuntimeEnvironment.getApplication()
         context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
             .putString("accepted_version", "4.3.0").commit()
         val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertTrue(containsText(root, "实时屏幕会话"))
-        assertTrue(containsText(root, "返回新版首页"))
-        assertTrue(!containsText(root, "打开 AI 接入中心"))
-        assertTrue(!containsText(root, "打开设置"))
+        assertTrue(containsText(root, "FAAR"))
+        assertTrue(containsText(root, "打开 AI 接入中心"))
+        assertTrue(containsText(root, "打开设置"))
+        assertTrue(containsText(root, "屏幕视频"))
         activity.finish()
     }
 }
