@@ -100,5 +100,31 @@ steps:
           python3 -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p "test_*.py"
           cd development/android
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace -Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2 :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug :app:assembleDebug
+          run_gradle_validation() {
+            local attempt=1 status=0 log delay
+            while [ "$attempt" -le 3 ]; do
+              log="/tmp/gradle-validation-attempt-$attempt.log"
+              if ./gradlew --no-daemon --stacktrace -Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2 :app:testDebugUnitTest :app:assembleDebugAndroidTest :app:lintDebug :app:assembleDebug 2>&1 | tee "$log"; then
+                return 0
+              else
+                status="${PIPESTATUS[0]}"
+              fi
+
+              if ! grep -Eiq 'HTTP 429|status code 429|Too Many Requests' "$log"; then
+                echo "Gradle failed for a reason other than Maven HTTP 429; no automatic retry." >&2
+                return "$status"
+              fi
+              if [ "$attempt" -ge 3 ]; then
+                echo "Maven HTTP 429 persisted through 3 Gradle attempts." >&2
+                return "$status"
+              fi
+
+              delay="$((attempt * 20))"
+              echo "Maven Central HTTP 429 detected; retrying full Gradle validation after $delay seconds (attempt $((attempt + 1))/3)." >&2
+              sleep "$delay"
+              attempt="$((attempt + 1))"
+            done
+            return "$status"
+          }
+          run_gradle_validation
         '
