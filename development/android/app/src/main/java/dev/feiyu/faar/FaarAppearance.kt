@@ -383,7 +383,12 @@ object FaarAppearance {
     private fun radiusDpFallback(style: FaarStyle): Int = style.radiusDp
 
     /** Apply theme-specific press motion and a shape-matched foreground ripple. */
-    fun applyInteractiveFeedback(view: View, radiusDp: Int, accent: Int) {
+    fun applyInteractiveFeedback(
+        view: View,
+        radiusDp: Int,
+        accent: Int,
+        animatePress: Boolean = true
+    ) {
         val style = selectedStyle(view.context)
         val spec = interactionSpec(style)
         val density = view.resources.displayMetrics.density
@@ -395,36 +400,40 @@ object FaarAppearance {
                     view.clipToPadding = true
                 }
             }
-            val pressed = AnimatorSet().apply {
-                playTogether(
-                    ObjectAnimator.ofFloat(view, View.SCALE_X, spec.pressedScaleX),
-                    ObjectAnimator.ofFloat(view, View.SCALE_Y, spec.pressedScaleY),
-                    ObjectAnimator.ofFloat(view, View.TRANSLATION_X, spec.pressedTranslationXDp * density),
-                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, spec.pressedTranslationYDp * density),
-                    ObjectAnimator.ofFloat(view, View.ALPHA, spec.pressedAlpha),
-                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, spec.pressedTranslationZDp * density)
-                )
-                duration = spec.durationMs
-                interpolator = android.view.animation.DecelerateInterpolator()
-            }
-            val released = AnimatorSet().apply {
-                playTogether(
-                    ObjectAnimator.ofFloat(view, View.SCALE_X, 1f),
-                    ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f),
-                    ObjectAnimator.ofFloat(view, View.TRANSLATION_X, 0f),
-                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 0f),
-                    ObjectAnimator.ofFloat(view, View.ALPHA, 1f),
-                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, 0f)
-                )
-                duration = (spec.durationMs * 1.35f).toLong()
-                interpolator = android.view.animation.DecelerateInterpolator()
-            }
-            view.stateListAnimator = StateListAnimator().apply {
-                addState(intArrayOf(android.R.attr.state_pressed), pressed)
-                addState(intArrayOf(), released)
+            // Never replace a component's own animator: it may encode selection,
+            // loading, elevation or platform-specific state transitions.
+            if (animatePress && view.stateListAnimator == null) {
+                val pressed = AnimatorSet().apply {
+                    playTogether(
+                        ObjectAnimator.ofFloat(view, View.SCALE_X, spec.pressedScaleX),
+                        ObjectAnimator.ofFloat(view, View.SCALE_Y, spec.pressedScaleY),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, spec.pressedTranslationXDp * density),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, spec.pressedTranslationYDp * density),
+                        ObjectAnimator.ofFloat(view, View.ALPHA, spec.pressedAlpha),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, spec.pressedTranslationZDp * density)
+                    )
+                    duration = spec.durationMs
+                    interpolator = android.view.animation.DecelerateInterpolator()
+                }
+                val released = AnimatorSet().apply {
+                    playTogether(
+                        ObjectAnimator.ofFloat(view, View.SCALE_X, 1f),
+                        ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, 0f),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 0f),
+                        ObjectAnimator.ofFloat(view, View.ALPHA, 1f),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, 0f)
+                    )
+                    duration = (spec.durationMs * 1.35f).toLong()
+                    interpolator = android.view.animation.DecelerateInterpolator()
+                }
+                view.stateListAnimator = StateListAnimator().apply {
+                    addState(intArrayOf(android.R.attr.state_pressed), pressed)
+                    addState(intArrayOf(), released)
+                }
             }
         }
-        if (Build.VERSION.SDK_INT >= 23) {
+        if (Build.VERSION.SDK_INT >= 23 && view.foreground == null) {
             val shapeRadius = minOf(radiusDp.coerceAtLeast(0), spec.maskRadiusDp) * density
             val mask = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
@@ -441,16 +450,30 @@ object FaarAppearance {
         }
     }
 
-    /** Apply the selected theme's interaction language to otherwise-unhandled click targets. */
+    /** Apply the selected theme's interaction language without double-animating nested targets. */
     fun applyThemeInteractions(root: View) {
         val style = selectedStyle(root.context)
         val accent = resolve(root.context).accent
+
+        fun hasClickableDescendant(group: ViewGroup): Boolean {
+            for (index in 0 until group.childCount) {
+                val child = group.getChildAt(index)
+                if (child.isClickable) return true
+                if (child is ViewGroup && hasClickableDescendant(child)) return true
+            }
+            return false
+        }
+
         fun visit(view: View) {
             val isNativeInput = view is android.widget.CompoundButton ||
                 view is android.widget.EditText ||
                 view is android.widget.AbsSeekBar
             if (view.isClickable && !isNativeInput && (Build.VERSION.SDK_INT < 23 || view.foreground == null)) {
-                applyInteractiveFeedback(view, style.radiusDp, accent)
+                // A clickable card may contain its own buttons. Keep the card's ripple,
+                // but animate only the innermost clickable target to avoid compounded scale.
+                val animate = (view !is ViewGroup || !hasClickableDescendant(view)) &&
+                    (Build.VERSION.SDK_INT < 21 || view.stateListAnimator == null)
+                applyInteractiveFeedback(view, style.radiusDp, accent, animate)
             }
             if (view is ViewGroup) {
                 for (index in 0 until view.childCount) visit(view.getChildAt(index))
