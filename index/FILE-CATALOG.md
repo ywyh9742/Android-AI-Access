@@ -39,7 +39,10 @@
 
 - `index/FILE-CATALOG.md` — 当前完整逐文件用途目录。
 
-## 逐文件目录
+## 活动文件与关键归档目录
+
+> 本节列出当前活动文件和关键归档文件。不可变历史源码快照按版本目录汇总，精确内部文件清单以 Git tree 为准；版本级来源、tree SHA 与文件数见 [源码快照导航](../release/source-code/README.md)。
+
 
 ### 仓库根目录
 
@@ -475,7 +478,7 @@
 
 ### 0.0.11 与 0.0.12 归档追溯
 
-- `insurance/Android-AI-Access-0.0.11-test.apk`、对应 `.sha256` — Buildkite #1363 的唯一 APK 与 SHA-256 sidecar，均已进入 main；APK 67,561,064 bytes。源码快照位于 `release/source-code/test-version/0.0.11/`。
+- `insurance/Android-AI-Access-0.0.11-test.apk`、`insurance/Android-AI-Access-0.0.11-test.sha256` — Buildkite #1363 的唯一 APK 与 SHA-256 sidecar，均已进入 main；APK 67,561,064 bytes。源码快照位于 `release/source-code/test-version/0.0.11/`。
 - `release/source-code/test-version/0.0.12/README.md` 与 `development/android/` — Buildkite #1497 精确来源源码快照，108 个文件，tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`。
 - `insurance/Android-AI-Access-0.0.12-test.apk` — 0.0.12 唯一 APK；来源为 Buildkite #1497 精确 Artifact，已由 #1595 恢复入库；文件 67,708,544 bytes，SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。
 - `insurance/Android-AI-Access-0.0.11-test.sha256` — 0.0.11 唯一 APK 的 SHA-256 sidecar。
