@@ -70,7 +70,6 @@ class FaarLegalActivity : Activity() {
             root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
             root.addView(button("返回设置", panel) { finish() })
             setContentView(root)
-        FaarAppearance.applyRoundedClipping(window.decorView)
             FaarAppearance.applyRoundedClipping(window.decorView)
             root.requestApplyInsets()
             return
