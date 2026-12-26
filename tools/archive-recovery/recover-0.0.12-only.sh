@@ -33,7 +33,7 @@ fetch_exact() {
      if length==1 then .[0] else error("Exact artifact listing match count is not one") end' <<<"$listing")"
   detail="$(curl --fail --silent --show-error "${AUTH[@]}" "${API}/jobs/$JOB_ID/artifacts/$id")"
   url="$(jq -er --arg id "$id" --arg job "$JOB_ID" --arg path "$path"     'select(.id==$id and .job_id==$job and .path==$path and .state=="finished") | .download_url' <<<"$detail")"
-  curl --fail --location --retry 3 --retry-all-errors --silent --show-error "$url" -o "$out"
+  curl --fail --location --retry 3 --retry-all-errors --silent --show-error "${AUTH[@]}" "$url" -o "$out"
   test -s "$out"
 }
 fetch_exact "$SUMS_ID" "$SUMS_PATH" "$tmp/SHA256SUMS"
