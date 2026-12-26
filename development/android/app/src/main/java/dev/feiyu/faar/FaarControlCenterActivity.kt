@@ -364,6 +364,9 @@ override fun onBackPressed() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(10), dp(12), dp(10))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 15, accent)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         val masterLabels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         masterLabels.addView(label("FAAR 运行总开关", 14f, white, true))
@@ -1054,6 +1057,9 @@ override fun onBackPressed() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(11), dp(14), dp(11))
             background = rounded(surface, 14)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
             if (click != null) {
                 isClickable = true
                 isFocusable = true
@@ -1074,6 +1080,9 @@ override fun onBackPressed() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(13), dp(10), dp(13), dp(10))
             background = rounded(surface, 13)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
             if (click != null) {
                 isClickable = true
                 isFocusable = true
@@ -1107,6 +1116,9 @@ override fun onBackPressed() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(15), dp(16), dp(15))
             background = rounded(surfaceAlt, 16)
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
             isClickable = true
             isFocusable = true
             setOnClickListener { action() }
@@ -1476,8 +1488,8 @@ private fun configurationCataloguePanel() {
             entries += ConfigCatalogEntry("打开系统设置页面", "待检测",
                 "仅开放固定白名单页面，并受 AI 操作权限和逐次确认约束。", false) { page = "ai_permissions"; render() }
         }
-        section("可配置项", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。")
-        foldPanel("可配置项", "统一查看配置、连接、授权和运行状态。", expanded = true) { panel ->
+        // The expandable panel owns its heading; do not wrap it in a duplicate section title.
+        foldPanel("配置与连接目录", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。", expanded = true) { panel ->
             entries.forEach { entry ->
                 addPanelDataRow(panel, entry.title, entry.status, entry.detail, entry.ready, entry.action)
             }
@@ -1554,8 +1566,8 @@ private fun authorizationCataloguePanel() {
                     }
                 }
         }
-        section("可配置项授权", "完整列出原生系统授权；已授权项目不会隐藏。点击项目进入对应 Android 设置或授权流程。")
-        foldPanel("可配置项授权", "系统授权独立于 FAAR 运行总开关；部分权限由功能启动时按需申请。", expanded = true) { panel ->
+        // The fold panel is the single heading and container for this authorization catalogue.
+        foldPanel("Android 系统授权", "完整列出系统授权；已授权项目不会隐藏。系统授权独立于 FAAR 运行总开关。", expanded = true) { panel ->
             entries.values.forEach { entry ->
                 addPanelDataRow(panel, entry.title, entry.status, entry.detail, entry.granted, entry.action)
             }
@@ -1702,6 +1714,8 @@ private fun addPanelDataRow(
             setPadding(dp(11), dp(9), dp(11), dp(9))
             background = rounded(surface, 12)
             clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
             if (click != null) {
                 isClickable = true
                 isFocusable = true
