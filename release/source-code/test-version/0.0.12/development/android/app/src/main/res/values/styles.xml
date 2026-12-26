@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><style name="Theme.FAAR" parent="@android:style/Theme.Material.Light.NoActionBar">
+<item name="android:fontFamily">sans</item><item name="android:colorAccent">#63A7FF</item>
+<item name="android:windowLightStatusBar">false</item><item name="android:statusBarColor">#090F1C</item>
+<item name="android:navigationBarColor">#0E1727</item><item name="android:windowBackground">#090F1C</item>
+</style><style name="Theme.FAAR.Dialog.Dark" parent="@android:style/Theme.Material.Dialog.Alert">
+    <item name="android:colorAccent">#80B7F5</item>
+    <item name="android:textColorPrimary">#F4F6FA</item>
+    <item name="android:textColorSecondary">#B8C0CC</item>
+    <item name="android:windowBackground">#202630</item>
+    <item name="android:backgroundDimAmount">0.58</item>
+</style>
+<style name="Theme.FAAR.Dialog.Light" parent="@android:style/Theme.Material.Light.Dialog.Alert">
+    <item name="android:colorAccent">#245E9B</item>
+    <item name="android:textColorPrimary">#17202C</item>
+    <item name="android:textColorSecondary">#536273</item>
+    <item name="android:windowBackground">#FFFFFF</item>
+    <item name="android:backgroundDimAmount">0.42</item>
+</style>
+</resources>
