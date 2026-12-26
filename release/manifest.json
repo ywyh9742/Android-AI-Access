@@ -993,12 +993,6 @@
       "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
       "android_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
       "source_archive": "release/source-code/test-version/0.0.13/"
-    },
-    {
-      "app_version": "0.2.11",
-      "track": "test",
-      "label": "历史测试版本",
-      "status": "source-verified-apk-pending"
     }
   ],
   "version_tracks": {
