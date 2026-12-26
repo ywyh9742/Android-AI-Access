@@ -3,7 +3,7 @@
   "project": "Android-AI-Access",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Version-first archive manifest. Internal test versions use 0.0.x, internal formal-validation versions use 0.x.0, and only actual public releases receive independent vX.Y.Z identifiers. Internal and public versions are mapped without renaming historical binaries; CI build identifiers remain provenance fields.",
+  "description": "Version-first archive manifest. All internal versions are classified as test versions. The former internal formal-validation slots 0.1.0 and 0.2.0 remain as historical test placeholders with their identifiers preserved; no APK/source archive is implied. Only actual public releases receive independent vX.Y.Z identifiers.",
   "groups": [
     {
       "id": "app-version-0.2.1",
@@ -633,6 +633,26 @@
         }
       ],
       "apk_repository_path": "insurance/Android-AI-Access-0.0.13-test.apk"
+    },
+    {
+      "id": "app-version-0.1.0",
+      "app_version": "0.1.0",
+      "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "placeholder-no-apk-or-source-snapshot",
+      "test_status": "historical-record-slot-preserved; original-source-evidence-not-yet-recovered",
+      "notes": "按用户决定撤销内部正式验证版属性，统一转为历史测试版。保留原软件版本编号与索引位置；当前仓库未找到可核验的 APK、源码快照及完整来源证据，不得将此占位记录视为已归档版本。"
+    },
+    {
+      "id": "app-version-0.2.0",
+      "app_version": "0.2.0",
+      "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "placeholder-no-apk-or-source-snapshot",
+      "test_status": "historical-record-slot-preserved; original-source-evidence-not-yet-recovered",
+      "notes": "按用户决定撤销内部正式验证版属性，统一转为历史测试版。保留原软件版本编号与索引位置；当前仓库未找到可核验的 APK、源码快照及完整来源证据，不得将此占位记录视为已归档版本。"
     }
   ],
   "global_rules": {
@@ -650,8 +670,8 @@
     "archive_gate_requires_apk_source_integrity_and_test_status": true,
     "apk_delivery_requires_version_branch_commit_launcher_match": true,
     "never_substitute_latest_or_default_branch_build": true,
-    "test_version_pattern": "0.0.x",
-    "official_version_pattern": "0.x.0",
+    "test_version_pattern": "0.0.x; preserve legacy test slots 0.1.0 and 0.2.0",
+    "official_version_pattern": "retired",
     "public_release_version_pattern": "x.0.0",
     "user_feedback_is_test_result": true,
     "do_not_infer_acceptance_from_observed_issue": true
@@ -993,22 +1013,37 @@
       "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
       "android_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
       "source_archive": "release/source-code/test-version/0.0.13/"
+    },
+    {
+      "app_version": "0.1.0",
+      "track": "test",
+      "label": "历史测试版（原正式验证编号槽）",
+      "status": "placeholder-no-apk-or-source-snapshot",
+      "note": "原正式验证属性已撤销；保留编号槽，来源资料待追溯。"
+    },
+    {
+      "app_version": "0.2.0",
+      "track": "test",
+      "label": "历史测试版（原正式验证编号槽）",
+      "status": "placeholder-no-apk-or-source-snapshot",
+      "note": "原正式验证属性已撤销；保留编号槽，来源资料待追溯。"
     }
   ],
   "version_tracks": {
     "test": {
-      "pattern": "0.0.x",
-      "purpose": "日常修复、构建和验证"
+      "pattern": "0.0.x plus preserved historical identifiers 0.1.0 and 0.2.0",
+      "purpose": "all internal development, testing, repair and validation; former formal slots are retained as test records"
     },
     "official": {
-      "pattern": "0.x.0",
-      "purpose": "内部验收稳定后确认的正式版本"
+      "status": "retired",
+      "pattern": null,
+      "purpose": "Internal formal-validation track discontinued by user decision; historical identifier slots 0.1.0 and 0.2.0 remain classified as test placeholders."
     },
     "public_release": {
-      "pattern": "x.0.0",
-      "purpose": "真正对外发行的版本"
+      "pattern": "vX.Y.Z",
+      "purpose": "Only actual public distribution"
     },
-    "historical_note": "Existing historical APKs retain their embedded 0.2.x versionName values; do not rename or rewrite historical binary identity. New test sequence uses 0.0.x."
+    "historical_note": "All internal versions are classified as test versions. New test sequence uses 0.0.x. Former internal formal-validation slots 0.1.0 and 0.2.0 are retained as historical test placeholders; do not invent APK/source archives. Existing historical APK binaries keep their embedded versionName values."
   },
   "unconfirmed_version_candidates": [],
   "archive_verification": {
@@ -1041,8 +1076,8 @@
     }
   },
   "versioning": {
-    "internal_test": "0.0.x",
-    "internal_formal_validation": "0.x.0",
+    "internal_test": "0.0.x; preserve legacy test slots 0.1.0 and 0.2.0 without renaming",
+    "internal_formal_validation": "retired; former slots 0.1.0 and 0.2.0 are now classified as historical test records",
     "external_public_release": "vX.Y.Z",
     "external_release_only_when": "actually distributed to end users",
     "mapping_required": [
@@ -1057,7 +1092,7 @@
       "source_snapshot_path",
       "release_date"
     ],
-    "historical_versions_policy": "Keep historical 0.2.1–0.2.10 identities and archive paths unchanged.",
+    "historical_versions_policy": "Keep all historical APK identities and paths unchanged. Preserve former formal-validation slots 0.1.0 and 0.2.0 as test placeholders; do not imply missing APK/source archives exist.",
     "sequence_change": {
       "status": "implemented-and-in-use",
       "historical_versions": "0.2.1–0.2.10 retain original identities and archive names",
@@ -1067,7 +1102,12 @@
         "0.0.13"
       ],
       "display_order": "historical 0.2.1–0.2.10 first, then test sequence 0.0.11–0.0.13",
-      "note": "Do not rename historical APKs or treat Buildkite build numbers as software versions."
-    }
+      "note": "All internal versions are now test versions. The new test sequence uses 0.0.x; former formal-validation slots 0.1.0 and 0.2.0 remain in the index and manifest as historical test placeholders."
+    },
+    "historical_formal_slots": [
+      "0.1.0",
+      "0.2.0"
+    ],
+    "former_formal_track_status": "retired"
   }
 }
