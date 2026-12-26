@@ -1418,17 +1418,8 @@ private fun configurationCataloguePanel() {
             else connectors.joinToString("；") { it.name + "：" + (if (it.enabled) "已启用" else "已停用") + " · " + it.toolCount + " 个工具" },
             enabledConnectors > 0
         ) { startActivity(Intent(this, MainActivity::class.java).putExtra("open_mcp_manager", true)) }
-        entries += ConfigCatalogEntry(
-            "AI 聊天与文件分析", if (providersReady) "可使用" else "等待模型接入",
-            "模型对话、文本/PDF/图片附件的本机解析与按次外发确认。", providersReady
-        ) {
-            if (providersReady) startActivity(Intent(this, AiChatActivity::class.java))
-            else startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true))
-        }
-        entries += ConfigCatalogEntry(
-            "多 AI 协作", if (providersReady) "可使用" else "等待模型接入",
-            "独立工作区支持多个模型分别分析并交叉审阅。", providersReady
-        ) { startActivity(Intent(this, CollaborationActivity::class.java)) }
+        // Chat and multi-model collaboration have dedicated lobby panels.
+        // Keep this catalogue limited to configuration and native capability entries.
         entries += ConfigCatalogEntry(
             "AI 操作权限", "独立管理",
             "管理本机 AI 与配对 Agent 的操作授权；不属于 Android 系统权限。", true
