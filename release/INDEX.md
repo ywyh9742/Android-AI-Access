@@ -24,7 +24,7 @@
 | **0.2.5** | [唯一 APK](../insurance/Android-AI-Access-0.2.5-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.5-test.sha256) | [源码快照](source-code/test-version/0.2.5/README.md) | 已实测：原生界面逻辑有少量问题；AI 聊天面板观感差且功能不完整。 |
 | **0.2.6** | [唯一 APK](../insurance/Android-AI-Access-0.2.6-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.6-test.sha256)（归档来源 #444） | [源码快照](source-code/test-version/0.2.6/README.md) | 用户实测反馈来自 #428；记录 SHA 与 #444 唯一归档 APK 不同，未证明为同一二进制。问题：主开关过大、卡片背景越界、文字对比不足、聊天和屏幕功能有问题。 |
 | **0.2.7** | [唯一 APK](../insurance/Android-AI-Access-0.2.7-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.7-test.sha256) | [源码快照](source-code/test-version/0.2.7/README.md) | 已实测：配置混乱、屏幕识别不可用、入口闪退、聊天观感和主题对比有问题。 |
-| **0.2.8** | [唯一 APK](../insurance/Android-AI-Access-0.2.8-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.8-test.sha256) | [源码快照](source-code/test-version/0.2.8/README.md) | 已实测：屏幕检测授权成功后，随后退出授权面板；不推断为整个应用闪退。 |
+| **0.2.8** | [唯一 APK](../insurance/Android-AI-Access-0.2.8-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.8-test.sha256)（归档来源 #644） | [源码快照](source-code/test-version/0.2.8/README.md) | 历史实测来自 #639：屏幕检测授权成功后退出授权面板；#644 是唯一归档 APK，尚无独立设备验收。两次构建 Android tree 相同，不代表 APK 二进制相同。 |
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
 | **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
 
