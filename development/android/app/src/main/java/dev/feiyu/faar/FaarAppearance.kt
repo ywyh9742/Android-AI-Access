@@ -23,9 +23,12 @@ data class FaarPalette(
 data class FaarInteractionSpec(
     val rippleAlpha: Int,
     val maskRadiusDp: Int,
-    val pressedScale: Float,
+    val pressedScaleX: Float,
+    val pressedScaleY: Float,
+    val pressedTranslationXDp: Float,
     val pressedTranslationYDp: Float,
     val pressedTranslationZDp: Float,
+    val pressedAlpha: Float,
     val durationMs: Long
 )
 
@@ -366,15 +369,15 @@ object FaarAppearance {
      * clay compression and OLED edge-light.
      */
     fun interactionSpec(style: FaarStyle): FaarInteractionSpec = when (style.family) {
-        "instrument" -> FaarInteractionSpec(22, 10, 0.994f, 0f, 1.5f, 95L)
-        "paper" -> FaarInteractionSpec(18, 4, 1.0f, 1.2f, 0f, 170L)
-        "terminal" -> FaarInteractionSpec(76, 2, 1.012f, 0f, 2.5f, 55L)
-        "glass" -> FaarInteractionSpec(48, 22, 1.018f, -1f, 4f, 190L)
-        "nature" -> FaarInteractionSpec(30, 18, 0.992f, -1.2f, 1f, 230L)
-        "retro" -> FaarInteractionSpec(92, 2, 1.0f, 2f, -2f, 48L)
-        "clay" -> FaarInteractionSpec(34, 26, 0.974f, 1f, -1f, 145L)
-        "oled" -> FaarInteractionSpec(54, 6, 1.004f, 0f, 1f, 115L)
-        else -> FaarInteractionSpec(28, radiusDpFallback(style), 0.995f, 0f, 1f, 100L)
+        "instrument" -> FaarInteractionSpec(22, 10, 0.996f, 0.996f, 0f, 0f, 1.5f, 1f, 95L)
+        "paper" -> FaarInteractionSpec(18, 4, 1.0f, 0.994f, 0f, 1.4f, 0f, 0.94f, 180L)
+        "terminal" -> FaarInteractionSpec(76, 2, 1.012f, 0.99f, 1f, 0f, 2.5f, 0.88f, 55L)
+        "glass" -> FaarInteractionSpec(48, 22, 1.018f, 1.018f, 0f, -1f, 4f, 1f, 190L)
+        "nature" -> FaarInteractionSpec(30, 18, 0.995f, 0.985f, 0f, -1.2f, 1f, 0.98f, 230L)
+        "retro" -> FaarInteractionSpec(92, 2, 1.0f, 1.0f, 1.5f, 2f, -2f, 1f, 48L)
+        "clay" -> FaarInteractionSpec(34, 26, 1.018f, 0.962f, 0f, 1f, -1f, 1f, 145L)
+        "oled" -> FaarInteractionSpec(54, 6, 1.004f, 1.004f, 0f, 0f, 1f, 0.96f, 115L)
+        else -> FaarInteractionSpec(28, radiusDpFallback(style), 0.995f, 0.995f, 0f, 0f, 1f, 1f, 100L)
     }
 
     private fun radiusDpFallback(style: FaarStyle): Int = style.radiusDp
@@ -394,9 +397,11 @@ object FaarAppearance {
             }
             val pressed = AnimatorSet().apply {
                 playTogether(
-                    ObjectAnimator.ofFloat(view, View.SCALE_X, spec.pressedScale),
-                    ObjectAnimator.ofFloat(view, View.SCALE_Y, spec.pressedScale),
+                    ObjectAnimator.ofFloat(view, View.SCALE_X, spec.pressedScaleX),
+                    ObjectAnimator.ofFloat(view, View.SCALE_Y, spec.pressedScaleY),
+                    ObjectAnimator.ofFloat(view, View.TRANSLATION_X, spec.pressedTranslationXDp * density),
                     ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, spec.pressedTranslationYDp * density),
+                    ObjectAnimator.ofFloat(view, View.ALPHA, spec.pressedAlpha),
                     ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, spec.pressedTranslationZDp * density)
                 )
                 duration = spec.durationMs
@@ -406,7 +411,9 @@ object FaarAppearance {
                 playTogether(
                     ObjectAnimator.ofFloat(view, View.SCALE_X, 1f),
                     ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f),
+                    ObjectAnimator.ofFloat(view, View.TRANSLATION_X, 0f),
                     ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 0f),
+                    ObjectAnimator.ofFloat(view, View.ALPHA, 1f),
                     ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, 0f)
                 )
                 duration = (spec.durationMs * 1.35f).toLong()
