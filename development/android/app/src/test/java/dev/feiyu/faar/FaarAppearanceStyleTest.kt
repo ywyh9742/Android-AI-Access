@@ -426,4 +426,38 @@ class FaarAppearanceStyleTest {
             )
         }
     }
+
+    @Test fun everyThemeHasItsOwnInteractionChoreography() {
+        val specs = FaarAppearance.styles.map { FaarAppearance.interactionSpec(it) }
+        assertEquals("all eight interaction signatures must differ", 8, specs.toSet().size)
+        assertTrue(specs.all { it.rippleAlpha in 0..255 })
+        assertTrue(specs.all { it.maskRadiusDp >= 0 })
+        assertTrue(specs.all { it.pressedScale in 0.95f..1.03f })
+        assertTrue(specs.all { it.durationMs in 40L..250L })
+    }
+
+    @Test fun eachThemeInstallsItsOwnMotionAndShapeBoundRipple() {
+        val context = RuntimeEnvironment.getApplication()
+        FaarAppearance.styles.forEach { style ->
+            context.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
+                .edit().putString("ui_style", style.id).commit()
+            val view = android.widget.LinearLayout(context).apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 20f
+                    setColor(android.graphics.Color.WHITE)
+                }
+                isClickable = true
+            }
+            FaarAppearance.applyInteractiveFeedback(view, 20, style.accent)
+            if (android.os.Build.VERSION.SDK_INT >= 21) {
+                assertTrue("${style.id} must install press motion", view.stateListAnimator != null)
+            }
+            if (android.os.Build.VERSION.SDK_INT >= 23) {
+                assertTrue(
+                    "${style.id} must install a shape-bound ripple",
+                    view.foreground is android.graphics.drawable.RippleDrawable
+                )
+            }
+        }
+    }
 }
