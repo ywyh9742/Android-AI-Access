@@ -62,8 +62,9 @@ fi
 cp "$tmp/app-debug.apk" "$APK"
 printf '%s  %s\n' "$actual" "$(basename "$APK")" > "$SIDE"
 
-python3 - <<'PY'
-import json, re, pathlib
+ACTUAL_SHA="$actual" python3 - <<'PY'
+import json, re, pathlib, os
+actual=os.environ["ACTUAL_SHA"]
 root=pathlib.Path(".")
 p=root/"release/manifest.json"
 m=json.loads(p.read_text(encoding="utf-8"))
