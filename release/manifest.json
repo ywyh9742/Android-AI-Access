@@ -68,8 +68,8 @@
       "classification": "test",
       "promotion_status": "not-promoted",
       "archive_status": "apk-and-source-snapshot-in-repository",
-      "test_status": "buildkite-1497-passed; user-test-record-exists; summary-relink-pending",
-      "notes": "Buildkite #1497 ARM64 全流程通过；唯一 APK 已按精确 Artifact ID 下载，SHA-256 与同构建 SHA256SUMS 一致，并独立核验 versionName=0.0.12、versionCode=7。APK 与 sidecar 已进入本仓库 insurance/；源码快照 tree SHA 与来源一致。CI 结果不代表模拟器或实机测试。",
+      "test_status": "buildkite-1497-passed; archive-recovery-1595-passed; user-test-record-exists; summary-relink-pending; apk-metadata-not-independently-verified",
+      "notes": "Buildkite #1497 ARM64 全流程通过；Buildkite #1595 从精确 Artifact ID 恢复唯一 APK，SHA-256 与同构建 SHA256SUMS 一致后提交至本仓库 insurance/。#1595 恢复流程未独立读取 APK 内 versionName/versionCode；源码配置中的版本字段不等同于二进制独立核验。源码快照 tree SHA 与来源一致。CI 结果不代表模拟器或实机测试。",
       "source": {
         "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
         "version_name_from_source": "0.0.12",
@@ -81,10 +81,15 @@
         "buildkite_job_id": "01a2ae30-716e-4d8e-8908-621ee6d94b24",
         "apk_artifact_id": "01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1",
         "apk_artifact_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
-        "apk_size_display": "64.6 MB",
+        "apk_size_display": "67,708,544 bytes",
         "apk_sha256_from_buildkite": "4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0",
         "apk_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/1497/jobs/01a2ae30-716e-4d8e-8908-621ee6d94b24/artifacts/01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1",
-        "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1497"
+        "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1497",
+        "apk_size_bytes": 67708544,
+        "archive_recovery_build_number": 1595,
+        "archive_recovery_build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1595",
+        "archive_recovery_commit": "eb0ab58ece517123e3680c335d8c27fb4d11e5e2",
+        "apk_metadata_independently_verified": false
       },
       "source_snapshot_path": "release/source-code/test-version/0.0.12/",
       "repository_archive_status": "apk-and-source-snapshot-verified-in-main",
