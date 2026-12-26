@@ -11,14 +11,14 @@ Requirements:
 From the repository root, run:
 
 ```sh
-./development/android/ci/run-local-validation.sh
+./experiments/android/ci/run-local-validation.sh
 ```
 
 The runner executes the Python bridge unit tests, Android JVM unit tests, Android instrumentation-test compilation, Android Lint, and debug APK assembly. JVM tests use Robolectric 4.18.1; this is the version already validated by the retained 0.0.12 ARM64 build, whereas the mainline's older 4.14.1 produced native-runtime initialization failures on the ARM64 runner.
 
 Expected APK:
 
-`development/android/app/build/outputs/apk/debug/app-debug.apk`
+`experiments/android/app/build/outputs/apk/debug/app-debug.apk`
 
 The first invocation may download the pinned Gradle 8.11.1 distribution and verifies its published SHA-256 before use.
 
