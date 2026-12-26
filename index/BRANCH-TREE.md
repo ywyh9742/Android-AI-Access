@@ -1,17 +1,14 @@
 # Git 分支树与清理状态
 
-> 盘点日期：2026-12-26；共核对 28 条远端分支（含 `main` 与 `trunk`）。此图按分支用途分组，不代表 Git commit 的父子关系。比较数据以盘点基点 `28c7173e09e2922a9c94dde3017ac354a3767643` 对比 `trunk` 得出；文档整理提交只会让旧分支的 behind 数增加，不改变其独有提交判断。
+> 盘点日期：2026-12-27；共核对 28 条远端分支（含 `main` 与 `trunk`）。此图按分支用途分组，不代表 Git commit 的父子关系。各历史分支的独有提交数沿用 2026-12-26 的比较基点 `28c7173e09e2922a9c94dde3017ac354a3767643`；它们是历史盘点数据，不应当作当前实时 ahead/behind 数。
 
 ## 当前工作主线
 
-```text
-trunk  [唯一活动开发主线]
-main   [GitHub 默认分支别名；整理完成后与 trunk 指向同一提交]
-```
-
-- 只在 `trunk` 开发。
-- `main` 当前仍是 GitHub 默认分支，必须保持与 `trunk` 同步；切换默认分支到 `trunk` 后才可删除。
-- 原始旧主干已单独保存在 `archive/mainline-pre-unification-2026-12-26`。
+- `trunk`：唯一活动开发主线。
+- `main`：GitHub 默认分支，当前仍保留为默认分支 ref。
+- 本次文档整理只提交到 `trunk`，未执行任何分支操作。因此当前 `main` 指向 `f501543c832ff726b6d9594e0b779c18c7dc3f1f`，`trunk` 在本次文档整理后指向更新提交；两者目前并非同一提交。
+- 未经用户明确要求，不得创建、删除、重命名、切换或移动任何分支。不得自行切换 GitHub 默认分支，也不得为了同步而擅自移动 `main`。
+- 原始旧主干保存在 `archive/mainline-pre-unification-2026-12-26`。
 
 ## 历史与来源分支
 
@@ -61,19 +58,21 @@ integration/
 └── integration/repository-cleanup-2026-12-26      [清理候选：已并入 trunk，无独有提交]
 ```
 
-## 清理结论
+## 清理盘点（非操作授权）
 
-| 分支 | 当前判断 | 原因 |
+| 分支 | 盘点判断 | 原因 |
 |---|---|---|
-| `main` | 待默认分支切换后删除 | 仅作默认分支别名，与 `trunk` 同步 |
-| `integration/repository-cleanup-2026-12-26` | 可删除 | 已并入 `trunk`，无独有提交 |
-| `fixes/build-015-gradient-drawable-startup-crash` | 可删除 | 相对 `trunk` 无独有提交 |
-| `test/0.0.13-ui-hierarchy-gradient` | 可删除 | 相对 `trunk` 无独有提交 |
-| `test/0.0.14-interactive-theme-refresh` | 可删除 | 与冻结分支 `freeze/0.0.14-2026-12-26` 指向同一 commit |
-| 其他历史分支 | 暂时保留 | 含独有提交或有明确来源追溯价值 |
+| `integration/repository-cleanup-2026-12-26` | 候选 | 已并入 trunk；历史盘点无独有提交 |
+| `fixes/build-015-gradient-drawable-startup-crash` | 候选 | 历史盘点相对 trunk 无独有提交 |
+| `test/0.0.13-ui-hierarchy-gradient` | 候选 | 历史盘点相对 trunk 无独有提交 |
+| `test/0.0.14-interactive-theme-refresh` | 重复候选 | 与冻结分支指向同一 commit |
+| 其他历史分支 | 暂保留 | 含独有提交或有明确来源追溯价值 |
 
-**重要：** 以上“可删除”只表示分支 ref 没有独有提交需要迁移，不表示其内容已经从历史提交、tag 或其他证据中抹除。删除前仍应确认没有打开的 PR、部署或外部自动化依赖。
+以上仅为历史比较结果，不构成删除授权。分支操作必须先得到用户明确要求；任何清理前还须复核当前 ref、PR、部署和自动化依赖。
 
-## 当前工具限制
+## 核验入口
 
-本次连接可以读取、比较和创建分支，也能移动分支 ref，但不提供 GitHub 默认分支设置和删除分支 ref 的操作。因此已完成分支盘点与安全候选识别，未伪称已删除分支。默认分支切换入口：[仓库设置](https://github.com/ywyh9742/Android-AI-Access/settings)；分支管理：[Branches](https://github.com/ywyh9742/Android-AI-Access/branches)。
+- [GitHub 分支列表](https://github.com/ywyh9742/Android-AI-Access/branches)
+- [仓库设置](https://github.com/ywyh9742/Android-AI-Access/settings)
+
+本页为人工盘点快照；执行分支操作前必须重新读取 GitHub 实际 refs，不能直接照抄本页旧提交数。
