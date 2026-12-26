@@ -28,7 +28,7 @@
       },
       "source_snapshot_path": "release/source-code/test-version/0.0.13/",
       "repository_archive_status": "apk-and-source-snapshot-verified-in-main",
-      "apk_archive_path": "insurance/Android-AI-Access-0.0.12-test.apk",
+      "apk_archive_path": "insurance/Android-AI-Access-0.0.13-test.apk",
       "sha256": "29db8f99824ff3ef44a02920d77f42fe024195a56e46b10e5ce8fb523e62f628",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.13-test.sha256",
       "files": [
