@@ -77,7 +77,7 @@
         "android_file_count": 133
       },
       "test_status": "buildkite-1363-passed; user-test-record-exists; historical-summary-not-linked",
-      "notes": "CI #1363 Passed：Android JVM 单测、androidTest 编译、Lint、Debug APK 组装。APK 与 SHA-256 sidecar 已提交至本仓库 main，并由恢复脚本按 Buildkite #1363 SHA256SUMS 校验。用户已确认该版本实测记录完整；当前版本索引尚未正确关联具体历史摘要，这是助手的关联工作未完成，不代表未实测或记录不存在。APK 内 versionName/versionCode 尚未从二进制独立读取。",
+      "notes": "CI #1363 Passed：Android JVM 单测、androidTest 编译、Lint、Debug APK 组装。APK 与 SHA-256 sidecar 已提交至本仓库 main，并由恢复脚本按 Buildkite #1363 SHA256SUMS 校验。用户实测反馈：总开关、聊天界面的 UI 优化很好，但整体逻辑性很差；用户确认该版本完整历史实测记录存在。APK 内 versionName/versionCode 尚未从二进制独立读取。",
       "source_snapshot_path": "release/source-code/test-version/0.0.11/",
       "source_snapshot_status": "committed-source-tree",
       "apk_repository_path": "insurance/Android-AI-Access-0.0.11-test.apk",
