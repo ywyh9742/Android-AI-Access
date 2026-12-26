@@ -6,8 +6,8 @@
 
 | 路径 | 用途 |
 |---|---|
-| `AI-START-HERE.md` | 唯一 AI 工作入口与强制维护规则 |
-| `README.md` | GitHub 首页项目说明与导航 |
+| `README.md` | 唯一 AI 工作入口与强制维护规则 |
+| `README.md` | 唯一项目与 AI 工作入口 |
 | `WORK-LOG.md` | 最近 20 条工作记录；更早记录迁入年度历史日志 |
 | `.gitignore` | Git 忽略规则 |
 | `wechat-pay.png` | 历史图片资源；当前用途尚未核实，暂不移动或删除 |
@@ -18,19 +18,19 @@
 |---|---|---|
 | `.github/` | GitHub 依赖更新配置；不保留已退役的 APK 恢复 workflow | `.github/dependabot.yml` |
 | `config/` | 仓库级 CI 与构建容器 | [README](../config/README.md)、`.buildkite/pipeline.yml`、`.buildkite/Dockerfile.android` |
-| `development/android/` | 唯一活动 Android Gradle 工程 | [README](../development/android/README.md)、[STRUCTURE](../development/android/STRUCTURE.md)、[BUILDING](../development/android/BUILDING.md) |
+| `experiments/android/` | 唯一活动 Android Gradle 工程 | [README](../experiments/android/README.md)、[STRUCTURE](../experiments/android/STRUCTURE.md)、[BUILDING](../experiments/android/BUILDING.md) |
 | `experiments/` | 研究资料与实验方案，不代表已实现功能 | [README](../experiments/README.md) |
 | `fixes/` | 缺陷调查、工程审计、修复和版本实测记录 | [README](../fixes/README.md) |
 | `index/` | 项目导航、架构、实现状态、维护指南和历史日志 | [README](README.md)、[快速查找](QUICK-FIND.md) |
 | `insurance/` | 唯一 APK 备份与 SHA-256 校验文件 | [README](../insurance/README.md) |
 | `release/` | 版本总表、manifest、编号规则、来源追溯和不可变源码快照 | [版本总表](../release/INDEX.md) |
-| `tools/` | 独立开发、分析、客户端和已退役恢复工具 | [README](../tools/README.md) |
+| `experiments/development-and-testing/` | 独立开发、分析、客户端和已退役恢复工具 | [README](../tools/README.md) |
 
 ## 核心文档
 
 | 路径 | 用途 |
 |---|---|
-| `AI-START-HERE.md` | 工作总入口、版本/归档/测试/安全规则 |
+| `README.md` | 工作总入口、版本/归档/测试/安全规则 |
 | `index/BRANCH-TREE.md` | 当前分支树、来源分组与清理候选 |
 | `index/FILE-CATALOG.md` | 本文件：完整文件目录 |
 | `index/QUICK-FIND.md` | 按任务快速定位资料 |
@@ -44,7 +44,7 @@
 
 ## Android 活动工程
 
-`development/android/` 是唯一活动 Android 工程，包含：
+`experiments/android/` 是唯一活动 Android 工程，包含：
 
 - 根 Gradle 配置、Gradle Wrapper 与依赖声明；
 - `app/src/main/`：Kotlin 应用源码、资源和清单；
@@ -53,7 +53,7 @@
 - `ci/`：模拟器和本地验证脚本；
 - `BUILDING.md`、`PROTOCOL.md`、`STRUCTURE.md`、`UI_ASSET_SOURCING.md`：构建、协议、结构和素材来源说明。
 
-历史版本源码只读保存在 `release/source-code/test-version/<版本>/development/android/`，不得在历史快照内直接修复。
+历史版本源码只读保存在 `release/source-code/test-version/<版本>/experiments/android/`，不得在历史快照内直接修复。
 
 ## 版本与 APK 归档
 
@@ -91,9 +91,9 @@ APK 的实际文件名、SHA-256、来源和状态以 `release/manifest.json` �
 
 ## 独立工具
 
-- `tools/android-analysis/androguard-mcp-bridge/`：Python APK/DEX 静态分析 MCP 服务，含 README、依赖、许可证和测试。
-- `tools/client-integrations/faar-local-client.mjs`：Node.js 本地客户端。
-- `tools/archive-recovery/`：已退役的历史 APK 恢复脚本，仅作追溯，禁止运行。
+- `experiments/development-and-testing/androguard-mcp-bridge/`：Python APK/DEX 静态分析 MCP 服务，含 README、依赖、许可证和测试。
+- `experiments/android/adapters/faar-local-client.mjs`：Node.js 本地客户端。
+- `insurance/archive-recovery/`：已退役的历史 APK 恢复脚本，仅作追溯，禁止运行。
 
 ## 已停用的自动化
 
