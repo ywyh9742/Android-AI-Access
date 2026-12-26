@@ -19,6 +19,7 @@ APK_PATH="development/android/app/build/outputs/apk/debug/app-debug.apk"
 SUMS_PATH="development/android/app/build/outputs/apk/debug/SHA256SUMS"
 AUTH=(-H "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}")
 
+echo "[recovery] Checking Buildkite #1497 metadata."
 build="$(curl --fail --silent --show-error "${AUTH[@]}" "$API")"
 [[ "$(jq -r .state <<<"$build")" == "passed" ]]
 [[ "$(jq -r .branch <<<"$build")" == "$EXPECTED_BRANCH" ]]
@@ -28,11 +29,14 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fetch_exact() {
   local id="$1" path="$2" out="$3" listing item detail url
+  echo "[recovery] Listing source artifacts for exact match: $id"
   listing="$(curl --fail --silent --show-error "${AUTH[@]}" "${API}/artifacts")"
   item="$(jq -cer --arg id "$id" --arg job "$JOB_ID" --arg path "$path"     '[.[] | select(.id==$id and .job_id==$job and .path==$path and .state=="finished")] |
      if length==1 then .[0] else error("Exact artifact listing match count is not one") end' <<<"$listing")"
+  echo "[recovery] Reading metadata for artifact: $id"
   detail="$(curl --fail --silent --show-error "${AUTH[@]}" "${API}/jobs/$JOB_ID/artifacts/$id")"
   url="$(jq -er --arg id "$id" --arg job "$JOB_ID" --arg path "$path"     'select(.id==$id and .job_id==$job and .path==$path and .state=="finished") | .download_url' <<<"$detail")"
+  echo "[recovery] Downloading exact artifact: $id"
   curl --fail --location --retry 3 --retry-all-errors --silent --show-error "${AUTH[@]}" "$url" -o "$out"
   test -s "$out"
 }
