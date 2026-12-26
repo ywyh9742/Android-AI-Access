@@ -403,4 +403,27 @@ class FaarAppearanceStyleTest {
         assertTrue("rounded surfaces must clip to their own outline", rounded.clipToOutline)
         assertTrue("square containers must retain default clipping behavior", !square.clipToOutline)
     }
+
+    @Test fun interactiveSurfacesReceiveShapeMatchedRippleFeedback() {
+        val context = RuntimeEnvironment.getApplication()
+        val view = android.widget.LinearLayout(context).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 18f
+                setColor(android.graphics.Color.WHITE)
+            }
+            isClickable = true
+        }
+        FaarAppearance.applyInteractiveFeedback(
+            view, 18, android.graphics.Color.rgb(49, 86, 224)
+        )
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            assertTrue("interactive rounded surface must clip to its outline", view.clipToOutline)
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 23) {
+            assertTrue(
+                "interactive rounded surface must receive a ripple foreground",
+                view.foreground is android.graphics.drawable.RippleDrawable
+            )
+        }
+    }
 }
