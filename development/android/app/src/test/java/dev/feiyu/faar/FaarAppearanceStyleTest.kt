@@ -495,6 +495,27 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun pressMotionPreservesDisabledAlphaAndAuthoredTransforms() {
+        val context = RuntimeEnvironment.getApplication()
+        val view = TextView(context).apply {
+            isClickable = true
+            alpha = 0.46f
+            scaleX = 0.97f
+            scaleY = 0.98f
+            translationX = 3f
+            translationY = 4f
+        }
+        FaarAppearance.applyInteractiveFeedback(view, 16, android.graphics.Color.BLUE)
+        assertEquals("disabled/intentional alpha must not be reset during installation",
+            0.46f, view.alpha, 0.001f)
+        assertEquals("authored horizontal scale must remain intact",
+            0.97f, view.scaleX, 0.001f)
+        assertEquals("authored vertical scale must remain intact",
+            0.98f, view.scaleY, 0.001f)
+        assertEquals("authored translation must remain intact",
+            3f, view.translationX, 0.001f)
+    }
+
     @Test fun existingCustomForegroundIsNotReplacedByThemeRipple() {
         if (android.os.Build.VERSION.SDK_INT < 23) return
         val context = RuntimeEnvironment.getApplication()
