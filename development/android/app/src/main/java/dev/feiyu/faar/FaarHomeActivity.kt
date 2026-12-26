@@ -85,7 +85,7 @@ class FaarHomeActivity : Activity() {
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue); clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;setPadding(dp(8),dp(5),dp(8),dp(5)) }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62)))
-  applyRoundedClipping(shell)
+  FaarAppearance.applyRoundedClipping(shell)
   setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
@@ -756,22 +756,6 @@ class FaarHomeActivity : Activity() {
  }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(13),dp(16),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(12),dp(15),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,9,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
- private fun applyRoundedClipping(view:android.view.View) {
-  // Apply clipping only to views whose own background defines a rounded outline.
-  // Unrounded layout containers keep their original shadow and overflow behavior.
-  val roundedBackground=view.background is android.graphics.drawable.GradientDrawable ||
-   view.background is android.graphics.drawable.RippleDrawable
-  if(Build.VERSION.SDK_INT>=21 && roundedBackground) {
-   view.clipToOutline=true
-   if(view is android.view.ViewGroup) {
-    view.clipChildren=true
-    view.clipToPadding=true
-   }
-  }
-  if(view is android.view.ViewGroup) {
-   for(index in 0 until view.childCount) applyRoundedClipping(view.getChildAt(index))
-  }
- }
  private fun applyInteractionFeedback(view:android.view.ViewGroup,radiusDp:Int) {
   if(Build.VERSION.SDK_INT>=21) {
    view.clipToOutline=true
