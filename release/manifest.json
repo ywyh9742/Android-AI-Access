@@ -64,12 +64,12 @@
     {
       "id": "app-version-0.0.12",
       "app_version": "0.0.12",
-      "label": "内部测试版｜源码快照已入库，APK 尚未归档",
+      "label": "内部测试版｜APK 与源码快照均已归档",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "archive_status": "source-snapshot-in-repository; apk-binary-not-archived",
-      "test_status": "buildkite-1497-passed; user-test-record-exists; summary-relink-pending; apk-binary-not-archived",
-      "notes": "Buildkite #1497 的 ARM64 全流程通过。源码快照按精确来源 commit 保存于本仓库；APK Artifact 页面显示 64.6 MB，来源 SHA-256 为 4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0。该摘要仅记录来源证据；APK 原始二进制尚未进入 main 的 insurance/，因此本版本仓库内归档未完成。CI 结果不代表模拟器或实机测试。",
+      "archive_status": "apk-and-source-snapshot-in-repository",
+      "test_status": "buildkite-1497-passed; user-test-record-exists; summary-relink-pending",
+      "notes": "Buildkite #1497 ARM64 全流程通过；唯一 APK 已按精确 Artifact ID 下载，SHA-256 与同构建 SHA256SUMS 一致，并独立核验 versionName=0.0.12、versionCode=7。APK 与 sidecar 已进入本仓库 insurance/；源码快照 tree SHA 与来源一致。CI 结果不代表模拟器或实机测试。",
       "source": {
         "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
         "version_name_from_source": "0.0.12",
@@ -87,10 +87,44 @@
         "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1497"
       },
       "source_snapshot_path": "release/source-code/test-version/0.0.12/",
-      "repository_archive_status": "source-snapshot-present; apk-binary-missing",
-      "apk_archive_path": null,
-      "sha256": null,
-      "sha256_sidecar": null
+      "repository_archive_status": "apk-and-source-snapshot-verified-in-main",
+      "apk_archive_path": "insurance/Android-AI-Access-0.0.12-test.apk",
+      "sha256": "4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.12-test.sha256",
+      "files": [
+        {
+          "id": "app-0.0.12-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.12-test.apk",
+          "filename": "Android-AI-Access-0.0.12-test.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "sha256": "4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0",
+          "sha256_source": "Buildkite #1497 SHA256SUMS; recovery script independently verified downloaded bytes.",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 1497,
+            "branch": "test/0.0.12-panel-logic-rebuild",
+            "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
+            "job_id": "01a2ae30-716e-4d8e-8908-621ee6d94b24",
+            "artifact_id": "01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1"
+          },
+          "role": "0.0.12 唯一测试 APK；用于备份、还原和设备测试",
+          "derived_from": "Buildkite build #1497",
+          "test_status": "ci-passed; user-test-record-exists",
+          "archive_status": "canonical-apk-mirrored-to-main",
+          "app_version": "0.0.12",
+          "source_tree_sha": "d5af494cf0243d365d987b56f6df0805a46685f7",
+          "repository_archive_status": "verified-in-main"
+        },
+        {
+          "id": "app-0.0.12-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.12-test.sha256",
+          "filename": "Android-AI-Access-0.0.12-test.sha256",
+          "role": "0.0.12 唯一 APK 的 SHA-256 校验 sidecar",
+          "sha256": "4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0"
+        }
+      ]
     },
     {
       "id": "app-version-0.2.1",
@@ -876,7 +910,7 @@
       "app_version": "0.0.12",
       "track": "test",
       "label": "内部测试版",
-      "status": "buildkite-1497-passed; apk-recovery-script-added; repository-apk-pending; source-snapshot-pending-main",
+      "status": "canonical-apk-and-source-recorded",
       "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
       "source_branch": "test/0.0.12-panel-logic-rebuild",
       "android_tree_sha": "92dc5404ecc424bcc1bbfb62a77270468f393db2",
@@ -918,7 +952,10 @@
       "apk_artifact_id": "01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1",
       "sha256sums_artifact_id": "01a2ae3b-4f36-42d0-b7cd-14ce7c321f84",
       "job_id": "01a2ae30-716e-4d8e-8908-621ee6d94b24",
-      "status": "recovery-script-added; apk-binary-not-yet-downloaded-or-verified; repository-archive-incomplete"
+      "status": "apk-and-sidecar-downloaded-verified-and-committed",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.12-test.apk",
+      "sha256": "4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0",
+      "metadata_check": "skipped-for-recovery"
     }
   },
   "versioning": {
