@@ -1,7 +1,5 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
 
-- **2026-12-26｜校正内部版本归档状态** — 对照 main Git tree、版本索引、机器清单与源码快照说明，确认 0.0.11 APK/SHA-256 与源码均已在仓库，修正其源码 README 中仍称 APK 待恢复的过期描述；补齐 manifest 中缺失的 0.0.12 条目，并将其状态明确为“源码快照已入库、APK 未归档”，同步版本总表、保险目录说明与源码导航。0.0.12 来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`，Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`（108 文件），Buildkite #1497 Passed；未将 CI Artifact 误记为仓库 APK。未删除任何历史 APK、源码、测试证据或构建记录；未运行 CI/构建。
-
 - **2026-12-26｜整理测试构建遗留** — 修正版本索引表格格式及 0.0.11/0.0.12 实测摘要口径；确认两版本的用户实测记录存在，未错误标记为“未测试”。核对 18 个远端分支：`archive/0.0.12-buildkite-recovery` 与 `fixes/build-015-gradient-drawable-startup-crash` 已完全落后于 main、无独有提交；两条 0.0.11 测试分支彼此分叉，各有 4 个独有提交，暂保留；两个 recovery 分支彼此分叉，暂保留；0.2.10 测试分支包含 0.2.9 分支的全部提交并多 13 个提交；0.2.11/0.2.12 仅保留为历史分支，不列为版本归档。停用已完成归档的 0.0.11、0.2.9/0.2.10 手动恢复 workflow；将批量恢复说明改为暂停状态（Buildkite #1550 曾遇 401），明确只剩 0.0.12 APK 待处理。未删除分支、APK、源码或测试证据；未触发 CI。相关整理提交：`011ebf81e5860de88cb605dce211af495c0158e4`。
 
 - **2026-12-26｜完成 0.0.12 APK 仓库归档** — 从 Buildkite #1497 精确 Artifact 恢复唯一 APK，核对 SHA-256 与 SHA256SUMS 一致，并验证 APK versionName=0.0.12、versionCode=7；确认源码快照 tree SHA 与来源一致。APK、sidecar、manifest、版本索引、保险目录说明及文件目录同步提交 main。
@@ -39,3 +37,5 @@
 - **2026-12-26｜核对 0.0.14 与 main 的分支差异** — 按仓库总入口要求核对当前 main，并比较分支。当前 0.0.14 开发分支相对 main 有 244 个独有提交，main 有 110 个本分支尚未包含的提交；Android UI 源文件及 Gradle 配置存在不同版本。确认本轮继续以 0.0.13 精确源码为开发基线，不整分支 merge/rebase；在 UI 完成后、CI 前逐项审查 main 的运行逻辑和构建配置，只选择性整合必要变更。同步 0.0.14 测试记录、版本索引、manifest。测试记录提交 07dbd17c2d038898534ce93fc0511e4723f98192，版本索引 7a297509d3418a6202e6f6a2978bf985f7e85b89，manifest f129827d54fb899b34876843a13635ccc8ef0e87。未运行测试/Lint/构建/设备验证，未触发 CI，无 APK。
 
 - **2026-12-26｜完成 0.0.14 CI 前代码与构建审查** — 重新核对 AI-START-HERE、系统地图、工程结构、BUILDING、版本规则和当前 main。检查八主题材质、交互动画、圆角裁切、页面遍历时序及 33 项主题测试源码；选择性吸收 main 的 Maven Central 镜像 fallback 与确定性能力计划超时测试。将 `:app:assembleDebugAndroidTest` 加入 Buildkite 与本地验证任务；同步 BUILDING、测试记录、版本索引、manifest。关键提交：能力计划测试 9e9fafaa835b830d4bda9c64b2a32aac879d2365，Maven 镜像 d4bd067e8456fbdf9bc3020aba43f03d59994d82，CI instrumentation 编译 38044dcf594ff4eed239663d5d3a2d75ee725fe2，manifest 109cb076f7aeabbda9cae2730ddf3a7360ea4de4，测试记录 9d890a4caa2ecc06c9644d6180ca37b136443ff6。静态审查完成；JVM、instrumentation 编译、Lint、APK 构建、模拟器/实机尚未执行。
+
+- **2026-12-26｜记录 0.0.14 首次 CI 结果** — 最终审查提交后 GitHub 状态显示 Buildkite #1828 Failed，链接 https://buildkite.com/ywyh9742/android-ai-access/builds/1828；当前连接无法读取 Buildkite 步骤日志，故失败阶段、JVM/Lint/AndroidTest/APK 阶段结果及 APK Artifact 是否上传均标记为待核实，不猜测具体失败原因。GitHub 同时报告 CircleCI Pipeline #2491 error，链接 https://app.circleci.com/pipelines/gh/ywyh9742/Android-AI-Access/2491。同步 0.0.14 测试记录、版本索引和 manifest；未重跑 CI，等待失败日志分析后再决定下一次构建。
