@@ -12,6 +12,7 @@
 
 - [AI 工作总入口与维护规则](AI-START-HERE.md)
 - [按任务快速查找](index/QUICK-FIND.md)
+- [Git 分支树与清理状态](index/BRANCH-TREE.md)
 - [版本总表、APK 与实测记录](release/INDEX.md)
 - [机器可读版本清单](release/manifest.json)
 - [源码快照导航](release/source-code/README.md)
