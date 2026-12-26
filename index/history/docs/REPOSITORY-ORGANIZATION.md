@@ -1,72 +1,46 @@
-# 仓库分支与配置规范
+# 仓库组织与分支规范
 
-> 本文件记录 Git 分支治理和配置管理规则。分支前缀不代表目录分类。当前目录结构以 GitHub `main` 的实际文件树为准。
+> 本文规定当前仓库的目录、分支和配置治理。目录归属以统一工作主线的实际 Git tree 为准；历史分支只作来源追溯，不作为第二套活动工程。
 
-## 当前目录分类
+## 目录职责
 
-| 目录 | 职责 | 当前内容边界 |
-|---|---|---|
-| `development/android/` | 完整 Android 应用开发工程 | Kotlin 源码、资源、Manifest、Gradle、应用测试、Android instrumentation tests、本地构建脚本和工程文档 |
-| `config/` | 仓库级构建与维护配置 | Buildkite、CI Dockerfile、Dependabot 参考副本、Git 忽略规则参考副本 |
-| `tools/` | 独立开发、分析和测试工具 | APK 静态分析 MCP 服务、Node.js 外部客户端及分类索引 |
-| `experiments/` | 技术研究、实验方案和探索性资料 | 原生能力总线研究、研究工具差异化 |
-| `fixes/` | 工程审计、可靠性问题和修复记录 | 按日期记录的审计及可靠性分析 |
-| `index/` | 项目入口、状态、架构和管理文档 | 当前导航、系统地图、实现状态、历史索引 |
-| `insurance/` | 重要原始产物及完整性证据 | 已归档 APK、机器校验清单、第三方声明 |
-| `release/` | 版本与构建追溯资料 | Buildkite 来源查询 JSON、构建清单、发布追溯说明；不把查询记录当作 APK 本体 |
-| `trash/` | 暂存保留区 | 不擅自清空，不推断其中内容可删除 |
-
-**分类边界：** Android 工程内部包含 Gradle、Manifest 等配置文件，但完整工程仍属于开发工程，不属于 `config/`。独立辅助工具即使服务于 Android，也不等于 Android App 源码。
-
-## 已完成的路径归类
-
-1. `tools/android-analysis/androguard-mcp-bridge/`：Python MCP APK 静态分析服务，含依赖、许可证和测试；本地验证脚本与 Buildkite 均已更新到新路径。
-2. `tools/client-integrations/faar-local-client.mjs`：Node.js 外部客户端，连接 Android App 的 loopback 视频/帧/命令接口；它不是 Android Gradle 源码，已从 Android 工程目录独立归类到客户端集成工具。
-
-## 分支命名
-
-以下前缀只用于 Git 工作分支：
-
-| 前缀 | 用途 |
+| 路径 | 用途 |
 |---|---|
-| `docs/` | 项目说明、架构和开发规范 |
-| `release/` | 发布维护和版本记录 |
-| `experiment/` | 新功能试验和技术验证 |
-| `fix/` | 缺陷、稳定性和兼容性修复 |
-| `config/` | 配置结构和构建配置调整 |
+| `development/android/` | 唯一活动 Android 工程 |
+| `config/` | 仓库级 CI、构建和维护配置 |
+| `tools/` | 独立分析、开发和客户端工具 |
+| `experiments/` | 研究与实验，不代表已实现 |
+| `fixes/` | 缺陷、修复和软件版本实测记录 |
+| `index/` | 项目导航、架构、状态和文件索引 |
+| `insurance/` | 每个保留软件版本的唯一 APK 与 SHA-256 |
+| `release/` | 版本清单、来源追溯和不可变源码快照 |
 
-## 固定规则
+## 分支治理
 
-1. `main` 是正式开发主线。
-2. 新任务原则上从 `main` 创建工作分支；存在依赖时记录依赖关系。
-3. 发布版本使用 Git Tag 标识；`release/` 目录不代替 Tag。
-4. 保留 Git 提交历史；未经用户明确同意，不删除分支、Tag、构建记录或历史证据。
-5. 分支清理前核对独有提交及其文件是否已整合。
-6. 配置修改必须记录用途、生效位置、影响范围和验证状态。
-7. 移动文件前核对依赖、引用、构建上下文和 CI 路径，并同步更新文档。
-8. 不把 Buildkite build number 当作应用版本号，也不把 APK 归档当作源码备份。
-9. 目录迁移不得改变工具行为；迁移后必须验证本地脚本、CI 调用和工具测试。
+- 仓库只维护一条活动开发主线；不得在 `main` 与版本分支上并行维护两套当前文档、索引或活动工程。
+- 功能开发和修复可使用短期分支；合并后关闭或按历史追溯需要保留，不把版本分支当作长期主线。
+- 历史版本分支、冻结分支仅用于恢复来源和核对差异，不直接作为当前开发入口。
+- 清理分支前必须核对独有提交、独有文件、APK、源码快照、测试记录和文档是否已进入统一主线。
+- 不因分支整合而覆盖历史 APK、源码快照、测试记录、tag 或原始提交证据。
+- 分支名称不是软件版本号；Buildkite/Bitrise 构建编号也不是软件版本号。
 
-## 当前重要配置位置
+## 版本与归档
 
-| 文件 | 用途 |
-|---|---|
-| `config/.buildkite/pipeline.yml` | Buildkite Android 构建、测试、Lint 和 APK Artifact 上传步骤 |
-| `config/.buildkite/Dockerfile.android` | CI 容器中的 JDK、Android SDK 和 Build Tools 环境 |
-| `.github/dependabot.yml` | GitHub 实际读取的 Dependabot 配置 |
-| `.gitignore` | Git 实际读取的忽略规则 |
-| `development/android/build.gradle.kts` | Android Gradle 插件和工程级构建配置 |
-| `development/android/gradle/wrapper/gradle-wrapper.properties` | Gradle Wrapper 版本和校验 |
-| `development/android/gradlew` | Android 工程构建入口 |
-| `development/android/app/build.gradle.kts` | Android 应用模块、SDK、依赖和测试配置 |
-| `development/android/app/src/main/AndroidManifest.xml` | Android 权限、组件和应用声明 |
+- 所有内部版本统一按测试版管理；新序列使用 `0.0.x`。
+- `0.1.0`、`0.2.0` 保留为历史测试编号槽，不再代表正式验证阶段。
+- 只有真实对外发行才使用 `vX.Y.Z`。
+- 每个软件版本只保留一个 APK；APK、SHA-256、源码快照和实测记录按软件版本关联，不按 CI 构建编号建档。
+- 归档只用于备份和还原，不自动创建 GitHub Release 或 Tag。
 
-应用内运行时设置、权限策略和 AI Provider 配置由 Android 工程中的 Kotlin 实现管理；详见 [配置总索引](CONFIGURATION-INDEX.md)。
+## 修改闭环
 
-## 变更与验证要求
+任何涉及文件、目录、版本、分支或归档的修改，必须在同一任务内完成：
+1. 更新实际文件或归档；
+2. 更新 `release/manifest.json` 与 `release/INDEX.md`（版本/归档相关时）；
+3. 更新 `release/source-code/README.md`、`insurance/README.md`（对应归档发生变化时）；
+4. 更新 `index/FILE-CATALOG.md`、`index/QUICK-FIND.md` 和受影响导航；
+5. 检查相对链接、路径、SHA-256、版本身份和状态一致性；
+6. 在根目录 `WORK-LOG.md` 记录改动与实际验证结果；
+7. 提交后重新读取文件和 Git tree，验证所有索引指向真实文件。
 
-- 先确认配置实际被哪个工具或工作流读取。
-- 修改 CI 时同时核对 YAML 路径、Dockerfile 路径、Docker build context 和工作目录。
-- 修改 Android 工程路径时，检查 Gradle、脚本、文档和外部 CI 配置。
-- 只有实际执行并通过的检查才标记为通过；未执行的构建必须标注为待验证。
-- 不以目录整理为由改动无关运行代码。
+不得把未执行的验证写成通过；CI、模拟器和实机结果分开记录。
