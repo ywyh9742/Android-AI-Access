@@ -161,6 +161,7 @@ class MainActivity:Activity() {
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   setContentView(scroll)
   FaarAppearance.applyRoundedClipping(window.decorView)
+            FaarAppearance.applyThemeInteractions(window.decorView)
   FaarAppearance.applyTextContrastWhenLaidOut(this,bg)
   scroll.setOnApplyWindowInsetsListener { view, insets ->
    val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -347,6 +348,7 @@ class MainActivity:Activity() {
   }
   setContentView(scroll)
   FaarAppearance.applyRoundedClipping(window.decorView)
+            FaarAppearance.applyThemeInteractions(window.decorView)
   FaarAppearance.applyTextContrastWhenLaidOut(this,bg)
   scroll.setOnApplyWindowInsetsListener { view, insets ->
    val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
