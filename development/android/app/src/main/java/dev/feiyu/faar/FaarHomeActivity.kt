@@ -85,8 +85,6 @@ class FaarHomeActivity : Activity() {
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue); clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;setPadding(dp(8),dp(5),dp(8),dp(5)) }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62)))
-  FaarAppearance.applyRoundedClipping(shell)
-  FaarAppearance.applyThemeInteractions(shell)
   setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
@@ -107,6 +105,9 @@ class FaarHomeActivity : Activity() {
   listOf("home" to "首页","device" to "运行","native" to "原生","ai" to "AI","plugins" to "连接","settings" to "设置").forEach { (key,title)->
    nav.addView(TextView(this).apply { text=title; gravity=Gravity.CENTER; textSize=11f; minHeight=dp(48); setPadding(dp(4),0,dp(4),0); setTextColor(if(page==key) blue else muted); setTypeface(typeface,if(page==key) Typeface.BOLD else Typeface.NORMAL); background=if(page==key) FaarAppearance.artSurface(this@FaarHomeActivity,if(darkAppearance) Color.rgb(43,53,75) else Color.rgb(229,235,250),12,blue) else null; isClickable=true; isFocusable=true; setOnClickListener{show(key)} },LinearLayout.LayoutParams(0,-1,1f).apply{setMargins(dp(2),0,dp(2),0)})
   }
+  // Run the shared passes after page content and navigation targets exist.
+  FaarAppearance.applyRoundedClipping(shell)
+  FaarAppearance.applyThemeInteractions(shell)
  }
  private fun overview() {
   // Guided setup: make the next useful action unmistakable.
