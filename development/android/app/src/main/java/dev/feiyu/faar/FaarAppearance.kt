@@ -349,6 +349,31 @@ object FaarAppearance {
         }
     }
 
+    /** Add a bounded, shape-matched Android ripple to an interactive surface. */
+    fun applyInteractiveFeedback(view: View, radiusDp: Int, accent: Int) {
+        if (Build.VERSION.SDK_INT >= 21 && view.background is GradientDrawable) {
+            view.clipToOutline = true
+            if (view is ViewGroup) {
+                view.clipChildren = true
+                view.clipToPadding = true
+            }
+        }
+        if (Build.VERSION.SDK_INT >= 23) {
+            val density = view.resources.displayMetrics.density
+            val mask = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = radiusDp.coerceAtLeast(0) * density
+                setColor(Color.WHITE)
+            }
+            val ripple = Color.argb(
+                34, Color.red(accent), Color.green(accent), Color.blue(accent)
+            )
+            view.foreground = android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(ripple), null, mask
+            )
+        }
+    }
+
     fun dialogContext(activity: Activity): Context {
         val palette = resolve(activity)
         val style = if (palette.isDark) R.style.Theme_FAAR_Dialog_Dark else R.style.Theme_FAAR_Dialog_Light
