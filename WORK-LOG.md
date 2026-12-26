@@ -1,4 +1,4 @@
-- **2026-12-25｜完成 0.0.11 UI 恢复测试版本仓库归档** — 按既有 Buildkite 历史 APK 恢复机制执行归档；恢复脚本从 #1363 的 SHA256SUMS 读取摘要并校验 APK，随后将唯一 APK 与 sidecar 提交至 main。归档提交：`c23615deb77e56b2cf212e0ad029a22d61ad7821`；APK SHA-256：`485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f`。同步更新 `release/INDEX.md`、`release/manifest.json` 与 `index/FILE-CATALOG.md`，将 APK/源码归档状态标记为已入库。来源分支 `test/0.0.11-screen-ui-recovery`，来源 commit `a5cf3ad09987a23d4690e7f206293e42f926c0b5`，Android tree SHA `2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`。CI #1363 Passed；APK 内 versionName/versionCode 未从二进制独立读取，设备实测未记录；未执行新构建或设备测试。
+- **2026-12-25｜完成 0.0.11 UI 恢复测试版本仓库归档** — 按既有 Buildkite 历史 APK 恢复机制执行归档；恢复脚本从 #1363 的 SHA256SUMS 读取摘要并校验 APK，随后将唯一 APK 与 sidecar 提交至 main。归档提交：`c23615deb77e56b2cf212e0ad029a22d61ad7821`；APK SHA-256：`485f579489ce40807dd99a01e180e62c0d7dec429567a50ea1cf581afa037e7f`。同步更新 `release/INDEX.md`、`release/manifest.json` 与 `index/FILE-CATALOG.md`，将 APK/源码归档状态标记为已入库。来源分支 `test/0.0.11-screen-ui-recovery`，来源 commit `a5cf3ad09987a23d4690e7f206293e42f926c0b5`，Android tree SHA `2c77c04ef60e4d23c0b000fb11c43b75a2feeef7`。CI #1363 Passed；APK 内 versionName/versionCode 未从二进制独立读取。用户已确认该版本历史实测记录完整；当时日志未关联具体摘要，不应表述为设备实测未记录。未执行新构建或设备测试。
 
 - **2026-12-25｜建立 0.0.12 设计继承基线** — 用户明确纠正面板结构参考为历史版本 `0.2.8`（不是 `0.0.8`），并要求把来源写入版本索引。更新 `release/INDEX.md`：记录 0.2.8 精确源码快照 commit/tree SHA 作为面板结构基线；记录 0.0.11 作为视觉与交互优化参考，重点保留首页总开关和 AI 聊天界面的优点，同时明确重做其面板逻辑、状态/权限边界与导航；明确 0.0.12 为新测试版本，历史版本不改名。已创建分支 `test/0.0.12-panel-logic-rebuild`（基于 main）；本次仅记录基线，尚未移植代码、修改 Android 运行实现或运行测试。
 
@@ -41,3 +41,5 @@
 - **2026-12-26｜记录 0.0.12 用户实机测试反馈** — 根据用户对 0012 的实际使用反馈，记录三项明确 UI 问题：板块嵌套重复、缺少渐变质感、背景超出圆角边框。测试记录位于 `fixes/0.0.12_TEST_RECORD.md`，设备信息按既有设备上下文记为 Redmi K80 / Android 16；不扩大为整包验收结论。同步更新 `release/INDEX.md`、`fixes/README.md` 与 `index/FILE-CATALOG.md`。本次仅维护测试证据和索引，未修改 Android 源码，未运行 CI/构建。
 
 - **2026-12-26｜归档 Android-AI-Access 0.0.13** — 从 Buildkite #1660 精确恢复 APK，按同构建 SHA256SUMS 校验，并独立核验 versionName=0.0.13、versionCode=8；从来源 commit 70fecf0b37822a2ef44085b6c5a272636eddec42 导出 Android tree 212d819daea81553dc91fa190ab116542966378d（108 文件），同步版本清单、索引、保险目录说明、源码导航和文件目录。CI Passed；实机测试未记录。本记录由单版本恢复任务写入。
+
+- **2026-12-26｜校正 0.0.11 实测状态表述** — 用户已确认 0.0.11 历史实测记录完整；将 manifest 与源码快照说明改为“实测记录存在、具体摘要尚待助手关联”，并修正旧日志中“设备实测未记录”的错误表述。未补造具体测试结论，未修改 APK/源码工程，未触发 CI。
