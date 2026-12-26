@@ -1,5 +1,3 @@
-- **2026-12-26｜修复归档 PR 的 Buildkite 命令展开错误** — 检查 PR #18 对应 Buildkite #1528 日志，确认失败发生在 Docker 构建启动前：YAML 中多重反斜杠被传入 shell，Buildx 将反斜杠误作构建上下文路径，报错 `unable to prepare context: path "\\" not found`；同时构建目标仍指定 linux/amd64，与该任务实际分配的 ARM64 agent 不一致。已将 `config/.buildkite/pipeline.yml` 的 Docker build/run 命令改为单行，移除续行转义，并将平台改为 `linux/arm64`。提交：`aa6381f1681532acda084eb66beb370bcef1c8d1`。尚未重跑 Buildkite；恢复脚本与 0.0.12 APK 归档状态未改变。
-
 - **2026-12-26｜接入 0.0.12（Buildkite #1497）精确 APK 恢复** — 从 main 创建独立归档分支 `archive/0.0.12-buildkite-recovery`，未合并 0.0.12 的大规模开发分支。恢复脚本新增 #1497 构建状态/分支/commit、精确 Artifact/Job ID、SHA256SUMS 与 APK 内 `versionName/versionCode` 校验；同步恢复说明、版本索引、manifest 与保险目录说明。未下载 APK、未触发 CI、未将 APK/源码快照写入 main；当前归档仍未完成。
 
 - **2026-12-26｜修正 ARM64 SDK 工具实际仍为 x86-64** — Buildkite #1535 证明上一轮判断错误：SDK Build Tools 36.0.0 内的 `aapt2` 同样是 x86-64，强制路径仍报 `Syntax error: newline unexpected`；9 项 Python bridge 测试通过，Android 资源处理失败，未生成 APK Artifact。核对上游 AOSP 派生的 `Commit451/android-arm-build-tools` `platform-tools-36.0.0` 发布资产，改为下载 `aapt2`、`aidl`、`zipalign`、`split-select` 四个 Linux ARM64 二进制，逐个固定 SHA-256，并在 Docker 构建阶段用 `readelf` 校验 AArch64、执行 `aapt2 version`。同步更新 `config/.buildkite/Dockerfile.android` 与 `development/android/BUILDING.md`；未触发下一次 CI，待检查提交后单次验证。0.0.12 APK 归档状态不变。
@@ -38,3 +36,5 @@
 
 
 - **2026-12-26｜开发 Android-AI-Access 0.0.14 主题与运行总开关修复** — 基于 0.0.13 来源 commit `70fecf0b37822a2ef44085b6c5a272636eddec42` 创建分支 `test/0.0.14-interactive-theme-refresh`。恢复 0.0.11 横向运行总开关及对应服务启停/授权撤销逻辑；瑞士极简主题卡片改为纯色，其余七种主题加强渐变层次；移除圆角渐变下方矩形 ColorDrawable 底层，避免其绘制到圆角外；Gradle 版本更新为 0.0.14 / versionCode 9，并增加主题与圆角底层回归测试。记录 0.0.13 用户实测反馈，新增 0.0.13/0.0.14 测试记录及索引。设计参考 Figma Glassmorphism 与 LogRocket Neumorphism。代码提交：`1bf4015987630169021d11eff5fea44d9e289bc8`。JVM 测试、Lint、APK 构建、模拟器/实机验证均未执行；未触发 CI。
+
+- **2026-12-26｜继续完善 0.0.14 UI 与运行状态可靠性** — 对照 0.0.11 原始首页总开关实现，保留既有偏好键、服务启动入口和授权撤销边界；为异步启动增加代次保护，避免快速切换时旧任务覆盖新状态，启动失败时回滚总开关并撤销配对自动化/语音/高权限授权。为首页整页动态视图递归启用圆角背景自身的 Outline 裁切，且只对带圆角背景的容器启用裁切，不改变普通布局容器阴影；增加八主题明暗模式圆角 Outline 回归测试。同步 0.0.14 测试记录、版本索引、manifest 与文件目录。源码提交：`297d04b3622133d6d0216d073baddf0a9cf9eea2`；manifest 提交：`3d44bc4af679dd63f7db90e1d9f851d7259c3519`。JVM 测试、Lint、APK 构建、模拟器/实机均未执行；未触发 CI，尚无 APK。
