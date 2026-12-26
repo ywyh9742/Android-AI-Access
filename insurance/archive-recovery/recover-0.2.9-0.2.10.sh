@@ -4,7 +4,7 @@ set +x
 
 : "${BUILDKITE_API_TOKEN:?Repository secret BUILDKITE_API_TOKEN is required (Buildkite read_artifacts scope)}"
 API="https://api.buildkite.com/v2/organizations/ywyh9742/pipelines/android-ai-access/builds"
-ARTIFACT_PATH="experiments/android/app/build/outputs/apk/debug/app-debug.apk"
+ARTIFACT_PATH="development/android/app/build/outputs/apk/debug/app-debug.apk"
 
 download_and_verify() {
   local build="$1" expected="$2" version="$3"

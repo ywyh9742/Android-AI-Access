@@ -1,6 +1,6 @@
 # 源码版本归档
 
-本目录只保存按软件版本组织的不可变源码快照。当前开发源码位于 `experiments/android/`；历史快照只用于还原和追溯，禁止直接修改。版本规则见 [VERSIONING.md](../VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
+本目录只保存按软件版本组织的不可变源码快照。当前开发源码位于 `development/android/`；历史快照只用于还原和追溯，禁止直接修改。版本规则见 [VERSIONING.md](../VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
 
 ## 已归档快照
 

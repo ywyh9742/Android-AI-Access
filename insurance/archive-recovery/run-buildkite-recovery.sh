@@ -9,7 +9,7 @@ set +x
 
 API="https://api.buildkite.com/v2"
 ARTIFACTS_API="${API}/organizations/ywyh9742/pipelines/android-ai-access/builds"
-ARTIFACT_PATH="experiments/android/app/build/outputs/apk/debug/app-debug.apk"
+ARTIFACT_PATH="development/android/app/build/outputs/apk/debug/app-debug.apk"
 mkdir -p insurance
 FILES=()
 
@@ -73,8 +73,8 @@ download_buildkite 776 "cbd0071aa6b78d9a7676227954ea08c88ad5cb76a36430f84add0acd
 # Obtain its expected SHA-256 from the same build's archived SHA256SUMS artifact,
 # then download the exact debug APK artifact and verify it before committing.
 build="1363"
-apk_path="experiments/android/app/build/outputs/apk/debug/app-debug.apk"
-sum_path="experiments/android/app/build/outputs/apk/debug/SHA256SUMS"
+apk_path="development/android/app/build/outputs/apk/debug/app-debug.apk"
+sum_path="development/android/app/build/outputs/apk/debug/SHA256SUMS"
 metadata="$(curl --fail --silent --show-error \
   --header "Authorization: Bearer ${ARTIFACTS_READ_TOKEN}" \
   "${ARTIFACTS_API}/${build}/artifacts?path=${sum_path//\//%2F}")"
