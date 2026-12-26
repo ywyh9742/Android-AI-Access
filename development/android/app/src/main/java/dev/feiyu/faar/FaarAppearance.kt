@@ -282,11 +282,34 @@ object FaarAppearance {
                 (Color.blue(a) * (1f - t) + Color.blue(b) * t).toInt()
             )
         }
+        // Every material family now has a restrained multi-stop surface gradient.
+        // The stops stay close to the base fill so text contrast and theme identity remain intact.
         val colors = when (family) {
+            "instrument" -> intArrayOf(
+                blend(fill, accent, if (dark) 0.24f else 0.12f),
+                blend(fill, Color.WHITE, if (dark) 0.045f else 0.14f),
+                fill
+            )
+            "paper" -> intArrayOf(
+                blend(fill, accent, if (dark) 0.08f else 0.045f),
+                blend(fill, Color.WHITE, if (dark) 0.06f else 0.12f),
+                fill
+            )
+            "terminal" -> intArrayOf(
+                blend(fill, accent, if (dark) 0.18f else 0.10f),
+                blend(fill, Color.BLACK, if (dark) 0.16f else 0.035f),
+                fill
+            )
             "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.10f else 0.30f), blend(fill, accent, if (dark) 0.12f else 0.07f), fill)
             "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.10f else 0.07f), fill)
+            "retro" -> intArrayOf(blend(fill, accent, if (dark) 0.20f else 0.10f), fill)
             "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.07f else 0.20f), blend(fill, accent, if (dark) 0.08f else 0.06f))
-            else -> intArrayOf(fill)
+            "oled" -> intArrayOf(
+                blend(fill, Color.WHITE, if (dark) 0.07f else 0.15f),
+                blend(fill, accent, if (dark) 0.10f else 0.06f),
+                fill
+            )
+            else -> intArrayOf(blend(fill, accent, if (dark) 0.12f else 0.06f), fill)
         }
         val orientation = when (family) {
             "glass", "clay" -> GradientDrawable.Orientation.TL_BR
