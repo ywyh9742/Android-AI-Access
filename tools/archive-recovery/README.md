@@ -1,23 +1,25 @@
-# Historical APK recovery
+# APK 归档恢复工具状态
 
-This recovery job mirrors the retained historical test APKs into the Git tree of this repository. Buildkite and old Release URLs are source locations only; after the job succeeds, the repository's `insurance/` directory is the single retrieval location.
+> **本工具目录已退役。当前没有待执行的 APK 批量恢复任务。不要运行本目录中的历史脚本。**
 
-## Run
+## 当前归档状态
 
-Start the `android-ai-access` Buildkite pipeline on branch `main` with:
+- 历史测试版 `0.2.1–0.2.10`：唯一 APK 与 SHA-256 sidecar 均已进入仓库；0.2.1 的 APK 内部版本身份仍待独立核验。
+- 新测试版 `0.0.11–0.0.13`：唯一 APK、SHA-256 sidecar 和对应源码快照均已进入仓库。
+- `0.0.14`：尚无已确认可安装的 APK；Bitrise Build #2 跳过签名，用户下载包安装时出现解析错误。它不是待恢复的历史归档包。
+- `0.1.0`、`0.2.0`：历史测试编号占位，无 APK/源码，不执行恢复。
 
-```text
-RECOVER_HISTORICAL_APKS=1
-```
+## 历史脚本
 
-The job uses the existing Buildkite secrets `ARTIFACTS_READ_TOKEN` and `ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN`. It does not create credentials or change token scopes.
+- `run-buildkite-recovery.sh`：旧批量恢复脚本，已停用，禁止执行。
+- `recover-0.2.9-0.2.10.sh`：历史单次恢复脚本，目标版本已归档，禁止重复执行。
+- `.github/workflows/archive-0.0.11.yml` 与 `archive-recovery.yml`：历史 workflow，已停用。
 
-## Scope and verification
+这些脚本仅保留作历史操作追溯，不构成当前工作流程。不得重新触发批量恢复、重复下载或为同一软件版本生成第二份 APK。
 
-- Downloads the historical candidate for 0.2.1, Buildkite artifact for 0.2.2, and retained GitHub Release assets for 0.2.3–0.2.8 through the GitHub Release Asset API.
-- Re-checks recorded SHA-256 values for 0.2.2–0.2.8; verifies the 0.2.1 candidate's recorded Git blob SHA-1 and byte size, then calculates its SHA-256.
-- Confirms the already archived 0.2.9 and 0.2.10 APKs against their repository sidecars.
-- Writes one APK and one SHA-256 sidecar per software version under `insurance/`, then commits them to `main`.
-- Stops on any missing asset, checksum mismatch, unexpected pipeline/branch, or missing secret. It never substitutes a different build.
+## 当前权威入口
 
-0.2.1 remains labelled as a historical candidate until the APK's internal version metadata is independently read. The archive script does not change test outcomes or promote any version.
+- 软件版本、APK、SHA-256 与实测状态：[版本总表](../../release/INDEX.md)
+- 机器可读清单：[manifest.json](../../release/manifest.json)
+- APK 文件与校验：[保险归档说明](../../insurance/README.md)
+- 对应源码快照：[源码归档导航](../../release/source-code/README.md)
