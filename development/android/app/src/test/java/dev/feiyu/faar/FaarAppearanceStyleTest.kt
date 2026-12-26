@@ -311,4 +311,26 @@ class FaarAppearanceStyleTest {
         }
         bitmap.recycle()
     }
+
+    @Test fun everyThemeSurfaceUsesGradientStopsAndKeepsRoundedCorners() {
+        val context = RuntimeEnvironment.getApplication()
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val fill = FaarAppearance.surfaceFor(style, dark)
+                val drawable = FaarAppearance.artSurface(
+                    context, style, fill, style.radiusDp,
+                    FaarAppearance.accentFor(style, dark, fill), dark
+                )
+                assertTrue("${style.id} must expose a clipped gradient surface in dark=$dark",
+                    drawable is android.graphics.drawable.LayerDrawable)
+                val layers = drawable as android.graphics.drawable.LayerDrawable
+                assertTrue("${style.id} must contain a foreground material layer", layers.numberOfLayers >= 2)
+                val foreground = layers.getDrawable(layers.numberOfLayers - 1) as? android.graphics.drawable.GradientDrawable
+                assertTrue("${style.id} must retain a rounded gradient foreground in dark=$dark",
+                    foreground != null && foreground.cornerRadius > 0f)
+                assertTrue("${style.id} must contain more than one gradient stop in dark=$dark",
+                    foreground?.colors?.size ?: 0 >= 2)
+            }
+        }
+    }
 }
