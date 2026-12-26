@@ -41,14 +41,14 @@
           "repository_target_path": "insurance/Android-AI-Access-0.2.1-test.apk",
           "repository_archive_status": "candidate-in-main; binary-version-identity-pending",
           "source_path": "https://raw.githubusercontent.com/ywyh9742/APK-Test-Warning/06fdfacca69b537311e00656f6bc5797ca7c5296/apks/build-014-app-debug.apk",
-          "sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a",
+          "sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a9",
           "sha256_sidecar": "insurance/Android-AI-Access-0.2.1-test.sha256"
         }
       ],
       "source_snapshot_path": "release/source-code/test-version/0.2.1/",
       "repository_archive_status": "verified-in-main",
       "repository_apk_path": "insurance/Android-AI-Access-0.2.1-test.apk",
-      "sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a",
+      "sha256": "af972e504b7da8f35d6f7cb914c7c0f9fdaf993f3932909a455599ceafa186a9",
       "sha256_sidecar": "insurance/Android-AI-Access-0.2.1-test.sha256"
     },
     {
