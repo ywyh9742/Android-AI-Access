@@ -349,7 +349,7 @@ class FaarAppearanceStyleTest {
         bitmap.recycle()
     }
 
-    @Test fun everyThemeSurfaceUsesGradientStopsAndKeepsRoundedCorners() {
+    @Test fun everyThemeSurfaceKeepsItsOwnRoundedDrawableAndMaterialStops() {
         val context = RuntimeEnvironment.getApplication()
         FaarAppearance.styles.forEach { style ->
             listOf(false, true).forEach { dark ->
@@ -357,14 +357,15 @@ class FaarAppearanceStyleTest {
                 val drawable = FaarAppearance.artSurface(
                     context, style, fill, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, fill), dark
-                )
-                assertTrue("${style.id} must expose a clipped gradient surface in dark=$dark",
-                    drawable is android.graphics.drawable.LayerDrawable)
-                val layers = drawable as android.graphics.drawable.LayerDrawable
-                assertTrue("${style.id} must contain a foreground material layer", layers.numberOfLayers >= 2)
-                val foreground = layers.getDrawable(layers.numberOfLayers - 1) as? android.graphics.drawable.GradientDrawable
-                assertTrue("${style.id} must retain a rounded gradient foreground in dark=$dark",
-                    foreground != null && foreground.cornerRadius > 0f)
+                ) as? android.graphics.drawable.GradientDrawable
+                assertTrue("${style.id} must expose its rounded drawable directly in dark=$dark",
+                    drawable != null && drawable.cornerRadius > 0f)
+                val stops = drawable!!.colors
+                if (style.id == "swiss") {
+                    assertTrue("Swiss minimal remains solid", stops == null || stops.size <= 1)
+                } else {
+                    assertTrue("${style.id} must keep its material gradient", stops != null && stops.size >= 2)
+                }
             }
         }
     }
@@ -461,6 +462,49 @@ class FaarAppearanceStyleTest {
                 )
             }
         }
+    }
+
+    @Test fun themeInteractionPassDoesNotReplaceExistingStateAnimators() {
+        val context = RuntimeEnvironment.getApplication()
+        val root = android.widget.LinearLayout(context)
+        val target = TextView(context).apply {
+            isClickable = true
+            if (android.os.Build.VERSION.SDK_INT >= 21) {
+                stateListAnimator = android.animation.StateListAnimator()
+            }
+        }
+        val original = if (android.os.Build.VERSION.SDK_INT >= 21) target.stateListAnimator else null
+        root.addView(target)
+        FaarAppearance.applyThemeInteractions(root)
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            assertTrue("existing state animator must remain intact", target.stateListAnimator === original)
+        }
+    }
+
+    @Test fun nestedClickableTargetsDoNotReceiveCompoundedPressMotion() {
+        val context = RuntimeEnvironment.getApplication()
+        val root = android.widget.LinearLayout(context)
+        val card = android.widget.LinearLayout(context).apply { isClickable = true }
+        val action = TextView(context).apply { isClickable = true }
+        card.addView(action)
+        root.addView(card)
+        FaarAppearance.applyThemeInteractions(root)
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            assertTrue("nested card should not receive a second press animation", card.stateListAnimator == null)
+            assertTrue("innermost action should receive the theme animation", action.stateListAnimator != null)
+        }
+    }
+
+    @Test fun existingCustomForegroundIsNotReplacedByThemeRipple() {
+        if (android.os.Build.VERSION.SDK_INT < 23) return
+        val context = RuntimeEnvironment.getApplication()
+        val view = TextView(context).apply {
+            isClickable = true
+            foreground = ColorDrawable(android.graphics.Color.RED)
+        }
+        val original = view.foreground
+        FaarAppearance.applyInteractiveFeedback(view, 16, android.graphics.Color.BLUE)
+        assertTrue("custom foreground must be preserved", view.foreground === original)
     }
 
     @Test fun themeInteractionPassCoversUnstyledTargetsButLeavesNativeInputsAlone() {
