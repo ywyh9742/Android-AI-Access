@@ -160,3 +160,9 @@
 - **2026-12-26｜规避 Maven Central 对 ARM64 CI 的临时限流** — Buildkite #1543 已通过 ARM64 Docker 构建、9 项 Python bridge 测试及 Android Kotlin 编译，但在 `:app:testDebugUnitTest` 解析 Robolectric `nativeruntime-dist-compat:1.0.20` 时，Maven Central 返回 HTTP 429；测试运行、Lint 与 APK 组装均未开始，未产生 Artifact。确认这是依赖仓库限流，不是 Robolectric 4.18.1 或应用测试失败。调整 `development/android/settings.gradle.kts`：Android 依赖优先从 Google Maven Central mirror 解析，保留 `google()` 与 `mavenCentral()` 后备；插件仓库不变。同步 `development/android/BUILDING.md` 与本日志。未跳过测试、未改应用代码/版本号；本次提交后由 PR 自动触发单次验证，等待结果。0.0.12 APK 归档状态不变。\n
 
 - **2026-12-26｜修正计划引擎未知执行结果测试的超时设置** — Buildkite #1544 的 114 项 JVM 单测中仅 `unknownSideEffectOutcomeStopsUnrelatedPlanBranches` 失败：预期 `FAILED`、实际 `PARTIAL`。报告与执行流程表明，原测试 20ms step budget 被审批工作线程启动/审批等待消耗，操作尚未派发，因此其他分支继续执行；这不是计划引擎在未知副作用后的阻断逻辑失效。调整测试为预先生成针对同一调用的审批凭证，并将执行超时设为 1,000ms、适配器延迟设为 1,500ms，确保测试真正覆盖“操作已派发但结果未知”的路径。仅修改测试，不改运行逻辑；尚未重跑 CI，等待 PR 自动验证。
+
+- **2026-12-26｜整理测试构建遗留** — 修正版本索引表格格式及 0.0.11/0.0.12 实测摘要口径；确认两版本的用户实测记录存在，未错误标记为“未测试”。核对 18 个远端分支：`archive/0.0.12-buildkite-recovery` 与 `fixes/build-015-gradient-drawable-startup-crash` 已完全落后于 main、无独有提交；两条 0.0.11 测试分支彼此分叉，各有 4 个独有提交，暂保留；两个 recovery 分支彼此分叉，暂保留；0.2.10 测试分支包含 0.2.9 分支的全部提交并多 13 个提交；0.2.11/0.2.12 仅保留为历史分支，不列为版本归档。停用已完成归档的 0.0.11、0.2.9/0.2.10 手动恢复 workflow；将批量恢复说明改为暂停状态（Buildkite #1550 曾遇 401），明确只剩 0.0.12 APK 待处理。未删除分支、APK、源码或测试证据；未触发 CI。相关整理提交：待回写。
+
+- **2026-12-26｜修正计划引擎未知执行结果测试的超时设置** — Buildkite #1544 的 114 项 JVM 单测中仅 `unknownSideEffectOutcomeStopsUnrelatedPlanBranches` 失败：预期 `FAILED`、实际 `PARTIAL`。报告与执行流程表明，原测试 20ms step budget 被审批工作线程启动/审批等待消耗，操作尚未派发，因此其他分支继续执行；这不是计划引擎在未知副作用后的阻断逻辑失效。调整测试为预先生成针对同一调用的审批凭证，并将执行超时设为 1,000ms、适配器延迟设为 1,500ms，确保测试真正覆盖“操作已派发但结果未知”的路径。仅修改测试，不改运行逻辑；尚未重跑 CI，等待 PR 自动验证。
+
+- **2026-12-26｜按新旧版本体系重排版本总表** — 将内部测试版本 0.0.11、0.0.12 放在历史编号 0.2.1–0.2.10 之前，与机器清单的版本顺序一致；仅调整索引展示顺序，不改版本身份、APK、源码或测试结果。未运行 CI。
