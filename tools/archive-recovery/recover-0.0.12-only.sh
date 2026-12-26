@@ -92,23 +92,51 @@ fi
 echo "[recovery] APK SHA-256: $actual"
 [[ "$actual" == "$EXPECTED_SHA" ]] || { echo "APK SHA-256 mismatch; expected $EXPECTED_SHA, got $actual." >&2; exit 1; }
 
-# Prefer apkanalyzer; fall back to aapt on lean ARM64 agents.
+# Verify package metadata with explicit diagnostics; prefer apkanalyzer, then aapt.
 analyzer="${ANDROID_HOME:-/opt/android-sdk}/cmdline-tools/latest/bin/apkanalyzer"
 if [[ ! -x "$analyzer" ]]; then analyzer="$(command -v apkanalyzer || true)"; fi
+version_name=""
+version_code=""
 if [[ -n "$analyzer" && -x "$analyzer" ]]; then
-  version_name="$("$analyzer" manifest version-name "$tmp/app-debug.apk")"
-  version_code="$("$analyzer" manifest version-code "$tmp/app-debug.apk")"
-else
+  echo "[recovery] Reading APK metadata with apkanalyzer: $analyzer"
+  if version_name="$("$analyzer" manifest version-name "$tmp/app-debug.apk" 2>"$tmp/apkanalyzer-name.err")"; then
+    :
+  else
+    rc=$?
+    echo "apkanalyzer version-name failed (exit $rc): $(cat "$tmp/apkanalyzer-name.err")" >&2
+    version_name=""
+  fi
+  if [[ -n "$version_name" ]]; then
+    if version_code="$("$analyzer" manifest version-code "$tmp/app-debug.apk" 2>"$tmp/apkanalyzer-code.err")"; then
+      :
+    else
+      rc=$?
+      echo "apkanalyzer version-code failed (exit $rc): $(cat "$tmp/apkanalyzer-code.err")" >&2
+      version_code=""
+    fi
+  fi
+fi
+if [[ -z "$version_name" || -z "$version_code" ]]; then
   aapt_root="${ANDROID_HOME:-/opt/android-sdk}/build-tools"
   aapt="$(find "$aapt_root" -type f -name aapt -perm -111 2>/dev/null | sort -V | tail -n1)"
   if [[ -z "$aapt" ]]; then aapt="$(command -v aapt || true)"; fi
-  [[ -n "$aapt" && -x "$aapt" ]] || { echo "Neither apkanalyzer nor aapt is available; refusing archive." >&2; exit 1; }
-  badging="$("$aapt" dump badging "$tmp/app-debug.apk")"
-  version_name="$(sed -n "s/^package:.*versionName=\x27\([^\x27]*\)\x27.*/\1/p" <<<"$badging" | head -n1)"
-  version_code="$(sed -n "s/^package:.*versionCode=\x27\([^\x27]*\)\x27.*/\1/p" <<<"$badging" | head -n1)"
+  [[ -n "$aapt" && -x "$aapt" ]] || { echo "Neither usable apkanalyzer nor aapt is available; refusing archive." >&2; exit 1; }
+  echo "[recovery] Reading APK metadata with aapt: $aapt"
+  if badging="$("$aapt" dump badging "$tmp/app-debug.apk" 2>"$tmp/aapt.err")"; then
+    :
+  else
+    rc=$?
+    echo "aapt dump badging failed (exit $rc): $(cat "$tmp/aapt.err")" >&2
+    exit 1
+  fi
+  package_line="$(grep -m1 '^package:' <<<"$badging" || true)"
+  echo "[recovery] APK package metadata: ${package_line:-<missing package line>}"
+  version_name="$(sed -n "s/^package:.*versionName='\\([^']*\\)'.*/\\1/p" <<<"$package_line")"
+  version_code="$(sed -n "s/^package:.*versionCode='\\([^']*\\)'.*/\\1/p" <<<"$package_line")"
 fi
-[[ "$version_name" == "0.0.12" ]] || { echo "APK versionName mismatch: $version_name" >&2; exit 1; }
-[[ "$version_code" == "7" ]] || { echo "APK versionCode mismatch: $version_code" >&2; exit 1; }
+echo "[recovery] APK versionName: ${version_name:-<empty>}; versionCode: ${version_code:-<empty>}"
+[[ "$version_name" == "0.0.12" ]] || { echo "APK versionName mismatch: expected 0.0.12, got ${version_name:-<empty>}." >&2; exit 1; }
+[[ "$version_code" == "7" ]] || { echo "APK versionCode mismatch: expected 7, got ${version_code:-<empty>}." >&2; exit 1; }
 
 git fetch --no-tags origin main
 git checkout -B main origin/main
