@@ -368,4 +368,22 @@ class FaarAppearanceStyleTest {
             }
         }
     }
+
+    @Test fun everyThemeSurfaceExposesItsRoundedOutline() {
+        val context = RuntimeEnvironment.getApplication()
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val drawable = FaarAppearance.artSurface(
+                    context, style, FaarAppearance.surfaceFor(style, dark),
+                    style.radiusDp, FaarAppearance.accentFor(style, dark), dark
+                ) as android.graphics.drawable.GradientDrawable
+                val outline = android.graphics.Outline()
+                drawable.getOutline(outline)
+                assertTrue("${style.id} must expose a non-empty rounded outline in dark=$dark",
+                    !outline.isEmpty)
+                assertTrue("${style.id} must retain a positive corner radius in dark=$dark",
+                    outline.radius > 0f)
+            }
+        }
+    }
 }
