@@ -28,6 +28,8 @@
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 用户实测反馈：总开关、聊天界面的 UI 优化很好，但整体逻辑性很差；用户确认完整历史记录存在。CI #1363 Passed；APK 与源码均已归档。 |
 | **0.0.12**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md) | 实机反馈：板块嵌套重复、缺少渐变质感、背景超出圆角边框；详见[0.0.12 实机测试记录](../fixes/0.0.12_TEST_RECORD.md)。CI：Buildkite [#1497 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)、[#1595 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1595)，APK SHA-256 与来源 SHA256SUMS 一致并已入库。CI 与实机反馈分别记录。 |
 | **0.0.13**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.13/README.md) | Buildkite #1660 CI Passed；APK 内 versionName=0.0.13、versionCode=8 与 SHA-256 已独立核验；实机测试状态单独记录。 |
+| **0.1.0**（历史测试版编号槽） | 尚无可核验 APK 归档 | 尚无可核验源码归档 | 原内部正式验证编号槽已撤销正式属性，按测试版管理；保留编号与历史位置，来源资料待追溯。 |
+| **0.2.0**（历史测试版编号槽） | 尚无可核验 APK 归档 | 尚无可核验源码归档 | 原内部正式验证编号槽已撤销正式属性，按测试版管理；保留编号与历史位置，来源资料待追溯。 |
 
 ## 0.0.12 设计继承基线与版本状态
 
@@ -56,15 +58,15 @@
 
 ## 版本分类
 
-- **内部测试版：** `0.0.x`，仅用于内部开发、测试和修复。
-- **内部正式验证版：** `0.x.0`，用于内部完整验证与发行候选确认，不对外显示为发行号。
+- **测试版：** 当前所有内部版本均按测试版管理；新测试序列使用 `0.0.x`。
+- **历史测试编号槽：** `0.1.0`、`0.2.0` 原为内部正式验证编号，现已撤销正式属性并转为测试版；编号和索引位置保留，归档缺项如实标注。
 - **实际发行版：** 仅真正对外发行时分配 `vX.Y.Z`，例如 `v1.0.0`、`v1.0.1`、`v1.1.0`；按语义版本规则递增。
 - 测试版本与外部发行版本分别记录，并在 manifest 中建立映射；未实际发行不得预占外部编号。
 - 历史 APK `0.2.1–0.2.10` 保留原始身份，不追溯改名。
 
 ## 外部发行映射
 
-目前尚无已确认的对外发行版本。未来每次实际发行时，在版本总表与 [manifest.json](manifest.json) 中记录外部 `vX.Y.Z`、对应内部正式验证版本、精确源码 commit/tree、APK 内 `versionName/versionCode`、SHA-256 和仓库内归档路径。内部测试包不得标注外部 `v` 版本号。
+目前尚无已确认的对外发行版本。未来每次实际发行时，在版本总表与 [manifest.json](manifest.json) 中记录外部 `vX.Y.Z`、对应已完成验证的内部测试版本、精确源码 commit/tree、APK 内 `versionName/versionCode`、SHA-256 和仓库内归档路径。内部测试包不得标注外部 `v` 版本号。
 
 ## 归档边界（强制：必须在本仓库内）
 
