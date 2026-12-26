@@ -15,7 +15,7 @@
 
 | 软件版本 | APK 归档 | 源码归档 | 用户实测摘要 |
 |---|---|---|---|
-| **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；用户已确认实测记录完整；助手尚未正确关联原始摘要，不能据此写成未实测。 |
+| **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 用户实测反馈：总开关、聊天界面的 UI 优化很好，但整体逻辑性很差；用户确认完整历史记录存在。CI #1363 Passed；APK 与源码均已归档。 |
 | **0.0.12**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md) | 实机反馈：板块嵌套重复、缺少渐变质感、背景超出圆角边框；详见[0.0.12 实机测试记录](../fixes/0.0.12_TEST_RECORD.md)。CI：Buildkite [#1497 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)、[#1595 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1595)，APK SHA-256 与来源 SHA256SUMS 一致并已入库。CI 与实机反馈分别记录。 |
 | **0.2.1**（历史候选） | [候选 APK](../insurance/Android-AI-Access-0.2.1-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.1-test.sha256) | [源码快照](source-code/test-version/0.2.1/README.md) | 已实测；历史模拟器在法律页启动阶段崩溃。APK 内部版本身份待核验。 |
 | **0.2.2** | [唯一 APK](../insurance/Android-AI-Access-0.2.2-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.2-test.sha256) | [源码快照](source-code/test-version/0.2.2/README.md) | 已实测：可打开、未观察闪退；应用名称、圆角贴图、屏幕识别及面板布局存在问题。 |
