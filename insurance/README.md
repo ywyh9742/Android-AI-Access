@@ -22,10 +22,11 @@
 
 ## 校验
 
-在仓库根目录运行：
+先进入保险目录，再校验对应 sidecar：
 
 ```sh
-sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
+cd insurance
+sha256sum -c Android-AI-Access-<版本>-test.sha256
 ```
 
-如 sidecar 使用相对路径格式，请在仓库根目录执行；校验失败时不要安装或覆盖原有备份。
+sidecar 内记录的是 APK 文件名（相对 insurance/ 目录），因此必须在该目录执行；校验失败时不要安装或覆盖原有备份。
