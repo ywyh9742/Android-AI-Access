@@ -465,7 +465,7 @@
 - `release/source-code/test-version/0.2.2/` 至 `0.2.6/` — 0.2.2–0.2.6 精确 Android 源码快照，分别对应来源 commit；每个目录包含 README、完整 `development/android/` Git tree。
 - `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
 - `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
-- `tools/archive-recovery/README.md` — 历史 APK 全量镜像说明；Buildkite 执行后将 0.2.1–0.2.8 APK 与 SHA-256 校验文件写入本仓库 `insurance/`。
+- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态；0.0.11、0.2.1–0.2.10 已归档，仅 0.0.12 APK 待恢复，当前因 Buildkite API 401 暂停。
 
 
 ### release/source-code/test-version/0.0.11
@@ -473,14 +473,9 @@
 - `release/source-code/test-version/0.0.11/README.md` — 0.0.11 内部测试版本源码快照说明，记录精确来源分支、commit 与 Android tree SHA。
 - `release/source-code/test-version/0.0.11/development/android/` — 完整 Android Gradle 工程源码快照（133 项路径），对应 UI 恢复分支 CI #1363。
 
-### 0.0.11 归档追溯
+### 0.0.11 与 0.0.12 归档追溯
 
-- `insurance/Android-AI-Access-0.0.11-test.apk` — 目标唯一 APK 路径；Buildkite #1363 Artifact 尚未写入 Git 文件树，当前未归档完成。
-- `insurance/Android-AI-Access-0.0.11-test.sha256` — APK 原始字节取回并校验后生成；尚未创建。
-- `release/source-code/test-version/0.0.11/README.md` — 已入库源码快照与来源说明。
-
-
-### 2026-12-26｜0.0.12 APK 恢复入口
-
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 新增 Buildkite #1497 的精确 APK 与 SHA256SUMS 恢复/身份核验流程。
-- `tools/archive-recovery/README.md` — 更新 0.0.12 恢复范围与运行说明。
+- `insurance/Android-AI-Access-0.0.11-test.apk`、对应 `.sha256` — Buildkite #1363 的唯一 APK 与 SHA-256 sidecar，均已进入 main；APK 67,561,064 bytes。源码快照位于 `release/source-code/test-version/0.0.11/`。
+- `release/source-code/test-version/0.0.12/README.md` 与 `development/android/` — Buildkite #1497 精确来源源码快照，108 个文件，tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`。
+- `insurance/Android-AI-Access-0.0.12-test.apk` — 尚未进入 main；Buildkite #1550 恢复尝试因 API 401 失败。唯一恢复目标仍为 #1497 对应 APK，不得用其他构建替代。
+- `tools/archive-recovery/run-buildkite-recovery.sh` — 保留 #1497 的精确 Artifact/Job、SHA256SUMS、APK versionName/versionCode 与源码 tree 校验；脚本还含历史批量恢复步骤，当前整体暂停，禁止直接运行。
