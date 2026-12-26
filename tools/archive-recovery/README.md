@@ -1,17 +1,26 @@
-# 历史 APK 恢复工具（维护状态：暂停）
+# 历史 APK 恢复工具
 
-> **当前不可直接运行。** 该工具最初用于批量补齐历史 APK；目前 0.0.11 与 0.2.1–0.2.10 的 APK 已在仓库，唯一尚缺的是 0.0.12 APK。Buildkite #1550 曾因 API 返回 401 Unauthorized 在下载阶段失败，未恢复 APK。修复并验证 Buildkite 读取凭据前，不要手动触发批量恢复流程。
+> 本目录保存历史恢复脚本及其维护边界。它不是日常构建入口；任何恢复都必须先按软件版本核对来源、目标文件和 SHA-256。
 
-## 当前真实状态
+## 当前状态
 
-- 已归档：0.0.11、0.2.1–0.2.10 的唯一 APK 与 SHA-256 sidecar。
-- 部分归档：0.0.12 的 108 文件源码快照已在仓库；APK 二进制仍未进入 `insurance/`。
-- 旧恢复流程覆盖了大量已归档版本，不能再按原 README 的“批量恢复”范围执行。
-- 旧的 0.0.11 单独 workflow 引用了不存在的 `archive-0.0.11-build-1363.sh`，已标记停用。
-- 0.2.9/0.2.10 单独 workflow 对应的 APK 已存在于 `insurance/`，已标记停用。
+- `0.0.11` 与 `0.2.1–0.2.10` 的唯一 APK、SHA-256 sidecar 已在仓库 `insurance/`。
+- `0.0.12` 的源码快照已在仓库；唯一 APK 已由 Buildkite [#1595](https://buildkite.com/ywyh9742/android-ai-access/builds/1595) 恢复并提交到 main。
+- `0.0.12` APK SHA-256：`4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`；恢复过程验证 APK 字节与来源 #1497 的 SHA256SUMS 一致。
+- #1595 未独立读取 APK 内 `versionName/versionCode`；不要把源码 Gradle 配置当成二进制身份核验。
+- 当前没有待执行的历史 APK 恢复任务。
 
-## 后续恢复边界
+## 脚本边界
 
-只允许针对 0.0.12 这一软件版本做单版本恢复；先修复并验证只读 Buildkite Artifact 认证，再校验来源 commit、Artifact/Job、APK 内 versionName/versionCode、SHA-256。不得重复归档其他版本，不得按 Buildkite build number 建立独立档案，不得创建 GitHub Release。
+- `run-buildkite-recovery.sh`：历史批量恢复脚本，**禁止执行**。它可能重复处理已经归档的版本。
+- `recover-0.2.9-0.2.10.sh`：对应历史版本已归档，仅保留追溯，不再执行。
+- 0.0.12 单版本恢复脚本曾在临时恢复分支执行；它不属于 main 的常规工具入口，任务已完成，不要重复触发。
 
-脚本保留为历史维护材料；本 README 不提供可直接执行的批量触发命令。
+## 后续如需恢复新版本
+
+1. 先读 [总入口规则](../../AI-START-HERE.md) 和 [版本溯源规范](../../release/TRACEABILITY.md)。
+2. 只针对一个明确的软件版本工作；先确认来源 commit、Android tree、Buildkite Job/Artifact。
+3. 下载后先校验来源 SHA256SUMS，再核对 APK 内版本身份；未知项明确标注。
+4. 每个软件版本只归档一个 APK 和 sidecar，不按 Buildkite 编号建立档案。
+5. 同步 [版本总表](../../release/INDEX.md)、[机器清单](../../release/manifest.json)、[保险目录说明](../../insurance/README.md)、[完整文件目录](../../index/FILE-CATALOG.md) 和 [工作日志](../../WORK-LOG.md)。
+6. 不创建 GitHub Release/Tag；不把 Buildkite Artifact 或外部链接当作仓库内归档。
