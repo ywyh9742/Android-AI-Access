@@ -172,3 +172,5 @@
 - **2026-12-26｜消除 0.0.12 归档说明冲突** — 复核版本索引发现旧待办段仍称源码快照只在测试分支，与 main 中已存在的 108 文件快照矛盾；现改为准确状态：源码快照已入库、APK 二进制未入库。版本总表按 0.0.11、0.0.12 顺序排列；未改变 APK、源码或历史测试证据，未运行 CI。
 
 - **2026-12-26｜校正内部版本归档状态** — 对照 main Git tree、版本索引、机器清单与源码快照说明，确认 0.0.11 APK/SHA-256 与源码均已在仓库，修正其源码 README 中仍称 APK 待恢复的过期描述；补齐 manifest 中缺失的 0.0.12 条目，并将其状态明确为“源码快照已入库、APK 未归档”，同步版本总表、保险目录说明与源码导航。0.0.12 来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`，Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`（108 文件），Buildkite #1497 Passed；未将 CI Artifact 误记为仓库 APK。未删除任何历史 APK、源码、测试证据或构建记录；未运行 CI/构建。
+
+- **2026-12-26｜记录 0.0.14 首次 CI 结果** — 最终审查提交后 GitHub 状态显示 Buildkite #1828 Failed，链接 https://buildkite.com/ywyh9742/android-ai-access/builds/1828；当前连接无法读取 Buildkite 步骤日志，故失败阶段、JVM/Lint/AndroidTest/APK 阶段结果及 APK Artifact 是否上传均标记为待核实，不猜测具体失败原因。GitHub 同时报告 CircleCI Pipeline #2491 error，链接 https://app.circleci.com/pipelines/gh/ywyh9742/Android-AI-Access/2491。同步 0.0.14 测试记录、版本索引和 manifest；未重跑 CI，等待失败日志分析后再决定下一次构建。
