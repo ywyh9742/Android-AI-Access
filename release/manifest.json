@@ -643,12 +643,12 @@
       "archive_status": "development-in-progress-no-apk-or-source-snapshot",
       "source": {
         "source_branch": "test/0.0.14-interactive-theme-refresh",
-        "source_commit": "297d04b3622133d6d0216d073baddf0a9cf9eea2",
+        "source_commit": "113752bba8b4def24ff101afcfb11172abfb3ac4",
         "version_name_from_source": "0.0.14",
         "version_code_from_source": 9
       },
       "test_status": "not-run",
-      "notes": "基于 0.0.13 来源源码。恢复 0.0.11 横向长条运行总开关；对异步启动增加代次保护，避免快速开关竞态，启动失败自动回滚并撤销内部授权。瑞士极简主题采用纯色表面；其余七种主题加强渐变材质层次；首页递归应用圆角轮廓裁切；增加八主题明暗模式圆角 Outline 回归测试。JVM 测试、Lint、APK 构建和设备测试均尚未执行。"
+      "notes": "基于 0.0.13 来源源码。恢复 0.0.11 横向长条运行总开关；对异步启动增加代次保护，避免快速开关竞态，启动失败自动回滚并撤销内部授权。瑞士极简主题采用纯色表面；其余七种主题加强渐变材质层次；将圆角轮廓裁切统一为共享工具，并应用于首页工作区、AI 主界面/聊天及协议页面；增加八主题明暗模式圆角 Outline 与共享裁切行为回归测试。JVM 测试、Lint、APK 构建和设备测试均尚未执行。"
     }
   ],
   "global_rules": {
