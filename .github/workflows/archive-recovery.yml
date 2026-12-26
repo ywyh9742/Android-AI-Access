@@ -1,4 +1,4 @@
-name: Recover historical test APKs
+name: '[DEPRECATED] 0.2.9 and 0.2.10 already archived'
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   recover:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

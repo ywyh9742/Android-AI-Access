@@ -1,4 +1,4 @@
-name: Archive 0.0.11 APK from Buildkite #1363
+name: '[DEPRECATED] 0.0.11 APK already archived'
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ permissions:
 
 jobs:
   archive:
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

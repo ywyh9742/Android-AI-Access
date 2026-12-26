@@ -48,6 +48,8 @@
 ### .github
 
 - `.github/dependabot.yml` — GitHub Dependabot 实际生效配置，管理依赖更新。
+- `.github/workflows/archive-0.0.11.yml` — 已停用的历史归档 workflow；0.0.11 APK 已在保险目录，原流程引用的恢复脚本不存在。
+- `.github/workflows/archive-recovery.yml` — 已停用的旧 0.2.9/0.2.10 恢复 workflow；对应 APK 已归档。
 
 ### 仓库根目录
 
@@ -56,6 +58,12 @@
 ### config
 
 - `config/README.md` — 仓库级配置分类与维护导航。
+
+### tools/archive-recovery
+
+- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态与 0.0.12 单版本恢复边界；当前因 Buildkite API 认证失败暂停。
+- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量 APK 恢复脚本；暂停使用，待认证修复后仅允许收窄为 0.0.12 单版本流程。
+- `tools/archive-recovery/recover-0.2.9-0.2.10.sh` — 已归档版本的旧恢复脚本，保留作历史追溯，不再执行。
 
 ### config/.buildkite
 
