@@ -220,6 +220,8 @@
 ### fixes
 - `fixes/0.2.3-0.2.6_VERSION_ARCHIVE.md` — 从 GitHub Releases API 恢复 0.2.3–0.2.6 的 APK 下载、Build、来源分支/commit、大小与 SHA-256，并记录此前索引漏项的原因和完整检索规则。
 - `fixes/0.0.12_TEST_RECORD.md` — Android-AI-Access 0.0.12 用户实机测试反馈：板块重复嵌套、渐变质感不足、背景越过圆角边框。
+- `fixes/0.0.13_TEST_RECORD.md` — Android-AI-Access 0.0.13 用户实测反馈：界面风格有问题、背景超出圆角边框。
+- `fixes/0.0.14_TEST_RECORD.md` — Android-AI-Access 0.0.14 运行总开关、主题材质交互与圆角背景修复目标及验证状态。
 
 - `fixes/ENGINEERING_AUDIT_2026-12-17.md` — 2026-12-17 工程审计记录。
 - `fixes/ENGINEERING_AUDIT_2026-12-18.md` — 2026-12-18 工程审计记录。
@@ -486,3 +488,6 @@
 - `insurance/Android-AI-Access-0.0.12-test.sha256` — 0.0.12 唯一 APK 的 SHA-256 sidecar；与来源 SHA256SUMS 一致。
 - `insurance/Android-AI-Access-0.2.1-test.git-blob-sha1` — 历史 0.2.1 APK 的 Git blob SHA-1 辅助身份记录；不替代 SHA-256 sidecar。
 - `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本，明确禁止执行；0.0.12 已恢复完成，不得重复运行。
+- `insurance/Android-AI-Access-0.0.13-test.apk` — 0.0.13 唯一测试 APK 归档。
+- `insurance/Android-AI-Access-0.0.13-test.sha256` — 对应 APK SHA-256 sidecar。
+- `release/source-code/test-version/0.0.13/` — 来源 commit `$COMMIT` 的完整 Android 源码快照（tree `$TREE`，108 文件）。
