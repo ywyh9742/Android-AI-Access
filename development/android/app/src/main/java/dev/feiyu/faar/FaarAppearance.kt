@@ -403,26 +403,35 @@ object FaarAppearance {
             // Never replace a component's own animator: it may encode selection,
             // loading, elevation or platform-specific state transitions.
             if (animatePress && view.stateListAnimator == null) {
+                // Animate relative to the view's authored state. Disabled buttons often
+                // use alpha < 1; resetting to hard-coded 1f would silently re-enable them
+                // visually when StateListAnimator enters its default state.
+                val baseScaleX = view.scaleX
+                val baseScaleY = view.scaleY
+                val baseTranslationX = view.translationX
+                val baseTranslationY = view.translationY
+                val baseTranslationZ = view.translationZ
+                val baseAlpha = view.alpha
                 val pressed = AnimatorSet().apply {
                     playTogether(
-                        ObjectAnimator.ofFloat(view, View.SCALE_X, spec.pressedScaleX),
-                        ObjectAnimator.ofFloat(view, View.SCALE_Y, spec.pressedScaleY),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, spec.pressedTranslationXDp * density),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, spec.pressedTranslationYDp * density),
-                        ObjectAnimator.ofFloat(view, View.ALPHA, spec.pressedAlpha),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, spec.pressedTranslationZDp * density)
+                        ObjectAnimator.ofFloat(view, View.SCALE_X, baseScaleX * spec.pressedScaleX),
+                        ObjectAnimator.ofFloat(view, View.SCALE_Y, baseScaleY * spec.pressedScaleY),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, baseTranslationX + spec.pressedTranslationXDp * density),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, baseTranslationY + spec.pressedTranslationYDp * density),
+                        ObjectAnimator.ofFloat(view, View.ALPHA, baseAlpha * spec.pressedAlpha),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ + spec.pressedTranslationZDp * density)
                     )
                     duration = spec.durationMs
                     interpolator = android.view.animation.DecelerateInterpolator()
                 }
                 val released = AnimatorSet().apply {
                     playTogether(
-                        ObjectAnimator.ofFloat(view, View.SCALE_X, 1f),
-                        ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, 0f),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 0f),
-                        ObjectAnimator.ofFloat(view, View.ALPHA, 1f),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, 0f)
+                        ObjectAnimator.ofFloat(view, View.SCALE_X, baseScaleX),
+                        ObjectAnimator.ofFloat(view, View.SCALE_Y, baseScaleY),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_X, baseTranslationX),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, baseTranslationY),
+                        ObjectAnimator.ofFloat(view, View.ALPHA, baseAlpha),
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ)
                     )
                     duration = (spec.durationMs * 1.35f).toLong()
                     interpolator = android.view.animation.DecelerateInterpolator()
