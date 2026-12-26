@@ -6,9 +6,9 @@
 
 | 路径 | 用途 |
 |---|---|
-| `development/android/` | 唯一活动 Android 应用工程 |
+| `experiments/android/` | 唯一活动 Android 应用工程 |
 | `config/` | 仓库级 CI、构建容器与维护配置 |
-| `tools/` | 独立分析、开发和客户端工具 |
+| `experiments/development-and-testing/` | 独立分析、开发和客户端工具 |
 | `experiments/` | 研究资料与实验方案 |
 | `fixes/` | 缺陷调查、修复与版本实测记录 |
 | `index/` | 项目导航、文件目录、架构和维护规则 |
@@ -16,6 +16,8 @@
 | `release/` | 版本总表、manifest、来源追溯和不可变源码快照 |
 
 ## 分支治理
+
+- **禁止擅自创建分支：** 默认只在现有 `trunk` 主线上工作。未经用户明确要求，不得创建、删除、重命名、切换或重分类任何分支；不得以隔离工作或自动化便利为由开新分支。
 
 - 唯一活动开发主线：`trunk`。
 - GitHub 默认分支目前仍为 `main`；它必须只作为 `trunk` 的同步别名，不得独立开发。两者应指向相同提交，直到默认分支切换为 `trunk` 后删除 `main`。
