@@ -130,7 +130,7 @@ class FaarHomeActivity : Activity() {
   brand.addView(t("让 AI 安全地理解并操作 Android。",13f,muted).apply{setPadding(0,dp(8),0,0)})
   body.addView(brand,lp().apply{bottomMargin=dp(25)})
 
-  val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,22,blue)}
+  val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,22,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true}
   hero.addView(t("FAAR  /  GETTING STARTED",9f,blue,true).apply{setPadding(0,0,0,dp(8))})
   hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",22f,white,true))
   hero.addView(t(when(next) {
@@ -167,7 +167,7 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
-  val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;isClickable=true;isFocusable=true;setOnClickListener{click()}}
   val marker=TextView(this).apply{text=if(ready) "✓" else number.toString();textSize=13f;gravity=Gravity.CENTER;setTextColor(if(ready) Color.rgb(91,190,145) else blue);typeface=Typeface.DEFAULT_BOLD;background=rounded(navColor,10)}
   item.addView(marker,LinearLayout.LayoutParams(dp(34),dp(34)))
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),0,dp(6),0)}
