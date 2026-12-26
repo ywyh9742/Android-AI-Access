@@ -40,7 +40,7 @@
 
 已从 main 递归 Git tree 核验：0.2.1–0.2.10 共 **10 个 APK + 10 个 SHA-256 sidecar** 均实际存在于 insurance/；0.2.1–0.2.8 在 #1133 恢复任务中逐包 SHA-256 校验通过，0.2.9–0.2.10 此前已校验。十个版本对应源码快照均位于 release/source-code/test-version/<版本>/。0.2.1 仍为候选包，APK 内部版本身份未核验，不提升为确认版。
 
-[打开仓库内 APK 归档目录](../tree/main/insurance/)
+[打开仓库内 APK 归档目录](../insurance/)
 
 ## 版本清理说明
 
