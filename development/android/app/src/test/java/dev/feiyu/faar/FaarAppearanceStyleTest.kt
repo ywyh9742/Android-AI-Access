@@ -432,7 +432,9 @@ class FaarAppearanceStyleTest {
         assertEquals("all eight interaction signatures must differ", 8, specs.toSet().size)
         assertTrue(specs.all { it.rippleAlpha in 0..255 })
         assertTrue(specs.all { it.maskRadiusDp >= 0 })
-        assertTrue(specs.all { it.pressedScale in 0.95f..1.03f })
+        assertTrue(specs.all { it.pressedScaleX in 0.95f..1.03f })
+        assertTrue(specs.all { it.pressedScaleY in 0.95f..1.03f })
+        assertTrue(specs.all { it.pressedAlpha in 0.85f..1f })
         assertTrue(specs.all { it.durationMs in 40L..250L })
     }
 
