@@ -42,7 +42,7 @@ fetch_exact() {
   endpoint="${API}/jobs/$JOB_ID/artifacts/$id/download"
   status="$(curl --silent --show-error --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "${AUTH[@]}" "$endpoint")"
   [[ "$status" == "302" ]] || { echo "Expected Buildkite download redirect (302), got HTTP $status." >&2; return 1; }
-  signed_url="$(awk 'BEGIN{IGNORECASE=1} /^Location:/ {sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); value=$0} END{print value}' "$headers")"
+  signed_url="$(awk 'tolower($0) ~ /^location:/ {sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); value=$0} END{print value}' "$headers")"
   [[ "$signed_url" == https://* ]] || { echo "Buildkite returned no valid HTTPS signed artifact URL." >&2; return 1; }
   echo "[recovery] Downloading from signed URL without forwarding API credentials: $id"
   status="$(curl --silent --show-error --location --retry 3 --retry-all-errors --output "$out" --write-out '%{http_code}' "$signed_url")"
