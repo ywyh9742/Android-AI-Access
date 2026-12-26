@@ -19,7 +19,7 @@
 ## 分类边界
 
 - 已进入 Android App 正式实现的源码和测试归入 `experiments/android/`。
-- 可独立运行的开发、分析、测试工具归入 `development-and-testing/`；APK 分析 MCP 工具已迁至 `experiments/development-and-testing/android-analysis/androguard-mcp-bridge/`。
+- 可独立运行的开发、分析、测试工具归入 `development-and-testing/`；APK 分析 MCP 工具已迁至 `development-and-testing/androguard-mcp-bridge/`。
 - 研究文档、实验记录和尚未形成可运行交付物的方案留在本目录。
 - 不因目录名称包含“development-and-testing”就把独立工具视为研究资料。
 - 迁移任何现有文件前，先核对 CI、本地脚本、文档链接和工具自身相对路径；不得只改目录名。
