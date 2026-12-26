@@ -60,3 +60,5 @@
 - **2026-12-24｜轻量整理索引并修正查找路径** — 检查当前 main 递归 Git tree（1536 项，`truncated=false`）、快速导航和工作日志；修正 `index/QUICK-FIND.md` 中两条历史规范链接的相对路径，并按规则将根日志收敛为最近 20 条，较早 3 条原文追加至年度历史日志。未改 Android 运行代码、APK、源码快照或构建流程；未执行构建/测试。
 
 - **2026-12-26｜复核版本归档并修正文件目录过期状态** — 按 `AI-START-HERE.md` 复核 main 的版本索引、manifest、insurance 文件树、源码快照目录、恢复说明与恢复脚本。确认 0.0.11 与 0.2.1–0.2.10 均有 APK、SHA-256 sidecar 和源码快照；0.0.12 仅源码快照入库，APK 仍缺，#1497 的精确恢复脚本因此前 Buildkite API 401 暂停。修正 `index/FILE-CATALOG.md` 中 0.0.11 未归档及历史批量镜像说明的过期描述，补充 0.0.12 当前阻塞点。未改 APK/源码、未删分支或历史记录、未触发 CI；未执行 APK 二进制重新校验。
+
+- **2026-12-26｜完成 0.0.12 归档后的仓库状态整理** — 以 main 当前文件树和总入口规则为准，统一 `release/INDEX.md`、`release/manifest.json`、`insurance/README.md` 对 0.0.12 的归档状态；明确 Buildkite #1595 只验证 APK SHA-256 与来源 SHA256SUMS 一致，未独立读取 APK 内 versionName/versionCode，避免将源码配置误写为二进制核验。修正 `index/FILE-CATALOG.md` 中不存在的单版本恢复脚本说明，并标明旧批量恢复脚本禁止执行。未删除文件、分支、APK 或历史证据；未触发 CI、未运行构建。
