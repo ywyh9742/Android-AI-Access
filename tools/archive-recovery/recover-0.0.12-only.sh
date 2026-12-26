@@ -42,7 +42,9 @@ fetch_exact() {
   for attempt in 1 2 3; do
     echo "[recovery] Requesting fresh authenticated download redirect (attempt $attempt/3): $id"
     : > "$headers"
-    if ! status="$(curl --silent --show-error --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "${AUTH[@]}" "$endpoint")"; then
+    if status="$(curl --silent --show-error --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "${AUTH[@]}" "$endpoint")"; then
+      :
+    else
       rc=$?
       echo "Buildkite redirect request failed (curl exit $rc)." >&2
       sleep 2
@@ -60,10 +62,12 @@ fetch_exact() {
       continue
     fi
     echo "[recovery] Downloading from fresh signed URL without forwarding API credentials: $id"
-    if status="$(curl --fail --silent --show-error --location --connect-timeout 20 --max-time 300 --retry 2 --retry-all-errors --output "$out" --write-out '%{http_code}' "$signed_url")" && [[ "$status" == "200" ]] && test -s "$out"; then
-      return 0
+    if status="$(curl --fail --silent --show-error --location --connect-timeout 20 --max-time 300 --retry 2 --retry-all-errors --output "$out" --write-out '%{http_code}' "$signed_url")"; then
+      if [[ "$status" == "200" ]] && test -s "$out"; then return 0; fi
+      rc=0
+    else
+      rc=$?
     fi
-    rc=$?
     echo "Artifact transfer attempt $attempt failed (curl exit $rc, HTTP ${status:-unknown})." >&2
     rm -f "$out"
     sleep 2
