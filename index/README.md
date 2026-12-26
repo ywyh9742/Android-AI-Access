@@ -28,7 +28,7 @@
 | 产品定位与规划 | [PRODUCT_VISION.md](PRODUCT_VISION.md) |
 | Android 完整应用工程 | [development/android/](../experiments/android/) |
 | Android 工程内部结构与测试分类 | [STRUCTURE.md](../experiments/android/STRUCTURE.md) |
-| 独立开发、分析和测试工具 | [tools/README.md](../experiments/README.md) |
+| 独立开发、分析和测试工具 | [研发区索引](../experiments/README.md) |
 | 研究与实验资料 | [experiments/README.md](../experiments/README.md) |
 | 版本编号规则（内部编号与外部发行号） | [版本编号规范](../release/VERSIONING.md) |
 | 当前软件版本、APK 归档和实测结论 | [release/INDEX.md](../release/INDEX.md) |
@@ -41,14 +41,14 @@
 
 | 目录 | 职责 |
 |---|---|
-| `experiments/android/` | 完整 Android App 工程：源码、资源、Gradle、测试、构建脚本 |
+| `experiments/` | Android 工程、独立开发测试工具、研究与实验资料 |
 | `config/` | 仓库级 CI、构建环境和维护配置 |
-| `experiments/development-and-testing/` | 独立开发、分析、测试工具 |
-| `experiments/` | 研究资料和实验方案 |
-| `fixes/` | 工程审计与修复记录 |
-| `index/` | 项目导航、架构、实现状态和管理文档 |
-| `insurance/` | 已归档的重要二进制产物及校验材料 |
-| `release/` | 构建来源记录、版本清单和溯源资料 |
+| `fixes/` | 缺陷、修复与版本实测记录 |
+| `trash/` | 经确认无效、废弃或待清理的内容 |
+| `index/` | 项目导航、架构、状态与维护规则 |
+| `insurance/` | APK 备份、校验和恢复证据 |
+| `release/` | 软件版本、manifest 与不可变源码快照 |
+
 
 **工具归类已完成：** Python APK 分析 MCP 服务位于 `experiments/development-and-testing/androguard-mcp-bridge/`；Node.js 外部客户端位于 `experiments/android/adapters/faar-local-client.mjs`。
 
