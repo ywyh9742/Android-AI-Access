@@ -28,7 +28,7 @@
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 用户实测反馈：总开关、聊天界面的 UI 优化很好，但整体逻辑性很差；用户确认完整历史记录存在。CI #1363 Passed；APK 与源码均已归档。 |
 | **0.0.12**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md) | 实机反馈：板块嵌套重复、缺少渐变质感、背景超出圆角边框；详见[0.0.12 实机测试记录](../fixes/0.0.12_TEST_RECORD.md)。CI：Buildkite [#1497 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)、[#1595 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1595)，APK SHA-256 与来源 SHA256SUMS 一致并已入库。CI 与实机反馈分别记录。 |
 | **0.0.13**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.13/README.md) | Buildkite #1660 CI Passed；用户实测反馈：界面风格有问题、背景超出圆角边框；详见[0.0.13 实测记录](../fixes/0.0.13_TEST_RECORD.md)。 |
-| **0.0.14**（内部测试开发中） | 尚未生成 APK | 开发分支 `test/0.0.14-interactive-theme-refresh` | 恢复横向长条运行总开关并增加异步启停竞态保护；瑞士极简蓝色主题采用纯色表面，其他七种主题加强渐变材质；首页、AI 聊天、原生能力控制中心和协议页面统一执行圆角背景自身轮廓裁切，并增加八主题圆角 Outline/裁切行为回归测试，并在 AI 页面应用渐变感知的文字对比度校正。尚未执行测试/CI。详见[0.0.14 测试记录](../fixes/0.0.14_TEST_RECORD.md)。
+| **0.0.14**（内部测试开发中） | 尚未生成 APK | 开发分支 `test/0.0.14-interactive-theme-refresh` | 恢复横向长条运行总开关并增加异步启停竞态保护；瑞士极简蓝色主题采用纯色表面，其他七种主题加强渐变材质；首页、AI 聊天、原生能力控制中心和协议页面统一执行圆角背景自身轮廓裁切，并增加八主题圆角 Outline/裁切行为回归测试，并在 AI 页面应用渐变感知的文字对比度校正，主要交互按钮增加形状匹配的触控涟漪。尚未执行测试/CI。详见[0.0.14 测试记录](../fixes/0.0.14_TEST_RECORD.md)。
 
 ## 0.0.12 设计继承基线与版本状态
 
