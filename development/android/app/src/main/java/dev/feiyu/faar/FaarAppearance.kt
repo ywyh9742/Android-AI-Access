@@ -328,6 +328,27 @@ object FaarAppearance {
         return surfaceDrawable
     }
 
+    /**
+     * Clip each rounded surface to its own drawable outline. Unrounded layout containers
+     * are left untouched so their elevation shadows and intentional overflow are preserved.
+     */
+    fun applyRoundedClipping(root: View) {
+        val roundedBackground = root.background is GradientDrawable ||
+            root.background is android.graphics.drawable.RippleDrawable
+        if (Build.VERSION.SDK_INT >= 21 && roundedBackground) {
+            root.clipToOutline = true
+            if (root is ViewGroup) {
+                root.clipChildren = true
+                root.clipToPadding = true
+            }
+        }
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                applyRoundedClipping(root.getChildAt(index))
+            }
+        }
+    }
+
     fun dialogContext(activity: Activity): Context {
         val palette = resolve(activity)
         val style = if (palette.isDark) R.style.Theme_FAAR_Dialog_Dark else R.style.Theme_FAAR_Dialog_Light
