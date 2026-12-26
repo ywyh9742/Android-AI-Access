@@ -93,4 +93,4 @@ Buildkite #1497（Passed，来源分支 `test/0.0.12-panel-logic-rebuild`，comm
 - 唯一 APK：`insurance/Android-AI-Access-0.0.13-test.apk`
 - SHA-256：`insurance/Android-AI-Access-0.0.13-test.sha256`
 - 完整源码快照：`source-code/test-version/0.0.13/`
-- 来源：Buildkite [#1660](https://buildkite.com/ywyh9742/android-ai-access/builds/1660)，来源 commit `$COMMIT`；APK 二进制 versionName/versionCode 与 SHA-256 已独立核验。CI Passed 不代表实机测试。
+- 来源：Buildkite [#1660](https://buildkite.com/ywyh9742/android-ai-access/builds/1660)，来源 commit `70fecf0b37822a2ef44085b6c5a272636eddec42`；APK 二进制 versionName=0.0.13、versionCode=8 与 SHA-256 已独立核验。CI Passed 不代表实机测试。
