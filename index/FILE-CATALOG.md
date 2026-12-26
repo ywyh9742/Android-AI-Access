@@ -498,5 +498,5 @@
 - `fixes/0.0.14_TEST_RECORD.md` — 0.0.14 的主题、运行总开关、圆角裁切目标与独立验证状态。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 八套主题的画布、表面、渐变材质与文字对比度策略。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 首页横向运行总开关、异步服务启停保护及页面级圆角轮廓裁切。
-- `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt`、`FaarLegalActivity.kt` — AI 主界面/聊天与协议页面接入共享圆角裁切。
+- `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt`、`FaarControlCenterActivity.kt`、`FaarLegalActivity.kt` — AI 主界面/聊天、原生能力控制中心与协议页面接入共享圆角裁切。
 - `development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — 八套主题、明暗模式、文字对比与圆角 Outline 回归测试。
