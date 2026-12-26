@@ -386,4 +386,21 @@ class FaarAppearanceStyleTest {
             }
         }
     }
+
+    @Test fun roundedClippingUsesOnlyTheViewsOwnRoundedBackground() {
+        val context = RuntimeEnvironment.getApplication()
+        val rounded = android.widget.LinearLayout(context).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 24f
+                setColor(android.graphics.Color.WHITE)
+            }
+        }
+        val square = android.widget.LinearLayout(context).apply {
+            background = ColorDrawable(android.graphics.Color.WHITE)
+        }
+        FaarAppearance.applyRoundedClipping(rounded)
+        FaarAppearance.applyRoundedClipping(square)
+        assertTrue("rounded surfaces must clip to their own outline", rounded.clipToOutline)
+        assertTrue("square containers must retain default clipping behavior", !square.clipToOutline)
+    }
 }
