@@ -83,7 +83,9 @@ class FaarHomeActivity : Activity() {
   scroll.addView(body,android.widget.FrameLayout.LayoutParams(bodyWidth,-2).apply { if(bodyWidth>0) gravity=Gravity.CENTER_HORIZONTAL })
   shell.addView(scroll,LinearLayout.LayoutParams(-1,0,1f))
   nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue); clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;setPadding(dp(8),dp(5),dp(8),dp(5)) }
-  shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62))); setContentView(shell)
+  shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62)))
+  applyRoundedClipping(shell)
+  setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
   shell.setOnApplyWindowInsetsListener { view, insets ->
@@ -236,24 +238,51 @@ class FaarHomeActivity : Activity() {
   if(!enabled) {
    stopService(Intent(this,ProjectionService::class.java))
    VoiceOutputEngine.stop()
-  } else {
-   try {
-    Thread({
-     try {
-      BridgeServer.start(applicationContext)
-      NativeCapabilityRuntime.initialize(applicationContext)
-      NativeCapabilityRuntime.refresh()
-     } catch(error:Exception) {
-      try { AuditLog.record(applicationContext,"原生能力","首页运行总开关启动","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
-     }
-     runOnUiThread { if(!isFinishing && !isDestroyed && page=="home") show("home") }
-    },"FAAR-Home-Runtime-Start").start()
-   } catch(error:Exception) {
-    try { AuditLog.record(applicationContext,"原生能力","首页运行总开关线程","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
-   }
+   Toast.makeText(this,"FAAR 已关闭，内部授权已撤销。",Toast.LENGTH_SHORT).show()
+   show(page)
+   return
   }
-  Toast.makeText(this,if(enabled) "FAAR 已启用；各项权限仍由你单独控制。" else "FAAR 已关闭，内部授权已撤销。",Toast.LENGTH_SHORT).show()
-  show(page)
+  Toast.makeText(this,"正在启动 FAAR 本机服务…",Toast.LENGTH_SHORT).show()
+  try {
+   Thread({
+    var failure:Exception?=null
+    synchronized(PairedAutomationPolicy) {
+     // A rapid off→on or on→off sequence must never let a stale worker
+     // initialize services after the user has switched the master control off.
+     if(prefs.getBoolean("runtime_master_enabled",false)) {
+      try {
+       BridgeServer.start(applicationContext)
+       if(prefs.getBoolean("runtime_master_enabled",false)) {
+        NativeCapabilityRuntime.initialize(applicationContext)
+        NativeCapabilityRuntime.refresh()
+       }
+      } catch(error:Exception) {
+       failure=error
+       if(prefs.getBoolean("runtime_master_enabled",false)) {
+        prefs.edit().putBoolean("runtime_master_enabled",false).apply()
+       }
+      }
+     }
+    }
+    runOnUiThread {
+     if(isFinishing || isDestroyed) return@runOnUiThread
+     if(failure!=null) {
+      try { AuditLog.record(applicationContext,"原生能力","首页运行总开关启动","FAILED",(failure?.message ?: failure?.javaClass?.simpleName ?: "启动失败").take(240)) } catch(_:Exception) { }
+      Toast.makeText(this,"FAAR 启动失败，运行总开关已自动关闭。",Toast.LENGTH_LONG).show()
+     } else {
+      Toast.makeText(this,"FAAR 已启用；各项权限仍由你单独控制。",Toast.LENGTH_SHORT).show()
+     }
+     show(page)
+    }
+   },"FAAR-Home-Runtime-Start").start()
+  } catch(error:Exception) {
+   synchronized(PairedAutomationPolicy) {
+    prefs.edit().putBoolean("runtime_master_enabled",false).apply()
+   }
+   try { AuditLog.record(applicationContext,"原生能力","首页运行总开关线程","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
+   Toast.makeText(this,"FAAR 启动失败，运行总开关已自动关闭。",Toast.LENGTH_LONG).show()
+   show(page)
+  }
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
   val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;isClickable=true;isFocusable=true;setOnClickListener{click()}}
@@ -715,6 +744,19 @@ class FaarHomeActivity : Activity() {
  }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(13),dp(16),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(12),dp(15),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,9,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
+ private fun applyRoundedClipping(view:android.view.View) {
+  // Apply the drawable's own rounded outline to every page, not just selected cards.
+  // This prevents child backgrounds and ripple layers from painting beyond card corners.
+  if(Build.VERSION.SDK_INT>=21 && (view.background is android.graphics.drawable.GradientDrawable ||
+      view.background is android.graphics.drawable.RippleDrawable)) {
+   view.clipToOutline=true
+  }
+  if(view is android.view.ViewGroup) {
+   view.clipChildren=true
+   view.clipToPadding=true
+   for(index in 0 until view.childCount) applyRoundedClipping(view.getChildAt(index))
+  }
+ }
  private fun applyInteractionFeedback(view:android.view.ViewGroup,radiusDp:Int) {
   if(Build.VERSION.SDK_INT>=21) {
    view.clipToOutline=true
