@@ -138,4 +138,4 @@
 
 - **2026-12-26｜复核版本归档并修正文件目录过期状态** — 按 `AI-START-HERE.md` 复核 main 的版本索引、manifest、insurance 文件树、源码快照目录、恢复说明与恢复脚本。确认 0.0.11 与 0.2.1–0.2.10 均有 APK、SHA-256 sidecar 和源码快照；0.0.12 仅源码快照入库，APK 仍缺，#1497 的精确恢复脚本因此前 Buildkite API 401 暂停。修正 `index/FILE-CATALOG.md` 中 0.0.11 未归档及历史批量镜像说明的过期描述，补充 0.0.12 当前阻塞点。未改 APK/源码、未删分支或历史记录、未触发 CI；未执行 APK 二进制重新校验。
 
-- **2026-12-26｜完成 0.0.12 归档后的仓库状态整理** — 以 main 当前文件树和总入口规则为准，统一 `release/INDEX.md`、`release/manifest.json`、`insurance/README.md` 对 0.0.12 的归档状态；明确 Buildkite #1595 只验证 APK SHA-256 与来源 SHA256SUMS 一致，未独立读取 APK 内 versionName/versionCode，避免将源码配置误写为二进制核验。修正 `index/FILE-CATALOG.md` 中不存在的单版本恢复脚本说明，并标明旧批量恢复脚本禁止执行。未删除文件、分支、APK 或历史证据；未触发 CI、未运行构建。
+- **2026-12-24｜确立内外双轨版本编号并同步仓库规范** — 新增 `release/VERSIONING.md`：内部测试使用 `0.0.x`、内部正式验证使用 `0.x.0`；只有真正对外发行才分配带小写 `v` 前缀的独立版本号（如 `v1.0.0`），并要求记录外部发行号到内部验证版本、源码树、APK 身份及 SHA-256 的映射。同步 `AI-START-HERE.md`、`release/INDEX.md`、`release/TRACEABILITY.md`、release/insurance/source-code 说明、`release/manifest.json`、快速导航与文件目录。历史 `0.2.1–0.2.10` 未改名，未修改 Android 运行代码、Gradle 版本字段、APK 或源码快照；未触发构建/测试。回读确认规则文档、机器清单、导航、文件目录和历史日志归档均已更新；manifest JSON 解析通过，根日志保持最近 20 条。
