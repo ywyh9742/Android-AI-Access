@@ -160,8 +160,14 @@ class MainActivity:Activity() {
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
   setContentView(scroll)
-  FaarAppearance.applyRoundedClipping(window.decorView)
-            FaarAppearance.applyThemeInteractions(window.decorView)
+  // newRoot() is followed by synchronous page composition in its callers.
+  // Defer the shared pass until those controls have actually been attached.
+  window.decorView.post {
+   if(!isFinishing && !isDestroyed) {
+    FaarAppearance.applyRoundedClipping(window.decorView)
+    FaarAppearance.applyThemeInteractions(window.decorView)
+   }
+  }
   FaarAppearance.applyTextContrastWhenLaidOut(this,bg)
   scroll.setOnApplyWindowInsetsListener { view, insets ->
    val safe = if (android.os.Build.VERSION.SDK_INT >= 30) {
