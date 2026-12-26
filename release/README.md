@@ -20,7 +20,7 @@
 
 ## 当前归档范围
 
-- 内部测试版本：`0.0.11`、`0.0.12`。
+- 内部测试版本：`0.0.11`、`0.0.12`、`0.0.13`。
 - 历史测试版本：`0.2.1–0.2.10`。
 - 具体文件、SHA-256、源码来源、测试状态和未核验项，以 [版本总表](INDEX.md) 与 [机器清单](manifest.json) 为准。
 - `0.0.12` APK 已由 Buildkite [#1595](https://buildkite.com/ywyh9742/android-ai-access/builds/1595) 恢复入库；SHA-256 与来源 #1497 的 SHA256SUMS 一致。APK 内 versionName/versionCode 尚未由 #1595 独立读取。
