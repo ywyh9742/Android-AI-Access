@@ -260,7 +260,13 @@ class FaarHomeActivity : Activity() {
      failure=error
      if(generation==runtimeToggleGeneration && prefs.getBoolean("runtime_master_enabled",false)) {
       synchronized(PairedAutomationPolicy) {
-       prefs.edit().putBoolean("runtime_master_enabled",false).apply()
+       prefs.edit()
+        .putBoolean("runtime_master_enabled",false)
+        .putBoolean("allow_paired_automation",false)
+        .putBoolean("allow_paired_voice",false)
+        .putBoolean("allow_paired_ble_export",false)
+        .putBoolean("allow_ai_intents",false)
+        .putBoolean("high_privilege_mode",false).apply()
       }
      }
     }
@@ -277,7 +283,13 @@ class FaarHomeActivity : Activity() {
    },"FAAR-Home-Runtime-Start").start()
   } catch(error:Exception) {
    synchronized(PairedAutomationPolicy) {
-    prefs.edit().putBoolean("runtime_master_enabled",false).apply()
+    prefs.edit()
+     .putBoolean("runtime_master_enabled",false)
+     .putBoolean("allow_paired_automation",false)
+     .putBoolean("allow_paired_voice",false)
+     .putBoolean("allow_paired_ble_export",false)
+     .putBoolean("allow_ai_intents",false)
+     .putBoolean("high_privilege_mode",false).apply()
    }
    try { AuditLog.record(applicationContext,"原生能力","首页运行总开关线程","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
    Toast.makeText(this,"FAAR 启动失败，运行总开关已自动关闭。",Toast.LENGTH_LONG).show()
@@ -745,15 +757,18 @@ class FaarHomeActivity : Activity() {
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(13),dp(16),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(12),dp(15),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,9,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun applyRoundedClipping(view:android.view.View) {
-  // Apply the drawable's own rounded outline to every page, not just selected cards.
-  // This prevents child backgrounds and ripple layers from painting beyond card corners.
-  if(Build.VERSION.SDK_INT>=21 && (view.background is android.graphics.drawable.GradientDrawable ||
-      view.background is android.graphics.drawable.RippleDrawable)) {
+  // Apply clipping only to views whose own background defines a rounded outline.
+  // Unrounded layout containers keep their original shadow and overflow behavior.
+  val roundedBackground=view.background is android.graphics.drawable.GradientDrawable ||
+   view.background is android.graphics.drawable.RippleDrawable
+  if(Build.VERSION.SDK_INT>=21 && roundedBackground) {
    view.clipToOutline=true
+   if(view is android.view.ViewGroup) {
+    view.clipChildren=true
+    view.clipToPadding=true
+   }
   }
   if(view is android.view.ViewGroup) {
-   view.clipChildren=true
-   view.clipToPadding=true
    for(index in 0 until view.childCount) applyRoundedClipping(view.getChildAt(index))
   }
  }
