@@ -75,16 +75,16 @@ v["test_status"]="buildkite-1497-passed; user-test-record-exists; summary-relink
 v["notes"]="Buildkite #1497 ARM64 全流程通过；唯一 APK 已按精确 Artifact ID 下载，SHA-256 与同构建 SHA256SUMS 一致，并独立核验 versionName=0.0.12、versionCode=7。APK 与 sidecar 已进入本仓库 insurance/；源码快照 tree SHA 与来源一致。CI 结果不代表模拟器或实机测试。"
 v["repository_archive_status"]="apk-and-source-snapshot-verified-in-main"
 v["apk_archive_path"]="insurance/Android-AI-Access-0.0.12-test.apk"
-v["sha256"]="${actual}"
+v["sha256"]=actual
 v["sha256_sidecar"]="insurance/Android-AI-Access-0.0.12-test.sha256"
 v["files"]=[
- {"id":"app-0.0.12-canonical-apk","path":"insurance/Android-AI-Access-0.0.12-test.apk","filename":"Android-AI-Access-0.0.12-test.apk","extension":".apk","media_type":"application/vnd.android.package-archive","sha256":"${actual}","sha256_source":"Buildkite #1497 SHA256SUMS; recovery script independently verified downloaded bytes.","source":{"platform":"Buildkite","pipeline":"android-ai-access","build_number":1497,"branch":"test/0.0.12-panel-logic-rebuild","source_commit":"c7537ca5883a3f87295b18f195443a66f42298df","job_id":"01a2ae30-716e-4d8e-8908-621ee6d94b24","artifact_id":"01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1"},"role":"0.0.12 唯一测试 APK；用于备份、还原和设备测试","derived_from":"Buildkite build #1497","test_status":"ci-passed; user-test-record-exists","archive_status":"canonical-apk-mirrored-to-main","app_version":"0.0.12","source_tree_sha":"d5af494cf0243d365d987b56f6df0805a46685f7","repository_archive_status":"verified-in-main"},
- {"id":"app-0.0.12-apk-sha256","path":"insurance/Android-AI-Access-0.0.12-test.sha256","filename":"Android-AI-Access-0.0.12-test.sha256","role":"0.0.12 唯一 APK 的 SHA-256 校验 sidecar","sha256":"${actual}"}
+ {"id":"app-0.0.12-canonical-apk","path":"insurance/Android-AI-Access-0.0.12-test.apk","filename":"Android-AI-Access-0.0.12-test.apk","extension":".apk","media_type":"application/vnd.android.package-archive","sha256":actual,"sha256_source":"Buildkite #1497 SHA256SUMS; recovery script independently verified downloaded bytes.","source":{"platform":"Buildkite","pipeline":"android-ai-access","build_number":1497,"branch":"test/0.0.12-panel-logic-rebuild","source_commit":"c7537ca5883a3f87295b18f195443a66f42298df","job_id":"01a2ae30-716e-4d8e-8908-621ee6d94b24","artifact_id":"01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1"},"role":"0.0.12 唯一测试 APK；用于备份、还原和设备测试","derived_from":"Buildkite build #1497","test_status":"ci-passed; user-test-record-exists","archive_status":"canonical-apk-mirrored-to-main","app_version":"0.0.12","source_tree_sha":"d5af494cf0243d365d987b56f6df0805a46685f7","repository_archive_status":"verified-in-main"},
+ {"id":"app-0.0.12-apk-sha256","path":"insurance/Android-AI-Access-0.0.12-test.sha256","filename":"Android-AI-Access-0.0.12-test.sha256","role":"0.0.12 唯一 APK 的 SHA-256 校验 sidecar","sha256":actual}
 ]
 for x in m.get("version_classification",[]):
  if x.get("app_version")=="0.0.12": x["status"]="canonical-apk-and-source-recorded"
 av=m.get("archive_verification",{}).get("0.0.12_recovery",{})
-av.update({"status":"apk-and-sidecar-downloaded-verified-and-committed","repository_apk_path":"insurance/Android-AI-Access-0.0.12-test.apk","sha256":"${actual}","version_name":"0.0.12","version_code":7})
+av.update({"status":"apk-and-sidecar-downloaded-verified-and-committed","repository_apk_path":"insurance/Android-AI-Access-0.0.12-test.apk","sha256":actual,"version_name":"0.0.12","version_code":7})
 p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 p=root/"release/INDEX.md"; s=p.read_text(encoding="utf-8")
