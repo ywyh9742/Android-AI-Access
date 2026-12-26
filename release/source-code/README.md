@@ -42,4 +42,4 @@
 
 - **0.0.12** — [仓库内完整源码快照](test-version/0.0.12/README.md)；来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`；Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`；108 个文件。Buildkite #1497 全流程 Passed；唯一 APK 已由 #1595 恢复并归档，SHA-256 与来源 SHA256SUMS 一致。
 
-- **0.0.13** — [完整源码快照](test-version/0.0.13/README.md)；来源 commit `$COMMIT`；Android tree SHA `$TREE`；108 个文件。
+- **0.0.13** — [完整源码快照](test-version/0.0.13/README.md)；来源 commit `70fecf0b37822a2ef44085b6c5a272636eddec42`；Android tree SHA `212d819daea81553dc91fa190ab116542966378d`；108 个文件。
