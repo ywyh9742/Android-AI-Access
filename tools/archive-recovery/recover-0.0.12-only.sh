@@ -79,8 +79,18 @@ fetch_exact "$SUMS_ID" "$SUMS_PATH" "$tmp/SHA256SUMS"
 expected="$(awk 'NR==1 {print $1; exit}' "$tmp/SHA256SUMS")"
 [[ "$expected" == "$EXPECTED_SHA" ]] || { echo "Buildkite checksum source mismatch." >&2; exit 1; }
 fetch_exact "$APK_ID" "$APK_PATH" "$tmp/app-debug.apk"
-actual="$(sha256sum "$tmp/app-debug.apk" | awk '{print $1}')"
-[[ "$actual" == "$EXPECTED_SHA" ]] || { echo "APK SHA-256 mismatch." >&2; exit 1; }
+echo "[recovery] Both source artifacts downloaded; checking APK file."
+test -s "$tmp/app-debug.apk" || { echo "Downloaded APK is missing or empty." >&2; exit 1; }
+if command -v sha256sum >/dev/null 2>&1; then
+  actual="$(sha256sum "$tmp/app-debug.apk" | awk '{print $1}')"
+elif command -v openssl >/dev/null 2>&1; then
+  actual="$(openssl dgst -sha256 "$tmp/app-debug.apk" | awk '{print $NF}')"
+else
+  echo "Neither sha256sum nor openssl is available to verify the APK." >&2
+  exit 1
+fi
+echo "[recovery] APK SHA-256: $actual"
+[[ "$actual" == "$EXPECTED_SHA" ]] || { echo "APK SHA-256 mismatch; expected $EXPECTED_SHA, got $actual." >&2; exit 1; }
 
 # Prefer apkanalyzer; fall back to aapt on lean ARM64 agents.
 analyzer="${ANDROID_HOME:-/opt/android-sdk}/cmdline-tools/latest/bin/apkanalyzer"
