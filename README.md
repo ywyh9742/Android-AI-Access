@@ -1,18 +1,18 @@
 # Android AI Access
 
-一款将 AI 接入 Android 设备的软件，让 AI 在用户授权范围内理解手机界面并调用受控的 Android 原生能力。项目仍在开发与测试中，实际能力以版本源码和实测记录为准。
+一款将 AI 接入 Android 设备的软件，让 AI 在用户授权范围内理解手机界面并调用受控的 Android 原生能力。项目仍在开发与测试中，实际能力以当前源码、版本总表和实测记录为准。
 
 ---
 
-# Android AI Access｜项目总入口与工作规范
+# 项目总入口与工作规范
 
-> **唯一首要入口。** 每次接手先读本文，核对 `trunk` 主线的 HEAD 和文件树；再按任务打开专项文档。不要依赖聊天记录、旧记忆或猜测。**离线优先：** 仓库状态、版本身份、源码来源、测试证据和待办必须保存在仓库文件中；查看/维护状态不要求打开网页。外部网页/API 仅可作为维护时的证据采集来源，关键结果须回写仓库，下载 URL 仅作可选入口。
+> **唯一项目入口。** 每次接手先读本文，核对 `trunk` 的 HEAD 和文件树，再按任务打开专项文档。仓库状态、版本身份、源码来源、测试证据和待办必须保存在仓库文件中；不要依赖聊天记录或猜测。
 
-本文是仓库唯一项目入口，也是 AI 接手项目时必须首先阅读的完整工作规范。工作日志见 [WORK-LOG.md](WORK-LOG.md)。
+本文是仓库唯一项目入口，也是 AI 接手项目时必须首先阅读的工作规范。持续工作记录见 [WORK-LOG.md](WORK-LOG.md)，详细执行清单见 [AI 工作规则](index/AGENTS.md)。
 
 ## 1. 项目与架构
 
-> 当前唯一活动开发主线为 `trunk`。GitHub 默认分支仍设为 `main`，但 `main` 与 `trunk` 必须保持同一提交，不能独立开发；完成默认分支切换后再删除 `main`。原始旧主干仅保存在 `archive/mainline-pre-unification-2026-12-26`。
+> 当前唯一活动开发主线为 `trunk`。GitHub 默认分支仍为 `main`；`main` 与 `trunk` 应保持同一提交，不得独立开发。未经用户明确要求，不得切换默认分支、移动或删除任何分支。原始旧主干保存在 `archive/mainline-pre-unification-2026-12-26`。
 
 Android AI Access 将经过选择、授权和限制的 Android 原生能力提供给 AI。AI 负责理解与推理；本项目负责能力适配、权限检查、授权、执行和反馈。它不是无限制远控工具，也不依赖特定 Agent 平台。
 
@@ -28,25 +28,22 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 - **先核验：** 检查当前分支、Git 文件树、目标文件、依赖、调用方、测试及相关配置；以当前仓库为准。
 - **保护可运行代码：** 只做必要修改；不做无关重构、批量改名、包名/Gradle source set 调整或行为变更。
 - **禁止擅自删除：** 删除文件、目录、代码、功能、页面、分支、标签、发布/构建记录或历史证据前，先列明对象与原因并取得维护者明确同意。
+- **禁止擅自操作分支：** 未经用户明确要求，不得创建、删除、重命名、切换或重分类任何分支；不得以隔离工作、方便操作或自动化为由新建分支。默认只在现有 `trunk` 工作。
 - **移动先检查：** 核对依赖、引用、构建/CI 路径和文档链接；移动、改名后修复引用及索引。
 - **不猜、不伪报：** 未核实标为未知/待验证；只报告实际执行的测试、构建、模拟器或实机验证。
-- **用户实测反馈口径（强制）：** 用户实际使用后告诉我的内容，就是该版本的实测结果；用户同时给出的判断按原意记录。不得另设推断出来的“验收结论待确认”，不得把单项问题擅自扩大为整包不通过，也不得把用户明确结论弱化为单纯现象。CI、模拟器和用户实测分别记录。
-- **仓库内完整归档（强制）：** 每个保留的软件版本，其唯一 APK 二进制、对应完整源码快照（或仓库内可直接检出的精确源码树）、SHA-256 校验文件、版本索引和测试记录都必须实际存放在本 GitHub 仓库的 Git 文件树中。仅有 GitHub Release 资产、Buildkite/GitHub Actions Artifact、外部仓库链接、网页下载地址、commit 引用或临时 URL，均不算完成仓库归档；这些只能作为来源证据，不能作为唯一取回方式。用户查找或恢复版本时，只需进入本仓库，不应再被要求去其他网站寻找 APK 或源码。某版本尚未把 APK/源码二进制放入本仓库时，必须明确标为“仓库内归档未完成”，不得标为已归档。不得用占位文件、LFS 指针或外链冒充实际文件内容。
-- **离线可复核：** 版本状态不能只存在于网页、CI 页面或聊天记录。把可恢复的 Build 编号、应用版本/versionCode、来源分支/完整 commit/Android tree SHA、APK 字节数/SHA-256、Artifact/Release 资产标识、CI/模拟器/实机结果及证据位置写入仓库。若来源只在远端且无法取回，明确列为“远端证据未归档”，不得伪称仓库已具备。
-
-- **版本号规则（强制）：** 所有内部版本统一按测试版管理，新测试序列使用 `0.0.x`；原内部正式验证编号槽 `0.1.0`、`0.2.0` 已撤销正式属性，保留编号并作为历史测试版占位，不代表 APK/源码已归档。当前不再设置内部正式验证版阶段。只有真正对外发行的版本才分配独立外部版本号，并统一加小写 `v` 前缀（如 `v1.0.0`、`v1.0.1`、`v1.1.0`）。历史 APK `0.2.1–0.2.10` 保留原始身份，不追溯改名。详细规则以 [版本编号规范](release/VERSIONING.md) 为准。Buildkite/GitHub Actions 的运行编号、Job ID、Artifact ID、commit SHA 都只是来源追溯字段，绝不是软件版本；无法确认 APK 内 `versionName/versionCode` 时不得猜测。
-- **不建立构建档案：** 归档目录、源码快照目录、版本索引和独立记录文件只按软件版本组织；不得为 CI 构建编号、Job、Artifact 或流水线运行单独建立目录、文件或台账。必要的来源编号只写在对应软件版本条目内。同一版本的重复构建不增加 APK 或源码副本。
-- **分类准确：** 完整 Android Gradle 工程归 `experiments/android/`；仓库级配置归 `config/`；独立辅助工具归 `experiments/development-and-testing/`。工程含配置文件不等于工程属于配置目录。区分源码、测试、构建产物、来源记录、实验、修复和索引；APK≠源码，Buildkite 编号≠应用版本。
-- **实现状态有证据：** 研究/规划不能证明已实现；以当前源码、测试和可复核运行结果判定。状态区分：已实现、部分实现、需配置、需权限、运行中、不可用、计划中。类名、界面标签、设计稿和路线图不能单独作为证据。
-- **安全优先：** 不绕过 Android 权限、沙箱、蓝牙配对/加密或厂商限制；屏幕采集、数据外发和高影响操作遵守授权/确认机制。密钥、令牌、凭据和个人数据不得进入仓库、日志或报告；本地配对桥接端口不得暴露公网/局域网；协议变更同时检查 Android 端与客户端；失败、超时或结果未知的操作不可盲目重放。
-- **持续维护：** 工作时检查相关文档、索引、死链、过期说明和目录归属；确认问题后小范围修正，不制造无意义分类或重构。
-- **每次工作留痕：** 每次实际仓库工作结束，在根目录 `WORK-LOG.md` 末尾追加日期、目标、改动路径、验证结果、待办/风险和提交 SHA。只追加、不覆盖；未执行的验证写明“未执行”。纯问答且无仓库操作不必记录。发现重要待办可记录，但不可写成已修复。
-- **任务收尾必须整理，不只是追加：** 每次任务完成后，检查日志是否重复/含糊，更新受影响的权威文档与索引，清理过期状态但保留必要历史；记录写短、写事实，不复制整段聊天或大段命令输出。当前状态只保留一份权威来源，其他文档链接过去。
-- **日志防膨胀：** `WORK-LOG.md` 只保留最近 20 条任务记录；超过 20 条时，将更早记录原样迁入 `index/history/work-logs/WORK-LOG-YYYY.md`（按年份归档），并在主日志保留归档链接。归档只移动、不丢弃、不改写事实。按主题合并重复说明，不能合并掉不同任务的提交号或验证证据。
+- **用户实测反馈口径：** 用户实际使用后给出的内容就是该版本实测结果；按原意记录，不扩大或弱化结论。CI、模拟器和用户实测分别记录。
+- **仓库内完整归档：** 每个保留版本的唯一 APK、SHA-256、对应完整源码快照和测试记录必须实际存放在本仓库 Git 文件树中。Release 资产、CI Artifact、外部链接或 commit 引用仅作来源证据，不算仓库内归档本体。
+- **版本号规则：** 所有内部版本统一按测试版管理，新测试序列使用 `0.0.x`；`0.1.0`、`0.2.0` 仅为历史测试编号占位。真正对外发行才使用带小写 `v` 前缀的独立编号。详见 [版本编号规范](release/VERSIONING.md)。
+- **不建立构建档案：** 归档只按软件版本组织；不得为 CI Build、Job、Artifact 或流水线运行建立独立版本目录、文件或台账。
+- **分类准确：** 活动 Android 工程位于 `experiments/android/`；仓库级配置位于 `config/`；独立工具位于 `experiments/development-and-testing/`。
+- **安全优先：** 不绕过 Android 权限、沙箱、蓝牙配对/加密或厂商限制；密钥、令牌、凭据和个人数据不得进入仓库或日志；失败、超时或结果未知的操作不可盲目重放。
+- **文档闭环：** 修改后检查权威来源、重复说明、过期状态、相对链接和索引；同一事实只维护一份权威记录，其他文档链接过去。
+- **每次工作留痕：** 每次实际仓库工作结束，在 `WORK-LOG.md` 记录目标、改动、实际验证、未完成事项和提交 SHA。未执行的验证必须写明“未执行”。
+- **日志防膨胀：** 主日志只保留最近 20 条任务记录；更早记录按年份原样迁入 `index/history/work-logs/`。
 
 ## 3. 固定仓库目录
 
-以下七个顶层业务目录名称、数量和位置永久固定。不得新增、删除、改名或挪动这七个目录；不得擅自创建、删除、重命名、切换或重分类任何 Git 分支。所有工作默认在现有 `trunk` 主线上完成，未经用户明确要求绝不新建分支。
+以下七个顶层业务目录名称、数量和位置固定，不得新增、删除、改名或挪动：
 
 | 路径 | 用途 |
 |---|---|
@@ -58,37 +55,38 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 | `release/` | 软件版本、版本清单与不可变源码快照 |
 | `trash/` | 经确认无效、废弃或待清理的内容 |
 
-根目录唯一项目入口为 `README.md`；`WORK-LOG.md` 仅是持续工作日志，不是入口。
-
-七个固定目录的职责见上表；不设置第二套目录分类。
+根目录唯一项目入口为 `README.md`；`WORK-LOG.md` 仅是持续工作日志。`.github/` 是 GitHub 平台配置，不属于业务目录。
 
 ## 4. 专项文档导航
 
-- 全仓库工作指南：[index/WORKING-GUIDE.md](index/WORKING-GUIDE.md)
-- 架构、页面归属与权限：[系统地图](index/ANDROID_AI_ACCESS_SYSTEM_MAP.md)
-- 功能实现情况：[实现状态](index/IMPLEMENTATION_STATUS.md)
-- 产品目标：[产品定义](index/PRODUCT_VISION.md)
-- Android 工程结构与测试：[STRUCTURE.md](experiments/android/STRUCTURE.md)
-- 构建、测试、CI：[BUILDING.md](experiments/android/BUILDING.md)
-- 本地视频、帧与命令桥：[PROTOCOL.md](experiments/android/PROTOCOL.md)
-- 文件用途与路径：[文件目录](index/FILE-CATALOG.md)
-- 目录、分支、配置约定：[仓库组织规范](index/history/docs/REPOSITORY-ORGANIZATION.md)
-- 研究与工具：[experiments](experiments/README.md)、[研发工作区](experiments/README.md)
-- 版本编号规则：[release/VERSIONING.md](release/VERSIONING.md)
-- APK 与构建追溯：[release](release/INDEX.md)
-- 每次工作记录：[WORK-LOG.md](WORK-LOG.md)
+- AI 工作规则：[index/AGENTS.md](index/AGENTS.md)
+- 按任务快速查找：[index/QUICK-FIND.md](index/QUICK-FIND.md)
+- 文件目录与关键路径：[index/FILE-CATALOG.md](index/FILE-CATALOG.md)
+- 仓库组织规范：[index/history/docs/REPOSITORY-ORGANIZATION.md](index/history/docs/REPOSITORY-ORGANIZATION.md)
+- 产品目标：[index/PRODUCT_VISION.md](index/PRODUCT_VISION.md)
+- 架构、页面归属与权限：[index/ANDROID_AI_ACCESS_SYSTEM_MAP.md](index/ANDROID_AI_ACCESS_SYSTEM_MAP.md)
+- 实现状态盘点：[index/IMPLEMENTATION_STATUS.md](index/IMPLEMENTATION_STATUS.md)（历史工程快照，不替代当前版本验证）
+- Android 工程结构：[experiments/android/STRUCTURE.md](experiments/android/STRUCTURE.md)
+- 构建与验证：[experiments/android/BUILDING.md](experiments/android/BUILDING.md)
+- 本地客户端协议：[experiments/android/PROTOCOL.md](experiments/android/PROTOCOL.md)
+- 版本总表与 APK 状态：[release/INDEX.md](release/INDEX.md)
+- 版本编号规范：[release/VERSIONING.md](release/VERSIONING.md)
+- APK 备份与校验：[insurance/README.md](insurance/README.md)
+- 缺陷与实测专题：[fixes/README.md](fixes/README.md)
+- 研究与独立工具：[experiments/README.md](experiments/README.md)
+- 工作日志：[WORK-LOG.md](WORK-LOG.md)
 
-历史快照仅供追溯；与当前内容冲突时，以 `trunk` 主线的文件树、源码和配置为准。
+历史源码快照仅供追溯；与当前内容冲突时，以 `trunk` 当前源码、配置和版本权威记录为准。
 
 ## 5. 标准工作流程
 
-1. 阅读本文，明确任务范围和不可触碰边界。
-2. 核对 `trunk` 主线、文件树和目标路径。
-3. 阅读目标文件及其依赖、调用方、测试、协议和配置。
-4. 定位根因，确定最小修改与验证方案。
-5. 只改必要内容，保留无关且正常工作的代码。
-6. 执行匹配的测试；检查差异、路径、链接、索引、敏感信息和意外变更。
-7. 追加 `WORK-LOG.md`；新增/移动/改名文件时同步更新两个索引。
+1. 阅读本文及 [AI 工作规则](index/AGENTS.md)，核对 `trunk` 当前 HEAD 和文件树。
+2. 阅读目标文件及其依赖、调用方、测试、协议和配置。
+3. 定位根因，确定最小修改与验证方案。
+4. 只改必要内容，保留无关且正常工作的代码。
+5. 执行匹配的验证；检查差异、路径、链接、索引、敏感信息和意外变更。
+6. 重新读取每个修改过的文件，核对内容与实际仓库一致。
+7. 追加工作日志；新增/移动/改名文件时同步更新文件目录和快速查找。
 8. 提交后核对 commit SHA、分支 HEAD 和实际文件内容。
 9. 汇报改动、未改内容、实际验证及未验证事项。
 
@@ -108,12 +106,6 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 ./gradlew :app:assembleDebug
 ```
 
-构建/单测/Lint不等于实机验证。蓝牙外设、MediaProjection、无障碍交互、OEM 兼容性及端到端 AI 控制仍需相应环境实测。
+构建/单测/Lint 不等于实机验证。蓝牙外设、MediaProjection、无障碍交互、OEM 兼容性及端到端 AI 控制仍需相应环境实测。
 
-## 7. 信息可信顺序
-
-当前 `trunk` 主线源码/配置与文件树 → 可重复测试、构建日志和运行证据 → [实现状态](index/IMPLEMENTATION_STATUS.md) → 架构、协议、构建文档 → 产品愿景、实验、历史快照和聊天记录。
-
-**分支硬性规则：未经用户明确要求，绝不创建新分支；不擅自删除、重命名、切换或重分类现有分支。不得为了隔离工作、方便操作或自动化流程自行开分支。任何分支操作都必须先核验并取得用户明确授权。**
-
-**原则：先核验再判断；最小修改；持续记录；不以整理为由破坏工程。**
+**原则：先核验再判断；最小修改；修改后复读；持续记录；不以整理为由破坏工程。**
