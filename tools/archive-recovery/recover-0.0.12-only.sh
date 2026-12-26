@@ -35,9 +35,9 @@ fetch_exact() {
      if length==1 then .[0] else error("Exact artifact listing match count is not one") end' <<<"$listing")"
   echo "[recovery] Reading metadata for artifact: $id"
   detail="$(curl --fail --silent --show-error "${AUTH[@]}" "${API}/jobs/$JOB_ID/artifacts/$id")"
-  url="$(jq -er --arg id "$id" --arg job "$JOB_ID" --arg path "$path"     'select(.id==$id and .job_id==$job and .path==$path and .state=="finished") | .download_url' <<<"$detail")"
-  echo "[recovery] Downloading exact artifact: $id"
-  curl --fail --location --retry 3 --retry-all-errors --silent --show-error "${AUTH[@]}" "$url" -o "$out"
+  jq -e --arg id "$id" --arg job "$JOB_ID" --arg path "$path"     'select(.id==$id and .job_id==$job and .path==$path and .state=="finished" and (.download_url|type=="string" and length>0))' <<<"$detail" >/dev/null
+  echo "[recovery] Downloading via documented Buildkite artifact endpoint: $id"
+  curl --fail --location --retry 3 --retry-all-errors --silent --show-error "${AUTH[@]}" "${API}/jobs/$JOB_ID/artifacts/$id/download" -o "$out"
   test -s "$out"
 }
 fetch_exact "$SUMS_ID" "$SUMS_PATH" "$tmp/SHA256SUMS"
