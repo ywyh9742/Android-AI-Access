@@ -477,11 +477,13 @@ object FaarAppearance {
             val isNativeInput = view is android.widget.CompoundButton ||
                 view is android.widget.EditText ||
                 view is android.widget.AbsSeekBar
-            if (view.isClickable && !isNativeInput && (Build.VERSION.SDK_INT < 23 || view.foreground == null)) {
+            val missingMotion = Build.VERSION.SDK_INT >= 21 && view.stateListAnimator == null
+            val missingRipple = Build.VERSION.SDK_INT >= 23 && view.foreground == null
+            if (view.isClickable && !isNativeInput && (missingMotion || missingRipple)) {
                 // A clickable card may contain its own buttons. Keep the card's ripple,
                 // but animate only the innermost clickable target to avoid compounded scale.
-                val animate = (view !is ViewGroup || !hasClickableDescendant(view)) &&
-                    (Build.VERSION.SDK_INT < 21 || view.stateListAnimator == null)
+                // Existing custom foregrounds and state animators are preserved independently.
+                val animate = missingMotion && (view !is ViewGroup || !hasClickableDescendant(view))
                 applyInteractiveFeedback(view, style.radiusDp, accent, animate)
             }
             if (view is ViewGroup) {
