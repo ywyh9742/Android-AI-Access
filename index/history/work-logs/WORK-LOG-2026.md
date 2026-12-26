@@ -133,3 +133,9 @@
 - **2026-12-24｜补建 0.2.11 用户实测专页并关联版本索引** — 新增 `fixes/0.2.11_TEST_RECORD.md`，按用户反馈原意记录 Build #819 的部分首页跳转修复及旧协议、旧页面、旧版本信息和旧控制中心残留；区分源码侧版本身份、CI、模拟器、实机和 APK 归档状态。更新 `release/INDEX.md` 与 `index/FILE-CATALOG.md` 建立入口。提交：记录 `8b7801168d3742b7d7b85e91fb9bfec9ef2fdd3b`；索引 `89b4244d3d9b2e6444903a7dc012314aa1e78635`；目录 `2d641764bcf979ada67428e365bcd2f10c613944`。未修改 APK 或 Android 运行代码，未执行构建/模拟器测试。
 
 - **2026-12-24｜恢复构建备份并建立分类速查导航** — 纠正此前误删普通构建产物上传步骤的问题：保留现有 ARM64 队列和历史 APK 恢复步骤，恢复 Debug APK、SHA-256、BUILD-INFO 与测试报告的 Buildkite Artifact 上传。新增 `index/QUICK-FIND.md` 按任务分类导航，并新增 `fixes/README.md`、`insurance/README.md`、`config/README.md`；同步 `index/README.md` 与 `index/FILE-CATALOG.md` 的入口。未移动或删除现有源码、APK、历史记录；未执行 CI/Android 构建，需后续运行验证 Pipeline。提交：Pipeline `c3e049f4a5f69727395515e80777f55d87901606`；分类导航 `9b6ce79e70ea384a1de9572be47b1bfb65990685`、`71d05fc0bf20ba85745ccff125c18d5b06cbfe55`、`1f51819fd91b2903bf1abedd6877fe87c752a1ac`、`082f583f298e2266c45f7eb77b7591604cba087e`。\n\n
+
+- **2026-12-24｜轻量整理索引并修正查找路径** — 检查当前 main 递归 Git tree（1536 项，`truncated=false`）、快速导航和工作日志；修正 `index/QUICK-FIND.md` 中两条历史规范链接的相对路径，并按规则将根日志收敛为最近 20 条，较早 3 条原文追加至年度历史日志。未改 Android 运行代码、APK、源码快照或构建流程；未执行构建/测试。
+
+- **2026-12-26｜复核版本归档并修正文件目录过期状态** — 按 `AI-START-HERE.md` 复核 main 的版本索引、manifest、insurance 文件树、源码快照目录、恢复说明与恢复脚本。确认 0.0.11 与 0.2.1–0.2.10 均有 APK、SHA-256 sidecar 和源码快照；0.0.12 仅源码快照入库，APK 仍缺，#1497 的精确恢复脚本因此前 Buildkite API 401 暂停。修正 `index/FILE-CATALOG.md` 中 0.0.11 未归档及历史批量镜像说明的过期描述，补充 0.0.12 当前阻塞点。未改 APK/源码、未删分支或历史记录、未触发 CI；未执行 APK 二进制重新校验。
+
+- **2026-12-26｜完成 0.0.12 归档后的仓库状态整理** — 以 main 当前文件树和总入口规则为准，统一 `release/INDEX.md`、`release/manifest.json`、`insurance/README.md` 对 0.0.12 的归档状态；明确 Buildkite #1595 只验证 APK SHA-256 与来源 SHA256SUMS 一致，未独立读取 APK 内 versionName/versionCode，避免将源码配置误写为二进制核验。修正 `index/FILE-CATALOG.md` 中不存在的单版本恢复脚本说明，并标明旧批量恢复脚本禁止执行。未删除文件、分支、APK 或历史证据；未触发 CI、未运行构建。
