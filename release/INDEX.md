@@ -87,4 +87,4 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 
 ## 0.0.12 仓库归档状态
 
-Buildkite #1497（Passed，来源分支 `test/0.0.12-panel-logic-rebuild`，commit `c7537ca5883a3f87295b18f195443a66f42298df`）的 Android 源码快照（108 个文件）已按精确 tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7` 保存于本仓库 `release/source-code/test-version/0.0.12/`。APK 原始二进制尚未进入 main 的 `insurance/`，因此本版本仍标记为仓库内归档未完成。历史恢复脚本只作为未完成任务的工具记录，不代表 APK 已恢复；CI Artifact 不能替代仓库内 APK。
+Buildkite #1497（Passed，来源分支 `test/0.0.12-panel-logic-rebuild`，commit `c7537ca5883a3f87295b18f195443a66f42298df`）的 Android 源码快照（108 个文件）已按精确 tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7` 保存于本仓库 `release/source-code/test-version/0.0.12/`。唯一 APK 已由 Buildkite [#1595](https://buildkite.com/ywyh9742/android-ai-access/builds/1595) 从精确来源 Artifact 恢复，并提交至 `insurance/`；恢复脚本按来源 SHA256SUMS 核验 APK 字节。APK 文件大小为 67,708,544 bytes，SHA-256 为 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。#1595 未独立读取 APK 内 versionName/versionCode，因此该二进制身份项仍待独立核验；仓库内 APK 与源码归档本身已完成。
