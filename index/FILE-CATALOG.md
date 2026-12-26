@@ -1,6 +1,6 @@
 # 完整文件目录与关联信息
 
-> 本文是当前 `main` 分支的逐文件目录。每个已跟踪文件均按 Git tree 精确路径登记，并附所属模块与用途说明；可用浏览器页面内搜索（文件名、类名、目录名或关键词）定位。新增、移动或改名文件后，必须同步更新本文。本文只登记文件，不替代源码、测试或协议本身。
+> 本文是当前 `main` 分支的活动工程、配置、维护文档与关键归档文件目录，列出精确路径及用途。不可变历史源码快照不在此重复展开全部内部文件：每个版本以 `release/source-code/README.md` 和对应版本 `README.md` 登记来源 commit、Android tree SHA、文件数及快照目录；快照内部文件以 Git tree 中的实际路径为准。新增、移动或改名活动文件后，必须同步更新本文。本文不替代源码、测试或协议本身。
 
 - 仓库：`ywyh9742/Android-AI-Access`
 - 核验规则：文件数量与路径以每次更新时重新读取的 `main` Git tree 为准，不把固定 tree SHA 当作永久基准。
@@ -61,7 +61,7 @@
 
 ### tools/archive-recovery
 
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具说明；0.0.12 已恢复入库，后续仅在明确指定单一版本且完成来源校验时使用专用流程。
+- `tools/archive-recovery/README.md` — 历史 APK 恢复工具状态、0.0.12 已完成归档的证据、脚本禁用边界与后续单版本恢复规则。
 - `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本；明确禁止执行，不得用于任何归档任务。
 - `tools/archive-recovery/recover-0.2.9-0.2.10.sh` — 已归档版本的旧恢复脚本，保留作历史追溯，不再执行。
 
@@ -465,7 +465,7 @@
 - `release/source-code/test-version/0.2.2/` 至 `0.2.6/` — 0.2.2–0.2.6 精确 Android 源码快照，分别对应来源 commit；每个目录包含 README、完整 `development/android/` Git tree。
 - `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
 - `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态；0.0.11、0.2.1–0.2.10 已归档，仅 0.0.12 APK 待恢复，现已提供 0.0.12 单版本恢复入口；旧批量脚本继续停用。
+- `tools/archive-recovery/README.md` — 历史 APK 恢复工具说明；0.0.11、0.0.12、0.2.1–0.2.10 的唯一 APK 均已归档；旧批量恢复脚本禁止执行。
 
 
 ### release/source-code/test-version/0.0.11
@@ -477,5 +477,8 @@
 
 - `insurance/Android-AI-Access-0.0.11-test.apk`、对应 `.sha256` — Buildkite #1363 的唯一 APK 与 SHA-256 sidecar，均已进入 main；APK 67,561,064 bytes。源码快照位于 `release/source-code/test-version/0.0.11/`。
 - `release/source-code/test-version/0.0.12/README.md` 与 `development/android/` — Buildkite #1497 精确来源源码快照，108 个文件，tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`。
-- `insurance/Android-AI-Access-0.0.12-test.apk` — 已进入 main；唯一来源为 Buildkite #1497 Artifact `01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1`（Job `01a2ae30-716e-4d8e-8908-621ee6d94b24`），页面显示 64.6 MB，来源 SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。该摘要已记录，二进制仍待放入仓库；不得用其他构建替代。
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 保留 #1497 的精确 Artifact/Job、SHA256SUMS、APK versionName/versionCode 与源码 tree 校验；脚本还含历史批量恢复步骤，当前整体暂停，禁止直接运行。
+- `insurance/Android-AI-Access-0.0.12-test.apk` — 0.0.12 唯一 APK；来源为 Buildkite #1497 精确 Artifact，已由 #1595 恢复入库；文件 67,708,544 bytes，SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。
+- `insurance/Android-AI-Access-0.0.11-test.sha256` — 0.0.11 唯一 APK 的 SHA-256 sidecar。
+- `insurance/Android-AI-Access-0.0.12-test.sha256` — 0.0.12 唯一 APK 的 SHA-256 sidecar；与来源 SHA256SUMS 一致。
+- `insurance/Android-AI-Access-0.2.1-test.git-blob-sha1` — 历史 0.2.1 APK 的 Git blob SHA-1 辅助身份记录；不替代 SHA-256 sidecar。
+- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本，明确禁止执行；0.0.12 已恢复完成，不得重复运行。
