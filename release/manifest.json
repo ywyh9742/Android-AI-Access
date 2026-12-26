@@ -428,8 +428,8 @@
         }
       ],
       "app_version": "0.2.6",
-      "test_status": "user-tested; toggle-card-contrast-chat-and-screen-issues",
-      "notes": "Build #428 用户实测：主开关过大、卡片背景越过圆角、文字背景对比不足、AI 聊天功能缺失、屏幕功能不可用。",
+      "test_status": "user-tested-build-428; canonical-archive-from-build-444; binary-equivalence-not-established; toggle-card-contrast-chat-and-screen-issues",
+      "notes": "唯一归档 APK 来自 Buildkite #444。用户实测反馈关联 Buildkite #428；#428 历史记录 SHA-256 与 #444 归档 APK 的 SHA-256 不同，因此实测证据与唯一归档二进制分开记录，不推定两者是同一 APK。",
       "promotion_status": "not-promoted",
       "source_snapshot_path": "release/source-code/test-version/0.2.6/",
       "source": {
@@ -439,7 +439,13 @@
       "repository_archive_status": "verified-in-main",
       "repository_apk_path": "insurance/Android-AI-Access-0.2.6-test.apk",
       "sha256": "525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a",
-      "sha256_sidecar": "insurance/Android-AI-Access-0.2.6-test.sha256"
+      "sha256_sidecar": "insurance/Android-AI-Access-0.2.6-test.sha256",
+      "user_test_evidence": {
+        "build_number": 428,
+        "recorded_apk_sha256": "a75698faba41e070111db5b77c03e97c8227822f3f727807be74aaaf5de068be",
+        "result_summary": "主开关过大、卡片背景越过圆角、文字与背景对比不足、AI 聊天功能缺失、屏幕功能不可用。",
+        "relationship_to_canonical_archive": "当前唯一归档 APK 来源为 Buildkite #444，SHA-256 为 525b35c08b6d17757d452b987ca00d0098cfeb4208bc1649b4120cb3e8d5d97a。两个来源记录的 SHA-256 不同；在没有同一二进制证据前，不将 #428 的实测结果标记为 #444 归档 APK 的独立实测结论。"
+      }
     },
     {
       "id": "app-version-0.2.7",
