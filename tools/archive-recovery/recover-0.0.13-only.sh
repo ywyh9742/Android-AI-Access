@@ -52,11 +52,21 @@ git fetch --no-tags origin "$COMMIT"
 [[ "$(git rev-parse "$COMMIT:development/android")" == "$TREE" ]]
 COUNT="$(git ls-tree -r --name-only "$COMMIT:development/android" | wc -l | tr -d ' ')"
 [[ "$COUNT" == "108" ]]
-APK_ANALYZER="${ANDROID_HOME:-/opt/android-sdk}/cmdline-tools/latest/bin/apkanalyzer"
-[[ -x "$APK_ANALYZER" ]] || APK_ANALYZER="$(command -v apkanalyzer || true)"
-[[ -n "$APK_ANALYZER" && -x "$APK_ANALYZER" ]] || { echo "apkanalyzer unavailable" >&2; exit 1; }
-[[ "$("$APK_ANALYZER" manifest version-name "$TMP/app-debug.apk")" == "0.0.13" ]]
-[[ "$("$APK_ANALYZER" manifest version-code "$TMP/app-debug.apk")" == "8" ]]
+AAPT2="${ANDROID_HOME:-/opt/android-sdk}/build-tools/36.0.0/aapt2"
+[[ -x "$AAPT2" ]] || AAPT2="$(command -v aapt2 || true)"
+[[ -n "$AAPT2" && -x "$AAPT2" ]] || { echo "aapt2 unavailable; expected Android build-tools aapt2" >&2; exit 1; }
+BADGING="$("$AAPT2" dump badging "$TMP/app-debug.apk")"
+python3 - "$BADGING" <<'PY'
+import re, sys
+text = sys.argv[1]
+m = re.search(r"^package: .*?versionCode='([^']+)'.*?versionName='([^']+)'", text, re.M)
+if not m:
+    raise SystemExit("Unable to read APK package version from aapt2 badging output")
+code, name = m.groups()
+if (name, code) != ("0.0.13", "8"):
+    raise SystemExit(f"APK version mismatch: versionName={name}, versionCode={code}")
+print(f"Verified APK versionName={name}, versionCode={code}")
+PY
 
 git fetch --no-tags origin main
 git checkout -B main origin/main
