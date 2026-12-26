@@ -2,6 +2,17 @@ agents:
   queue: "linux-arm64-small"
 
 steps:
+  - label: ":package: Restore only verified 0.0.13 APK"
+    key: recover-0-0-13-only
+    if: 'build.branch == "recovery/0.0.13-only" && build.env("RECOVER_0_0_13_ONLY") == "1"'
+    agents:
+      queue: "linux-arm64-small"
+    timeout_in_minutes: 30
+    secrets:
+      - ARTIFACTS_READ_TOKEN
+      - ANDROID_AI_ACCESS_GITHUB_RELEASE_TOKEN
+    command: bash tools/archive-recovery/recover-0.0.13-only.sh
+
   - label: ":package: Mirror verified historical and retained test APKs into repository"
     key: recover-historical-apks
     if: build.branch == "main" && build.env("RECOVER_HISTORICAL_APKS") == "1"
@@ -15,7 +26,7 @@ steps:
 
   - label: ":android: Android unit tests, lint, and debug APK"
     key: android-validation
-    if: build.env("RECOVER_HISTORICAL_APKS") != "1"
+    if: build.branch != "recovery/0.0.13-only" && build.env("RECOVER_HISTORICAL_APKS") != "1"
     agents:
       queue: "linux-arm64-small"
     timeout_in_minutes: 45
