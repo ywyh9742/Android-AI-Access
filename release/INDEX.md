@@ -15,19 +15,20 @@
 
 | 软件版本 | APK 归档 | 源码归档 | 用户实测摘要 |
 |---|---|---|---|
-| **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；用户已确认实测记录完整；助手尚未正确关联原始摘要，不能据此写成未实测。 |
-| **0.0.12**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md) | 实机反馈：板块嵌套重复、缺少渐变质感、背景超出圆角边框；详见[0.0.12 实机测试记录](../fixes/0.0.12_TEST_RECORD.md)。CI：Buildkite [#1497 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)、[#1595 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1595)，APK SHA-256 与来源 SHA256SUMS 一致并已入库。CI 与实机反馈分别记录。 |
-| **0.0.13**（内部测试开发中） | 尚未生成 APK | 开发分支 `test/0.0.13-ui-hierarchy-gradient`；源码随开发推进 | 尚未进行实机测试；当前处理 0.0.12 实测发现的重复嵌套、渐变质感不足和圆角背景越界问题。Gradle versionName=`0.0.13`、versionCode=`8`；CI 待执行。 |
 | **0.2.1**（历史候选） | [候选 APK](../insurance/Android-AI-Access-0.2.1-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.1-test.sha256) | [源码快照](source-code/test-version/0.2.1/README.md) | 已实测；历史模拟器在法律页启动阶段崩溃。APK 内部版本身份待核验。 |
 | **0.2.2** | [唯一 APK](../insurance/Android-AI-Access-0.2.2-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.2-test.sha256) | [源码快照](source-code/test-version/0.2.2/README.md) | 已实测：可打开、未观察闪退；应用名称、圆角贴图、屏幕识别及面板布局存在问题。 |
 | **0.2.3** | [唯一 APK](../insurance/Android-AI-Access-0.2.3-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.3-test.sha256) | [源码快照](source-code/test-version/0.2.3/README.md) | 已实测；用户已确认完整历史记录存在，助手尚未正确关联原始摘要。 |
 | **0.2.4** | [唯一 APK](../insurance/Android-AI-Access-0.2.4-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.4-test.sha256) | [源码快照](source-code/test-version/0.2.4/README.md) | 已实测：界面无渐变、观感较差；权限面板分类错误。 |
 | **0.2.5** | [唯一 APK](../insurance/Android-AI-Access-0.2.5-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.5-test.sha256) | [源码快照](source-code/test-version/0.2.5/README.md) | 已实测：原生界面逻辑有少量问题；AI 聊天面板观感差且功能不完整。 |
-| **0.2.6** | [唯一 APK](../insurance/Android-AI-Access-0.2.6-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.6-test.sha256) | [源码快照](source-code/test-version/0.2.6/README.md) | 已实测：主开关过大、卡片背景越界、文字对比不足、聊天和屏幕功能有问题。 |
+| **0.2.6** | [唯一 APK](../insurance/Android-AI-Access-0.2.6-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.6-test.sha256)（归档来源 #444） | [源码快照](source-code/test-version/0.2.6/README.md) | 用户实测反馈来自 #428；记录 SHA 与 #444 唯一归档 APK 不同，未证明为同一二进制。问题：主开关过大、卡片背景越界、文字对比不足、聊天和屏幕功能有问题。 |
 | **0.2.7** | [唯一 APK](../insurance/Android-AI-Access-0.2.7-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.7-test.sha256) | [源码快照](source-code/test-version/0.2.7/README.md) | 已实测：配置混乱、屏幕识别不可用、入口闪退、聊天观感和主题对比有问题。 |
-| **0.2.8** | [唯一 APK](../insurance/Android-AI-Access-0.2.8-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.8-test.sha256) | [源码快照](source-code/test-version/0.2.8/README.md) | 已实测：屏幕检测授权成功后，随后退出授权面板；不推断为整个应用闪退。 |
+| **0.2.8** | [唯一 APK](../insurance/Android-AI-Access-0.2.8-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.8-test.sha256)（归档来源 #644） | [源码快照](source-code/test-version/0.2.8/README.md) | 历史实测来自 #639：屏幕检测授权成功后退出授权面板；#644 是唯一归档 APK，尚无独立设备验收。两次构建 Android tree 相同，不代表 APK 二进制相同。 |
 | **0.2.9** | [唯一 APK](../insurance/Android-AI-Access-0.2.9-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.9-test.sha256) | [源码快照](source-code/test-version/0.2.9/README.md) | 已实测：界面回退旧版原生控制中心，并出现“连接/启用”操作。详见[测试记录](../fixes/0.2.9_TEST_RECORD.md)。 |
-| **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。
+| **0.2.10** | [唯一 APK](../insurance/Android-AI-Access-0.2.10-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.10-test.sha256) | [源码快照](source-code/test-version/0.2.10/README.md) | 已实测：同意协议后仍进入旧控制中心。详见[测试记录](../fixes/0.2.10_TEST_RECORD.md)。 |
+| **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 用户实测反馈：总开关、聊天界面的 UI 优化很好，但整体逻辑性很差；用户确认完整历史记录存在。CI #1363 Passed；APK 与源码均已归档。 |
+| **0.0.12**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md) | 实机反馈：板块嵌套重复、缺少渐变质感、背景超出圆角边框；详见[0.0.12 实机测试记录](../fixes/0.0.12_TEST_RECORD.md)。CI：Buildkite [#1497 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)、[#1595 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1595)，APK SHA-256 与来源 SHA256SUMS 一致并已入库。CI 与实机反馈分别记录。 |
+| **0.0.13**（内部测试） | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.13/README.md) | Buildkite #1660 CI Passed；用户实测反馈：界面风格有问题、背景超出圆角边框；详见[0.0.13 实测记录](../fixes/0.0.13_TEST_RECORD.md)。 |
+| **0.0.14**（内部测试开发中） | 尚未生成 APK | 开发分支 `test/0.0.14-interactive-theme-refresh` | 修复 0.0.13 用户反馈：恢复横向长条运行总开关；瑞士极简蓝色主题去除渐变并强化交互；其他主题增加渐变质感与层次；修复圆角背景越界。详见[0.0.14 测试记录](../fixes/0.0.14_TEST_RECORD.md)。
 
 ## 0.0.12 设计继承基线与版本状态
 
@@ -42,6 +43,13 @@
 已从 main 递归 Git tree 核验：0.2.1–0.2.10 共 **10 个 APK + 10 个 SHA-256 sidecar** 均实际存在于 insurance/；0.2.1–0.2.8 在 #1133 恢复任务中逐包 SHA-256 校验通过，0.2.9–0.2.10 此前已校验。十个版本对应源码快照均位于 release/source-code/test-version/<版本>/。0.2.1 仍为候选包，APK 内部版本身份未核验，不提升为确认版。
 
 [打开仓库内 APK 归档目录](../insurance/)
+
+
+## 版本号调整说明（重要）
+
+**版本编号体系已经调整并已实际采用，不是待办计划。** 从新测试序列开始，内部测试软件版本号已改为 `0.0.x`：当前序列为 `0.0.11`、`0.0.12`、`0.0.13`，后续内部测试继续沿用该规则递增。此前的 `0.2.1–0.2.10` 是历史版本，必须保留 APK、源码和记录中的原始版本号，不追溯改名、不覆盖，也不把它们重新解释为新序列。
+
+因此，版本总表固定按**历史版本 0.2.1–0.2.10 在前，新测试序列 0.0.11–0.0.13 在后**展示；不能按数字大小混排。版本号是软件自身的版本标识，Buildkite 构建编号不是版本号。内部正式验证版本采用 `0.x.0`，真正对外发行时才另行使用 `vX.Y.Z`。详见[版本编号规范](VERSIONING.md)。
 
 ## 版本清理说明
 
@@ -89,3 +97,9 @@ APK 归档用于备份、还原和查找，不等于公开发行；不以 GitHub
 ## 0.0.12 仓库归档状态
 
 Buildkite #1497（Passed，来源分支 `test/0.0.12-panel-logic-rebuild`，commit `c7537ca5883a3f87295b18f195443a66f42298df`）的 Android 源码快照（108 个文件）已按精确 tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7` 保存于本仓库 `release/source-code/test-version/0.0.12/`。唯一 APK 已由 Buildkite [#1595](https://buildkite.com/ywyh9742/android-ai-access/builds/1595) 从精确来源 Artifact 恢复，并提交至 `insurance/`；恢复脚本按来源 SHA256SUMS 核验 APK 字节。APK 文件大小为 67,708,544 bytes，SHA-256 为 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。#1595 未独立读取 APK 内 versionName/versionCode，因此该二进制身份项仍待独立核验；仓库内 APK 与源码归档本身已完成。
+
+## 0.0.13（内部测试）
+- 唯一 APK：`insurance/Android-AI-Access-0.0.13-test.apk`
+- SHA-256：`insurance/Android-AI-Access-0.0.13-test.sha256`
+- 完整源码快照：`source-code/test-version/0.0.13/`
+- 来源：Buildkite [#1660](https://buildkite.com/ywyh9742/android-ai-access/builds/1660)，来源 commit `70fecf0b37822a2ef44085b6c5a272636eddec42`；APK 二进制 versionName=0.0.13、versionCode=8 与 SHA-256 已独立核验。CI Passed 不代表实机测试。
