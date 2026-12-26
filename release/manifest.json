@@ -18,7 +18,7 @@
         "android_tree_sha": "2c77c04ef60e4d23c0b000fb11c43b75a2feeef7",
         "android_file_count": 133
       },
-      "test_status": "buildkite-1363-passed; device-test-not-recorded",
+      "test_status": "buildkite-1363-passed; user-test-record-exists; summary-relink-pending",
       "notes": "CI #1363 Passed：Android JVM 单测、androidTest 编译、Lint、Debug APK 组装。APK 与 SHA-256 sidecar 已提交至本仓库 main，并由恢复脚本按 Buildkite #1363 SHA256SUMS 校验。APK 内 versionName/versionCode 尚未从二进制独立读取；设备实测尚未记录。",
       "source_snapshot_path": "release/source-code/test-version/0.0.11/",
       "source_snapshot_status": "committed-source-tree",
@@ -68,7 +68,7 @@
       "classification": "test",
       "promotion_status": "not-promoted",
       "archive_status": "source-snapshot-in-repository; apk-binary-not-archived",
-      "test_status": "buildkite-1497-passed; emulator-and-device-test-not-recorded",
+      "test_status": "buildkite-1497-passed; user-test-record-exists; summary-relink-pending; apk-binary-not-archived",
       "notes": "Buildkite #1497 的 ARM64 全流程通过。源码快照按精确来源 commit 保存于本仓库；APK 原始二进制尚未进入 main 的 insurance/，因此本版本仓库内归档未完成。CI 结果不代表模拟器或实机测试。",
       "source": {
         "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",

@@ -14,7 +14,7 @@
 ## 版本总表
 
 | 软件版本 | APK 归档 | 源码归档 | 用户实测摘要 |
-|---|---|---|
+|---|---|---|---|
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；用户实测记录已存在，摘要由助手重新关联。 |
 | **0.0.12**（内部测试） | **未归档**：APK 二进制尚未进入 `insurance/` | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md)（108 个 Android 文件，精确来源 tree 已入库） | Buildkite #1497：ARM64 全流程 Passed；用户实测记录已存在，摘要由助手重新关联。CI 结果与用户实测分开记录。 |
 | **0.2.1**（历史候选） | [候选 APK](../insurance/Android-AI-Access-0.2.1-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.1-test.sha256) | [源码快照](source-code/test-version/0.2.1/README.md) | 已实测；历史模拟器在法律页启动阶段崩溃。APK 内部版本身份待核验。 |
