@@ -647,8 +647,8 @@
         "version_name_from_source": "0.0.14",
         "version_code_from_source": 9
       },
-      "test_status": "not-run",
-      "notes": "基于 0.0.13 精确源码开发。恢复 0.0.11 横向长条运行总开关并增加异步启停竞态保护；瑞士极简采用纯色表面，其余七种主题强化渐变材质。首页、AI 主界面/聊天、原生能力控制中心和协议页面统一应用圆角裁切与八套差异化触控反馈。代码审查修复旧测试断言冲突、原生 StateListAnimator 覆盖、禁用态 alpha/自定义变换被复位、嵌套点击动画叠加、自定义 foreground 被覆盖及页面交互遍历过早的问题。FaarAppearanceStyleTest 33 项源码测试尚未执行。选择性吸收 main 的 Maven Central 镜像 fallback 和确定性能力计划超时回归测试；CI 增加 :app:assembleDebugAndroidTest 编译验证。开发分支相对 main 有 249 个独有提交，main 有 110 个本分支未包含提交；仅选择性整合必要修复，不整分支合并。JVM 测试、instrumentation 编译、Lint、APK 构建、模拟器及实机测试均尚未执行。"
+      "test_status": "buildkite-1828-failed; failure-stage-and-artifact-state-unverified; device-test-pending",
+      "notes": "基于 0.0.13 精确源码开发。恢复 0.0.11 横向长条运行总开关并增加异步启停竞态保护；瑞士极简采用纯色表面，其余七种主题强化渐变材质。首页、AI 主界面/聊天、原生能力控制中心和协议页面统一应用圆角裁切与八套差异化触控反馈。代码审查修复旧测试断言冲突、原生 StateListAnimator 覆盖、禁用态 alpha/自定义变换被复位、嵌套点击动画叠加、自定义 foreground 被覆盖及页面交互遍历过早的问题。FaarAppearanceStyleTest 33 项源码测试尚未执行。选择性吸收 main 的 Maven Central 镜像 fallback 和确定性能力计划超时回归测试；CI 增加 :app:assembleDebugAndroidTest 编译验证。开发分支相对 main 有 249 个独有提交，main 有 110 个本分支未包含提交；仅选择性整合必要修复，不整分支合并。JVM 测试、instrumentation 编译、Lint、APK 构建、模拟器及实机测试均尚未执行。 首次 CI 状态：Buildkite #1828 Failed，失败阶段与 APK Artifact 状态尚未从构建日志核实；CircleCI Pipeline #2491 另报 error。不得据此推断具体测试失败或 APK 已生成。"
     }
   ],
   "global_rules": {
