@@ -128,7 +128,7 @@ v["files"]=[
 for x in m.get("version_classification",[]):
  if x.get("app_version")=="0.0.12": x["status"]="canonical-apk-and-source-recorded"
 av=m.get("archive_verification",{}).get("0.0.12_recovery",{})
-av.update({"status":"apk-and-sidecar-downloaded-verified-and-committed","repository_apk_path":"insurance/Android-AI-Access-0.0.12-test.apk","sha256":actual,"version_name":"0.0.12","version_code":7})
+av.update({"status":"apk-and-sidecar-downloaded-verified-and-committed","repository_apk_path":"insurance/Android-AI-Access-0.0.12-test.apk","sha256":actual,"metadata_check":"skipped-for-recovery"})
 p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 p=root/"release/INDEX.md"; s=p.read_text(encoding="utf-8")
