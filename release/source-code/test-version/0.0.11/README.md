@@ -10,3 +10,4 @@
 - 唯一 APK：[`Android-AI-Access-0.0.11-test.apk`](../../../../insurance/Android-AI-Access-0.0.11-test.apk)。
 - SHA-256 sidecar：[`Android-AI-Access-0.0.11-test.sha256`](../../../../insurance/Android-AI-Access-0.0.11-test.sha256)。
 - APK 与源码快照均已进入 main；APK 内 versionName/versionCode 尚未独立读取。CI Passed 不代表实机测试通过。
+- 用户已确认该版本历史实测记录完整；当前总索引尚未关联具体摘要，属于历史反馈关联工作未完成，不代表未实测或记录不存在。
