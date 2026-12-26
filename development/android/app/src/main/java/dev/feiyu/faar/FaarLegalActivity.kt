@@ -70,6 +70,8 @@ class FaarLegalActivity : Activity() {
             root.addView(body, LinearLayout.LayoutParams(-1, 0, 1f))
             root.addView(button("返回设置", panel) { finish() })
             setContentView(root)
+        FaarAppearance.applyRoundedClipping(window.decorView)
+            FaarAppearance.applyRoundedClipping(window.decorView)
             root.requestApplyInsets()
             return
         }
@@ -129,6 +131,7 @@ class FaarLegalActivity : Activity() {
         root.addView(acceptButton)
         root.addView(button("不同意并退出", panel) { finish() })
         setContentView(root)
+        FaarAppearance.applyRoundedClipping(window.decorView)
         root.requestApplyInsets()
     }
 
@@ -153,6 +156,7 @@ class FaarLegalActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(button("阅读完毕，返回", accent) { onRead(); renderIntro() })
         setContentView(root)
+        FaarAppearance.applyRoundedClipping(window.decorView)
         root.requestApplyInsets()
     }
 
