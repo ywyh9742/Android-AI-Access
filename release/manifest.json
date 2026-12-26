@@ -3,7 +3,7 @@
   "project": "Android-AI-Access",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Version-first archive manifest. Internal test versions use 0.0.x, internal formal-validation versions use 0.x.0, and only actual public releases receive independent vX.Y.Z identifiers. Internal and public versions are mapped without renaming historical binaries; CI build identifiers remain provenance fields.",
+  "description": "Single source of truth for all retained software versions. All internal versions are test versions; 0.1.0 and 0.2.0 remain historical placeholder slots only. The unique APKs, SHA-256 files, source snapshots and test evidence are stored in this repository where available. Only actual public releases use vX.Y.Z.",
   "groups": [
     {
       "id": "app-version-0.2.1",
@@ -583,8 +583,8 @@
       "classification": "test",
       "promotion_status": "not-promoted",
       "archive_status": "apk-and-source-snapshot-in-repository",
-      "test_status": "buildkite-1660-passed; user-reported-style-and-rounded-background-issues",
-      "notes": "Buildkite #1660 全流程 Passed；APK 已按精确 Artifact ID 下载，SHA-256 与同构建 SHA256SUMS 一致，并独立核验 versionName=0.0.13、versionCode=8。用户实测反馈：界面风格有问题、背景超出圆角边框；详见 fixes/0.0.13_TEST_RECORD.md。CI 结果与用户实测分别记录。",
+      "test_status": "buildkite-1660-passed; device-test-not-recorded",
+      "notes": "Buildkite #1660 全流程 Passed；APK 已按精确 Artifact ID 下载，SHA-256 与同构建 SHA256SUMS 一致，并独立核验 versionName=0.0.13、versionCode=8。CI 结果不代表实机测试。",
       "source": {
         "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
         "branch": "test/0.0.13-ui-hierarchy-gradient",
@@ -647,8 +647,28 @@
         "version_name_from_source": "0.0.14",
         "version_code_from_source": 9
       },
-      "test_status": "buildkite-1828-failed; failure-stage-and-artifact-state-unverified; device-test-pending",
-      "notes": "基于 0.0.13 精确源码开发。恢复 0.0.11 横向长条运行总开关并增加异步启停竞态保护；瑞士极简采用纯色表面，其余七种主题强化渐变材质。首页、AI 主界面/聊天、原生能力控制中心和协议页面统一应用圆角裁切与八套差异化触控反馈。代码审查修复旧测试断言冲突、原生 StateListAnimator 覆盖、禁用态 alpha/自定义变换被复位、嵌套点击动画叠加、自定义 foreground 被覆盖及页面交互遍历过早的问题。FaarAppearanceStyleTest 33 项源码测试尚未执行。选择性吸收 main 的 Maven Central 镜像 fallback 和确定性能力计划超时回归测试；CI 增加 :app:assembleDebugAndroidTest 编译验证。开发分支相对 main 有 249 个独有提交，main 有 110 个本分支未包含提交；仅选择性整合必要修复，不整分支合并。JVM 测试、instrumentation 编译、Lint、APK 构建、模拟器及实机测试均尚未执行。 首次 CI 状态：Buildkite #1828 Failed，失败阶段与 APK Artifact 状态尚未从构建日志核实；CircleCI Pipeline #2491 另报 error。不得据此推断具体测试失败或 APK 已生成。"
+      "test_status": "bitrise-build-2-passed-signing-step-skipped; downloaded-apk-install-parse-error; device-acceptance-pending; earlier-buildkite-1828-failure-stage-unverified",
+      "notes": "0.0.14 开发状态。Bitrise Build #2 构建流程通过，但签名步骤跳过；用户下载 APK 后安装提示解析包错误，尚未完成真机安装验收。此前 Buildkite #1828 失败阶段未核实。开发分支源码和 APK 均未完成仓库版本归档。不得将 CI 流程通过等同于 APK 可安装或实机通过。 源码修改目标与代码审查细节见 fixes/0.0.14_TEST_RECORD.md。"
+    },
+    {
+      "id": "app-version-0.1.0",
+      "app_version": "0.1.0",
+      "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "placeholder-no-apk-or-source-snapshot",
+      "test_status": "historical-record-slot-preserved; original-source-evidence-not-yet-recovered",
+      "notes": "按用户决定撤销内部正式验证版属性，统一转为历史测试版。保留原软件版本编号与索引位置；当前仓库未找到可核验的 APK、源码快照及完整来源证据，不得将此占位记录视为已归档版本。"
+    },
+    {
+      "id": "app-version-0.2.0",
+      "app_version": "0.2.0",
+      "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "placeholder-no-apk-or-source-snapshot",
+      "test_status": "historical-record-slot-preserved; original-source-evidence-not-yet-recovered",
+      "notes": "按用户决定撤销内部正式验证版属性，统一转为历史测试版。保留原软件版本编号与索引位置；当前仓库未找到可核验的 APK、源码快照及完整来源证据，不得将此占位记录视为已归档版本。"
     }
   ],
   "global_rules": {
@@ -666,9 +686,9 @@
     "archive_gate_requires_apk_source_integrity_and_test_status": true,
     "apk_delivery_requires_version_branch_commit_launcher_match": true,
     "never_substitute_latest_or_default_branch_build": true,
-    "test_version_pattern": "0.0.x",
-    "official_version_pattern": "0.x.0",
-    "public_release_version_pattern": "x.0.0",
+    "test_version_pattern": "0.0.x; preserve historical test identifiers 0.1.0 and 0.2.0 as placeholders",
+    "official_version_pattern": "retired",
+    "public_release_version_pattern": "vX.Y.Z",
     "user_feedback_is_test_result": true,
     "do_not_infer_acceptance_from_observed_issue": true
   },
@@ -843,11 +863,11 @@
   ],
   "verification_summary": {
     "scope": "software-version-ledger",
-    "versions_reviewed": 10,
-    "version_groups": 10,
+    "versions_reviewed": 14,
+    "version_groups": 16,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "Confirmed software-version records: 0.2.1–0.2.10. Remaining archive gap: 0.2.1 APK binary identity. Historical APKs 0.2.9 and 0.2.10 are mirrored under insurance/ with matching SHA-256 sidecars."
+    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 has no verified installable APK or immutable source snapshot in the repository; Bitrise Build #2 skipped signing and the downloaded APK produced an Android package-parse error. 0.1.0 and 0.2.0 are intentional historical test placeholders without verified APK/source archives."
   },
   "source_archives": [
     {
@@ -912,6 +932,30 @@
       "app_version": "0.2.10",
       "source_commit": "c2b75837b7cd0fbbf81a0cf7c55bb44b286a0780",
       "android_tree_sha": "42221dd70378469ac17036b5a8343fdb0a2ae6be"
+    },
+    {
+      "id": "app-version-0.0.11-source",
+      "app_version": "0.0.11",
+      "path": "release/source-code/test-version/0.0.11/",
+      "source_commit": "a5cf3ad09987a23d4690e7f206293e42f926c0b5",
+      "android_tree_sha": "2c77c04ef60e4d23c0b000fb11c43b75a2feeef7",
+      "file_count": 133
+    },
+    {
+      "id": "app-version-0.0.12-source",
+      "app_version": "0.0.12",
+      "path": "release/source-code/test-version/0.0.12/",
+      "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
+      "android_tree_sha": "d5af494cf0243d365d987b56f6df0805a46685f7",
+      "file_count": 108
+    },
+    {
+      "id": "app-version-0.0.13-source",
+      "app_version": "0.0.13",
+      "path": "release/source-code/test-version/0.0.13/",
+      "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
+      "android_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
+      "file_count": 108
     }
   ],
   "version_classification": [
@@ -992,14 +1036,15 @@
       "status": "canonical-apk-and-source-recorded",
       "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
       "source_branch": "test/0.0.12-panel-logic-rebuild",
-      "android_tree_sha": "92dc5404ecc424bcc1bbfb62a77270468f393db2",
+      "android_tree_sha": "d5af494cf0243d365d987b56f6df0805a46685f7",
       "source_archive": "release/source-code/test-version/0.0.12/",
       "source_file_count": 108,
       "buildkite_build": 1497,
       "apk_version_name": "0.0.12",
       "apk_version_code": 7,
       "apk_repository_path": "insurance/Android-AI-Access-0.0.12-test.apk",
-      "sha256_sidecar": "insurance/Android-AI-Access-0.0.12-test.sha256"
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.12-test.sha256",
+      "apk_binary_metadata_verified": false
     },
     {
       "app_version": "0.0.13",
@@ -1008,23 +1053,52 @@
       "status": "canonical-apk-and-source-recorded",
       "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
       "android_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
-      "source_archive": "release/source-code/test-version/0.0.13/"
+      "source_archive": "release/source-code/test-version/0.0.13/",
+      "source_file_count": 108,
+      "apk_version_code": 8,
+      "apk_version_name": "0.0.13",
+      "apk_binary_metadata_verified": true
+    },
+    {
+      "app_version": "0.0.14",
+      "track": "test",
+      "label": "主题、运行总开关与交互修复开发中",
+      "status": "development-no-installable-apk-yet",
+      "source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
+      "source_branch": "test/0.0.14-interactive-theme-refresh",
+      "version_code_from_source": 9,
+      "test_record": "fixes/0.0.14_TEST_RECORD.md"
+    },
+    {
+      "app_version": "0.1.0",
+      "track": "test",
+      "label": "历史测试版（原正式验证编号槽）",
+      "status": "placeholder-no-apk-or-source-snapshot",
+      "note": "原正式验证属性已撤销；保留编号槽，来源资料待追溯。"
+    },
+    {
+      "app_version": "0.2.0",
+      "track": "test",
+      "label": "历史测试版（原正式验证编号槽）",
+      "status": "placeholder-no-apk-or-source-snapshot",
+      "note": "原正式验证属性已撤销；保留编号槽，来源资料待追溯。"
     }
   ],
   "version_tracks": {
     "test": {
-      "pattern": "0.0.x",
-      "purpose": "日常修复、构建和验证"
+      "pattern": "0.0.x plus preserved historical test slots 0.1.0 and 0.2.0",
+      "purpose": "all internal development, testing, repair and validation"
     },
     "official": {
-      "pattern": "0.x.0",
-      "purpose": "内部验收稳定后确认的正式版本"
+      "status": "retired",
+      "pattern": null,
+      "purpose": "No internal official-validation track. Historical identifier slots 0.1.0 and 0.2.0 remain test placeholders."
     },
     "public_release": {
-      "pattern": "x.0.0",
-      "purpose": "真正对外发行的版本"
+      "pattern": "vX.Y.Z",
+      "purpose": "Only actual public distribution"
     },
-    "historical_note": "Existing historical APKs retain their embedded 0.2.x versionName values; do not rename or rewrite historical binary identity. New test sequence uses 0.0.x."
+    "historical_note": "All internal versions are test versions. New test sequence uses 0.0.x. Former internal formal-validation slots 0.1.0 and 0.2.0 remain as historical test placeholders; do not invent APK/source archives. Historical APK identities remain unchanged."
   },
   "unconfirmed_version_candidates": [],
   "archive_verification": {
@@ -1057,13 +1131,13 @@
     }
   },
   "versioning": {
-    "internal_test": "0.0.x",
-    "internal_formal_validation": "0.x.0",
+    "internal_test": "0.0.x; all internal builds are test versions",
+    "internal_formal_validation": "retired",
     "external_public_release": "vX.Y.Z",
     "external_release_only_when": "actually distributed to end users",
     "mapping_required": [
       "external_version",
-      "internal_formal_version",
+      "internal_test_version",
       "source_commit",
       "android_tree_sha",
       "apk_version_name",
@@ -1073,7 +1147,7 @@
       "source_snapshot_path",
       "release_date"
     ],
-    "historical_versions_policy": "Keep historical 0.2.1–0.2.10 identities and archive paths unchanged.",
+    "historical_versions_policy": "Keep all historical APK identities and paths unchanged. Preserve former formal-validation slots 0.1.0 and 0.2.0 as test placeholders; do not imply missing APK/source archives exist.",
     "sequence_change": {
       "status": "implemented-and-in-use",
       "historical_versions": "0.2.1–0.2.10 retain original identities and archive names",
@@ -1083,8 +1157,13 @@
         "0.0.13",
         "0.0.14"
       ],
-      "display_order": "historical 0.2.1–0.2.10 first, then test sequence 0.0.11–0.0.14",
-      "note": "Do not rename historical APKs or treat Buildkite build numbers as software versions."
-    }
+      "display_order": "historical 0.2.1–0.2.10 first, then test sequence 0.0.11–0.0.14; historical placeholder slots 0.1.0 and 0.2.0 remain listed separately",
+      "note": "All internal versions are test versions. The new test sequence uses 0.0.x; former formal-validation slots 0.1.0 and 0.2.0 remain in the index and manifest as historical test placeholders."
+    },
+    "historical_formal_slots": [
+      "0.1.0",
+      "0.2.0"
+    ],
+    "former_formal_track_status": "retired"
   }
 }
