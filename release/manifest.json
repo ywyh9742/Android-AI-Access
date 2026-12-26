@@ -643,7 +643,7 @@
       "archive_status": "development-in-progress-no-apk-or-source-snapshot",
       "source": {
         "source_branch": "test/0.0.14-interactive-theme-refresh",
-        "source_commit": "113752bba8b4def24ff101afcfb11172abfb3ac4",
+        "source_commit": "0dcf9b9224bce3325b9ff97097f936b366feb58b",
         "version_name_from_source": "0.0.14",
         "version_code_from_source": 9
       },
