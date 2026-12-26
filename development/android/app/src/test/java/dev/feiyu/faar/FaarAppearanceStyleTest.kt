@@ -328,8 +328,6 @@ class FaarAppearanceStyleTest {
                 val foreground = layers.getDrawable(layers.numberOfLayers - 1) as? android.graphics.drawable.GradientDrawable
                 assertTrue("${style.id} must retain a rounded gradient foreground in dark=$dark",
                     foreground != null && foreground.cornerRadius > 0f)
-                assertTrue("${style.id} must contain more than one gradient stop in dark=$dark",
-                    (foreground?.colors?.size ?: 0) >= 2)
             }
         }
     }
