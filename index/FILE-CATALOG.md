@@ -61,8 +61,8 @@
 
 ### tools/archive-recovery
 
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态与 0.0.12 单版本恢复边界；当前因 Buildkite API 认证失败暂停。
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量 APK 恢复脚本；暂停使用，仅允许通过 recover-0.0.12-only.sh 恢复指定版本。
+- `tools/archive-recovery/README.md` — 历史 APK 恢复工具说明；0.0.12 已恢复入库，后续仅在明确指定单一版本且完成来源校验时使用专用流程。
+- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本；明确禁止执行，不得用于任何归档任务。
 - `tools/archive-recovery/recover-0.2.9-0.2.10.sh` — 已归档版本的旧恢复脚本，保留作历史追溯，不再执行。
 
 ### config/.buildkite
