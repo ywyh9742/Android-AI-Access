@@ -757,22 +757,7 @@ class FaarHomeActivity : Activity() {
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(13),dp(16),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(12),dp(15),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,9,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun applyInteractionFeedback(view:android.view.ViewGroup,radiusDp:Int) {
-  if(Build.VERSION.SDK_INT>=21) {
-   view.clipToOutline=true
-   view.clipChildren=true
-   view.clipToPadding=true
-  }
-  if(Build.VERSION.SDK_INT>=23) {
-   val mask=GradientDrawable().apply {
-    shape=GradientDrawable.RECTANGLE
-    cornerRadius=dp(radiusDp).toFloat()
-    setColor(Color.WHITE)
-   }
-   view.foreground=android.graphics.drawable.RippleDrawable(
-    android.content.res.ColorStateList.valueOf(Color.argb(30,Color.red(blue),Color.green(blue),Color.blue(blue))),
-    null,mask
-   )
-  }
+  FaarAppearance.applyInteractiveFeedback(view,radiusDp,blue)
  }
  private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).create().also { FaarAppearance.showReadableDialog(it) }}
  private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
