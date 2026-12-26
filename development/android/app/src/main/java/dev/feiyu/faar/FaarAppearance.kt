@@ -434,6 +434,24 @@ object FaarAppearance {
         }
     }
 
+    /** Apply the selected theme's interaction language to otherwise-unhandled click targets. */
+    fun applyThemeInteractions(root: View) {
+        val style = selectedStyle(root.context)
+        val accent = resolve(root.context).accent
+        fun visit(view: View) {
+            val isNativeInput = view is android.widget.CompoundButton ||
+                view is android.widget.EditText ||
+                view is android.widget.AbsSeekBar
+            if (view.isClickable && !isNativeInput && view.foreground == null) {
+                applyInteractiveFeedback(view, style.radiusDp, accent)
+            }
+            if (view is ViewGroup) {
+                for (index in 0 until view.childCount) visit(view.getChildAt(index))
+            }
+        }
+        visit(root)
+    }
+
     fun dialogContext(activity: Activity): Context {
         val palette = resolve(activity)
         val style = if (palette.isDark) R.style.Theme_FAAR_Dialog_Dark else R.style.Theme_FAAR_Dialog_Light
