@@ -6,7 +6,7 @@
 
 ```text
 trunk  [唯一活动开发主线]
-└── main  [GitHub 默认分支别名；盘点时与 trunk 指向同一提交]
+└── main  [GitHub 默认分支别名；整理完成后同步到 trunk 同一提交]
 ```
 
 - 只在 `trunk` 开发。
