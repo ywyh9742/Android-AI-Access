@@ -442,7 +442,7 @@ object FaarAppearance {
             val isNativeInput = view is android.widget.CompoundButton ||
                 view is android.widget.EditText ||
                 view is android.widget.AbsSeekBar
-            if (view.isClickable && !isNativeInput && view.foreground == null) {
+            if (view.isClickable && !isNativeInput && (Build.VERSION.SDK_INT < 23 || view.foreground == null)) {
                 applyInteractiveFeedback(view, style.radiusDp, accent)
             }
             if (view is ViewGroup) {
