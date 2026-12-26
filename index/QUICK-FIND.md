@@ -6,7 +6,7 @@
 
 | 要找的内容 | 权威入口 |
 |---|---|
-| 项目定位、架构边界、AI 工作规则 | [AI 工作总入口](../AI-START-HERE.md) |
+| 项目定位、架构边界、AI 工作规则 | [项目总入口](../README.md) |
 | 仓库目录与维护约定 | [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md) |
 | 当前 Git 分支结构与清理状态 | [分支树](BRANCH-TREE.md) |
 | 配置项及配置文件 | [配置索引](history/docs/CONFIGURATION-INDEX.md) |
