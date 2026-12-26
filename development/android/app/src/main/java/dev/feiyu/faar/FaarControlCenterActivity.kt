@@ -1638,49 +1638,6 @@ private fun runtimeStatusPanel(enabled: Boolean) {
         configurationCataloguePanel()
     }
 
-private fun appendInactiveConfigurationPanels() {
-        // Legacy render hook: use the same catalogue and authorization source
-        // as the active lobby/native pages instead of maintaining a third list.
-        configurationCataloguePanel()
-        authorizationCataloguePanel()
-    }
-
-private fun foldPanel(title: String, description: String, expanded: Boolean = false, build: (LinearLayout) -> Unit) {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(13), dp(12), dp(13), dp(12))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 16, accent)
-            clipToOutline = Build.VERSION.SDK_INT >= 21
-            clipChildren = true
-            clipToPadding = true
-        }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            isClickable = true
-            isFocusable = true
-        }
-        header.addView(label(title, 15f, white, true))
-        header.addView(label(description, 10f, muted))
-        val body = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = if (expanded) View.VISIBLE else View.GONE
-            setPadding(0, dp(8), 0, 0)
-        }
-        val foldHint = label(if (expanded) "点击收起  ⌃" else "点击展开  ⌄", 10f, accent, true).apply {
-            setPadding(0, dp(5), 0, 0)
-        }
-        header.addView(foldHint)
-        build(body)
-        header.setOnClickListener {
-            val show = body.visibility != View.VISIBLE
-            body.visibility = if (show) View.VISIBLE else View.GONE
-            foldHint.text = if (show) "点击收起  ⌃" else "点击展开  ⌄"
-        }
-        card.addView(header)
-        card.addView(body)
-        content.addView(card, itemParams())
-    }
-
 private fun button(title: String, color: Int, enabled: Boolean = true, action: () -> Unit) {
         val control = Button(this).apply {
             text = title
