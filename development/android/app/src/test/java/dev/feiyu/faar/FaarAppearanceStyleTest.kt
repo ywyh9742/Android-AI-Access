@@ -460,4 +460,20 @@ class FaarAppearanceStyleTest {
             }
         }
     }
+
+    @Test fun themeInteractionPassCoversUnstyledTargetsButLeavesNativeInputsAlone() {
+        val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
+            .edit().putString("ui_style", "clay").commit()
+        val root = android.widget.LinearLayout(context)
+        val target = TextView(context).apply { isClickable = true }
+        val toggle = android.widget.Switch(context).apply { isClickable = true }
+        root.addView(target)
+        root.addView(toggle)
+        FaarAppearance.applyThemeInteractions(root)
+        if (android.os.Build.VERSION.SDK_INT >= 21) {
+            assertTrue("clickable text target must receive theme motion", target.stateListAnimator != null)
+        }
+        assertTrue("native switch interaction must remain untouched", toggle.stateListAnimator == null)
+    }
 }
