@@ -8,6 +8,7 @@
 |---|---|
 | 项目定位、架构边界、AI 工作规则 | [AI 工作总入口](../AI-START-HERE.md) |
 | 仓库目录与维护约定 | [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md) |
+| 当前 Git 分支结构与清理状态 | [分支树](BRANCH-TREE.md) |
 | 配置项及配置文件 | [配置索引](history/docs/CONFIGURATION-INDEX.md) |
 | 当前工作进度与历史操作 | [工作日志](../WORK-LOG.md) |
 | 全仓库文件路径和用途 | [完整文件目录](FILE-CATALOG.md) |
