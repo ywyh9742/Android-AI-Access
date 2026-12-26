@@ -1,504 +1,100 @@
-# 完整文件目录与关联信息
+# 完整文件目录
 
-> 本文是当前统一工作分支的活动工程、配置、维护文档与关键归档文件目录，列出精确路径及用途。不可变历史源码快照不在此重复展开全部内部文件：每个版本以 `release/source-code/README.md` 和对应版本 `README.md` 登记来源 commit、Android tree SHA、文件数及快照目录；快照内部文件以 Git tree 中的实际路径为准。新增、移动或改名活动文件后，必须同步更新本文。本文不替代源码、测试或协议本身。
+> 本页只登记当前活动工程、关键配置、索引和归档入口；历史源码快照不重复列出内部每个文件。精确文件存在性以 `trunk` 的 Git tree 为准。新增、移动、删除文件后必须在同一任务中更新本页。
 
-- 仓库：`ywyh9742/Android-AI-Access`
-- 核验规则：文件数量与路径以每次更新时重新读取的统一工作分支 Git tree 为准，不把固定 tree SHA 当作永久基准。
-- Git tree 数量以最新统一工作分支递归树核验结果为准，避免手工维护过期计数。
-- 二进制文件仅登记路径、类别和关联元数据，不把二进制内容伪装成可读源码。
+## 仓库根目录
 
-## 按任务查找
-
-| 快速分类导航 | `index/QUICK-FIND.md` |
-
-| 任务 | 入口 |
+| 路径 | 用途 |
 |---|---|
-| 快速理解项目与规则 | `index/README.md`、`index/AGENTS.md` |
-| 找架构/页面/权限边界 | `index/ANDROID_AI_ACCESS_SYSTEM_MAP.md` |
-| 查功能实现状态与限制 | `index/IMPLEMENTATION_STATUS.md` |
-| 查产品方向 | `index/PRODUCT_VISION.md` |
-| 找 Android 源码、资源和测试 | `development/android/STRUCTURE.md`、`development/android/README.md` |
-| 查本地通信接口 | `development/android/PROTOCOL.md` |
-| 构建和验证 | `development/android/BUILDING.md`、`development/android/ci/`、`config/.buildkite/` |
-| 查独立 APK 分析工具 | `tools/android-analysis/androguard-mcp-bridge/` |
-| 查 Node 外部客户端 | `tools/client-integrations/faar-local-client.mjs` |
-| 查研究/实验 | `experiments/` |
-| 查审计和修复 | `fixes/` |
-| 查 APK 和构建追溯 | `insurance/`、`release/` |
-| 查配置入口 | `.github/`、`.gitignore`、`config/`、Android Gradle 文件 |
+| `AI-START-HERE.md` | 唯一 AI 工作入口与强制维护规则 |
+| `README.md` | GitHub 首页项目说明与导航 |
+| `WORK-LOG.md` | 最近 20 条工作记录；更早记录迁入年度历史日志 |
+| `.gitignore` | Git 忽略规则 |
+| `wechat-pay.png` | 历史图片资源；当前用途尚未核实，暂不移动或删除 |
 
-### index
+## 顶层目录
 
-- `index/QUICK-FIND.md` — 按项目、架构、版本归档、构建验证、修复记录等任务分类的快速查找入口。
+| 路径 | 职责 | 主要入口 |
+|---|---|---|
+| `.github/` | GitHub 依赖更新配置；不保留已退役的 APK 恢复 workflow | `.github/dependabot.yml` |
+| `config/` | 仓库级 CI 与构建容器 | [README](../config/README.md)、`.buildkite/pipeline.yml`、`.buildkite/Dockerfile.android` |
+| `development/android/` | 唯一活动 Android Gradle 工程 | [README](../development/android/README.md)、[STRUCTURE](../development/android/STRUCTURE.md)、[BUILDING](../development/android/BUILDING.md) |
+| `experiments/` | 研究资料与实验方案，不代表已实现功能 | [README](../experiments/README.md) |
+| `fixes/` | 缺陷调查、工程审计、修复和版本实测记录 | [README](../fixes/README.md) |
+| `index/` | 项目导航、架构、实现状态、维护指南和历史日志 | [README](README.md)、[快速查找](QUICK-FIND.md) |
+| `insurance/` | 唯一 APK 备份与 SHA-256 校验文件 | [README](../insurance/README.md) |
+| `release/` | 版本总表、manifest、编号规则、来源追溯和不可变源码快照 | [版本总表](../release/INDEX.md) |
+| `tools/` | 独立开发、分析、客户端和已退役恢复工具 | [README](../tools/README.md) |
 
-### index/history/work-logs
+## 核心文档
 
-- `index/history/work-logs/WORK-LOG-2026.md` — 2026 年较早工作日志原文归档；根目录 `WORK-LOG.md` 仅保留最近 20 条。
+| 路径 | 用途 |
+|---|---|
+| `AI-START-HERE.md` | 工作总入口、版本/归档/测试/安全规则 |
+| `index/BRANCH-TREE.md` | 当前分支树、来源分组与清理候选 |
+| `index/FILE-CATALOG.md` | 本文件：完整文件目录 |
+| `index/QUICK-FIND.md` | 按任务快速定位资料 |
+| `index/IMPLEMENTATION_STATUS.md` | 历史实现能力盘点；不是当前构建/实测状态 |
+| `index/ANDROID_AI_ACCESS_SYSTEM_MAP.md` | 系统架构与模块关系 |
+| `index/PRODUCT_VISION.md` | 产品定位与规划 |
+| `index/WORKING-GUIDE.md` | 旧链接兼容入口；实际规则以 AI 总入口为准 |
+| `index/history/docs/REPOSITORY-ORGANIZATION.md` | 目录职责、分支治理和修改闭环 |
+| `index/history/docs/CONFIGURATION-INDEX.md` | 配置索引 |
+| `index/history/work-logs/WORK-LOG-2026.md` | 较早工作日志 |
 
-- `index/WORKING-GUIDE.md` — 无历史上下文时的完整工作指南：解释系统工作方式、目录职责、代码入口、任务导航、构建验证、安全边界和重新进入工作流程。
+## Android 活动工程
 
-- `index/FILE-CATALOG.md` — 当前完整逐文件用途目录。
-
-## 活动文件与关键归档目录
-
-> 本节列出当前活动文件和关键归档文件。不可变历史源码快照按版本目录汇总，精确内部文件清单以 Git tree 为准；版本级来源、tree SHA 与文件数见 [源码快照导航](../release/source-code/README.md)。
-
-
-### 仓库根目录
-
-- `README.md` — GitHub 仓库首页入口；说明项目定位、核心架构、目录导航和验证命令，并指向完整工作指南。
-
-### .github
-
-- `.github/dependabot.yml` — GitHub Dependabot 实际生效配置，管理依赖更新。
-- `.github/workflows/archive-0.0.11.yml` — 已停用的历史归档 workflow；0.0.11 APK 已在保险目录，原流程引用的恢复脚本不存在。
-- `.github/workflows/archive-recovery.yml` — 已停用的旧 0.2.9/0.2.10 恢复 workflow；对应 APK 已归档。
-
-### 仓库根目录
-
-- `.gitignore` — Git 根目录实际生效的忽略规则。
-
-### config
-
-- `config/README.md` — 仓库级配置分类与维护导航。
-
-### tools/archive-recovery
-
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具状态、0.0.12 已完成归档的证据、脚本禁用边界与后续单版本恢复规则。
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本；明确禁止执行，不得用于任何归档任务。
-- `tools/archive-recovery/recover-0.2.9-0.2.10.sh` — 已归档版本的旧恢复脚本，保留作历史追溯，不再执行。
-
-### config/.buildkite
-
-- `config/.buildkite/Dockerfile.android` — Buildkite Android 构建容器环境定义。
-- `config/.buildkite/pipeline.yml` — Buildkite 测试、Lint、APK 构建与产物步骤。
-
-### development/android
-
-- `development/android/BUILDING.md` — Android 工程构建环境、命令和验证说明。
-- `development/android/PROTOCOL.md` — Android App 与外部客户端之间的本地通信协议。
-- `development/android/README.md` — Android 完整工程说明、功能入口和开发文档导航。
-- `development/android/STRUCTURE.md` — Android 工程源码、资源、测试、Gradle 和 CI 的结构说明。
-- `development/android/UI_ASSET_SOURCING.md` — 界面素材来源、许可与资源使用说明。
-- `development/android/build.gradle.kts` — Android 工程级 Gradle 插件配置。
-- `development/android/gradle.properties` — Gradle 构建参数。
-- `development/android/gradlew` — Gradle Wrapper Unix 启动脚本。
-- `development/android/settings.gradle.kts` — Gradle 工程名称、模块包含和插件仓库设置。
-
-### development/android/app
-
-- `development/android/app/build.gradle.kts` — Android app 模块 SDK、依赖、构建类型和测试配置。
-
-### development/android/app/src/androidTest/java/dev/feiyu/faar
-
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/AiChatUiSmokeTest.kt` — Android instrumentation 测试：AiChatUiSmoke；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/AiToolRuntimePolicyTest.kt` — Android instrumentation 测试：AiToolRuntimePolicy；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/BleSessionControllerTest.kt` — Android instrumentation 测试：BleSessionController；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/BridgeServerLifecycleTest.kt` — Android instrumentation 测试：BridgeServerLifecycle；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/ChatHistoryStoreTest.kt` — Android instrumentation 测试：ChatHistoryStore；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationEvidenceTest.kt` — Android instrumentation 测试：CollaborationEvidence；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationSessionStoreTest.kt` — Android instrumentation 测试：CollaborationSessionStore；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/FileIntakeBatchPolicyTest.kt` — Android instrumentation 测试：FileIntakeBatchPolicy；验证设备/系统集成路径。
-- `development/android/app/src/androidTest/java/dev/feiyu/faar/PairingStoreTest.kt` — Android instrumentation 测试：PairingStore；验证设备/系统集成路径。
-
-### development/android/app/src/main
-
-- `development/android/app/src/main/AndroidManifest.xml` — 应用组件、权限、服务和系统集成声明。
-
-### development/android/app/src/main/java/dev/feiyu/faar
-
-- `development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — AI 聊天界面、对话流程及模型工具调用入口；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiProviderCatalog.kt` — AI 服务商、显示名称、协议元数据与配置就绪状态的统一目录；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiImagePayloadBuilder.kt` — 图片输入载荷构造；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiProviderHttpClient.kt` — AI Provider HTTP 请求传输；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiProviderPolicy.kt` — Provider endpoint 与连接安全策略；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt` — Provider 配置与凭据持久化；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiRequestFailureClassifier.kt` — AI 请求失败分类；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiRuntimeContext.kt` — AI 运行时上下文与可见能力元数据；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt` — 模型可调用的受控 Android 工具运行时；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiToolSchemas.kt` — AI 工具参数 Schema；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt` — Android 设备状态适配；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AndroidInteractionAdapter.kt` — Android 交互能力适配；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/ApkStaticAnalyzer.kt` — APK 静态分析能力；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AuditLog.kt` — 本地审计记录；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/BleExplorerActivity.kt` — 原生蓝牙探索界面；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/BleProtocolAnalyzer.kt` — 蓝牙协议/观察数据分析；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/BleSessionController.kt` — BLE 会话生命周期控制；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/BlueSharkEvidenceAnalyzer.kt` — 蓝牙捕获证据分析；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/BluetoothCapabilityAdapter.kt` — 蓝牙原生能力适配；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/BridgeServer.kt` — 本地配对客户端通信桥服务端；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/CapabilityHub.kt` — 原生能力注册与调度中心；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/CapabilityPlanEngine.kt` — 有依赖关系的能力计划执行引擎；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/CapabilityTaskEngine.kt` — 有界任务执行、超时和取消控制；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/ChatHistoryStore.kt` — 聊天历史本地存储；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt` — 多 AI 协作工作区界面；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/CollaborationEvidence.kt` — 协作过程证据模型；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/CollaborationSessionStore.kt` — 协作会话存储；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/ExtensionTrustPolicy.kt` — 扩展包完整性、签名和权限信任策略；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt` — Android 无障碍服务与 UI 树读取/交互；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 应用外观主题配置；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — Application 级初始化；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 原生能力与授权控制中心；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 应用首页与工作区入口；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt` — 首次启动法律声明与同意界面；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FileIntakeReader.kt` — 用户文件导入和受控读取；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/FrameSnapshotBridge.kt` — 屏幕视频帧/快照桥接；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/GeminiApi.kt` — Gemini 原生 API 请求适配；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/GestureRequestPolicy.kt` — 点击/滑动请求安全策略；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt` — 主界面/应用入口 Activity；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/McpConnectorStore.kt` — MCP 连接器配置存储；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/McpHttpClient.kt` — MCP HTTP 客户端；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/NativeCapabilityBus.kt` — Android 原生能力总线；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/NativeCapabilityRuntime.kt` — 原生能力运行时装配；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/PairedAutomationPolicy.kt` — 配对客户端自动化授权策略；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt` — 配对凭据与授权状态存储；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt` — MediaProjection 屏幕采集服务；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt` — Provider 模型目录与发现；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputAdapter.kt` — 本地语音输出能力适配；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputEngine.kt` — Android TextToSpeech 输出引擎；所属主应用源码模块。
-
-### development/android/app/src/main/res/drawable
-
-- `development/android/app/src/main/res/drawable/faar_hero_art.xml` — Android 应用资源：faar_hero_art.xml；供界面、图标、主题或系统配置引用。
-- `development/android/app/src/main/res/drawable/faar_icon_foreground.xml` — Android 应用资源：faar_icon_foreground.xml；供界面、图标、主题或系统配置引用。
-- `development/android/app/src/main/res/drawable/faar_icon_monochrome.xml` — Android 应用资源：faar_icon_monochrome.xml；供界面、图标、主题或系统配置引用。
-
-### development/android/app/src/main/res/mipmap-anydpi-v26
-
-- `development/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` — Android 应用资源：ic_launcher.xml；供界面、图标、主题或系统配置引用。
-
-### development/android/app/src/main/res/values
-
-- `development/android/app/src/main/res/values/colors.xml` — Android 应用资源：colors.xml；供界面、图标、主题或系统配置引用。
-- `development/android/app/src/main/res/values/strings.xml` — Android 应用资源：strings.xml；供界面、图标、主题或系统配置引用。
-- `development/android/app/src/main/res/values/styles.xml` — Android 应用资源：styles.xml；供界面、图标、主题或系统配置引用。
-
-### development/android/app/src/main/res/xml
-
-- `development/android/app/src/main/res/xml/data_extraction_rules.xml` — Android 应用资源：data_extraction_rules.xml；供界面、图标、主题或系统配置引用。
-- `development/android/app/src/main/res/xml/faar_accessibility_service.xml` — Android 应用资源：faar_accessibility_service.xml；供界面、图标、主题或系统配置引用。
-- `development/android/app/src/main/res/xml/network_security_config.xml` — Android 应用资源：network_security_config.xml；供界面、图标、主题或系统配置引用。
-
-### development/android/app/src/test/java/dev/feiyu/faar
-
-- `development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — JVM 单元测试：AiImagePayloadBuilder；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — JVM 单元测试：AiProviderHttpClient；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — JVM 单元测试：AiProviderPolicy；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/AiRequestFailureClassifierTest.kt` — JVM 单元测试：AiRequestFailureClassifier；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/AiToolSchemasTest.kt` — JVM 单元测试：AiToolSchemas；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/AiProviderCatalogTest.kt` — JVM 单元测试：AiProviderCatalog；验证服务商 ID、名称目录一致性。
-- `development/android/app/src/test/java/dev/feiyu/faar/ApkStaticAnalyzerTest.kt` — JVM 单元测试：ApkStaticAnalyzer；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/AuditLogTest.kt` — JVM 单元测试：AuditLog；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/BleProtocolAnalyzerTest.kt` — JVM 单元测试：BleProtocolAnalyzer；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/BlueSharkEvidenceAnalyzerTest.kt` — JVM 单元测试：BlueSharkEvidenceAnalyzer；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/CapabilityPlanEngineTest.kt` — JVM 单元测试：CapabilityPlanEngine；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/CapabilityTaskEngineTest.kt` — JVM 单元测试：CapabilityTaskEngine；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/ExtensionTrustPolicyTest.kt` — JVM 单元测试：ExtensionTrustPolicy；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — JVM 单元测试：FaarAppearanceStyle；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/GeminiApiTest.kt` — JVM 单元测试：GeminiApi；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/GestureRequestPolicyTest.kt` — JVM 单元测试：GestureRequestPolicy；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/McpHttpClientTest.kt` — JVM 单元测试：McpHttpClient；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/NativeCapabilityBusTest.kt` — JVM 单元测试：NativeCapabilityBus；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/PairedAutomationPolicyTest.kt` — JVM 单元测试：PairedAutomationPolicy；验证对应逻辑与策略。
-- `development/android/app/src/test/java/dev/feiyu/faar/ProviderModelCatalogTest.kt` — JVM 单元测试：ProviderModelCatalog；验证对应逻辑与策略。
-
-### development/android/ci
-
-- `development/android/ci/run-emulator-smoke.sh` — 模拟器烟雾验证脚本。
-- `development/android/ci/run-local-validation.sh` — 本地 Android 工程验证入口脚本。
-
-### development/android/gradle/wrapper
-
-- `development/android/gradle/wrapper/gradle-wrapper.properties` — Gradle Wrapper 发行版与校验配置。
-
-### experiments
-
-- `experiments/NATIVE_CAPABILITY_BUS.md` — 原生能力总线的研究设计和边界说明。
-- `experiments/README.md` — 研究与实验资料导航。
-- `experiments/RESEARCH_TOOL_DIFFERENTIATORS.md` — 研究工具能力差异与定位分析。
-
-### fixes
-- `fixes/0.2.3-0.2.6_VERSION_ARCHIVE.md` — 从 GitHub Releases API 恢复 0.2.3–0.2.6 的 APK 下载、Build、来源分支/commit、大小与 SHA-256，并记录此前索引漏项的原因和完整检索规则。
-- `fixes/0.0.12_TEST_RECORD.md` — Android-AI-Access 0.0.12 用户实机测试反馈：板块重复嵌套、渐变质感不足、背景越过圆角边框。
-- `fixes/0.0.13_TEST_RECORD.md` — Android-AI-Access 0.0.13 用户实测反馈：界面风格有问题、背景超出圆角边框。
-- `fixes/0.0.14_TEST_RECORD.md` — Android-AI-Access 0.0.14 运行总开关、主题材质交互与圆角背景修复目标及验证状态。
-
-- `fixes/ENGINEERING_AUDIT_2026-12-17.md` — 2026-12-17 工程审计记录。
-- `fixes/ENGINEERING_AUDIT_2026-12-18.md` — 2026-12-18 工程审计记录。
-- `fixes/MEDIA_PROJECTION_AND_PROVIDER_CATALOG_2026-12-23.md` — MediaProjection Run #24–#27 故障经过、假阳性根因、屏幕采集修复和 AI 服务目录整理记录。
-- `fixes/RELIABILITY_AND_REFRESH.md` — 可靠性、状态刷新和生命周期问题分析。
+`development/android/` 是唯一活动 Android 工程，包含：
 
-### index
+- 根 Gradle 配置、Gradle Wrapper 与依赖声明；
+- `app/src/main/`：Kotlin 应用源码、资源和清单；
+- `app/src/test/`：JVM 单元测试；
+- `app/src/androidTest/`：Android instrumentation 测试；
+- `ci/`：模拟器和本地验证脚本；
+- `BUILDING.md`、`PROTOCOL.md`、`STRUCTURE.md`、`UI_ASSET_SOURCING.md`：构建、协议、结构和素材来源说明。
 
-- `index/AGENTS.md` — AI 工作入口、仓库分类和不可破坏性规则。
-- `index/ANDROID_AI_ACCESS_SYSTEM_MAP.md` — 当前 UI 页面、能力域、权限和外部集成边界图。
-- `index/IMPLEMENTATION_STATUS.md` — 功能实现、部分实现、限制和验证状态记录；状态需结合当前代码复核。
-- `index/PRODUCT_VISION.md` — 产品定位、目标用户、设计原则和规划。
-- `index/README.md` — 当前索引总入口。
-
-### index/history/docs
-
-- `index/history/docs/CONFIGURATION-INDEX.md` — 历史配置索引；用于配置入口追溯，路径须以当前统一工作分支为准。
-- `index/history/docs/REPOSITORY-ORGANIZATION.md` — 目录分类、分支治理和配置管理规则记录。
-
-### index/history/index/navigation
-
-
-### index/history/index/overview
-
-
-### index/history/index/standards
-
-
-### insurance
-
-- `insurance/Android-AI-Access-0.2.1-test.apk` — 软件版本 0.2.1 的唯一 APK 归档（候选包，二进制版本身份待核验）。
-- `insurance/Android-AI-Access-0.2.1-test.sha256` — 软件版本 0.2.1 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.2-test.apk` — 软件版本 0.2.2 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.2-test.sha256` — 软件版本 0.2.2 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.3-test.apk` — 软件版本 0.2.3 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.3-test.sha256` — 软件版本 0.2.3 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.4-test.apk` — 软件版本 0.2.4 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.4-test.sha256` — 软件版本 0.2.4 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.5-test.apk` — 软件版本 0.2.5 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.5-test.sha256` — 软件版本 0.2.5 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.6-test.apk` — 软件版本 0.2.6 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.6-test.sha256` — 软件版本 0.2.6 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.7-test.apk` — 软件版本 0.2.7 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.7-test.sha256` — 软件版本 0.2.7 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.8-test.apk` — 软件版本 0.2.8 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.8-test.sha256` — 软件版本 0.2.8 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.9-test.apk` — 软件版本 0.2.9 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.9-test.sha256` — 软件版本 0.2.9 的 SHA-256 校验文件。
-- `insurance/Android-AI-Access-0.2.10-test.apk` — 软件版本 0.2.10 的唯一 APK 归档。
-- `insurance/Android-AI-Access-0.2.10-test.sha256` — 软件版本 0.2.10 的 SHA-256 校验文件。
-
-
-- `insurance/Android-AI-Access-0.2.9-test.apk` — 0.2.9 历史测试 APK 唯一归档文件（Buildkite #679 恢复，SHA-256 已校验）。
-- `insurance/Android-AI-Access-0.2.9-test.sha256` — 0.2.9 APK SHA-256 校验值。
-- `insurance/Android-AI-Access-0.2.10-test.apk` — 0.2.10 历史测试 APK 唯一归档文件（Buildkite #790 恢复；保留历史实测问题，不作为修复成功包交付）。
-- `insurance/Android-AI-Access-0.2.10-test.sha256` — 0.2.10 APK SHA-256 校验值。
-- `insurance/THIRD_PARTY_NOTICES.md` — 第三方组件、许可证和声明汇总。
-
-### fixes
-
-- `fixes/README.md` — 缺陷调查、修复说明和版本实测专题索引。
-
-### insurance
-
-- `insurance/README.md` — APK 保险归档规则、文件命名和 SHA-256 校验入口。
-
-### release
-
-- `release/INDEX.md` — 当前软件版本、APK 归档与实测结论总表。
-- `release/VERSIONING.md` — 内部测试/正式验证编号与外部 `vX.Y.Z` 发行编号的唯一规范。
-- `release/README.md` — Release 目录用途和记录约定。
-- `release/TRACEABILITY.md` — 软件版本身份、内外版本映射、Artifact 和来源追溯说明。
-- `release/manifest.json` — 发行/构建产物机器可读清单。
-
-
-
-### tools
-
-- `tools/README.md` — 独立开发、分析和客户端集成工具索引。
-
-### tools/android-analysis/androguard-mcp-bridge
-
-- `tools/android-analysis/androguard-mcp-bridge/LICENSE` — APK 分析 MCP 工具许可证。
-- `tools/android-analysis/androguard-mcp-bridge/README.md` — APK/DEX 静态分析 MCP 服务使用说明。
-- `tools/android-analysis/androguard-mcp-bridge/requirements.txt` — Python APK 分析 MCP 服务依赖。
-- `tools/android-analysis/androguard-mcp-bridge/server.py` — APK/DEX 静态分析 MCP 服务实现。
-- `tools/android-analysis/androguard-mcp-bridge/test_server.py` — APK/DEX 静态分析 MCP 服务测试。
-
-### tools/client-integrations
-
-- `tools/client-integrations/faar-local-client.mjs` — Node.js 外部客户端，连接 FAAR loopback 视频帧和命令桥。
-
-### 仓库根目录（AI 统一入口）
-
-- `AI-START-HERE.md` — AI 与新开发者的唯一首要入口；集中说明项目定位、仓库目录、统一工作规则、安全边界、任务导航、验证流程和信息可信顺序。
-
-### 仓库根目录（持续维护记录）
-
-- `WORK-LOG.md` — 追加式工作日志；记录每次仓库工作的目标、改动路径、验证结果、待办风险和提交号，供后续 AI 无上下文接手。
-
-
-### release/source-code（不可变源码快照）
-
-以下文件均属于历史归档，不是当前开发目录；0.2.1 Android 工程快照共 100 个文件，另含归档说明文件。
-
-- `release/source-code/README.md` — 源码快照归档导航。
-- `release/source-code/test-version/0.2.1/README.md` — 0.2.1 不可变源码快照的归档说明。
-- `release/source-code/test-version/0.2.1/development/android/BUILDING.md` — 0.2.1 不可变 Android 工程快照文件；保持原路径用于版本追溯。
-- `release/source-code/test-version/0.2.1/development/android/PROTOCOL.md` — 0.2.1 不可变 Android 工程快照文件；保持原路径用于版本追溯。
-- `release/source-code/test-version/0.2.1/development/android/README.md` — 0.2.1 不可变源码快照的归档说明。
-- `release/source-code/test-version/0.2.1/development/android/STRUCTURE.md` — 0.2.1 不可变 Android 工程快照文件；保持原路径用于版本追溯。
-- `release/source-code/test-version/0.2.1/development/android/UI_ASSET_SOURCING.md` — 0.2.1 不可变 Android 工程快照文件；保持原路径用于版本追溯。
-- `release/source-code/test-version/0.2.1/development/android/app/build.gradle.kts` — 0.2.1 不可变快照中的 Gradle 构建配置。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/AiChatUiSmokeTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/AiToolRuntimePolicyTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/BleSessionControllerTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/BridgeServerLifecycleTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/ChatHistoryStoreTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationEvidenceTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/CollaborationSessionStoreTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/FileIntakeBatchPolicyTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/androidTest/java/dev/feiyu/faar/PairingStoreTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/AndroidManifest.xml` — 0.2.1 不可变快照中的 Android Manifest。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiImagePayloadBuilder.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiProviderHttpClient.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiProviderPolicy.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiRequestFailureClassifier.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiRuntimeContext.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AiToolSchemas.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AndroidInteractionAdapter.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/ApkStaticAnalyzer.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/AuditLog.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/BleExplorerActivity.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/BleProtocolAnalyzer.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/BleSessionController.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/BlueSharkEvidenceAnalyzer.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/BluetoothCapabilityAdapter.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/BridgeServer.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/CapabilityHub.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/CapabilityPlanEngine.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/CapabilityTaskEngine.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/ChatHistoryStore.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/CollaborationEvidence.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/CollaborationSessionStore.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/ExtensionTrustPolicy.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FileIntakeReader.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/FrameSnapshotBridge.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/GeminiApi.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/GestureRequestPolicy.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorStore.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/McpHttpClient.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/NativeCapabilityBus.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/NativeCapabilityRuntime.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/PairedAutomationPolicy.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputAdapter.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/java/dev/feiyu/faar/VoiceOutputEngine.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/drawable/faar_hero_art.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/drawable/faar_icon_foreground.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/drawable/faar_icon_monochrome.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/values/colors.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/values/strings.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/values/styles.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/xml/data_extraction_rules.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/xml/faar_accessibility_service.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/main/res/xml/network_security_config.xml` — 0.2.1 不可变快照中的 Android 资源文件。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/AiRequestFailureClassifierTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/AiToolSchemasTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/ApkStaticAnalyzerTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/AuditLogTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/BleProtocolAnalyzerTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/BlueSharkEvidenceAnalyzerTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/CapabilityPlanEngineTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/CapabilityTaskEngineTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/ExtensionTrustPolicyTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/GeminiApiTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/GestureRequestPolicyTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/McpHttpClientTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/NativeCapabilityBusTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/PairedAutomationPolicyTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/app/src/test/java/dev/feiyu/faar/ProviderModelCatalogTest.kt` — 0.2.1 不可变快照中的 Kotlin 源码；仅用于历史版本追溯，不作为当前开发目录。
-- `release/source-code/test-version/0.2.1/development/android/build.gradle.kts` — 0.2.1 不可变快照中的 Gradle 构建配置。
-- `release/source-code/test-version/0.2.1/development/android/ci/run-emulator-smoke.sh` — 0.2.1 不可变快照中的构建/验证脚本。
-- `release/source-code/test-version/0.2.1/development/android/ci/run-local-validation.sh` — 0.2.1 不可变快照中的构建/验证脚本。
-- `release/source-code/test-version/0.2.1/development/android/gradle.properties` — 0.2.1 不可变快照中的 Gradle 配置。
-- `release/source-code/test-version/0.2.1/development/android/gradle/wrapper/gradle-wrapper.properties` — 0.2.1 不可变快照中的 Gradle 配置。
-- `release/source-code/test-version/0.2.1/development/android/gradlew` — 0.2.1 不可变 Android 工程快照文件；保持原路径用于版本追溯。
-- `release/source-code/test-version/0.2.1/development/android/settings.gradle.kts` — 0.2.1 不可变快照中的 Gradle 构建配置。
-
-### 仓库根目录资源
-
-- `wechat-pay.png` — 根 README 使用的自愿支持收款二维码图片资源。
-
-
-### 2026-12-23 版本归档补档
-
-- `fixes/VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md` — 0.2.7、0.2.8 的版本实机反馈、唯一归档包、SHA-256 与 0.2.3 历史归档线索。
-- `release/source-code/test-version/0.2.7/README.md` — 0.2.7 0.2.7 的不可变 Android 源码树说明。
-- `release/source-code/test-version/0.2.7/development/android/` — 0.2.7 的精确 Android Git tree 快照。
-- `release/source-code/test-version/0.2.8/README.md` — 0.2.8 0.2.8 的不可变 Android 源码树说明；与 #639 共用相同 Android tree。
-- `release/source-code/test-version/0.2.8/development/android/` — 0.2.8 的精确 Android Git tree 快照。
-
-
-### 2026-12-23｜0.2.9 测试追踪
-
-- `fixes/0.2.9_TEST_RECORD.md` — 0.2.9 的用户实测、CI、仓库内 APK 与精确源码快照。
-- `fixes/0.2.10_TEST_RECORD.md` — 0.2.10 用户实测、CI、仓库内 APK 与精确源码快照。
-
-
-
-
-### 0.2.2 软件版本归档
-
-
-
-### 2026-12-24｜APK 错发事故与交付门禁
-
-- `fixes/2026-12-24_APK-WRONG-VERSION-INCIDENT.md` — 记录 0.2.2 历史 APK 被误当成新版 UI 修复包交付的原因、证据及版本/分支/commit/Manifest/Artifact 一致性检查。
-
-
-## 版本归档清理（2026-12-24）
-
-- 用户决定移除 0.2.11、0.2.12 版本归档；对应测试/候选记录文件与归档导航条目已删除。远端源码分支和 Buildkite 历史运行未删除。
-
-### 历史版本仓库内源码快照（2026-12-24）
-
-- `release/source-code/test-version/0.2.1/` — 0.2.1 精确 Android 源码快照（100 个文件）。
-- `release/source-code/test-version/0.2.2/` 至 `0.2.6/` — 0.2.2–0.2.6 精确 Android 源码快照，分别对应来源 commit；每个目录包含 README、完整 `development/android/` Git tree。
-- `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
-- `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具说明；0.0.11、0.0.12、0.2.1–0.2.10 的唯一 APK 均已归档；旧批量恢复脚本禁止执行。
-
-
-### release/source-code/test-version/0.0.11
-
-- `release/source-code/test-version/0.0.11/README.md` — 0.0.11 内部测试版本源码快照说明，记录精确来源分支、commit 与 Android tree SHA。
-- `release/source-code/test-version/0.0.11/development/android/` — 完整 Android Gradle 工程源码快照（133 项路径），对应 UI 恢复分支 CI #1363。
-
-### 0.0.11–0.0.13 归档追溯
-
-- `insurance/Android-AI-Access-0.0.11-test.apk`、`insurance/Android-AI-Access-0.0.11-test.sha256` — Buildkite #1363 的唯一 APK 与 SHA-256 sidecar，均已进入 main；APK 67,561,064 bytes。源码快照位于 `release/source-code/test-version/0.0.11/`。
-- `release/source-code/test-version/0.0.12/README.md` 与 `development/android/` — Buildkite #1497 精确来源源码快照，108 个文件，tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`。
-- `release/source-code/test-version/0.0.13/README.md` 与 `development/android/` — Buildkite #1660 精确来源源码快照，108 个文件，tree SHA `212d819daea81553dc91fa190ab116542966378d`。
-- `insurance/Android-AI-Access-0.0.12-test.apk` — 0.0.12 唯一 APK；来源为 Buildkite #1497 精确 Artifact，已由 #1595 恢复入库；文件 67,708,544 bytes，SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。
-- `insurance/Android-AI-Access-0.0.11-test.sha256` — 0.0.11 唯一 APK 的 SHA-256 sidecar。
-- `insurance/Android-AI-Access-0.0.12-test.sha256` — 0.0.12 唯一 APK 的 SHA-256 sidecar；与来源 SHA256SUMS 一致。
-- `insurance/Android-AI-Access-0.0.13-test.apk`、`insurance/Android-AI-Access-0.0.13-test.sha256` — 0.0.13 唯一测试 APK 与 SHA-256 sidecar；APK versionName=0.0.13、versionCode=8 已独立核验。
-- `insurance/Android-AI-Access-0.2.1-test.git-blob-sha1` — 历史 0.2.1 APK 的 Git blob SHA-1 辅助身份记录；不替代 SHA-256 sidecar。
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本，明确禁止执行；0.0.12 已恢复完成，不得重复运行。
-- `insurance/Android-AI-Access-0.0.13-test.apk` — 0.0.13 唯一测试 APK 归档。
-- `insurance/Android-AI-Access-0.0.13-test.sha256` — 对应 APK SHA-256 sidecar。
-- `release/source-code/test-version/0.0.13/` — 来源 commit `$COMMIT` 的完整 Android 源码快照（tree `$TREE`，108 文件）。
-
-
-### 2026-12-26｜0.0.14 UI 修复开发
-
-- `fixes/0.0.14_TEST_RECORD.md` — 0.0.14 的主题、运行总开关、圆角裁切目标与独立验证状态。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 八套主题的画布、表面、渐变材质、文字对比度、圆角裁切，以及八种差异化触控动画/涟漪策略。
-- `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 首页横向运行总开关、异步服务启停保护及页面级圆角轮廓裁切。
-- `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt`、`FaarControlCenterActivity.kt`、`FaarLegalActivity.kt` — AI 主界面/聊天、原生能力控制中心与协议页面接入共享圆角裁切。
-- `development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — 八套主题、明暗模式、文字对比、圆角 Outline 与差异化交互回归测试。
+历史版本源码只读保存在 `release/source-code/test-version/<版本>/development/android/`，不得在历史快照内直接修复。
+
+## 版本与 APK 归档
+
+当前仓库内有 13 个唯一 APK 和 13 个 SHA-256 sidecar：
+
+- 历史测试序列：`0.2.1–0.2.10`；
+- 新测试序列：`0.0.11–0.0.13`；
+- `0.1.0`、`0.2.0`：仅保留历史测试编号槽，无 APK；
+- `0.0.14`：尚无确认可安装并归档的 APK。
+
+APK 的实际文件名、SHA-256、来源和状态以 `release/manifest.json` 与 `release/INDEX.md` 为准；不得仅凭文件名推定 APK 内部 versionName/versionCode。
+
+## 源码快照
+
+当前已归档 13 个不可变源码快照：
+
+- `0.2.1–0.2.10`
+- `0.0.11–0.0.13`
+
+每个版本在 `release/source-code/test-version/<版本>/` 下有版本 README 和完整 Android 工程树。来源 commit、Android tree SHA 与文件数见 [源码快照导航](../release/source-code/README.md)。`0.0.14` 尚未建立快照；`0.1.0`、`0.2.0` 不得建立虚假占位快照。
+
+## 缺陷与实测记录
+
+当前 `fixes/` 中的版本级记录：
+
+- `0.0.12_TEST_RECORD.md`
+- `0.0.13_TEST_RECORD.md`
+- `0.0.14_TEST_RECORD.md`
+- `0.2.9_TEST_RECORD.md`
+- `0.2.10_TEST_RECORD.md`
+- `0.2.3-0.2.6_VERSION_ARCHIVE.md`
+- `VERSION-ARCHIVE-AND-DEVICE-RECORDS-2026-12-23.md`
+
+其他工程记录包括 APK 错发事故、工程审计、MediaProjection/provider catalog、可靠性与刷新问题。具体清单以 Git tree 和 [fixes README](../fixes/README.md) 为准。
+
+## 独立工具
+
+- `tools/android-analysis/androguard-mcp-bridge/`：Python APK/DEX 静态分析 MCP 服务，含 README、依赖、许可证和测试。
+- `tools/client-integrations/faar-local-client.mjs`：Node.js 本地客户端。
+- `tools/archive-recovery/`：已退役的历史 APK 恢复脚本，仅作追溯，禁止运行。
+
+## 已停用的自动化
+
+旧的 `.github/workflows/archive-0.0.11.yml` 和 `.github/workflows/archive-recovery.yml` 已从活动主线删除：它们仍可手动触发，其中一个还引用不存在的脚本，并可能写回旧 `main`。当前 APK 备份不通过这些 workflow 自动执行。
