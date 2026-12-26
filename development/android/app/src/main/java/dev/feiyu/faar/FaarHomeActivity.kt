@@ -31,6 +31,7 @@ class FaarHomeActivity : Activity() {
  private lateinit var body:LinearLayout; private lateinit var nav:LinearLayout; private var page="home"
  private var activeScrollView:ScrollView?=null
  private var nativeCenterGeneration=0L
+ @Volatile private var runtimeToggleGeneration=0L
  override fun onCreate(savedInstanceState:Bundle?) {
   super.onCreate(savedInstanceState)
   selectedTheme=getSharedPreferences("faar_settings",MODE_PRIVATE).getString("appearance","system") ?: "system"
@@ -225,6 +226,7 @@ class FaarHomeActivity : Activity() {
   body.addView(card,lp().apply{bottomMargin=dp(12)})
  }
  private fun setRuntimeMasterEnabled(enabled:Boolean) {
+  val generation=++runtimeToggleGeneration
   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
   synchronized(PairedAutomationPolicy) {
    prefs.edit().putBoolean("runtime_master_enabled",enabled).apply()
@@ -246,26 +248,24 @@ class FaarHomeActivity : Activity() {
   try {
    Thread({
     var failure:Exception?=null
-    synchronized(PairedAutomationPolicy) {
-     // A rapid off→on or on→off sequence must never let a stale worker
-     // initialize services after the user has switched the master control off.
-     if(prefs.getBoolean("runtime_master_enabled",false)) {
-      try {
-       BridgeServer.start(applicationContext)
-       if(prefs.getBoolean("runtime_master_enabled",false)) {
-        NativeCapabilityRuntime.initialize(applicationContext)
-        NativeCapabilityRuntime.refresh()
-       }
-      } catch(error:Exception) {
-       failure=error
-       if(prefs.getBoolean("runtime_master_enabled",false)) {
-        prefs.edit().putBoolean("runtime_master_enabled",false).apply()
-       }
+    try {
+     if(generation==runtimeToggleGeneration && prefs.getBoolean("runtime_master_enabled",false)) {
+      BridgeServer.start(applicationContext)
+     }
+     if(generation==runtimeToggleGeneration && prefs.getBoolean("runtime_master_enabled",false)) {
+      NativeCapabilityRuntime.initialize(applicationContext)
+      NativeCapabilityRuntime.refresh()
+     }
+    } catch(error:Exception) {
+     failure=error
+     if(generation==runtimeToggleGeneration && prefs.getBoolean("runtime_master_enabled",false)) {
+      synchronized(PairedAutomationPolicy) {
+       prefs.edit().putBoolean("runtime_master_enabled",false).apply()
       }
      }
     }
     runOnUiThread {
-     if(isFinishing || isDestroyed) return@runOnUiThread
+     if(isFinishing || isDestroyed || generation!=runtimeToggleGeneration) return@runOnUiThread
      if(failure!=null) {
       try { AuditLog.record(applicationContext,"原生能力","首页运行总开关启动","FAILED",(failure?.message ?: failure?.javaClass?.simpleName ?: "启动失败").take(240)) } catch(_:Exception) { }
       Toast.makeText(this,"FAAR 启动失败，运行总开关已自动关闭。",Toast.LENGTH_LONG).show()
