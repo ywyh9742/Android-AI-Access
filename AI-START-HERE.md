@@ -4,6 +4,8 @@
 
 ## 1. 项目与架构
 
+> 当前唯一活动开发主线为 `trunk`。GitHub 默认分支目前仍显示旧 `main`，切换完成前不得继续在旧 `main` 开发；旧主干快照已保存在 `archive/mainline-pre-unification-2026-12-26`。
+
 Android AI Access 将经过选择、授权和限制的 Android 原生能力提供给 AI。AI 负责理解与推理；本项目负责能力适配、权限检查、授权、执行和反馈。它不是无限制远控工具，也不依赖特定 Agent 平台。
 
 ```text
