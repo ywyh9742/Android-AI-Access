@@ -16,7 +16,7 @@
 | 软件版本 | APK 归档 | 源码归档 | 用户实测摘要 |
 |---|---|---|---|
 | **0.0.11**（内部测试恢复 UI） | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [完整 Android 源码快照](source-code/test-version/0.0.11/README.md) | 仓库内 APK 与源码均已归档；CI #1363 Passed（JVM 单测、androidTest 编译、Lint、Debug APK）；用户实测记录已存在，摘要由助手重新关联。 |
-| **0.0.12**（内部测试） | **未归档**：APK 二进制尚未进入 `insurance/` | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md)（108 个 Android 文件，精确来源 tree 已入库） | Buildkite #1497：ARM64 全流程 Passed；用户实测记录已存在，摘要由助手重新关联。CI 结果与用户实测分开记录。 |
+| **0.0.12**（内部测试） | **未归档**：APK 二进制尚未进入 `insurance/`；Buildkite #1497 来源 SHA-256：`4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`（仅来源证据，未替代仓库文件） | [完整 Android 源码快照](source-code/test-version/0.0.12/README.md)（108 个 Android 文件，精确来源 tree 已入库） | Buildkite [#1497 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)：ARM64 全流程通过；用户实测记录已存在，摘要由助手重新关联。CI 结果与用户实测分开记录。 |
 | **0.2.1**（历史候选） | [候选 APK](../insurance/Android-AI-Access-0.2.1-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.1-test.sha256) | [源码快照](source-code/test-version/0.2.1/README.md) | 已实测；历史模拟器在法律页启动阶段崩溃。APK 内部版本身份待核验。 |
 | **0.2.2** | [唯一 APK](../insurance/Android-AI-Access-0.2.2-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.2-test.sha256) | [源码快照](source-code/test-version/0.2.2/README.md) | 已实测：可打开、未观察闪退；应用名称、圆角贴图、屏幕识别及面板布局存在问题。 |
 | **0.2.3** | [唯一 APK](../insurance/Android-AI-Access-0.2.3-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.3-test.sha256) | [源码快照](source-code/test-version/0.2.3/README.md) | 已实测；完整历史记录存在，摘要由助手继续关联。 |
@@ -34,7 +34,7 @@
 - **视觉与交互优化参考：** 内部测试版本 `0.0.11`。保留用户认可的 UI 风格和优化方向，重点包括首页总开关、AI 聊天界面的视觉与交互表现；不将 0.0.11 的页面逻辑直接视为正确实现。
 - **本轮目标：** 以 0.2.8 面板结构为骨架，选择性吸收 0.0.11 的视觉与交互优化，重新梳理面板职责、状态来源、权限边界、入口跳转和操作反馈，修复 0.0.11 中逻辑性差的问题；保留已有原生能力和可用功能，不另起炉灶、不因 UI 调整删减功能。
 - **版本身份：** `0.0.12` 是新内部测试版本。0.2.8 与 0.0.11 仅作为历史设计/源码参考，历史版本号、APK 和源码快照均不改名、不覆盖。
-- **源码快照：** Buildkite #1497 实际构建来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`，Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`，108 个文件已保存于本仓库 `release/source-code/test-version/0.0.12/`。CI 全流程 Passed。APK 二进制尚未进入 `insurance/`，因此 0.0.12 的仓库内归档仍未完成；不以 Buildkite Artifact 或下载入口代替仓库文件。
+- **源码快照：** Buildkite #1497 实际构建来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`，Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`，108 个文件已保存于本仓库 `release/source-code/test-version/0.0.12/`。CI 全流程 Passed。APK 来源 Artifact：[Buildkite #1497 APK](https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/1497/jobs/01a2ae30-716e-4d8e-8908-621ee6d94b24/artifacts/01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1)，Job `01a2ae30-716e-4d8e-8908-621ee6d94b24`，Artifact `01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1`，页面显示 64.6 MB，来源 SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。该摘要仅作为来源校验依据；APK 二进制尚未进入 `insurance/`，因此仓库内归档仍未完成，不以 Artifact 或下载入口代替仓库文件。
 
 ## 仓库归档核验（2026-12-24，Buildkite #1133）
 

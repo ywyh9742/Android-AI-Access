@@ -69,7 +69,7 @@
       "promotion_status": "not-promoted",
       "archive_status": "source-snapshot-in-repository; apk-binary-not-archived",
       "test_status": "buildkite-1497-passed; user-test-record-exists; summary-relink-pending; apk-binary-not-archived",
-      "notes": "Buildkite #1497 的 ARM64 全流程通过。源码快照按精确来源 commit 保存于本仓库；APK 原始二进制尚未进入 main 的 insurance/，因此本版本仓库内归档未完成。CI 结果不代表模拟器或实机测试。",
+      "notes": "Buildkite #1497 的 ARM64 全流程通过。源码快照按精确来源 commit 保存于本仓库；APK Artifact 页面显示 64.6 MB，来源 SHA-256 为 4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0。该摘要仅记录来源证据；APK 原始二进制尚未进入 main 的 insurance/，因此本版本仓库内归档未完成。CI 结果不代表模拟器或实机测试。",
       "source": {
         "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
         "version_name_from_source": "0.0.12",
@@ -77,7 +77,14 @@
         "android_file_count": 108,
         "android_tree_sha": "d5af494cf0243d365d987b56f6df0805a46685f7",
         "branch": "test/0.0.12-panel-logic-rebuild",
-        "buildkite_build_number": 1497
+        "buildkite_build_number": 1497,
+        "buildkite_job_id": "01a2ae30-716e-4d8e-8908-621ee6d94b24",
+        "apk_artifact_id": "01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1",
+        "apk_artifact_path": "development/android/app/build/outputs/apk/debug/app-debug.apk",
+        "apk_size_display": "64.6 MB",
+        "apk_sha256_from_buildkite": "4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0",
+        "apk_artifact_url": "https://buildkite.com/organizations/ywyh9742/pipelines/android-ai-access/builds/1497/jobs/01a2ae30-716e-4d8e-8908-621ee6d94b24/artifacts/01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1",
+        "build_url": "https://buildkite.com/ywyh9742/android-ai-access/builds/1497"
       },
       "source_snapshot_path": "release/source-code/test-version/0.0.12/",
       "repository_archive_status": "source-snapshot-present; apk-binary-missing",

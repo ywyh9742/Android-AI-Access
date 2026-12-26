@@ -477,5 +477,5 @@
 
 - `insurance/Android-AI-Access-0.0.11-test.apk`、对应 `.sha256` — Buildkite #1363 的唯一 APK 与 SHA-256 sidecar，均已进入 main；APK 67,561,064 bytes。源码快照位于 `release/source-code/test-version/0.0.11/`。
 - `release/source-code/test-version/0.0.12/README.md` 与 `development/android/` — Buildkite #1497 精确来源源码快照，108 个文件，tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`。
-- `insurance/Android-AI-Access-0.0.12-test.apk` — 尚未进入 main；Buildkite #1550 恢复尝试因 API 401 失败。唯一恢复目标仍为 #1497 对应 APK，不得用其他构建替代。
+- `insurance/Android-AI-Access-0.0.12-test.apk` — 尚未进入 main；唯一来源为 Buildkite #1497 Artifact `01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1`（Job `01a2ae30-716e-4d8e-8908-621ee6d94b24`），页面显示 64.6 MB，来源 SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。该摘要已记录，二进制仍待放入仓库；不得用其他构建替代。
 - `tools/archive-recovery/run-buildkite-recovery.sh` — 保留 #1497 的精确 Artifact/Job、SHA256SUMS、APK versionName/versionCode 与源码 tree 校验；脚本还含历史批量恢复步骤，当前整体暂停，禁止直接运行。
