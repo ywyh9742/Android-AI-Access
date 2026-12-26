@@ -35,7 +35,7 @@
 - Release 正文记录 SHA-256：`35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`（尚未重新下载复算）。
 - Buildkite：#138；分支 `fix/android-theme-resource-linking`；来源 commit `d68e84831906c5933dd006dfeea279b74e01bfcc`。
 - 精确源码：[Android 工程 commit](https://github.com/ywyh9742/Android-AI-Access/tree/d68e84831906c5933dd006dfeea279b74e01bfcc/development/android)。当前仓库未保存该版本重复源码快照，按精确 commit 追溯。
-- Release 正文称自动化测试发布，设备安装/启动验证可能待完成；未找到明确实机反馈。
+- 用户已明确确认 0.2.3 的完整实测记录存在；本次文档整理尚未正确关联其原始反馈内容，不能据此判断未实测或记录缺失。
 - 更正：此前“当前 main 未找到 APK”仅适用于旧归档路径/索引副本，不代表 GitHub Release APK 不存在。详见 [0.2.3–0.2.6 恢复记录](0.2.3-0.2.6_VERSION_ARCHIVE.md)。
 
 ## 唯一归档口径
