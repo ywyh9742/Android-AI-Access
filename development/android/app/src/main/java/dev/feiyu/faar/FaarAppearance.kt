@@ -1,6 +1,9 @@
 package dev.feiyu.faar
 
 import android.app.Activity
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.StateListAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
@@ -16,6 +19,14 @@ data class FaarStyle(val id: String, val title: String, val family: String, val 
 data class FaarPalette(
     val background: Int, val surface: Int, val accent: Int, val text: Int,
     val muted: Int, val success: Int, val isDark: Boolean, val radiusDp: Int
+)
+data class FaarInteractionSpec(
+    val rippleAlpha: Int,
+    val maskRadiusDp: Int,
+    val pressedScale: Float,
+    val pressedTranslationYDp: Float,
+    val pressedTranslationZDp: Float,
+    val durationMs: Long
 )
 
 object FaarAppearance {
@@ -349,24 +360,73 @@ object FaarAppearance {
         }
     }
 
-    /** Add a bounded, shape-matched Android ripple to an interactive surface. */
+    /**
+     * Each theme has its own interaction choreography, not just a recolored system ripple:
+     * Swiss precision, paper ink, terminal flash, glass lift, organic give, pixel snap,
+     * clay compression and OLED edge-light.
+     */
+    fun interactionSpec(style: FaarStyle): FaarInteractionSpec = when (style.family) {
+        "instrument" -> FaarInteractionSpec(22, 10, 0.994f, 0f, 1.5f, 95L)
+        "paper" -> FaarInteractionSpec(18, 4, 1.0f, 1.2f, 0f, 170L)
+        "terminal" -> FaarInteractionSpec(76, 2, 1.012f, 0f, 2.5f, 55L)
+        "glass" -> FaarInteractionSpec(48, 22, 1.018f, -1f, 4f, 190L)
+        "nature" -> FaarInteractionSpec(30, 18, 0.992f, -1.2f, 1f, 230L)
+        "retro" -> FaarInteractionSpec(92, 2, 1.0f, 2f, -2f, 48L)
+        "clay" -> FaarInteractionSpec(34, 26, 0.974f, 1f, -1f, 145L)
+        "oled" -> FaarInteractionSpec(54, 6, 1.004f, 0f, 1f, 115L)
+        else -> FaarInteractionSpec(28, radiusDpFallback(style), 0.995f, 0f, 1f, 100L)
+    }
+
+    private fun radiusDpFallback(style: FaarStyle): Int = style.radiusDp
+
+    /** Apply theme-specific press motion and a shape-matched foreground ripple. */
     fun applyInteractiveFeedback(view: View, radiusDp: Int, accent: Int) {
-        if (Build.VERSION.SDK_INT >= 21 && view.background is GradientDrawable) {
-            view.clipToOutline = true
-            if (view is ViewGroup) {
-                view.clipChildren = true
-                view.clipToPadding = true
+        val style = selectedStyle(view.context)
+        val spec = interactionSpec(style)
+        val density = view.resources.displayMetrics.density
+        if (Build.VERSION.SDK_INT >= 21) {
+            if (view.background is GradientDrawable) {
+                view.clipToOutline = true
+                if (view is ViewGroup) {
+                    view.clipChildren = true
+                    view.clipToPadding = true
+                }
+            }
+            val pressed = AnimatorSet().apply {
+                playTogether(
+                    ObjectAnimator.ofFloat(view, View.SCALE_X, spec.pressedScale),
+                    ObjectAnimator.ofFloat(view, View.SCALE_Y, spec.pressedScale),
+                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, spec.pressedTranslationYDp * density),
+                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, spec.pressedTranslationZDp * density)
+                )
+                duration = spec.durationMs
+                interpolator = android.view.animation.DecelerateInterpolator()
+            }
+            val released = AnimatorSet().apply {
+                playTogether(
+                    ObjectAnimator.ofFloat(view, View.SCALE_X, 1f),
+                    ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f),
+                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, 0f),
+                    ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, 0f)
+                )
+                duration = (spec.durationMs * 1.35f).toLong()
+                interpolator = android.view.animation.DecelerateInterpolator()
+            }
+            view.stateListAnimator = StateListAnimator().apply {
+                addState(intArrayOf(android.R.attr.state_pressed), pressed)
+                addState(intArrayOf(), released)
             }
         }
         if (Build.VERSION.SDK_INT >= 23) {
-            val density = view.resources.displayMetrics.density
+            val shapeRadius = minOf(radiusDp.coerceAtLeast(0), spec.maskRadiusDp) * density
             val mask = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
-                cornerRadius = radiusDp.coerceAtLeast(0) * density
+                cornerRadius = shapeRadius
                 setColor(Color.WHITE)
             }
             val ripple = Color.argb(
-                34, Color.red(accent), Color.green(accent), Color.blue(accent)
+                spec.rippleAlpha.coerceIn(0, 255),
+                Color.red(accent), Color.green(accent), Color.blue(accent)
             )
             view.foreground = android.graphics.drawable.RippleDrawable(
                 android.content.res.ColorStateList.valueOf(ripple), null, mask
