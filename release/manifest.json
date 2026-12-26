@@ -68,7 +68,7 @@
       "classification": "test",
       "promotion_status": "not-promoted",
       "archive_status": "apk-and-source-snapshot-in-repository",
-      "test_status": "buildkite-1497-passed; archive-recovery-1595-passed; user-test-record-exists; summary-relink-pending; apk-metadata-not-independently-verified",
+      "test_status": "buildkite-1497-passed; archive-recovery-1595-passed; user-test-records-complete; historical-summary-linkage-pending; apk-metadata-not-independently-verified",
       "notes": "Buildkite #1497 ARM64 全流程通过；Buildkite #1595 从精确 Artifact ID 恢复唯一 APK，SHA-256 与同构建 SHA256SUMS 一致后提交至本仓库 insurance/。#1595 恢复流程未独立读取 APK 内 versionName/versionCode；源码配置中的版本字段不等同于二进制独立核验。源码快照 tree SHA 与来源一致。CI 结果不代表模拟器或实机测试。",
       "source": {
         "source_commit": "c7537ca5883a3f87295b18f195443a66f42298df",
