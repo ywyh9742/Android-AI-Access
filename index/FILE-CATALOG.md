@@ -1,10 +1,10 @@
 # 完整文件目录与关联信息
 
-> 本文是当前 `main` 分支的活动工程、配置、维护文档与关键归档文件目录，列出精确路径及用途。不可变历史源码快照不在此重复展开全部内部文件：每个版本以 `release/source-code/README.md` 和对应版本 `README.md` 登记来源 commit、Android tree SHA、文件数及快照目录；快照内部文件以 Git tree 中的实际路径为准。新增、移动或改名活动文件后，必须同步更新本文。本文不替代源码、测试或协议本身。
+> 本文是当前统一工作分支的活动工程、配置、维护文档与关键归档文件目录，列出精确路径及用途。不可变历史源码快照不在此重复展开全部内部文件：每个版本以 `release/source-code/README.md` 和对应版本 `README.md` 登记来源 commit、Android tree SHA、文件数及快照目录；快照内部文件以 Git tree 中的实际路径为准。新增、移动或改名活动文件后，必须同步更新本文。本文不替代源码、测试或协议本身。
 
 - 仓库：`ywyh9742/Android-AI-Access`
-- 核验规则：文件数量与路径以每次更新时重新读取的 `main` Git tree 为准，不把固定 tree SHA 当作永久基准。
-- Git tree 数量以最新 main 分支递归树核验结果为准，避免手工维护过期计数。
+- 核验规则：文件数量与路径以每次更新时重新读取的统一工作分支 Git tree 为准，不把固定 tree SHA 当作永久基准。
+- Git tree 数量以最新统一工作分支递归树核验结果为准，避免手工维护过期计数。
 - 二进制文件仅登记路径、类别和关联元数据，不把二进制内容伪装成可读源码。
 
 ## 按任务查找
@@ -238,7 +238,7 @@
 
 ### index/history/docs
 
-- `index/history/docs/CONFIGURATION-INDEX.md` — 历史配置索引；用于配置入口追溯，路径须以当前 main 为准。
+- `index/history/docs/CONFIGURATION-INDEX.md` — 历史配置索引；用于配置入口追溯，路径须以当前统一工作分支为准。
 - `index/history/docs/REPOSITORY-ORGANIZATION.md` — 目录分类、分支治理和配置管理规则记录。
 
 ### index/history/index/navigation
@@ -479,13 +479,15 @@
 - `release/source-code/test-version/0.0.11/README.md` — 0.0.11 内部测试版本源码快照说明，记录精确来源分支、commit 与 Android tree SHA。
 - `release/source-code/test-version/0.0.11/development/android/` — 完整 Android Gradle 工程源码快照（133 项路径），对应 UI 恢复分支 CI #1363。
 
-### 0.0.11 与 0.0.12 归档追溯
+### 0.0.11–0.0.13 归档追溯
 
 - `insurance/Android-AI-Access-0.0.11-test.apk`、`insurance/Android-AI-Access-0.0.11-test.sha256` — Buildkite #1363 的唯一 APK 与 SHA-256 sidecar，均已进入 main；APK 67,561,064 bytes。源码快照位于 `release/source-code/test-version/0.0.11/`。
 - `release/source-code/test-version/0.0.12/README.md` 与 `development/android/` — Buildkite #1497 精确来源源码快照，108 个文件，tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`。
+- `release/source-code/test-version/0.0.13/README.md` 与 `development/android/` — Buildkite #1660 精确来源源码快照，108 个文件，tree SHA `212d819daea81553dc91fa190ab116542966378d`。
 - `insurance/Android-AI-Access-0.0.12-test.apk` — 0.0.12 唯一 APK；来源为 Buildkite #1497 精确 Artifact，已由 #1595 恢复入库；文件 67,708,544 bytes，SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`。
 - `insurance/Android-AI-Access-0.0.11-test.sha256` — 0.0.11 唯一 APK 的 SHA-256 sidecar。
 - `insurance/Android-AI-Access-0.0.12-test.sha256` — 0.0.12 唯一 APK 的 SHA-256 sidecar；与来源 SHA256SUMS 一致。
+- `insurance/Android-AI-Access-0.0.13-test.apk`、`insurance/Android-AI-Access-0.0.13-test.sha256` — 0.0.13 唯一测试 APK 与 SHA-256 sidecar；APK versionName=0.0.13、versionCode=8 已独立核验。
 - `insurance/Android-AI-Access-0.2.1-test.git-blob-sha1` — 历史 0.2.1 APK 的 Git blob SHA-1 辅助身份记录；不替代 SHA-256 sidecar。
 - `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本，明确禁止执行；0.0.12 已恢复完成，不得重复运行。
 - `insurance/Android-AI-Access-0.0.13-test.apk` — 0.0.13 唯一测试 APK 归档。
