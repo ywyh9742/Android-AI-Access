@@ -1488,11 +1488,9 @@ private fun configurationCataloguePanel() {
             entries += ConfigCatalogEntry("打开系统设置页面", "待检测",
                 "仅开放固定白名单页面，并受 AI 操作权限和逐次确认约束。", false) { page = "ai_permissions"; render() }
         }
-        // The expandable panel owns its heading; do not wrap it in a duplicate section title.
-        foldPanel("配置与连接", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。", expanded = true) { panel ->
-            entries.forEach { entry ->
-                addPanelDataRow(panel, entry.title, entry.status, entry.detail, entry.ready, entry.action)
-            }
+        section("配置与连接", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。")
+        entries.forEach { entry ->
+            addPanelDataRow(content, entry.title, entry.status, entry.detail, entry.ready, entry.action)
         }
     }
 
@@ -1566,11 +1564,9 @@ private fun authorizationCataloguePanel() {
                     }
                 }
         }
-        // The fold panel is the single heading and container for this authorization catalogue.
-        foldPanel("系统权限授权", "完整列出系统授权；已授权项目不会隐藏。系统授权独立于 FAAR 运行总开关。", expanded = true) { panel ->
-            entries.values.forEach { entry ->
-                addPanelDataRow(panel, entry.title, entry.status, entry.detail, entry.granted, entry.action)
-            }
+        section("系统权限授权", "完整列出系统授权；已授权项目不会隐藏。系统授权独立于 FAAR 运行总开关。")
+        entries.values.forEach { entry ->
+            addPanelDataRow(content, entry.title, entry.status, entry.detail, entry.granted, entry.action)
         }
     }
 
