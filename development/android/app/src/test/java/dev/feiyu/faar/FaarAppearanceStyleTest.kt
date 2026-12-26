@@ -495,6 +495,21 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun globalPassAddsMotionWithoutReplacingCustomForeground() {
+        if (android.os.Build.VERSION.SDK_INT < 23) return
+        val context = RuntimeEnvironment.getApplication()
+        val root = android.widget.LinearLayout(context)
+        val target = TextView(context).apply {
+            isClickable = true
+            foreground = ColorDrawable(android.graphics.Color.RED)
+        }
+        val original = target.foreground
+        root.addView(target)
+        FaarAppearance.applyThemeInteractions(root)
+        assertTrue("custom foreground must remain intact", target.foreground === original)
+        assertTrue("missing theme motion should still be installed", target.stateListAnimator != null)
+    }
+
     @Test fun pressMotionPreservesDisabledAlphaAndAuthoredTransforms() {
         val context = RuntimeEnvironment.getApplication()
         val view = TextView(context).apply {
