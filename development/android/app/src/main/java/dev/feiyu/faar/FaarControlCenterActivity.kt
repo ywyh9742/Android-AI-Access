@@ -1642,6 +1642,7 @@ private fun button(title: String, color: Int, enabled: Boolean = true, action: (
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, color, 14, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
             setOnClickListener { if (isEnabled) action() }
+            FaarAppearance.applyInteractiveFeedback(this, 14, accent)
         }
         content.addView(control, itemParams())
     }
