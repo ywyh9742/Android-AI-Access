@@ -257,6 +257,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
   val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  applyInteractionFeedback(item,14)
   val marker=TextView(this).apply{text=if(ready) "✓" else number.toString();textSize=13f;gravity=Gravity.CENTER;setTextColor(if(ready) Color.rgb(91,190,145) else blue);typeface=Typeface.DEFAULT_BOLD;background=rounded(navColor,10)}
   item.addView(marker,LinearLayout.LayoutParams(dp(34),dp(34)))
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(12),0,dp(6),0)}
@@ -272,6 +273,7 @@ class FaarHomeActivity : Activity() {
    background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue)
    isClickable=true;isFocusable=true;setOnClickListener{show(target)}
   }
+  applyInteractionFeedback(item,14)
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   labels.addView(t(title,14f,white,true));labels.addView(t(detail,10f,muted))
   item.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
@@ -280,6 +282,7 @@ class FaarHomeActivity : Activity() {
  }
  private fun quickTile(title:String,subtitle:String,glyph:String,click:()->Unit):LinearLayout {
   val tile=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(13),dp(10),dp(9),dp(10));background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(surface,Color.rgb((Color.red(surface)*0.94).toInt(),(Color.green(surface)*0.96).toInt(),(Color.blue(surface)*0.98).toInt()))).apply{cornerRadius=dp(18).toFloat();setStroke(dp(1),if(darkAppearance) Color.rgb(55,55,55) else Color.rgb(210,210,210))};clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;isClickable=true;isFocusable=true;setOnClickListener{click()}}
+  applyInteractionFeedback(tile,18)
   tile.addView(TextView(this).apply{text=glyph;textSize=22f;gravity=Gravity.CENTER;setTextColor(blue);background=GradientDrawable(GradientDrawable.Orientation.TL_BR,intArrayOf(heroStart,navColor)).apply{cornerRadius=dp(13).toFloat();setStroke(dp(1),Color.argb(38,Color.red(blue),Color.green(blue),Color.blue(blue)))}},LinearLayout.LayoutParams(dp(42),dp(46)))
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(8),0,0,0)}
   labels.addView(t(title,14f,white,true))
@@ -702,6 +705,7 @@ class FaarHomeActivity : Activity() {
    background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue)
    isClickable=true;isFocusable=true;minimumHeight=dp(76);setOnClickListener{click()}
   }
+  applyInteractionFeedback(box,10)
   val labels=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL}
   labels.addView(t(a,16f,white,true))
   labels.addView(t(b,12f,muted))
@@ -711,6 +715,24 @@ class FaarHomeActivity : Activity() {
  }
  private fun info(a:String,b:String){val box=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(16),dp(13),dp(16),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,10,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,14f,white,true));box.addView(t(b,11f,muted));body.addView(box,lp().apply{topMargin=dp(7)})}
  private fun status(a:String,on:Boolean){val box=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(15),dp(12),dp(15),dp(12));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,9,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true};box.addView(t(a,13f,white,true),LinearLayout.LayoutParams(0,-2,1f));box.addView(t(if(on)"● 已就绪" else "○ 未启用",11f,if(on) Color.rgb(91,219,165) else muted,true));body.addView(box,lp().apply{topMargin=dp(7)})}
+ private fun applyInteractionFeedback(view:android.view.ViewGroup,radiusDp:Int) {
+  if(Build.VERSION.SDK_INT>=21) {
+   view.clipToOutline=true
+   view.clipChildren=true
+   view.clipToPadding=true
+  }
+  if(Build.VERSION.SDK_INT>=23) {
+   val mask=GradientDrawable().apply {
+    shape=GradientDrawable.RECTANGLE
+    cornerRadius=dp(radiusDp).toFloat()
+    setColor(Color.WHITE)
+   }
+   view.foreground=android.graphics.drawable.RippleDrawable(
+    android.content.res.ColorStateList.valueOf(Color.argb(30,Color.red(blue),Color.green(blue),Color.blue(blue))),
+    null,mask
+   )
+  }
+ }
  private fun dialog(a:String,b:String){android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarHomeActivity)).setTitle(a).setMessage(b).setPositiveButton("知道了",null).create().also { FaarAppearance.showReadableDialog(it) }}
  private fun openAppSettings(){startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:$packageName")))}
  private fun t(s:String,size:Float,c:Int,bold:Boolean=false)=TextView(this).apply{text=s;textSize=size;setTextColor(FaarAppearance.readableTextColor(c,surface));typeface=FaarAppearance.typefaceFor(this@FaarHomeActivity,bold);includeFontPadding=true;setPadding(0,dp(3),0,dp(3))}
