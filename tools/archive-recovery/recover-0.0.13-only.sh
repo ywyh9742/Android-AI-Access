@@ -52,9 +52,13 @@ git fetch --no-tags origin "$COMMIT"
 [[ "$(git rev-parse "$COMMIT:development/android")" == "$TREE" ]]
 COUNT="$(git ls-tree -r --name-only "$COMMIT:development/android" | wc -l | tr -d ' ')"
 [[ "$COUNT" == "108" ]]
-AAPT2="${ANDROID_HOME:-/opt/android-sdk}/build-tools/36.0.0/aapt2"
-[[ -x "$AAPT2" ]] || AAPT2="$(command -v aapt2 || true)"
-[[ -n "$AAPT2" && -x "$AAPT2" ]] || { echo "aapt2 unavailable; expected Android build-tools aapt2" >&2; exit 1; }
+# The hosted ARM64 recovery agent does not run the Android CI Docker image.
+# Fetch the same pinned ARM64 aapt2 binary and verify it before inspecting the APK.
+AAPT2="$TMP/aapt2"
+AAPT2_URL="https://github.com/Commit451/android-arm-build-tools/releases/download/platform-tools-36.0.0/aapt2"
+curl --fail --silent --show-error --location "$AAPT2_URL" -o "$AAPT2"
+echo "7512ff7e381bea6fd310b6f6e347422c8fda21e07c6e3f0162742e95eb9d7f98  $AAPT2" | sha256sum --check -
+chmod 0755 "$AAPT2"
 BADGING="$("$AAPT2" dump badging "$TMP/app-debug.apk")"
 python3 - "$BADGING" <<'PY'
 import re, sys
