@@ -1,7 +1,7 @@
 # FAAR implementation status
 
 Last reviewed: 2026-12-23 (MediaProjection default-display flow and centralized AI provider catalog)  
-Branch: main
+Branch: unified repository integration line (default-branch transition pending)
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 
