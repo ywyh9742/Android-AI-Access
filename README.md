@@ -60,19 +60,7 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 
 根目录唯一项目入口为 `README.md`；`WORK-LOG.md` 仅是持续工作日志，不是入口。
 
-| 路径 | 用途 |
-|---|---|
-| `experiments/android/` | 完整 Android 工程：源码、资源、Manifest、Gradle、测试、脚本、文档 |
-| `config/` | 仓库级构建、CI、维护配置 |
-| `experiments/development-and-testing/` | 独立开发、分析、客户端工具 |
-| `experiments/` | 研究与实验方案（不代表已实现） |
-| `fixes/` | 审计、缺陷分析与修复记录 |
-| `index/` | 入口、架构、状态、规则、文件索引 |
-| `insurance/` | 重要产物与完整性证据 |
-| `release/` | 构建来源、版本和发行追溯 |
-
-
-测试先统一视为“测试”类；确有需要再细分，不为图示改动真实目录。
+七个固定目录的职责见上表；不设置第二套目录分类。
 
 ## 4. 专项文档导航
 
@@ -85,7 +73,7 @@ Android API → Kotlin 能力适配器 → 原生能力总线/运行策略
 - 本地视频、帧与命令桥：[PROTOCOL.md](experiments/android/PROTOCOL.md)
 - 文件用途与路径：[文件目录](index/FILE-CATALOG.md)
 - 目录、分支、配置约定：[仓库组织规范](index/history/docs/REPOSITORY-ORGANIZATION.md)
-- 研究与工具：[experiments](experiments/README.md)、[tools](experiments/README.md)
+- 研究与工具：[experiments](experiments/README.md)、[研发工作区](experiments/README.md)
 - 版本编号规则：[release/VERSIONING.md](release/VERSIONING.md)
 - APK 与构建追溯：[release](release/INDEX.md)
 - 每次工作记录：[WORK-LOG.md](WORK-LOG.md)
