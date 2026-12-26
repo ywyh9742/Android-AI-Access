@@ -36,8 +36,16 @@ fetch_exact() {
   echo "[recovery] Reading metadata for artifact: $id"
   detail="$(curl --fail --silent --show-error "${AUTH[@]}" "${API}/jobs/$JOB_ID/artifacts/$id")"
   jq -e --arg id "$id" --arg job "$JOB_ID" --arg path "$path"     'select(.id==$id and .job_id==$job and .path==$path and .state=="finished" and (.download_url|type=="string" and length>0))' <<<"$detail" >/dev/null
-  echo "[recovery] Downloading via documented Buildkite artifact endpoint: $id"
-  curl --fail --location --retry 3 --retry-all-errors --silent --show-error "${AUTH[@]}" "${API}/jobs/$JOB_ID/artifacts/$id/download" -o "$out"
+  echo "[recovery] Requesting authenticated Buildkite download redirect: $id"
+  local headers status signed_url endpoint
+  headers="$tmp/headers-$id"
+  endpoint="${API}/jobs/$JOB_ID/artifacts/$id/download"
+  status="$(curl --silent --show-error --dump-header "$headers" --output /dev/null --write-out '%{http_code}' "${AUTH[@]}" "$endpoint")"
+  [[ "$status" == "302" ]] || { echo "Expected Buildkite download redirect (302), got HTTP $status." >&2; return 1; }
+  signed_url="$(awk 'BEGIN{IGNORECASE=1} /^Location:/ {sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); value=$0} END{print value}' "$headers")"
+  [[ "$signed_url" == https://* ]] || { echo "Buildkite returned no valid HTTPS signed artifact URL." >&2; return 1; }
+  echo "[recovery] Downloading from signed URL without forwarding API credentials: $id"
+  curl --fail --location --retry 3 --retry-all-errors --silent --show-error "$signed_url" -o "$out"
   test -s "$out"
 }
 fetch_exact "$SUMS_ID" "$SUMS_PATH" "$tmp/SHA256SUMS"
