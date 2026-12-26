@@ -61,8 +61,8 @@
 
 ### tools/archive-recovery
 
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态与 0.0.12 单版本恢复边界；当前因 Buildkite API 认证失败暂停。
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量 APK 恢复脚本；暂停使用，待认证修复后仅允许收窄为 0.0.12 单版本流程。
+- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态与 0.0.12 单版本恢复边界；恢复入口为 recover-0.0.12-only.sh。
+- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量 APK 恢复脚本；保留追溯，禁止执行。
 - `tools/archive-recovery/recover-0.2.9-0.2.10.sh` — 已归档版本的旧恢复脚本，保留作历史追溯，不再执行。
 
 ### config/.buildkite
@@ -465,7 +465,7 @@
 - `release/source-code/test-version/0.2.2/` 至 `0.2.6/` — 0.2.2–0.2.6 精确 Android 源码快照，分别对应来源 commit；每个目录包含 README、完整 `development/android/` Git tree。
 - `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
 - `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态；0.0.11、0.2.1–0.2.10 已归档，仅 0.0.12 APK 待恢复，当前因 Buildkite API 401 暂停。
+- `tools/archive-recovery/README.md` — 历史 APK 恢复工具维护状态；0.0.11、0.2.1–0.2.10 已归档，仅 0.0.12 APK 待恢复，当前仅允许执行 0.0.12 单版本恢复流程。
 
 
 ### release/source-code/test-version/0.0.11
