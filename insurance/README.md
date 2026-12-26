@@ -17,7 +17,7 @@
 - 历史版本：0.2.1–0.2.10。
 - 内部测试版本：0.0.11（APK 与源码归档已完成）；0.0.12（唯一 APK、SHA-256 sidecar 与源码快照均已进入本仓库）。
 - 0.2.1 是候选 APK，二进制内部版本身份仍待独立核验。
-- 0.0.12 唯一 APK 来自 Buildkite [#1497](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)；恢复时已独立核验 SHA-256、versionName 与 versionCode，sidecar 随 APK 一同入库。
+- 0.0.12 唯一 APK 来自 Buildkite [#1497](https://buildkite.com/ywyh9742/android-ai-access/builds/1497)，由 [#1595](https://buildkite.com/ywyh9742/android-ai-access/builds/1595) 恢复入库；已核验 APK SHA-256 与来源 SHA256SUMS 一致。#1595 未独立读取 APK 内 versionName/versionCode，不能把源码配置字段当作二进制核验结果。
 - 其他版本的具体文件完整性和 SHA-256 以版本总表及对应 sidecar 为准。
 
 ## 校验
