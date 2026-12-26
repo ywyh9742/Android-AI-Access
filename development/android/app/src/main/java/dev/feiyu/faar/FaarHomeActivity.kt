@@ -86,6 +86,7 @@ class FaarHomeActivity : Activity() {
   nav=LinearLayout(this).apply { gravity=Gravity.CENTER; background=FaarAppearance.artSurface(this@FaarHomeActivity,navColor,18,blue); clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;setPadding(dp(8),dp(5),dp(8),dp(5)) }
   shell.addView(nav,LinearLayout.LayoutParams(-1,dp(if(resources.configuration.screenWidthDp<360) 56 else 62)))
   FaarAppearance.applyRoundedClipping(shell)
+  FaarAppearance.applyThemeInteractions(shell)
   setContentView(shell)
   // Android 15+ enforces edge-to-edge for modern target SDKs. Keep the entire
   // app shell (including its own bottom tab bar) inside the system-bar safe area.
@@ -212,17 +213,7 @@ class FaarHomeActivity : Activity() {
   card.isClickable=true
   card.isFocusable=true
   card.setOnClickListener { toggle.isChecked=!toggle.isChecked }
-  if(Build.VERSION.SDK_INT>=23) {
-   val mask=GradientDrawable().apply {
-    shape=GradientDrawable.RECTANGLE
-    cornerRadius=dp(18).toFloat()
-    setColor(Color.WHITE)
-   }
-   card.foreground=android.graphics.drawable.RippleDrawable(
-    android.content.res.ColorStateList.valueOf(Color.argb(28,Color.red(blue),Color.green(blue),Color.blue(blue))),
-    null,mask
-   )
-  }
+  FaarAppearance.applyInteractiveFeedback(card,18,blue)
   body.addView(card,lp().apply{bottomMargin=dp(12)})
  }
  private fun setRuntimeMasterEnabled(enabled:Boolean) {
