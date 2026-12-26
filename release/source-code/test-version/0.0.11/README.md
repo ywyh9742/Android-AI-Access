@@ -11,3 +11,4 @@
 - SHA-256 sidecar：[`Android-AI-Access-0.0.11-test.sha256`](../../../../insurance/Android-AI-Access-0.0.11-test.sha256)。
 - APK 与源码快照均已进入 main；APK 内 versionName/versionCode 尚未独立读取。CI Passed 不代表实机测试通过。
 - 用户已确认该版本历史实测记录完整；当前总索引尚未关联具体摘要，属于历史反馈关联工作未完成，不代表未实测或记录不存在。
+- 用户实测反馈摘要：总开关、聊天界面的 UI 优化很好，但整体逻辑性很差。用户已确认该版本完整历史实测记录存在；本摘要只归纳已找回的明确反馈，不替代完整历史记录。
