@@ -219,6 +219,7 @@
 
 ### fixes
 - `fixes/0.2.3-0.2.6_VERSION_ARCHIVE.md` — 从 GitHub Releases API 恢复 0.2.3–0.2.6 的 APK 下载、Build、来源分支/commit、大小与 SHA-256，并记录此前索引漏项的原因和完整检索规则。
+- `fixes/0.0.12_TEST_RECORD.md` — Android-AI-Access 0.0.12 用户实机测试反馈：板块重复嵌套、渐变质感不足、背景越过圆角边框。
 
 - `fixes/ENGINEERING_AUDIT_2026-12-17.md` — 2026-12-17 工程审计记录。
 - `fixes/ENGINEERING_AUDIT_2026-12-18.md` — 2026-12-18 工程审计记录。
