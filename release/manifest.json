@@ -6,6 +6,64 @@
   "description": "Version-first archive manifest. Internal test versions use 0.0.x, internal formal-validation versions use 0.x.0, and only actual public releases receive independent vX.Y.Z identifiers. Internal and public versions are mapped without renaming historical binaries; CI build identifiers remain provenance fields.",
   "groups": [
     {
+      "id": "app-version-0.0.13",
+      "app_version": "0.0.13",
+      "label": "内部测试版｜APK 与源码快照已归档",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "apk-and-source-snapshot-in-repository",
+      "test_status": "buildkite-1660-passed; device-test-not-recorded",
+      "notes": "Buildkite #1660 全流程 Passed；APK 已按精确 Artifact ID 下载，SHA-256 与同构建 SHA256SUMS 一致，并独立核验 versionName=0.0.13、versionCode=8。CI 结果不代表实机测试。",
+      "source": {
+        "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
+        "branch": "test/0.0.13-ui-hierarchy-gradient",
+        "version_name_from_source": "0.0.13",
+        "version_code_from_source": 8,
+        "android_file_count": 108,
+        "android_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
+        "buildkite_build_number": 1660,
+        "buildkite_job_id": "01a2b0ea-f3e8-4422-9156-82da69485fe9",
+        "apk_artifact_id": "01a2b0f3-867f-4173-9293-3eeca53dcdc7",
+        "sha256sums_artifact_id": "01a2b0f3-8a43-4317-8f2f-7cd6b8014ebc"
+      },
+      "source_snapshot_path": "release/source-code/test-version/0.0.13/",
+      "repository_archive_status": "apk-and-source-snapshot-verified-in-main",
+      "apk_archive_path": "insurance/Android-AI-Access-0.0.12-test.apk",
+      "sha256": "29db8f99824ff3ef44a02920d77f42fe024195a56e46b10e5ce8fb523e62f628",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.13-test.sha256",
+      "files": [
+        {
+          "id": "app-0.0.13-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.13-test.apk",
+          "filename": "Android-AI-Access-0.0.13-test.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "sha256": "29db8f99824ff3ef44a02920d77f42fe024195a56e46b10e5ce8fb523e62f628",
+          "sha256_source": "Buildkite #1660 SHA256SUMS; exact artifact bytes independently verified.",
+          "source": {
+            "platform": "Buildkite",
+            "pipeline": "android-ai-access",
+            "build_number": 1660,
+            "branch": "test/0.0.13-ui-hierarchy-gradient",
+            "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
+            "job_id": "01a2b0ea-f3e8-4422-9156-82da69485fe9",
+            "artifact_id": "01a2b0f3-867f-4173-9293-3eeca53dcdc7"
+          },
+          "role": "0.0.13 唯一测试 APK；用于备份、还原和设备测试",
+          "app_version": "0.0.13",
+          "source_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
+          "archive_status": "canonical-apk-mirrored-to-main"
+        },
+        {
+          "id": "app-0.0.13-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.13-test.sha256",
+          "filename": "Android-AI-Access-0.0.13-test.sha256",
+          "sha256": "29db8f99824ff3ef44a02920d77f42fe024195a56e46b10e5ce8fb523e62f628"
+        }
+      ],
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.13-test.apk"
+    },
+    {
       "id": "app-version-0.0.11",
       "app_version": "0.0.11",
       "label": "内部测试版｜UI 恢复；APK 与源码均已进入仓库",
@@ -836,6 +894,15 @@
   ],
   "version_classification": [
     {
+      "app_version": "0.0.13",
+      "track": "test",
+      "label": "内部测试版",
+      "status": "canonical-apk-and-source-recorded",
+      "source_commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
+      "android_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
+      "source_archive": "release/source-code/test-version/0.0.13/"
+    },
+    {
       "app_version": "0.2.1",
       "track": "test",
       "label": "历史维修测试",
@@ -961,6 +1028,16 @@
       "repository_apk_path": "insurance/Android-AI-Access-0.0.12-test.apk",
       "sha256": "4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0",
       "metadata_check": "skipped-for-recovery"
+    },
+    "0.0.13_recovery": {
+      "buildkite_build": 1660,
+      "state": "passed",
+      "branch": "test/0.0.13-ui-hierarchy-gradient",
+      "commit": "70fecf0b37822a2ef44085b6c5a272636eddec42",
+      "apk_artifact_id": "01a2b0f3-867f-4173-9293-3eeca53dcdc7",
+      "sha256sums_artifact_id": "01a2b0f3-8a43-4317-8f2f-7cd6b8014ebc",
+      "job_id": "01a2b0ea-f3e8-4422-9156-82da69485fe9",
+      "status": "apk-and-source-snapshot-verified"
     }
   },
   "versioning": {

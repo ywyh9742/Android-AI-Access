@@ -30,3 +30,5 @@ sha256sum -c Android-AI-Access-<版本>-test.sha256
 ```
 
 sidecar 内记录的是 APK 文件名（相对 insurance/ 目录），因此必须在该目录执行；校验失败时不要安装或覆盖原有备份。
+
+- 0.0.13（唯一 APK、SHA-256 sidecar 与精确源码快照已归档；Buildkite #1660 CI Passed，实机状态单独记录）。
