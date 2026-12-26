@@ -56,11 +56,23 @@ fetch_exact "$APK_ID" "$APK_PATH" "$tmp/app-debug.apk"
 actual="$(sha256sum "$tmp/app-debug.apk" | awk '{print $1}')"
 [[ "$actual" == "$EXPECTED_SHA" ]] || { echo "APK SHA-256 mismatch." >&2; exit 1; }
 
+# Prefer apkanalyzer; fall back to aapt on lean ARM64 agents.
 analyzer="${ANDROID_HOME:-/opt/android-sdk}/cmdline-tools/latest/bin/apkanalyzer"
 if [[ ! -x "$analyzer" ]]; then analyzer="$(command -v apkanalyzer || true)"; fi
-[[ -n "$analyzer" && -x "$analyzer" ]] || { echo "apkanalyzer unavailable; refusing archive." >&2; exit 1; }
-[[ "$("$analyzer" manifest version-name "$tmp/app-debug.apk")" == "0.0.12" ]]
-[[ "$("$analyzer" manifest version-code "$tmp/app-debug.apk")" == "7" ]]
+if [[ -n "$analyzer" && -x "$analyzer" ]]; then
+  version_name="$("$analyzer" manifest version-name "$tmp/app-debug.apk")"
+  version_code="$("$analyzer" manifest version-code "$tmp/app-debug.apk")"
+else
+  aapt_root="${ANDROID_HOME:-/opt/android-sdk}/build-tools"
+  aapt="$(find "$aapt_root" -type f -name aapt -perm -111 2>/dev/null | sort -V | tail -n1)"
+  if [[ -z "$aapt" ]]; then aapt="$(command -v aapt || true)"; fi
+  [[ -n "$aapt" && -x "$aapt" ]] || { echo "Neither apkanalyzer nor aapt is available; refusing archive." >&2; exit 1; }
+  badging="$("$aapt" dump badging "$tmp/app-debug.apk")"
+  version_name="$(sed -n "s/^package:.*versionName=\x27\([^\x27]*\)\x27.*/\1/p" <<<"$badging" | head -n1)"
+  version_code="$(sed -n "s/^package:.*versionCode=\x27\([^\x27]*\)\x27.*/\1/p" <<<"$badging" | head -n1)"
+fi
+[[ "$version_name" == "0.0.12" ]] || { echo "APK versionName mismatch: $version_name" >&2; exit 1; }
+[[ "$version_code" == "7" ]] || { echo "APK versionCode mismatch: $version_code" >&2; exit 1; }
 
 git fetch --no-tags origin main
 git checkout -B main origin/main
