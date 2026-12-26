@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-ANDROID_DIR="$ROOT_DIR/development/android"
+ANDROID_DIR="$ROOT_DIR/experiments/android"
 
 if ! command -v java >/dev/null 2>&1; then
   echo "Java 17+ is required. Install a JDK and set JAVA_HOME." >&2
@@ -44,7 +44,7 @@ else
 fi
 
 echo "Running Python bridge tests..."
-python3 -m unittest discover -s "$ROOT_DIR/tools/android-analysis/androguard-mcp-bridge" -p 'test_*.py'
+python3 -m unittest discover -s "$ROOT_DIR/experiments/development-and-testing/androguard-mcp-bridge" -p 'test_*.py'
 
 echo "Running Android JVM tests, instrumentation-test compile, lint, and debug APK build..."
 "${GRADLE_CMD[@]}" -p "$ANDROID_DIR" --no-daemon \
