@@ -159,6 +159,43 @@ class FaarAppearanceStyleTest {
         }
     }
 
+    @Test fun swissMinimalUsesASolidSurfaceWhileOtherThemesKeepLayeredGradients() {
+        val context = RuntimeEnvironment.getApplication()
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val fill = FaarAppearance.surfaceFor(style, dark)
+                val drawable = FaarAppearance.artSurface(
+                    context, style, fill, style.radiusDp,
+                    FaarAppearance.accentFor(style, dark, fill), dark
+                )
+                assertTrue("${style.id} must expose a rounded drawable directly",
+                    drawable is android.graphics.drawable.GradientDrawable)
+                val stops = (drawable as android.graphics.drawable.GradientDrawable).colors
+                if (style.id == "swiss") {
+                    assertTrue("Swiss minimal must not use a decorative gradient", stops == null || stops.size <= 1)
+                } else {
+                    assertTrue("${style.id} should retain visible material depth", stops != null && stops.size >= 2)
+                }
+            }
+        }
+    }
+
+    @Test fun roundedSurfaceHasNoRectangularUnderlayLayer() {
+        val context = RuntimeEnvironment.getApplication()
+        FaarAppearance.styles.forEach { style ->
+            listOf(false, true).forEach { dark ->
+                val drawable = FaarAppearance.artSurface(
+                    context, style, FaarAppearance.surfaceFor(style, dark),
+                    style.radiusDp, FaarAppearance.accentFor(style, dark), dark
+                )
+                assertTrue(
+                    "${style.id} must not place a square ColorDrawable beneath its rounded surface",
+                    drawable !is android.graphics.drawable.LayerDrawable
+                )
+            }
+        }
+    }
+
     @Test fun textContrastCoversEveryGradientStopForAllEightStyles() {
         val context = RuntimeEnvironment.getApplication()
         FaarAppearance.styles.forEach { style ->
