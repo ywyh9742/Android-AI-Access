@@ -848,10 +848,10 @@
   "verification_summary": {
     "scope": "software-version-ledger",
     "versions_reviewed": 10,
-    "version_groups": 10,
+    "version_groups": 15,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "Confirmed software-version records: 0.2.1–0.2.10. Remaining archive gap: 0.2.1 APK binary identity. Historical APKs 0.2.9 and 0.2.10 are mirrored under insurance/ with matching SHA-256 sidecars."
+    "unresolved": "Confirmed software-version records: 0.2.1–0.2.10. Remaining archive gap: 0.2.1 APK binary identity. Historical APKs 0.2.9 and 0.2.10 are mirrored under insurance/ with matching SHA-256 sidecars. Former internal formal-validation slots 0.1.0 and 0.2.0 are retained as test placeholders without verified APK/source archives."
   },
   "source_archives": [
     {
