@@ -491,3 +491,11 @@
 - `insurance/Android-AI-Access-0.0.13-test.apk` — 0.0.13 唯一测试 APK 归档。
 - `insurance/Android-AI-Access-0.0.13-test.sha256` — 对应 APK SHA-256 sidecar。
 - `release/source-code/test-version/0.0.13/` — 来源 commit `$COMMIT` 的完整 Android 源码快照（tree `$TREE`，108 文件）。
+
+
+### 2026-12-26｜0.0.14 UI 修复开发
+
+- `fixes/0.0.14_TEST_RECORD.md` — 0.0.14 的主题、运行总开关、圆角裁切目标与独立验证状态。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt` — 八套主题的画布、表面、渐变材质与文字对比度策略。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 首页横向运行总开关、异步服务启停保护及页面级圆角轮廓裁切。
+- `development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — 八套主题、明暗模式、文字对比与圆角 Outline 回归测试。
