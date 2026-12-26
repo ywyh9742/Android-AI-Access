@@ -21,3 +21,16 @@
   <br>
   <sub>微信扫码，自愿支持</sub>
 </p>
+
+---
+
+## 项目资料入口
+
+- [AI 工作总入口与维护规则](AI-START-HERE.md)
+- [按任务快速查找](index/QUICK-FIND.md)
+- [版本总表与 APK 归档](release/INDEX.md)
+- [源码快照导航](release/source-code/README.md)
+- [缺陷、修复与实测记录](fixes/README.md)
+- [仓库工作日志](WORK-LOG.md)
+
+当前开发工程位于 `development/android/`；仓库级配置位于 `config/`，独立开发工具位于 `tools/`。
