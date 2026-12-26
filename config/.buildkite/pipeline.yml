@@ -26,7 +26,7 @@ steps:
 
   - label: ":android: Android unit tests, lint, and debug APK"
     key: android-validation
-    if: build.branch != "recovery/0.0.12-only" && build.env("RECOVER_HISTORICAL_APKS") != "1" && build.env("RECOVER_0_0_12_ONLY") != "1"
+    if: build.branch != "recovery/0.0.12-only" && build.env("RECOVER_HISTORICAL_APKS") != "1" && build.env("RECOVER_0_0_12_ONLY") != "1" && build.message != "archive: restore verified Android-AI-Access 0.0.12 APK"
     agents:
       queue: "linux-arm64-small"
     timeout_in_minutes: 45
