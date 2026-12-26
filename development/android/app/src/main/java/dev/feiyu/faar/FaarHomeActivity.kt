@@ -111,8 +111,10 @@ class FaarHomeActivity : Activity() {
   val accessibilityReady=FaarAccessibilityService.active!=null
   val captureReady=ProjectionService.isRunning
   val bridgeReady=BridgeServer.isRunning()
-   val aiConfigured=AiProviderCatalog.hasConfiguredProvider(this)
+  val aiConfigured=AiProviderCatalog.hasConfiguredProvider(this)
+  val runtimeEnabled=getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)
   val next=when {
+   !runtimeEnabled -> 0
    !accessibilityReady -> 1
    !batteryReady -> 2
    !captureReady -> 3
@@ -129,12 +131,14 @@ class FaarHomeActivity : Activity() {
   top.addView(t(if(bridgeReady) "● ONLINE" else "○ STANDBY",10f,if(bridgeReady) Color.rgb(82,190,145) else muted,true))
   brand.addView(top)
   brand.addView(t("让 AI 安全地理解并操作 Android。",13f,muted).apply{setPadding(0,dp(8),0,0)})
-  body.addView(brand,lp().apply{bottomMargin=dp(25)})
+  body.addView(brand,lp().apply{bottomMargin=dp(14)})
+  runtimeMasterCard(runtimeEnabled)
 
   val hero=LinearLayout(this).apply{orientation=LinearLayout.VERTICAL;setPadding(dp(20),dp(20),dp(20),dp(20));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,22,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true}
   hero.addView(t("FAAR  /  GETTING STARTED",9f,blue,true).apply{setPadding(0,0,0,dp(8))})
-  hero.addView(t(if(next==5) "设备已准备就绪" else "完成初始化",22f,white,true))
+  hero.addView(t(when(next) { 0 -> "先启用 FAAR"; 5 -> "设备已准备就绪"; else -> "完成初始化" },22f,white,true))
   hero.addView(t(when(next) {
+   0 -> "打开运行总开关后，FAAR 才会启动本机能力服务；系统权限和具体操作授权仍由你分别控制。"
    1 -> "先启用无障碍服务。经你逐次确认后，FAAR 可读取可访问的界面结构并执行授权交互。"
    2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
    3 -> "启动屏幕采集，建立实时画面会话。"
@@ -142,14 +146,15 @@ class FaarHomeActivity : Activity() {
    else -> "核心环境已就绪。现在可以进入 AI 会话，调用已授权的 Android 原生能力。"
   },12f,muted).apply{setPadding(0,dp(6),0,dp(15))})
   val primary=android.widget.Button(this).apply {
-   text=when(next){1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
+   text=when(next){0->"启用 FAAR 运行总开关";1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
    isAllCaps=false;textSize=13f;setTextColor(FaarAppearance.contentColorFor(blue));background=rounded(blue,12);setPadding(dp(12),dp(4),dp(12),dp(4))
-   setOnClickListener{when(next){1->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));2->openBatterySettings();3->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java));4->show("ai");else->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java))}}
+   setOnClickListener{when(next){0->setRuntimeMasterEnabled(true);1->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));2->openBatterySettings();3->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java));4->show("ai");else->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java))}}
   }
   hero.addView(primary,LinearLayout.LayoutParams(-1,dp(46)))
   body.addView(hero,lp())
 
   section("初始化流程","按顺序完成。每一步都会显示当前状态。")
+  setupStep(0,"启用 FAAR 运行总开关","控制本机服务是否运行；不会替你授予 Android 系统权限",runtimeEnabled,"启用 FAAR"){setRuntimeMasterEnabled(true)}
   setupStep(1,"启用无障碍服务","允许 FAAR 在逐次确认后读取界面结构、执行授权的点击与滑动",accessibilityReady,"打开系统无障碍设置"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
   setupStep(2,"允许后台运行","减少系统回收，保持本机服务稳定",batteryReady,"调整电池限制"){openBatterySettings()}
   setupStep(3,"启动屏幕采集","由 Android 系统确认屏幕共享授权",captureReady,"进入实时会话"){startActivity(Intent(this,MainActivity::class.java))}
@@ -166,6 +171,89 @@ class FaarHomeActivity : Activity() {
   dashboardEntry("AI 活动记录","查看模型请求与 Android 能力调用结果","activity")
   dashboardEntry("外部工具服务","为 AI 接入 MCP 工具；Android 原生能力由 FAAR 提供","plugins")
   dashboardEntry("偏好设置","外观 · 视频质量 · 系统选项","settings")
+ }
+ private fun runtimeMasterCard(enabled:Boolean) {
+  val card=LinearLayout(this).apply {
+   orientation=LinearLayout.HORIZONTAL
+   gravity=Gravity.CENTER_VERTICAL
+   setPadding(dp(16),dp(13),dp(13),dp(13))
+   background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,18,blue)
+   clipToOutline=Build.VERSION.SDK_INT>=21
+   clipChildren=true
+   clipToPadding=true
+   elevation=dp(3).toFloat()
+  }
+  val labels=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL }
+  labels.addView(t("FAAR 运行总开关",15f,white,true))
+  labels.addView(t(if(enabled) "已启用 · 本机服务可按授权运行" else "已关闭 · 自动化与本机服务暂停",11f,muted))
+  val toggle=android.widget.Switch(this).apply {
+   text="运行"
+   contentDescription="FAAR 运行总开关"
+   textSize=12f
+   setTextColor(white)
+   minHeight=dp(48)
+   minimumWidth=dp(76)
+   setPadding(dp(4),0,dp(4),0)
+   isChecked=enabled
+   if(Build.VERSION.SDK_INT>=21) {
+    thumbTintList=android.content.res.ColorStateList.valueOf(if(enabled) blue else muted)
+    trackTintList=android.content.res.ColorStateList.valueOf(
+     if(enabled) Color.argb(165,Color.red(blue),Color.green(blue),Color.blue(blue))
+     else Color.argb(105,Color.red(muted),Color.green(muted),Color.blue(muted))
+    )
+   }
+   setOnCheckedChangeListener { _, checked -> setRuntimeMasterEnabled(checked) }
+  }
+  card.addView(labels,LinearLayout.LayoutParams(0,-2,1f))
+  card.addView(toggle)
+  card.isClickable=true
+  card.isFocusable=true
+  card.setOnClickListener { toggle.isChecked=!toggle.isChecked }
+  if(Build.VERSION.SDK_INT>=23) {
+   val mask=GradientDrawable().apply {
+    shape=GradientDrawable.RECTANGLE
+    cornerRadius=dp(18).toFloat()
+    setColor(Color.WHITE)
+   }
+   card.foreground=android.graphics.drawable.RippleDrawable(
+    android.content.res.ColorStateList.valueOf(Color.argb(28,Color.red(blue),Color.green(blue),Color.blue(blue))),
+    null,mask
+   )
+  }
+  body.addView(card,lp().apply{bottomMargin=dp(12)})
+ }
+ private fun setRuntimeMasterEnabled(enabled:Boolean) {
+  val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+  synchronized(PairedAutomationPolicy) {
+   prefs.edit().putBoolean("runtime_master_enabled",enabled).apply()
+   if(!enabled) prefs.edit()
+    .putBoolean("allow_paired_automation",false)
+    .putBoolean("allow_paired_voice",false)
+    .putBoolean("allow_paired_ble_export",false)
+    .putBoolean("allow_ai_intents",false)
+    .putBoolean("high_privilege_mode",false).apply()
+  }
+  if(!enabled) {
+   stopService(Intent(this,ProjectionService::class.java))
+   VoiceOutputEngine.stop()
+  } else {
+   try {
+    Thread({
+     try {
+      BridgeServer.start(applicationContext)
+      NativeCapabilityRuntime.initialize(applicationContext)
+      NativeCapabilityRuntime.refresh()
+     } catch(error:Exception) {
+      try { AuditLog.record(applicationContext,"原生能力","首页运行总开关启动","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
+     }
+     runOnUiThread { if(!isFinishing && !isDestroyed && page=="home") show("home") }
+    },"FAAR-Home-Runtime-Start").start()
+   } catch(error:Exception) {
+    try { AuditLog.record(applicationContext,"原生能力","首页运行总开关线程","FAILED",(error.message ?: error.javaClass.simpleName).take(240)) } catch(_:Exception) { }
+   }
+  }
+  Toast.makeText(this,if(enabled) "FAAR 已启用；各项权限仍由你单独控制。" else "FAAR 已关闭，内部授权已撤销。",Toast.LENGTH_SHORT).show()
+  show(page)
  }
  private fun setupStep(number:Int,title:String,detail:String,ready:Boolean,action:String,click:()->Unit) {
   val item=LinearLayout(this).apply{orientation=LinearLayout.HORIZONTAL;gravity=Gravity.CENTER_VERTICAL;setPadding(dp(14),dp(13),dp(14),dp(13));background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,14,blue);clipToOutline=Build.VERSION.SDK_INT>=21;clipChildren=true;clipToPadding=true;isClickable=true;isFocusable=true;setOnClickListener{click()}}
