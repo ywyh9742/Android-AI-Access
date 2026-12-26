@@ -28,7 +28,7 @@ build="$(curl --fail --silent --show-error "${AUTH[@]}" "$API")"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fetch_exact() {
-  local id="$1" path="$2" out="$3" listing item detail url
+  local id="$1" path="$2" out="$3" listing item detail
   echo "[recovery] Listing source artifacts for exact match: $id"
   listing="$(curl --fail --silent --show-error "${AUTH[@]}" "${API}/artifacts")"
   item="$(jq -cer --arg id "$id" --arg job "$JOB_ID" --arg path "$path"     '[.[] | select(.id==$id and .job_id==$job and .path==$path and .state=="finished")] |
@@ -45,7 +45,8 @@ fetch_exact() {
   signed_url="$(awk 'BEGIN{IGNORECASE=1} /^Location:/ {sub(/^[^:]*:[[:space:]]*/, ""); sub(/\r$/, ""); value=$0} END{print value}' "$headers")"
   [[ "$signed_url" == https://* ]] || { echo "Buildkite returned no valid HTTPS signed artifact URL." >&2; return 1; }
   echo "[recovery] Downloading from signed URL without forwarding API credentials: $id"
-  curl --fail --location --retry 3 --retry-all-errors --silent --show-error "$signed_url" -o "$out"
+  status="$(curl --silent --show-error --location --retry 3 --retry-all-errors --output "$out" --write-out '%{http_code}' "$signed_url")"
+  [[ "$status" == "200" ]] || { echo "Expected artifact download HTTP 200, got HTTP $status." >&2; return 1; }
   test -s "$out"
 }
 fetch_exact "$SUMS_ID" "$SUMS_PATH" "$tmp/SHA256SUMS"
