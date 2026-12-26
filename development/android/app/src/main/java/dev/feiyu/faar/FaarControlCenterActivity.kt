@@ -343,6 +343,7 @@ override fun onBackPressed() {
             else -> lobbyPanel()
         }
         FaarAppearance.applyRoundedClipping(shell)
+        FaarAppearance.applyThemeInteractions(shell)
         // Each render (including async refresh renders) gets one bounded contrast
         // pass after its complete view hierarchy has been attached.
         // Capture this render's root and palette. A later render may replace the
