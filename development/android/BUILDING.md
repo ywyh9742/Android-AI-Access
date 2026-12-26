@@ -14,7 +14,7 @@ From the repository root, run:
 ./development/android/ci/run-local-validation.sh
 ```
 
-The runner executes the Python bridge unit tests, Android JVM unit tests, Android Lint, and debug APK assembly. JVM tests use Robolectric 4.18.1; this is the version already validated by the retained 0.0.12 ARM64 build, whereas the mainline's older 4.14.1 produced native-runtime initialization failures on the ARM64 runner.
+The runner executes the Python bridge unit tests, Android JVM unit tests, Android instrumentation-test compilation, Android Lint, and debug APK assembly. JVM tests use Robolectric 4.18.1; this is the version already validated by the retained 0.0.12 ARM64 build, whereas the mainline's older 4.14.1 produced native-runtime initialization failures on the ARM64 runner.
 
 Expected APK:
 
@@ -24,9 +24,11 @@ The first invocation may download the pinned Gradle 8.11.1 distribution and veri
 
 ## Build configuration
 
-The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug`. On the ARM64 hosted queue it targets `linux/arm64`. Google’s Linux SDK Build Tools package contains x86-64 native executables, so the Docker image replaces `aapt2`, `aidl`, `zipalign`, and `split-select` with pinned AOSP-derived ARM64 builds from `Commit451/android-arm-build-tools` release `platform-tools-36.0.0`; each downloaded binary is SHA-256 checked and its ELF header is required to report `AArch64`. The Gradle command passes `-Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2` so AGP uses that verified native binary instead of its x86-64 Maven AAPT2.
+The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:assembleDebugAndroidTest` (instrumentation-test compilation), `:app:lintDebug`, and `:app:assembleDebug`. On the ARM64 hosted queue it targets `linux/arm64`. Google’s Linux SDK Build Tools package contains x86-64 native executables, so the Docker image replaces `aapt2`, `aidl`, `zipalign`, and `split-select` with pinned AOSP-derived ARM64 builds from `Commit451/android-arm-build-tools` release `platform-tools-36.0.0`; each downloaded binary is SHA-256 checked and its ELF header is required to report `AArch64`. The Gradle command passes `-Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2` so AGP uses that verified native binary instead of its x86-64 Maven AAPT2.
 
-Android library dependencies resolve through Google's Maven Central mirror before the canonical Maven Central endpoint. This keeps Maven Central as a fallback while avoiding transient HTTP 429 throttling on the hosted runner. Plugin resolution remains unchanged.\n\nThe Docker image also runs `aapt2 version` during image construction; a wrong-architecture or checksum-mismatched tool fails before Gradle starts. The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
+Android library dependencies resolve through Google's Maven Central mirror before the canonical Maven Central endpoint. This keeps Maven Central as a fallback while avoiding transient HTTP 429 throttling on the hosted runner. Plugin resolution remains unchanged.
+
+The Docker image also runs `aapt2 version` during image construction; a wrong-architecture or checksum-mismatched tool fails before Gradle starts. The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
 
 ## What local validation does not prove
 
