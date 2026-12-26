@@ -20,9 +20,9 @@
 | 产品目标与范围 | [产品定义](PRODUCT_VISION.md) |
 | 模块、页面、权限与数据流 | [系统地图](ANDROID_AI_ACCESS_SYSTEM_MAP.md) |
 | 功能是否实现、当前限制 | [实现状态](IMPLEMENTATION_STATUS.md) |
-| Android 工程结构 | [工程结构](../development/android/STRUCTURE.md) |
-| Android 工程说明 | [Android README](../development/android/README.md) |
-| 本地客户端通信协议 | [通信协议](../development/android/PROTOCOL.md) |
+| Android 工程结构 | [工程结构](../experiments/android/STRUCTURE.md) |
+| Android 工程说明 | [Android README](../experiments/android/README.md) |
+| 本地客户端通信协议 | [通信协议](../experiments/android/PROTOCOL.md) |
 
 ## 3. 版本、APK 与源码归档
 
@@ -39,10 +39,10 @@
 
 | 要找的内容 | 权威入口 |
 |---|---|
-| 构建、单测、Lint、Debug APK | [构建与验证](../development/android/BUILDING.md) |
-| Android JVM / instrumentation 测试 | [工程结构与测试分类](../development/android/STRUCTURE.md) |
+| 构建、单测、Lint、Debug APK | [构建与验证](../experiments/android/BUILDING.md) |
+| Android JVM / instrumentation 测试 | [工程结构与测试分类](../experiments/android/STRUCTURE.md) |
 | Buildkite Pipeline 与 Docker 环境 | [CI 配置索引](../config/README.md) |
-| APK 静态分析工具 | [工具索引](../tools/README.md) |
+| APK 静态分析工具 | [独立开发与测试工具索引](../experiments/README.md) |
 | 实验、技术研究和未落地方案 | [实验索引](../experiments/README.md) |
 
 ## 5. 缺陷、修复与历史实测
