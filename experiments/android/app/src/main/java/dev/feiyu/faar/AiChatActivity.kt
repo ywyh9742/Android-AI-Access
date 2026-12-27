@@ -1141,12 +1141,12 @@ private fun applyThinkingStrength(
         val external = McpConnectorStore.find(this, call.name) ?: return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
             confirmToolInvocation(title, detail)
         }
-        val detail = McpConnectorStore.invocationDescription(this, call.name, call.arguments)
+        val detail = McpConnectorStore.invocationDescription(this, external, call.arguments)
         if (!confirmToolInvocation("确认外部 MCP 工具调用", detail)) {
             try { AuditLog.record(this, external.first.name, call.name, "DENIED", "用户拒绝外部工具调用") } catch (_: Exception) { }
             return JSONObject().put("status", "NOT_STARTED").put("summary", "用户拒绝了本次外部工具调用。").put("errorCode", "USER_DENIED")
         }
-        val result = McpConnectorStore.call(this, call.name, call.arguments)
+        val result = McpConnectorStore.call(this, call.name, call.arguments, external)
         try { AuditLog.record(this, external.first.name, call.name, result.optString("status", "UNKNOWN"), "外部 MCP 工具调用") } catch (_: Exception) { }
         return result
     }
