@@ -2,6 +2,7 @@ package dev.feiyu.faar
 
 import android.app.Activity
 import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
@@ -694,7 +695,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         sendAnimator?.cancel()
         sendAnimator = ObjectAnimator.ofFloat(send, View.ROTATION, 0f, 360f).apply {
             duration = 820L
-            repeatCount = ObjectAnimator.INFINITE
+            repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             start()
         }
