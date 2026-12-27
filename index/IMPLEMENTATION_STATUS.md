@@ -23,6 +23,7 @@ This file separates working code from partial integrations and product proposals
 - MCP tool results with `resultType=input_required` are surfaced as `INPUT_REQUIRED`, not `COMPLETED`; multi-round-trip input collection/reissue is not yet implemented and remains an explicit integration gap.
 - Removed the native panel's transient initialization/wait copy. Initialization failures now expose a deliberate retry action instead of an automatic render/retry loop; the runtime master switch is checked again before native initialization/refresh.
 - These are source-only changes. Compilation, unit tests, Lint, instrumentation, UI rendering and physical-device checks are still pending. No CI/APK readiness is claimed.
+- BLE GATT callbacks now publish connection state, services and observations only when their captured session generation is still current; a new `BleSessionControllerGenerationTest` covers stale callback rejection. MCP manager also follows shared immersive, cutout and keep-awake display preferences.
 
 ## 0.0.15 creative interaction source changes
 
