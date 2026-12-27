@@ -1,3 +1,4 @@
+# Retained Android build-container definition; kept as repository configuration history.
 FROM ubuntu:22.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
