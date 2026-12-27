@@ -298,11 +298,7 @@ object FaarAppearance {
                 (Color.blue(a) * (1f - t) + Color.blue(b) * t).toInt()
             )
         }
-        // Swiss minimal is intentionally solid: its identity comes from spacing,
-        // typography and precise interaction states, not decorative color gradients.
-        // The other seven materials use stronger, contrast-tested tonal depth.
-        // Restore the restrained 0.2.8 surface treatment: most cards stay solid.
-        // Only glass, nature and clay use a very subtle tonal transition.
+        // Keep most cards solid; only glass, nature and clay retain a restrained tonal transition.
         val colors = when (family) {
             "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.10f else 0.30f), blend(fill, accent, if (dark) 0.12f else 0.07f), fill)
             "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.10f else 0.07f), fill)
