@@ -150,6 +150,10 @@ class CollaborationActivity : Activity() {
         rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。中断后可从本机加密检查点继续未完成模型。",13f,muted)
         addButton("恢复上次验证",accent) { restoreLastSession() }
         addButton("返回 FAAR",accent) { finish() }
+        FaarAppearance.animatePageEntrance(root)
+        FaarAppearance.applyRoundedClipping(root)
+        FaarAppearance.applyThemeInteractions(root)
+        FaarAppearance.applyTextContrast(root, bg)
     }
 
     private fun startDiscussion() {
