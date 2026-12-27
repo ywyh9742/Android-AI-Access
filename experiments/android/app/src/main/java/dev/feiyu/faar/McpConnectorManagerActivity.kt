@@ -108,7 +108,11 @@ class McpConnectorManagerActivity : Activity() {
         root.addView(label(
             "添加 HTTPS 服务或本机 MCP 服务。FAAR 只在这里发现工具；实际调用仍会在聊天中逐次展示目标与参数并等待确认。",
             12f, mutedColor
-        ).apply { setPadding(0, dp(8), 0, dp(14)) })
+        ).apply { setPadding(0, dp(8), 0, dp(5)) })
+        root.addView(label(
+            "当前按 MCP 2026-07-28 Streamable HTTP 工作；旧版 initialize/session 协商暂未兼容。",
+            10f, mutedColor
+        ).apply { setPadding(0, 0, 0, dp(12)) })
 
         val add = button("＋ 添加连接器", accentColor) { showEditor(null) }
         root.addView(add, itemParams())
