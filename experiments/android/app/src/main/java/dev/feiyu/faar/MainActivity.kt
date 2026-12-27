@@ -255,20 +255,11 @@ class MainActivity:Activity() {
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(28)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
-  root.addView(label("FAAR",30f,primary,true))
-  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  root.addView(label("屏幕会话",25f,primary,true))
+  root.addView(label("SCREEN CAPTURE · LIVE PREVIEW · LOCAL PAIRING",10f,accent,true))
+  root.addView(label("本页面只管理屏幕采集、实时画面与本机配对；模型连接和应用设置请从主控制中心进入。",12f,muted))
   card {
-   addView(label("AI 接入中心",18f,primary,true))
-   addView(label("管理 AI 模型 API 与工具服务。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
-   button("打开 AI 接入中心",accent) { buildAiCenter() }
-  }
-  card {
-   addView(label("设置",18f,primary,true))
-   addView(label("常规选项与开发者功能入口。",13f,muted))
-   button("打开设置",accent) { buildSettings() }
-  }
-  card {
-   addView(label("运行总览",18f,primary,true))
+   addView(label("运行状态",18f,primary,true))
    statusText=label("正在读取状态…",13f,muted); addView(statusText)
    videoText=label("",14f,primary,true); addView(videoText)
    accessText=label("",14f,primary,true); addView(accessText)
@@ -277,8 +268,8 @@ class MainActivity:Activity() {
    addView(label("屏幕视频",18f,primary,true))
    addView(label("通过 Android 系统授权捕获真实屏幕，编码为 H.264 视频流。",13f,muted))
    button("授权并启动视频",accent) { requestScreenCapture() }
-   button("停止视频与控制桥",panel) {
-    stopService(Intent(this@MainActivity,ProjectionService::class.java)); previewImage.setImageDrawable(null); previewText.text="屏幕视频已停止。"; refreshStatus()
+   button("停止屏幕采集",panel) {
+    stopService(Intent(this@MainActivity,ProjectionService::class.java)); previewImage.setImageDrawable(null); previewText.text="屏幕采集已停止；无障碍服务与本机命令桥保持独立运行。"; refreshStatus()
    }
   }
   card {
