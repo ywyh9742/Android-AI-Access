@@ -16,6 +16,14 @@ This file separates working code from partial integrations and product proposals
 
 ## 0.0.15 development note (2026-12-28)
 
+### 0.0.15 creative interaction source changes
+
+- Added theme-specific staggered page entrance, selected navigation glyph motion and chat message arrival transitions.
+- Added a pulsing runtime-state halo for the lobby master switch; the pulse is tied to view attachment/detachment.
+- Chat composer glyph now reflects draft/attachment state with a short pop transition; the send action displays a rotating in-flight indicator and restores its state after success/failure.
+- These are source-level interaction changes only. They have not been compiled or visually/device-tested; do not treat the animation work as verified or CI-ready.
+
+
 - The user-authorized development branch `test/0.0.15-core-ui-recovery` is based on `main` commit `e0721278579962e895a9eb07a008d2f69fddc22c`.
 - First-pass code changes separate MediaProjection teardown from command-bridge ownership, persist projection stop diagnostics, distinguish Android's enabled accessibility component from a live service binding, and improve the status/UI paths.
 - A deleted-panel regression sweep found and removed the unlaunched legacy `FaarHomeActivity`, which still contained the old AI voice preview/stop controls and duplicate permission center. Its manifest registration is removed; the active launcher remains `FaarControlCenterActivity`, with screen capture in `MainActivity`.
