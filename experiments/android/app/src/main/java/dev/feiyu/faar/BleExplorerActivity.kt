@@ -58,6 +58,7 @@ class BleExplorerActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        FaarAppearance.applyDisplayPreferences(this)
         val current = currentAppearanceSignature()
         if (appearanceSignature.isNotEmpty() && current != appearanceSignature) {
             recreate()
@@ -90,6 +91,9 @@ class BleExplorerActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val initialPalette = FaarAppearance.resolve(this)
+        FaarAppearance.applyWindow(this, initialPalette)
+        FaarAppearance.applyDisplayPreferences(this)
         appearanceSignature = currentAppearanceSignature()
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val root = LinearLayout(this).apply {
