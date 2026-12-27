@@ -113,7 +113,8 @@ class FaarHomeActivity : Activity() {
   // Guided setup: make the next useful action unmistakable.
   val pm=getSystemService(POWER_SERVICE) as PowerManager
   val batteryReady=android.os.Build.VERSION.SDK_INT<23 || pm.isIgnoringBatteryOptimizations(packageName)
-  val accessibilityReady=FaarAccessibilityService.active!=null
+  val accessibilityReady=FaarAccessibilityService.isConnected()
+  val accessibilityEnabledInSettings=FaarAccessibilityService.isEnabledInSystemSettings(this)
   val captureReady=ProjectionService.isRunning
   val bridgeReady=BridgeServer.isRunning()
   val aiConfigured=AiProviderCatalog.hasConfiguredProvider(this)
@@ -144,14 +145,15 @@ class FaarHomeActivity : Activity() {
   hero.addView(t(when(next) { 0 -> "先启用 FAAR"; 5 -> "设备已准备就绪"; else -> "完成初始化" },22f,white,true))
   hero.addView(t(when(next) {
    0 -> "打开运行总开关后，FAAR 才会启动本机能力服务；系统权限和具体操作授权仍由你分别控制。"
-   1 -> "先启用无障碍服务。经你逐次确认后，FAAR 可读取可访问的界面结构并执行授权交互。"
+   1 -> if(accessibilityEnabledInSettings) "Android 系统开关已打开，但 FAAR 服务当前未连接。请进入系统设置重新启用服务，让系统重新绑定。"
+   else "先启用无障碍服务。经你逐次确认后，FAAR 可读取可访问的界面结构并执行授权交互。"
    2 -> "再调整后台限制，降低系统中断采集与本机服务的概率。"
    3 -> "启动屏幕采集，建立实时画面会话。"
    4 -> "配置 AI 服务，让模型开始接入设备能力。"
    else -> "核心环境已就绪。现在可以进入 AI 会话，调用已授权的 Android 原生能力。"
   },12f,muted).apply{setPadding(0,dp(6),0,dp(15))})
   val primary=android.widget.Button(this).apply {
-   text=when(next){0->"启用 FAAR 运行总开关";1->"第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
+   text=when(next){0->"启用 FAAR 运行总开关";1->if(accessibilityEnabledInSettings) "重新连接无障碍服务" else "第 1 步 · 启用无障碍";2->"第 2 步 · 设置后台运行";3->"第 3 步 · 启动屏幕采集";4->"第 4 步 · 配置 AI 服务";else->"打开实时会话"}
    isAllCaps=false;textSize=13f;setTextColor(FaarAppearance.contentColorFor(blue));background=rounded(blue,12);setPadding(dp(12),dp(4),dp(12),dp(4))
    setOnClickListener{when(next){0->setRuntimeMasterEnabled(true);1->startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));2->openBatterySettings();3->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java));4->show("ai");else->startActivity(Intent(this@FaarHomeActivity,MainActivity::class.java))}}
   }
@@ -181,7 +183,7 @@ class FaarHomeActivity : Activity() {
   val card=LinearLayout(this).apply {
    orientation=LinearLayout.HORIZONTAL
    gravity=Gravity.CENTER_VERTICAL
-   setPadding(dp(16),dp(13),dp(13),dp(13))
+   setPadding(dp(14),dp(10),dp(11),dp(10))
    background=FaarAppearance.artSurface(this@FaarHomeActivity,surface,18,blue)
    clipToOutline=Build.VERSION.SDK_INT>=21
    clipChildren=true
@@ -194,11 +196,13 @@ class FaarHomeActivity : Activity() {
   val toggle=android.widget.Switch(this).apply {
    text="运行"
    contentDescription="FAAR 运行总开关"
-   textSize=12f
+   textSize=11f
    setTextColor(white)
    minHeight=dp(48)
-   minimumWidth=dp(76)
-   setPadding(dp(4),0,dp(4),0)
+   minimumWidth=dp(68)
+   scaleX=0.90f
+   scaleY=0.90f
+   setPadding(dp(3),0,dp(3),0)
    isChecked=enabled
    if(Build.VERSION.SDK_INT>=21) {
     thumbTintList=android.content.res.ColorStateList.valueOf(if(enabled) blue else muted)
@@ -231,6 +235,7 @@ class FaarHomeActivity : Activity() {
   }
   if(!enabled) {
    stopService(Intent(this,ProjectionService::class.java))
+   BridgeServer.stop()
    VoiceOutputEngine.stop()
    Toast.makeText(this,"FAAR 已关闭，内部授权已撤销。",Toast.LENGTH_SHORT).show()
    show(page)
@@ -378,12 +383,6 @@ class FaarHomeActivity : Activity() {
   info("可用存储",values["storageAvailableBytes"]?.toLongOrNull()?.let { "%.1f GB".format(it/1073741824.0) } ?: "暂不可用")
   info("网络",values["networkTransport"] ?: "暂不可用")
   info("屏幕方向",when(values["displayRotation"]) { "0"->"竖屏 / 0°"; "1"->"横屏 / 90°"; "2"->"竖屏倒置 / 180°"; "3"->"横屏倒置 / 270°"; else->"未知" })
-  section("原生语音输出","AI 与配对 Agent 共用 Android TextToSpeech 能力，播放前由各自的授权流程确认")
-  info("系统 TTS",if(VoiceOutputEngine.isReady()) "已就绪" else VoiceOutputEngine.error() ?: "正在初始化或缺少中文语音数据")
-  info("音频路由","跟随 Android 当前扬声器、耳机或蓝牙音频设备，不强制抢占通话路由。")
-  card("测试原生语音","通过共享 TTS 引擎播放一段测试语音","ANDROID TTS"){
-   previewVoice("FAAR 原生语音输出已就绪。")
-  }
   section("原生操作入口","通过 Android Intent 请求系统处理；需要用户自行确认的步骤不会被绕过")
   card("应用与权限详情","打开 FAAR 的系统应用信息页面","APP SETTINGS"){openAppSettings()}
   card("Wi-Fi 设置","进入 Android Wi-Fi 设置页","ANDROID SETTINGS"){startActivity(Intent(Settings.ACTION_WIFI_SETTINGS))}
@@ -397,7 +396,20 @@ class FaarHomeActivity : Activity() {
  }
  private fun device() {
   header("设备运行","DEVICE RUNTIME","屏幕感知、视频会话与交互权限。")
-  status("屏幕采集会话",ProjectionService.isRunning); status("无障碍服务",FaarAccessibilityService.active!=null); status("本机交互服务",BridgeServer.isRunning())
+  val accessibilityConnected=FaarAccessibilityService.isConnected()
+  val accessibilityEnabled=FaarAccessibilityService.isEnabledInSystemSettings(this)
+  status("屏幕采集会话",ProjectionService.isRunning)
+  if(!ProjectionService.isRunning) {
+   val prefs=getSharedPreferences("faar_settings",MODE_PRIVATE)
+   val reason=ProjectionService.lastStopReason ?: prefs.getString("projection_last_stop_reason",null)
+   val detail=ProjectionService.lastStartupError ?: prefs.getString("projection_last_error",null)
+   if(!reason.isNullOrBlank()) info("最近一次投屏结束原因",
+    reason + if(detail.isNullOrBlank()) "" else " · " + detail.take(180))
+  }
+  status("无障碍服务",accessibilityConnected)
+  if(!accessibilityConnected) info("无障碍绑定状态",
+   if(accessibilityEnabled) "Android 设置已启用，但 FAAR 服务当前未连接。" else "尚未在 Android 设置中启用 FAAR 服务。")
+  status("本机交互服务",BridgeServer.isRunning())
   
   card("打开实时会话","屏幕采集、画面预览、配对信息与交互状态","LIVE SESSION"){startActivity(Intent(this,MainActivity::class.java))}
   card("无障碍授权","在 Android 系统设置中启用 FAAR 交互服务","ANDROID PERMISSION"){startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))}
@@ -498,7 +510,7 @@ class FaarHomeActivity : Activity() {
  private fun permissionsCenter() {
   header("权限与授权","PERMISSION CENTER","这里管理 FAAR 能否调用设备能力。系统权限、FAAR 内部授权和 Agent 配对是不同层级。")
   section("Android 系统授权","状态会在页面打开时重新读取")
-  status("无障碍交互服务",FaarAccessibilityService.active!=null)
+  status("无障碍交互服务",FaarAccessibilityService.isConnected())
   status("屏幕采集会话",ProjectionService.isRunning)
   val pm=getSystemService(POWER_SERVICE) as PowerManager
   status("忽略电池优化",android.os.Build.VERSION.SDK_INT<23 || pm.isIgnoringBatteryOptimizations(packageName))
@@ -621,7 +633,7 @@ class FaarHomeActivity : Activity() {
   section("系统与权限","检查权限状态并打开 Android 对应设置")
   val pm=getSystemService(POWER_SERVICE) as PowerManager
   status("电池后台限制",if(android.os.Build.VERSION.SDK_INT>=23) pm.isIgnoringBatteryOptimizations(packageName) else true)
-  status("无障碍服务",FaarAccessibilityService.active!=null)
+  status("无障碍服务",FaarAccessibilityService.isConnected())
   status("屏幕采集",ProjectionService.isRunning)
   card("电池优化设置","为 FAAR 检查并调整后台电池限制","BATTERY"){openBatterySettings()}
   card("应用权限","打开 FAAR 系统应用详情","APP INFO"){openAppSettings()}

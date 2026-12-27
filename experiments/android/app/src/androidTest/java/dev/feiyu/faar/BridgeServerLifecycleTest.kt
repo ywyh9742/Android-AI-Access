@@ -56,15 +56,25 @@ class BridgeServerLifecycleTest {
                 assertTrue(accepted.optBoolean("ok"))
                 assertEquals(42, accepted.optInt("requestId"))
                 assertTrue(accepted.optBoolean("commandBridge"))
+                assertFalse("The command bridge can run without a projection session",
+                    accepted.optBoolean("video"))
+                assertTrue("Status must distinguish Android's enabled accessibility component",
+                    accepted.has("accessibilityEnabledInSettings"))
+                assertTrue("Status must report live accessibility binding",
+                    accepted.has("accessibilityConnected"))
+                assertTrue("Status must expose the latest projection stop reason",
+                    accepted.has("projectionLastStopReason"))
+                assertTrue("Status must expose the latest projection error detail",
+                    accepted.has("projectionLastError"))
 
-                // Leave the authenticated connection open: stop must close both
-                // the listener and already accepted client sockets.
+                // Leave the authenticated connection open: an explicit runtime-owner stop
+                // must close both the listener and already accepted client sockets.
                 BridgeServer.stop()
                 assertNull("Active command clients must be disconnected on stop", reader.readLine())
             } finally {
                 try { activeSocket.close() } catch (_: Exception) { }
             }
-            assertFalse("Bridge must stop with its owning capture session", BridgeServer.isRunning())
+            assertFalse("Bridge must stop when its runtime owner explicitly stops it", BridgeServer.isRunning())
         } finally {
             BridgeServer.stop()
             val editor = prefs.edit()

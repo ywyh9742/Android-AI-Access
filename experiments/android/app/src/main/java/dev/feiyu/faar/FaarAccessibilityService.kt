@@ -19,6 +19,17 @@ class FaarAccessibilityService:AccessibilityService() {
  companion object {
   @Volatile var active:FaarAccessibilityService?=null
    private set
+  fun isConnected():Boolean = active != null
+  fun isEnabledInSystemSettings(context:android.content.Context):Boolean {
+   val enabled=android.provider.Settings.Secure.getString(
+    context.contentResolver,android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+   val expected=android.content.ComponentName(context,FaarAccessibilityService::class.java).flattenToString()
+   return isComponentEnabledInSettings(enabled,expected)
+  }
+  internal fun isComponentEnabledInSettings(enabled:String?,expected:String):Boolean {
+   if(enabled.isNullOrBlank() || expected.isBlank()) return false
+   return enabled.split(':').any { it.trim().equals(expected,true) }
+  }
   private fun automationAllowed(service: FaarAccessibilityService): Boolean {
    val prefs = service.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
    return PairedAutomationPolicy.isAllowed(
@@ -218,12 +229,23 @@ class FaarAccessibilityService:AccessibilityService() {
    }
   }
  }
- override fun onServiceConnected() { active=this }
+ override fun onServiceConnected() {
+  super.onServiceConnected()
+  active=this
+  try { AuditLog.record(this,"Android 无障碍","服务已连接","CONNECTED","FAAR AccessibilityService 已完成系统绑定。") } catch(_:Exception) {}
+ }
  override fun onAccessibilityEvent(event:AccessibilityEvent?) {}
- override fun onInterrupt() {}
+ override fun onInterrupt() {
+  try { AuditLog.record(this,"Android 无障碍","系统中断服务","INTERRUPTED","Android 调用了 AccessibilityService.onInterrupt。") } catch(_:Exception) {}
+ }
  override fun onUnbind(intent:android.content.Intent?):Boolean {
   if(active===this) active=null
+  try { AuditLog.record(this,"Android 无障碍","服务解绑","DISCONNECTED","Android AccessibilityService.onUnbind。") } catch(_:Exception) {}
   return super.onUnbind(intent)
  }
- override fun onDestroy() { if(active===this) active=null; super.onDestroy() }
+ override fun onDestroy() {
+  if(active===this) active=null
+  try { AuditLog.record(this,"Android 无障碍","服务销毁","DESTROYED","Android AccessibilityService.onDestroy。") } catch(_:Exception) {}
+  super.onDestroy()
+ }
 }

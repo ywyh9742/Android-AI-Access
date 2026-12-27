@@ -696,7 +696,8 @@ private fun statusTextOrToast(message:String) {
  private fun refreshStatus() {
   val video=ProjectionService.isRunning
   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
-  val access=FaarAccessibilityService.active!=null
+  val access=FaarAccessibilityService.isConnected()
+  val accessibilityEnabledInSettings=FaarAccessibilityService.isEnabledInSystemSettings(this)
   val pairedTouchAllowed=PairedAutomationPolicy.isAllowed(
    runtimeMasterEnabled=prefs.getBoolean("runtime_master_enabled",false),
    highPrivilegeEnabled=prefs.getBoolean("high_privilege_mode",false),
@@ -705,15 +706,29 @@ private fun statusTextOrToast(message:String) {
   )
   videoText.text=if(video) "● 视频采集：运行中" else "○ 视频采集：未启动"
   videoText.setTextColor(if(video) Color.rgb(104,220,164) else muted)
-  accessText.text=if(access) "● Android 无障碍服务：已启用" else "○ Android 无障碍服务：未启用"
-  accessText.setTextColor(if(access) Color.rgb(104,220,164) else muted)
+  accessText.text=when {
+   access -> "● Android 无障碍服务：已连接"
+   accessibilityEnabledInSettings -> "◐ Android 无障碍：系统已启用，服务未连接"
+   else -> "○ Android 无障碍服务：未启用"
+  }
+  accessText.setTextColor(if(access) Color.rgb(104,220,164) else if(accessibilityEnabledInSettings) accent else muted)
   statusText.text=buildString {
    append("本机指令桥 18766 · ")
    append(if(BridgeServer.isRunning()) "已监听" else "未监听")
    append("\n配对 Agent 点击/滑动：")
    append(if(pairedTouchAllowed) "持续授权中（不会逐次弹窗）" else "未完整授权")
    if(video) append("\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
-   else append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+   else {
+    append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+    val reason=ProjectionService.lastStopReason
+     ?: prefs.getString("projection_last_stop_reason",null)
+    val detail=ProjectionService.lastStartupError
+     ?: prefs.getString("projection_last_error",null)
+    if(!reason.isNullOrBlank()) append("\n最近一次投屏结束原因：").append(reason)
+    if(!detail.isNullOrBlank()) append("\n诊断信息：").append(detail.take(180))
+   }
+   if(accessibilityEnabledInSettings && !access)
+    append("\n无障碍系统开关已启用，但 FAAR 服务尚未完成绑定。")
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
@@ -732,6 +747,27 @@ private fun statusTextOrToast(message:String) {
   text=value; textSize=size; setTextColor(color); typeface=FaarAppearance.typefaceFor(this@MainActivity,bold); setPadding(0,dp(5),0,dp(5)); letterSpacing=if(size<=12f) 0.015f else 0f
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+ private fun confirmProjectionStartup(attempt:Int) {
+  if(isFinishing || isDestroyed || !::statusText.isInitialized) return
+  if(ProjectionService.isRunning) {
+   statusText.text="屏幕采集已启动并正在运行。"
+   refreshStatus()
+   return
+  }
+  val error=ProjectionService.lastStartupError
+  val reason=ProjectionService.lastStopReason
+  if(!error.isNullOrBlank() || !reason.isNullOrBlank()) {
+   statusText.text="屏幕采集未能保持运行：${reason ?: "启动失败"}" +
+    if(error.isNullOrBlank()) "" else "\n$error"
+   refreshStatus()
+   return
+  }
+  if(attempt<12) mainHandler.postDelayed({ confirmProjectionStartup(attempt+1) },500L)
+  else {
+   statusText.text="系统授权已返回，但尚未确认屏幕采集服务运行。请检查前台服务通知与系统后台限制。"
+   refreshStatus()
+  }
+ }
  @Deprecated("Legacy result callback retained for compatibility")
  override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
   super.onActivityResult(requestCode,resultCode,data)
@@ -743,7 +779,8 @@ private fun statusTextOrToast(message:String) {
    try {
     startForegroundService(serviceIntent)
     if(::statusText.isInitialized) statusText.text="屏幕授权已开启，正在启动视频与控制服务…"
-    statusTextOrToast("屏幕采集已启动")
+    statusTextOrToast("屏幕采集正在启动…")
+    mainHandler.postDelayed({ confirmProjectionStartup(0) },500L)
    } catch(error:Exception) {
     val detail=error.message?.take(160) ?: error.javaClass.simpleName
     if(::statusText.isInitialized) statusText.text="屏幕采集启动失败：$detail"

@@ -14,6 +14,13 @@ This document defines the ownership boundaries for the Android runtime UI and ca
 
 The multi-AI collaboration implementation is retained and exposed as a distinct workspace card on the home dashboard. It is not embedded inside AI connection or ordinary chat panels; its UI and history remain owned by CollaborationActivity.
 
+## Runtime lifecycle ownership
+
+- `ProjectionService` owns only the user-authorized MediaProjection session, encoder and video/frame endpoints.
+- `FaarAccessibilityService` is an independent Android-bound service. The system Settings component toggle and a live FAAR service binding are separate states.
+- `BridgeServer` follows the FAAR runtime master switch and is not owned by the screen-projection session. Ending projection must not stop the command bridge or accessibility service.
+- A failure in one capability must not silently terminate another independent capability. Shared authorization gates may restrict an operation, but must not conflate service lifecycles.
+
 ## State vocabulary
 
 Every capability must distinguish:

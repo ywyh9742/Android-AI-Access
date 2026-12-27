@@ -193,7 +193,15 @@ class BridgeServer private constructor(private val context: Context) {
                 .put("video", ProjectionService.isRunning)
                 .put("frameSnapshot", ProjectionService.frameSnapshotAvailable)
                 .put("commandBridge", isRunning())
-                .put("accessibility", FaarAccessibilityService.active != null)
+                .put("accessibility", FaarAccessibilityService.isConnected())
+                .put("accessibilityEnabledInSettings", FaarAccessibilityService.isEnabledInSystemSettings(context))
+                .put("accessibilityConnected", FaarAccessibilityService.isConnected())
+                .put("projectionLastStopReason", (ProjectionService.lastStopReason
+                    ?: context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                        .getString("projection_last_stop_reason", null)).orEmpty())
+                .put("projectionLastError", (ProjectionService.lastStartupError
+                    ?: context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                        .getString("projection_last_error", null)).orEmpty())
                 .put("automationAllowed", automationAllowed())
                 .put("automationConsentEnabled", automationConsentEnabled())
                 .put("automationBlockReason", automationBlockReason().orEmpty())

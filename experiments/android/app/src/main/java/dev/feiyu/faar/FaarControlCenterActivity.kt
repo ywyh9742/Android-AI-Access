@@ -112,11 +112,20 @@ override fun onBackPressed() {
         // Activity's main thread. Share the same guard as the manual refresh.
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
-        if (runtimeEnabled && ::content.isInitialized && legalAccepted() && !refreshInProgress) {
-            refreshInProgress = true
-            try {
-                Thread({
-                    try {
+        if (runtimeEnabled && ::content.isInitialized && legalAccepted()) {
+            startRuntimeServicesIfNeeded()
+        }
+    }
+
+    private fun startRuntimeServicesIfNeeded() {
+        if (refreshInProgress || !legalAccepted()) return
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+        if (!prefs.getBoolean("runtime_master_enabled", false)) return
+        refreshInProgress = true
+        try {
+            Thread({
+                try {
+                    if (prefs.getBoolean("runtime_master_enabled", false)) {
                         try {
                             BridgeServer.start(applicationContext)
                         } catch (bridgeError: Exception) {
@@ -125,27 +134,35 @@ override fun onBackPressed() {
                                     (bridgeError.message ?: bridgeError.javaClass.simpleName).take(240))
                             } catch (_: Exception) { }
                         }
+                    }
+                    if (!prefs.getBoolean("runtime_master_enabled", false)) {
+                        BridgeServer.stop()
+                    } else {
                         NativeCapabilityRuntime.initialize(applicationContext)
-                        NativeCapabilityRuntime.refresh()
-                    } catch (error: Exception) {
-                        try {
-                            AuditLog.record(applicationContext, "原生能力", "生命周期刷新", "FAILED",
-                                (error.message ?: error.javaClass.simpleName).take(240))
-                        } catch (_: Exception) { }
-                    } finally {
-                        runOnUiThread {
-                            refreshInProgress = false
-                            if (!isFinishing && !isDestroyed) try { render() } catch (_: Throwable) { }
+                        if (prefs.getBoolean("runtime_master_enabled", false)) {
+                            NativeCapabilityRuntime.refresh()
+                        } else {
+                            BridgeServer.stop()
                         }
                     }
-                }, "FAAR-Capability-Refresh").start()
-            } catch (error: Exception) {
-                refreshInProgress = false
-                try {
-                    AuditLog.record(applicationContext, "原生能力", "生命周期刷新线程", "FAILED",
-                        (error.message ?: error.javaClass.simpleName).take(240))
-                } catch (_: Exception) { }
-            }
+                } catch (error: Exception) {
+                    try {
+                        AuditLog.record(applicationContext, "原生能力", "生命周期刷新", "FAILED",
+                            (error.message ?: error.javaClass.simpleName).take(240))
+                    } catch (_: Exception) { }
+                } finally {
+                    runOnUiThread {
+                        refreshInProgress = false
+                        if (!isFinishing && !isDestroyed) try { render() } catch (_: Throwable) { }
+                    }
+                }
+            }, "FAAR-Capability-Refresh").start()
+        } catch (error: Exception) {
+            refreshInProgress = false
+            try {
+                AuditLog.record(applicationContext, "原生能力", "生命周期刷新线程", "FAILED",
+                    (error.message ?: error.javaClass.simpleName).take(240))
+            } catch (_: Exception) { }
         }
     }
 
@@ -382,9 +399,11 @@ override fun onBackPressed() {
             contentDescription = "FAAR 运行总开关"
             textSize = 11f
             setTextColor(white)
-            minHeight = dp(44)
+            minHeight = dp(48)
             minimumWidth = dp(64)
-            setPadding(dp(3), 0, dp(3), 0)
+            scaleX = 0.90f
+            scaleY = 0.90f
+            setPadding(dp(2), 0, dp(2), 0)
             isChecked = enabled
             if (Build.VERSION.SDK_INT >= 21) {
                 thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) accent else muted)
@@ -405,7 +424,13 @@ override fun onBackPressed() {
                         VoiceOutputEngine.stop()
                     }
                 }
-                if (!checked) stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
+                if (checked) {
+                    startRuntimeServicesIfNeeded()
+                } else {
+                    stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
+                    BridgeServer.stop()
+                    VoiceOutputEngine.stop()
+                }
                 toast(if (checked) "FAAR 已启用。各项权限仍由你单独控制。" else "FAAR 已关闭。")
                 render()
             }
@@ -548,7 +573,7 @@ override fun onBackPressed() {
                 AndroidInteractionAdapter.ACCESSIBILITY_CONTROL -> {
                     val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
                     when {
-                        FaarAccessibilityService.active == null ->
+                        !FaarAccessibilityService.isConnected() ->
                             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                         !prefs.getBoolean("runtime_master_enabled", false) -> {
                             page = "home"
@@ -637,22 +662,6 @@ override fun onBackPressed() {
             section("本机不支持", "以下项目已放在底部：当前设备或系统没有提供对应硬件/接口。")
             unavailableStates.forEach { state ->
                 dataRow(state.capability.title, "本机不支持", false, capabilityDetail(state))
-            }
-        }
-        section("原生语音输出", "使用 Android 系统 TextToSpeech；测试语音只在本机播放，不会发送给 AI。")
-        val ttsReady = VoiceOutputEngine.isReady()
-        statusRow("Android TextToSpeech", ttsReady,
-            VoiceOutputEngine.error() ?: if (ttsReady) "系统语音引擎已就绪。" else "尚未初始化；首次测试会按需初始化并检查中文语音数据。",
-            if (ttsReady) "已就绪" else "待初始化") { testNativeVoice() }
-    }
-
-    private fun testNativeVoice() {
-        VoiceOutputEngine.speakWhenReady(this, "FAAR 原生语音输出测试。") { started ->
-            runOnUiThread {
-                if (isFinishing || isDestroyed) return@runOnUiThread
-                if (started) toast("语音已发送到 Android 当前音频输出。")
-                else toast(VoiceOutputEngine.error() ?: "系统 TTS 未能启动，请检查中文语音数据。")
-                render()
             }
         }
     }
@@ -1163,7 +1172,7 @@ override fun onBackPressed() {
                 val text = input.text.toString().ifBlank { "FAAR 反馈" } +
                     "\nAndroid SDK: ${Build.VERSION.SDK_INT}" +
                     "\n屏幕采集: ${ProjectionService.isRunning}" +
-                    "\n无障碍: ${FaarAccessibilityService.active != null}"
+                    "\n无障碍: ${FaarAccessibilityService.isConnected()}"
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_SUBJECT, "FAAR 反馈")
                     .putExtra(Intent.EXTRA_TEXT, text)
@@ -1273,15 +1282,38 @@ private fun aiChatLobbyPanel() {
         val configuredModel = choices.firstOrNull()
         panel.addView(label(if (configuredModel != null) "当前模型已配置" else "还没有可用模型",
             12f, if (configuredModel != null) green else accent, true))
-        val modelPicker = android.widget.Spinner(this)
-        modelPicker.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+        fun themedSpinnerAdapter(values: List<String>): android.widget.ArrayAdapter<String> =
+            object : android.widget.ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, values) {
+                init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+                override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                    return (super.getView(position, convertView, parent) as TextView).apply {
+                        setTextColor(FaarAppearance.readableTextColor(white, surfaceAlt))
+                        textSize = 12f
+                        setPadding(dp(10), dp(8), dp(10), dp(8))
+                    }
+                }
+                override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
+                    return (super.getDropDownView(position, convertView, parent) as TextView).apply {
+                        setTextColor(FaarAppearance.readableTextColor(white, surface))
+                        setBackgroundColor(surface)
+                        textSize = 13f
+                        setPadding(dp(12), dp(10), dp(12), dp(10))
+                    }
+                }
+            }
+        val modelPicker = android.widget.Spinner(this).apply {
+            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
+        }
+        modelPicker.adapter = themedSpinnerAdapter(
             if (choices.isEmpty()) listOf("尚未配置模型") else choices.map {
                 "${providerNames[it.providerId] ?: it.providerId} · ${it.modelId}"
             })
         modelPicker.isEnabled = choices.isNotEmpty()
         panel.addView(label("当前模型", 11f, muted, true))
         panel.addView(modelPicker)
-        val effortPicker = android.widget.Spinner(this)
+        val effortPicker = android.widget.Spinner(this).apply {
+            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
+        }
         panel.addView(label("思考强度", 11f, muted, true))
         panel.addView(effortPicker)
         fun supportsStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
@@ -1298,7 +1330,7 @@ private fun aiChatLobbyPanel() {
         }
         fun updateEffort(choice: AiModelChoice?) {
             val supported = choice != null && supportsStrength(choice)
-            effortPicker.adapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+            effortPicker.adapter = themedSpinnerAdapter(
                 if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）"))
             effortPicker.isEnabled = supported
             effortPicker.alpha = if (supported) 1f else 0.62f
@@ -1381,7 +1413,7 @@ private fun aiChatLobbyPanel() {
             AndroidInteractionAdapter.ACCESSIBILITY_CONTROL -> {
                 val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
                 when {
-                    FaarAccessibilityService.active == null ->
+                    !FaarAccessibilityService.isConnected() ->
                         startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
                     !prefs.getBoolean("runtime_master_enabled", false) -> {
                         page = "home"
@@ -1447,7 +1479,7 @@ private fun configurationCataloguePanel() {
                     runtimeEnabled && capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
             }
         } else {
-            val accessibility = FaarAccessibilityService.active != null
+            val accessibility = FaarAccessibilityService.isConnected()
             entries += ConfigCatalogEntry("读取设备状态", if (getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) "待检测" else "运行暂停",
                 "读取电量、温度、内存、存储、网络和屏幕方向。", false) { page = "native"; render() }
             entries += ConfigCatalogEntry("无障碍手势控制", if (accessibility) "已启用" else "需要授权",
@@ -1474,8 +1506,6 @@ private fun configurationCataloguePanel() {
             }
             entries += ConfigCatalogEntry("读取系统语音状态", "待检测",
                 "读取 Android TextToSpeech 引擎状态，不会自动播放音频。", false) { page = "settings"; render() }
-            entries += ConfigCatalogEntry("安卓原生语音输出", "待检测",
-                "使用 Android TextToSpeech，并遵循系统当前音频路由。", false) { page = "settings"; render() }
             entries += ConfigCatalogEntry("启动指定应用", "待检测",
                 "受 AI 操作权限、高权限模式和逐次确认约束。", false) { page = "ai_permissions"; render() }
             entries += ConfigCatalogEntry("打开系统设置页面", "待检测",
@@ -1490,10 +1520,14 @@ private fun configurationCataloguePanel() {
 private fun authorizationCataloguePanel() {
         val entries = linkedMapOf<String, AuthorizationCatalogEntry>()
         fun add(id: String, entry: AuthorizationCatalogEntry) { entries[id] = entry }
-        val accessibility = FaarAccessibilityService.active != null
+        val accessibilityConnected = FaarAccessibilityService.isConnected()
+        val accessibilityEnabled = FaarAccessibilityService.isEnabledInSystemSettings(this)
         add("android.accessibility.enabled", AuthorizationCatalogEntry(
-            "无障碍服务", if (accessibility) "已授权" else "待授权",
-            "用于读取可访问的界面结构及执行受控点击、滑动。", accessibility
+            "无障碍服务",
+            if (accessibilityConnected) "已连接" else if (accessibilityEnabled) "系统已启用，服务未连接" else "待授权",
+            if (accessibilityConnected) "FAAR 无障碍服务已完成系统绑定，可按授权读取界面结构并执行受控手势。"
+            else if (accessibilityEnabled) "Android 设置已启用该服务，但 FAAR 当前没有收到连接回调；请重新启用服务。"
+            else "用于读取可访问的界面结构及执行受控点击、滑动。", accessibilityConnected
         ) { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
         val notificationGranted = Build.VERSION.SDK_INT < 33 ||
             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -1626,6 +1660,23 @@ private fun runtimeStatusPanel(enabled: Boolean) {
         }
         state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行；不会撤销 Android 已授予的系统权限。")
         state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "未初始化时显示待检测，不隐藏配置目录。")
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+        val accessibilityConnected = FaarAccessibilityService.isConnected()
+        val accessibilityEnabled = FaarAccessibilityService.isEnabledInSystemSettings(this)
+        state("无障碍服务",
+            if (accessibilityConnected) "已连接" else if (accessibilityEnabled) "系统已启用，服务未连接" else "未启用",
+            if (accessibilityConnected) "FAAR 已完成 Android 系统绑定。"
+            else if (accessibilityEnabled) "系统开关已打开，但服务当前未连接；可重新启用服务恢复绑定。"
+            else "需要在 Android 无障碍设置中主动启用。")
+        val projectionReason = ProjectionService.lastStopReason
+            ?: prefs.getString("projection_last_stop_reason", null)
+        val projectionError = ProjectionService.lastStartupError
+            ?: prefs.getString("projection_last_error", null)
+        state("屏幕采集", if (ProjectionService.isRunning) "运行中" else "未运行",
+            if (ProjectionService.isRunning) "MediaProjection 与 H.264 编码会话正在运行。"
+            else listOfNotNull(projectionReason, projectionError).joinToString(" · ").ifBlank { "每次启动都需要 Android 单次授权。" })
+        state("本机命令桥", if (BridgeServer.isRunning()) "监听中" else "未运行",
+            "命令桥由运行总开关管理，与屏幕采集会话独立。")
         state("AI 接入状态", if (configuredModelLabel() != null) "已配置" else "未连接", configuredModelSummary())
         content.addView(panel, itemParams())
         configurationCataloguePanel()

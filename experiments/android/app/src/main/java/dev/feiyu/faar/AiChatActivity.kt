@@ -173,6 +173,9 @@ class AiChatActivity : Activity() {
             }
         }
         modelCard.background = FaarAppearance.artSurface(this, panel, 15, accent)
+        modelCard.clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+        modelCard.clipChildren = true
+        modelCard.clipToPadding = true
         modelCard.addView(text("当前模型", 13f, primary, true))
         providerSelect = Spinner(this).apply {
             if (android.os.Build.VERSION.SDK_INT >= 16) {
@@ -181,13 +184,18 @@ class AiChatActivity : Activity() {
                 ))
             }
         }
-        providerSelect.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
+        providerSelect.adapter = styledSpinnerAdapter(
             if (ids.isEmpty()) listOf("尚未配置模型") else ids.map { choice ->
                 "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
-            })
+            }
+        )
         modelCard.addView(providerSelect)
         modelCard.addView(text("思考强度", 11f, muted, true))
-        effortSelect = Spinner(this)
+        effortSelect = Spinner(this).apply {
+            if (android.os.Build.VERSION.SDK_INT >= 16) {
+                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(panel))
+            }
+        }
         modelCard.addView(effortSelect)
         val preferredProvider = intent.getStringExtra("preferred_provider_id")
         val preferredModel = intent.getStringExtra("preferred_model_id")
@@ -224,6 +232,9 @@ class AiChatActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(gutter, dp(if (compactHeight) 5 else 9), gutter, dp(if (compactHeight) 5 else 10))
             background = FaarAppearance.artSurface(this@AiChatActivity, panel, 18, accent)
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         val composer = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -233,6 +244,9 @@ class AiChatActivity : Activity() {
                 cornerRadius = dp(20).toFloat()
             }
             background = FaarAppearance.artSurface(this@AiChatActivity, bg, 20, accent)
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
             setPadding(dp(8), dp(5), dp(6), dp(5))
         }
         input = EditText(this).apply {
@@ -269,6 +283,9 @@ class AiChatActivity : Activity() {
             textSize = 20f
             isAllCaps = false
             backgroundTintList = android.content.res.ColorStateList.valueOf(accent)
+            background = FaarAppearance.artSurface(this@AiChatActivity, accent, 16, accent)
+            minWidth = dp(48)
+            minHeight = dp(48)
             setTextColor(FaarAppearance.contentColorFor(accent))
             setOnClickListener { sendMessage() }
         }

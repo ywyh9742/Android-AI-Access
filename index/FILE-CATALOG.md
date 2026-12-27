@@ -1,6 +1,6 @@
 # 完整文件目录
 
-> 本页记录当前活动工程、关键配置和索引入口；历史源码快照不逐文件展开。精确文件存在性以 `main` 的 Git tree 为准。
+> 本页记录当前活动工程、关键配置和索引入口；历史源码快照不逐文件展开。精确文件存在性以当前查看分支的文件树为准。
 
 ## 根目录
 
@@ -15,7 +15,7 @@
 
 | 路径 | 职责 | 主要内容 |
 |---|---|---|
-| `config/` | 仓库级配置 | Buildkite pipeline、CI Dockerfile |
+| `config/` | 仓库级配置 | 历史构建容器资料；当前 CI 工作流由 Bitrise 管理 |
 | `experiments/` | 研发工作区 | `android/` 活动工程、`development-and-testing/` 独立工具、研究资料 |
 | `fixes/` | 缺陷与修复 | 审计、修复方案、版本实测记录 |
 | `index/` | 项目索引 | 架构、状态、导航、规范、历史日志 |
@@ -43,7 +43,8 @@
 
 ## 关键索引
 
-- `index/BRANCH-TREE.md`：现有 Git 分支树；不代表允许擅自创建分支。
+- `fixes/0.0.15_DEVELOPMENT_RECORD.md`：0.0.15 当前开发范围、修复状态与 CI 前验收清单。
+- `index/BRANCH-TREE.md`：现有分支事实清单；不代表允许擅自创建分支。
 - `index/QUICK-FIND.md`：按任务查找入口。
 - `index/IMPLEMENTATION_STATUS.md`：历史实现能力盘点。
 - `index/ANDROID_AI_ACCESS_SYSTEM_MAP.md`：系统架构与模块关系。

@@ -38,6 +38,7 @@ class ProjectionService:Service() {
   @Volatile var frameSnapshotAvailable=false; private set
   @Volatile var lastStartupError:String?=null; private set
   @Volatile var frameSnapshotError:String?=null; private set
+  @Volatile var lastStopReason:String?=null; private set
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -50,7 +51,17 @@ class ProjectionService:Service() {
  @Volatile private var videoPeer:VideoPeer?=null
  @Volatile private var codecConfigPackets:List<ByteArray> = emptyList()
  private val running=AtomicBoolean(false)
+ private val startupInProgress=AtomicBoolean(false)
+ private val destroying=AtomicBoolean(false)
  private val codecLock=Any()
+ private fun recordStopReason(reason:String,result:String="STOPPED",detail:String="") {
+  lastStopReason=reason
+  getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
+   .putString("projection_last_stop_reason",reason)
+   .putString("projection_last_error",detail)
+   .putLong("projection_last_stop_at",System.currentTimeMillis()).apply()
+  try { AuditLog.record(this,"屏幕采集会话",reason,result,detail) } catch(_:Exception) {}
+ }
  private var width=720; private var height=1280; private var density=1
  private var targetBitrate=2500000; private var targetFps=20
  private var thermalManager:PowerManager?=null
@@ -81,47 +92,66 @@ class ProjectionService:Service() {
   createChannel()
  }
  override fun onStartCommand(intent:Intent?,flags:Int,startId:Int):Int {
-  if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) { stopSelf(); return START_NOT_STICKY }
-  if(isRunning) return START_NOT_STICKY
-  lastStartupError=null
-  frameSnapshotError=null
+  if(isRunning || running.get()) return START_NOT_STICKY
+  if(!startupInProgress.compareAndSet(false,true)) return START_NOT_STICKY
   try {
-   // startForeground() can throw on Android 14+ when mediaProjection
-   // foreground-service prerequisites are not satisfied. Keep it inside
-   // this startup boundary so rejection is audited and stopped cleanly.
-   val n=Notification.Builder(this,CHANNEL).setContentTitle("FAAR 屏幕视频服务运行中")
-    .setContentText("H.264 18765 · JPEG 帧 18767 · AI 指令桥 18766").setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
-   startForeground(1,n,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-   val code=intent?.getIntExtra(EXTRA_RESULT_CODE,0) ?: 0
-   val data=if(Build.VERSION.SDK_INT>=33) intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
-    else @Suppress("DEPRECATION") (intent?.getParcelableExtra(EXTRA_RESULT_DATA) as? Intent)
-   if(data==null || code==0) {
+   if(!getSharedPreferences("faar_settings",MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
+    recordStopReason("运行总开关已关闭","BLOCKED")
+    stopSelf(startId)
+    return START_NOT_STICKY
+   }
+   lastStartupError=null
+   frameSnapshotError=null
+   lastStopReason=null
+   destroying.set(false)
+   getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
+    .remove("projection_last_stop_reason").remove("projection_last_error").remove("projection_last_stop_at").apply()
+   val notification=Notification.Builder(this,CHANNEL)
+    .setContentTitle("FAAR 屏幕视频服务运行中")
+    .setContentText("H.264 18765 · JPEG 帧 18767")
+    .setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
+   startForeground(1,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+   val resultCode=intent?.getIntExtra(EXTRA_RESULT_CODE,0) ?: 0
+   val resultData=if(Build.VERSION.SDK_INT>=33)
+    intent?.getParcelableExtra(EXTRA_RESULT_DATA,Intent::class.java)
+   else @Suppress("DEPRECATION") (intent?.getParcelableExtra(EXTRA_RESULT_DATA) as? Intent)
+   if(resultData==null || resultCode==0) {
+    recordStopReason("缺少有效的屏幕采集授权数据","BLOCKED")
     stopForeground(STOP_FOREGROUND_REMOVE)
-    stopSelf()
+    stopSelf(startId)
     return START_NOT_STICKY
    }
    val manager=getSystemService(MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-   projection=manager.getMediaProjection(code,data)
-   projection?.registerCallback(object:MediaProjection.Callback() {
-    override fun onStop() { stopSelf() }
+   val activeProjection=manager.getMediaProjection(resultCode,resultData)
+    ?: throw IllegalStateException("Android 未能创建 MediaProjection 会话")
+   projection=activeProjection
+   activeProjection.registerCallback(object:MediaProjection.Callback() {
+    override fun onStop() {
+     if(destroying.get()) return
+     running.set(false)
+     isRunning=false
+     frameSnapshotAvailable=false
+     recordStopReason("Android 已结束屏幕共享会话","STOPPED_BY_SYSTEM",
+      "可能是用户撤销授权、系统策略结束或屏幕共享被系统停止；需结合设备日志进一步区分。")
+     stopSelf()
+    }
    },Handler(Looper.getMainLooper()))
    startEncoder()
+   if(!running.get() || !isRunning) throw IllegalStateException("视频编码器未能进入运行状态")
    startVideoServer()
-   try { BridgeServer.start(this) }
-   catch (error: Exception) {
-    // The command bridge is an auxiliary integration; preserve the primary
-    // H.264 capture session and report its degraded state instead of crashing.
-    AuditLog.record(this,"命令桥接","启动失败",error.message ?: error.javaClass.simpleName)
-   }
-   isRunning=true
+   if(!running.get()) throw IllegalStateException("屏幕视频服务未能保持运行")
+   try { AuditLog.record(this,"屏幕采集会话","启动成功","STARTED","MediaProjection、H.264 编码器和视频服务已启动") } catch(_:Exception) {}
   } catch(error:Exception) {
-   lastStartupError=error.message ?: error.javaClass.simpleName
+   val detail=error.message ?: error.javaClass.simpleName
+   lastStartupError=detail
    isRunning=false
    frameSnapshotAvailable=false
    running.set(false)
-   try { AuditLog.record(this,"屏幕采集服务","启动失败",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
+   recordStopReason("屏幕采集启动失败","FAILED",detail)
    try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
-   stopSelf()
+   stopSelf(startId)
+  } finally {
+   startupInProgress.set(false)
   }
   return START_NOT_STICKY
  }
@@ -132,7 +162,7 @@ class ProjectionService:Service() {
   } catch(error:Exception) {
    // JPEG snapshots are auxiliary to the primary H.264 stream.
    frameSnapshotError=error.message ?: error.javaClass.simpleName
-   AuditLog.record(this,"帧快照桥接","启动失败",error.message ?: error.javaClass.simpleName)
+   try { AuditLog.record(this,"帧快照桥接","启动失败","DEGRADED",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
    null
   }
   // A listener can start even when the AVC decoder cannot be configured.
@@ -163,7 +193,9 @@ class ProjectionService:Service() {
    codec=null
    throw error
   }
-  running.set(true); Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
+  running.set(true)
+  isRunning=true
+  Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
  }
  private fun startVideoServer() {
   val listener=ServerSocket()
@@ -295,7 +327,7 @@ class ProjectionService:Service() {
   if(!running.getAndSet(false)) return
   isRunning=false
   frameSnapshotAvailable=false
-  try { AuditLog.record(this,"屏幕采集编码器",stage,error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
+  recordStopReason("屏幕采集运行故障：$stage","FAILED",error.message ?: error.javaClass.simpleName)
   Handler(Looper.getMainLooper()).post { stopSelf() }
  }
  private fun createChannel() {
@@ -303,12 +335,12 @@ class ProjectionService:Service() {
   manager.createNotificationChannel(NotificationChannel(CHANNEL,"FAAR 屏幕采集",NotificationManager.IMPORTANCE_LOW))
  }
  override fun onDestroy() {
-  // The command bridge is owned by this capture session. Always close it when
-  // projection ends (user stop, OS revocation, encoder failure, or service teardown)
-  // so a stale loopback socket cannot continue accepting paired-agent commands.
-  try { BridgeServer.stop() } catch (error: Exception) {
-   try { AuditLog.record(this, "命令桥接", "停止失败", error.message ?: error.javaClass.simpleName) } catch (_: Exception) { }
+  destroying.set(true)
+  if(lastStopReason==null && (isRunning || projection!=null)) {
+   recordStopReason("屏幕采集服务已结束","STOPPED","采集服务生命周期结束；若非用户主动停止，请结合系统日志排查。")
   }
+  // Projection owns only MediaProjection, encoder and video/frame endpoints.
+  // BridgeServer is an independent runtime service and is controlled by the master switch.
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
   isRunning=false; frameSnapshotAvailable=false; running.set(false); frameBridge?.stop(); frameBridge=null
@@ -320,6 +352,7 @@ class ProjectionService:Service() {
    try { encoderSurface?.release() } catch(_:Exception) {}; encoderSurface=null
    try { codec?.release() } catch(_:Exception) {}; codec=null
   }
+  try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
   super.onDestroy()
  }
  override fun onBind(intent:Intent?)=null

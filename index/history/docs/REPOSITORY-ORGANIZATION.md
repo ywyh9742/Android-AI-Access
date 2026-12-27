@@ -7,7 +7,7 @@
 | 路径 | 用途 |
 |---|---|
 | `experiments/android/` | 唯一活动 Android 应用工程 |
-| `config/` | 仓库级 CI、构建容器与维护配置 |
+| `config/` | 仓库级维护配置与历史构建环境资料；当前 CI 由 Bitrise 管理 |
 | `experiments/development-and-testing/` | 独立分析、开发和客户端工具 |
 | `experiments/` | 研究资料与实验方案 |
 | `fixes/` | 缺陷调查、修复与版本实测记录 |

@@ -697,6 +697,23 @@
       "source_snapshot_path": "release/source-code/test-version/0.0.14/"
     },
     {
+      "id": "app-version-0.0.15",
+      "app_version": "0.0.15",
+      "label": "内部测试版｜开发中，无 APK，不可安装",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "development-in-progress; no-apk-or-source-snapshot",
+      "source": {
+        "source_branch": "test/0.0.15-core-ui-recovery",
+        "base_branch": "main",
+        "base_commit": "e0721278579962e895a9eb07a008d2f69fddc22c",
+        "version_name_from_source": "0.0.15",
+        "version_code_from_source": 10
+      },
+      "test_status": "not-built; not-tested; no-apk",
+      "notes": "2026-12-28：用户明确授权创建 0.0.15 开发分支。首轮投屏/无障碍生命周期修复与 UI 整理已准备，仍待完整审查和自动化验证。当前没有 APK、没有源码快照归档，也没有 CI、模拟器或设备验证结果；不得作为可安装版本展示。"
+    },
+    {
       "id": "app-version-0.1.0",
       "app_version": "0.1.0",
       "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",

@@ -8,7 +8,7 @@
 |---|---|
 | 项目定位、架构边界、AI 工作规则 | [项目总入口](../README.md) |
 | 仓库目录与维护约定 | [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md) |
-| 当前 Git 分支结构与清理状态 | [分支树](BRANCH-TREE.md) |
+| 当前分支结构与维护边界 | [分支树](BRANCH-TREE.md) |
 | 配置项及配置文件 | [配置索引](history/docs/CONFIGURATION-INDEX.md) |
 | 当前工作进度与历史操作 | [工作日志](../WORK-LOG.md) |
 | 全仓库文件路径和用途 | [完整文件目录](FILE-CATALOG.md) |
@@ -29,6 +29,7 @@
 | 要找的内容 | 权威入口 |
 |---|---|
 | 当前所有软件版本、APK、实测结论 | [版本总表](../release/INDEX.md) |
+| 0.0.15 当前开发状态与 CI 前验收清单 | [0.0.15 开发记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md) |
 | 机器可读版本数据 | [版本 manifest](../release/manifest.json) |
 | APK 文件与 SHA-256 | [保险归档目录](../insurance/README.md) |
 | 对应版本的不可变源码 | [源码快照导航](../release/source-code/README.md) |
@@ -41,7 +42,7 @@
 |---|---|
 | 构建、单测、Lint、Debug APK | [构建与验证](../experiments/android/BUILDING.md) |
 | Android JVM / instrumentation 测试 | [工程结构与测试分类](../experiments/android/STRUCTURE.md) |
-| Buildkite Pipeline 与 Docker 环境 | [CI 配置索引](../config/README.md) |
+| Bitrise CI 项目与构建状态 | [CI 项目](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001) · [配置索引](../config/README.md) |
 | APK 静态分析工具 | [独立开发与测试工具索引](../experiments/README.md) |
 | 实验、技术研究和未落地方案 | [实验索引](../experiments/README.md) |
 

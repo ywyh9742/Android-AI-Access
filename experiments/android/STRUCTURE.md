@@ -1,6 +1,6 @@
 # Android 工程结构说明
 
-> 本文按当前 Git tree 中实际存在的文件归类。它描述工程内部结构，不改变 Gradle 源集、包名或构建行为。
+> 本文按当前活动工程中实际存在的文件归类。它描述工程内部结构，不改变 Gradle 源集、包名或构建行为。
 
 ## 工程根目录
 
@@ -35,11 +35,11 @@
 - `ci/run-local-validation.sh`：从仓库根目录运行 Python 分析工具测试、Android JVM 测试、Lint 和 Debug APK 构建。
 - `ci/run-emulator-smoke.sh`：模拟器 Smoke Test 入口。
 
-这些脚本直接服务于本 Android 工程，留在 `experiments/android/ci/`。仓库级 Buildkite pipeline 和 CI Dockerfile 则位于 `config/.buildkite/`。
+这些脚本直接服务于本 Android 工程，留在 `experiments/android/ci/`。当前仓库级 CI 工作流由 [Bitrise 项目](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001) 管理；`config/` 中保留的历史构建容器资料不代表当前工作流。
 
 ## 独立工具边界
 
-以下内容不属于 Gradle App 工程，已从工程或实验目录独立归类：
+以下内容不属于 Gradle App 工程，已从活动工程或实验目录独立归类：
 
 - `experiments/development-and-testing/androguard-mcp-bridge/`：Python MCP APK/DEX 静态分析工具及其测试。
 - `experiments/android/adapters/faar-local-client.mjs`：Node.js 外部客户端，连接 Android App 的 loopback 视频、帧和命令接口。

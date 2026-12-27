@@ -1,7 +1,7 @@
 # FAAR implementation status
 
 Historical implementation inventory: 2026-12-23  
-Current source of truth: `trunk`  
+Current source of truth: `main`  
 **Important:** the capability descriptions below are a historical engineering snapshot, not a current build/test status. For current software-version, APK, CI and device-test evidence, use [release/INDEX.md](../release/INDEX.md) and the linked `fixes/*_TEST_RECORD.md` files. Do not infer current verification from the old pending-status notes below.
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
@@ -13,6 +13,13 @@ This file separates working code from partial integrations and product proposals
 - AI provider IDs, labels, endpoints and protocol notes now come from AiProviderCatalog. Home, control-center and chat status use that shared registry; the Baidu Qianfan provider is no longer omitted from readiness status.
 - Added AiProviderCatalogTest and tightened the public emulator script to require a non-null session owned by dev.feiyu.faar plus a running ProjectionService. The test script change is in the separate APK-Test-Warning repository.
 - Buildkite compilation/unit tests/Lint/APK output and the corrected API 35 emulator session test are pending; Redmi K80 / Android 16 physical-device validation is also pending. No pass is claimed until those runs produce evidence.
+
+## 0.0.15 development note (2026-12-28)
+
+- The user-authorized development branch `test/0.0.15-core-ui-recovery` is based on `main` commit `e0721278579962e895a9eb07a008d2f69fddc22c`.
+- First-pass code changes separate MediaProjection teardown from command-bridge ownership, persist projection stop diagnostics, distinguish Android's enabled accessibility component from a live service binding, and improve the status/UI paths.
+- The first-pass UI changes are not yet visually or interactively verified. Unit tests and Lint have not run; no emulator or physical-device test has run. Do not infer usability or CI readiness from this note.
+- Version identity is `0.0.15` / versionCode `10`; no APK or immutable source snapshot exists yet.
 
 ## Implemented in the Android app
 
