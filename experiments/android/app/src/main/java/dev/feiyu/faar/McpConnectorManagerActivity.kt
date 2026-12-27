@@ -209,6 +209,28 @@ class McpConnectorManagerActivity : Activity() {
                     Toast.makeText(this, "请填写连接器 ID、名称和服务地址。", Toast.LENGTH_LONG).show()
                     return@setOnClickListener
                 }
+                if (!id.matches(Regex("[a-z][a-z0-9-]{0,23}"))) {
+                    Toast.makeText(this, "连接器 ID 仅允许小写字母、数字和连字符，且必须以字母开头。", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                if (name.length > 80 || enteredToken.length > 4096) {
+                    Toast.makeText(this, "名称最多 80 个字符，令牌最多 4 KiB。", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                try {
+                    McpHttpClient.validateEndpoint(endpoint)
+                } catch (error: Exception) {
+                    Toast.makeText(this, error.message ?: "MCP 地址无效。", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                if (existing == null && McpConnectorStore.all(this).any { it.id == id }) {
+                    Toast.makeText(this, "该连接器 ID 已存在，请使用其他 ID。", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
+                if (existing == null && McpConnectorStore.all(this).size >= 5) {
+                    Toast.makeText(this, "最多配置 5 个 MCP 连接器。", Toast.LENGTH_LONG).show()
+                    return@setOnClickListener
+                }
                 val saveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
                 saveButton.isEnabled = false
                 saveButton.text = "正在检测…"
