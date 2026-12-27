@@ -21,6 +21,7 @@ import java.util.concurrent.Executors
  */
 class McpConnectorManagerActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
+    @Volatile private var activeMcpThread: Thread? = null
     private lateinit var root: LinearLayout
     private var backgroundColor = Color.BLACK
     private var surfaceColor = Color.rgb(22, 22, 22)
@@ -239,6 +240,8 @@ class McpConnectorManagerActivity : Activity() {
                 saveButton.isEnabled = false
                 saveButton.text = "正在检测…"
                 worker.execute {
+                    val requestThread = Thread.currentThread()
+                    activeMcpThread = requestThread
                     try {
                         if (existing == null && McpConnectorStore.all(this).any { it.id == id }) {
                             throw IllegalArgumentException("该连接器 ID 已存在，请使用其他 ID。")
@@ -263,6 +266,8 @@ class McpConnectorManagerActivity : Activity() {
                                 Toast.makeText(this, "连接器检测失败：${error.message ?: error.javaClass.simpleName}", Toast.LENGTH_LONG).show()
                             }
                         }
+                    } finally {
+                        if (activeMcpThread === requestThread) activeMcpThread = null
                     }
                 }
             }
@@ -317,6 +322,7 @@ class McpConnectorManagerActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     override fun onDestroy() {
+        try { activeMcpThread?.let { McpHttpClient.cancelRequestFor(it) } } catch (_: RuntimeException) { }
         worker.shutdownNow()
         super.onDestroy()
     }
