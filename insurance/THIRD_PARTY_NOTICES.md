@@ -1,6 +1,6 @@
 # Third-Party Notices and License Review
 
-This file records the third-party components currently declared by the Android runtime and the external tools reviewed for optional interoperability. It is not a substitute for the complete upstream license texts. When redistributing binaries, retain the applicable license and notice files.
+This directory stores the retained APK backups and their SHA-256 checksum files. This document records third-party components currently declared by the Android runtime and external tools reviewed for optional interoperability. It is not a substitute for the complete upstream license texts. When redistributing binaries, retain the applicable license and notice files.
 
 ## Components included by the Android runtime
 
