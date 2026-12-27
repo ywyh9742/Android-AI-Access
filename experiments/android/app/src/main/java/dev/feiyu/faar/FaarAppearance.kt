@@ -366,15 +366,17 @@ object FaarAppearance {
      * clay compression and OLED edge-light.
      */
     fun interactionSpec(style: FaarStyle): FaarInteractionSpec = when (style.family) {
-        "instrument" -> FaarInteractionSpec(22, 10, 0.996f, 0.996f, 0f, 0f, 1.5f, 1f, 95L)
-        "paper" -> FaarInteractionSpec(18, 4, 1.0f, 0.994f, 0f, 1.4f, 0f, 0.94f, 180L)
-        "terminal" -> FaarInteractionSpec(76, 2, 1.012f, 0.99f, 1f, 0f, 2.5f, 0.88f, 55L)
-        "glass" -> FaarInteractionSpec(48, 22, 1.018f, 1.018f, 0f, -1f, 4f, 1f, 190L)
-        "nature" -> FaarInteractionSpec(30, 18, 0.995f, 0.985f, 0f, -1.2f, 1f, 0.98f, 230L)
-        "retro" -> FaarInteractionSpec(92, 2, 1.0f, 1.0f, 1.5f, 2f, -2f, 1f, 48L)
-        "clay" -> FaarInteractionSpec(34, 26, 1.018f, 0.962f, 0f, 1f, -1f, 1f, 145L)
-        "oled" -> FaarInteractionSpec(54, 6, 1.004f, 1.004f, 0f, 0f, 1f, 0.96f, 115L)
-        else -> FaarInteractionSpec(28, radiusDpFallback(style), 0.995f, 0.995f, 0f, 0f, 1f, 1f, 100L)
+        // Press states are intentionally perceptible at phone scale: a clear
+        // compression, a visible accent ripple and a short, consistent release.
+        "instrument" -> FaarInteractionSpec(92, 10, 0.975f, 0.975f, 0f, 0.5f, 1.5f, 0.96f, 115L)
+        "paper" -> FaarInteractionSpec(88, 8, 0.978f, 0.972f, 0f, 1.6f, 0f, 0.92f, 145L)
+        "terminal" -> FaarInteractionSpec(138, 4, 0.982f, 0.965f, 1f, 0f, 2.5f, 0.84f, 85L)
+        "glass" -> FaarInteractionSpec(112, 22, 0.982f, 0.982f, 0f, -1f, 5f, 0.98f, 155L)
+        "nature" -> FaarInteractionSpec(102, 18, 0.974f, 0.968f, 0f, -1.4f, 2f, 0.96f, 165L)
+        "retro" -> FaarInteractionSpec(150, 4, 0.965f, 0.965f, 1.5f, 2f, -1f, 0.94f, 72L)
+        "clay" -> FaarInteractionSpec(108, 26, 0.968f, 0.952f, 0f, 1.5f, -1f, 0.98f, 150L)
+        "oled" -> FaarInteractionSpec(118, 8, 0.974f, 0.974f, 0f, 0f, 2f, 0.92f, 120L)
+        else -> FaarInteractionSpec(96, radiusDpFallback(style), 0.975f, 0.975f, 0f, 0f, 1f, 0.96f, 120L)
     }
 
     private fun radiusDpFallback(style: FaarStyle): Int = style.radiusDp
