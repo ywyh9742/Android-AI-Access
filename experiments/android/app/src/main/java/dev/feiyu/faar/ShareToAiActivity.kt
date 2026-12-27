@@ -37,27 +37,33 @@ internal object ShareIntentSanitizer {
         val originalAction = incoming?.action ?: return null
         if (originalAction != Intent.ACTION_SEND && originalAction != Intent.ACTION_SEND_MULTIPLE) return null
 
-        val sharedText = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
-            ?.takeIf { it.length <= FileIntakeReader.MAX_TEXT_CHARS }
+        val sharedText = try {
+            incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+                ?.takeIf { it.length <= FileIntakeReader.MAX_TEXT_CHARS }
+        } catch (_: Exception) { null }
         val uris = LinkedHashSet<Uri>()
 
         if (originalAction == Intent.ACTION_SEND_MULTIPLE) {
-            val streams = if (Build.VERSION.SDK_INT >= 33) {
-                incoming.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                incoming.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
-            }
+            val streams = try {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    incoming.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    incoming.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                }
+            } catch (_: Exception) { null }
             streams.orEmpty().forEach { uri ->
                 if (uri.scheme == "content" && uris.size < FileIntakeReader.MAX_BATCH_FILES + 1) uris.add(uri)
             }
         } else {
-            val stream = if (Build.VERSION.SDK_INT >= 33) {
-                incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
-            }
+            val stream = try {
+                if (Build.VERSION.SDK_INT >= 33) {
+                    incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
+                }
+            } catch (_: Exception) { null }
             if (stream?.scheme == "content") uris.add(stream)
         }
 
@@ -78,7 +84,7 @@ internal object ShareIntentSanitizer {
             action = forwardAction
             type = mime
             if (sharedText != null) putExtra(Intent.EXTRA_TEXT, sharedText)
-            val subject = incoming.getStringExtra(Intent.EXTRA_SUBJECT)?.take(2000)
+            val subject = try { incoming.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()?.take(2000) } catch (_: Exception) { null }
             if (!subject.isNullOrBlank()) putExtra(Intent.EXTRA_SUBJECT, subject)
 
             if (forwardAction == Intent.ACTION_SEND_MULTIPLE && uris.isNotEmpty()) {
