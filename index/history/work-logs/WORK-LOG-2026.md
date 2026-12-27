@@ -180,3 +180,6 @@
 - **2026-12-27｜恢复固定七目录并统一项目入口** — 以历史提交 `491432135037508024110d04f560870df03bde6a` 的原始七目录结构为依据，将当前 Android 工程迁入 `experiments/android/`，APK 分析工具迁入 `experiments/development-and-testing/androguard-mcp-bridge/`，Node 客户端迁入 `experiments/android/adapters/`，退役恢复脚本迁入 `insurance/archive-recovery/`；恢复 `trash/`。移除根级重复入口 `AI-START-HERE.md`，将完整工作规则并入根 `README.md`；更新 Buildkite pipeline、工程脚本、恢复脚本和导航索引中的路径。明确未经用户明确要求不得创建、删除、重命名、切换或重分类任何分支。核对固定七目录与关键路径；未触发 CI、未构建 APK、未运行测试；未改 APK、历史源码快照或实测记录。
 
 - **2026-12-26｜核对 0.0.14 与 main 的分支差异** — 按仓库总入口要求核对当前 main，并比较分支。当前 0.0.14 开发分支相对 main 有 244 个独有提交，main 有 110 个本分支尚未包含的提交；Android UI 源文件及 Gradle 配置存在不同版本。确认本轮继续以 0.0.13 精确源码为开发基线，不整分支 merge/rebase；在 UI 完成后、CI 前逐项审查 main 的运行逻辑和构建配置，只选择性整合必要变更。同步 0.0.14 测试记录、版本索引、manifest。测试记录提交 07dbd17c2d038898534ce93fc0511e4723f98192，版本索引 7a297509d3418a6202e6f6a2978bf985f7e85b89，manifest f129827d54fb899b34876843a13635ccc8ef0e87。未运行测试/Lint/构建/设备验证，未触发 CI，无 APK。
+
+
+- **2026-12-27｜同步 0.0.14 版本索引** — 将 Build #6 APK、SHA-256、来源和待核实源码状态同步至机器可读 manifest、版本总表、源码导航与文件目录；修正 APK/sidecar 数量为 14，保留 13 份已核验源码快照。去除重复归档日志；未修改源码、测试证据或分支结构，未触发 CI、未运行构建或测试。
