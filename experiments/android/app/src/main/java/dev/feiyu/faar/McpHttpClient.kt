@@ -22,12 +22,10 @@ object McpHttpClient {
     private const val MAX_TOOLS = 50
     private const val MAX_SCHEMA_CHARS = 16 * 1024
     private val requestIds = AtomicInteger(1)
-    private val activeConnections = java.util.concurrent.ConcurrentHashMap.newKeySet<HttpURLConnection>()
+    private val activeConnections = java.util.concurrent.ConcurrentHashMap<Thread, HttpURLConnection>()
 
-    fun cancelActiveRequests() {
-        activeConnections.toList().forEach { connection ->
-            try { connection.disconnect() } catch (_: Exception) { }
-        }
+    fun cancelRequestFor(thread: Thread) {
+        try { activeConnections[thread]?.disconnect() } catch (_: Exception) { }
     }
 
     fun validateEndpoint(value: String): URL {
@@ -147,7 +145,8 @@ object McpHttpClient {
 
     private fun post(endpoint: URL, token: String, method: String, name: String?, body: JSONObject): String {
         val connection = endpoint.openConnection() as HttpURLConnection
-        activeConnections.add(connection)
+        val requestThread = Thread.currentThread()
+        activeConnections[requestThread] = connection
         try {
             checkRequestNotInterrupted()
             connection.requestMethod = "POST"
@@ -181,7 +180,7 @@ object McpHttpClient {
             }
             return raw
         } finally {
-            activeConnections.remove(connection)
+            activeConnections.remove(requestThread, connection)
             connection.disconnect()
         }
     }
