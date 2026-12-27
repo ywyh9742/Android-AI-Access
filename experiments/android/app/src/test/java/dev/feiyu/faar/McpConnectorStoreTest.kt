@@ -14,13 +14,14 @@ class McpConnectorStoreTest {
     private val context get() = RuntimeEnvironment.getApplication()
 
     @Before
-    fun clearBefore() {
-        McpConnectorStore.all(context).forEach { McpConnectorStore.remove(context, it.id) }
-    }
+    fun clearBefore() = clearStore()
 
     @After
-    fun clearAfter() {
-        McpConnectorStore.all(context).forEach { McpConnectorStore.remove(context, it.id) }
+    fun clearAfter() = clearStore()
+
+    private fun clearStore() {
+        context.getSharedPreferences("faar_mcp_connectors", android.content.Context.MODE_PRIVATE)
+            .edit().clear().commit()
     }
 
     @Test
