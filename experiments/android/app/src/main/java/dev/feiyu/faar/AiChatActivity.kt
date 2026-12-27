@@ -399,6 +399,7 @@ private fun confirmNewConversation() {
                 stagedFiles = emptyList()
                 stagedFileAtElapsedMs = 0L
                 fileEgressApproved = false
+                updateComposerGlyph()
                 addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已创建。当前模型：${currentModelLabel()}。")
                 saveActiveHistory()
             }.create().also { FaarAppearance.showReadableDialog(it) }
@@ -430,6 +431,7 @@ private fun switchConversation(id: String) {
         stagedFiles = emptyList()
         stagedFileAtElapsedMs = 0L
         fileEgressApproved = false
+        updateComposerGlyph()
         addMessage("FAAR", "已切换到「${ChatHistoryStore.listConversations(this).firstOrNull { it.id == id }?.title ?: "历史对话"}」。")
     }
 
@@ -539,6 +541,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
             stagedFiles = emptyList()
             stagedFileAtElapsedMs = 0L
             fileEgressApproved = false
+            updateComposerGlyph()
             if (!isFinishing && !isDestroyed) addMessage("FAAR", "本地附件暂存已超过 10 分钟，已自动清理；如仍需使用，请重新选择文件。")
             try { AuditLog.record(this, "本机文件", "暂存清理", "EXPIRED", "10-minute in-memory staging TTL") } catch (_: Exception) { }
         }
