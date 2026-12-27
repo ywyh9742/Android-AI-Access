@@ -1,6 +1,7 @@
 package dev.feiyu.faar
 
 import android.app.Activity
+import android.animation.ObjectAnimator
 import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
@@ -9,6 +10,8 @@ import android.os.SystemClock
 import android.graphics.Color
 import android.view.Gravity
 import android.view.View
+import android.view.animation.LinearInterpolator
+import android.view.animation.OvershootInterpolator
 import android.widget.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -43,6 +46,7 @@ class AiChatActivity : Activity() {
     private lateinit var messageScroll: ScrollView
     private lateinit var input: EditText
     private lateinit var send: Button
+    private var sendAnimator: ObjectAnimator? = null
     private lateinit var attachButton: Button
     private var stagedFile: FileIntakeItem? = null
     private var stagedFiles: List<FileIntakeItem> = emptyList()
@@ -289,6 +293,11 @@ class AiChatActivity : Activity() {
             setTextColor(FaarAppearance.contentColorFor(accent))
             setOnClickListener { sendMessage() }
         }
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(text: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(text: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(editable: android.text.Editable?) { updateComposerGlyph() }
+        })
         composer.addView(send, LinearLayout.LayoutParams(dp(48), dp(48)).apply { leftMargin = dp(4) })
         composerShell.addView(composer)
         composerShell.addView(text("默认只发送对话内容与能力目录。设备状态、蓝牙样本和屏幕结构不会自动外发；每次读取并发送前都会单独征求确认。文件、通知与剪贴板不会自动读取。", 10f, muted))
@@ -641,6 +650,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 }
                 stagedFiles = items
                 stagedFile = items.firstOrNull()
+                updateComposerGlyph()
                 stagedFileAtElapsedMs = SystemClock.elapsedRealtime()
                 fileEgressApproved = false
                 val totalBytes = items.sumOf { it.byteCount }
@@ -653,6 +663,46 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 addMessage("附件预览", "已在本机暂存 ${items.size} 个文件（合计 ${totalBytes} 字节、${totalChars} 字符）。完整内容仅在你确认后发送。\n\n${preview.take(2200)}")
             }
         }
+    }
+
+    private fun updateComposerGlyph() {
+        if (!::send.isInitialized || sending.get()) return
+        val next = when {
+            input.text.isNotBlank() -> "↗"
+            stagedFiles.isNotEmpty() || stagedFile != null -> "⇧"
+            else -> "↑"
+        }
+        if (send.text.toString() == next) return
+        send.text = next
+        send.rotation = 0f
+        send.animate().cancel()
+        send.scaleX = 0.78f
+        send.scaleY = 0.78f
+        send.animate().scaleX(1f).scaleY(1f)
+            .setDuration(230L)
+            .setInterpolator(OvershootInterpolator(1.7f))
+            .start()
+    }
+
+    private fun startSendingFeedback() {
+        send.isEnabled = false
+        send.text = "◌"
+        send.rotation = 0f
+        sendAnimator?.cancel()
+        sendAnimator = ObjectAnimator.ofFloat(send, View.ROTATION, 0f, 360f).apply {
+            duration = 820L
+            repeatCount = ObjectAnimator.INFINITE
+            interpolator = LinearInterpolator()
+            start()
+        }
+    }
+
+    private fun finishSendingFeedback() {
+        sendAnimator?.cancel()
+        sendAnimator = null
+        send.rotation = 0f
+        send.isEnabled = true
+        updateComposerGlyph()
     }
 
     private fun sendMessage() {
@@ -711,7 +761,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         trimHistory()
         saveActiveHistory()
         input.text.clear()
-        send.isEnabled = false
+        startSendingFeedback()
         attachButton.isEnabled = false
         progressMessage = addMessage("FAAR", "正在思考…")
         val requestHistory = JSONArray(history.toString())
@@ -747,7 +797,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                     fileEgressApproved = false
                 }
                 attachButton.isEnabled = true
-                send.isEnabled = true
+                finishSendingFeedback()
                 sending.set(false)
             }
         }
@@ -1350,6 +1400,8 @@ private fun styledSpinnerAdapter(values: List<String>): ArrayAdapter<String> =
         pendingApprovalDialog = null
         try { activeConnection?.disconnect() } catch (_: RuntimeException) { }
         activeConnection = null
+        sendAnimator?.cancel()
+        sendAnimator = null
         try { worker.shutdownNow() } catch (_: RuntimeException) { }
         super.onDestroy()
     }
