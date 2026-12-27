@@ -152,12 +152,14 @@ class ProjectionService:Service() {
    try { AuditLog.record(this,"屏幕采集会话","启动成功","STARTED","MediaProjection、H.264 编码器和视频服务已启动") } catch(_:Exception) {}
   } catch(error:Exception) {
    val detail=error.message ?: error.javaClass.simpleName
-   lastStartupError=detail
    isRunning=false
    frameSnapshotAvailable=false
    running.set(false)
    if (!projectionStopRequested.get()) {
+    lastStartupError=detail
     recordStopReason("屏幕采集启动失败","FAILED",detail)
+   } else {
+    lastStartupError=null
    }
    try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
    stopSelf(startId)
