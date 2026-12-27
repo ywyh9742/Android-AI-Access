@@ -185,6 +185,9 @@ class McpConnectorManagerActivity : Activity() {
                 saveButton.text = "正在检测…"
                 worker.execute {
                     try {
+                        if (existing == null && McpConnectorStore.all(this).any { it.id == id }) {
+                            throw IllegalArgumentException("该连接器 ID 已存在，请使用其他 ID。")
+                        }
                         val effectiveToken = enteredToken.ifBlank {
                             existing?.let { AiProviderStore.get(this, "mcp:${it.id}") }.orEmpty()
                         }
