@@ -1,53 +1,63 @@
 # 完整文件目录
 
-> 本页用于精确定位文件。所有可独立存在的项目说明、规范、配置指南、研发研究和维护导航统一位于 index/；本页不作为第二个文档入口。
+> 本页用于精确定位仓库中的目录和文件。可独立阅读的项目说明、规范、配置指南、研发研究和维护导航集中在 index/；工程说明、版本数据和历史证据留在所属目录。
 
-## 根目录
+## 根目录文件
 
 | 路径 | 用途 |
 |---|---|
-| README.md | 面向访客的项目首页，链接至唯一内部文档入口 |
-| WORK-LOG.md | 持续工作日志，保留在根目录 |
+| README.md | 面向访客的项目介绍与使用警告 |
+| WORK-LOG.md | 最近的持续工作记录 |
 | .gitignore | 根目录忽略规则 |
-| wechat-pay.png | 项目支持二维码资源 |
+| wechat-pay.png | 主页使用的项目支持二维码图片 |
 
 ## 固定七个业务目录
 
-| 路径 | 职责 | 保留在原位的内容 |
+| 路径 | 实际用途 | 主要内容 |
 |---|---|---|
-| config/ | 仓库级配置 | 实际配置文件 |
-| experiments/ | 活动工程、独立工具 | Android 工程、独立工具及其自带说明 |
-| fixes/ | 缺陷、修复与版本实测 | 具体版本的修复记录和实测证据 |
-| index/ | 唯一文档中心 | 所有可独立的项目说明、规范、指南、研究和索引 |
-| insurance/ | APK 与 SHA-256 保险归档 | APK、校验文件、许可声明及归档工具资料 |
-| release/ | 版本台账、manifest、源码快照 | 与版本数据绑定的台账、机器数据和源码快照 |
-| trash/ | 经确认的待清理内容 | 按原有规则管理 |
+| config/ | 仓库级构建配置存放处 | `.buildkite/` 下的流水线定义和 Android 构建容器文件；这些文件是仓库内保留的配置，不代表当前线上构建平台的实际配置 |
+| experiments/ | 软件工程与开发测试工具 | `android/` 是 Android 应用工程；`development-and-testing/androguard-mcp-bridge/` 是独立的 APK/DEX 与蓝牙抓包分析工具 |
+| fixes/ | 问题调查、修复过程和版本实测证据 | 按软件版本组织的测试记录、修复报告、历史问题调查及版本归档专题 |
+| index/ | 项目文档中心 | 产品与架构说明、实现状态、工作规则、配置指南、研究资料、维护导航、版本规范和文件索引 |
+| insurance/ | 安装包备份与恢复保险区 | 各软件版本的 APK、SHA-256 校验文件、第三方许可声明，以及已退役的历史归档恢复工具 |
+| release/ | 软件版本资料与源码快照区 | 版本总表、机器可读 manifest、源码快照导航和按版本保存的不可变源码快照；此目录不表示已有对外发行版 |
+| trash/ | 预留的废弃/临时内容存放区 | 当前仅有目录占位文件，没有实际归档内容；不得把它当作普通资料目录 |
 
-.github/ 是平台配置，不属于七个业务目录。七个业务目录的名称、数量和位置固定。
+七个业务目录的名称、数量和位置固定，不因本说明更新而调整。
 
-## 文档中心
+## 仓库平台配置
 
-- index/README.md：唯一内部文档入口。
-- index/configuration/：仓库级配置说明。
-- index/research/：研发资料导航、架构研究与技术调研。
-- index/maintenance/：缺陷与实测记录导航。
-- index/archives/：版本归档与 APK 备份指南。
-- index/standards/：版本编号、文件溯源等通用规范。
-- index/history/：历史规范与较早工作日志。
-- index/ 根部：产品、架构、状态、AI 协作规则、工作指南和辅助索引。
+- `.github/`：平台侧配置目录；当前可见 `dependabot.yml`。
+- `.gitignore`：仓库根目录的忽略规则文件。
 
-## 必须与项目内容放在一起的文档
+以上均不属于七个业务目录。
 
-- experiments/android/：工程 README、BUILDING、PROTOCOL、STRUCTURE、UI 资源说明；依赖工程上下文和相对路径。
-- experiments/development-and-testing/androguard-mcp-bridge/：独立工具自身 README。
-- fixes/：按软件版本归属的测试记录、修复报告和历史证据。
-- release/：版本总表、manifest、源码快照导航及不可变源码快照。
-- insurance/：第三方许可声明、归档恢复工具状态和实际 APK/校验文件。
-- 根目录 WORK-LOG.md：持续追加的仓库工作日志。
+## index/ 文档分类
 
-## 版本与 APK
+- `index/README.md`：内部文档唯一总入口。
+- `index/configuration/`：仓库级配置说明。
+- `index/research/`：架构研究、产品研究和技术调研。
+- `index/maintenance/`：缺陷、修复与实测记录导航。
+- `index/archives/`：版本归档和 APK 备份指南。
+- `index/standards/`：版本编号、文件溯源等通用规范。
+- `index/history/`：历史规范和较早工作日志。
+- `index/` 根部：产品愿景、系统地图、实现状态、AI 工作规则、工作指南和辅助索引。
 
-版本身份、APK、SHA-256、来源和实测状态以 [版本总表](../release/INDEX.md) 与 [manifest](../release/manifest.json) 为准。APK 位于 insurance/；不可变源码快照位于 release/source-code/。
+## 与所属内容放在一起的资料
+
+- `experiments/android/`：Android 工程源码、资源、测试、Gradle 配置，以及工程 README、构建、协议、结构和 UI 资源说明。
+- `experiments/development-and-testing/androguard-mcp-bridge/`：独立 Python 分析工具的程序、依赖清单、测试和自身 README。
+- `fixes/`：具体版本或问题的原始调查、修复和实测记录。
+- `release/`：版本台账、manifest 和不可变源码快照。
+- `insurance/`：APK、校验文件、第三方许可和历史归档恢复工具资料。
+- 根目录 `WORK-LOG.md`：持续追加的近期工作日志。
+
+## 版本资料与 APK 的边界
+
+- `release/` 保存版本身份、版本索引、机器可读版本数据和对应源码快照。
+- `insurance/` 保存实际 APK 备份及其 SHA-256 校验文件。
+- `fixes/` 保存版本测试反馈、缺陷调查和修复证据。
+- 当前版本状态以 [版本总表](../release/INDEX.md) 和 [manifest](../release/manifest.json) 为准；APK 备份不等于对外发行。
 
 ## 关键索引
 
