@@ -223,37 +223,7 @@ override fun onBackPressed() {
         }
     }
 
-    private fun applyImmersiveMode() {
-        window.statusBarColor = bg
-        window.navigationBarColor = bg
-        val immersive = getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("immersive_console", true)
-        if (Build.VERSION.SDK_INT >= 30) {
-            window.setDecorFitsSystemWindows(false)
-            window.insetsController?.let { controller ->
-                controller.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-                if (immersive) controller.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-                else controller.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            val lightBarIcons = if (!FaarAppearance.resolve(this).isDark) (
-                android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
-                android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-            ) else 0
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = lightBarIcons or if (immersive) (
-                android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or
-                android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
-                android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-            ) else 0
-        }
-        if (Build.VERSION.SDK_INT >= 28) {
-            val attrs = window.attributes
-            attrs.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
-            window.attributes = attrs
-        }
-    }
+    private fun applyImmersiveMode() = FaarAppearance.applyDisplayPreferences(this)
 
     private fun render() {
         val previousScrollY = if (activeScrollPage == page) activeScrollView?.scrollY ?: 0 else 0
