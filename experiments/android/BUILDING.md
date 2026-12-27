@@ -24,7 +24,9 @@ Expected APK:
 
 The active CI project is [Android-AI-Access on Bitrise](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001). Workflow configuration, trigger settings, environment variables and build steps are maintained in that project. Do not infer active workflow behavior from historical container files in this repository.
 
-The retained 0.0.14 Bitrise run completed Android build, unit tests and Lint. For each new version, inspect the exact run's step list, test reports and artifact list before recording results. Trigger one run at a time and wait for its result before deciding whether another run is needed.
+The retained 0.0.14 Bitrise run completed Android build, unit tests and Lint.
+
+**Current trigger gate:** the existing `run_tests` trigger still points to `freeze/0.0.14-2026-12-26`, not the 0.0.15 development branch. A previous manual Start build attempt redirected to a Pro trial. Do not activate the trial, provide card verification, save workflow changes, or trigger a build until a no-trial workflow and the correct branch selection are verified. Once cleared, inspect the exact run's step list, test reports and artifact list; run one build at a time and wait for its result before deciding whether another run is needed.
 
 ## What CI does not prove
 
