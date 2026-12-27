@@ -1,6 +1,9 @@
 package dev.feiyu.faar
 
 import android.app.Activity
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -413,27 +416,20 @@ override fun onBackPressed() {
         powerIndicator.addView(powerHalo, FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
         powerIndicator.addView(powerCore, FrameLayout.LayoutParams(dp(9), dp(9), Gravity.CENTER))
         if (enabled) {
-            powerHalo.post {
-                if (powerHalo.isAttachedToWindow) {
-                    powerHalo.animate().scaleX(1.45f).scaleY(1.45f).alpha(0.08f)
-                        .setDuration(1050L)
-                        .withEndAction {
-                            if (powerHalo.isAttachedToWindow) {
-                                powerHalo.scaleX = 1f
-                                powerHalo.scaleY = 1f
-                                powerHalo.alpha = 0.9f
-                                powerHalo.animate().scaleX(1.45f).scaleY(1.45f).alpha(0.08f)
-                                    .setDuration(1050L).withEndAction {
-                                        if (powerHalo.isAttachedToWindow) {
-                                            powerHalo.scaleX = 1f
-                                            powerHalo.scaleY = 1f
-                                            powerHalo.alpha = 0.9f
-                                        }
-                                    }.start()
-                            }
-                        }.start()
-                }
+            val pulse = ObjectAnimator.ofPropertyValuesHolder(
+                powerHalo,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.48f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.48f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 0.82f, 0.06f)
+            ).apply {
+                duration = 1150L
+                repeatCount = ValueAnimator.INFINITE
+                repeatMode = ValueAnimator.REVERSE
             }
+            powerHalo.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(view: View) { pulse.start() }
+                override fun onViewDetachedFromWindow(view: View) { pulse.cancel() }
+            })
         }
         masterCard.addView(powerIndicator, LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(10) })
         val masterLabels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
