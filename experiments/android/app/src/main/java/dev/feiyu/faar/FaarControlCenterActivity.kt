@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.widget.FrameLayout
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
@@ -392,6 +393,49 @@ override fun onBackPressed() {
             clipChildren = true
             clipToPadding = true
         }
+        val powerIndicator = FrameLayout(this).apply {
+            contentDescription = if (enabled) "FAAR 运行状态：已启动" else "FAAR 运行状态：已停止"
+        }
+        val powerHalo = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(if (enabled) Color.argb(38, Color.red(accent), Color.green(accent), Color.blue(accent)) else Color.TRANSPARENT)
+                setStroke(dp(1), if (enabled) Color.argb(180, Color.red(accent), Color.green(accent), Color.blue(accent)) else muted)
+            }
+            alpha = if (enabled) 0.9f else 0.55f
+        }
+        val powerCore = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(if (enabled) accent else muted)
+            }
+        }
+        powerIndicator.addView(powerHalo, FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
+        powerIndicator.addView(powerCore, FrameLayout.LayoutParams(dp(9), dp(9), Gravity.CENTER))
+        if (enabled) {
+            powerHalo.post {
+                if (powerHalo.isAttachedToWindow) {
+                    powerHalo.animate().scaleX(1.45f).scaleY(1.45f).alpha(0.08f)
+                        .setDuration(1050L)
+                        .withEndAction {
+                            if (powerHalo.isAttachedToWindow) {
+                                powerHalo.scaleX = 1f
+                                powerHalo.scaleY = 1f
+                                powerHalo.alpha = 0.9f
+                                powerHalo.animate().scaleX(1.45f).scaleY(1.45f).alpha(0.08f)
+                                    .setDuration(1050L).withEndAction {
+                                        if (powerHalo.isAttachedToWindow) {
+                                            powerHalo.scaleX = 1f
+                                            powerHalo.scaleY = 1f
+                                            powerHalo.alpha = 0.9f
+                                        }
+                                    }.start()
+                            }
+                        }.start()
+                }
+            }
+        }
+        masterCard.addView(powerIndicator, LinearLayout.LayoutParams(dp(30), dp(30)).apply { rightMargin = dp(10) })
         val masterLabels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         masterLabels.addView(label("FAAR 运行总开关", 14f, white, true))
         masterLabels.addView(label(
