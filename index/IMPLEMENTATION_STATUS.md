@@ -20,6 +20,7 @@ This file separates working code from partial integrations and product proposals
 
 - Repaired the AI-connection page's MCP manager route: it previously passed an unhandled `open_mcp_manager` extra to `MainActivity`. A dedicated internal manager screen is now registered and supports connector add, tools/list discovery, edit, enable/disable and removal. Existing encrypted tokens are reused without being displayed; remote tool execution remains behind per-call chat approval.
 - Added MediaProjection stop-request state checks around encoder activation and video-listener startup so a system stop cannot be silently overwritten by startup state changes.
+- MCP tool results with `resultType=input_required` are surfaced as `INPUT_REQUIRED`, not `COMPLETED`; multi-round-trip input collection/reissue is not yet implemented and remains an explicit integration gap.
 - Removed the native panel's transient initialization/wait copy. Initialization failures now expose a deliberate retry action instead of an automatic render/retry loop; the runtime master switch is checked again before native initialization/refresh.
 - These are source-only changes. Compilation, unit tests, Lint, instrumentation, UI rendering and physical-device checks are still pending. No CI/APK readiness is claimed.
 
