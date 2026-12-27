@@ -481,6 +481,11 @@ override fun onBackPressed() {
             }
         }
         masterCard.addView(masterToggle)
+        // The whole power tile is an intentional hit target; the native switch
+        // remains independently operable and keeps its accessibility semantics.
+        masterCard.isClickable = true
+        masterCard.isFocusable = true
+        masterCard.setOnClickListener { masterToggle.isChecked = !masterToggle.isChecked }
         content.addView(masterCard, itemParams().apply { bottomMargin = dp(12) })
         runtimeStatusPanel(enabled)
         card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
