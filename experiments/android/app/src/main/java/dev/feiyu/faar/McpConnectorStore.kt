@@ -47,7 +47,9 @@ object McpConnectorStore {
         require(token.length <= 4096) { "MCP Bearer Token 超过 4 KiB。" }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val ids = prefs.getStringSet("ids", emptySet()).orEmpty().toMutableSet()
-        require(id in ids || ids.size < MAX_CONNECTORS) { "最多配置 5 个 MCP 连接器。" }
+        val alreadyConfigured = id in ids
+        val wasEnabled = prefs.getBoolean("${id}_enabled", true)
+        require(alreadyConfigured || ids.size < MAX_CONNECTORS) { "最多配置 5 个 MCP 连接器。" }
         if (token.isNotBlank()) require(AiProviderStore.put(context, "mcp:$id", token)) {
             "连接器令牌加密保存失败。"
         }
@@ -65,7 +67,7 @@ object McpConnectorStore {
             .putString("${id}_name", name.trim())
             .putString("${id}_endpoint", endpoint.trim())
             .putString("${id}_tools", encoded.toString())
-            .putBoolean("${id}_enabled", true)
+            .putBoolean("${id}_enabled", if (alreadyConfigured) wasEnabled else true)
             .apply()
     }
 
