@@ -1,0 +1,101 @@
+package dev.feiyu.faar
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.widget.Toast
+
+/**
+ * Exported share target. It forwards only user-shared text/content URIs to the
+ * private chat Activity and never forwards app-control extras such as auto_send.
+ */
+class ShareToAiActivity : Activity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val forwarded = ShareIntentSanitizer.buildForwardIntent(this, intent)
+        if (forwarded == null) {
+            Toast.makeText(this, "没有可导入的分享内容。", Toast.LENGTH_SHORT).show()
+            finish()
+            return
+        }
+        try {
+            startActivity(forwarded)
+        } catch (_: Exception) {
+            Toast.makeText(this, "无法打开 FAAR AI 聊天。", Toast.LENGTH_LONG).show()
+        }
+        finish()
+    }
+}
+
+internal object ShareIntentSanitizer {
+    fun buildForwardIntent(context: Context, incoming: Intent?): Intent? {
+        val originalAction = incoming?.action ?: return null
+        if (originalAction != Intent.ACTION_SEND && originalAction != Intent.ACTION_SEND_MULTIPLE) return null
+
+        val sharedText = incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+            ?.takeIf { it.length <= FileIntakeReader.MAX_TEXT_CHARS }
+        val uris = LinkedHashSet<Uri>()
+
+        if (originalAction == Intent.ACTION_SEND_MULTIPLE) {
+            val streams = if (Build.VERSION.SDK_INT >= 33) {
+                incoming.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                incoming.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+            }
+            streams.orEmpty().forEach { uri ->
+                if (uri.scheme == "content" && uris.size < FileIntakeReader.MAX_BATCH_FILES + 1) uris.add(uri)
+            }
+        } else {
+            val stream = if (Build.VERSION.SDK_INT >= 33) {
+                incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
+            }
+            if (stream?.scheme == "content") uris.add(stream)
+        }
+
+        incoming.clipData?.let { clip ->
+            for (index in 0 until minOf(clip.itemCount, FileIntakeReader.MAX_BATCH_FILES + 1)) {
+                val uri = clip.getItemAt(index).uri
+                if (uri?.scheme == "content" && uris.size < FileIntakeReader.MAX_BATCH_FILES + 1) uris.add(uri)
+            }
+        }
+
+        if (uris.isEmpty() && sharedText.isNullOrBlank()) return null
+        val forwardAction = if (originalAction == Intent.ACTION_SEND_MULTIPLE && uris.isEmpty()) {
+            Intent.ACTION_SEND
+        } else originalAction
+        val mime = incoming.type?.takeIf { it.length in 1..128 } ?: if (sharedText != null) "text/plain" else "*/*"
+
+        return Intent(context, AiChatActivity::class.java).apply {
+            action = forwardAction
+            type = mime
+            if (sharedText != null) putExtra(Intent.EXTRA_TEXT, sharedText)
+            val subject = incoming.getStringExtra(Intent.EXTRA_SUBJECT)?.take(2000)
+            if (!subject.isNullOrBlank()) putExtra(Intent.EXTRA_SUBJECT, subject)
+
+            if (forwardAction == Intent.ACTION_SEND_MULTIPLE && uris.isNotEmpty()) {
+                putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+            } else if (uris.size == 1) {
+                putExtra(Intent.EXTRA_STREAM, uris.first())
+            }
+
+            if (uris.isNotEmpty()) {
+                val description = incoming.clipData?.description
+                    ?: ClipDescription("FAAR shared content", arrayOf(mime))
+                val iterator = uris.iterator()
+                val safeClip = ClipData(description, ClipData.Item(iterator.next()))
+                while (iterator.hasNext()) safeClip.addItem(ClipData.Item(iterator.next()))
+                clipData = safeClip
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+        }
+    }
+}
