@@ -1,6 +1,6 @@
 # Android AI Access
 
-本目录是 Android AI Access 当前活动的 Android 应用工程，包含应用源码、资源、Gradle 配置、工程测试及工程内技术说明。它不是历史版本归档区；历史源码快照统一位于 `release/source-code/`。
+`experiments/` 保存软件工程与开发测试内容：本目录是 Android AI Access 当前活动的 Android 应用工程，包含应用源码、资源、Gradle 配置、工程测试及工程内技术说明；同级还保留独立的 APK/DEX 与蓝牙抓包分析工具。它不是历史版本归档区；历史源码快照统一位于 `release/source-code/`。
 
 工程目录结构与源码/测试分类见 [STRUCTURE.md](STRUCTURE.md)。
 
