@@ -1,53 +1,43 @@
 # 完整文件目录
 
-> 本页记录当前活动工程、关键配置和索引入口；历史源码快照不逐文件展开。精确文件存在性以 `main` 的 Git tree 为准。
+> 本页是文件定位工具，不是第二个文档入口。所有说明、规范和专题导航统一从 [项目文档总入口](README.md) 进入；本页只记录路径与职责。
 
 ## 根目录
 
 | 路径 | 用途 |
 |---|---|
-| `README.md` | 唯一项目与 AI 工作入口 |
-| `WORK-LOG.md` | 持续工作日志，不是入口 |
-| `.gitignore` | Git 忽略规则 |
-| `wechat-pay.png` | 历史图片资源；用途未核实，暂不移动或删除 |
+| `README.md` | 面向访客的项目首页，链接到唯一文档总入口 |
+| `WORK-LOG.md` | 持续工作记录，不承担导航入口职责 |
+| `.gitignore` | 根目录忽略规则 |
+| `wechat-pay.png` | 项目支持二维码资源 |
 
-## 固定七个顶层业务目录
+## 固定七个业务目录
 
-| 路径 | 职责 | 主要内容 |
+| 路径 | 职责 | 专题说明 |
 |---|---|---|
-| `config/` | 仓库级配置 | Buildkite pipeline、CI Dockerfile |
-| `experiments/` | 研发工作区 | `android/` 活动工程、`development-and-testing/` 独立工具、研究资料 |
-| `fixes/` | 缺陷与修复 | 审计、修复方案、版本实测记录 |
-| `index/` | 项目索引 | 架构、状态、导航、规范、历史日志 |
-| `insurance/` | 保险归档 | APK、SHA-256、历史恢复资料 |
-| `release/` | 版本管理 | manifest、版本总表、不可变源码快照 |
-| `trash/` | 待清理区 | 仅放已确认无效或废弃的内容 |
+| `config/` | 仓库级配置 | [配置说明](../config/README.md) |
+| `experiments/` | 活动工程、独立工具、研究实验 | [研发资料导航](../experiments/README.md) |
+| `fixes/` | 缺陷、修复与版本实测 | [修复记录导航](../fixes/README.md) |
+| `index/` | 唯一内部文档入口、规范、架构、状态和历史索引 | [项目文档总入口](README.md) |
+| `insurance/` | APK 与 SHA-256 保险归档 | [保险归档说明](../insurance/README.md) |
+| `release/` | 版本台账、manifest、源码快照 | [版本归档说明](../release/README.md) |
+| `trash/` | 经确认的待清理内容 | 无独立文档入口 |
 
-`.github/` 是 GitHub 平台配置，不属于业务目录；根目录不再设置其他业务目录。
+`.github/` 是平台配置，不属于七个业务目录。七个业务目录的名称、数量和位置固定。
 
 ## Android 活动工程
 
-`experiments/android/` 是唯一活动 Android Gradle 工程，包含源码、资源、Gradle、JVM 测试、instrumentation 测试和工程内 CI 脚本。
-
-历史版本源码快照仍保留其原始内部路径 `development/android/`，位于 `release/source-code/test-version/<版本>/`，不可修改。
-
-## 独立工具与客户端
-
-- `experiments/development-and-testing/androguard-mcp-bridge/`：Python APK/DEX 静态分析 MCP 服务及测试。
-- `experiments/android/adapters/faar-local-client.mjs`：Node.js 本地客户端适配器。
-- `insurance/archive-recovery/`：已退役的历史 APK 恢复脚本，仅供追溯，禁止运行。
+`experiments/android/` 是活动 Android 工程，包含源码、资源、Gradle、测试和工程内验证脚本。历史源码快照位于 `release/source-code/test-version/<版本>/`，按版本保留，不在本次导航整理中移动。
 
 ## 版本与 APK
 
-当前仓库内有 14 个唯一 APK 和 14 个 SHA-256 sidecar；版本身份、来源与状态以 `release/manifest.json` 和 `release/INDEX.md` 为准。当前已归档 14 份不可变源码快照；0.0.14 来源 commit `713c03c3b73c9e1246485ed491c579e550f5d3e6`，Android tree SHA `fa2830e5fe45676cb7017e0b2456a58552fd7203`。具体版本列表见 `release/source-code/README.md`。
+版本身份、APK、SHA-256、来源和实测状态以 [版本总表](../release/INDEX.md) 与 [manifest](../release/manifest.json) 为准。APK 备份位于 `insurance/`；不可变源码快照位于 `release/source-code/`。
 
 ## 关键索引
 
-- `index/BRANCH-TREE.md`：现有 Git 分支树；不代表允许擅自创建分支。
-- `index/QUICK-FIND.md`：按任务查找入口。
-- `index/IMPLEMENTATION_STATUS.md`：历史实现能力盘点。
-- `index/ANDROID_AI_ACCESS_SYSTEM_MAP.md`：系统架构与模块关系。
-- `index/PRODUCT_VISION.md`：产品定位与规划。
-- `index/history/docs/REPOSITORY-ORGANIZATION.md`：目录、分支与维护规则。
-- `index/history/docs/CONFIGURATION-INDEX.md`：配置索引。
-- `index/history/work-logs/WORK-LOG-2026.md`：较早工作日志。
+- [项目文档总入口](README.md)
+- [按任务快速查找](QUICK-FIND.md)
+- [远端分支事实清单](BRANCH-TREE.md)
+- [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md)
+- [配置总索引](history/docs/CONFIGURATION-INDEX.md)
+- [2026 年历史工作日志](history/work-logs/WORK-LOG-2026.md)
