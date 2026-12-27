@@ -20,11 +20,9 @@
 
 - **2026-12-27｜完成 0.0.14 精确源码快照归档** — 从 Bitrise Build #6 完整日志读取 `GIT_CLONE_COMMIT_HASH`，确认来源 commit `713c03c3b73c9e1246485ed491c579e550f5d3e6`；递归核验其 `development/android` Git tree SHA `fa2830e5fe45676cb7017e0b2456a58552fd7203`，共 108 个文件、133 个树项且未截断。直接复用来源 commit 的原始 tree/blob 创建不可变快照 `release/source-code/test-version/0.0.14/`，未复制当前开发树或修改源码。同步 manifest、版本总表、源码导航、0.0.14 测试记录、保险目录说明与文件目录；APK SHA-256 维持已核验值。实机安装结果仍待用户确认；未触发 CI、未运行构建或测试，未改变任何分支结构。
 
-- **2026-12-27｜补充 0.0.14 Bitrise Build #3 记录** — 按现有仓库规范核对 0.0.14 测试专题、版本总表、源码快照导航与机器可读 manifest；保留原有设计目标、实现细节和历史 Build #2 安装失败记录。补记 Build #3 来源 `fix/0.0.14-rounded-outline-test`、Workflow 成功、Python Bridge/Instrumentation 编译脚本、Lint、Unit Test、APK 构建通过，以及 Android Sign 步骤跳过；记录 APK 页面信息（`app-debug.apk`、`0.0.14 (9)`、`dev.feiyu.faar`、64.59 MiB）和构建链接。签名、SHA-256、设备安装与仓库内 APK/源码归档仍标记待验证，不将 CI 成功误写为可安装或已归档。未新增或调整目录、未改动任何源码/安装包或现有分支结构，未触发新的构建。
 
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
 
-- **2026-12-27｜恢复仓库主页介绍** — 将根目录 `README.md` 恢复为面向访客的项目介绍、支持项目维护说明与资料入口，移除误并入主页的内部工作规范正文；规范内容保留在独立工作指南中。未修改其他项目文件，未触碰七个固定目录，未触发 CI、未构建或测试。另核实原完整仓库目录结构画布仍存在且页面有内容；当前会话无法读取/编辑该画布，需在浏览器打开原画布后才能继续核验恢复显示。
 
 
 
