@@ -12,6 +12,13 @@ data class McpConnectorConfig(
     val toolCount: Int
 )
 
+data class McpToolTarget(
+    val connector: McpConnectorConfig,
+    val remoteName: String,
+    val description: String,
+    val inputSchemaJson: String
+)
+
 /** Stores MCP endpoints locally; bearer tokens reuse the encrypted Android Keystore store. */
 object McpConnectorStore {
     private const val PREFS = "faar_mcp_connectors"
@@ -112,14 +119,23 @@ object McpConnectorStore {
         return output
     }
 
-    fun find(context: Context, functionName: String): Pair<McpConnectorConfig, String>? {
+    fun find(context: Context, functionName: String): Pair<McpConnectorConfig, String>? =
+        findTarget(context, functionName)?.let { it.connector to it.remoteName }
+
+    fun findTarget(context: Context, functionName: String): McpToolTarget? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         all(context).filter { it.enabled }.forEach { config ->
             val tools = try { JSONArray(prefs.getString("${config.id}_tools", "[]")) } catch (_: Exception) { JSONArray() }
             for (index in 0 until tools.length()) {
                 val item = tools.optJSONObject(index) ?: continue
                 if (item.optString("functionName") == functionName) {
-                    return config to item.optString("name")
+                    val schema = item.optJSONObject("inputSchema") ?: continue
+                    return McpToolTarget(
+                        config = config,
+                        remoteName = item.optString("name"),
+                        description = item.optString("description"),
+                        inputSchemaJson = schema.toString()
+                    )
                 }
             }
         }
@@ -127,33 +143,34 @@ object McpConnectorStore {
     }
 
     fun call(context: Context, functionName: String, arguments: JSONObject): JSONObject {
-        val target = find(context, functionName)
+        val target = findTarget(context, functionName)
             ?: return JSONObject().put("status", "NOT_STARTED").put("summary", "MCP 工具未注册或已停用。").put("errorCode", "MCP_TOOL_NOT_FOUND")
         return call(context, functionName, arguments, target)
     }
 
-    /** Execute only the exact connector/tool target shown in the user's approval dialog. */
+    /** Execute only the exact connector, remote tool and schema shown for user approval. */
     fun call(
         context: Context,
         functionName: String,
         arguments: JSONObject,
-        approvedTarget: Pair<McpConnectorConfig, String>
+        approvedTarget: McpToolTarget
     ): JSONObject {
-        val current = find(context, functionName)
-        val approvedConfig = approvedTarget.first
+        val current = findTarget(context, functionName)
         if (current == null ||
-            current.first.id != approvedConfig.id ||
-            current.first.name != approvedConfig.name ||
-            current.first.endpoint != approvedConfig.endpoint ||
-            current.second != approvedTarget.second
+            current.connector.id != approvedTarget.connector.id ||
+            current.connector.name != approvedTarget.connector.name ||
+            current.connector.endpoint != approvedTarget.connector.endpoint ||
+            current.remoteName != approvedTarget.remoteName ||
+            current.description != approvedTarget.description ||
+            current.inputSchemaJson != approvedTarget.inputSchemaJson
         ) {
             return JSONObject()
                 .put("status", "NOT_STARTED")
-                .put("summary", "用户确认后连接器配置或工具目标发生变化；为避免调用到不同服务或工具，本次请求已取消，请重新发起并确认。")
+                .put("summary", "用户确认后连接器配置、工具说明或参数结构发生变化；为避免调用到不同目标，本次请求已取消，请重新发起并确认。")
                 .put("errorCode", "MCP_CONNECTOR_CHANGED_AFTER_APPROVAL")
         }
-        val config = approvedConfig
-        val remoteName = approvedTarget.second
+        val config = approvedTarget.connector
+        val remoteName = approvedTarget.remoteName
         return try {
             McpHttpClient.callTool(config.endpoint, AiProviderStore.get(context, "mcp:${config.id}"), remoteName, arguments)
         } catch (error: java.io.IOException) {
@@ -174,17 +191,17 @@ object McpConnectorStore {
     }
 
     fun invocationDescription(context: Context, functionName: String, arguments: JSONObject): String {
-        val target = find(context, functionName) ?: return "MCP 工具不可用。"
+        val target = findTarget(context, functionName) ?: return "MCP 工具不可用。"
         return invocationDescription(context, target, arguments)
     }
 
     fun invocationDescription(
         context: Context,
-        target: Pair<McpConnectorConfig, String>,
+        target: McpToolTarget,
         arguments: JSONObject
     ): String {
-        val config = target.first
-        val remoteName = target.second
+        val config = target.connector
+        val remoteName = target.remoteName
         return buildString {
             append("连接器：").append(config.name).append(10.toChar())
             append("服务器：").append(McpHttpClient.validateEndpoint(config.endpoint).host).append(10.toChar())
