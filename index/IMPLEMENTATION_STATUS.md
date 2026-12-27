@@ -31,6 +31,7 @@ This file separates working code from partial integrations and product proposals
 - BLE discovery scanning stops when the explorer Activity pauses; resuming the page does not silently restart scanning.
 - MCP connector edits preserve the existing enabled/disabled state; a new `McpConnectorStoreTest` guards against an edit silently re-enabling a connection. Tests remain unexecuted.
 - MCP external-tool approval now snapshots connector identity, endpoint, remote tool name, description and input schema; if the target changes while the confirmation is open, execution is cancelled. A regression case covers this boundary.
+- AI chat teardown disconnects its own active MCP request; cancellation is surfaced as `UNKNOWN_OUTCOME` and does not trigger an automatic retry.
 - Projection encoder activation and resource cleanup now share one guarded path; master-switch revocation is serialized with device snapshots; BLE connection-handle acceptance is serialized with session invalidation. These lifecycle paths still need runtime and concurrency verification.
 - The multi-AI collaboration workspace now uses the same page entrance, rounded clipping, theme interaction feedback and text-contrast pass as the other primary pages.
 - AI chat and BLE exploration now also receive the shared rounded clipping, theme interaction feedback, page entrance and post-layout text-contrast pass; their task-specific interaction/permission flows remain in place.
