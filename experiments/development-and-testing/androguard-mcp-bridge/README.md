@@ -1,6 +1,6 @@
-# FAAR Local APK Analysis MCP Bridge
+# Android AI Access Local APK Analysis MCP Bridge
 
-A loopback-only companion service that connects FAAR's MCP connector to Androguard, JADX and the MIT rardex offline Bluetooth analyzer. These are optional external tools; no decompiler or protocol analyzer is bundled into the FAAR APK.
+A standalone, loopback-only development and analysis tool. It exposes bounded, read-only APK/DEX inspection, JADX source analysis and offline Bluetooth-capture analysis through an MCP endpoint that Android AI Access can connect to. Androguard, JADX and rardex are external tools; they are not bundled into the Android application.
 
 ## Capabilities
 
@@ -23,7 +23,7 @@ The bridge does not install, launch, patch, re-sign, modify or execute the targe
 3. Install Androguard:
 
 ```bash
-cd tools/android-analysis/androguard-mcp-bridge
+cd experiments/development-and-testing/androguard-mcp-bridge
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
@@ -44,7 +44,7 @@ python server.py
 
 The server prints a random bearer token once. Keep the process running while FAAR connects. It binds only to `127.0.0.1:18768`; it does not listen on Wi-Fi/LAN interfaces. Optional environment variables: `FAAR_MCP_PORT`, `FAAR_MCP_TOKEN`, `FAAR_APK_ROOT`, `FAAR_DECOMPILED_ROOT`.
 
-## Connect from FAAR
+## Connect from Android AI Access
 
 Open **Plugins & Extensions → MCP External Connector** and enter:
 
