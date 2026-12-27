@@ -816,5 +816,43 @@ object FaarAppearance {
             activity.window.isStatusBarContrastEnforced = false
         }
     }
+
+    /** Apply the shared immersive/keep-awake preferences to every in-app workspace. */
+    fun applyDisplayPreferences(activity: Activity) {
+        val prefs = activity.getSharedPreferences("faar_settings", Activity.MODE_PRIVATE)
+        if (prefs.getBoolean("keep_screen_awake", false)) {
+            activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        val immersive = prefs.getBoolean("immersive_console", true)
+        if (Build.VERSION.SDK_INT >= 30) {
+            activity.window.setDecorFitsSystemWindows(false)
+            activity.window.insetsController?.let { controller ->
+                controller.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                if (immersive) controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+                else controller.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            val oldFlags = activity.window.decorView.systemUiVisibility
+            @Suppress("DEPRECATION")
+            val lightFlags = oldFlags and (
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            )
+            @Suppress("DEPRECATION")
+            val immersiveFlags = if (immersive) (
+                View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            ) else 0
+            @Suppress("DEPRECATION")
+            activity.window.decorView.systemUiVisibility = lightFlags or immersiveFlags
+        }
+        if (Build.VERSION.SDK_INT >= 28) {
+            val attrs = activity.window.attributes
+            attrs.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+            activity.window.attributes = attrs
+        }
+    }
 }
 
