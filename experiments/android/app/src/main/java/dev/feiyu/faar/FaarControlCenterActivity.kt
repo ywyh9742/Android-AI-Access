@@ -446,20 +446,17 @@ override fun onBackPressed() {
     }
 
     private fun nativePanel() {
-        section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
-        if (!runtimeEnabled) {
-            content.addView(label("原生数据读取已暂停", 17f, white, true))
-            content.addView(label("运行总开关关闭期间，FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。", 13f, muted))
-            content.addView(label("Android 系统权限仍保留；重新开启总开关后，才可手动刷新设备数据。", 12f, muted))
-            return
-        }
+        section("原生数据", if (runtimeEnabled) "Android 设备状态" else "开启大厅运行总开关后显示设备状态。")
+
+        // Keep this page deliberately simple: it is a device-data snapshot,
+        // not a second capability catalogue or permission centre.
+        // With the master switch off, do not initialize or display device data.
+        if (!runtimeEnabled) return
+
         if (!NativeCapabilityRuntime.isInitialized()) {
-            content.addView(label(
-                if (refreshInProgress) "正在初始化原生能力…" else "原生能力尚未初始化，正在准备后台检测…",
-                13f, muted
-            ))
+            hint(if (refreshInProgress) "正在读取设备状态…" else "正在准备原生数据…")
             if (!refreshInProgress) {
                 refreshInProgress = true
                 try {
@@ -468,38 +465,41 @@ override fun onBackPressed() {
                             NativeCapabilityRuntime.initialize(applicationContext)
                             NativeCapabilityRuntime.refresh()
                         } catch (error: Exception) {
-                            try { AuditLog.record(applicationContext, "原生能力", "首次初始化", "FAILED",
-                                (error.message ?: error.javaClass.simpleName).take(240)) } catch (_: Exception) { }
+                            try {
+                                AuditLog.record(
+                                    applicationContext, "原生数据", "初始化失败", "FAILED",
+                                    (error.message ?: error.javaClass.simpleName).take(240)
+                                )
+                            } catch (_: Exception) { }
                         } finally {
                             runOnUiThread {
                                 refreshInProgress = false
                                 if (!isFinishing && !isDestroyed) render()
                             }
                         }
-                    }, "FAAR-Capability-Init").start()
+                    }, "FAAR-Native-Data-Init").start()
                 } catch (error: Exception) {
                     refreshInProgress = false
-                    val detail = error.message ?: error.javaClass.simpleName
-                    content.addView(label("初始化未能启动：$detail。请返回后重试。", 12f, muted))
-                    toast("原生能力初始化线程无法启动：$detail")
+                    hint("设备状态初始化未能启动，请重新进入页面。")
+                    toast("初始化未能启动：${error.message ?: error.javaClass.simpleName}")
                 }
             }
             return
         }
+
         val bus = NativeCapabilityRuntime.bus()
-        val states = bus.snapshot()
         val refreshStatus = NativeCapabilityRuntime.refreshStatus()
         val refreshAction = Button(this).apply {
-            text = if (refreshInProgress) "正在重新检测…" else "重新检测原生能力"
+            text = if (refreshInProgress) "正在检测…" else "重新检测设备状态"
             isAllCaps = false
             isEnabled = !refreshInProgress
             setOnClickListener {
                 if (refreshInProgress) return@setOnClickListener
                 refreshInProgress = true
-                text = "正在重新检测…"
                 isEnabled = false
+                text = "正在检测…"
                 try {
-                    Thread {
+                    Thread({
                         try {
                             NativeCapabilityRuntime.refresh()
                         } finally {
@@ -508,161 +508,66 @@ override fun onBackPressed() {
                                 if (!isFinishing && !isDestroyed) render()
                             }
                         }
-                    }.start()
+                    }, "FAAR-Native-Data-Refresh").start()
                 } catch (error: Exception) {
                     refreshInProgress = false
-                    toast("刷新线程无法启动：${error.message ?: error.javaClass.simpleName}")
+                    toast("刷新未能启动：${error.message ?: error.javaClass.simpleName}")
                     render()
                 }
             }
         }
         content.addView(refreshAction, itemParams())
-        val refreshMessage = refreshStatus.lastError?.let { "上次刷新未完成：$it；保留上次可用状态，可再次刷新。" }
-            ?: if (refreshStatus.lastSuccessAtEpochMs > 0L) "最近成功刷新：${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(refreshStatus.lastSuccessAtEpochMs))}"
-            else "尚未成功刷新，点击上方按钮重新检测。"
-        content.addView(label(refreshMessage, 11f, muted))
-        val state = states.firstOrNull { it.capability.id == AndroidDeviceAdapter.DEVICE_STATE }
-        val snapshot = if (state != null) {
-            bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot"))
-        } else null
-        val snapshotOk = snapshot?.status == ExecutionStatus.COMPLETED
-        val v = if (snapshotOk) snapshot?.output.orEmpty() else emptyMap()
-        if (!snapshotOk) {
-            val detail = snapshot?.summary ?: "设备状态读取能力尚未注册。"
-            content.addView(label("设备数据读取失败：$detail（可点击重新检测）", 12f, muted))
-        } else {
-            content.addView(label("设备读取接口已响应；每项数据会独立标记是否成功获取。", 11f, muted))
+
+        val state = bus.snapshot().firstOrNull {
+            it.capability.id == AndroidDeviceAdapter.DEVICE_STATE
         }
-        val batteryPercent = v["batteryPercent"]
-        dataRow("电池电量", batteryPercent?.takeIf { it.toIntOrNull() in 0..100 }?.plus("%")
-            ?: if (snapshotOk) "暂不可读取" else "读取失败",
-            batteryPercent?.toIntOrNull() in 0..100, "由 Android BatteryManager 读取")
-        val batteryStatus = when (v["batteryStatus"]) {
+        val snapshot = if (state != null) runCatching {
+            bus.invoke(CapabilityInvocation(AndroidDeviceAdapter.DEVICE_STATE, "snapshot"))
+        }.getOrNull() else null
+        val ok = snapshot?.status == ExecutionStatus.COMPLETED
+        val values = if (ok) snapshot?.output.orEmpty() else emptyMap()
+
+        dataRow(
+            "设备状态",
+            if (ok) "读取成功" else "暂不可用",
+            ok,
+            refreshStatus.lastError?.takeIf { it.isNotBlank() }
+                ?: snapshot?.summary
+                ?: "暂时没有可用的设备状态，请重新检测。"
+        )
+        val battery = values["batteryPercent"]?.toIntOrNull()
+            ?.takeIf { it in 0..100 }?.let { "$it%" } ?: "暂不可读取"
+        dataRow("电池电量", battery, battery != "暂不可读取", "Android 电池状态")
+        val charge = when (values["batteryStatus"]) {
             "charging" -> "正在充电"
             "discharging" -> "放电中"
             "not_charging" -> "未充电"
             "full" -> "已充满"
-            else -> "系统未提供"
+            else -> "暂不可读取"
         }
-        dataRow("充电状态", batteryStatus, batteryStatus != "系统未提供", "电池状态未知时不会误报为未充电")
-        val thermalValue = v["thermalStatus"]
-        dataRow("温度状态", thermal(thermalValue), thermalValue != null && thermalValue != "unsupported" && thermalValue != "unknown", "Android 热状态接口；旧版本系统可能不提供")
-        dataRow("可用内存", v["memoryAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: if (snapshotOk) "暂不可读取" else "读取失败", v["memoryAvailableBytes"]?.toLongOrNull() != null, "设备当前可用物理内存")
-        dataRow("应用私有存储可用", v["storageAvailableBytes"]?.toLongOrNull()?.takeIf { it >= 0 }?.let { "%.1f GB".format(it / 1073741824.0) } ?: if (snapshotOk) "暂不可读取" else "读取失败", v["storageAvailableBytes"]?.toLongOrNull() != null, "当前统计的是 FAAR 应用私有目录所在分区，不代表整台手机剩余空间")
-        dataRow("网络连接", networkTransport(v["networkTransport"]), v["networkTransport"] != null && v["networkTransport"] != "unknown", "读取当前活动网络；未连接网络会明确显示")
-        dataRow("屏幕方向", rotation(v["displayRotation"]), v["displayRotation"]?.toIntOrNull() in 0..3, "当前显示方向")
-        fun capabilityDetail(runtimeState: CapabilityRuntimeState): String {
-            val capability = runtimeState.capability
-            val reason = capability.availabilityReason?.takeIf { it.isNotBlank() }
-            val missing = capability.permissionRequirements.filter { !it.granted }
-                .joinToString("、") { it.userFacingName }
-            return when (capability.availability) {
-                CapabilityAvailability.AVAILABLE -> capability.description
-                CapabilityAvailability.NEEDS_PERMISSION -> buildString {
-                    append(reason ?: "需要先完成授权。")
-                    if (missing.isNotBlank()) append("（缺少：").append(missing).append("）")
-                }
-                CapabilityAvailability.NOT_CONNECTED -> reason ?: "能力已受支持，但当前设备或会话尚未连接。"
-                CapabilityAvailability.UNAVAILABLE -> reason ?: "当前设备或 Android 版本不提供此能力。"
-                CapabilityAvailability.UNKNOWN -> reason ?: "系统暂时无法确认状态；请重新检测，不代表设备不支持。"
-            }
-        }
-        fun openCapabilitySetup(runtimeState: CapabilityRuntimeState) {
-            when (runtimeState.capability.id) {
-                AndroidInteractionAdapter.ACCESSIBILITY_CONTROL -> {
-                    val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-                    when {
-                        !FaarAccessibilityService.isConnected() ->
-                            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-                        !prefs.getBoolean("runtime_master_enabled", false) -> {
-                            page = "home"
-                            render()
-                            toast("请先在大厅开启 FAAR 总开关")
-                        }
-                        else -> {
-                            page = "settings"
-                            render()
-                        }
-                    }
-                }
-                BluetoothCapabilityAdapter.BLE_EXPLORE ->
-                    startActivity(Intent(this, BleExplorerActivity::class.java))
-                AndroidInteractionAdapter.SCREEN_SESSION_STATUS -> {
-                    if (!getSharedPreferences("faar_settings", MODE_PRIVATE)
-                            .getBoolean("runtime_master_enabled", false)) {
-                        toast("请先在大厅开启 FAAR 总开关")
-                    } else {
-                        startActivity(Intent(this, MainActivity::class.java)
-                            .putExtra("open_screen_capture", true))
-                    }
-                }
-                VoiceOutputAdapter.VOICE_OUTPUT -> {
-                    page = "settings"
-                    render()
-                }
-                else -> openAppSettings()
-            }
-        }
-        // These capabilities already have dedicated, richer status rows above.
-        // Keep the grouped catalogue focused on remaining independently actionable entries.
-        val dedicatedStatusIds = setOf(
-            AndroidDeviceAdapter.DEVICE_STATE,
-            AndroidInteractionAdapter.ACCESSIBILITY_CONTROL,
-            AndroidInteractionAdapter.SCREEN_SESSION_STATUS,
-            VoiceOutputAdapter.VOICE_OUTPUT
+        dataRow("充电状态", charge, charge != "暂不可读取", "当前电池充电状态")
+        val thermalValue = values["thermalStatus"]
+        val thermalLabel = thermal(thermalValue)
+        dataRow(
+            "温度状态", thermalLabel,
+            thermalValue != null && thermalValue != "unknown" && thermalValue != "unsupported",
+            "Android 热状态接口"
         )
-        val listedStates = states.filterNot { it.capability.id in dedicatedStatusIds }
-        val readyStates = listedStates.filter { it.capability.availability == CapabilityAvailability.AVAILABLE }
-        val permissionStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NEEDS_PERMISSION }
-        val disconnectedStates = listedStates.filter { it.capability.availability == CapabilityAvailability.NOT_CONNECTED }
-        val unknownStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNKNOWN }
-        val unavailableStates = listedStates.filter { it.capability.availability == CapabilityAvailability.UNAVAILABLE }
-        section("已就绪", "这些能力当前可以使用；需要用户操作的能力仍会在执行时单独确认。")
-        if (readyStates.isEmpty()) hint("当前没有已就绪的能力。")
-        readyStates.forEach { state ->
-            if (state.capability.id == BluetoothCapabilityAdapter.BLE_EXPLORE) {
-                dataRow(state.capability.title, "已就绪", true, capabilityDetail(state)) {
-                    openCapabilitySetup(state)
-                }
-            } else {
-                dataRow(state.capability.title, "已就绪", true, capabilityDetail(state))
-            }
-        }
-        section("权限与会话", "查看原生能力所需的系统授权，以及需要你主动启动的设备会话。")
-        dataRow("屏幕画面采集", if (ProjectionService.isRunning) "运行中" else "未启动", ProjectionService.isRunning,
-            "仅在你启动屏幕会话并通过系统确认后读取画面") {
-            if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
-                toast("请先在大厅开启 FAAR 总开关")
-            } else startActivity(Intent(this, MainActivity::class.java)
-                .putExtra("open_screen_capture", true))
-        }
-        // System-level permissions and persistent Agent consents are managed in
-        // Settings. Keep this panel focused on device capabilities and live sessions.
-        if (permissionStates.isEmpty()) hint("当前没有其他原生能力等待系统授权。")
-        permissionStates.forEach { state ->
-            dataRow(state.capability.title, "需要授权", false, capabilityDetail(state)) {
-                openCapabilitySetup(state)
-            }
-        }
-        section("等待连接或启动", "能力本身受支持，但需要打开设备、建立连接或由你启动一次会话。")
-        if (disconnectedStates.isEmpty()) hint("当前没有等待连接的能力。")
-        disconnectedStates.forEach { state ->
-            dataRow(state.capability.title, "等待连接", false, capabilityDetail(state)) {
-                openCapabilitySetup(state)
-            }
-        }
-        if (unknownStates.isNotEmpty()) {
-            section("状态暂不明确", "这是检测结果未知，不等于手机不支持。")
-            unknownStates.forEach { state ->
-                dataRow(state.capability.title, "待重新检测", false, capabilityDetail(state))
-            }
-        }
-        if (unavailableStates.isNotEmpty()) {
-            section("本机不支持", "以下项目已放在底部：当前设备或系统没有提供对应硬件/接口。")
-            unavailableStates.forEach { state ->
-                dataRow(state.capability.title, "本机不支持", false, capabilityDetail(state))
-            }
-        }
+        val memory = values["memoryAvailableBytes"]?.toLongOrNull()
+            ?.takeIf { it >= 0L }?.let { "%.1f GB".format(it / 1073741824.0) }
+            ?: "暂不可读取"
+        dataRow("可用内存", memory, memory != "暂不可读取", "设备当前可用物理内存")
+        val storage = values["storageAvailableBytes"]?.toLongOrNull()
+            ?.takeIf { it >= 0L }?.let { "%.1f GB".format(it / 1073741824.0) }
+            ?: "暂不可读取"
+        dataRow("应用私有存储可用", storage, storage != "暂不可读取",
+            "FAAR 应用私有目录所在分区，不代表整台手机剩余空间")
+        val display = rotation(values["displayRotation"])
+        dataRow(
+            "屏幕方向", display,
+            values["displayRotation"]?.toIntOrNull() in 0..3,
+            "当前 Android 显示方向"
+        )
     }
 
     private fun aiPanel() {
