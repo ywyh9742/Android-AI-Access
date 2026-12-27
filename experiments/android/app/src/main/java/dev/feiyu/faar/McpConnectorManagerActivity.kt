@@ -5,7 +5,6 @@ import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
-import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -182,7 +181,10 @@ class McpConnectorManagerActivity : Activity() {
                 saveButton.text = "正在检测…"
                 worker.execute {
                     try {
-                        val tools = McpHttpClient.listTools(endpoint, enteredToken)
+                        val effectiveToken = enteredToken.ifBlank {
+                            existing?.let { AiProviderStore.get(this, "mcp:${it.id}") }.orEmpty()
+                        }
+                        val tools = McpHttpClient.listTools(endpoint, effectiveToken)
                         McpConnectorStore.save(this, id, name, endpoint, enteredToken, tools)
                         runOnUiThread {
                             if (!isFinishing && !isDestroyed) {
