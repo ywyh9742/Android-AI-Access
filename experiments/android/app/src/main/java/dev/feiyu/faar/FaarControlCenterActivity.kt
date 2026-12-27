@@ -652,7 +652,7 @@ override fun onBackPressed() {
             if (connectors.isEmpty()) "尚未添加连接器。为 AI 接入远程 HTTPS 或本机 MCP 服务。"
             else "$enabledConnectors 个已启用 / ${connectors.size} 个已配置。管理工具连接与可用状态。"
         ) {
-            startActivity(Intent(this, MainActivity::class.java).putExtra("open_mcp_manager", true))
+            startActivity(Intent(this, McpConnectorManagerActivity::class.java))
         }
         hint("此页面只负责 AI 模型与外部工具连接。聊天记录、屏幕采集、设备权限和自动化授权均在各自工作区管理。")
     }
