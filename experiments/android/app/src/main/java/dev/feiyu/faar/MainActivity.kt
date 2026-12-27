@@ -367,26 +367,8 @@ class MainActivity:Activity() {
   startActivity(Intent(this,FaarControlCenterActivity::class.java).putExtra("page","settings"))
   finish()
  }
- private fun applyDisplayPreferences() {
-  val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
-  if(prefs.getBoolean("keep_screen_awake",false)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-  else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-  val immersive=prefs.getBoolean("immersive_console",true)
-  if(android.os.Build.VERSION.SDK_INT>=30) {
-   val controller=window.insetsController ?: return
-   controller.systemBarsBehavior=android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-   if(immersive) controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
-   else controller.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
-  } else {
-   @Suppress("DEPRECATION")
-   window.decorView.systemUiVisibility=if(immersive) (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) else 0
-  }
-  if(android.os.Build.VERSION.SDK_INT>=28) {
-   val attrs=window.attributes
-   attrs.layoutInDisplayCutoutMode=if(immersive) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
-   window.attributes=attrs
-  }
- }
+ private fun applyDisplayPreferences() = FaarAppearance.applyDisplayPreferences(this)
+
  private fun buildDeveloperMode() {
   newRoot()
   root.addView(label("开发者中心",25f,primary,true))
