@@ -25,6 +25,27 @@ class McpConnectorStoreTest {
     }
 
     @Test
+    fun toolExecutionIsCancelledIfTheApprovedRemoteTargetChanges() {
+        val schema = org.json.JSONObject().put("type", "object").put("properties", org.json.JSONObject())
+        McpConnectorStore.save(
+            context, "local-tools", "Local tools", "http://localhost:8080/mcp", "",
+            listOf(McpToolDefinition("old_tool", "old", schema))
+        )
+        val functionName = "faar_mcp_local-tools_0"
+        val approved = McpConnectorStore.find(context, functionName)
+            ?: throw AssertionError("Expected the configured MCP tool to be discoverable")
+
+        McpConnectorStore.save(
+            context, "local-tools", "Local tools", "http://localhost:8080/mcp", "",
+            listOf(McpToolDefinition("new_tool", "new", schema))
+        )
+        val result = McpConnectorStore.call(context, functionName, org.json.JSONObject(), approved)
+
+        assertTrue(result.optString("status") == "NOT_STARTED")
+        assertTrue(result.optString("errorCode") == "MCP_CONNECTOR_CHANGED_AFTER_APPROVAL")
+    }
+
+    @Test
     fun editingConnectorDoesNotReenableAnExplicitlyDisabledConnection() {
         McpConnectorStore.save(
             context, "local-tools", "Local tools", "http://localhost:8080/mcp", "", emptyList()
