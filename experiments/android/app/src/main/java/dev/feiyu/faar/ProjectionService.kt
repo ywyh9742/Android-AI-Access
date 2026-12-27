@@ -194,7 +194,16 @@ class ProjectionService:Service() {
    ) ?: throw IllegalStateException("Android did not create the screen-capture virtual display.")
    codec=encoder
    display=virtualDisplay
+   synchronized(codecLock) {
+    if(projectionStopRequested.get() || destroying.get()) {
+     throw IllegalStateException("MediaProjection 在编码器启动期间已结束")
+    }
+    running.set(true)
+    isRunning=true
+   }
   } catch(error:Exception) {
+   running.set(false)
+   isRunning=false
    try { display?.release() } catch(_:Exception) {}
    display=null
    try { encoder.stop() } catch(_:Exception) {}
@@ -203,13 +212,6 @@ class ProjectionService:Service() {
    try { encoder.release() } catch(_:Exception) {}
    codec=null
    throw error
-  }
-  synchronized(codecLock) {
-   if(projectionStopRequested.get() || destroying.get()) {
-    throw IllegalStateException("MediaProjection 在编码器启动期间已结束")
-   }
-   running.set(true)
-   isRunning=true
   }
   Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
  }
