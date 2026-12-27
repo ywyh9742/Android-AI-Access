@@ -1252,11 +1252,6 @@ override fun onBackPressed() {
     private fun itemParams() = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(9) }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-    private data class ConfigCatalogEntry(
-        val title: String, val status: String, val detail: String, val ready: Boolean,
-        val action: () -> Unit
-    )
-
     private data class AuthorizationCatalogEntry(
         val title: String, val status: String, val detail: String, val granted: Boolean,
         val action: () -> Unit
