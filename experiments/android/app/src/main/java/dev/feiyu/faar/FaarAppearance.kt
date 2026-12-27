@@ -299,16 +299,13 @@ object FaarAppearance {
         // Swiss minimal is intentionally solid: its identity comes from spacing,
         // typography and precise interaction states, not decorative color gradients.
         // The other seven materials use stronger, contrast-tested tonal depth.
+        // Restore the restrained 0.2.8 surface treatment: most cards stay solid.
+        // Only glass, nature and clay use a very subtle tonal transition.
         val colors = when (family) {
-            "instrument" -> intArrayOf(fill)
-            "paper" -> intArrayOf(blend(fill, accent, if (dark) 0.13f else 0.085f), blend(fill, Color.WHITE, if (dark) 0.09f else 0.19f), fill)
-            "terminal" -> intArrayOf(blend(fill, accent, if (dark) 0.24f else 0.16f), blend(fill, Color.BLACK, if (dark) 0.19f else 0.06f), fill)
-            "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.16f else 0.34f), blend(fill, accent, if (dark) 0.20f else 0.12f), fill)
-            "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.20f else 0.15f), fill)
-            "retro" -> intArrayOf(blend(fill, accent, if (dark) 0.27f else 0.18f), fill)
-            "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.11f else 0.27f), blend(fill, accent, if (dark) 0.15f else 0.11f), fill)
-            "oled" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.12f else 0.22f), blend(fill, accent, if (dark) 0.16f else 0.10f), fill)
-            else -> intArrayOf(blend(fill, accent, if (dark) 0.16f else 0.10f), fill)
+            "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.10f else 0.30f), blend(fill, accent, if (dark) 0.12f else 0.07f), fill)
+            "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.10f else 0.07f), fill)
+            "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.07f else 0.20f), blend(fill, accent, if (dark) 0.08f else 0.06f))
+            else -> intArrayOf(fill)
         }
         val orientation = when (family) {
             "glass", "clay" -> GradientDrawable.Orientation.TL_BR
