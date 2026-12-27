@@ -17,6 +17,7 @@ This file separates working code from partial integrations and product proposals
 ## 0.0.15 development note (2026-12-28)
 
 #### 0.0.15 global audit follow-ups
+- External Android shares now enter through a minimal exported trampoline; the AI chat Activity itself is private. The trampoline forwards only bounded text/content URIs and drops app-control extras, preventing external callers from forging auto-send/model-selection parameters. A sanitizer regression test was added.
 
 - Repaired the AI-connection page's MCP manager route: it previously passed an unhandled `open_mcp_manager` extra to `MainActivity`. A dedicated internal manager screen is now registered and supports connector add, tools/list discovery, edit, enable/disable and removal. Existing encrypted tokens are reused without being displayed; remote tool execution remains behind per-call chat approval.
 - Added MediaProjection stop-request state checks around encoder activation and video-listener startup so a system stop cannot be silently overwritten by startup state changes.
