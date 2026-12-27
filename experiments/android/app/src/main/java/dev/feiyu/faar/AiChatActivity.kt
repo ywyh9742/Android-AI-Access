@@ -685,6 +685,11 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         send.text = next
         send.rotation = 0f
         send.animate().cancel()
+        if (!FaarAppearance.animationsEnabled()) {
+            send.scaleX = 1f
+            send.scaleY = 1f
+            return
+        }
         send.scaleX = 0.78f
         send.scaleY = 0.78f
         send.animate().scaleX(1f).scaleY(1f)
@@ -695,21 +700,25 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
 
     private fun startSendingFeedback() {
         send.isEnabled = false
-        send.text = "◌"
+        send.text = if (FaarAppearance.animationsEnabled()) "◌" else "…"
         send.rotation = 0f
         sendAnimator?.cancel()
-        sendAnimator = ObjectAnimator.ofFloat(send, View.ROTATION, 0f, 360f).apply {
-            duration = 820L
-            repeatCount = ValueAnimator.INFINITE
-            interpolator = LinearInterpolator()
-            start()
-        }
+        sendAnimator = if (FaarAppearance.animationsEnabled()) {
+            ObjectAnimator.ofFloat(send, View.ROTATION, 0f, 360f).apply {
+                duration = 820L
+                repeatCount = ValueAnimator.INFINITE
+                interpolator = LinearInterpolator()
+                start()
+            }
+        } else null
     }
 
     private fun finishSendingFeedback() {
         sendAnimator?.cancel()
         sendAnimator = null
         send.rotation = 0f
+        send.scaleX = 1f
+        send.scaleY = 1f
         send.isEnabled = true
         updateComposerGlyph()
     }
