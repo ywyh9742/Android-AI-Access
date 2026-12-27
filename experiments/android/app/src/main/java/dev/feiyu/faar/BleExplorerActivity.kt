@@ -415,7 +415,7 @@ class BleExplorerActivity : Activity() {
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
             if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
-            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
+            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(expectedGeneration, characteristic, value, "read")
             runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
