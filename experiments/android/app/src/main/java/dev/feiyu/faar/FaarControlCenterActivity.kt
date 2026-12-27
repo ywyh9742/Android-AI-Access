@@ -29,6 +29,7 @@ import android.widget.Toast
 
 class FaarControlCenterActivity : Activity() {
     @Volatile private var refreshInProgress = false
+    @Volatile private var nativeInitializationError: String? = null
     private var bg = Color.BLACK
     private var surface = Color.rgb(17, 17, 17)
     private var surfaceAlt = Color.rgb(25, 25, 25)
@@ -506,19 +507,33 @@ override fun onBackPressed() {
         if (!runtimeEnabled) return
 
         if (!NativeCapabilityRuntime.isInitialized()) {
-            hint(if (refreshInProgress) "正在读取设备状态…" else "正在准备原生数据…")
+            nativeInitializationError?.let { detail ->
+                hint("设备数据暂不可用：$detail")
+                button("重新读取设备状态", accent) {
+                    nativeInitializationError = null
+                    render()
+                }
+                return
+            }
             if (!refreshInProgress) {
                 refreshInProgress = true
                 try {
                     Thread({
                         try {
-                            NativeCapabilityRuntime.initialize(applicationContext)
-                            NativeCapabilityRuntime.refresh()
+                            val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+                            if (prefs.getBoolean("runtime_master_enabled", false)) {
+                                NativeCapabilityRuntime.initialize(applicationContext)
+                                if (prefs.getBoolean("runtime_master_enabled", false)) {
+                                    NativeCapabilityRuntime.refresh()
+                                }
+                            }
+                            nativeInitializationError = null
                         } catch (error: Exception) {
+                            nativeInitializationError = (error.message ?: error.javaClass.simpleName).take(160)
                             try {
                                 AuditLog.record(
                                     applicationContext, "原生数据", "初始化失败", "FAILED",
-                                    (error.message ?: error.javaClass.simpleName).take(240)
+                                    nativeInitializationError.orEmpty()
                                 )
                             } catch (_: Exception) { }
                         } finally {
@@ -530,8 +545,8 @@ override fun onBackPressed() {
                     }, "FAAR-Native-Data-Init").start()
                 } catch (error: Exception) {
                     refreshInProgress = false
-                    hint("设备状态初始化未能启动，请重新进入页面。")
-                    toast("初始化未能启动：${error.message ?: error.javaClass.simpleName}")
+                    nativeInitializationError = (error.message ?: error.javaClass.simpleName).take(160)
+                    render()
                 }
             }
             return
