@@ -32,7 +32,7 @@ class McpConnectorStoreTest {
             listOf(McpToolDefinition("old_tool", "old", schema))
         )
         val functionName = "faar_mcp_local-tools_0"
-        val approved = McpConnectorStore.find(context, functionName)
+        val approved = McpConnectorStore.findTarget(context, functionName)
             ?: throw AssertionError("Expected the configured MCP tool to be discoverable")
 
         McpConnectorStore.save(
