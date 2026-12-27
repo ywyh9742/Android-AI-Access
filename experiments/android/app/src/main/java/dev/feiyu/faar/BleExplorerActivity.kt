@@ -630,6 +630,11 @@ class BleExplorerActivity : Activity() {
     private fun toast(value: String) = Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
+    override fun onPause() {
+        stopScan()
+        super.onPause()
+    }
+
     override fun onDestroy() {
         stopScan()
         clearGattTimeouts()
