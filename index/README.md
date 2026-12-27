@@ -1,6 +1,6 @@
 # 项目文档总入口
 
-> 仓库内可独立存在的项目说明、规范、配置指南、研发研究和维护导航，统一收纳在本目录。根目录 [README.md](../README.md) 是访客首页；本页是唯一的内部文档入口。
+> 仓库内可独立阅读的项目说明、规范、配置指南、研发研究和维护导航，统一收纳在本目录。根目录 [README.md](../README.md) 是访客首页；本页是内部文档唯一总入口。
 
 ## 项目与规则
 
@@ -18,20 +18,32 @@
 | 配置指南与清单 | [配置说明](configuration/README.md) · [配置总索引](history/docs/CONFIGURATION-INDEX.md) |
 | 架构研究与技术调研 | [研发资料导航](research/README.md) |
 | 版本编号与溯源规范 | [版本编号规范](standards/VERSIONING.md) · [版本溯源规范](standards/TRACEABILITY.md) |
-| 版本归档说明 | [版本归档指南](archives/RELEASES.md) |
-| APK 保险归档说明 | [APK 备份指南](archives/INSURANCE.md) |
+| 版本资料归档说明 | [版本归档指南](archives/RELEASES.md) |
+| APK 备份说明 | [APK 备份指南](archives/INSURANCE.md) |
 | 缺陷、修复与实测导航 | [修复记录导航](maintenance/FIXES.md) |
 
-## 与项目紧密关联、留在原位的资料
+## 与项目内容放在一起的资料
 
-以下文件必须与对应工程、数据或操作目录放在一起，不属于可独立拆分的通用说明：
+- `experiments/android/`：Android 应用工程源码、资源、测试和 Gradle 配置；工程 README、构建指南、协议、结构及 UI 资源说明依赖工程内部路径，因此留在工程目录。
+- `experiments/development-and-testing/androguard-mcp-bridge/`：独立 APK/DEX 与蓝牙抓包分析工具；程序、依赖、测试和工具自身 README 放在一起。
+- `fixes/`：具体版本的问题调查、修复过程和实测证据，按软件版本追溯。
+- `release/`：软件版本总表、manifest 和不可变源码快照；不代表这些版本已经对外发行。
+- `insurance/`：实际 APK 备份、SHA-256 校验文件、第三方许可及历史归档恢复工具资料。
+- 根目录 `WORK-LOG.md`：近期持续工作记录，便于维护时直接追加。
 
-- experiments/android/ 内的工程说明、构建指南、协议和结构文档：依赖工程内相对路径与实际构建环境。
-- experiments/development-and-testing/ 内独立工具的 README：描述该工具自身的安装、运行和测试。
-- release/INDEX.md、release/manifest.json、release/source-code/：版本台账、机器数据和不可变源码快照必须与版本归档保持紧邻。
-- fixes/ 内的版本实测与修复记录：属于具体版本的历史证据。
-- insurance/ 内的第三方许可声明、归档恢复工具说明：与实际归档内容或工具目录绑定。
-- 根目录 WORK-LOG.md：持续工作日志保留在仓库根部，便于每次维护直接追加。
+## 仓库目录职责
+
+仓库根部的七个业务目录各有明确分工：
+
+- `config/`：仓库级构建配置文件。
+- `experiments/`：Android 应用工程和独立开发测试工具。
+- `fixes/`：缺陷调查、修复记录和版本实测证据。
+- `index/`：项目文档、规范和导航。
+- `insurance/`：APK 与校验文件的备份保险区。
+- `release/`：版本台账、manifest 和源码快照。
+- `trash/`：预留的废弃/临时内容区，目前只有占位文件。
+
+另有 `.github/` 平台配置目录和根目录文件，它们不属于上述七个业务目录。目录名称、数量和位置保持不变。
 
 ## 查找与目录
 
@@ -41,13 +53,9 @@
 - [历史工作日志](history/work-logs/WORK-LOG-2026.md)
 - [持续工作日志](../WORK-LOG.md)
 
-## 固定目录
-
-七个业务目录 config/、experiments/、fixes/、index/、insurance/、release/、trash/ 的名称、数量和位置保持不变。本次只将可独立的说明文档物理归入 index/，不移动源码、APK、版本台账、测试记录或历史证据。
-
 ## 使用方式
 
 1. 从本页选择主题。
-2. 在专题目录中继续阅读详细说明。
+2. 在专题目录中阅读详细说明。
 3. 当前状态以对应权威资料为准；工作日志只记录变更经过。
 4. 精确路径以 [完整文件目录](FILE-CATALOG.md) 和仓库实际文件为准。
