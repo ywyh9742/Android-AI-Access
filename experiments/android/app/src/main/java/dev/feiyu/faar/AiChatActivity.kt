@@ -310,6 +310,7 @@ class AiChatActivity : Activity() {
         else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${currentModelLabel()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
+        FaarAppearance.animatePageEntrance(root)
         root.requestApplyInsets()
         if (!interruptedPrompt.isNullOrBlank()) {
             input.setText(interruptedPrompt)
