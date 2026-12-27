@@ -470,6 +470,45 @@ object FaarAppearance {
             .start()
     }
 
+    /** Chat bubbles arrive from their speaker's side with a theme-specific tactile finish. */
+    fun animateMessageArrival(view: View, fromUser: Boolean) {
+        val style = selectedStyle(view.context)
+        val density = view.resources.displayMetrics.density
+        val offset = when (style.family) {
+            "terminal" -> 9f
+            "retro" -> 5f
+            "glass" -> 24f
+            "nature" -> 17f
+            "clay" -> 14f
+            "paper" -> 19f
+            "oled" -> 11f
+            else -> 15f
+        } * density * if (fromUser) 1f else -1f
+        val startScale = when (style.family) {
+            "clay", "nature" -> 0.92f
+            "glass" -> 0.96f
+            "retro" -> 0.94f
+            else -> 0.975f
+        }
+        view.alpha = 0f
+        view.translationX = offset
+        view.scaleX = startScale
+        view.scaleY = startScale
+        val interpolator = when (style.family) {
+            "clay", "nature" -> OvershootInterpolator(1.25f)
+            "terminal", "retro" -> android.view.animation.AccelerateDecelerateInterpolator()
+            else -> DecelerateInterpolator(1.45f)
+        }
+        view.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(if (style.family == "terminal" || style.family == "retro") 185L else 285L)
+            .setInterpolator(interpolator)
+            .start()
+    }
+
     /** Apply theme-specific press motion and a shape-matched foreground ripple. */
     fun applyInteractiveFeedback(
         view: View,
