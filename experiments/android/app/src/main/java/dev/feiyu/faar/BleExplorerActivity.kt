@@ -264,8 +264,7 @@ class BleExplorerActivity : Activity() {
             clearGattTimeouts()
             pendingGattOperation = null
             try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
-            BleSessionController.beginConnection(name, device.address)
-            activeSessionGeneration = BleSessionController.sessionGeneration()
+            activeSessionGeneration = BleSessionController.beginConnection(name, device.address)
             connectingSession = true
             addLine("正在连接 $name…")
             val connectedGatt = device.connectGatt(this, false, createGattCallback(activeSessionGeneration), BluetoothDevice.TRANSPORT_LE)
