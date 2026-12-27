@@ -447,7 +447,6 @@ override fun onBackPressed() {
 
     private fun nativePanel() {
         section("原生数据连接", "查看 FAAR 当前能够读取的设备信息。未连接的能力会显示原因和授权入口。")
-        authorizationCataloguePanel()
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
         if (!runtimeEnabled) {
@@ -691,7 +690,16 @@ override fun onBackPressed() {
         }
         panel.addView(manage, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(9) })
         content.addView(panel, itemParams())
-        hint("此页面只负责 AI 服务连接配置。聊天记录、屏幕采集、设备权限和自动化操作均不属于 AI 接入设置。")
+        val connectors = McpConnectorStore.all(this)
+        val enabledConnectors = connectors.count { it.enabled }
+        card(
+            "MCP 外部工具连接器",
+            if (connectors.isEmpty()) "尚未添加连接器。为 AI 接入远程 HTTPS 或本机 MCP 服务。"
+            else "$enabledConnectors 个已启用 / ${connectors.size} 个已配置。管理工具连接与可用状态。"
+        ) {
+            startActivity(Intent(this, MainActivity::class.java).putExtra("open_mcp_manager", true))
+        }
+        hint("此页面只负责 AI 模型与外部工具连接。聊天记录、屏幕采集、设备权限和自动化授权均在各自工作区管理。")
     }
  
     private fun chatPanel() {
@@ -1437,86 +1445,6 @@ private fun aiChatLobbyPanel() {
         }
     }
 
-private fun configurationCataloguePanel() {
-        val entries = mutableListOf<ConfigCatalogEntry>()
-        val providersReady = configuredModelLabel() != null
-        entries += ConfigCatalogEntry(
-            "AI 模型服务", if (providersReady) "已配置" else "待配置",
-            configuredModelLabel() ?: "添加服务商、API Key 和模型目录；配置状态不代表网络连通性已验证。", providersReady
-        ) { startActivity(Intent(this, MainActivity::class.java).putExtra("open_ai_center", true)) }
-        val connectors = McpConnectorStore.all(this)
-        val enabledConnectors = connectors.count { it.enabled }
-        entries += ConfigCatalogEntry(
-            "MCP 外部工具连接器", if (connectors.isEmpty()) "未配置" else "$enabledConnectors 个已启用",
-            if (connectors.isEmpty()) "尚未添加连接器；可管理远程 HTTPS 或本机 MCP 服务。"
-            else connectors.joinToString("；") { it.name + "：" + (if (it.enabled) "已启用" else "已停用") + " · " + it.toolCount + " 个工具" },
-            enabledConnectors > 0
-        ) { startActivity(Intent(this, MainActivity::class.java).putExtra("open_mcp_manager", true)) }
-        // Chat and multi-model collaboration have dedicated lobby panels.
-        // Keep this catalogue limited to configuration and native capability entries.
-        entries += ConfigCatalogEntry(
-            "AI 操作权限", "独立管理",
-            "管理本机 AI 与配对 Agent 的操作授权；不属于 Android 系统权限。", true
-        ) { page = "ai_permissions"; render() }
-
-        if (NativeCapabilityRuntime.isInitialized()) {
-            val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
-                .getBoolean("runtime_master_enabled", false)
-            val states = runCatching { NativeCapabilityRuntime.bus().snapshot() }.getOrDefault(emptyList())
-            states.forEach { item ->
-                val capability = item.capability
-                val status = if (!runtimeEnabled && capability.availability == CapabilityAvailability.AVAILABLE) {
-                    "运行暂停"
-                } else when (capability.availability) {
-                    CapabilityAvailability.AVAILABLE -> "可用"
-                    CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
-                    CapabilityAvailability.NOT_CONNECTED -> "未连接"
-                    CapabilityAvailability.UNAVAILABLE -> "设备不支持"
-                    CapabilityAvailability.UNKNOWN -> "待检测"
-                }
-                val detail = capability.availabilityReason?.takeIf { it.isNotBlank() } ?: capability.description
-                entries += ConfigCatalogEntry(capability.title, status, detail,
-                    runtimeEnabled && capability.availability == CapabilityAvailability.AVAILABLE) { openCapabilitySetup(item) }
-            }
-        } else {
-            val accessibility = FaarAccessibilityService.isConnected()
-            entries += ConfigCatalogEntry("读取设备状态", if (getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) "待检测" else "运行暂停",
-                "读取电量、温度、内存、存储、网络和屏幕方向。", false) { page = "native"; render() }
-            entries += ConfigCatalogEntry("无障碍手势控制", if (accessibility) "已启用" else "需要授权",
-                "读取可访问的界面结构，并在授权和确认范围内执行手势。", accessibility) {
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            }
-            val screenStatus = when {
-                ProjectionService.frameSnapshotAvailable -> "画面可用"
-                ProjectionService.isRunning -> "等待首帧"
-                !ProjectionService.lastStartupError.isNullOrBlank() -> "启动失败"
-                else -> "未启动"
-            }
-            entries += ConfigCatalogEntry("屏幕采集会话状态", screenStatus,
-                ProjectionService.lastStartupError ?: ProjectionService.frameSnapshotError ?: "需要每次通过 Android 系统授权后启动。", ProjectionService.frameSnapshotAvailable) {
-                openScreenCaptureSetup()
-            }
-            val btGranted = if (Build.VERSION.SDK_INT >= 31) {
-                checkSelfPermission(android.Manifest.permission.BLUETOOTH_SCAN) == android.content.pm.PackageManager.PERMISSION_GRANTED &&
-                    checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            } else checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            entries += ConfigCatalogEntry("蓝牙 BLE 设备与 GATT 数据", if (btGranted) "权限已授予" else "需要附近设备权限",
-                "由用户主动扫描、连接和采集；AI 只能分析已授权的只读快照。", btGranted) {
-                startActivity(Intent(this, BleExplorerActivity::class.java))
-            }
-            entries += ConfigCatalogEntry("读取系统语音状态", "待检测",
-                "读取 Android TextToSpeech 引擎状态，不会自动播放音频。", false) { page = "settings"; render() }
-            entries += ConfigCatalogEntry("启动指定应用", "待检测",
-                "受 AI 操作权限、高权限模式和逐次确认约束。", false) { page = "ai_permissions"; render() }
-            entries += ConfigCatalogEntry("打开系统设置页面", "待检测",
-                "仅开放固定白名单页面，并受 AI 操作权限和逐次确认约束。", false) { page = "ai_permissions"; render() }
-        }
-        section("配置与连接", "大厅与原生数据页共用同一份目录；已配置、已授权和未配置项目都会保留显示。")
-        entries.forEach { entry ->
-            addPanelDataRow(content, entry.title, entry.status, entry.detail, entry.ready, entry.action)
-        }
-    }
-
 private fun authorizationCataloguePanel() {
         val entries = linkedMapOf<String, AuthorizationCatalogEntry>()
         fun add(id: String, entry: AuthorizationCatalogEntry) { entries[id] = entry }
@@ -1598,7 +1526,7 @@ private fun authorizationCataloguePanel() {
     }
 
 private fun permissionsPanel() {
-        section("原生数据 / 可配置项授权", "系统权限的统一入口；与原生数据页中的授权面板共用同一套目录。")
+        section("Android 系统权限", "集中查看系统授权状态。原生能力运行状态与设备数据请前往「原生」页面。")
         authorizationCataloguePanel()
         card("返回设置", "返回设置首页。") { page = "settings"; render() }
     }
@@ -1679,7 +1607,6 @@ private fun runtimeStatusPanel(enabled: Boolean) {
             "命令桥由运行总开关管理，与屏幕采集会话独立。")
         state("AI 接入状态", if (configuredModelLabel() != null) "已配置" else "未连接", configuredModelSummary())
         content.addView(panel, itemParams())
-        configurationCataloguePanel()
     }
 
 private fun button(title: String, color: Int, enabled: Boolean = true, action: () -> Unit) {
