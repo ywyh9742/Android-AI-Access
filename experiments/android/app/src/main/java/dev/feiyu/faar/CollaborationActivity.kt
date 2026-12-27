@@ -74,6 +74,7 @@ class CollaborationActivity : Activity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         applyPalette()
+        FaarAppearance.applyDisplayPreferences(this)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter=dp(FaarAppearance.horizontalGutterDp(this))
         val compactHeight=FaarAppearance.isCompactHeight(this)
@@ -154,6 +155,12 @@ class CollaborationActivity : Activity() {
         FaarAppearance.applyRoundedClipping(root)
         FaarAppearance.applyThemeInteractions(root)
         FaarAppearance.applyTextContrast(root, bg)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyPalette()
+        FaarAppearance.applyDisplayPreferences(this)
     }
 
     private fun startDiscussion() {
