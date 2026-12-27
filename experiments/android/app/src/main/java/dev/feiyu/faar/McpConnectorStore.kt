@@ -173,6 +173,11 @@ object McpConnectorStore {
         val remoteName = approvedTarget.remoteName
         return try {
             McpHttpClient.callTool(config.endpoint, AiProviderStore.get(context, "mcp:${config.id}"), remoteName, arguments)
+        } catch (error: InterruptedException) {
+            Thread.currentThread().interrupt()
+            JSONObject().put("status", "UNKNOWN_OUTCOME")
+                .put("summary", "MCP 请求已取消，但远端是否收到或执行请求无法确认。请先核实远端状态，不要盲目重试。")
+                .put("errorCode", "MCP_OUTCOME_UNKNOWN")
         } catch (error: java.io.IOException) {
             JSONObject().put("status", "UNKNOWN_OUTCOME")
                 .put("summary", "MCP 连接中断，远端可能已经执行该操作。请先检查远端状态，不要盲目重试。")
