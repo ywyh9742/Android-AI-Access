@@ -30,6 +30,7 @@ This file separates working code from partial integrations and product proposals
 - Projection encoder activation and resource cleanup now share one guarded path; master-switch revocation is serialized with device snapshots; BLE connection-handle acceptance is serialized with session invalidation. These lifecycle paths still need runtime and concurrency verification.
 - The multi-AI collaboration workspace now uses the same page entrance, rounded clipping, theme interaction feedback and text-contrast pass as the other primary pages.
 - AI chat and BLE exploration now also receive the shared rounded clipping, theme interaction feedback, page entrance and post-layout text-contrast pass; their task-specific interaction/permission flows remain in place.
+- Custom motion checks Android's animator-enabled state; when system animations are disabled, entrance/press/message/navigation/power-pulse/send-spinner effects are skipped in favor of static feedback.
 - Shared display preferences now apply immersive bars, cutout-safe insets, light/dark system-bar icons and keep-awake state across MainActivity, AI chat, BLE exploration, collaboration and MCP management.
 
 ## 0.0.15 creative interaction source changes
