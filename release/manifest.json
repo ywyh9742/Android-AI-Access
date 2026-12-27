@@ -640,18 +640,18 @@
     {
       "id": "app-version-0.0.14",
       "app_version": "0.0.14",
-      "label": "内部测试版｜运行总开关与主题材质交互修复开发中",
+      "label": "内部测试版｜Build #3 已构建，APK 签名与安装待验证",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "archive_status": "development-in-progress-no-apk-or-source-snapshot",
+      "archive_status": "bitrise-apk-generated-signing-and-device-verification-pending; no-repository-apk-or-source-snapshot",
       "source": {
-        "source_branch": "test/0.0.14-interactive-theme-refresh",
+        "source_branch": "fix/0.0.14-rounded-outline-test",
         "source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
         "version_name_from_source": "0.0.14",
         "version_code_from_source": 9
       },
-      "test_status": "bitrise-build-2-passed-signing-step-skipped; downloaded-apk-install-parse-error; device-acceptance-pending; earlier-buildkite-1828-failure-stage-unverified",
-      "notes": "0.0.14 开发状态。Bitrise Build #2 构建流程通过，但签名步骤跳过；用户下载 APK 后安装提示解析包错误，尚未完成真机安装验收。此前 Buildkite #1828 失败阶段未核实。开发分支源码和 APK 均未完成仓库版本归档。不得将 CI 流程通过等同于 APK 可安装或实机通过。 源码修改目标与代码审查细节见 fixes/0.0.14_TEST_RECORD.md。"
+      "test_status": "bitrise-build-3-workflow-passed; python-bridge-and-instrumentation-compile-step-passed; lint-passed; unit-tests-passed; apk-build-passed; android-sign-step-skipped; apk-signature-pending; device-install-pending",
+      "notes": "Bitrise Build #3 使用 build_apk Workflow，来源 fix/0.0.14-rounded-outline-test。构建流程通过；Artifacts 中生成 app-debug.apk，页面显示包名 dev.feiyu.faar、版本 0.0.14 (9)、大小 64.59 MiB。Android Sign 步骤因 Keystore URL 条件未满足而跳过；该步骤跳过不等于 APK 未签名，也不等于 APK 已签名。实际签名验证、SHA-256、设备安装验证尚未完成。APK 尚未进入本仓库，精确对应源码快照也尚未归档。此前 Bitrise Build #2 下载后安装提示解析包错误的历史记录保留。Build #3: https://app.bitrise.io/build/273edb23-b7d9-40d6-8d47-e731eed02606?tab=artifacts"
     },
     {
       "id": "app-version-0.1.0",
