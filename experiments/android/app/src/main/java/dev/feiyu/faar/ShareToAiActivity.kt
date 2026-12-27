@@ -34,11 +34,12 @@ class ShareToAiActivity : Activity() {
 
 internal object ShareIntentSanitizer {
     fun buildForwardIntent(context: Context, incoming: Intent?): Intent? {
-        val originalAction = incoming?.action ?: return null
+        val source = incoming ?: return null
+        val originalAction = source.action
         if (originalAction != Intent.ACTION_SEND && originalAction != Intent.ACTION_SEND_MULTIPLE) return null
 
         val sharedText = try {
-            incoming.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
+            source.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
                 ?.takeIf { it.length <= FileIntakeReader.MAX_TEXT_CHARS }
         } catch (_: Exception) { null }
         val uris = LinkedHashSet<Uri>()
@@ -46,10 +47,10 @@ internal object ShareIntentSanitizer {
         if (originalAction == Intent.ACTION_SEND_MULTIPLE) {
             val streams = try {
                 if (Build.VERSION.SDK_INT >= 33) {
-                    incoming.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                    source.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
                 } else {
                     @Suppress("DEPRECATION")
-                    incoming.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                    source.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
                 }
             } catch (_: Exception) { null }
             streams.orEmpty().forEach { uri ->
@@ -58,16 +59,16 @@ internal object ShareIntentSanitizer {
         } else {
             val stream = try {
                 if (Build.VERSION.SDK_INT >= 33) {
-                    incoming.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                    source.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                 } else {
                     @Suppress("DEPRECATION")
-                    incoming.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
+                    source.getParcelableExtra<android.os.Parcelable>(Intent.EXTRA_STREAM) as? Uri
                 }
             } catch (_: Exception) { null }
             if (stream?.scheme == "content") uris.add(stream)
         }
 
-        incoming.clipData?.let { clip ->
+        source.clipData?.let { clip ->
             for (index in 0 until minOf(clip.itemCount, FileIntakeReader.MAX_BATCH_FILES + 1)) {
                 val uri = clip.getItemAt(index).uri
                 if (uri?.scheme == "content" && uris.size < FileIntakeReader.MAX_BATCH_FILES + 1) uris.add(uri)
@@ -78,13 +79,13 @@ internal object ShareIntentSanitizer {
         val forwardAction = if (originalAction == Intent.ACTION_SEND_MULTIPLE && uris.isEmpty()) {
             Intent.ACTION_SEND
         } else originalAction
-        val mime = incoming.type?.takeIf { it.length in 1..128 } ?: if (sharedText != null) "text/plain" else "*/*"
+        val mime = source.type?.takeIf { it.length in 1..128 } ?: if (sharedText != null) "text/plain" else "*/*"
 
         return Intent(context, AiChatActivity::class.java).apply {
             action = forwardAction
             type = mime
             if (sharedText != null) putExtra(Intent.EXTRA_TEXT, sharedText)
-            val subject = try { incoming.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()?.take(2000) } catch (_: Exception) { null }
+            val subject = try { source.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()?.take(2000) } catch (_: Exception) { null }
             if (!subject.isNullOrBlank()) putExtra(Intent.EXTRA_SUBJECT, subject)
 
             if (forwardAction == Intent.ACTION_SEND_MULTIPLE && uris.isNotEmpty()) {
@@ -94,7 +95,7 @@ internal object ShareIntentSanitizer {
             }
 
             if (uris.isNotEmpty()) {
-                val description = incoming.clipData?.description
+                val description = source.clipData?.description
                     ?: ClipDescription("FAAR shared content", arrayOf(mime))
                 val iterator = uris.iterator()
                 val safeClip = ClipData(description, ClipData.Item(iterator.next()))
