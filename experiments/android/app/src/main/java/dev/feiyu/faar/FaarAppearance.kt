@@ -518,7 +518,7 @@ object FaarAppearance {
     ) {
         val style = selectedStyle(view.context)
         val spec = interactionSpec(style)
-        animatePress = animatePress && animationsEnabled()
+        val shouldAnimatePress = animatePress && animationsEnabled()
         val density = view.resources.displayMetrics.density
         if (Build.VERSION.SDK_INT >= 21) {
             if (view.background is GradientDrawable) {
@@ -530,7 +530,7 @@ object FaarAppearance {
             }
             // Never replace a component's own animator: it may encode selection,
             // loading, elevation or platform-specific state transitions.
-            if (animatePress && view.stateListAnimator == null) {
+            if (shouldAnimatePress && view.stateListAnimator == null) {
                 // Animate relative to the view's authored state. Disabled buttons often
                 // use alpha < 1; resetting to hard-coded 1f would silently re-enable them
                 // visually when StateListAnimator enters its default state.
