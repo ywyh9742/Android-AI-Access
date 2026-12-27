@@ -38,6 +38,7 @@ class AiChatActivity : Activity() {
     private val worker = Executors.newSingleThreadExecutor()
     private val sending = AtomicBoolean(false)
     @Volatile private var activeConnection: HttpURLConnection? = null
+    @Volatile private var activeMcpThread: Thread? = null
     private val providerHttpClient = AiProviderHttpClient(
         isCancelled = { isFinishing || isDestroyed },
         onConnectionChanged = { activeConnection = it }
@@ -1160,7 +1161,13 @@ private fun applyThinkingStrength(
             try { AuditLog.record(this, external.connector.name, call.name, "DENIED", "用户拒绝外部工具调用") } catch (_: Exception) { }
             return JSONObject().put("status", "NOT_STARTED").put("summary", "用户拒绝了本次外部工具调用。").put("errorCode", "USER_DENIED")
         }
-        val result = McpConnectorStore.call(this, call.name, call.arguments, external)
+        val mcpThread = Thread.currentThread()
+        activeMcpThread = mcpThread
+        val result = try {
+            McpConnectorStore.call(this, call.name, call.arguments, external)
+        } finally {
+            if (activeMcpThread === mcpThread) activeMcpThread = null
+        }
         try { AuditLog.record(this, external.connector.name, call.name, result.optString("status", "UNKNOWN"), "外部 MCP 工具调用") } catch (_: Exception) { }
         return result
     }
@@ -1423,7 +1430,7 @@ private fun styledSpinnerAdapter(values: List<String>): ArrayAdapter<String> =
         activeConnection = null
         sendAnimator?.cancel()
         sendAnimator = null
-        try { McpHttpClient.cancelActiveRequests() } catch (_: RuntimeException) { }
+        try { activeMcpThread?.let { McpHttpClient.cancelRequestFor(it) } } catch (_: RuntimeException) { }
         try { worker.shutdownNow() } catch (_: RuntimeException) { }
         super.onDestroy()
     }
