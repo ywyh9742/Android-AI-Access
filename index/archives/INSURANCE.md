@@ -22,7 +22,7 @@
 在仓库根目录执行：
 
 ```sh
-sha256sum -c ../../insurance/Android-AI-Access-<版本>-test.sha256
+sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 ```
 
 校验失败时不要安装或覆盖备份。每个版本的实际状态、SHA-256 和来源以 [版本总表](../../release/INDEX.md) 及 [manifest](../../release/manifest.json) 为准。
