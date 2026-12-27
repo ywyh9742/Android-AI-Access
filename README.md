@@ -21,14 +21,3 @@
   <br>
   <sub>微信扫码，自愿支持</sub>
 </p>
-
----
-
-## 项目资料入口
-
-- [项目工作规范与总入口](index/WORKING-GUIDE.md)
-- [按任务快速查找](index/QUICK-FIND.md)
-- [版本总表与 APK 归档](release/INDEX.md)
-- [源码快照导航](release/README.md)
-- [缺陷、修复与实测记录](fixes/README.md)
-- [仓库工作日志](WORK-LOG.md)
