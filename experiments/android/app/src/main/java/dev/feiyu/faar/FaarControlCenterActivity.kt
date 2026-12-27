@@ -319,6 +319,7 @@ override fun onBackPressed() {
             Triple("chat", "☰", "聊天"),
             Triple("settings", "⚙", "设置")
         )
+        var selectedNavGlyph: View? = null
         tabs.forEach { (key, glyph, title) ->
             val selected = page == key || (key == "settings" && page in setOf("permissions", "ai_permissions"))
             val item = LinearLayout(this).apply {
@@ -333,7 +334,9 @@ override fun onBackPressed() {
                 isFocusable = true
                 setOnClickListener { page = key; render() }
             }
-            item.addView(label(glyph, 19f, if (selected) accent else muted, true).apply { gravity = Gravity.CENTER })
+            val glyphView = label(glyph, 19f, if (selected) accent else muted, true).apply { gravity = Gravity.CENTER }
+            item.addView(glyphView)
+            if (selected) selectedNavGlyph = glyphView
             item.addView(label(title, 10.5f, if (selected) white else muted, selected).apply { gravity = Gravity.CENTER })
             item.addView(View(this).apply {
                 setBackgroundColor(if (selected) accent else Color.TRANSPARENT)
@@ -359,6 +362,8 @@ override fun onBackPressed() {
             "ai_permissions" -> aiPermissionsPanel()
             else -> lobbyPanel()
         }
+        FaarAppearance.animatePageEntrance(content)
+        selectedNavGlyph?.let(FaarAppearance::animateNavigationSelection)
         FaarAppearance.applyRoundedClipping(shell)
         FaarAppearance.applyThemeInteractions(shell)
         // Each render (including async refresh renders) gets one bounded contrast
