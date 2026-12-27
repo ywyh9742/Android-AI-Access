@@ -68,6 +68,7 @@ class AiChatActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyPalette()
+        FaarAppearance.applyDisplayPreferences(this)
         activeConversationId = ChatHistoryStore.activeConversationId(this)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
@@ -374,6 +375,7 @@ class AiChatActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        FaarAppearance.applyDisplayPreferences(this)
         expireStagedFileIfNeeded()
         if (::providerSelect.isInitialized) refreshProviders()
     }
