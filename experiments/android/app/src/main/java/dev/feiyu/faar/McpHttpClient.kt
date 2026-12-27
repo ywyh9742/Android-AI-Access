@@ -22,6 +22,13 @@ object McpHttpClient {
     private const val MAX_TOOLS = 50
     private const val MAX_SCHEMA_CHARS = 16 * 1024
     private val requestIds = AtomicInteger(1)
+    private val activeConnections = java.util.concurrent.ConcurrentHashMap.newKeySet<HttpURLConnection>()
+
+    fun cancelActiveRequests() {
+        activeConnections.toList().forEach { connection ->
+            try { connection.disconnect() } catch (_: Exception) { }
+        }
+    }
 
     fun validateEndpoint(value: String): URL {
         require(value.length <= 2048) { "MCP 地址超过 2048 个字符。" }
@@ -140,7 +147,9 @@ object McpHttpClient {
 
     private fun post(endpoint: URL, token: String, method: String, name: String?, body: JSONObject): String {
         val connection = endpoint.openConnection() as HttpURLConnection
+        activeConnections.add(connection)
         try {
+            checkRequestNotInterrupted()
             connection.requestMethod = "POST"
             connection.connectTimeout = 8_000
             connection.readTimeout = if (method == "tools/call") 150_000 else 8_000
@@ -159,6 +168,7 @@ object McpHttpClient {
                 val output = java.io.ByteArrayOutputStream()
                 val buffer = ByteArray(4096)
                 while (true) {
+                    checkRequestNotInterrupted()
                     val count = input.read(buffer)
                     if (count < 0) break
                     require(output.size() + count <= MAX_BODY_BYTES) { "MCP 响应超过 512 KiB。" }
@@ -171,7 +181,14 @@ object McpHttpClient {
             }
             return raw
         } finally {
+            activeConnections.remove(connection)
             connection.disconnect()
+        }
+    }
+
+    private fun checkRequestNotInterrupted() {
+        if (Thread.currentThread().isInterrupted) {
+            throw InterruptedException("MCP request cancelled")
         }
     }
 
