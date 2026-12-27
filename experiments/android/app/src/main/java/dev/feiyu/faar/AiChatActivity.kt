@@ -1423,6 +1423,7 @@ private fun styledSpinnerAdapter(values: List<String>): ArrayAdapter<String> =
         activeConnection = null
         sendAnimator?.cancel()
         sendAnimator = null
+        try { McpHttpClient.cancelActiveRequests() } catch (_: RuntimeException) { }
         try { worker.shutdownNow() } catch (_: RuntimeException) { }
         super.onDestroy()
     }
