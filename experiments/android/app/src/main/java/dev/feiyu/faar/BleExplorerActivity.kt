@@ -44,6 +44,7 @@ class BleExplorerActivity : Activity() {
     private var operationTimeout: Runnable? = null
     @Volatile private var pendingGattOperation: String? = null
     @Volatile private var activeSessionGeneration: Long = -1L
+    private val sessionLock = Any()
     @Volatile private var connectingSession = false
     private val devices = LinkedHashMap<String, BluetoothDevice>()
     private val rows = mutableListOf<String>()
@@ -267,15 +268,33 @@ class BleExplorerActivity : Activity() {
             activeSessionGeneration = BleSessionController.beginConnection(name, device.address)
             connectingSession = true
             addLine("正在连接 $name…")
-            val connectedGatt = device.connectGatt(this, false, createGattCallback(activeSessionGeneration), BluetoothDevice.TRANSPORT_LE)
-            connectingSession = false
+            val expectedGeneration = activeSessionGeneration
+            val connectedGatt = device.connectGatt(this, false, createGattCallback(expectedGeneration), BluetoothDevice.TRANSPORT_LE)
             if (connectedGatt == null) {
-                invalidateGattSession(activeSessionGeneration)
+                connectingSession = false
+                invalidateGattSession(expectedGeneration)
                 addLine("Android 未能创建 GATT 连接，请重试。")
                 return
             }
-            gatt = connectedGatt
-            armConnectionTimeout(connectedGatt)
+            val accepted = synchronized(sessionLock) {
+                if (expectedGeneration != activeSessionGeneration ||
+                    expectedGeneration != BleSessionController.sessionGeneration()) {
+                    false
+                } else {
+                    gatt = connectedGatt
+                    connectingSession = false
+                    true
+                }
+            }
+            if (!accepted) {
+                connectingSession = false
+                try { connectedGatt.disconnect(); connectedGatt.close() } catch (_: Exception) { }
+                return
+            }
+            // A fast connection callback may already have started service discovery.
+            // In that case its discovery timeout owns the session; do not arm a stale
+            // connection timeout after the callback has advanced the state.
+            if (!BleSessionController.connected) armConnectionTimeout(connectedGatt)
         } catch (e: Exception) {
             val failedGeneration = activeSessionGeneration
             connectingSession = false
@@ -291,11 +310,16 @@ class BleExplorerActivity : Activity() {
             expectedGeneration == BleSessionController.sessionGeneration() && (candidate === gatt || (connectingSession && gatt == null))
 
     private fun invalidateGattSession(expectedGeneration: Long) {
-        if (expectedGeneration != activeSessionGeneration) return
-        gatt = null
-        connectingSession = false
-        activeSessionGeneration = -1L
-        BleSessionController.endSession(expectedGeneration)
+        val invalidated = synchronized(sessionLock) {
+            if (expectedGeneration != activeSessionGeneration) false
+            else {
+                gatt = null
+                connectingSession = false
+                activeSessionGeneration = -1L
+                true
+            }
+        }
+        if (invalidated) BleSessionController.endSession(expectedGeneration)
     }
 
     private fun createGattCallback(expectedGeneration: Long) = object : BluetoothGattCallback() {
