@@ -25,6 +25,7 @@ This file separates working code from partial integrations and product proposals
 - These are source-only changes. Compilation, unit tests, Lint, instrumentation, UI rendering and physical-device checks are still pending. No CI/APK readiness is claimed.
 - BLE GATT callbacks now publish connection state, services and observations only when their captured session generation is still current; a new `BleSessionControllerGenerationTest` covers stale callback rejection. MCP manager also follows shared immersive, cutout and keep-awake display preferences.
 - MCP connector edits preserve the existing enabled/disabled state; a new `McpConnectorStoreTest` guards against an edit silently re-enabling a connection. Tests remain unexecuted.
+- Projection encoder activation and resource cleanup now share one guarded path; master-switch revocation is serialized with device snapshots; BLE connection-handle acceptance is serialized with session invalidation. These lifecycle paths still need runtime and concurrency verification.
 
 ## 0.0.15 creative interaction source changes
 
