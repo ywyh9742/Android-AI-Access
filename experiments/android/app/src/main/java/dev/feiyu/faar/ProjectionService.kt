@@ -53,6 +53,7 @@ class ProjectionService:Service() {
  private val running=AtomicBoolean(false)
  private val startupInProgress=AtomicBoolean(false)
  private val destroying=AtomicBoolean(false)
+ private val projectionStopRequested=AtomicBoolean(false)
  private val codecLock=Any()
  private fun recordStopReason(reason:String,result:String="STOPPED",detail:String="") {
   lastStopReason=reason
@@ -104,6 +105,7 @@ class ProjectionService:Service() {
    frameSnapshotError=null
    lastStopReason=null
    destroying.set(false)
+   projectionStopRequested.set(false)
    getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
     .remove("projection_last_stop_reason").remove("projection_last_error").remove("projection_last_stop_at").apply()
    val notification=Notification.Builder(this,CHANNEL)
@@ -127,19 +129,26 @@ class ProjectionService:Service() {
    projection=activeProjection
    activeProjection.registerCallback(object:MediaProjection.Callback() {
     override fun onStop() {
-     if(destroying.get()) return
-     running.set(false)
-     isRunning=false
-     frameSnapshotAvailable=false
+     synchronized(codecLock) {
+      if(destroying.get()) return
+      projectionStopRequested.set(true)
+      running.set(false)
+      isRunning=false
+      frameSnapshotAvailable=false
+     }
      recordStopReason("Android 已结束屏幕共享会话","STOPPED_BY_SYSTEM",
       "可能是用户撤销授权、系统策略结束或屏幕共享被系统停止；需结合设备日志进一步区分。")
      stopSelf()
     }
    },Handler(Looper.getMainLooper()))
    startEncoder()
-   if(!running.get() || !isRunning) throw IllegalStateException("视频编码器未能进入运行状态")
+   if(projectionStopRequested.get() || !running.get() || !isRunning) {
+    throw IllegalStateException("Android 在视频启动期间结束了屏幕共享会话")
+   }
    startVideoServer()
-   if(!running.get()) throw IllegalStateException("屏幕视频服务未能保持运行")
+   if(projectionStopRequested.get() || !running.get()) {
+    throw IllegalStateException("屏幕共享会话在视频服务启动期间结束")
+   }
    try { AuditLog.record(this,"屏幕采集会话","启动成功","STARTED","MediaProjection、H.264 编码器和视频服务已启动") } catch(_:Exception) {}
   } catch(error:Exception) {
    val detail=error.message ?: error.javaClass.simpleName
@@ -147,7 +156,9 @@ class ProjectionService:Service() {
    isRunning=false
    frameSnapshotAvailable=false
    running.set(false)
-   recordStopReason("屏幕采集启动失败","FAILED",detail)
+   if (!projectionStopRequested.get()) {
+    recordStopReason("屏幕采集启动失败","FAILED",detail)
+   }
    try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
    stopSelf(startId)
   } finally {
@@ -193,11 +204,19 @@ class ProjectionService:Service() {
    codec=null
    throw error
   }
-  running.set(true)
-  isRunning=true
+  synchronized(codecLock) {
+   if(projectionStopRequested.get() || destroying.get()) {
+    throw IllegalStateException("MediaProjection 在编码器启动期间已结束")
+   }
+   running.set(true)
+   isRunning=true
+  }
   Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
  }
  private fun startVideoServer() {
+  if(projectionStopRequested.get() || destroying.get()) {
+   throw IllegalStateException("MediaProjection 会话已结束，不能启动视频监听")
+  }
   val listener=ServerSocket()
   listener.reuseAddress=true
   listener.bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"),PORT))
@@ -336,6 +355,7 @@ class ProjectionService:Service() {
  }
  override fun onDestroy() {
   destroying.set(true)
+  projectionStopRequested.set(true)
   if(lastStopReason==null && (isRunning || projection!=null)) {
    recordStopReason("屏幕采集服务已结束","STOPPED","采集服务生命周期结束；若非用户主动停止，请结合系统日志排查。")
   }
