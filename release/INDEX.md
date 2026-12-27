@@ -43,3 +43,7 @@
 - APK 备份不等于公开发行；目前没有已确认的外部发行版。
 - `0.1.0`、`0.2.0` 是占位编号，不得伪造归档内容。
 - 版本来源和机器可读状态以 [manifest.json](manifest.json) 为准；源码目录以 [源码快照导航](source-code/README.md) 为准；具体反馈以对应 `fixes/*_TEST_RECORD.md` 为准。
+
+### 0.0.14 归档状态（2026-12-27）
+
+测试 APK 与 SHA-256 sidecar 已保存至 `insurance/`。来源为 Bitrise Build #6。源码快照尚待精确匹配，实机安装结果待确认。

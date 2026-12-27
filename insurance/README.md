@@ -26,3 +26,14 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 ```
 
 校验失败时不要安装或覆盖备份。每个版本的实际状态、SHA-256 和来源以 [版本总表](../release/INDEX.md) 及 [manifest](../release/manifest.json) 为准。
+
+## 0.0.14 测试版
+
+- APK：`Android-AI-Access-0.0.14-test.apk`
+- 大小：67,724,924 bytes
+- SHA-256：`4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417`
+- 来源：Bitrise Build #6
+- 包名：`dev.feiyu.faar`
+- versionCode：9
+- 源码快照：尚待精确匹配。
+- 用途：备份与还原，不代表公开发行。
