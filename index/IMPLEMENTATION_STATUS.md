@@ -18,6 +18,7 @@ This file separates working code from partial integrations and product proposals
 
 - The user-authorized development branch `test/0.0.15-core-ui-recovery` is based on `main` commit `e0721278579962e895a9eb07a008d2f69fddc22c`.
 - First-pass code changes separate MediaProjection teardown from command-bridge ownership, persist projection stop diagnostics, distinguish Android's enabled accessibility component from a live service binding, and improve the status/UI paths.
+- A deleted-panel regression sweep found and removed the unlaunched legacy `FaarHomeActivity`, which still contained the old AI voice preview/stop controls and duplicate permission center. Its manifest registration is removed; the active launcher remains `FaarControlCenterActivity`, with screen capture in `MainActivity`.
 - A second panel-boundary pass removes duplicated system-permission content from the native data page, moves MCP connection management to AI connection, removes the mixed configuration catalogue from the lobby, and narrows the screen-session page to capture/preview/pairing. The screen-stop label now accurately states that it stops projection only.
 - The first- and second-pass UI changes are source-level only, not visually or interactively verified. Unit tests and Lint have not run; no emulator or physical-device test has run. Do not infer usability or CI readiness from this note.
 - Version identity is `0.0.15` / versionCode `10`; no APK or immutable source snapshot exists yet.
