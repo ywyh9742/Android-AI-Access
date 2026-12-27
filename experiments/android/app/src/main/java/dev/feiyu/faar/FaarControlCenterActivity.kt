@@ -416,7 +416,7 @@ override fun onBackPressed() {
         }
         powerIndicator.addView(powerHalo, FrameLayout.LayoutParams(dp(26), dp(26), Gravity.CENTER))
         powerIndicator.addView(powerCore, FrameLayout.LayoutParams(dp(9), dp(9), Gravity.CENTER))
-        if (enabled) {
+        if (enabled && FaarAppearance.animationsEnabled()) {
             val pulse = ObjectAnimator.ofPropertyValuesHolder(
                 powerHalo,
                 PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.48f),
