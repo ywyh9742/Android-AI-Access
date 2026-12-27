@@ -322,6 +322,9 @@ class AiChatActivity : Activity() {
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
         FaarAppearance.animatePageEntrance(root)
+        FaarAppearance.applyRoundedClipping(root)
+        FaarAppearance.applyThemeInteractions(root)
+        FaarAppearance.applyTextContrastWhenLaidOut(this, bg)
         root.requestApplyInsets()
         if (!interruptedPrompt.isNullOrBlank()) {
             input.setText(interruptedPrompt)
