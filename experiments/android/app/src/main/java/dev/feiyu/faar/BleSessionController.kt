@@ -18,17 +18,16 @@ object BleSessionController {
     fun sessionGeneration(): Long = generation
 
     @Synchronized
-    fun beginConnection(name: String, address: String) {
+    fun beginConnection(name: String, address: String): Long {
         deviceName = name
         deviceAddress = address
         generation++
         servicesJson = "[]"
         observationsJson = "[]"
         connected = false
+        return generation
     }
 
-    @Synchronized
-    fun updateConnectionState(value: Boolean) { connected = value }
 
     /** Generation-checked callback update; stale GATT callbacks cannot revive a closed session. */
     @Synchronized
@@ -79,14 +78,6 @@ object BleSessionController {
         observationsJson = "[]"
         connected = false
         generation++
-    }
-
-    @Synchronized
-    fun setServices(name: String, address: String, services: String) {
-        deviceName = name
-        deviceAddress = address
-        servicesJson = services
-        connected = true
     }
 
     // Keep the raw Bluetooth address local; only user-collected protocol data
