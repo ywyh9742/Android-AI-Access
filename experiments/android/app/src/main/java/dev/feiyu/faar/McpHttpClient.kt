@@ -85,10 +85,24 @@ object McpHttpClient {
         }.take(12_000)
         val structured = result.optJSONObject("structuredContent") ?: JSONObject()
         val unknownOutcome = structured.optString("status") == "UNKNOWN_OUTCOME"
+        val inputRequired = result.optString("resultType") == "input_required"
+        val status = when {
+            unknownOutcome -> "UNKNOWN_OUTCOME"
+            inputRequired -> "INPUT_REQUIRED"
+            result.optBoolean("isError") -> "FAILED"
+            else -> "COMPLETED"
+        }
         return JSONObject()
-            .put("status", if (unknownOutcome) "UNKNOWN_OUTCOME" else if (result.optBoolean("isError")) "FAILED" else "COMPLETED")
-            .put("summary", text.ifBlank { "MCP 工具已返回结果。" })
+            .put("status", status)
+            .put("summary", when {
+                unknownOutcome -> text.ifBlank { "MCP 工具执行结果未知，请先核实远端状态。" }
+                inputRequired -> "MCP 服务要求补充用户输入或确认；当前客户端尚未实现多轮输入请求，不能将本次调用标记为完成，也不会自动重试。"
+                else -> text.ifBlank { "MCP 工具已返回结果。" }
+            })
             .put("isError", result.optBoolean("isError"))
+            .put("inputRequired", inputRequired)
+            .put("inputRequests", if (inputRequired) result.optJSONObject("inputRequests") ?: JSONObject() else JSONObject())
+            .put("requestState", if (inputRequired) result.optString("requestState").take(4096) else "")
             .put("structuredContent", structured)
     }
 
