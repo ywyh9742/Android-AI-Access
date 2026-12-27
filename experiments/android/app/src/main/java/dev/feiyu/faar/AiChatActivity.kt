@@ -1358,6 +1358,9 @@ private fun applyThinkingStrength(
             (resources.displayMetrics.widthPixels * 0.84f).toInt().coerceAtMost(dp(560)), -2
         ))
         messagesView.addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(5) })
+        row.post {
+            if (row.isAttachedToWindow) FaarAppearance.animateMessageArrival(row, isUser)
+        }
         messageScroll.post { messageScroll.fullScroll(View.FOCUS_DOWN) }
         return row
     }
