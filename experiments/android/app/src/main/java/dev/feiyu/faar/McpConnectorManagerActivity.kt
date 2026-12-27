@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
+import android.widget.FrameLayout
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -55,7 +56,11 @@ class McpConnectorManagerActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(gutter, dp(18), gutter, dp(28))
         }
-        scroll.addView(root)
+        val maxWidth = FaarAppearance.contentMaxWidthDp(this)
+        val contentWidth = if (maxWidth == Int.MAX_VALUE) -1 else dp(maxWidth)
+        scroll.addView(root, FrameLayout.LayoutParams(contentWidth, -2).apply {
+            if (contentWidth > 0) gravity = Gravity.CENTER_HORIZONTAL
+        })
         setContentView(scroll)
 
         val header = LinearLayout(this).apply {
@@ -131,6 +136,7 @@ class McpConnectorManagerActivity : Activity() {
             }
         }
         root.addView(button("返回", surfaceColor) { finish() }, itemParams())
+        FaarAppearance.animatePageEntrance(root)
         FaarAppearance.applyRoundedClipping(root)
         FaarAppearance.applyThemeInteractions(root)
         FaarAppearance.applyTextContrast(root, backgroundColor)
