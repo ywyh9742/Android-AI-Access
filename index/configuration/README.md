@@ -12,6 +12,6 @@
 ## 维护边界
 
 - Android 应用工程统一位于 [experiments/android](../../experiments/android/)。
-- 本目录只保存仓库级配置，不存放 Android App 完整工程或应用源码。
+- config/ 只保存仓库级配置，不存放 Android App 完整工程或应用源码。
 - 修改配置后，检查调用路径、凭据引用、测试和构件归档逻辑。
 - 变更后同步[完整文件目录](../FILE-CATALOG.md)与[持续工作日志](../../WORK-LOG.md)。
