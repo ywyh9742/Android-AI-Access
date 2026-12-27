@@ -14,6 +14,8 @@ import android.graphics.drawable.ColorDrawable
 import android.view.ViewGroup
 import android.os.Build
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 
 data class FaarStyle(val id: String, val title: String, val family: String, val accent: Int, val radiusDp: Int)
 data class FaarPalette(
@@ -380,6 +382,88 @@ object FaarAppearance {
     }
 
     private fun radiusDpFallback(style: FaarStyle): Int = style.radiusDp
+
+    /**
+     * A page is revealed as a sequence of tactile surfaces, not a static screen swap.
+     * Each visual family gets its own motion signature; the content and layout stay native.
+     */
+    fun animatePageEntrance(root: ViewGroup) {
+        val style = selectedStyle(root.context)
+        val density = root.resources.displayMetrics.density
+        val children = (0 until root.childCount).map { root.getChildAt(it) }
+        children.forEachIndexed { index, child ->
+            if (child.visibility != View.VISIBLE) return@forEachIndexed
+            val distance = when (style.family) {
+                "terminal" -> 3f
+                "retro" -> 0f
+                "glass" -> 13f
+                "nature" -> 9f
+                "clay" -> 5f
+                "paper" -> 11f
+                "oled" -> 4f
+                else -> 7f
+            } * density
+            val startScaleX = when (style.family) {
+                "clay" -> 0.94f
+                "retro" -> 0.97f
+                "glass" -> 0.965f
+                else -> 0.985f
+            }
+            val startScaleY = when (style.family) {
+                "clay" -> 1.035f
+                "retro" -> 0.97f
+                else -> startScaleX
+            }
+            child.alpha = 0f
+            child.translationY = distance
+            child.scaleX = startScaleX
+            child.scaleY = startScaleY
+            if (style.family == "terminal") child.translationX = -2f * density
+            val duration = when (style.family) {
+                "terminal", "retro" -> 170L
+                "paper" -> 290L
+                "glass", "nature", "clay" -> 330L
+                "oled" -> 220L
+                else -> 245L
+            }
+            val interpolator = when (style.family) {
+                "nature", "clay" -> OvershootInterpolator(1.15f)
+                "glass" -> android.view.animation.DecelerateInterpolator(1.8f)
+                "terminal", "retro" -> android.view.animation.AccelerateDecelerateInterpolator()
+                else -> DecelerateInterpolator(1.35f)
+            }
+            child.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .translationX(0f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(index.coerceAtMost(6) * 38L)
+                .setDuration(duration)
+                .setInterpolator(interpolator)
+                .start()
+        }
+    }
+
+    /** Give the active navigation glyph a small, unmistakable arrival gesture. */
+    fun animateNavigationSelection(view: View) {
+        val style = selectedStyle(view.context)
+        view.animate().cancel()
+        view.scaleX = if (style.family == "retro") 0.72f else 0.78f
+        view.scaleY = if (style.family == "clay") 1.18f else 0.78f
+        view.rotation = if (style.family == "retro") -7f else 0f
+        view.alpha = 0.72f
+        view.animate()
+            .scaleX(1f).scaleY(1f).rotation(0f).alpha(1f)
+            .setStartDelay(35L)
+            .setDuration(if (style.family == "terminal" || style.family == "retro") 180L else 310L)
+            .setInterpolator(if (style.family == "nature" || style.family == "clay") {
+                OvershootInterpolator(1.65f)
+            } else {
+                DecelerateInterpolator(1.6f)
+            })
+            .start()
+    }
 
     /** Apply theme-specific press motion and a shape-matched foreground ripple. */
     fun applyInteractiveFeedback(
