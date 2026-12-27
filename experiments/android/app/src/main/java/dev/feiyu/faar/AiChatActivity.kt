@@ -797,8 +797,8 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                     fileEgressApproved = false
                 }
                 attachButton.isEnabled = true
-                finishSendingFeedback()
                 sending.set(false)
+                finishSendingFeedback()
             }
         }
     }
