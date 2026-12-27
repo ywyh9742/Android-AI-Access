@@ -159,9 +159,13 @@ class McpConnectorManagerActivity : Activity() {
         form.addView(label("保存前会向服务发送 tools/list 请求，只获取工具名称、说明和参数结构；不会执行工具。", 11f, mutedColor)
             .apply { setPadding(0, dp(8), 0, 0) })
 
+        val formScroll = ScrollView(this).apply {
+            isFillViewport = true
+            addView(form)
+        }
         val dialog = AlertDialog.Builder(FaarAppearance.dialogContext(this))
             .setTitle(if (existing == null) "添加 MCP 连接器" else "编辑 MCP 连接器")
-            .setView(form)
+            .setView(formScroll)
             .setNegativeButton("取消", null)
             .setPositiveButton("检测并保存", null)
             .create()
