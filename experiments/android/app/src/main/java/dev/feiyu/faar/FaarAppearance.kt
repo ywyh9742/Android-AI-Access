@@ -4,6 +4,7 @@ import android.app.Activity
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.StateListAnimator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
@@ -384,6 +385,7 @@ object FaarAppearance {
      * Each visual family gets its own motion signature; the content and layout stay native.
      */
     fun animatePageEntrance(root: ViewGroup) {
+        if (!animationsEnabled()) return
         val style = selectedStyle(root.context)
         val density = root.resources.displayMetrics.density
         val children = (0 until root.childCount).map { root.getChildAt(it) }
@@ -448,6 +450,7 @@ object FaarAppearance {
 
     /** Give the active navigation glyph a small, unmistakable arrival gesture. */
     fun animateNavigationSelection(view: View) {
+        if (!animationsEnabled()) return
         val style = selectedStyle(view.context)
         view.animate().cancel()
         view.scaleX = if (style.family == "retro") 0.72f else 0.78f
@@ -468,6 +471,7 @@ object FaarAppearance {
 
     /** Chat bubbles arrive from their speaker's side with a theme-specific tactile finish. */
     fun animateMessageArrival(view: View, fromUser: Boolean) {
+        if (!animationsEnabled()) return
         val style = selectedStyle(view.context)
         val density = view.resources.displayMetrics.density
         val offset = when (style.family) {
@@ -514,6 +518,7 @@ object FaarAppearance {
     ) {
         val style = selectedStyle(view.context)
         val spec = interactionSpec(style)
+        animatePress = animatePress && animationsEnabled()
         val density = view.resources.displayMetrics.density
         if (Build.VERSION.SDK_INT >= 21) {
             if (view.background is GradientDrawable) {
@@ -600,7 +605,7 @@ object FaarAppearance {
             val isNativeInput = view is android.widget.CompoundButton ||
                 view is android.widget.EditText ||
                 view is android.widget.AbsSeekBar
-            val missingMotion = Build.VERSION.SDK_INT >= 21 && view.stateListAnimator == null
+            val missingMotion = animationsEnabled() && Build.VERSION.SDK_INT >= 21 && view.stateListAnimator == null
             val missingRipple = Build.VERSION.SDK_INT >= 23 && view.foreground == null
             if (view.isClickable && !isNativeInput && (missingMotion || missingRipple)) {
                 // A clickable card may contain its own buttons. Keep the card's ripple,
@@ -816,6 +821,8 @@ object FaarAppearance {
             activity.window.isStatusBarContrastEnforced = false
         }
     }
+
+    fun animationsEnabled(): Boolean = ValueAnimator.areAnimatorsEnabled()
 
     /** Apply the shared immersive/keep-awake preferences to every in-app workspace. */
     fun applyDisplayPreferences(activity: Activity) {
