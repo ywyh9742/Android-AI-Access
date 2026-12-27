@@ -819,7 +819,7 @@ object FaarAppearance {
 
     /** Apply the shared immersive/keep-awake preferences to every in-app workspace. */
     fun applyDisplayPreferences(activity: Activity) {
-        val prefs = activity.getSharedPreferences("faar_settings", Activity.MODE_PRIVATE)
+        val prefs = activity.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
         if (prefs.getBoolean("keep_screen_awake", false)) {
             activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         } else {
