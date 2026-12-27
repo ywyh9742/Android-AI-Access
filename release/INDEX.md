@@ -26,7 +26,7 @@
 | **0.0.11** | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [源码](source-code/test-version/0.0.11/README.md) | 已实测：总开关和聊天 UI 改进明显，但整体逻辑性差；CI #1363 Passed。 |
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
-| **0.0.14** | Bitrise Build #3 已生成 `app-debug.apk`（64.59 MiB）；仓库内 APK 未归档，签名与 SHA-256 待验证 | 精确源码快照尚未归档；Build #3 来源 `fix/0.0.14-rounded-outline-test` | Build #3 的 Python Bridge/Instrumentation 编译脚本、Lint、Unit Test、APK 构建均通过；Android Sign 步骤跳过，实际签名与设备安装待验证。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)及 [Build #3](https://app.bitrise.io/build/273edb23-b7d9-40d6-8d47-e731eed02606?tab=artifacts)。 |
+| **0.0.14** | [唯一 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | 精确源码快照待取得 Build #6 的构建提交 SHA 后归档 | Build #6：Android Build、Lint、Unit Test 通过；Android Sign 步骤跳过，debug V2 签名校验通过；实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)及 [APK artifact](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab)。 |
 | **0.1.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 | **0.2.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 
@@ -46,4 +46,4 @@
 
 ### 0.0.14 归档状态（2026-12-27）
 
-测试 APK 与 SHA-256 sidecar 已保存至 `insurance/`。来源为 Bitrise Build #6。源码快照尚待精确匹配，实机安装结果待确认。
+唯一测试 APK 与 SHA-256 sidecar 已保存至 `insurance/`，SHA-256 校验通过，来源为 Bitrise Build #6。Build #6 精确源码提交 SHA 尚未取得，源码快照暂不归档；实机安装结果待确认。

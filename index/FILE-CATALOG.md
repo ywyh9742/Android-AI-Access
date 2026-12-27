@@ -39,7 +39,7 @@
 
 ## 版本与 APK
 
-当前仓库内有 13 个唯一 APK 和 13 个 SHA-256 sidecar；版本身份、来源与状态以 `release/manifest.json` 和 `release/INDEX.md` 为准。当前已归档 13 份不可变源码快照；具体版本列表见 `release/source-code/README.md`。
+当前仓库内有 14 个唯一 APK 和 14 个 SHA-256 sidecar；版本身份、来源与状态以 `release/manifest.json` 和 `release/INDEX.md` 为准。当前已归档 13 份不可变源码快照；0.0.14 源码快照仍待取得并核实 Build #6 的精确构建提交。具体版本列表见 `release/source-code/README.md`。
 
 ## 关键索引
 

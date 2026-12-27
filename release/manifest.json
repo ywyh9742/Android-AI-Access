@@ -640,19 +640,57 @@
     {
       "id": "app-version-0.0.14",
       "app_version": "0.0.14",
-      "label": "内部测试版｜Build #3 已构建，APK 签名与安装待验证",
+      "label": "内部测试版｜APK 与 SHA-256 已归档，源码快照与实机安装待确认",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "archive_status": "bitrise-apk-generated-signing-and-device-verification-pending; no-repository-apk-or-source-snapshot",
+      "archive_status": "apk-and-sha256-in-repository; source-snapshot-pending",
       "source": {
         "source_branch": "fix/0.0.14-rounded-outline-test",
         "version_name_from_source": "0.0.14",
         "version_code_from_source": 9,
         "historical_ui_source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
-        "build_commit": "not-captured-in-the-provided-build-log"
+        "build_commit": "not-captured-in-Build-6-record",
+        "build_number": 6,
+        "build_platform": "Bitrise"
       },
-      "test_status": "bitrise-build-3-workflow-passed; python-bridge-and-instrumentation-compile-step-passed; lint-passed; unit-tests-passed; apk-build-passed; android-sign-step-skipped; apk-signature-pending; device-install-pending",
-      "notes": "Bitrise Build #3 使用 build_apk Workflow，来源 fix/0.0.14-rounded-outline-test。构建流程通过；Artifacts 中生成 app-debug.apk，页面显示包名 dev.feiyu.faar、版本 0.0.14 (9)、大小 64.59 MiB。Android Sign 步骤因 Keystore URL 条件未满足而跳过；该步骤跳过不等于 APK 未签名，也不等于 APK 已签名。实际签名验证、SHA-256、设备安装验证尚未完成。APK 尚未进入本仓库，精确对应源码快照也尚未归档。此前 Bitrise Build #2 下载后安装提示解析包错误的历史记录保留。Build #3: https://app.bitrise.io/build/273edb23-b7d9-40d6-8d47-e731eed02606?tab=artifacts"
+      "test_status": "bitrise-build-6-android-build-passed; lint-passed; unit-tests-passed; android-sign-step-skipped; debug-v2-signature-validation-passed; apk-archived-and-sha256-verified; device-install-pending; source-snapshot-pending",
+      "notes": "Bitrise Build #6：Android Build、Lint、Unit Test 均通过；Android Sign 步骤跳过，构建产物通过 debug V2 签名校验。原始 APK 已归档至 insurance/，大小 67,724,924 bytes，SHA-256 为 4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417；包名 dev.feiyu.faar，versionName 0.0.14，versionCode 9。Build #6 的精确源码提交 SHA 尚未从 Bitrise 构建元数据中取得，因此不将当前来源分支头冒充构建提交，精确源码快照暂不归档。实机安装结果待用户确认。Build #3 与 Build #2 的历史记录保留。Build #6: https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001；APK artifact: https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab",
+      "repository_archive_status": "apk-and-sha256-verified-in-main; source-snapshot-pending",
+      "apk_archive_path": "insurance/Android-AI-Access-0.0.14-test.apk",
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.14-test.apk",
+      "sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.14-test.sha256",
+      "files": [
+        {
+          "id": "app-0.0.14-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.14-test.apk",
+          "filename": "Android-AI-Access-0.0.14-test.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67724924,
+          "sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417",
+          "sha256_source": "SHA-256 calculated from the original APK bytes and independently verified against the archived copy.",
+          "source": {
+            "platform": "Bitrise",
+            "app_id": "27f62bf5-43b3-4eb0-990a-cea5a58f0001",
+            "build_number": 6,
+            "branch": "fix/0.0.14-rounded-outline-test",
+            "build_url": "https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001",
+            "artifact_url": "https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab",
+            "build_commit": "not-captured-in-Build-6-record"
+          },
+          "role": "0.0.14 唯一测试 APK；用于备份、还原和设备测试",
+          "app_version": "0.0.14",
+          "version_code": 9,
+          "archive_status": "canonical-apk-mirrored-to-main"
+        },
+        {
+          "id": "app-0.0.14-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.14-test.sha256",
+          "filename": "Android-AI-Access-0.0.14-test.sha256",
+          "sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417"
+        }
+      ]
     },
     {
       "id": "app-version-0.1.0",
