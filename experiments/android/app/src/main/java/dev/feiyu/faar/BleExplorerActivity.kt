@@ -308,7 +308,10 @@ class BleExplorerActivity : Activity() {
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 clearConnectionTimeout()
                 try {
-                    BleSessionController.updateConnectionState(true)
+                    if (!BleSessionController.updateConnectionState(expectedGeneration, true)) {
+                        try { g.close() } catch (_: Exception) { }
+                        return
+                    }
                     armDiscoveryTimeout(g)
                     if (!g.discoverServices()) {
                         clearDiscoveryTimeout()
@@ -360,7 +363,10 @@ class BleExplorerActivity : Activity() {
                 }
                 val discoveredName = try { g.device.name ?: "BLE device" } catch (_: Exception) { "BLE device" }
                 val discoveredAddress = try { g.device.address } catch (_: Exception) { "" }
-                BleSessionController.setServices(discoveredName, discoveredAddress, serviceArray.toString())
+                if (!BleSessionController.setServices(expectedGeneration, discoveredName, discoveredAddress, serviceArray.toString())) {
+                    try { g.disconnect(); g.close() } catch (_: Exception) { }
+                    return
+                }
                 runOnUiThread {
                     if (!isCurrentGatt(g, expectedGeneration) || isFinishing || isDestroyed) return@runOnUiThread
                     addLine("已发现 ${services.size} 个服务、最多展示 $MAX_GATT_CHARACTERISTICS 个特征。选择特征可读取或订阅通知。")
@@ -402,7 +408,7 @@ class BleExplorerActivity : Activity() {
             if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
             val value = characteristic.value
-            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
+            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(expectedGeneration, characteristic, value, "read")
             runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
@@ -429,7 +435,7 @@ class BleExplorerActivity : Activity() {
 
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
             if (!isCurrentGatt(g, expectedGeneration)) return
-            recordObservation(characteristic, characteristic.value, "notify")
+            recordObservation(expectedGeneration, characteristic, characteristic.value, "notify")
             runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("通知 ${characteristic.uuid}：${hex(characteristic.value)}") }
         }
 
@@ -439,7 +445,7 @@ class BleExplorerActivity : Activity() {
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
             if (!isCurrentGatt(g, expectedGeneration)) return
             val captured = value.copyOf()
-            recordObservation(characteristic, captured, "notify")
+            recordObservation(expectedGeneration, characteristic, captured, "notify")
             runOnUiThread {
                 if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) {
                     addLine("通知 ${characteristic.uuid}：${hex(captured)}")
@@ -545,19 +551,13 @@ class BleExplorerActivity : Activity() {
         pendingGattOperation = null
         clearOperationTimeout()
     }
-    private fun recordObservation(ch: BluetoothGattCharacteristic, value: ByteArray?, kind: String) {
+    private fun recordObservation(expectedGeneration: Long, ch: BluetoothGattCharacteristic, value: ByteArray?, kind: String) {
         val bytes = value ?: return
         val entry = JSONObject().put("uuid", ch.uuid.toString()).put("kind", kind)
             .put("hex", hex(bytes.copyOf(minOf(bytes.size, 128)))).put("utf8", bytes.copyOf(minOf(bytes.size, 128)).toString(Charsets.UTF_8).take(64))
             .put("truncated", bytes.size > 128)
             .put("length", bytes.size).put("capturedAtEpochMs", System.currentTimeMillis())
-        synchronized(BleSessionController) {
-            val list = JSONArray(BleSessionController.observationsJson)
-            list.put(entry)
-            val bounded = JSONArray()
-            for (i in maxOf(0, list.length() - 80) until list.length()) bounded.put(list.getJSONObject(i))
-            BleSessionController.observationsJson = bounded.toString()
-        }
+        BleSessionController.appendObservation(expectedGeneration, entry)
     }
 
     private fun showConnectedSnapshot() {
