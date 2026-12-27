@@ -646,9 +646,10 @@
       "archive_status": "bitrise-apk-generated-signing-and-device-verification-pending; no-repository-apk-or-source-snapshot",
       "source": {
         "source_branch": "fix/0.0.14-rounded-outline-test",
-        "source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
         "version_name_from_source": "0.0.14",
-        "version_code_from_source": 9
+        "version_code_from_source": 9,
+        "historical_ui_source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
+        "build_commit": "not-captured-in-the-provided-build-log"
       },
       "test_status": "bitrise-build-3-workflow-passed; python-bridge-and-instrumentation-compile-step-passed; lint-passed; unit-tests-passed; apk-build-passed; android-sign-step-skipped; apk-signature-pending; device-install-pending",
       "notes": "Bitrise Build #3 使用 build_apk Workflow，来源 fix/0.0.14-rounded-outline-test。构建流程通过；Artifacts 中生成 app-debug.apk，页面显示包名 dev.feiyu.faar、版本 0.0.14 (9)、大小 64.59 MiB。Android Sign 步骤因 Keystore URL 条件未满足而跳过；该步骤跳过不等于 APK 未签名，也不等于 APK 已签名。实际签名验证、SHA-256、设备安装验证尚未完成。APK 尚未进入本仓库，精确对应源码快照也尚未归档。此前 Bitrise Build #2 下载后安装提示解析包错误的历史记录保留。Build #3: https://app.bitrise.io/build/273edb23-b7d9-40d6-8d47-e731eed02606?tab=artifacts"
