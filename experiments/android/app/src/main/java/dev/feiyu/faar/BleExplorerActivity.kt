@@ -134,6 +134,9 @@ class BleExplorerActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(Button(this).apply { text = "返回"; isAllCaps = false; minHeight = dp(48); background = FaarAppearance.artSurface(this@BleExplorerActivity, FaarAppearance.resolve(this@BleExplorerActivity).surface, 14); setTextColor(FaarAppearance.resolve(this@BleExplorerActivity).text); setOnClickListener { finish() } })
         setContentView(root)
+        FaarAppearance.animatePageEntrance(root)
+        FaarAppearance.applyRoundedClipping(root)
+        FaarAppearance.applyThemeInteractions(root)
         FaarAppearance.applyTextContrastWhenLaidOut(this, FaarAppearance.resolve(this).background)
         root.setOnApplyWindowInsetsListener { view, insets ->
             val maxWidth = FaarAppearance.contentMaxWidthDp(this@BleExplorerActivity)
