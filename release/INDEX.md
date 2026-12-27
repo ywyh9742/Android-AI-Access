@@ -26,7 +26,7 @@
 | **0.0.11** | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [源码](source-code/test-version/0.0.11/README.md) | 已实测：总开关和聊天 UI 改进明显，但整体逻辑性差；CI #1363 Passed。 |
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
-| **0.0.14** | [唯一 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | 精确源码快照待取得 Build #6 的构建提交 SHA 后归档 | Build #6：Android Build、Lint、Unit Test 通过；Android Sign 步骤跳过，debug V2 签名校验通过；实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)及 [APK artifact](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab)。 |
+| **0.0.14** | [唯一 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6：Android Build、Lint、Unit Test 通过；debug V2 签名校验通过；APK 与精确源码快照均已归档，实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)及 [APK artifact](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab)。 |
 | **0.1.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 | **0.2.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 
@@ -46,4 +46,4 @@
 
 ### 0.0.14 归档状态（2026-12-27）
 
-唯一测试 APK 与 SHA-256 sidecar 已保存至 `insurance/`，SHA-256 校验通过，来源为 Bitrise Build #6。Build #6 精确源码提交 SHA 尚未取得，源码快照暂不归档；实机安装结果待确认。
+唯一测试 APK 与 SHA-256 sidecar 已保存至 `insurance/`，SHA-256 校验通过，来源为 Bitrise Build #6。已从构建日志提取并核验精确源码提交 `713c03c3b73c9e1246485ed491c579e550f5d3e6`，Android tree SHA `fa2830e5fe45676cb7017e0b2456a58552fd7203`（108 个文件）已按原始 Git tree 归档；实机安装结果待确认。

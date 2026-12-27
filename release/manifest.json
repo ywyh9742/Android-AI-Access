@@ -640,22 +640,25 @@
     {
       "id": "app-version-0.0.14",
       "app_version": "0.0.14",
-      "label": "内部测试版｜APK 与 SHA-256 已归档，源码快照与实机安装待确认",
+      "label": "内部测试版｜APK、SHA-256 与精确源码快照均已归档；实机安装待确认",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "archive_status": "apk-and-sha256-in-repository; source-snapshot-pending",
+      "archive_status": "apk-and-sha256-and-source-snapshot-in-repository",
       "source": {
         "source_branch": "fix/0.0.14-rounded-outline-test",
         "version_name_from_source": "0.0.14",
         "version_code_from_source": 9,
         "historical_ui_source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
-        "build_commit": "not-captured-in-Build-6-record",
+        "build_commit": "713c03c3b73c9e1246485ed491c579e550f5d3e6",
         "build_number": 6,
-        "build_platform": "Bitrise"
+        "build_platform": "Bitrise",
+        "android_tree_sha": "fa2830e5fe45676cb7017e0b2456a58552fd7203",
+        "android_file_count": 108,
+        "source_snapshot_path": "release/source-code/test-version/0.0.14/"
       },
-      "test_status": "bitrise-build-6-android-build-passed; lint-passed; unit-tests-passed; android-sign-step-skipped; debug-v2-signature-validation-passed; apk-archived-and-sha256-verified; device-install-pending; source-snapshot-pending",
-      "notes": "Bitrise Build #6：Android Build、Lint、Unit Test 均通过；Android Sign 步骤跳过，构建产物通过 debug V2 签名校验。原始 APK 已归档至 insurance/，大小 67,724,924 bytes，SHA-256 为 4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417；包名 dev.feiyu.faar，versionName 0.0.14，versionCode 9。Build #6 的精确源码提交 SHA 尚未从 Bitrise 构建元数据中取得，因此不将当前来源分支头冒充构建提交，精确源码快照暂不归档。实机安装结果待用户确认。Build #3 与 Build #2 的历史记录保留。Build #6: https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001；APK artifact: https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab",
-      "repository_archive_status": "apk-and-sha256-verified-in-main; source-snapshot-pending",
+      "test_status": "bitrise-build-6-android-build-passed; lint-passed; unit-tests-passed; android-sign-step-skipped; debug-v2-signature-validation-passed; apk-archived-and-sha256-verified; source-snapshot-archived; device-install-pending",
+      "notes": "Bitrise Build #6：Android Build、Lint、Unit Test 均通过；Android Sign 步骤跳过，构建产物通过 debug V2 签名校验。原始 APK 已归档至 insurance/，大小 67,724,924 bytes，SHA-256 为 4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417；包名 dev.feiyu.faar，versionName 0.0.14，versionCode 9。Bitrise 构建日志中的 GIT_CLONE_COMMIT_HASH 已确认 Build #6 精确源码提交为 713c03c3b73c9e1246485ed491c579e550f5d3e6；对应 Android tree SHA 为 fa2830e5fe45676cb7017e0b2456a58552fd7203，108 个文件，已按该 tree 创建不可变源码快照。实机安装结果待用户确认。Build #3 与 Build #2 的历史记录保留。Build #6：https://app.bitrise.io/build/bdeaf63e-8245-4d1f-915c-402d98aa4e81；APK artifact：https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab",
+      "repository_archive_status": "apk-sha256-and-exact-source-snapshot-verified-in-main",
       "apk_archive_path": "insurance/Android-AI-Access-0.0.14-test.apk",
       "apk_repository_path": "insurance/Android-AI-Access-0.0.14-test.apk",
       "sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417",
@@ -677,7 +680,7 @@
             "branch": "fix/0.0.14-rounded-outline-test",
             "build_url": "https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001",
             "artifact_url": "https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab",
-            "build_commit": "not-captured-in-Build-6-record"
+            "build_commit": "713c03c3b73c9e1246485ed491c579e550f5d3e6"
           },
           "role": "0.0.14 唯一测试 APK；用于备份、还原和设备测试",
           "app_version": "0.0.14",
@@ -690,7 +693,8 @@
           "filename": "Android-AI-Access-0.0.14-test.sha256",
           "sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417"
         }
-      ]
+      ],
+      "source_snapshot_path": "release/source-code/test-version/0.0.14/"
     },
     {
       "id": "app-version-0.1.0",
