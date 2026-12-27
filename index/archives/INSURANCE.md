@@ -22,10 +22,10 @@
 在仓库根目录执行：
 
 ```sh
-sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
+sha256sum -c ../../insurance/Android-AI-Access-<版本>-test.sha256
 ```
 
-校验失败时不要安装或覆盖备份。每个版本的实际状态、SHA-256 和来源以 [版本总表](../release/INDEX.md) 及 [manifest](../release/manifest.json) 为准。
+校验失败时不要安装或覆盖备份。每个版本的实际状态、SHA-256 和来源以 [版本总表](../../release/INDEX.md) 及 [manifest](../../release/manifest.json) 为准。
 
 ## 0.0.14 测试版
 
@@ -35,5 +35,5 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 - 来源：Bitrise Build #6
 - 包名：`dev.feiyu.faar`
 - versionCode：9
-- 源码快照：[0.0.14 精确源码快照](../release/source-code/test-version/0.0.14/README.md)；来源 commit `713c03c3b73c9e1246485ed491c579e550f5d3e6`。
+- 源码快照：[0.0.14 精确源码快照](../../release/source-code/test-version/0.0.14/README.md)；来源 commit `713c03c3b73c9e1246485ed491c579e550f5d3e6`。
 - 用途：备份与还原，不代表公开发行。

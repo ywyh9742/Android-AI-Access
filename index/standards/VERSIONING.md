@@ -46,9 +46,9 @@
 
 ## 6. 唯一数据入口与维护闭环
 
-- 版本状态与用户实测摘要：[版本总表](INDEX.md)。
-- 机器可读版本、APK、源码和校验信息：[manifest.json](manifest.json)。
-- 源码快照导航：[source-code/README.md](source-code/README.md)。
-- APK 文件与 SHA-256：[insurance/README.md](../insurance/README.md)。
+- 版本状态与用户实测摘要：[版本总表](../../release/INDEX.md)。
+- 机器可读版本、APK、源码和校验信息：[manifest.json](../../release/manifest.json)。
+- 源码快照导航：[source-code/README.md](../../release/source-code/README.md)。
+- APK 文件与 SHA-256：[insurance/README.md](../archives/INSURANCE.md)。
 
 新增或修订版本时，必须在同一任务中同步 APK（如有）、SHA-256、源码快照（如有）、manifest、版本总表、实测记录、源码/保险导航、文件目录和工作日志；完成后重新读取 Git tree，验证路径、版本身份、SHA 与记录一致。CI 通过不等于模拟器或真机通过，任何未执行的验证不得写成通过。

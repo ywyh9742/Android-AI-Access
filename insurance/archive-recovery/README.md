@@ -24,5 +24,5 @@
 
 - 软件版本、APK、SHA-256 与实测状态：[版本总表](../../release/INDEX.md)
 - 机器可读清单：[manifest.json](../../release/manifest.json)
-- APK 文件与校验：[保险归档说明](../../insurance/README.md)
+- APK 文件与校验：[保险归档说明](../../index/archives/INSURANCE.md)
 - 对应源码快照：[源码归档导航](../../release/source-code/README.md)
