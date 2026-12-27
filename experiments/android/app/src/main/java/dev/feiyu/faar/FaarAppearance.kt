@@ -414,11 +414,16 @@ object FaarAppearance {
                 "retro" -> 0.97f
                 else -> startScaleX
             }
+            val baseAlpha = child.alpha
+            val baseTranslationX = child.translationX
+            val baseTranslationY = child.translationY
+            val baseScaleX = child.scaleX
+            val baseScaleY = child.scaleY
             child.alpha = 0f
-            child.translationY = distance
-            child.scaleX = startScaleX
-            child.scaleY = startScaleY
-            if (style.family == "terminal") child.translationX = -2f * density
+            child.translationY = baseTranslationY + distance
+            child.scaleX = baseScaleX * startScaleX
+            child.scaleY = baseScaleY * startScaleY
+            if (style.family == "terminal") child.translationX = baseTranslationX - 2f * density
             val duration = when (style.family) {
                 "terminal", "retro" -> 170L
                 "paper" -> 290L
@@ -433,11 +438,11 @@ object FaarAppearance {
                 else -> DecelerateInterpolator(1.35f)
             }
             child.animate()
-                .alpha(1f)
-                .translationY(0f)
-                .translationX(0f)
-                .scaleX(1f)
-                .scaleY(1f)
+                .alpha(baseAlpha)
+                .translationY(baseTranslationY)
+                .translationX(baseTranslationX)
+                .scaleX(baseScaleX)
+                .scaleY(baseScaleY)
                 .setStartDelay(index.coerceAtMost(6) * 38L)
                 .setDuration(duration)
                 .setInterpolator(interpolator)
