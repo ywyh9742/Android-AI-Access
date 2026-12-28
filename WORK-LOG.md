@@ -1,3 +1,5 @@
+- **2026-12-28｜完成当前 main Android 工程整体验证** — Run #3（https://github.com/ywyh9742/Android-AI-Access/actions/runs/52192976419）最终成功，全部步骤通过：分析桥接工具 9 项单元测试、Android `testDebugUnitTest`、Instrumentation 测试 APK 编译、Lint 与 Debug APK 构建；构建日志显示 `BUILD SUCCESSFUL`。核验并取回临时 APK 构件，大小 67,724,924 字节，SHA-256 `0bce759a824cb10299d3788e3968c6df48f2ea82b92021c1b47c7ca75ada0f89`，构建来源 commit `35fdd5962521db1d625dd3e2f4602211b4c57471`。该 APK 来自 `experiments/android`，目前未与任何已确认软件版本建立身份对应，因此只记录验证产物，不覆盖 0.0.14、不写入版本归档；构件仅临时保留 1 天。此次修复仍只涉及测试前置条件，未修改应用运行时代码或主题实现，实机安装状态未验证。
+
 - **2026-12-28｜修复圆角轮廓自动化测试的测试前置条件** — 核对 GitHub Actions Run #2 的完整任务日志及测试源码，确认唯一失败项为 \`FaarAppearanceStyleTest.everyThemeSurfaceExposesItsRoundedOutline\`。根因是测试直接调用 \`GradientDrawable.getOutline()\`，却没有先设置非空 Drawable bounds；该 API 需要有效边界才能生成轮廓。仅在测试中补充 100×100 的测试边界并保留原有轮廓/圆角断言，未改动应用运行时代码、主题实现、APK、源码快照或版本身份。代码提交后工作流会按 main 的路径规则自动触发一次验证；结果待完成后核验，不预先标记通过。
 
 
