@@ -24,7 +24,7 @@
 
 ## 与项目内容放在一起的资料
 
-- Android 应用不再保留活动开发工作区；各软件版本的完整源码、工程说明、构建指南、协议、结构及 UI 资源资料统一从 [不可变源码快照](../release/source-code/README.md) 按版本查阅。
+- Android 应用活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。主线中的各版本源码位于 [不可变源码快照](../release/source-code/README.md)，仅用于版本追溯和归档，不直接修改。
 - `experiments/development-and-testing/androguard-mcp-bridge/`：独立 APK/DEX 与蓝牙抓包分析工具；程序、依赖、测试和工具自身 README 放在一起。
 - `fixes/`：具体版本的问题调查、修复过程和实测证据，按软件版本追溯。
 - `release/`：软件版本总表、manifest 和不可变源码快照；不代表这些版本已经对外发行。
@@ -36,7 +36,7 @@
 仓库根部的七个业务目录各有明确分工：
 
 - `config/`：仓库级构建配置文件。
-- `experiments/`：独立 APK/DEX 与蓝牙抓包分析工具；Android 应用源码按软件版本保存在 `release/source-code/`。
+- `experiments/`：研究资料与独立 APK/DEX、蓝牙抓包分析工具；Android 活动开发工作区位于既有开发分支的 `development/android/`，主线只保存版本源码快照。
 - `fixes/`：缺陷调查、修复记录和版本实测证据。
 - `index/`：项目文档、规范和导航。
 - `insurance/`：APK 与校验文件的备份保险区。

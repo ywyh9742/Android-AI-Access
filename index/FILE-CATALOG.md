@@ -16,7 +16,7 @@
 | 路径 | 实际用途 | 主要内容 |
 |---|---|---|
 | config/ | 仓库级配置及历史配置存放处 | 历史流水线定义、构建容器文件和迁移归档的平台配置副本；不代表当前活动验证入口 |
-| experiments/ | 独立开发测试工具 | development-and-testing/androguard-mcp-bridge/ 是独立的 APK/DEX 与蓝牙抓包分析工具；Android 应用完整源码按版本保存在 release/source-code/ |
+| experiments/ | 研究资料与独立分析工具 | development-and-testing/androguard-mcp-bridge/ 是独立的 APK/DEX 与蓝牙抓包分析工具；Android 活动开发工作区位于现有开发分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/` |
 | fixes/ | 问题调查、修复过程和版本实测证据 | 按软件版本组织的测试记录、完整开发/模拟器记录、修复报告、历史问题调查及版本归档专题 |
 | index/ | 项目文档中心 | 产品与架构说明、实现状态、工作规则、配置指南、研究资料、维护导航、版本规范和文件索引 |
 | insurance/ | 安装包备份与恢复保险区 | 各软件版本的 APK、SHA-256 校验文件、第三方许可声明，以及已退役的历史归档恢复工具资料 |
@@ -25,7 +25,7 @@
 
 七个业务目录的名称、数量和位置固定，不因本说明更新而调整。
 
-## 仓库平台配置
+## Android 活动开发工作区\n\n- 开发分支：`integration/repository-cleanup-2026-12-26`。\n- 工程路径：`development/android/`（仅存在于该开发分支，不属于 main 的根目录结构）。\n- `main` 仅保存各版本不可变源码快照和归档记录，禁止在主线上进行 Android 应用日常开发。\n\n## 仓库平台配置
 
 - `config/platform/github/workflows/android-validation.yml`：迁入配置区的历史 Android 验证工作流文件；GitHub Actions 不会从该路径自动识别。
 - `config/platform/github/dependabot.yml`：迁入配置区的历史依赖更新配置；Dependabot 不会从该路径自动识别。
