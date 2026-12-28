@@ -31,18 +31,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK packages
-        shell: bash
-        run: |
-          set -euo pipefail
-          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
-          if [[ ! -x "$SDKMANAGER" ]]; then
-            SDKMANAGER="$(find "${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
-          fi
-          test -x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null
-          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-36;google_apis;x86_64"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-36
+            build-tools;36.0.0
+            emulator
+            system-images;android-36;google_apis;x86_64
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -57,7 +54,7 @@ jobs:
           import ast, re
           from pathlib import Path
           source = Path("ci/run-emulator-diagnostics.sh").read_text(encoding="utf-8")
-          blocks = re.findall(r"python3 - <<'PY'\\n(.*?)\\nPY", source, re.S)
+          blocks = re.findall(r"python3 - <<'PY'\n(.*?)\nPY", source, re.S)
           if not blocks:
               raise SystemExit("No embedded Python diagnostics blocks found")
           for index, block in enumerate(blocks, 1):
