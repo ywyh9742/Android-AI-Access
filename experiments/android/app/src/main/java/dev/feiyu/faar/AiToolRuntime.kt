@@ -296,7 +296,11 @@ object AiToolRuntime {
                         } catch (_: Exception) { }
                         resultJson(
                             if (available) "COMPLETED" else "FAILED",
-                            "Returned on-device OCR text from the newest authorized screen frame; the screenshot image itself was not sent.",
+                            if (available) {
+                                "Returned on-device OCR text from the newest authorized screen frame; the screenshot image itself was not sent."
+                            } else {
+                                "Screen OCR could not complete: ${recognized.optString("detail", recognized.optString("reason", "SCREEN_OCR_FAILED"))}"
+                            },
                             recognized,
                             if (available) null else recognized.optString("reason", "SCREEN_OCR_FAILED")
                         )
