@@ -1,0 +1,94 @@
+name: Android AI Access 0.0.16 validation
+
+on:
+  push:
+    branches:
+      - integration/repository-cleanup-2026-12-26
+    paths:
+      - "development/android/**"
+      - "tools/android-analysis/androguard-mcp-bridge/**"
+      - ".github/workflows/android-0.0.16-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-build:
+    name: Unit tests, lint and APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout development workspace
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 36 SDK
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run analysis bridge unit tests
+        run: python -m unittest discover -s tools/android-analysis/androguard-mcp-bridge -p 'test_*.py'
+
+      - name: Verify target app version
+        working-directory: development/android
+        run: |
+          grep -F 'versionCode = 11' app/build.gradle.kts
+          grep -F 'versionName = "0.0.16"' app/build.gradle.kts
+
+      - name: Run Android unit tests, lint and build
+        working-directory: development/android
+        run: |
+          ./gradlew --no-daemon --stacktrace \
+            :app:testDebugUnitTest \
+            :app:lintDebug \
+            :app:assembleDebugAndroidTest \
+            :app:assembleDebug
+
+      - name: Verify APK identity and prepare checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="development/android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          BADGING="$(aapt dump badging "$APK")"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='11'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='0.0.16'"
+          OUT="$RUNNER_TEMP/android-ai-access-0.0.16"
+          mkdir -p "$OUT"
+          cp "$APK" "$OUT/Android-AI-Access-0.0.16-test.apk"
+          (
+            cd "$OUT"
+            sha256sum Android-AI-Access-0.0.16-test.apk > Android-AI-Access-0.0.16-test.sha256
+          )
+          {
+            echo "app_version=0.0.16"
+            echo "version_code=11"
+            echo "source_branch=$GITHUB_REF_NAME"
+            echo "source_commit=$GITHUB_SHA"
+            echo "apk_size_bytes=$(stat -c '%s' "$OUT/Android-AI-Access-0.0.16-test.apk")"
+            echo "apk_sha256=$(cut -d ' ' -f 1 "$OUT/Android-AI-Access-0.0.16-test.sha256")"
+          } > "$OUT/BUILD-INFO.txt"
+
+      - name: Upload verified APK and build metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-ai-access-0.0.16-apk
+          path: |
+            ${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.apk
+            ${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.sha256
+            ${{ runner.temp }}/android-ai-access-0.0.16/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 14
