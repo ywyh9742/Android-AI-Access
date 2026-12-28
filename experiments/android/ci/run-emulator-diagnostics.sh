@@ -80,15 +80,19 @@ if all(ok for _,ok in steps):
     steps.append(("screen_capture_entry",capture))
     if capture:
         tap(["Got it","知道了"],3)
-        start=tap(["授权并启动视频"],18)
-        steps.append(("start_capture_button",start))
-        if start:
-            consent=tap(["Start now","Start recording","立即开始","开始录制","开始投屏"],18)
-            if not consent:
-                # Some Android builds first ask which display/app to share.
-                selected=tap(["Entire screen","整个屏幕","整屏"],5)
-                if selected: consent=tap(["Start now","Start recording","立即开始","开始录制"],12)
-            steps.append(("system_mediaprojection_consent",consent))
+        # Some app builds request MediaProjection as soon as the screen-session
+        # row opens; others show an in-app start button first. Detect the real
+        # Android SystemUI consent dialog before looking for the app button.
+        consent_labels=["Share screen","Start now","Start recording","立即开始","开始录制","开始投屏"]
+        consent=tap(consent_labels,6)
+        if consent:
+            steps.append(("start_capture_button",True))
+        else:
+            start=tap(["授权并启动视频","开始屏幕采集","开始共享屏幕","启动屏幕采集"],18)
+            steps.append(("start_capture_button",start))
+            if start:
+                consent=tap(consent_labels,18)
+        steps.append(("system_mediaprojection_consent",consent))
 (out/"ui-automation.txt").write_text("\n".join(f"{k}: {'PASS' if v else 'NOT FOUND'}" for k,v in steps)+"\n",encoding="utf-8")
 root=hierarchy("post-consent")
 if root is not None: ET.ElementTree(root).write(out/"post-consent-ui.xml",encoding="utf-8",xml_declaration=True)
@@ -113,8 +117,6 @@ if [ "$PROJECTION_OK" -ne 1 ]; then
   exit 24
 fi
 
-# This instrumentation test launches the real screen-session Activity, waits for a fresh
-# decoded JPEG frame, then calls the same local OCR implementation used by the AI tool.
 (cd experiments/android && ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest)
 TEST_EXIT=$?
 echo "instrumentation_exit=$TEST_EXIT" >> "$D/summary.txt"
