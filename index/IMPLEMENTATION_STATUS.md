@@ -370,3 +370,9 @@ Reuse decisions:
 
 - The last pre-change Android workflow run (`49941673449`) failed before any workflow step appeared. Its job had no step records and its log download returned `BlobNotFound`; rerunning the job produced the same runner-startup failure. This is an external Actions runner/dispatch failure, not a reported Kotlin or test failure.
 - The recovery implementation and Robolectric tests are committed on `feature/faar-android-runtime-apk`, but no CI run has yet executed against these new commits. Do not treat them as build-verified or release-ready until a runner executes the tests, lint and APK build.
+
+
+### 0.0.15 屏幕识别真实验收修复（2026-12-28）
+- 已从模拟器产物确认此前工作流只证明安装成功和 31 项既有 instrumentation tests 通过；没有成功取得 MediaProjection token，未生成有效帧，未执行 OCR。原因是沉浸式提示未关闭、脚本随后尝试 shell 启动非导出的 MainActivity。
+- 修正诊断脚本为真实 UI 导航和系统授权流程；新增集成测试，要求活动投屏会话、5 秒内解码帧、正式 ML Kit 中文 OCR 返回已知页面文字。
+- 当前仍是待验证源码；不得将上一轮成功结论扩大为屏幕识别可用。
