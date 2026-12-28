@@ -15,11 +15,11 @@
 
 | 路径 | 实际用途 | 主要内容 |
 |---|---|---|
-| config/ | 仓库级历史构建配置存放处 | .buildkite/ 下保留的历史流水线定义和构建容器文件，不代表当前活动的验证入口 |
+| config/ | 仓库级配置及历史配置存放处 | 历史流水线定义、构建容器文件和迁移归档的平台配置副本；不代表当前活动验证入口 |
 | experiments/ | 独立开发测试工具 | development-and-testing/androguard-mcp-bridge/ 是独立的 APK/DEX 与蓝牙抓包分析工具；Android 应用完整源码按版本保存在 release/source-code/ |
 | fixes/ | 问题调查、修复过程和版本实测证据 | 按软件版本组织的测试记录、完整开发/模拟器记录、修复报告、历史问题调查及版本归档专题 |
 | index/ | 项目文档中心 | 产品与架构说明、实现状态、工作规则、配置指南、研究资料、维护导航、版本规范和文件索引 |
-| insurance/ | 安装包备份与恢复保险区 | 各软件版本的 APK（含 0.0.15）、SHA-256 校验文件、第三方许可声明，以及已退役的历史归档恢复工具 |
+| insurance/ | 安装包备份与恢复保险区 | 各软件版本的 APK、SHA-256 校验文件、第三方许可声明，以及已退役的历史归档恢复工具资料 |
 | release/ | 软件版本资料与源码快照区 | 版本总表、机器可读 manifest、源码快照导航和按版本保存的不可变源码快照；此目录不表示已有对外发行版 |
 | trash/ | 预留的废弃/临时内容存放区 | 当前仅有目录占位文件，没有实际归档内容；不得把它当作普通资料目录 |
 
@@ -27,12 +27,12 @@
 
 ## 仓库平台配置
 
-- `config/platform/github/workflows/android-validation.yml`：原 Android 自动化验证工作流配置文件（迁入后 GitHub Actions 不再自动识别该路径）。
-- `config/platform/github/dependabot.yml`：原平台依赖更新配置文件（迁入后 Dependabot 不再自动识别该路径）。
+- `config/platform/github/workflows/android-validation.yml`：迁入配置区的历史 Android 验证工作流文件；GitHub Actions 不会从该路径自动识别。
+- `config/platform/github/dependabot.yml`：迁入配置区的历史依赖更新配置；Dependabot 不会从该路径自动识别。
 - .gitignore：仓库根目录的忽略规则文件。
 - config/.buildkite/：保留的历史流水线和容器配置，不作为当前验证入口。
 
-平台配置文件已全部归入 `config/`，不再占用仓库根部一级目录。
+平台配置文件已归入 `config/`，不占用仓库根部一级目录；迁移归档不代表平台仍会执行这些文件。
 
 ## index/ 文档分类
 
@@ -52,7 +52,7 @@
 - fixes/：具体版本或问题的原始调查、修复和实测记录；0.0.15 同时保存最终测试记录与完整开发/模拟器验证记录。
 - fixes/0.0.15_TEST_RECORD.md：最终 APK、正式 CI、模拟器证据边界和归档清单。
 - fixes/0.0.15_DEVELOPMENT_RECORD.md：0.0.15 逐轮开发记录、模拟器诊断、失败根因与最终证据复核。
-- insurance/Android-AI-Access-0.0.15-test.apk 与同名 `.sha256`：0.0.15 唯一长期备份 APK 及校验文件。
+- insurance/Android-AI-Access-0.0.15-test.apk 与同名 `.sha256`：0.0.15 当前归档 APK 及校验文件。
 - release/：版本台账、manifest 和不可变源码快照。
 - insurance/：APK、校验文件、第三方许可和历史归档恢复工具资料。
 - 根目录 WORK-LOG.md：持续追加的近期工作记录。
