@@ -1018,6 +1018,16 @@
       "android_tree_sha": "212d819daea81553dc91fa190ab116542966378d",
       "file_count": 108,
       "path_count": 133
+    },
+    {
+      "id": "app-version-0.0.14-source",
+      "app_version": "0.0.14",
+      "path": "release/source-code/test-version/0.0.14/",
+      "source_commit": "713c03c3b73c9e1246485ed491c579e550f5d3e6",
+      "android_tree_sha": "fa2830e5fe45676cb7017e0b2456a58552fd7203",
+      "file_count": 108,
+      "path_count": 133,
+      "notes": "精确源码快照已归档；Build #6 APK 已归档，设备安装待确认。"
     }
   ],
   "version_classification": [
