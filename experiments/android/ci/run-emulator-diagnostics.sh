@@ -117,17 +117,63 @@ if [ "$PROJECTION_OK" -ne 1 ]; then
   exit 24
 fi
 
-(cd experiments/android && ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest)
-TEST_EXIT=$?
-echo "instrumentation_exit=$TEST_EXIT" >> "$D/summary.txt"
-
+# Do not launch instrumentation after granting MediaProjection: Android force-stops
+# the target package before instrumentation, which destroys the authorized session.
+# Trigger the OCR from the already-running app process through its real UI instead.
+PREVIEW_OK=0
+for i in $(seq 1 30); do
+  adb shell uiautomator dump /sdcard/ocr-preview.xml >/dev/null 2>&1
+  adb shell cat /sdcard/ocr-preview.xml > "$D/ocr-preview-ui.xml" 2>/dev/null
+  if grep -q "实时画面 ·" "$D/ocr-preview-ui.xml"; then PREVIEW_OK=1; break; fi
+  if grep -q "画面帧初始化失败" "$D/ocr-preview-ui.xml"; then break; fi
+  sleep 1
+done
+echo "jpeg_preview=$PREVIEW_OK" >> "$D/summary.txt"
+if [ "$PREVIEW_OK" -eq 1 ]; then
+  python3 - <<'PY'
+import subprocess,time,xml.etree.ElementTree as ET,re,pathlib
+out=pathlib.Path("experiments/android/diagnostics")
+def tap(label,timeout=12):
+    end=time.time()+timeout
+    while time.time()<end:
+        subprocess.run(["adb","shell","uiautomator","dump","/sdcard/ocr-action.xml"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
+        raw=subprocess.run(["adb","shell","cat","/sdcard/ocr-action.xml"],capture_output=True,text=True,timeout=10).stdout
+        try: root=ET.fromstring(raw)
+        except Exception: root=None
+        if root is not None:
+            for node in root.iter("node"):
+                value=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).strip()
+                if label.lower() in value.lower():
+                    match=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
+                    if match:
+                        x1,y1,x2,y2=map(int,match.groups())
+                        subprocess.run(["adb","shell","input","tap",str((x1+x2)//2),str((y1+y2)//2)],timeout=10)
+                        time.sleep(1)
+                        return True
+        time.sleep(.5)
+    return False
+opened=tap("本机识别屏幕文字",15)
+confirmed=tap("仅本次允许",12) if opened else False
+(out/"ocr-ui-automation.txt").write_text(f"ocr_button: {'PASS' if opened else 'NOT FOUND'}\\none_time_confirmation: {'PASS' if confirmed else 'NOT FOUND'}\\n",encoding="utf-8")
+PY
+  for i in $(seq 1 25); do
+    adb logcat -d -s FAAR_SCREEN_OCR:I '*:S' > "$D/ocr-result.txt" 2>&1
+    if grep -q "available=true" "$D/ocr-result.txt" || grep -q "available=false" "$D/ocr-result.txt"; then break; fi
+    sleep 1
+  done
+  if grep -q "available=true" "$D/ocr-result.txt"; then OCR_OK=1; else OCR_OK=0; fi
+else
+  OCR_OK=0
+  echo "JPEG preview never became available; OCR was not attempted." > "$D/ocr-result.txt"
+fi
+echo "ocr_success=$OCR_OK" >> "$D/summary.txt"
 adb shell screencap -p /sdcard/final-screen.png
 adb pull /sdcard/final-screen.png "$D/final-screen.png" >/dev/null 2>&1
-adb shell dumpsys media_projection > "$D/media-projection-after-tests.txt" 2>&1
+adb shell dumpsys media_projection > "$D/media-projection-after-ocr.txt" 2>&1
 adb shell dumpsys activity services dev.feiyu.faar > "$D/app-services.txt" 2>&1
 adb shell dumpsys accessibility > "$D/accessibility.txt" 2>&1
 adb logcat -d -v threadtime > "$D/logcat.txt" 2>&1
 adb logcat -d -b crash -v threadtime > "$D/crash-buffer.txt" 2>&1
 adb shell dumpsys activity activities > "$D/activities.txt" 2>&1
 echo "workflow_commit=$GITHUB_SHA" >> "$D/summary.txt"
-exit "$TEST_EXIT"
+if [ "$OCR_OK" -eq 1 ]; then exit 0; else exit 25; fi

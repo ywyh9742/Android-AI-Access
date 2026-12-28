@@ -43,7 +43,7 @@ jobs:
         working-directory: experiments/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug :app:assembleDebugAndroidTest
+          ./gradlew --no-daemon --stacktrace :app:assembleDebug
 
       - name: Run on Pixel 7 Pro emulator (API 36)
         uses: reactivecircus/android-emulator-runner@v2

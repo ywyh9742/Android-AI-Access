@@ -1,5 +1,6 @@
 package dev.feiyu.faar
 import android.app.Activity
+import android.util.Log
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -291,6 +292,7 @@ class MainActivity:Activity() {
    addView(previewImage,LinearLayout.LayoutParams(-1,dp(360)))
    previewText=label("启动屏幕视频后，这里会显示实时画面。",12f,muted)
    addView(previewText)
+   button("本机识别屏幕文字",accent) { confirmAndRunScreenOcr() }
   }
   card {
    addView(label("触控控制",18f,primary,true))
@@ -426,7 +428,42 @@ class MainActivity:Activity() {
   button("返回开发者中心",accent) { buildDeveloperMode() }
  }
  private val aiProviders=AiProviderCatalog.providers
-  private fun requestScreenCapture() {
+  private fun confirmAndRunScreenOcr() {
+  if(!ProjectionService.isRunning) {
+   previewText.text="屏幕识别不可用：请先完成 Android 屏幕共享授权。"
+   return
+  }
+  if(!ProjectionService.hasFreshFrame()) {
+   val detail=ProjectionService.frameSnapshotError
+   previewText.text=if(!detail.isNullOrBlank()) "屏幕帧尚未就绪：$detail" else "屏幕帧尚未就绪：正在等待真实 JPEG 画面。"
+   return
+  }
+  android.app.AlertDialog.Builder(this)
+   .setTitle("识别当前屏幕文字")
+   .setMessage("FAAR 将仅在本机处理最近一帧授权画面。识别出的文字会显示在本页面；不会发送截图。屏幕文字可能包含私人信息。是否仅本次允许？")
+   .setNegativeButton("取消",null)
+   .setPositiveButton("仅本次允许") { _,_ ->
+    previewText.text="正在本机识别屏幕文字…"
+    Thread({
+     val result=ScreenTextRecognition.recognizeLatest()
+     val available=result.optBoolean("available")
+     val reason=result.optString("reason","")
+     val detail=result.optString("detail","")
+     val recognizedText=result.optString("text","")
+     val frameAge=result.optLong("frameAgeMs",-1L)
+     val blockCount=result.optInt("blockCount",0)
+     Log.i("FAAR_SCREEN_OCR","available=$available reason=$reason frameAgeMs=$frameAge blockCount=$blockCount detail=${detail.take(160)}")
+     mainHandler.post {
+      if(!isFinishing && !isDestroyed) {
+       previewText.text=if(available) "屏幕文字识别成功（本机处理）\n$recognizedText"
+        else "屏幕识别失败：${if(reason.isNotBlank()) reason else "SCREEN_OCR_FAILED"}\n$detail"
+      }
+     }
+    },"FAAR-OnDevice-Screen-OCR").start()
+   }
+   .show()
+ }
+ private fun requestScreenCapture() {
   if(ProjectionService.isRunning) {
    statusTextOrToast("屏幕采集已在运行，无需重复授权。")
    if(::statusText.isInitialized) refreshStatus()
