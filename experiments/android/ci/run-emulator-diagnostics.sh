@@ -130,125 +130,76 @@ for i in $(seq 1 30); do
 done
 echo "jpeg_preview=$PREVIEW_OK" >> "$D/summary.txt"
 if [ "$PREVIEW_OK" -eq 1 ]; then
+  adb logcat -c
   python3 - <<'PY'
 import subprocess,time,xml.etree.ElementTree as ET,re,pathlib
 out=pathlib.Path("experiments/android/diagnostics")
-def tap(label,timeout=12):
-    end=time.time()+timeout
-    while time.time()<end:
-        subprocess.run(["adb","shell","uiautomator","dump","/sdcard/ocr-action.xml"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
-        raw=subprocess.run(["adb","shell","cat","/sdcard/ocr-action.xml"],capture_output=True,text=True,timeout=10).stdout
-        try: root=ET.fromstring(raw)
-        except Exception: root=None
-        if root is not None:
-            nodes=list(root.iter("node"))
-            # Match the actual button, not the dialog message that mentions it.
-            # The message contains “是否仅本次允许？”, so substring matching taps
-            # the message body and leaves the confirmation dialog open.
-            ordered=[n for n in nodes if n.attrib.get("class","").endswith("Button") and n.attrib.get("clickable")=="true"]
-            ordered += [n for n in nodes if n not in ordered and n.attrib.get("clickable")=="true"]
-            ordered += [n for n in nodes if n not in ordered]
-            node=next((n for n in ordered if label.strip() in (n.attrib.get("text","").strip(),n.attrib.get("content-desc","").strip())),None)
-            if node is None:
-                node=next((n for n in ordered if label.lower() in (n.attrib.get("text","")+" "+n.attrib.get("content-desc","")).lower()),None)
-            if node is not None:
-                    match=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
-                    if match:
-                        x1,y1,x2,y2=map(int,match.groups())
-                        subprocess.run(["adb","shell","input","tap",str((x1+x2)//2),str((y1+y2)//2)],timeout=10)
-                        time.sleep(1)
-                        return True
-        time.sleep(.5)
-    return False
-# Clear prior app logs so this run cannot pass on an earlier OCR message.
-adb logcat -c
-python3 - <<'PY'
-import subprocess,time,xml.etree.ElementTree as ET,re,pathlib
-out=pathlib.Path("experiments/android/diagnostics")
-def read_hierarchy():
+def hierarchy():
     subprocess.run(["adb","shell","uiautomator","dump","/sdcard/ocr-action.xml"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
     raw=subprocess.run(["adb","shell","cat","/sdcard/ocr-action.xml"],capture_output=True,text=True,timeout=10).stdout
     try: return ET.fromstring(raw)
     except Exception: return None
-def node_texts(root):
+def texts(root):
     if root is None: return []
-    return [value.strip() for node in root.iter("node")
-            for value in (node.attrib.get("text",""),node.attrib.get("content-desc",""))
-            if value.strip()]
-def tap_exact_button(label,timeout=18):
-    deadline=time.time()+timeout
-    while time.time()<deadline:
-        root=read_hierarchy()
+    return [v.strip() for n in root.iter("node") for v in (n.attrib.get("text",""),n.attrib.get("content-desc","")) if v.strip()]
+def tap_button(label,timeout):
+    end=time.time()+timeout
+    while time.time()<end:
+        root=hierarchy()
         if root is not None:
-            node=next((n for n in root.iter("node")
-                if n.attrib.get("class","").endswith("Button")
-                and n.attrib.get("clickable")=="true"
-                and n.attrib.get("enabled")=="true"
-                and n.attrib.get("text","").strip()==label),None)
-            if node is not None:
-                match=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
-                if match:
-                    x1,y1,x2,y2=map(int,match.groups())
-                    result=subprocess.run(["adb","shell","input","tap",str((x1+x2)//2),str((y1+y2)//2)],
-                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
-                    if result.returncode==0:
-                        return True
+            n=next((n for n in root.iter("node") if n.attrib.get("class","").endswith("Button") and n.attrib.get("clickable")=="true" and n.attrib.get("enabled")=="true" and n.attrib.get("text","").strip()==label),None)
+            if n is not None:
+                m=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",n.attrib.get("bounds",""))
+                if m:
+                    x1,y1,x2,y2=map(int,m.groups())
+                    p=subprocess.run(["adb","shell","input","tap",str((x1+x2)//2),str((y1+y2)//2)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
+                    if p.returncode==0: return True
         time.sleep(.5)
     return False
-ocr_button=tap_exact_button("本机识别屏幕文字",15)
-dialog_seen=False
-if ocr_button:
-    deadline=time.time()+10
-    while time.time()<deadline:
-        texts=node_texts(read_hierarchy())
-        if "识别当前屏幕文字" in texts and "仅本次允许" in texts:
-            dialog_seen=True
-            break
+button=tap_button("本机识别屏幕文字",15)
+dialog=False
+if button:
+    end=time.time()+10
+    while time.time()<end:
+        t=texts(hierarchy())
+        if "识别当前屏幕文字" in t and "仅本次允许" in t: dialog=True; break
         time.sleep(.5)
-confirmed=tap_exact_button("仅本次允许",10) if dialog_seen else False
-dialog_dismissed=False
-result_rendered=False
-result_failed=False
+confirmed=tap_button("仅本次允许",10) if dialog else False
+dismissed=rendered=failed=False
 if confirmed:
-    deadline=time.time()+60
-    while time.time()<deadline:
-        texts=node_texts(read_hierarchy())
-        dialog_present=("识别当前屏幕文字" in texts and "仅本次允许" in texts)
-        result_rendered=any("屏幕文字识别成功（本机处理）" in value for value in texts)
-        result_failed=any("屏幕识别失败：" in value for value in texts)
-        if not dialog_present and (result_rendered or result_failed):
-            dialog_dismissed=True
-            break
+    end=time.time()+60
+    while time.time()<end:
+        t=texts(hierarchy())
+        present="识别当前屏幕文字" in t and "仅本次允许" in t
+        rendered=any("屏幕文字识别成功（本机处理）" in v for v in t)
+        failed=any("屏幕识别失败：" in v for v in t)
+        if not present and (rendered or failed): dismissed=True; break
         time.sleep(1)
-(out/"ocr-ui-automation.txt").write_text(
-    "\n".join([
-        f"ocr_button: {'PASS' if ocr_button else 'FAIL'}",
-        f"confirmation_dialog_seen: {'PASS' if dialog_seen else 'FAIL'}",
-        f"one_time_confirmation: {'PASS' if confirmed else 'FAIL'}",
-        f"confirmation_dialog_dismissed: {'PASS' if dialog_dismissed else 'FAIL'}",
-        f"ocr_result_rendered: {'PASS' if result_rendered else 'FAIL'}",
-        f"ocr_result_failed: {'YES' if result_failed else 'NO'}",
-    ])+"\n",encoding="utf-8")
+(out/"ocr-ui-automation.txt").write_text("\n".join([
+ f"ocr_button: {'PASS' if button else 'FAIL'}",
+ f"confirmation_dialog_seen: {'PASS' if dialog else 'FAIL'}",
+ f"one_time_confirmation: {'PASS' if confirmed else 'FAIL'}",
+ f"confirmation_dialog_dismissed: {'PASS' if dismissed else 'FAIL'}",
+ f"ocr_result_rendered: {'PASS' if rendered else 'FAIL'}",
+ f"ocr_result_failed: {'YES' if failed else 'NO'}"])+"\n",encoding="utf-8")
 PY
-adb logcat -d -s FAAR_SCREEN_OCR:I '*:S' > "$D/ocr-result.txt" 2>&1
-OCR_AVAILABLE=0
-OCR_BLOCKS=0
-if grep -q "available=true" "$D/ocr-result.txt"; then
-  OCR_AVAILABLE=1
-  OCR_BLOCKS=$(sed -n 's/.*blockCount=\([0-9][0-9]*\).*/\1/p' "$D/ocr-result.txt" | tail -n 1)
-fi
-OCR_UI_OK=0
-if grep -q '^confirmation_dialog_dismissed: PASS$' "$D/ocr-ui-automation.txt" \
-    && grep -q '^ocr_result_rendered: PASS$' "$D/ocr-ui-automation.txt"; then
-  OCR_UI_OK=1
-fi
-if [ "$OCR_AVAILABLE" -eq 1 ] && [ "${OCR_BLOCKS:-0}" -gt 0 ] && [ "$OCR_UI_OK" -eq 1 ]; then
-  OCR_OK=1
+  adb logcat -d -s FAAR_SCREEN_OCR:I '*:S' > "$D/ocr-result.txt" 2>&1
+  OCR_AVAILABLE=0
+  OCR_BLOCKS=0
+  if grep -q "available=true" "$D/ocr-result.txt"; then
+    OCR_AVAILABLE=1
+    OCR_BLOCKS=$(sed -n 's/.*blockCount=\([0-9][0-9]*\).*/\1/p' "$D/ocr-result.txt" | tail -n 1)
+  fi
+  OCR_UI_OK=0
+  if grep -q '^confirmation_dialog_dismissed: PASS$' "$D/ocr-ui-automation.txt" && grep -q '^ocr_result_rendered: PASS$' "$D/ocr-ui-automation.txt"; then OCR_UI_OK=1; fi
+  if [ "$OCR_AVAILABLE" -eq 1 ] && [ "${OCR_BLOCKS:-0}" -gt 0 ] && [ "$OCR_UI_OK" -eq 1 ]; then OCR_OK=1; else OCR_OK=0; fi
 else
   OCR_OK=0
+  echo "JPEG preview unavailable; OCR not attempted." > "$D/ocr-result.txt"
+  echo "ocr_button: FAIL" > "$D/ocr-ui-automation.txt"
 fi
 echo "ocr_success=$OCR_OK" >> "$D/summary.txt"
-# Do not save a post-OCR screenshot: it could contain recognized private text.
+# Avoid storing a post-OCR screenshot that may contain private recognized text.
 adb shell dumpsys media_projection > "$D/media-projection-after-ocr.txt" 2>&1
 adb shell dumpsys activity services dev.feiyu.faar > "$D/app-services.txt" 2>&1
 adb shell dumpsys accessibility > "$D/accessibility.txt" 2>&1
