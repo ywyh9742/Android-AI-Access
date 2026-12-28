@@ -23,8 +23,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Decodes the same H.264 access units that FAAR streams, then exposes the
- * newest decoded video frame as a bounded JPEG snapshot for image-capable DSH
- * models. The primary H.264 stream remains the continuous video source.
+ * newest decoded video frame as a bounded JPEG snapshot for compatible external
+ * clients and in-app local OCR. The primary H.264 stream remains the continuous video source.
  */
 class FrameSnapshotBridge(private val width: Int, private val height: Int, private val pairingToken: String) {
     companion object {

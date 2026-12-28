@@ -184,7 +184,7 @@ class ProjectionService:Service() {
   frameBridge=snapshotBridge
   activeFrameBridge=snapshotBridge
   // A listener can start even when the AVC decoder cannot be configured.
-  // Advertise snapshots only after the decoder itself becomes ready.
+  // Advertise snapshots only after a fresh JPEG has actually been decoded.
   frameSnapshotAvailable=false
   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)

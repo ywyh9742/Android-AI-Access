@@ -659,9 +659,15 @@ override fun onBackPressed() {
             return
         }
 
-        states.filterNot {
-            it.capability.category in setOf(CapabilityCategory.ACCESSIBILITY, CapabilityCategory.SCREEN_CAPTURE)
-        }.forEach { state ->
+        val configurableStates = states.filter { state ->
+            val capability = state.capability
+            (capability.permissionRequirements.isNotEmpty() || capability.access != CapabilityAccess.READ) &&
+                capability.category !in setOf(CapabilityCategory.ACCESSIBILITY, CapabilityCategory.SCREEN_CAPTURE)
+        }
+        if (configurableStates.isEmpty()) {
+            hint("当前没有需要额外配置的原生能力。")
+        }
+        configurableStates.forEach { state ->
             val capability = state.capability
             val permissionSummary = capability.permissionRequirements.joinToString("；") { requirement ->
                 "${requirement.userFacingName}：${if (requirement.granted) "已授权" else when (requirement.state) {
