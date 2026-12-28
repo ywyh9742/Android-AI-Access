@@ -728,6 +728,58 @@
         "canonical_apk_sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417",
         "device_install": "pending"
       }
+    },
+    {
+      "id": "app-version-0.0.15",
+      "app_version": "0.0.15",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器版本级验收通过，最终 APK 实机待确认",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-main",
+      "source": {
+        "source_branch": "main",
+        "version_name_from_source": "0.0.15",
+        "version_code_from_source": 10,
+        "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
+        "build_platform": "GitHub Actions",
+        "build_run_id": 52260075862,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862",
+        "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
+        "android_file_count": 109,
+        "source_snapshot_path": "release/source-code/test-version/0.0.15/"
+      },
+      "test_status": "canonical-apk-source-and-sha256-archived;final-ci-passed;android16-emulator-version-validation-passed-on-earlier-source-snapshot;final-apk-emulator-equivalence-not-established;physical-device-pending",
+      "notes": "Run #5 构建并校验最终 APK；Run 28 的 Android 16 模拟器验收通过，但测试 APK 和源码树早于最终构建，二者不是同一二进制/源码快照。最终 APK 未在模拟器重新执行，实机待确认。",
+      "repository_archive_status": "verified-in-main",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.15-test.apk",
+      "sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.15/",
+      "test_record": "fixes/0.0.15_TEST_RECORD.md",
+      "development_record": "fixes/0.0.15_DEVELOPMENT_RECORD.md",
+      "files": [
+        {
+          "id": "app-0.0.15-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.15-test.apk",
+          "filename": "Android-AI-Access-0.0.15-test.apk",
+          "extension": ".apk",
+          "media_type": "application/vnd.android.package-archive",
+          "size_bytes": 67724928,
+          "sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
+          "source": {
+            "platform": "GitHub Actions",
+            "run_id": 52260075862,
+            "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f"
+          },
+          "role": "0.0.15 唯一测试 APK；用于备份、还原和设备测试"
+        },
+        {
+          "id": "app-0.0.15-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.15-test.sha256",
+          "filename": "Android-AI-Access-0.0.15-test.sha256",
+          "sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c"
+        }
+      ]
     }
   ],
   "global_rules": {
@@ -923,10 +975,10 @@
   "verification_summary": {
     "scope": "software-version-ledger",
     "versions_reviewed": 15,
-    "version_groups": 16,
+    "version_groups": 17,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 canonical APK, SHA-256 sidecar, and immutable source snapshot are archived; device installation remains pending. Earlier Build #2 package-parse error applies to that historical build, not the current canonical archive. 0.0.15 source snapshot is archived and its CI APK artifact SHA-256 is verified, but the APK is not yet mirrored into insurance/; emulator and real-device validation remain pending. The version's video subsystem is present, but ProjectionService.kt is unchanged from its 0.0.14 baseline, so the previously reported long-running capture exit issue is not independently confirmed as fixed by 0.0.15."
+    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 canonical APK and immutable source snapshot are archived; physical-device installation remains pending. 0.0.15 canonical APK, SHA-256 sidecar, and exact source snapshot are now archived in main. Final GitHub Actions Run #5 passed (141 Android unit tests, 9 bridge tests, Lint 0 errors/187 warnings, APK build). Android 16 emulator Run #28 passed on an earlier 0.0.15 source snapshot (166 unit tests; 150 lint warnings; MediaProjection/H.264/JPEG/OCR and 16 UI checks passed), but that emulator source tree differs from the final APK source tree in 43 Android file paths; final APK emulator equivalence is not established. Physical-device installation remains pending. The final APK's ProjectionService.kt matches the 0.0.14 source snapshot, so the previously reported long-running capture exit issue is not confirmed fixed in the final APK."
   },
   "source_archives": [
     {
@@ -1037,7 +1089,7 @@
       "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
       "file_count": 109,
       "path_count": 135,
-      "notes": "精确源码快照已按构建来源提交归档；APK 已由 GitHub Actions Run #5 构建并校验 SHA-256，但当前仅保留为 CI artifact，尚未镜像到 insurance/。模拟器与实机验收待执行。"
+      "notes": "精确源码快照、最终 APK 与 SHA-256 sidecar 均已归档。Run #5 正式 CI 通过。Run 28 Android 16 模拟器通过，但其源码树早于最终 APK且与最终源码存在 43 个 Android 文件差异；不得将该模拟器结果表述为最终 APK 的同一二进制验收。"
     }
   ],
   "version_classification": [
@@ -1154,8 +1206,8 @@
     {
       "app_version": "0.0.15",
       "track": "test",
-      "label": "内部测试版｜源码快照已归档；CI 构建与自动化检查通过；APK artifact 尚未镜像至保险区；设备验收待确认",
-      "status": "source-snapshot-archived;ci-apk-artifact-verified-not-mirrored;automated-tests-passed;device-validation-pending",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；Android 16 模拟器版本级验收通过；最终 APK 实机待确认",
+      "status": "canonical-apk-source-and-sha256-archived;final-ci-passed;android16-emulator-version-validation-passed-on-earlier-source-snapshot;final-apk-emulator-equivalence-not-established;physical-device-pending",
       "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
       "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
       "source_archive": "release/source-code/test-version/0.0.15/",
@@ -1164,7 +1216,10 @@
       "apk_version_code": 10,
       "apk_sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
       "apk_size_bytes": 67724928,
-      "test_record": "fixes/0.0.15_TEST_RECORD.md"
+      "test_record": "fixes/0.0.15_TEST_RECORD.md",
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.15-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
+      "development_record": "fixes/0.0.15_DEVELOPMENT_RECORD.md"
     }
   ],
   "version_tracks": {
@@ -1220,7 +1275,7 @@
       "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
       "artifact_id": 18035218133,
       "artifact_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862/artifacts/18035218133",
-      "status": "build-and-artifact-upload-passed;artifact-downloaded-and-sha256-rechecked;not-yet-mirrored-to-insurance",
+      "status": "final-apk-and-sidecar-mirrored-to-insurance;artifact-sha256-rechecked;archive-workflow-verified;formal-ci-passed;run-28-emulator-passed-on-earlier-source-snapshot;final-apk-emulator-equivalence-not-established;physical-device-pending",
       "apk_sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
       "apk_size_bytes": 67724928,
       "android_unit_tests": {
@@ -1239,7 +1294,51 @@
       },
       "instrumentation": "test-apk-compiled;not-executed-on-device",
       "emulator": "not-run",
-      "device": "not-confirmed"
+      "device": "not-confirmed",
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.15-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
+      "archive_workflow_run_id": 52271536591,
+      "archive_workflow_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52271536591",
+      "emulator_run_number": 28,
+      "emulator_run_id": 52251754743,
+      "emulator_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52251754743",
+      "emulator_artifact_id": 18033076096,
+      "emulator_artifact_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52251754743/artifacts/18033076096",
+      "emulator_source_commit": "70a2ec09b283531d7b0d76e60a63ba6e30b8efe7",
+      "emulator_android_tree_sha": "efdadffb577aef47cee0cdfd658e3d12ec997f91",
+      "emulator_apk_sha256": "b08a7fe7d08f43a0e3ea72c4390d7addacf374c2a47bcca912a4e9b1234d95e8",
+      "emulator_apk_size_bytes": 67675860,
+      "emulator_profile": "Pixel 7 Pro profile; Android 16/API 36; x86_64; emulator reports sdk_gphone64_x86_64",
+      "emulator_results": {
+        "install": "passed",
+        "launch": "passed",
+        "media_projection_consent": "passed",
+        "h264_capture": "passed",
+        "jpeg_preview": "passed",
+        "local_ocr": {
+          "passed": true,
+          "available": true,
+          "blocks": 18,
+          "result_visible": true
+        },
+        "control_center_ui_checks": {
+          "passed": 16,
+          "failed": 0
+        },
+        "projection_service_lifecycle": "passed; stopped when master switch turned off",
+        "crash_buffer": "empty",
+        "unit_tests": {
+          "tests": 166,
+          "failures": 0,
+          "ignored": 0
+        },
+        "lint": {
+          "errors": 0,
+          "warnings": 150
+        }
+      },
+      "final_apk_emulator_equivalence": "not-established; final Android tree differs from Run 28 tree in 43 Android file paths, including ProjectionService.kt",
+      "video_recovery": "not-verified-for-final-apk; final ProjectionService.kt blob matches 0.0.14 source snapshot"
     }
   },
   "versioning": {

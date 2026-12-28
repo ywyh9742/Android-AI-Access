@@ -39,9 +39,14 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 - 用途：备份与还原，不代表公开发行。
 
 
-## 0.0.15 当前状态
+## 0.0.15 测试版
 
-- 最终构建 APK 已从 GitHub Actions Run #5 artifact 下载并重新核验 SHA-256：`ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c`，大小 67,724,928 bytes。
-- Artifact：[Run #5 APK](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862/artifacts/18035218133)。
-- 该 APK 尚未写入 `insurance/`，因此不列为当前已归档 APK；不得仅凭 sidecar 或链接声称仓库长期归档完成。
-- 精确源码快照已归档；来源 commit `a5864935872040858daebfa33e6f0971ad89df8f`，Android tree SHA `4b63dfae98e0570665867522a3a360d1d1674cee`，109 个文件。
+- 唯一 APK：`Android-AI-Access-0.0.15-test.apk`
+- SHA-256 sidecar：`Android-AI-Access-0.0.15-test.sha256`
+- 大小：67,724,928 bytes
+- SHA-256：`ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c`
+- 来源：GitHub Actions Run #5，提交 `a5864935872040858daebfa33e6f0971ad89df8f`。
+- 精确源码快照：[0.0.15](../../release/source-code/test-version/0.0.15/README.md)，Android tree SHA `4b63dfae98e0570665867522a3a360d1d1674cee`。
+- 正式 CI：桥接 9 项、Android 单元测试 141 项通过；Lint 0 error / 187 warning。
+- 模拟器：Run #28 在较早 0.0.15 源码快照上通过 Android 16 安装、投屏、预览、OCR 与 16 项 UI 检查；该测试 APK 与本归档 APK 不同，不能当作最终包的同一二进制验收。
+- 实机安装与最终 APK 的模拟器等价复验仍待确认。归档仅用于备份、还原和追溯，不代表公开发行。
