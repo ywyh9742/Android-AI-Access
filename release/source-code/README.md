@@ -21,6 +21,7 @@
 | 0.0.13 | `70fecf0b37822a2ef44085b6c5a272636eddec42` | `212d819daea81553dc91fa190ab116542966378d` | 108 |
 | 0.0.14 | `713c03c3b73c9e1246485ed491c579e550f5d3e6` | `fa2830e5fe45676cb7017e0b2456a58552fd7203` | 108 |
 | 0.0.15 | 6433459bdd3172280f9c50a347b002a8aa635636 | 4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d | 118 |
+| 0.0.16 | 8cbf60543e58b2fefbba6f234b343bbfe35599eb | ed1acd1d25a0c28737bf9b5f7bfe13b5cc3fe2f7 | 118 |
 
 每个版本的完整工程位于对应的 `test-version/<版本>/development/android/`；版本级来源说明位于同目录的 `README.md`。0.0.16 当前只有源码快照，APK 尚未构建。
 
