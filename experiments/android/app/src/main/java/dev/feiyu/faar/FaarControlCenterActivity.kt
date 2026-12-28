@@ -656,7 +656,9 @@ override fun onBackPressed() {
             return
         }
 
-        states.forEach { state ->
+        states.filterNot {
+            it.capability.category in setOf(CapabilityCategory.ACCESSIBILITY, CapabilityCategory.SCREEN_CAPTURE)
+        }.forEach { state ->
             val capability = state.capability
             val permissionSummary = capability.permissionRequirements.joinToString("；") { requirement ->
                 "${requirement.userFacingName}：${if (requirement.granted) "已授权" else when (requirement.state) {
@@ -740,6 +742,9 @@ override fun onBackPressed() {
         card(if (hasAi()) "打开 AI 聊天" else "先配置模型服务", if (hasAi()) "进入独立聊天界面；需要读取设备信息或调用工具时，会按具体权限与确认流程处理。" else "尚未配置可用模型，请先前往「接入」页面添加模型服务。") {
             if (hasAi()) startActivity(Intent(this, AiChatActivity::class.java))
             else { page = "ai"; render() }
+        }
+        card("多 AI 协作实验", "在独立工作区让多个模型分别分析并交叉审阅；不会放进大厅，也不混入普通聊天。") {
+            startActivity(Intent(this, CollaborationActivity::class.java))
         }
     }
 

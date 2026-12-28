@@ -41,6 +41,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     private var imageReader: ImageReader? = null
     private var decoder: MediaCodec? = null
     private var sourceFormat: MediaFormat? = null
+    private var lastConfigureAttemptMs: Long = 0L
     private var server: ServerSocket? = null
     @Volatile private var latestFrame: Snapshot? = null
     @Volatile private var lastEncodedAtMs: Long = 0
@@ -112,6 +113,9 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     fun configure(format: MediaFormat) {
         if (!running.get() || decoder != null) return
         sourceFormat = format
+        val now = System.currentTimeMillis()
+        if (now - lastConfigureAttemptMs < 1_500L) return
+        lastConfigureAttemptMs = now
         var candidate: MediaCodec? = null
         try {
             val decoderFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
@@ -127,6 +131,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
             created.start()
             decoder = created
             decoderReady = true
+            lastError = null
         } catch (error: Exception) {
             lastError = error.message ?: error.javaClass.simpleName
             decoderReady = false
@@ -301,6 +306,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         try { decoder?.release() } catch (_: Exception) { }
         decoder = null
         sourceFormat = null
+        lastConfigureAttemptMs = 0L
         decoderReady = false
         try { imageReader?.close() } catch (_: Exception) { }
         imageReader = null
