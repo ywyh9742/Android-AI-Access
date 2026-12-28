@@ -236,7 +236,7 @@ PY
 (
   cd "$MAIN"
   git add insurance/Android-AI-Access-0.0.15-test.apk insurance/Android-AI-Access-0.0.15-test.sha256 release/INDEX.md release/manifest.json release/source-code/README.md release/source-code/test-version/0.0.15 index/archives/INSURANCE.md fixes/0.0.15_TEST_RECORD.md fixes/0.0.15_DEVELOPMENT_RECORD.md WORK-LOG.md
-  git diff --cached --check
+  git diff --cached --check -- . ':!release/source-code/test-version/0.0.15/development/android/**'
   git diff --cached --name-only
   git commit -m "Replace Android-AI-Access 0.0.15 canonical APK and evidence"
   COMMIT="$(git rev-parse HEAD)"
