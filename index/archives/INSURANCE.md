@@ -49,4 +49,5 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 - 精确源码快照：[0.0.15](../../release/source-code/test-version/0.0.15/README.md)，Android tree SHA 4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d（118 个文件）。
 - 自动化：166 项 JVM 单测通过；Lint 0 errors, 150 warnings。
 - Android 16 模拟器：与本轮 APK 同一来源；安装、16 项 UI、MediaProjection/JPEG 预览、中文 OCR（17 个文字块）通过。
-- 实机、真实 AI 工具端到端、长时间采集与 MediaCodec 故障注入仍待验证。归档仅用于备份、还原和追溯，不代表公开发行。
+- Redmi K80 / Android 16 实机已测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。
+- 真实 AI 工具端到端、长时间采集与 MediaCodec 故障注入仍待验证。归档仅用于备份、还原和追溯，不代表公开发行。
