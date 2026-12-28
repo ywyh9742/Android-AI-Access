@@ -67,7 +67,7 @@ jobs:
             echo "screen_size=$(adb shell wm size | tr -d '\r')" >> experiments/android/diagnostics/device-profile.txt
             echo "screen_density=$(adb shell wm density | tr -d '\r')" >> experiments/android/diagnostics/device-profile.txt
 
-            cd experiments/android && ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest
+            (cd experiments/android && ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest)
             TEST_EXIT=$?
 
             adb install -r experiments/android/app/build/outputs/apk/debug/app-debug.apk > experiments/android/diagnostics/install.txt 2>&1
