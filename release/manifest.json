@@ -3,7 +3,7 @@
   "project": "Android-AI-Access",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "Single source of truth for all retained software versions. All internal versions are test versions; 0.1.0 and 0.2.0 remain historical placeholder slots only. The unique APKs, SHA-256 files, source snapshots and test evidence are stored in this repository where available. Only actual public releases use vX.Y.Z.",
+  "description": "Single source of truth for all retained software versions. All internal versions are test versions. The unique APKs, SHA-256 files, source snapshots and test evidence are stored in this repository where available. Only actual public releases use vX.Y.Z.",
   "groups": [
     {
       "id": "app-version-0.2.1",
@@ -695,26 +695,6 @@
         }
       ],
       "source_snapshot_path": "release/source-code/test-version/0.0.14/"
-    },
-    {
-      "id": "app-version-0.1.0",
-      "app_version": "0.1.0",
-      "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
-      "classification": "test",
-      "promotion_status": "not-promoted",
-      "archive_status": "placeholder-no-apk-or-source-snapshot",
-      "test_status": "historical-record-slot-preserved; original-source-evidence-not-yet-recovered",
-      "notes": "按用户决定撤销内部正式验证版属性，统一转为历史测试版。保留原软件版本编号与索引位置；当前仓库未找到可核验的 APK、源码快照及完整来源证据，不得将此占位记录视为已归档版本。"
-    },
-    {
-      "id": "app-version-0.2.0",
-      "app_version": "0.2.0",
-      "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
-      "classification": "test",
-      "promotion_status": "not-promoted",
-      "archive_status": "placeholder-no-apk-or-source-snapshot",
-      "test_status": "historical-record-slot-preserved; original-source-evidence-not-yet-recovered",
-      "notes": "按用户决定撤销内部正式验证版属性，统一转为历史测试版。保留原软件版本编号与索引位置；当前仓库未找到可核验的 APK、源码快照及完整来源证据，不得将此占位记录视为已归档版本。"
     }
   ],
   "global_rules": {
@@ -732,7 +712,7 @@
     "archive_gate_requires_apk_source_integrity_and_test_status": true,
     "apk_delivery_requires_version_branch_commit_launcher_match": true,
     "never_substitute_latest_or_default_branch_build": true,
-    "test_version_pattern": "0.0.x; preserve historical test identifiers 0.1.0 and 0.2.0 as placeholders",
+    "test_version_pattern": "0.0.x; historical identifiers are not active version records",
     "official_version_pattern": "retired",
     "public_release_version_pattern": "vX.Y.Z",
     "user_feedback_is_test_result": true,
@@ -913,7 +893,7 @@
     "version_groups": 16,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 has no verified installable APK or immutable source snapshot in the repository; Bitrise Build #2 skipped signing and the downloaded APK produced an Android package-parse error. 0.1.0 and 0.2.0 are intentional historical test placeholders without verified APK/source archives."
+    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 has no verified installable APK or immutable source snapshot in the repository; Bitrise Build #2 skipped signing and the downloaded APK produced an Android package-parse error."
   },
   "source_archives": [
     {
@@ -1117,37 +1097,23 @@
       "source_branch": "test/0.0.14-interactive-theme-refresh",
       "version_code_from_source": 9,
       "test_record": "fixes/0.0.14_TEST_RECORD.md"
-    },
-    {
-      "app_version": "0.1.0",
-      "track": "test",
-      "label": "历史测试版（原正式验证编号槽）",
-      "status": "placeholder-no-apk-or-source-snapshot",
-      "note": "原正式验证属性已撤销；保留编号槽，来源资料待追溯。"
-    },
-    {
-      "app_version": "0.2.0",
-      "track": "test",
-      "label": "历史测试版（原正式验证编号槽）",
-      "status": "placeholder-no-apk-or-source-snapshot",
-      "note": "原正式验证属性已撤销；保留编号槽，来源资料待追溯。"
     }
   ],
   "version_tracks": {
     "test": {
-      "pattern": "0.0.x plus preserved historical test slots 0.1.0 and 0.2.0",
+      "pattern": "0.0.x",
       "purpose": "all internal development, testing, repair and validation"
     },
     "official": {
       "status": "retired",
       "pattern": null,
-      "purpose": "No internal official-validation track. Historical identifier slots 0.1.0 and 0.2.0 remain test placeholders."
+      "purpose": "No internal official-validation track."
     },
     "public_release": {
       "pattern": "vX.Y.Z",
       "purpose": "Only actual public distribution"
     },
-    "historical_note": "All internal versions are test versions. New test sequence uses 0.0.x. Former internal formal-validation slots 0.1.0 and 0.2.0 remain as historical test placeholders; do not invent APK/source archives. Historical APK identities remain unchanged."
+    "historical_note": "All internal versions are test versions. New test sequence uses 0.0.x. Historical APK identities remain unchanged."
   },
   "unconfirmed_version_candidates": [],
   "archive_verification": {
@@ -1196,7 +1162,7 @@
       "source_snapshot_path",
       "release_date"
     ],
-    "historical_versions_policy": "Keep all historical APK identities and paths unchanged. Preserve former formal-validation slots 0.1.0 and 0.2.0 as test placeholders; do not imply missing APK/source archives exist.",
+    "historical_versions_policy": "Keep all historical APK identities and paths unchanged; do not invent missing APK/source archives.",
     "sequence_change": {
       "status": "implemented-and-in-use",
       "historical_versions": "0.2.1–0.2.10 retain original identities and archive names",
@@ -1206,13 +1172,9 @@
         "0.0.13",
         "0.0.14"
       ],
-      "display_order": "historical 0.2.1–0.2.10 first, then test sequence 0.0.11–0.0.14; historical placeholder slots 0.1.0 and 0.2.0 remain listed separately",
-      "note": "All internal versions are test versions. The new test sequence uses 0.0.x; former formal-validation slots 0.1.0 and 0.2.0 remain in the index and manifest as historical test placeholders."
+      "display_order": "historical 0.2.1–0.2.10 first, then test sequence 0.0.11–0.0.14",
+      "note": "All internal versions are test versions. The new test sequence uses 0.0.x."
     },
-    "historical_formal_slots": [
-      "0.1.0",
-      "0.2.0"
-    ],
     "former_formal_track_status": "retired"
   }
 }
