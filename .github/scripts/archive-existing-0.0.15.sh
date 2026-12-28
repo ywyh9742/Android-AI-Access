@@ -146,22 +146,6 @@ replacement=f"| **0.0.15** | [唯一 APK](../insurance/Android-AI-Access-0.0.15-
 text,n=re.subn(r"^\| \*\*0\.0\.15\*\* \|.*$",replacement,text,flags=re.M)
 assert n==1
 index.write_text(text,encoding="utf-8")
-insurance=root/"insurance/README.md"
-text=insurance.read_text(encoding="utf-8")
-section=f"""## 0.0.15 测试版
-
-- APK：Android-AI-Access-0.0.15-test.apk
-- 大小：{v['APK_SIZE']} bytes
-- SHA-256：{v['APK_SHA']}
-- 来源：GitHub Actions Run {v['BUILD_RUN_ID']}（{v['BUILD_RUN_URL']}）。
-- 来源提交：{v['SOURCE_COMMIT']}；Android tree SHA：{v['ANDROID_TREE_SHA']}。
-- 模拟器：Android 16 UI、MediaProjection、JPEG 预览及中文 OCR 验收通过；实机验收与 MediaCodec 故障注入待验证。
-- 精确源码快照：[0.0.15 精确源码快照](../release/source-code/test-version/0.0.15/README.md)。
-- 用途：备份与还原，不代表公开发行。
-"""
-text,n=re.subn(r"## 0\.0\.15 测试版\s*[\s\S]*$",section,text)
-assert n==1
-insurance.write_text(text,encoding="utf-8")
 dev=root/"fixes/0.0.15_DEVELOPMENT_RECORD.md"
 dev.write_text(dev.read_text(encoding="utf-8")+f"""
 
@@ -185,7 +169,7 @@ PY
 
 (
   cd "$MAIN"
-  git add insurance/Android-AI-Access-0.0.15-test.apk insurance/Android-AI-Access-0.0.15-test.sha256 insurance/README.md release/INDEX.md release/manifest.json release/source-code/test-version/0.0.15 fixes/0.0.15_TEST_RECORD.md fixes/0.0.15_DEVELOPMENT_RECORD.md WORK-LOG.md
+  git add insurance/Android-AI-Access-0.0.15-test.apk insurance/Android-AI-Access-0.0.15-test.sha256 release/INDEX.md release/manifest.json release/source-code/test-version/0.0.15 fixes/0.0.15_TEST_RECORD.md fixes/0.0.15_DEVELOPMENT_RECORD.md WORK-LOG.md
   git diff --cached --check
   git diff --cached --stat
   git commit -m "Archive verified Android-AI-Access 0.0.15 candidate"
