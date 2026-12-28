@@ -102,7 +102,9 @@ object AiToolRuntime {
 
     fun canRecognizeScreen(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        return prefs.getBoolean("runtime_master_enabled", false) && ProjectionService.isRunning
+        return prefs.getBoolean("runtime_master_enabled", false) &&
+            ProjectionService.isRunning &&
+            ProjectionService.hasFreshFrame()
     }
 
     fun canControlGestures(context: Context): Boolean {
