@@ -978,7 +978,7 @@
     "version_groups": 17,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 canonical APK and immutable source snapshot are archived; physical-device installation remains pending. 0.0.15 canonical APK, SHA-256 sidecar, and exact source snapshot are now archived in main. Final GitHub Actions Run #5 passed (141 Android unit tests, 9 bridge tests, Lint 0 errors/187 warnings, APK build). Android 16 emulator Run #28 passed on an earlier 0.0.15 source snapshot (166 unit tests; 150 lint warnings; MediaProjection/H.264/JPEG/OCR and 16 UI checks passed), but that emulator source tree differs from the final APK source tree in 43 Android file paths; final APK emulator equivalence is not established. Physical-device installation remains pending. The final APK's ProjectionService.kt matches the 0.0.14 source snapshot, so the previously reported long-running capture exit issue is not confirmed fixed in the final APK."
+    "unresolved": "0.0.15 Redmi K80 / Android 16 实机测试已完成，结果为部分面板内容缺失、Android 无障碍无法正常使用；具体缺失条目和失败环节尚未定位。AI 模型真实 screen_recognize_text 端到端调用、MediaCodec 故障注入和长时间采集稳定性仍未验证。"
   },
   "source_archives": [
     {
@@ -1085,11 +1085,11 @@
       "id": "app-version-0.0.15-source",
       "app_version": "0.0.15",
       "path": "release/source-code/test-version/0.0.15/",
-      "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
-      "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
-      "file_count": 109,
+      "source_commit": "6433459bdd3172280f9c50a347b002a8aa635636",
+      "android_tree_sha": "4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d",
+      "file_count": 118,
       "path_count": 135,
-      "notes": "精确源码快照、最终 APK 与 SHA-256 sidecar 均已归档。Run #5 正式 CI 通过。Run 28 Android 16 模拟器通过，但其源码树早于最终 APK且与最终源码存在 43 个 Android 文件差异；不得将该模拟器结果表述为最终 APK 的同一二进制验收。"
+      "notes": "精确源码快照、最终 APK 与 SHA-256 sidecar 均已归档。Run 52384012340 构建通过；同一最终 APK/源码的 Android 16 模拟器检查通过。Redmi K80 / Android 16 实机测试发现部分面板内容缺失、Android 无障碍无法正常使用，实机验收未通过。"
     }
   ],
   "version_classification": [
@@ -1206,21 +1206,29 @@
     {
       "app_version": "0.0.15",
       "track": "test",
-      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；Android 16 模拟器版本级验收通过；最终 APK 实机待确认",
-      "status": "canonical-apk-source-and-sha256-archived;final-ci-passed;android16-emulator-version-validation-passed-on-earlier-source-snapshot;final-apk-emulator-equivalence-not-established;physical-device-pending",
-      "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
-      "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；Redmi K80 实机测试发现面板内容缺失及 Android 无障碍不可用",
+      "status": "canonical-apk-source-and-sha256-archived;final-ci-passed;android16-emulator-final-apk-validation-passed;physical-device-tested-with-panel-content-missing-and-accessibility-unusable",
+      "source_commit": "6433459bdd3172280f9c50a347b002a8aa635636",
+      "android_tree_sha": "4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d",
       "source_archive": "release/source-code/test-version/0.0.15/",
-      "source_file_count": 109,
+      "source_file_count": 118,
       "apk_version_name": "0.0.15",
       "apk_version_code": 10,
-      "apk_sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
-      "apk_size_bytes": 67724928,
+      "apk_sha256": "2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e",
+      "apk_size_bytes": 67675860,
       "test_record": "fixes/0.0.15_TEST_RECORD.md",
       "apk_repository_path": "insurance/Android-AI-Access-0.0.15-test.apk",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
       "development_record": "fixes/0.0.15_DEVELOPMENT_RECORD.md",
-      "apk_binary_metadata_verified": false
+      "apk_binary_metadata_verified": false,
+      "physical_device": {
+        "device": "Redmi K80",
+        "android_version": "Android 16",
+        "tested_at": "2026-12-29",
+        "panel": "部分面板内容缺失",
+        "android_accessibility": "无法正常使用",
+        "result": "实机验收未通过"
+      }
     }
   ],
   "version_tracks": {
@@ -1270,76 +1278,55 @@
     },
     "0.0.15_build": {
       "provider": "GitHub Actions",
-      "run_number": 5,
-      "run_id": 52260075862,
-      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862",
-      "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
-      "artifact_id": 18035218133,
-      "artifact_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862/artifacts/18035218133",
-      "status": "final-apk-and-sidecar-mirrored-to-insurance;artifact-sha256-rechecked;archive-workflow-verified;formal-ci-passed;run-28-emulator-passed-on-earlier-source-snapshot;final-apk-emulator-equivalence-not-established;physical-device-pending",
-      "apk_sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
-      "apk_size_bytes": 67724928,
+      "run_id": 52384012340,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52384012340",
+      "source_commit": "6433459bdd3172280f9c50a347b002a8aa635636",
+      "artifact_id": 18087062546,
+      "artifact_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52384012340/artifacts/18087062546",
+      "status": "canonical-apk-and-source-archived;apk-sha256-rechecked;formal-ci-passed;android16-emulator-same-apk-source-validation-passed;physical-device-tested-with-panel-content-missing-and-accessibility-unusable",
+      "apk_sha256": "2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e",
+      "apk_size_bytes": 67675860,
       "android_unit_tests": {
-        "tests": 141,
+        "tests": 166,
         "failures": 0,
         "errors": 0,
         "skipped": 0
       },
-      "bridge_tests": {
-        "tests": 9,
-        "passed": 9
-      },
       "lint": {
         "errors": 0,
-        "warnings": 187
+        "warnings": 150
       },
-      "instrumentation": "test-apk-compiled;not-executed-on-device",
-      "emulator": "passed-on-earlier-0.0.15-source-snapshot;final-apk-emulator-equivalence-not-established",
-      "device": "not-confirmed",
-      "apk_repository_path": "insurance/Android-AI-Access-0.0.15-test.apk",
-      "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
-      "archive_workflow_run_id": 52271536591,
-      "archive_workflow_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52271536591",
-      "emulator_run_number": 28,
-      "emulator_run_id": 52251754743,
-      "emulator_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52251754743",
-      "emulator_artifact_id": 18033076096,
-      "emulator_artifact_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52251754743/artifacts/18033076096",
-      "emulator_source_commit": "70a2ec09b283531d7b0d76e60a63ba6e30b8efe7",
-      "emulator_android_tree_sha": "efdadffb577aef47cee0cdfd658e3d12ec997f91",
-      "emulator_apk_sha256": "b08a7fe7d08f43a0e3ea72c4390d7addacf374c2a47bcca912a4e9b1234d95e8",
-      "emulator_apk_size_bytes": 67675860,
-      "emulator_profile": "Pixel 7 Pro profile; Android 16/API 36; x86_64; emulator reports sdk_gphone64_x86_64",
+      "emulator": "same-final-apk-and-source; Android 16/API 36; install/launch, 16 control-center UI checks, MediaProjection/JPEG preview and Chinese OCR passed",
       "emulator_results": {
         "install": "passed",
         "launch": "passed",
-        "media_projection_consent": "passed",
-        "h264_capture": "passed",
-        "jpeg_preview": "passed",
-        "local_ocr": {
-          "passed": true,
-          "available": true,
-          "blocks": 18,
-          "result_visible": true
-        },
         "control_center_ui_checks": {
           "passed": 16,
           "failed": 0
         },
-        "projection_service_lifecycle": "passed; stopped when master switch turned off",
-        "crash_buffer": "empty",
-        "unit_tests": {
-          "tests": 166,
-          "failures": 0,
-          "ignored": 0
+        "media_projection_consent": "passed",
+        "jpeg_preview": "passed",
+        "local_ocr": {
+          "passed": true,
+          "available": true,
+          "blocks": 17,
+          "result_visible": true
         },
-        "lint": {
-          "errors": 0,
-          "warnings": 150
-        }
+        "crash_buffer": "empty"
       },
-      "final_apk_emulator_equivalence": "not-established; final Android tree differs from Run 28 tree in 43 Android file paths, including ProjectionService.kt",
-      "video_recovery": "not-verified-for-final-apk; final ProjectionService.kt blob matches 0.0.14 source snapshot"
+      "device": "Redmi K80 / Android 16: tested; panel content partially missing; Android Accessibility unusable; physical-device acceptance failed",
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.15-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
+      "historical_run_28": {
+        "run_id": 52251754743,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52251754743",
+        "note": "Earlier 0.0.15 emulator evidence retained for historical traceability; it is not used as the final APK's emulator equivalence evidence."
+      },
+      "remaining_unverified": [
+        "AI model end-to-end screen_recognize_text invocation",
+        "MediaCodec recoverable-exception fault injection",
+        "Long-duration screen capture and exit/re-entry stability"
+      ]
     }
   },
   "versioning": {
@@ -1367,9 +1354,10 @@
         "0.0.11",
         "0.0.12",
         "0.0.13",
-        "0.0.14"
+        "0.0.14",
+        "0.0.15"
       ],
-      "display_order": "historical 0.2.1–0.2.10 first, then test sequence 0.0.11–0.0.14",
+      "display_order": "historical 0.2.1–0.2.10 first, then test sequence 0.0.11–0.0.15",
       "note": "All internal versions are test versions. The new test sequence uses 0.0.x."
     },
     "former_formal_track_status": "retired"
