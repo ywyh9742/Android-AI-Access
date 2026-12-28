@@ -131,7 +131,7 @@ object McpConnectorStore {
                 if (item.optString("functionName") == functionName) {
                     val schema = item.optJSONObject("inputSchema") ?: continue
                     return McpToolTarget(
-                        config = config,
+                        connector = config,
                         remoteName = item.optString("name"),
                         description = item.optString("description"),
                         inputSchemaJson = schema.toString()
