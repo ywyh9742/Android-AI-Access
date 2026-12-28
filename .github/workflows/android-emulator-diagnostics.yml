@@ -1,4 +1,4 @@
-name: Android emulator diagnostics (0.0.15)
+name: Android-AI-Access 0.0.15 exact archived APK emulator verification
 
 on:
   push:
@@ -6,24 +6,80 @@ on:
       - test/0.0.15-core-ui-recovery
     paths:
       - .github/workflows/android-emulator-diagnostics.yml
-      - experiments/android/**
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-emulator-diagnostics
+  group: android-emulator-final-0.0.15
   cancel-in-progress: false
 
 jobs:
-  emulator-diagnostics:
-    name: Pixel 7 Pro · Android 16 · install, operate, capture diagnostics
+  emulator-verification:
+    name: Verify the exact archived 0.0.15 APK on Pixel 7 Pro · Android 16
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Check out 0.0.15 source
+      - name: Check out the exact APK source commit
         uses: actions/checkout@v4
+        with:
+          ref: a5864935872040858daebfa33e6f0971ad89df8f
+
+      - name: Check out the canonical archived APK
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: archive-apk
+          sparse-checkout: |
+            insurance/Android-AI-Access-0.0.15-test.apk
+            insurance/Android-AI-Access-0.0.15-test.sha256
+          sparse-checkout-cone-mode: false
+
+      - name: Check out the existing emulator test harness
+        uses: actions/checkout@v4
+        with:
+          ref: 1f332549985d9590b83f0fcbd075a5775f924c8b
+          path: test-harness
+          sparse-checkout: |
+            experiments/android/ci/run-emulator-diagnostics.sh
+          sparse-checkout-cone-mode: false
+
+      - name: Verify exact source and archived APK identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "a5864935872040858daebfa33e6f0971ad89df8f"
+          test "$(git rev-parse HEAD:experiments/android)" = "4b63dfae98e0570665867522a3a360d1d1674cee"
+          APK="archive-apk/insurance/Android-AI-Access-0.0.15-test.apk"
+          SIDECAR="archive-apk/insurance/Android-AI-Access-0.0.15-test.sha256"
+          test -s "$APK"
+          test -s "$SIDECAR"
+          (cd archive-apk/insurance && sha256sum -c Android-AI-Access-0.0.15-test.sha256)
+          EXPECTED="ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c"
+          ACTUAL="$(sha256sum "$APK" | awk '{print $1}')"
+          test "$ACTUAL" = "$EXPECTED"
+          test "$(stat -c '%s' "$APK")" = "67724928"
+          test -s test-harness/experiments/android/ci/run-emulator-diagnostics.sh
+          bash -n test-harness/experiments/android/ci/run-emulator-diagnostics.sh
+          python3 - <<'PY'
+          import ast
+          import re
+          from pathlib import Path
+          source = Path("test-harness/experiments/android/ci/run-emulator-diagnostics.sh").read_text(encoding="utf-8")
+          blocks = re.findall(r"python3 - <<'PY'\\n(.*?)\\nPY", source, re.S)
+          if not blocks:
+              raise SystemExit("No embedded Python diagnostics blocks found")
+          for index, block in enumerate(blocks, 1):
+              ast.parse(block, filename=f"diagnostic-block-{index}.py")
+          print(f"Validated {len(blocks)} embedded Python diagnostics blocks.")
+          PY
+          mkdir -p experiments/android/app/build/outputs/apk/debug
+          cp "$APK" experiments/android/app/build/outputs/apk/debug/app-debug.apk
+          echo "source_commit=$(git rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "android_tree_sha=$(git rev-parse HEAD:experiments/android)" >> "$GITHUB_STEP_SUMMARY"
+          echo "apk_sha256=$ACTUAL" >> "$GITHUB_STEP_SUMMARY"
+          echo "apk_size_bytes=$(stat -c '%s' "$APK")" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Enable KVM
         run: |
@@ -31,37 +87,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-          cache: gradle
-          cache-dependency-path: experiments/android/**/*.gradle*
-
-      - name: Validate emulator diagnostic scripts
-        run: |
-          bash -n experiments/android/ci/run-emulator-diagnostics.sh
-          python3 - <<'PY'
-          import ast
-          import re
-          from pathlib import Path
-          source = Path("experiments/android/ci/run-emulator-diagnostics.sh").read_text(encoding="utf-8")
-          blocks = re.findall(r"python3 - <<'PY'\n(.*?)\nPY", source, re.S)
-          if not blocks:
-              raise SystemExit("No embedded Python diagnostics blocks found")
-          for index, block in enumerate(blocks, 1):
-              ast.parse(block, filename=f"diagnostic-block-{index}.py")
-          print(f"Validated shell syntax and {len(blocks)} embedded Python blocks.")
-          PY
-
-      - name: Build app, run unit tests and lint
-        working-directory: experiments/android
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-
-      - name: Run on Pixel 7 Pro emulator (API 36)
+      - name: Run the exact archived APK on Pixel 7 Pro emulator (API 36)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 36
@@ -70,15 +96,15 @@ jobs:
           profile: pixel_7_pro
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
-          script: bash experiments/android/ci/run-emulator-diagnostics.sh
-      - name: Upload emulator screenshots, UI hierarchy, tests and logs
+          script: bash test-harness/experiments/android/ci/run-emulator-diagnostics.sh
+
+      - name: Upload exact-APK emulator evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: android-emulator-diagnostics-0.0.15
+          name: android-ai-access-0.0.15-exact-apk-emulator-evidence
           path: |
             experiments/android/diagnostics/
-            experiments/android/app/build/reports/
-            experiments/android/app/build/outputs/apk/debug/
+            experiments/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 14
