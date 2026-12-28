@@ -22,6 +22,11 @@ object McpHttpClient {
     private const val MAX_TOOLS = 50
     private const val MAX_SCHEMA_CHARS = 16 * 1024
     private val requestIds = AtomicInteger(1)
+    private val activeConnections = java.util.concurrent.ConcurrentHashMap<Thread, HttpURLConnection>()
+
+    fun cancelRequestFor(thread: Thread) {
+        try { activeConnections[thread]?.disconnect() } catch (_: Exception) { }
+    }
 
     fun validateEndpoint(value: String): URL {
         require(value.length <= 2048) { "MCP 地址超过 2048 个字符。" }
@@ -85,10 +90,24 @@ object McpHttpClient {
         }.take(12_000)
         val structured = result.optJSONObject("structuredContent") ?: JSONObject()
         val unknownOutcome = structured.optString("status") == "UNKNOWN_OUTCOME"
+        val inputRequired = result.optString("resultType") == "input_required"
+        val status = when {
+            unknownOutcome -> "UNKNOWN_OUTCOME"
+            inputRequired -> "INPUT_REQUIRED"
+            result.optBoolean("isError") -> "FAILED"
+            else -> "COMPLETED"
+        }
         return JSONObject()
-            .put("status", if (unknownOutcome) "UNKNOWN_OUTCOME" else if (result.optBoolean("isError")) "FAILED" else "COMPLETED")
-            .put("summary", text.ifBlank { "MCP 工具已返回结果。" })
+            .put("status", status)
+            .put("summary", when {
+                unknownOutcome -> text.ifBlank { "MCP 工具执行结果未知，请先核实远端状态。" }
+                inputRequired -> "MCP 服务要求补充用户输入或确认；当前客户端尚未实现多轮输入请求，不能将本次调用标记为完成，也不会自动重试。"
+                else -> text.ifBlank { "MCP 工具已返回结果。" }
+            })
             .put("isError", result.optBoolean("isError"))
+            .put("inputRequired", inputRequired)
+            .put("inputRequests", if (inputRequired) result.optJSONObject("inputRequests") ?: JSONObject() else JSONObject())
+            .put("requestState", if (inputRequired) result.optString("requestState").take(4096) else "")
             .put("structuredContent", structured)
     }
 
@@ -126,7 +145,10 @@ object McpHttpClient {
 
     private fun post(endpoint: URL, token: String, method: String, name: String?, body: JSONObject): String {
         val connection = endpoint.openConnection() as HttpURLConnection
+        val requestThread = Thread.currentThread()
+        activeConnections[requestThread] = connection
         try {
+            checkRequestNotInterrupted()
             connection.requestMethod = "POST"
             connection.connectTimeout = 8_000
             connection.readTimeout = if (method == "tools/call") 150_000 else 8_000
@@ -145,6 +167,7 @@ object McpHttpClient {
                 val output = java.io.ByteArrayOutputStream()
                 val buffer = ByteArray(4096)
                 while (true) {
+                    checkRequestNotInterrupted()
                     val count = input.read(buffer)
                     if (count < 0) break
                     require(output.size() + count <= MAX_BODY_BYTES) { "MCP 响应超过 512 KiB。" }
@@ -157,7 +180,14 @@ object McpHttpClient {
             }
             return raw
         } finally {
+            activeConnections.remove(requestThread, connection)
             connection.disconnect()
+        }
+    }
+
+    private fun checkRequestNotInterrupted() {
+        if (Thread.currentThread().isInterrupted) {
+            throw InterruptedException("MCP request cancelled")
         }
     }
 

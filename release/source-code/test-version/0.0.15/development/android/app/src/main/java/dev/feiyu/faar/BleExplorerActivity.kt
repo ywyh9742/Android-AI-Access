@@ -44,6 +44,7 @@ class BleExplorerActivity : Activity() {
     private var operationTimeout: Runnable? = null
     @Volatile private var pendingGattOperation: String? = null
     @Volatile private var activeSessionGeneration: Long = -1L
+    private val sessionLock = Any()
     @Volatile private var connectingSession = false
     private val devices = LinkedHashMap<String, BluetoothDevice>()
     private val rows = mutableListOf<String>()
@@ -57,6 +58,7 @@ class BleExplorerActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        FaarAppearance.applyDisplayPreferences(this)
         val current = currentAppearanceSignature()
         if (appearanceSignature.isNotEmpty() && current != appearanceSignature) {
             recreate()
@@ -89,6 +91,9 @@ class BleExplorerActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val initialPalette = FaarAppearance.resolve(this)
+        FaarAppearance.applyWindow(this, initialPalette)
+        FaarAppearance.applyDisplayPreferences(this)
         appearanceSignature = currentAppearanceSignature()
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val root = LinearLayout(this).apply {
@@ -129,6 +134,9 @@ class BleExplorerActivity : Activity() {
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(Button(this).apply { text = "返回"; isAllCaps = false; minHeight = dp(48); background = FaarAppearance.artSurface(this@BleExplorerActivity, FaarAppearance.resolve(this@BleExplorerActivity).surface, 14); setTextColor(FaarAppearance.resolve(this@BleExplorerActivity).text); setOnClickListener { finish() } })
         setContentView(root)
+        FaarAppearance.animatePageEntrance(root)
+        FaarAppearance.applyRoundedClipping(root)
+        FaarAppearance.applyThemeInteractions(root)
         FaarAppearance.applyTextContrastWhenLaidOut(this, FaarAppearance.resolve(this).background)
         root.setOnApplyWindowInsetsListener { view, insets ->
             val maxWidth = FaarAppearance.contentMaxWidthDp(this@BleExplorerActivity)
@@ -264,19 +272,36 @@ class BleExplorerActivity : Activity() {
             clearGattTimeouts()
             pendingGattOperation = null
             try { previous?.disconnect(); previous?.close() } catch (_: Exception) { }
-            BleSessionController.beginConnection(name, device.address)
-            activeSessionGeneration = BleSessionController.sessionGeneration()
+            activeSessionGeneration = BleSessionController.beginConnection(name, device.address)
             connectingSession = true
             addLine("正在连接 $name…")
-            val connectedGatt = device.connectGatt(this, false, createGattCallback(activeSessionGeneration), BluetoothDevice.TRANSPORT_LE)
-            connectingSession = false
+            val expectedGeneration = activeSessionGeneration
+            val connectedGatt = device.connectGatt(this, false, createGattCallback(expectedGeneration), BluetoothDevice.TRANSPORT_LE)
             if (connectedGatt == null) {
-                invalidateGattSession(activeSessionGeneration)
+                connectingSession = false
+                invalidateGattSession(expectedGeneration)
                 addLine("Android 未能创建 GATT 连接，请重试。")
                 return
             }
-            gatt = connectedGatt
-            armConnectionTimeout(connectedGatt)
+            val accepted = synchronized(sessionLock) {
+                if (expectedGeneration != activeSessionGeneration ||
+                    expectedGeneration != BleSessionController.sessionGeneration()) {
+                    false
+                } else {
+                    gatt = connectedGatt
+                    connectingSession = false
+                    true
+                }
+            }
+            if (!accepted) {
+                connectingSession = false
+                try { connectedGatt.disconnect(); connectedGatt.close() } catch (_: Exception) { }
+                return
+            }
+            // A fast connection callback may already have started service discovery.
+            // In that case its discovery timeout owns the session; do not arm a stale
+            // connection timeout after the callback has advanced the state.
+            if (!BleSessionController.connected) armConnectionTimeout(connectedGatt)
         } catch (e: Exception) {
             val failedGeneration = activeSessionGeneration
             connectingSession = false
@@ -292,11 +317,16 @@ class BleExplorerActivity : Activity() {
             expectedGeneration == BleSessionController.sessionGeneration() && (candidate === gatt || (connectingSession && gatt == null))
 
     private fun invalidateGattSession(expectedGeneration: Long) {
-        if (expectedGeneration != activeSessionGeneration) return
-        gatt = null
-        connectingSession = false
-        activeSessionGeneration = -1L
-        BleSessionController.endSession(expectedGeneration)
+        val invalidated = synchronized(sessionLock) {
+            if (expectedGeneration != activeSessionGeneration) false
+            else {
+                gatt = null
+                connectingSession = false
+                activeSessionGeneration = -1L
+                true
+            }
+        }
+        if (invalidated) BleSessionController.endSession(expectedGeneration)
     }
 
     private fun createGattCallback(expectedGeneration: Long) = object : BluetoothGattCallback() {
@@ -308,7 +338,10 @@ class BleExplorerActivity : Activity() {
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 clearConnectionTimeout()
                 try {
-                    BleSessionController.updateConnectionState(true)
+                    if (!BleSessionController.updateConnectionState(expectedGeneration, true)) {
+                        try { g.close() } catch (_: Exception) { }
+                        return
+                    }
                     armDiscoveryTimeout(g)
                     if (!g.discoverServices()) {
                         clearDiscoveryTimeout()
@@ -360,7 +393,10 @@ class BleExplorerActivity : Activity() {
                 }
                 val discoveredName = try { g.device.name ?: "BLE device" } catch (_: Exception) { "BLE device" }
                 val discoveredAddress = try { g.device.address } catch (_: Exception) { "" }
-                BleSessionController.setServices(discoveredName, discoveredAddress, serviceArray.toString())
+                if (!BleSessionController.setServices(expectedGeneration, discoveredName, discoveredAddress, serviceArray.toString())) {
+                    try { g.disconnect(); g.close() } catch (_: Exception) { }
+                    return
+                }
                 runOnUiThread {
                     if (!isCurrentGatt(g, expectedGeneration) || isFinishing || isDestroyed) return@runOnUiThread
                     addLine("已发现 ${services.size} 个服务、最多展示 $MAX_GATT_CHARACTERISTICS 个特征。选择特征可读取或订阅通知。")
@@ -402,14 +438,14 @@ class BleExplorerActivity : Activity() {
             if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
             val value = characteristic.value
-            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
+            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(expectedGeneration, characteristic, value, "read")
             runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
         override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
             if (!isCurrentGatt(g, expectedGeneration)) return
             finishGattOperation(g)
-            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(characteristic, value, "read")
+            if (status == BluetoothGatt.GATT_SUCCESS) recordObservation(expectedGeneration, characteristic, value, "read")
             runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("读取 ${characteristic.uuid}：${if (status == 0) hex(value) else "失败 $status"}") }
         }
 
@@ -429,7 +465,7 @@ class BleExplorerActivity : Activity() {
 
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
             if (!isCurrentGatt(g, expectedGeneration)) return
-            recordObservation(characteristic, characteristic.value, "notify")
+            recordObservation(expectedGeneration, characteristic, characteristic.value, "notify")
             runOnUiThread { if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) addLine("通知 ${characteristic.uuid}：${hex(characteristic.value)}") }
         }
 
@@ -439,7 +475,7 @@ class BleExplorerActivity : Activity() {
         override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
             if (!isCurrentGatt(g, expectedGeneration)) return
             val captured = value.copyOf()
-            recordObservation(characteristic, captured, "notify")
+            recordObservation(expectedGeneration, characteristic, captured, "notify")
             runOnUiThread {
                 if (isCurrentGatt(g, expectedGeneration) && !isFinishing && !isDestroyed) {
                     addLine("通知 ${characteristic.uuid}：${hex(captured)}")
@@ -545,19 +581,13 @@ class BleExplorerActivity : Activity() {
         pendingGattOperation = null
         clearOperationTimeout()
     }
-    private fun recordObservation(ch: BluetoothGattCharacteristic, value: ByteArray?, kind: String) {
+    private fun recordObservation(expectedGeneration: Long, ch: BluetoothGattCharacteristic, value: ByteArray?, kind: String) {
         val bytes = value ?: return
         val entry = JSONObject().put("uuid", ch.uuid.toString()).put("kind", kind)
             .put("hex", hex(bytes.copyOf(minOf(bytes.size, 128)))).put("utf8", bytes.copyOf(minOf(bytes.size, 128)).toString(Charsets.UTF_8).take(64))
             .put("truncated", bytes.size > 128)
             .put("length", bytes.size).put("capturedAtEpochMs", System.currentTimeMillis())
-        synchronized(BleSessionController) {
-            val list = JSONArray(BleSessionController.observationsJson)
-            list.put(entry)
-            val bounded = JSONArray()
-            for (i in maxOf(0, list.length() - 80) until list.length()) bounded.put(list.getJSONObject(i))
-            BleSessionController.observationsJson = bounded.toString()
-        }
+        BleSessionController.appendObservation(expectedGeneration, entry)
     }
 
     private fun showConnectedSnapshot() {
@@ -599,6 +629,11 @@ class BleExplorerActivity : Activity() {
     }
     private fun toast(value: String) = Toast.makeText(this, value, Toast.LENGTH_SHORT).show()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    override fun onPause() {
+        stopScan()
+        super.onPause()
+    }
 
     override fun onDestroy() {
         stopScan()

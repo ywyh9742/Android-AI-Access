@@ -54,7 +54,8 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
 
     private fun accessibilityCapability(): AndroidCapability {
         val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        val serviceEnabled = FaarAccessibilityService.active != null
+        val serviceEnabled = FaarAccessibilityService.isConnected()
+        val serviceEnabledInSettings = FaarAccessibilityService.isEnabledInSystemSettings(context)
         val masterEnabled = prefs.getBoolean("runtime_master_enabled", false)
         val highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false)
         val automationAllowed = prefs.getBoolean("allow_paired_automation", false)
@@ -69,13 +70,15 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
             PairedAutomationPolicy.RUNTIME_MASTER_DISABLED -> "请先开启 FAAR 总开关。"
             PairedAutomationPolicy.HIGH_PRIVILEGE_REQUIRED -> "请先解锁高权限模式。"
             PairedAutomationPolicy.CONSENT_REQUIRED -> "请在控制中心单独允许 Agent 点击与滑动。"
-            PairedAutomationPolicy.ACCESSIBILITY_NOT_ENABLED -> "请先在 Android 设置中启用 FAAR 无障碍服务。"
+            PairedAutomationPolicy.ACCESSIBILITY_NOT_ENABLED -> if (serviceEnabledInSettings)
+                "Android 设置已启用 FAAR 无障碍，但服务尚未连接；请重新启用该服务或检查系统绑定状态。"
+                else "请先在 Android 设置中启用 FAAR 无障碍服务。"
             else -> null
         }
         return AndroidCapability(
             id = ACCESSIBILITY_CONTROL,
             title = "无障碍手势控制",
-            description = "通过已启用的 FAAR 无障碍服务执行点击和滑动；不读取界面树。",
+            description = "通过已连接的 FAAR 无障碍服务执行点击和滑动；不读取界面树。",
             category = CapabilityCategory.ACCESSIBILITY,
             source = CapabilitySource.ANDROID_ACCESSIBILITY,
             access = CapabilityAccess.CONTROL,
@@ -85,9 +88,9 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
                 PermissionRequirement(
                     permissionId = "android.accessibility.enabled",
                     userFacingName = "FAAR 无障碍服务",
-                    explanation = "需要用户在 Android 无障碍设置中主动启用。",
+                    explanation = "需要用户在 Android 无障碍设置中主动启用，并等待 FAAR 服务完成系统绑定。",
                     kind = PermissionKind.ACCESSIBILITY_SERVICE,
-                    state = if (serviceEnabled) PermissionState.GRANTED else PermissionState.NOT_GRANTED
+                    state = if (serviceEnabledInSettings) PermissionState.GRANTED else PermissionState.NOT_GRANTED
                 ),
                 PermissionRequirement(
                     permissionId = "faar.runtime.master",
@@ -133,12 +136,16 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
     )
 
     private fun invokeAccessibility(invocation: CapabilityInvocation): CapabilityInvocationResult {
-        val service = FaarAccessibilityService.active
-            ?: return CapabilityInvocationResult(
+        val service = FaarAccessibilityService.active ?: run {
+            val enabledInSettings = FaarAccessibilityService.isEnabledInSystemSettings(context)
+            return CapabilityInvocationResult(
                 ExecutionStatus.NOT_STARTED,
-                "FAAR 无障碍服务尚未启用。",
-                errorCode = "ACCESSIBILITY_NOT_ENABLED"
+                if (enabledInSettings)
+                    "Android 设置已启用 FAAR 无障碍，但服务尚未连接；请重新启用服务或检查系统绑定状态。"
+                else "FAAR 无障碍服务尚未在 Android 设置中启用。",
+                errorCode = if (enabledInSettings) "ACCESSIBILITY_SERVICE_NOT_BOUND" else "ACCESSIBILITY_NOT_ENABLED"
             )
+        }
 
         val outcome = when (invocation.operation) {
             "tap" -> {

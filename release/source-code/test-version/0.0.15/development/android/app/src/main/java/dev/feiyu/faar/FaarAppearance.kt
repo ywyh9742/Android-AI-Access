@@ -4,6 +4,7 @@ import android.app.Activity
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.animation.StateListAnimator
+import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
@@ -14,6 +15,8 @@ import android.graphics.drawable.ColorDrawable
 import android.view.ViewGroup
 import android.os.Build
 import android.view.View
+import android.view.animation.DecelerateInterpolator
+import android.view.animation.OvershootInterpolator
 
 data class FaarStyle(val id: String, val title: String, val family: String, val accent: Int, val radiusDp: Int)
 data class FaarPalette(
@@ -29,8 +32,7 @@ data class FaarInteractionSpec(
     val pressedTranslationYDp: Float,
     val pressedTranslationZDp: Float,
     val pressedAlpha: Float,
-    val durationMs: Long,
-    val motionCurve: String
+    val durationMs: Long
 )
 
 object FaarAppearance {
@@ -297,19 +299,12 @@ object FaarAppearance {
                 (Color.blue(a) * (1f - t) + Color.blue(b) * t).toInt()
             )
         }
-        // Swiss minimal is intentionally solid: its identity comes from spacing,
-        // typography and precise interaction states, not decorative color gradients.
-        // The other seven materials use stronger, contrast-tested tonal depth.
+        // Keep most cards solid; only glass, nature and clay retain a restrained tonal transition.
         val colors = when (family) {
-            "instrument" -> intArrayOf(fill)
-            "paper" -> intArrayOf(blend(fill, accent, if (dark) 0.13f else 0.085f), blend(fill, Color.WHITE, if (dark) 0.09f else 0.19f), fill)
-            "terminal" -> intArrayOf(blend(fill, accent, if (dark) 0.24f else 0.16f), blend(fill, Color.BLACK, if (dark) 0.19f else 0.06f), fill)
-            "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.16f else 0.34f), blend(fill, accent, if (dark) 0.20f else 0.12f), fill)
-            "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.20f else 0.15f), fill)
-            "retro" -> intArrayOf(blend(fill, accent, if (dark) 0.27f else 0.18f), fill)
-            "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.11f else 0.27f), blend(fill, accent, if (dark) 0.15f else 0.11f), fill)
-            "oled" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.12f else 0.22f), blend(fill, accent, if (dark) 0.16f else 0.10f), fill)
-            else -> intArrayOf(blend(fill, accent, if (dark) 0.16f else 0.10f), fill)
+            "glass" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.10f else 0.30f), blend(fill, accent, if (dark) 0.12f else 0.07f), fill)
+            "nature" -> intArrayOf(blend(fill, accent, if (dark) 0.10f else 0.07f), fill)
+            "clay" -> intArrayOf(blend(fill, Color.WHITE, if (dark) 0.07f else 0.20f), blend(fill, accent, if (dark) 0.08f else 0.06f))
+            else -> intArrayOf(fill)
         }
         val orientation = when (family) {
             "glass", "clay" -> GradientDrawable.Orientation.TL_BR
@@ -370,36 +365,148 @@ object FaarAppearance {
      * clay compression and OLED edge-light.
      */
     fun interactionSpec(style: FaarStyle): FaarInteractionSpec = when (style.family) {
-        "instrument" -> FaarInteractionSpec(22, 10, 0.996f, 0.996f, 0f, 0f, 1.5f, 1f, 95L, "precision")
-        "paper" -> FaarInteractionSpec(18, 4, 1.0f, 0.994f, 0f, 1.4f, 0f, 0.94f, 180L, "ink")
-        "terminal" -> FaarInteractionSpec(76, 2, 1.012f, 0.99f, 1f, 0f, 2.5f, 0.88f, 55L, "pulse")
-        "glass" -> FaarInteractionSpec(48, 22, 1.018f, 1.018f, 0f, -1f, 4f, 1f, 190L, "spring")
-        "nature" -> FaarInteractionSpec(30, 18, 0.995f, 0.985f, 0f, -1.2f, 1f, 0.98f, 230L, "organic")
-        "retro" -> FaarInteractionSpec(92, 2, 1.0f, 1.0f, 1.5f, 2f, -2f, 1f, 48L, "snap")
-        "clay" -> FaarInteractionSpec(34, 26, 1.018f, 0.962f, 0f, 1f, -1f, 1f, 145L, "compression")
-        "oled" -> FaarInteractionSpec(54, 6, 1.004f, 1.004f, 0f, 0f, 1f, 0.96f, 115L, "edge")
-        else -> FaarInteractionSpec(28, radiusDpFallback(style), 0.995f, 0.995f, 0f, 0f, 1f, 1f, 100L, "precision")
+        // Press states are intentionally perceptible at phone scale: a clear
+        // compression, a visible accent ripple and a short, consistent release.
+        "instrument" -> FaarInteractionSpec(92, 10, 0.975f, 0.975f, 0f, 0.5f, 1.5f, 0.96f, 115L)
+        "paper" -> FaarInteractionSpec(88, 8, 0.978f, 0.972f, 0f, 1.6f, 0f, 0.92f, 145L)
+        "terminal" -> FaarInteractionSpec(138, 4, 0.982f, 0.965f, 1f, 0f, 2.5f, 0.84f, 85L)
+        "glass" -> FaarInteractionSpec(112, 22, 0.982f, 0.982f, 0f, -1f, 5f, 0.98f, 155L)
+        "nature" -> FaarInteractionSpec(102, 18, 0.974f, 0.968f, 0f, -1.4f, 2f, 0.96f, 165L)
+        "retro" -> FaarInteractionSpec(150, 4, 0.965f, 0.965f, 1.5f, 2f, -1f, 0.94f, 72L)
+        "clay" -> FaarInteractionSpec(108, 26, 0.968f, 0.952f, 0f, 1.5f, -1f, 0.98f, 150L)
+        "oled" -> FaarInteractionSpec(118, 8, 0.974f, 0.974f, 0f, 0f, 2f, 0.92f, 120L)
+        else -> FaarInteractionSpec(96, radiusDpFallback(style), 0.975f, 0.975f, 0f, 0f, 1f, 0.96f, 120L)
     }
 
     private fun radiusDpFallback(style: FaarStyle): Int = style.radiusDp
 
-    /** Each theme owns a distinct motion curve for both press-in and release. */
-    private fun interactionInterpolator(
-        curve: String,
-        returning: Boolean
-    ): android.view.animation.Interpolator = when (curve) {
-        "ink" -> android.view.animation.DecelerateInterpolator(if (returning) 1.5f else 2.0f)
-        "pulse" -> if (returning) android.view.animation.DecelerateInterpolator(1.0f)
-            else android.view.animation.LinearInterpolator()
-        "spring" -> if (returning) android.view.animation.OvershootInterpolator(1.35f)
-            else android.view.animation.DecelerateInterpolator(1.1f)
-        "organic" -> android.view.animation.AccelerateDecelerateInterpolator()
-        "snap" -> if (returning) android.view.animation.DecelerateInterpolator(1.0f)
-            else android.view.animation.AccelerateInterpolator(2.4f)
-        "compression" -> if (returning) android.view.animation.OvershootInterpolator(0.75f)
-            else android.view.animation.DecelerateInterpolator(2.2f)
-        "edge" -> android.view.animation.DecelerateInterpolator(if (returning) 1.8f else 1.25f)
-        else -> android.view.animation.DecelerateInterpolator(1.5f)
+    /**
+     * A page is revealed as a sequence of tactile surfaces, not a static screen swap.
+     * Each visual family gets its own motion signature; the content and layout stay native.
+     */
+    fun animatePageEntrance(root: ViewGroup) {
+        if (!animationsEnabled()) return
+        val style = selectedStyle(root.context)
+        val density = root.resources.displayMetrics.density
+        val children = (0 until root.childCount).map { root.getChildAt(it) }
+        children.forEachIndexed { index, child ->
+            if (child.visibility != View.VISIBLE) return@forEachIndexed
+            val distance = when (style.family) {
+                "terminal" -> 3f
+                "retro" -> 0f
+                "glass" -> 13f
+                "nature" -> 9f
+                "clay" -> 5f
+                "paper" -> 11f
+                "oled" -> 4f
+                else -> 7f
+            } * density
+            val startScaleX = when (style.family) {
+                "clay" -> 0.94f
+                "retro" -> 0.97f
+                "glass" -> 0.965f
+                else -> 0.985f
+            }
+            val startScaleY = when (style.family) {
+                "clay" -> 1.035f
+                "retro" -> 0.97f
+                else -> startScaleX
+            }
+            val baseAlpha = child.alpha
+            val baseTranslationX = child.translationX
+            val baseTranslationY = child.translationY
+            val baseScaleX = child.scaleX
+            val baseScaleY = child.scaleY
+            child.alpha = 0f
+            child.translationY = baseTranslationY + distance
+            child.scaleX = baseScaleX * startScaleX
+            child.scaleY = baseScaleY * startScaleY
+            if (style.family == "terminal") child.translationX = baseTranslationX - 2f * density
+            val duration = when (style.family) {
+                "terminal", "retro" -> 170L
+                "paper" -> 290L
+                "glass", "nature", "clay" -> 330L
+                "oled" -> 220L
+                else -> 245L
+            }
+            val interpolator = when (style.family) {
+                "nature", "clay" -> OvershootInterpolator(1.15f)
+                "glass" -> android.view.animation.DecelerateInterpolator(1.8f)
+                "terminal", "retro" -> android.view.animation.AccelerateDecelerateInterpolator()
+                else -> DecelerateInterpolator(1.35f)
+            }
+            child.animate()
+                .alpha(baseAlpha)
+                .translationY(baseTranslationY)
+                .translationX(baseTranslationX)
+                .scaleX(baseScaleX)
+                .scaleY(baseScaleY)
+                .setStartDelay(index.coerceAtMost(6) * 38L)
+                .setDuration(duration)
+                .setInterpolator(interpolator)
+                .start()
+        }
+    }
+
+    /** Give the active navigation glyph a small, unmistakable arrival gesture. */
+    fun animateNavigationSelection(view: View) {
+        if (!animationsEnabled()) return
+        val style = selectedStyle(view.context)
+        view.animate().cancel()
+        view.scaleX = if (style.family == "retro") 0.72f else 0.78f
+        view.scaleY = if (style.family == "clay") 1.18f else 0.78f
+        view.rotation = if (style.family == "retro") -7f else 0f
+        view.alpha = 0.72f
+        view.animate()
+            .scaleX(1f).scaleY(1f).rotation(0f).alpha(1f)
+            .setStartDelay(35L)
+            .setDuration(if (style.family == "terminal" || style.family == "retro") 180L else 310L)
+            .setInterpolator(if (style.family == "nature" || style.family == "clay") {
+                OvershootInterpolator(1.65f)
+            } else {
+                DecelerateInterpolator(1.6f)
+            })
+            .start()
+    }
+
+    /** Chat bubbles arrive from their speaker's side with a theme-specific tactile finish. */
+    fun animateMessageArrival(view: View, fromUser: Boolean) {
+        if (!animationsEnabled()) return
+        val style = selectedStyle(view.context)
+        val density = view.resources.displayMetrics.density
+        val offset = when (style.family) {
+            "terminal" -> 9f
+            "retro" -> 5f
+            "glass" -> 24f
+            "nature" -> 17f
+            "clay" -> 14f
+            "paper" -> 19f
+            "oled" -> 11f
+            else -> 15f
+        } * density * if (fromUser) 1f else -1f
+        val startScale = when (style.family) {
+            "clay", "nature" -> 0.92f
+            "glass" -> 0.96f
+            "retro" -> 0.94f
+            else -> 0.975f
+        }
+        view.alpha = 0f
+        view.translationX = offset
+        view.scaleX = startScale
+        view.scaleY = startScale
+        val interpolator = when (style.family) {
+            "clay", "nature" -> OvershootInterpolator(1.25f)
+            "terminal", "retro" -> android.view.animation.AccelerateDecelerateInterpolator()
+            else -> DecelerateInterpolator(1.45f)
+        }
+        view.animate()
+            .alpha(1f)
+            .translationX(0f)
+            .scaleX(1f)
+            .scaleY(1f)
+            .setDuration(if (style.family == "terminal" || style.family == "retro") 185L else 285L)
+            .setInterpolator(interpolator)
+            .start()
     }
 
     /** Apply theme-specific press motion and a shape-matched foreground ripple. */
@@ -411,6 +518,7 @@ object FaarAppearance {
     ) {
         val style = selectedStyle(view.context)
         val spec = interactionSpec(style)
+        val shouldAnimatePress = animatePress && animationsEnabled()
         val density = view.resources.displayMetrics.density
         if (Build.VERSION.SDK_INT >= 21) {
             if (view.background is GradientDrawable) {
@@ -422,7 +530,7 @@ object FaarAppearance {
             }
             // Never replace a component's own animator: it may encode selection,
             // loading, elevation or platform-specific state transitions.
-            if (animatePress && view.stateListAnimator == null) {
+            if (shouldAnimatePress && view.stateListAnimator == null) {
                 // Animate relative to the view's authored state. Disabled buttons often
                 // use alpha < 1; resetting to hard-coded 1f would silently re-enable them
                 // visually when StateListAnimator enters its default state.
@@ -442,7 +550,7 @@ object FaarAppearance {
                         ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ + spec.pressedTranslationZDp * density)
                     )
                     duration = spec.durationMs
-                    interpolator = interactionInterpolator(spec.motionCurve, returning = false)
+                    interpolator = android.view.animation.DecelerateInterpolator()
                 }
                 val released = AnimatorSet().apply {
                     playTogether(
@@ -454,7 +562,7 @@ object FaarAppearance {
                         ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ)
                     )
                     duration = (spec.durationMs * 1.35f).toLong()
-                    interpolator = interactionInterpolator(spec.motionCurve, returning = true)
+                    interpolator = android.view.animation.DecelerateInterpolator()
                 }
                 view.stateListAnimator = StateListAnimator().apply {
                     addState(intArrayOf(android.R.attr.state_pressed), pressed)
@@ -497,7 +605,7 @@ object FaarAppearance {
             val isNativeInput = view is android.widget.CompoundButton ||
                 view is android.widget.EditText ||
                 view is android.widget.AbsSeekBar
-            val missingMotion = Build.VERSION.SDK_INT >= 21 && view.stateListAnimator == null
+            val missingMotion = animationsEnabled() && Build.VERSION.SDK_INT >= 21 && view.stateListAnimator == null
             val missingRipple = Build.VERSION.SDK_INT >= 23 && view.foreground == null
             if (view.isClickable && !isNativeInput && (missingMotion || missingRipple)) {
                 // A clickable card may contain its own buttons. Keep the card's ripple,
@@ -711,6 +819,46 @@ object FaarAppearance {
         if (Build.VERSION.SDK_INT >= 29) {
             activity.window.isNavigationBarContrastEnforced = false
             activity.window.isStatusBarContrastEnforced = false
+        }
+    }
+
+    fun animationsEnabled(): Boolean = ValueAnimator.areAnimatorsEnabled()
+
+    /** Apply the shared immersive/keep-awake preferences to every in-app workspace. */
+    fun applyDisplayPreferences(activity: Activity) {
+        val prefs = activity.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean("keep_screen_awake", false)) {
+            activity.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            activity.window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        val immersive = prefs.getBoolean("immersive_console", true)
+        if (Build.VERSION.SDK_INT >= 30) {
+            activity.window.setDecorFitsSystemWindows(false)
+            activity.window.insetsController?.let { controller ->
+                controller.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                if (immersive) controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+                else controller.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+            }
+        } else {
+            @Suppress("DEPRECATION")
+            val oldFlags = activity.window.decorView.systemUiVisibility
+            @Suppress("DEPRECATION")
+            val lightFlags = oldFlags and (
+                View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+            )
+            @Suppress("DEPRECATION")
+            val immersiveFlags = if (immersive) (
+                View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            ) else 0
+            @Suppress("DEPRECATION")
+            activity.window.decorView.systemUiVisibility = lightFlags or immersiveFlags
+        }
+        if (Build.VERSION.SDK_INT >= 28) {
+            val attrs = activity.window.attributes
+            attrs.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
+            activity.window.attributes = attrs
         }
     }
 }

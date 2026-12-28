@@ -1,21 +1,25 @@
 package dev.feiyu.faar
 
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.After
 import org.junit.Test
 
 class BleSessionControllerTest {
     @After
-    fun tearDown() { BleSessionController.clear() }
+    fun tearDown() {
+        BleSessionController.clear()
+    }
 
     @Test
     fun endingCurrentSessionInvalidatesGenerationButKeepsCollectedSnapshotIdentity() {
         BleSessionController.clear()
-        BleSessionController.beginConnection("Test device", "AA:BB:CC:DD:EE:FF")
-        BleSessionController.updateConnectionState(true)
-        val generation = BleSessionController.sessionGeneration()
+        val generation = BleSessionController.beginConnection(
+            "Test device",
+            "AA:BB:CC:DD:EE:FF"
+        )
+        assertTrue(BleSessionController.updateConnectionState(generation, true))
 
         BleSessionController.endSession(generation)
 
@@ -28,10 +32,17 @@ class BleSessionControllerTest {
     @Test
     fun pairedAgentSnapshotContainsLocalTriageButNeverRawAddress() {
         BleSessionController.clear()
-        BleSessionController.setServices(
+        val generation = BleSessionController.beginConnection(
             "Test device",
-            "AA:BB:CC:DD:EE:FF",
-            """[{"uuid":"180f","characteristics":[{"uuid":"2a19","properties":["READ","NOTIFY"]}]}]"""
+            "AA:BB:CC:DD:EE:FF"
+        )
+        assertTrue(
+            BleSessionController.setServices(
+                generation,
+                "Test device",
+                "AA:BB:CC:DD:EE:FF",
+                """[{"uuid":"180f","characteristics":[{"uuid":"2a19","properties":["READ","NOTIFY"]}]}]"""
+            )
         )
         BleSessionController.observationsJson =
             """[{"uuid":"2a19","kind":"read","hex":"50","length":1}]"""
@@ -40,19 +51,26 @@ class BleSessionControllerTest {
         assertEquals("Test device", snapshot.getString("deviceName"))
         assertFalse(snapshot.has("deviceAddress"))
         assertFalse(snapshot.has("address"))
-        assertEquals("FAAR BLE Protocol Triage", snapshot.getJSONObject("protocolAnalysis").getString("analyzer"))
+        assertEquals(
+            "FAAR BLE Protocol Triage",
+            snapshot.getJSONObject("protocolAnalysis").getString("analyzer")
+        )
         assertEquals(1, snapshot.getJSONArray("observations").length())
     }
 
     @Test
     fun staleSessionCannotInvalidateNewerConnection() {
         BleSessionController.clear()
-        BleSessionController.beginConnection("First", "00:00:00:00:00:01")
-        val firstGeneration = BleSessionController.sessionGeneration()
+        val firstGeneration = BleSessionController.beginConnection(
+            "First",
+            "00:00:00:00:00:01"
+        )
 
-        BleSessionController.beginConnection("Second", "00:00:00:00:00:02")
-        val secondGeneration = BleSessionController.sessionGeneration()
-        BleSessionController.updateConnectionState(true)
+        val secondGeneration = BleSessionController.beginConnection(
+            "Second",
+            "00:00:00:00:00:02"
+        )
+        assertTrue(BleSessionController.updateConnectionState(secondGeneration, true))
 
         BleSessionController.endSession(firstGeneration)
 

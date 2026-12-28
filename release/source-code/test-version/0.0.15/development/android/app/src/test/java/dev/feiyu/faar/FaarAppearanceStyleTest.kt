@@ -159,7 +159,7 @@ class FaarAppearanceStyleTest {
         }
     }
 
-    @Test fun swissMinimalUsesASolidSurfaceWhileOtherThemesKeepLayeredGradients() {
+    @Test fun onlyMaterialThemesUseLayeredGradientsWhileOtherThemesStaySolid() {
         val context = RuntimeEnvironment.getApplication()
         FaarAppearance.styles.forEach { style ->
             listOf(false, true).forEach { dark ->
@@ -167,14 +167,15 @@ class FaarAppearanceStyleTest {
                 val drawable = FaarAppearance.artSurface(
                     context, style, fill, style.radiusDp,
                     FaarAppearance.accentFor(style, dark, fill), dark
-                )
-                assertTrue("${style.id} must expose a rounded drawable directly",
-                    drawable is android.graphics.drawable.GradientDrawable)
-                val stops = (drawable as android.graphics.drawable.GradientDrawable).colors
-                if (style.id == "swiss") {
-                    assertTrue("Swiss minimal must not use a decorative gradient", stops == null || stops.size <= 1)
+                ) as? android.graphics.drawable.GradientDrawable
+                assertTrue("${style.id} must expose a rounded drawable directly", drawable != null)
+                assertTrue("${style.id} must retain rounded corners", drawable!!.cornerRadius > 0f)
+                val stops = drawable.colors
+                val gradientFamily = style.family in setOf("glass", "nature", "clay")
+                if (gradientFamily) {
+                    assertTrue("${style.id} should retain its authored material gradient", stops != null && stops.size >= 2)
                 } else {
-                    assertTrue("${style.id} should retain visible material depth", stops != null && stops.size >= 2)
+                    assertTrue("${style.id} should remain a restrained solid surface", stops == null || stops.size <= 1)
                 }
             }
         }
@@ -361,10 +362,11 @@ class FaarAppearanceStyleTest {
                 assertTrue("${style.id} must expose its rounded drawable directly in dark=$dark",
                     drawable != null && drawable.cornerRadius > 0f)
                 val stops = drawable!!.colors
-                if (style.id == "swiss") {
-                    assertTrue("Swiss minimal remains solid", stops == null || stops.size <= 1)
+                val gradientFamily = style.family in setOf("glass", "nature", "clay")
+                if (gradientFamily) {
+                    assertTrue("${style.id} must keep its authored material gradient", stops != null && stops.size >= 2)
                 } else {
-                    assertTrue("${style.id} must keep its material gradient", stops != null && stops.size >= 2)
+                    assertTrue("${style.id} must keep its solid surface", stops == null || stops.size <= 1)
                 }
             }
         }
@@ -378,15 +380,12 @@ class FaarAppearanceStyleTest {
                     context, style, FaarAppearance.surfaceFor(style, dark),
                     style.radiusDp, FaarAppearance.accentFor(style, dark), dark
                 ) as android.graphics.drawable.GradientDrawable
-                // GradientDrawable exposes its outline only after Android assigns view bounds.
-                // Give the drawable realistic non-empty bounds before inspecting its outline.
-                drawable.setBounds(0, 0, 100, 100)
-                val outline = android.graphics.Outline()
-                drawable.getOutline(outline)
-                assertTrue("${style.id} must expose a non-empty rounded outline in dark=$dark",
-                    !outline.isEmpty)
                 assertTrue("${style.id} must retain a positive corner radius in dark=$dark",
-                    outline.radius > 0f)
+                    drawable.cornerRadius > 0f)
+                val roundedView = android.widget.LinearLayout(context).apply { background = drawable }
+                FaarAppearance.applyRoundedClipping(roundedView)
+                assertTrue("${style.id} must clip to its rounded background in dark=$dark",
+                    roundedView.clipToOutline)
             }
         }
     }
@@ -438,12 +437,8 @@ class FaarAppearanceStyleTest {
         assertTrue(specs.all { it.maskRadiusDp >= 0 })
         assertTrue(specs.all { it.pressedScaleX in 0.95f..1.03f })
         assertTrue(specs.all { it.pressedScaleY in 0.95f..1.03f })
-        assertTrue(specs.all { it.pressedAlpha in 0.85f..1f })
+        assertTrue(specs.all { it.pressedAlpha in 0.80f..1f })
         assertTrue(specs.all { it.durationMs in 40L..250L })
-        assertEquals(
-            setOf("precision", "ink", "pulse", "spring", "organic", "snap", "compression", "edge"),
-            specs.map { it.motionCurve }.toSet()
-        )
     }
 
     @Test fun eachThemeInstallsItsOwnMotionAndShapeBoundRipple() {

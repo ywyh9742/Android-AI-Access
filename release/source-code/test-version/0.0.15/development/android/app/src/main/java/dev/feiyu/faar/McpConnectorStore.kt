@@ -12,6 +12,13 @@ data class McpConnectorConfig(
     val toolCount: Int
 )
 
+data class McpToolTarget(
+    val connector: McpConnectorConfig,
+    val remoteName: String,
+    val description: String,
+    val inputSchemaJson: String
+)
+
 /** Stores MCP endpoints locally; bearer tokens reuse the encrypted Android Keystore store. */
 object McpConnectorStore {
     private const val PREFS = "faar_mcp_connectors"
@@ -47,7 +54,9 @@ object McpConnectorStore {
         require(token.length <= 4096) { "MCP Bearer Token 超过 4 KiB。" }
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val ids = prefs.getStringSet("ids", emptySet()).orEmpty().toMutableSet()
-        require(id in ids || ids.size < MAX_CONNECTORS) { "最多配置 5 个 MCP 连接器。" }
+        val alreadyConfigured = id in ids
+        val wasEnabled = prefs.getBoolean("${id}_enabled", true)
+        require(alreadyConfigured || ids.size < MAX_CONNECTORS) { "最多配置 5 个 MCP 连接器。" }
         if (token.isNotBlank()) require(AiProviderStore.put(context, "mcp:$id", token)) {
             "连接器令牌加密保存失败。"
         }
@@ -65,7 +74,7 @@ object McpConnectorStore {
             .putString("${id}_name", name.trim())
             .putString("${id}_endpoint", endpoint.trim())
             .putString("${id}_tools", encoded.toString())
-            .putBoolean("${id}_enabled", true)
+            .putBoolean("${id}_enabled", if (alreadyConfigured) wasEnabled else true)
             .apply()
     }
 
@@ -110,14 +119,23 @@ object McpConnectorStore {
         return output
     }
 
-    fun find(context: Context, functionName: String): Pair<McpConnectorConfig, String>? {
+    fun find(context: Context, functionName: String): Pair<McpConnectorConfig, String>? =
+        findTarget(context, functionName)?.let { it.connector to it.remoteName }
+
+    fun findTarget(context: Context, functionName: String): McpToolTarget? {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         all(context).filter { it.enabled }.forEach { config ->
             val tools = try { JSONArray(prefs.getString("${config.id}_tools", "[]")) } catch (_: Exception) { JSONArray() }
             for (index in 0 until tools.length()) {
                 val item = tools.optJSONObject(index) ?: continue
                 if (item.optString("functionName") == functionName) {
-                    return config to item.optString("name")
+                    val schema = item.optJSONObject("inputSchema") ?: continue
+                    return McpToolTarget(
+                        connector = config,
+                        remoteName = item.optString("name"),
+                        description = item.optString("description"),
+                        inputSchemaJson = schema.toString()
+                    )
                 }
             }
         }
@@ -125,10 +143,41 @@ object McpConnectorStore {
     }
 
     fun call(context: Context, functionName: String, arguments: JSONObject): JSONObject {
-        val (config, remoteName) = find(context, functionName)
+        val target = findTarget(context, functionName)
             ?: return JSONObject().put("status", "NOT_STARTED").put("summary", "MCP 工具未注册或已停用。").put("errorCode", "MCP_TOOL_NOT_FOUND")
+        return call(context, functionName, arguments, target)
+    }
+
+    /** Execute only the exact connector, remote tool and schema shown for user approval. */
+    fun call(
+        context: Context,
+        functionName: String,
+        arguments: JSONObject,
+        approvedTarget: McpToolTarget
+    ): JSONObject {
+        val current = findTarget(context, functionName)
+        if (current == null ||
+            current.connector.id != approvedTarget.connector.id ||
+            current.connector.name != approvedTarget.connector.name ||
+            current.connector.endpoint != approvedTarget.connector.endpoint ||
+            current.remoteName != approvedTarget.remoteName ||
+            current.description != approvedTarget.description ||
+            current.inputSchemaJson != approvedTarget.inputSchemaJson
+        ) {
+            return JSONObject()
+                .put("status", "NOT_STARTED")
+                .put("summary", "用户确认后连接器配置、工具说明或参数结构发生变化；为避免调用到不同目标，本次请求已取消，请重新发起并确认。")
+                .put("errorCode", "MCP_CONNECTOR_CHANGED_AFTER_APPROVAL")
+        }
+        val config = approvedTarget.connector
+        val remoteName = approvedTarget.remoteName
         return try {
             McpHttpClient.callTool(config.endpoint, AiProviderStore.get(context, "mcp:${config.id}"), remoteName, arguments)
+        } catch (error: InterruptedException) {
+            Thread.currentThread().interrupt()
+            JSONObject().put("status", "UNKNOWN_OUTCOME")
+                .put("summary", "MCP 请求已取消，但远端是否收到或执行请求无法确认。请先核实远端状态，不要盲目重试。")
+                .put("errorCode", "MCP_OUTCOME_UNKNOWN")
         } catch (error: java.io.IOException) {
             JSONObject().put("status", "UNKNOWN_OUTCOME")
                 .put("summary", "MCP 连接中断，远端可能已经执行该操作。请先检查远端状态，不要盲目重试。")
@@ -147,8 +196,17 @@ object McpConnectorStore {
     }
 
     fun invocationDescription(context: Context, functionName: String, arguments: JSONObject): String {
-        val (config, remoteName) = find(context, functionName)
-            ?: return "MCP 工具不可用。"
+        val target = findTarget(context, functionName) ?: return "MCP 工具不可用。"
+        return invocationDescription(context, target, arguments)
+    }
+
+    fun invocationDescription(
+        context: Context,
+        target: McpToolTarget,
+        arguments: JSONObject
+    ): String {
+        val config = target.connector
+        val remoteName = target.remoteName
         return buildString {
             append("连接器：").append(config.name).append(10.toChar())
             append("服务器：").append(McpHttpClient.validateEndpoint(config.endpoint).host).append(10.toChar())

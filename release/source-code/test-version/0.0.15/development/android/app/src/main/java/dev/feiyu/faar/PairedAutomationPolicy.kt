@@ -11,17 +11,20 @@ object PairedAutomationPolicy {
     const val HIGH_PRIVILEGE_REQUIRED = "high_privilege_mode_required"
     const val CONSENT_REQUIRED = "user_consent_required"
     const val ACCESSIBILITY_NOT_ENABLED = "accessibility_not_enabled"
+    const val ACCESSIBILITY_GESTURES_UNAVAILABLE = "accessibility_gestures_unavailable"
 
     fun blockReason(
         runtimeMasterEnabled: Boolean,
         highPrivilegeEnabled: Boolean,
         consentEnabled: Boolean,
-        accessibilityServiceEnabled: Boolean
+        accessibilityServiceEnabled: Boolean,
+        accessibilityGesturesAvailable: Boolean = true
     ): String? = when {
         !runtimeMasterEnabled -> RUNTIME_MASTER_DISABLED
         !highPrivilegeEnabled -> HIGH_PRIVILEGE_REQUIRED
         !consentEnabled -> CONSENT_REQUIRED
         !accessibilityServiceEnabled -> ACCESSIBILITY_NOT_ENABLED
+        !accessibilityGesturesAvailable -> ACCESSIBILITY_GESTURES_UNAVAILABLE
         else -> null
     }
 
@@ -29,8 +32,10 @@ object PairedAutomationPolicy {
         runtimeMasterEnabled: Boolean,
         highPrivilegeEnabled: Boolean,
         consentEnabled: Boolean,
-        accessibilityServiceEnabled: Boolean
+        accessibilityServiceEnabled: Boolean,
+        accessibilityGesturesAvailable: Boolean = true
     ): Boolean = blockReason(
-        runtimeMasterEnabled, highPrivilegeEnabled, consentEnabled, accessibilityServiceEnabled
+        runtimeMasterEnabled, highPrivilegeEnabled, consentEnabled,
+        accessibilityServiceEnabled, accessibilityGesturesAvailable
     ) == null
 }

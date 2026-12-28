@@ -43,4 +43,27 @@ class PairedAutomationPolicyTest {
         assertFalse(PairedAutomationPolicy.isAllowed(false, false, true, false))
         assertFalse(PairedAutomationPolicy.isAllowed(true, true, true, false))
     }
+    @Test
+    fun gestureCapabilityMustBePresentForAutomation() {
+        assertEquals(
+            PairedAutomationPolicy.ACCESSIBILITY_GESTURES_UNAVAILABLE,
+            PairedAutomationPolicy.blockReason(
+                runtimeMasterEnabled = true,
+                highPrivilegeEnabled = true,
+                consentEnabled = true,
+                accessibilityServiceEnabled = true,
+                accessibilityGesturesAvailable = false
+            )
+        )
+        assertTrue(
+            PairedAutomationPolicy.isAllowed(
+                runtimeMasterEnabled = true,
+                highPrivilegeEnabled = true,
+                consentEnabled = true,
+                accessibilityServiceEnabled = true,
+                accessibilityGesturesAvailable = true
+            )
+        )
+    }
+
 }

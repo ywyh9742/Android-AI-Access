@@ -732,27 +732,27 @@
     {
       "id": "app-version-0.0.15",
       "app_version": "0.0.15",
-      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器版本级验收通过，最终 APK 实机待确认",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已替换；Android 16 模拟器验收通过，实机待确认",
       "classification": "test",
       "promotion_status": "not-promoted",
       "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-main",
       "source": {
-        "source_branch": "main",
+        "source_branch": "test/0.0.15-core-ui-recovery",
         "version_name_from_source": "0.0.15",
         "version_code_from_source": 10,
-        "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
+        "source_commit": "6433459bdd3172280f9c50a347b002a8aa635636",
         "build_platform": "GitHub Actions",
-        "build_run_id": 52260075862,
-        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862",
-        "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
-        "android_file_count": 109,
+        "build_run_id": 52384012340,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52384012340",
+        "android_tree_sha": "4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d",
+        "android_file_count": 118,
         "source_snapshot_path": "release/source-code/test-version/0.0.15/"
       },
-      "test_status": "canonical-apk-source-and-sha256-archived;final-ci-passed;android16-emulator-version-validation-passed-on-earlier-source-snapshot;final-apk-emulator-equivalence-not-established;physical-device-pending",
-      "notes": "Run #5 构建并校验最终 APK；Run 28 的 Android 16 模拟器验收通过，但测试 APK 和源码树早于最终构建，二者不是同一二进制/源码快照。最终 APK 未在模拟器重新执行，实机待确认。",
+      "test_status": "github-actions-166-jvm-tests-passed-lint-zero-errors-150-warnings; android16-emulator-install-control-center-ui-16-checks-mediaprojection-jpeg-preview-and-chinese-ocr-passed; physical-device-ai-tool-e2e-and-mediacodec-fault-injection-pending",
+      "notes": "GitHub Actions Run 52384012340：166 项 JVM 单元测试通过、0 失败；Lint 0 errors, 150 warnings；Debug APK 构建成功。Pixel 7 Pro / Android 16 模拟器安装成功，控制中心 16 项 UI 检查通过，MediaProjection 授权会话与实时 JPEG 预览通过，中文 OCR available=true（17 个文字块）且结果回显；关闭总开关后投屏会话与服务停止。源码包含 MediaCodec recoverable 恢复分支，但故障注入、长时间稳定性、真实 AI 工具端到端调用和 Redmi K80 实机验收仍待验证。",
       "repository_archive_status": "verified-in-main",
       "repository_apk_path": "insurance/Android-AI-Access-0.0.15-test.apk",
-      "sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
+      "sha256": "2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
       "source_snapshot_path": "release/source-code/test-version/0.0.15/",
       "test_record": "fixes/0.0.15_TEST_RECORD.md",
@@ -764,12 +764,12 @@
           "filename": "Android-AI-Access-0.0.15-test.apk",
           "extension": ".apk",
           "media_type": "application/vnd.android.package-archive",
-          "size_bytes": 67724928,
-          "sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
+          "size_bytes": 67675860,
+          "sha256": "2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e",
           "source": {
             "platform": "GitHub Actions",
-            "run_id": 52260075862,
-            "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f"
+            "run_id": 52384012340,
+            "source_commit": "6433459bdd3172280f9c50a347b002a8aa635636"
           },
           "role": "0.0.15 唯一测试 APK；用于备份、还原和设备测试"
         },
@@ -777,7 +777,7 @@
           "id": "app-0.0.15-apk-sha256",
           "path": "insurance/Android-AI-Access-0.0.15-test.sha256",
           "filename": "Android-AI-Access-0.0.15-test.sha256",
-          "sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c"
+          "sha256": "2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e"
         }
       ]
     }

@@ -74,6 +74,7 @@ class CollaborationActivity : Activity() {
     override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
         applyPalette()
+        FaarAppearance.applyDisplayPreferences(this)
         window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         val gutter=dp(FaarAppearance.horizontalGutterDp(this))
         val compactHeight=FaarAppearance.isCompactHeight(this)
@@ -150,6 +151,16 @@ class CollaborationActivity : Activity() {
         rounds=addText("讨论结果会显示在这里。API 调用会产生相应服务商费用。中断后可从本机加密检查点继续未完成模型。",13f,muted)
         addButton("恢复上次验证",accent) { restoreLastSession() }
         addButton("返回 FAAR",accent) { finish() }
+        FaarAppearance.animatePageEntrance(root)
+        FaarAppearance.applyRoundedClipping(root)
+        FaarAppearance.applyThemeInteractions(root)
+        FaarAppearance.applyTextContrast(root, bg)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyPalette()
+        FaarAppearance.applyDisplayPreferences(this)
     }
 
     private fun startDiscussion() {

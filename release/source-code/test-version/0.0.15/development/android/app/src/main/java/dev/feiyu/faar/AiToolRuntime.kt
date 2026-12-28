@@ -14,6 +14,7 @@ data class AiPendingToolCall(val id: String, val name: String, val arguments: JS
 object AiToolRuntime {
     fun openAiTools(context: Context): JSONArray {
         val tools = JSONArray()
+        if (runtimeMasterEnabled(context)) {
         AiToolSchemas.addOpenAiTool(tools, "device_get_snapshot",
             "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
             AiToolSchemas.emptyObjectSchema())
@@ -40,6 +41,7 @@ object AiToolRuntime {
                 "Open FAAR's Android-native BLE explorer so the user can manually scan, choose a device, connect, inspect GATT and collect read/notify samples. This tool never starts a scan or connection by itself; the user performs each radio action in the native UI.",
                 AiToolSchemas.emptyObjectSchema())
         }
+        }
         AiToolSchemas.addOpenAiTool(tools, "screen_get_session_status",
             "Check whether the user-authorized screen capture session is currently active. Does not start capture or read pixels.",
             AiToolSchemas.emptyObjectSchema())
@@ -57,6 +59,11 @@ object AiToolRuntime {
         if (canReadScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_get_ui_snapshot",
                 "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
+                AiToolSchemas.emptyObjectSchema())
+        }
+        if (canRecognizeScreen(context)) {
+            AiToolSchemas.addOpenAiTool(tools, "screen_recognize_text",
+                "Run on-device Chinese OCR on the newest user-authorized screen frame. Only recognized text is returned to the current AI provider after one-time confirmation; no screenshot image is sent. Editable/password regions are excluded when their accessibility bounds are available, but OCR may still contain private information.",
                 AiToolSchemas.emptyObjectSchema())
         }
         if (canControlIntents(context) || canControlGestures(context)) {
@@ -88,9 +95,31 @@ object AiToolRuntime {
         return tools
     }
 
+    private fun runtimeMasterEnabled(context: Context): Boolean =
+        context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("runtime_master_enabled", false)
+
+    private fun requiresRuntimeMaster(name: String): Boolean = name in setOf(
+        "device_get_snapshot", "native_capability_catalog", "native_capability_invoke",
+        "voice_get_status", "android_speak", "android_speak_stop",
+        "bluetooth_open_native_explorer", "bluetooth_get_session_snapshot",
+        "screen_recognize_text", "screen_get_ui_snapshot",
+        "android_app_launch", "android_settings_open", "android_execute_dag",
+        "android_tap", "android_swipe"
+    )
+
     fun canReadScreen(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        return prefs.getBoolean("runtime_master_enabled", false) && FaarAccessibilityService.active != null
+        return prefs.getBoolean("runtime_master_enabled", false) &&
+            FaarAccessibilityService.isConnected() &&
+            FaarAccessibilityService.canRetrieveWindowContent()
+    }
+
+    fun canRecognizeScreen(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return prefs.getBoolean("runtime_master_enabled", false) &&
+            ProjectionService.isRunning &&
+            ProjectionService.hasFreshFrame()
     }
 
     fun canControlGestures(context: Context): Boolean {
@@ -99,7 +128,8 @@ object AiToolRuntime {
             runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
             highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
             consentEnabled = prefs.getBoolean("allow_paired_automation", false),
-            accessibilityServiceEnabled = FaarAccessibilityService.active != null
+            accessibilityServiceEnabled = FaarAccessibilityService.isConnected(),
+            accessibilityGesturesAvailable = FaarAccessibilityService.canPerformGestures()
         )
     }
 
@@ -116,6 +146,14 @@ object AiToolRuntime {
         arguments: JSONObject,
         confirm: (title: String, detail: String) -> Boolean
     ): JSONObject {
+        if (!runtimeMasterEnabled(context) && requiresRuntimeMaster(name)) {
+            return resultJson(
+                "NOT_STARTED",
+                "FAAR 运行总开关已关闭；原生能力、设备数据和相关操作不会启动。",
+                JSONObject(),
+                "RUNTIME_MASTER_DISABLED"
+            )
+        }
         return try {
             when (name) {
                 "voice_get_status" -> {
@@ -263,7 +301,36 @@ object AiToolRuntime {
                 "screen_get_session_status" -> JSONObject()
                     .put("status", "COMPLETED")
                     .put("summary", "Read the current screen capture session state.")
-                    .put("output", JSONObject().put("active", ProjectionService.isRunning))
+                    .put("output", JSONObject()
+                        .put("active", ProjectionService.isRunning)
+                        .put("frameSnapshotAvailable", ProjectionService.hasFreshFrame())
+                        .put("frameSnapshotError", ProjectionService.frameSnapshotError.orEmpty()))
+                "screen_recognize_text" -> {
+                    if (!canRecognizeScreen(context)) {
+                        resultJson("NOT_STARTED", "Start the user-authorized screen capture session first.", JSONObject(), "SCREEN_CAPTURE_REQUIRED")
+                    } else if (!confirm("识别当前屏幕文字", "FAAR 将在本机对最近一帧屏幕画面执行中文 OCR，并把识别出的文字发送给当前 AI 服务商；不会发送截图图片。文字可能包含私人信息、验证码或屏幕中显示的秘密。若无障碍节点可用，会尽量排除密码框和可编辑区域。是否仅为本次读取授权？")) {
+                        try { AuditLog.record(context, "本机 AI", "screen_recognize_text", "DENIED", "用户拒绝屏幕文字识别") } catch (_: Exception) { }
+                        resultJson("NOT_STARTED", "The user denied this one-time screen OCR request.", JSONObject(), "USER_DENIED")
+                    } else {
+                        val recognized = ScreenTextRecognition.recognizeLatest()
+                        val available = recognized.optBoolean("available")
+                        try {
+                            AuditLog.record(context, "本机 AI", "screen_recognize_text",
+                                if (available) "COMPLETED" else "FAILED",
+                                recognized.optString("reason", "on-device screen OCR"))
+                        } catch (_: Exception) { }
+                        resultJson(
+                            if (available) "COMPLETED" else "FAILED",
+                            if (available) {
+                                "Returned on-device OCR text from the newest authorized screen frame; the screenshot image itself was not sent."
+                            } else {
+                                "Screen OCR could not complete: ${recognized.optString("detail", recognized.optString("reason", "SCREEN_OCR_FAILED"))}"
+                            },
+                            recognized,
+                            if (available) null else recognized.optString("reason", "SCREEN_OCR_FAILED")
+                        )
+                    }
+                }
                 "screen_get_ui_snapshot" -> {
                     if (!canReadScreen(context)) {
                         resultJson("NOT_STARTED", "Enable the FAAR master switch and Android accessibility service first.", JSONObject(), "PERMISSION_REQUIRED")
@@ -283,13 +350,18 @@ object AiToolRuntime {
                     val highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false)
                     val consentEnabled = prefs.getBoolean("allow_paired_automation", false)
                     val blockReason = PairedAutomationPolicy.blockReason(
-                        masterEnabled, highPrivilegeEnabled, consentEnabled, serviceEnabled
+                        masterEnabled, highPrivilegeEnabled, consentEnabled, serviceEnabled,
+                        FaarAccessibilityService.canPerformGestures()
                     )
                     JSONObject()
                         .put("status", "COMPLETED")
                         .put("summary", "Read current accessibility and FAAR operation gates.")
                         .put("output", JSONObject()
                             .put("serviceEnabled", serviceEnabled)
+                            .put("enabledInSystemSettings", FaarAccessibilityService.isEnabledInSystemSettings(context))
+                            .put("serviceConnected", serviceEnabled)
+                            .put("canRetrieveWindowContent", FaarAccessibilityService.canRetrieveWindowContent())
+                            .put("canPerformGestures", FaarAccessibilityService.canPerformGestures())
                             .put("masterEnabled", masterEnabled)
                             .put("highPrivilegeEnabled", highPrivilegeEnabled)
                             .put("automationConsentEnabled", consentEnabled)
