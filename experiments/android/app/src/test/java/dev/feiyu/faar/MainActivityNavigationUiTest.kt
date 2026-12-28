@@ -64,11 +64,11 @@ class ControlCenterNavigationUiTest {
     }
 
     @Test
-    fun chatPageKeepsOrdinaryChatAndMultiAiCollaborationSeparateFromHall() {
+    fun chatPageShowsOnlyOrdinaryChatWithoutMultiAiLabEntry() {
         val activity = launch("chat")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "AI 聊天"))
-        assertTrue(containsText(root, "多 AI 协作实验"))
+        assertFalse(containsText(root, "多 AI 协作实验"))
         activity.finish()
     }
 

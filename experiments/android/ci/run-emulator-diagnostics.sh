@@ -306,12 +306,12 @@ steps.append(("native_two_categories",
     "原生数据状态" in unique and "可配置项状态" in unique))
 steps.append(("native_has_no_third_category",
     not any(x in unique for x in ("可配置项授权","原生能力","授权目录"))))
-# The Hall contains runtime status only; all chat experiences stay on Chat.
+# The Hall contains runtime status only; Chat contains ordinary chat only. The experimental multi-AI lab has no Control Center entry.
 tap("大厅",8); root=hierarchy(); v=values(root)
 steps.append(("hall_has_no_chat_panel",not any(x in v for x in ("AI 聊天","多 AI 协作实验"))))
 tap("聊天",8); root=hierarchy(); v=values(root)
-steps.append(("chat_page_owns_chat_and_collaboration",
-    "AI 聊天" in v and "多 AI 协作实验" in v))
+steps.append(("chat_page_shows_only_ordinary_chat",
+    "AI 聊天" in v and "多 AI 协作实验" not in v))
 # Android system permissions must not duplicate the one-time screen-session entry.
 tap("设置",8); root=hierarchy(); v=values(root)
 steps.append(("no_more_permissions_entry",not any("更多权限" in x for x in v)))

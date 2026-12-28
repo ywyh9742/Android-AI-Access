@@ -756,9 +756,6 @@ override fun onBackPressed() {
             if (hasAi()) startActivity(Intent(this, AiChatActivity::class.java))
             else { page = "ai"; render() }
         }
-        card("多 AI 协作实验", "在独立工作区让多个模型分别分析并交叉审阅；不会放进大厅，也不混入普通聊天。") {
-            startActivity(Intent(this, CollaborationActivity::class.java))
-        }
     }
 
     private fun settingsPanel() {
