@@ -45,5 +45,5 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 - 大小：67,724,928 bytes
 - SHA-256：`ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c`
 - 来源：GitHub Actions Run 52260075862。
-- 源码快照：[0.0.15 精确源码快照](../../release/source-code/test-version/0.0.15/README.md)。
+- 源码快照：[0.0.15 精确源码快照](../release/source-code/test-version/0.0.15/README.md)。
 - 用途：备份与还原，不代表公开发行；CI 通过不代表实机验收通过。
