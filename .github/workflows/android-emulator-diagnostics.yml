@@ -56,9 +56,11 @@ jobs:
           disable-animations: true
           script: |
             set +e
+            cd experiments/android
             mkdir -p diagnostics
             TEST_EXIT=0
 
+            INSTALL_EXIT=99
             adb devices -l > diagnostics/emulator-devices.txt 2>&1
             {
               echo "device=$(adb shell getprop ro.product.model | tr -d '\r')"
@@ -175,7 +177,7 @@ jobs:
         with:
           name: android-emulator-diagnostics-0.0.15
           path: |
-            diagnostics/
+            experiments/android/diagnostics/
             experiments/android/app/build/reports/
             experiments/android/app/build/outputs/androidTest-results/
             experiments/android/app/build/outputs/apk/androidTest/
