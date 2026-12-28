@@ -1,6 +1,6 @@
 # 软件版本归档索引
 
-> 本目录保存软件版本台账、机器可读 manifest 和不可变源码快照；APK 备份位于 `insurance/`，不代表对外发行。所有内部软件版本统一按**测试版**管理。新测试序列使用 `0.0.x`；历史 `0.2.1–0.2.10` 保留原编号。原内部正式验证编号槽 `0.1.0`、`0.2.0` 已撤销正式属性，保留为历史测试版占位。只有真正对外发行时才使用独立的 `vX.Y.Z`。详见 [版本编号规范](../index/standards/VERSIONING.md)。
+> 本目录保存软件版本台账、机器可读 manifest 和不可变源码快照；APK 备份位于 `insurance/`，不代表对外发行。所有内部软件版本统一按**测试版**管理。新测试序列使用 `0.0.x`；历史 `0.2.1–0.2.10` 保留原编号。只有真正对外发行时才使用独立的 `vX.Y.Z`。详见 [版本编号规范](../index/standards/VERSIONING.md)。
 
 ## 实测记录口径
 
@@ -27,8 +27,6 @@
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
 | **0.0.14** | [唯一 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6：Android Build、Lint、Unit Test 通过；debug V2 签名校验通过；APK 与精确源码快照均已归档，实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)及 [APK artifact](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab)。 |
-| **0.1.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
-| **0.2.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 
 ## 设计继承关系
 
@@ -41,7 +39,6 @@
 - 每个软件版本只保留一个 APK；APK、SHA-256 sidecar、完整源码快照和测试记录均须在本仓库中可查。
 - 同版本重复构建不新增 APK 或源码副本；Build/Job/Artifact 只作为来源字段。
 - APK 备份不等于公开发行；目前没有已确认的外部发行版。
-- `0.1.0`、`0.2.0` 是占位编号，不得伪造归档内容。
 - 版本来源和机器可读状态以 [manifest.json](manifest.json) 为准；源码目录以 [源码快照导航](source-code/README.md) 为准；具体反馈以对应 `fixes/*_TEST_RECORD.md` 为准。
 
 ### 0.0.14 归档状态（2026-12-27）
