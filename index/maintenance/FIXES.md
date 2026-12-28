@@ -15,6 +15,7 @@
 | 0.0.13 用户实测反馈 | [0.0.13 测试记录](../../fixes/0.0.13_TEST_RECORD.md) |
 | 0.0.14 UI 修复与验证 | [0.0.14 测试记录](../../fixes/0.0.14_TEST_RECORD.md) |
 | 0.0.15 面板与 Android 无障碍实机问题 | [0.0.15 测试记录](../../fixes/0.0.15_TEST_RECORD.md) |
+| 0.0.16 修复开发与待验收项目 | [0.0.16 开发记录](../../fixes/0.0.16_DEVELOPMENT_RECORD.md) · [测试记录](../../fixes/0.0.16_TEST_RECORD.md) |
 
 
 ## 记录规则

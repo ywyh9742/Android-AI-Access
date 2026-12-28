@@ -780,6 +780,30 @@
           "sha256": "2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e"
         }
       ]
+    },
+    {
+      "id": "app-version-0.0.16",
+      "app_version": "0.0.16",
+      "label": "内部测试版｜开发中，源码快照已建立，APK 尚未构建",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "archive_status": "source-snapshot-created;apk-not-built",
+      "source": {
+        "derived_from_app_version": "0.0.15",
+        "derived_from_source_commit": "6433459bdd3172280f9c50a347b002a8aa635636",
+        "version_name_from_source": "0.0.16",
+        "version_code_from_source": 11,
+        "android_tree_sha": "ed1acd1d25a0c28737bf9b5f7bfe13b5cc3fe2f7",
+        "android_file_count": 118,
+        "source_snapshot_path": "release/source-code/test-version/0.0.16/"
+      },
+      "test_status": "not-run;apk-not-built;emulator-test-pending;physical-device-test-pending",
+      "notes": "0.0.15 Redmi K80 / Android 16 实机反馈：大厅缺少 AI 聊天板块、原生面板关闭总开关时缺少说明、系统设置往返后界面消失、Android 无障碍服务被系统提示故障且无法运行。0.0.16 已在源码中补回大厅普通 AI 聊天入口、增加原生关闭说明、保存并恢复页面/滚动状态，并加固无障碍服务能力读取与生命周期审计隔离。系统提示故障的直接根因尚未取得设备日志确认；所有修复均待自动化与 Redmi K80 实机验证。",
+      "repository_archive_status": "source-snapshot-only;apk-not-created",
+      "source_snapshot_path": "release/source-code/test-version/0.0.16/",
+      "test_record": "fixes/0.0.16_TEST_RECORD.md",
+      "development_record": "fixes/0.0.16_DEVELOPMENT_RECORD.md",
+      "files": []
     }
   ],
   "global_rules": {

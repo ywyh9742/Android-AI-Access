@@ -28,6 +28,7 @@
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
 | **0.0.14** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6 的 APK 与源码已归档；GitHub Actions Run #3 对同一运行时代码完成整体验证（141 项 Android 单元测试、9 项桥接工具测试、Lint、APK 构建全部通过；Lint 有 187 条 warning、无 error）。实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
 | **0.0.15** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256)（67,675,860 bytes；2dd15c77…） | [精确源码快照](source-code/test-version/0.0.15/README.md) | 已完成 Redmi K80 / Android 16 实机测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。自动化与 Android 16 模拟器检查通过项见 [测试记录](../fixes/0.0.15_TEST_RECORD.md)。 |
+| **0.0.16** | 尚未构建 | [源码快照](source-code/test-version/0.0.16/README.md) | 开发中：恢复大厅 AI 聊天、补齐原生关闭说明、修复系统设置往返后的页面恢复，并加固无障碍服务兼容性；自动化、模拟器与 Redmi K80 实机均待验证。 |
 
 ## 设计继承关系
 
@@ -58,3 +59,11 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 - 同一 APK/源码来源的 Android 16 模拟器验收：安装启动、控制中心 16 项 UI 检查、MediaProjection 授权与实时 JPEG 预览、中文 OCR（17 个文字块）通过。
 - Redmi K80 / Android 16 实机已测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。真实 AI 模型工具端到端调用、MediaCodec 故障注入和长时间采集稳定性仍未验证。
 - 详细证据见 [0.0.15 测试记录](../fixes/0.0.15_TEST_RECORD.md) 与 [开发/模拟器记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md)。历史候选包及不同来源的模拟器运行记录保留在日志中，不替代当前唯一归档 APK 的身份。
+
+
+### 0.0.16 开发中
+
+- 基于 0.0.15 精确源码快照创建；源码侧 versionName 0.0.16、versionCode 11。
+- 源码快照已建立；APK 尚未构建，单元测试、Lint、模拟器和实机验证均未执行。
+- 重点处理大厅 AI 聊天入口、原生关闭说明、系统设置往返后的页面恢复及 Redmi K80 无障碍服务故障。
+- 无障碍故障的直接原因尚未由设备日志确认；源码加固不等于实机修复完成。详见 [开发记录](../fixes/0.0.16_DEVELOPMENT_RECORD.md) 与 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。

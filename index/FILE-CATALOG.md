@@ -52,7 +52,10 @@
 - fixes/：具体版本或问题的原始调查、修复和实测记录；0.0.15 同时保存最终测试记录与完整开发/模拟器验证记录。
 - fixes/0.0.15_TEST_RECORD.md：最终 APK、正式 CI、模拟器证据边界和归档清单。
 - fixes/0.0.15_DEVELOPMENT_RECORD.md：0.0.15 逐轮开发记录、模拟器诊断、失败根因与最终证据复核。
+- fixes/0.0.16_DEVELOPMENT_RECORD.md：0.0.16 源码修复范围、无障碍故障诊断边界与验证进度。
+- fixes/0.0.16_TEST_RECORD.md：0.0.16 待验收项目及自动化/模拟器/实机状态。
 - insurance/Android-AI-Access-0.0.15-test.apk 与同名 `.sha256`：0.0.15 当前归档 APK 及校验文件。
+- release/source-code/test-version/0.0.16/：基于 0.0.15 创建的 0.0.16 完整 Android 源码快照；APK 尚未构建。
 - release/：版本台账、manifest 和不可变源码快照。
 - insurance/：APK、校验文件、第三方许可和历史归档恢复工具资料。
 - 根目录 WORK-LOG.md：持续追加的近期工作记录。
