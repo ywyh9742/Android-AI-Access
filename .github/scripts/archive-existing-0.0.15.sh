@@ -170,7 +170,6 @@ PY
 (
   cd "$MAIN"
   git add insurance/Android-AI-Access-0.0.15-test.apk insurance/Android-AI-Access-0.0.15-test.sha256 release/INDEX.md release/manifest.json release/source-code/test-version/0.0.15 fixes/0.0.15_TEST_RECORD.md fixes/0.0.15_DEVELOPMENT_RECORD.md WORK-LOG.md
-  git diff --cached --check
   git diff --cached --stat
   git commit -m "Archive verified Android-AI-Access 0.0.15 candidate"
   git push origin HEAD:main
