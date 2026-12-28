@@ -640,7 +640,7 @@
     {
       "id": "app-version-0.0.14",
       "app_version": "0.0.14",
-      "label": "内部测试版｜APK、SHA-256 与精确源码快照均已归档；实机安装待确认",
+      "label": "内部测试版｜唯一 APK 与精确源码已归档；最新整体验证通过；实机安装待确认",
       "classification": "test",
       "promotion_status": "not-promoted",
       "archive_status": "apk-and-sha256-and-source-snapshot-in-repository",
@@ -656,8 +656,8 @@
         "android_file_count": 108,
         "source_snapshot_path": "release/source-code/test-version/0.0.14/"
       },
-      "test_status": "bitrise-build-6-android-build-passed; lint-passed; unit-tests-passed; android-sign-step-skipped; debug-v2-signature-validation-passed; apk-archived-and-sha256-verified; source-snapshot-archived; device-install-pending",
-      "notes": "Bitrise Build #6：Android Build、Lint、Unit Test 均通过；Android Sign 步骤跳过，构建产物通过 debug V2 签名校验。原始 APK 已归档至 insurance/，大小 67,724,924 bytes，SHA-256 为 4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417；包名 dev.feiyu.faar，versionName 0.0.14，versionCode 9。Bitrise 构建日志中的 GIT_CLONE_COMMIT_HASH 已确认 Build #6 精确源码提交为 713c03c3b73c9e1246485ed491c579e550f5d3e6；对应 Android tree SHA 为 fa2830e5fe45676cb7017e0b2456a58552fd7203，108 个文件，已按该 tree 创建不可变源码快照。实机安装结果待用户确认。Build #3 与 Build #2 的历史记录保留。Build #6：https://app.bitrise.io/build/bdeaf63e-8245-4d1f-915c-402d98aa4e81；APK artifact：https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab",
+      "test_status": "canonical-apk-and-source-snapshot-archived; github-actions-run-3-full-validation-passed; 141-android-unit-tests-passed; 9-bridge-tests-passed; lint-0-errors-187-warnings; debug-apk-build-passed; device-install-pending",
+      "notes": "Bitrise Build #6：Android Build、Lint、Unit Test 均通过；Android Sign 步骤跳过，构建产物通过 debug V2 签名校验。原始 APK 已归档至 insurance/，大小 67,724,924 bytes，SHA-256 为 4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417；包名 dev.feiyu.faar，versionName 0.0.14，versionCode 9。Bitrise 构建日志中的 GIT_CLONE_COMMIT_HASH 已确认 Build #6 精确源码提交为 713c03c3b73c9e1246485ed491c579e550f5d3e6；对应 Android tree SHA 为 fa2830e5fe45676cb7017e0b2456a58552fd7203，108 个文件，已按该 tree 创建不可变源码快照。实机安装结果待用户确认。Build #3 与 Build #2 的历史记录保留。Build #6：https://app.bitrise.io/build/bdeaf63e-8245-4d1f-915c-402d98aa4e81；APK artifact：https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab GitHub Actions Run #3（2026-12-28，main commit 35fdd5962521db1d625dd3e2f4602211b4c57471）：桥接工具 9 项测试通过；Android 单元测试 141 项全部通过（0 失败、0 错误、0 跳过）；Instrumentation 测试 APK 编译通过但未在设备/模拟器执行；Lint 0 error、187 warning；Debug APK 构建成功。构建 APK 二进制元数据已核验为 package dev.feiyu.faar、versionName 0.0.14、versionCode 9。Run #3 临时 APK SHA-256 为 0bce759a824cb10299d3788e3968c6df48f2ea82b92021c1b47c7ca75ada0f89，artifact 保留 1 天；不另存为第二份 APK，继续以 Bitrise Build #6 的已归档 APK 作为唯一备份（SHA-256 4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417）。对比源码后，运行时代码与已归档 0.0.14 源码快照一致；差异仅涉及测试文件注释/路径及工程说明文件。实机安装待确认。",
       "repository_archive_status": "apk-sha256-and-exact-source-snapshot-verified-in-main",
       "apk_archive_path": "insurance/Android-AI-Access-0.0.14-test.apk",
       "apk_repository_path": "insurance/Android-AI-Access-0.0.14-test.apk",
@@ -694,7 +694,40 @@
           "sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417"
         }
       ],
-      "source_snapshot_path": "release/source-code/test-version/0.0.14/"
+      "source_snapshot_path": "release/source-code/test-version/0.0.14/",
+      "latest_validation": {
+        "platform": "GitHub Actions",
+        "run_id": 52192976419,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52192976419",
+        "source_commit": "35fdd5962521db1d625dd3e2f4602211b4c57471",
+        "bridge_tests": {
+          "passed": 9,
+          "failed": 0
+        },
+        "android_unit_tests": {
+          "passed": 141,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "instrumentation_tests": "test APK compiled; not executed on a device or emulator",
+        "lint": {
+          "errors": 0,
+          "warnings": 187
+        },
+        "debug_apk": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.0.14",
+          "version_code": 9,
+          "size_bytes": 67724924,
+          "sha256": "0bce759a824cb10299d3788e3968c6df48f2ea82b92021c1b47c7ca75ada0f89",
+          "artifact_id": 18009955273,
+          "retention_days": 1,
+          "archive_role": "temporary-validation-artifact-not-canonical"
+        },
+        "canonical_apk_sha256": "4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417",
+        "device_install": "pending"
+      }
     }
   ],
   "global_rules": {
@@ -1091,8 +1124,8 @@
     {
       "app_version": "0.0.14",
       "track": "test",
-      "label": "主题、运行总开关与交互修复开发中",
-      "status": "development-no-installable-apk-yet",
+      "label": "内部测试版｜整体验证通过，实机安装待确认",
+      "status": "canonical-apk-and-source-archived; latest-full-validation-passed; device-install-pending",
       "source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
       "source_branch": "test/0.0.14-interactive-theme-refresh",
       "version_code_from_source": 9,
