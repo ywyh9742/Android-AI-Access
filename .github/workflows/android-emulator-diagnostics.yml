@@ -52,9 +52,8 @@ jobs:
           test "$(git rev-parse HEAD)" = "a5864935872040858daebfa33e6f0971ad89df8f"
           test "$(git rev-parse HEAD:experiments/android)" = "4b63dfae98e0570665867522a3a360d1d1674cee"
           APK="archive-apk/insurance/Android-AI-Access-0.0.15-test.apk"
-          SIDECAR="archive-apk/insurance/Android-AI-Access-0.0.15-test.sha256"
           test -s "$APK"
-          test -s "$SIDECAR"
+          test -s "archive-apk/insurance/Android-AI-Access-0.0.15-test.sha256"
           (cd archive-apk/insurance && sha256sum -c Android-AI-Access-0.0.15-test.sha256)
           EXPECTED="ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c"
           ACTUAL="$(sha256sum "$APK" | awk '{print $1}')"
@@ -67,7 +66,7 @@ jobs:
           import re
           from pathlib import Path
           source = Path("test-harness/experiments/android/ci/run-emulator-diagnostics.sh").read_text(encoding="utf-8")
-          blocks = re.findall(r"python3 - <<'PY'\\n(.*?)\\nPY", source, re.S)
+          blocks = re.findall(r"python3 - <<'PY'\n(.*?)\nPY", source, re.S)
           if not blocks:
               raise SystemExit("No embedded Python diagnostics blocks found")
           for index, block in enumerate(blocks, 1):
