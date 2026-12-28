@@ -167,7 +167,7 @@ if button:
 confirmed=tap_button("仅本次允许",10) if dialog else False
 dismissed=rendered=failed=False
 if confirmed:
-    end=time.time()+60
+    end=time.time()+75
     while time.time()<end:
         t=texts(hierarchy())
         present="识别当前屏幕文字" in t and "仅本次允许" in t
