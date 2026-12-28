@@ -32,5 +32,5 @@ jobs:
         run: |
           gh run download 52382319567 --repo "$GITHUB_REPOSITORY" --name "android-ai-access-0.0.15-candidate-apk-and-evidence" --dir "$RUNNER_TEMP/0.0.15-artifact"
 
-      - name: Replace 0.0.15 APK, checksum, exact source snapshot and records on main
+      - name: Replace 0.0.15 APK, checksum, source snapshot and records on main
         run: bash .github/scripts/archive-existing-0.0.15.sh "$RUNNER_TEMP/0.0.15-artifact"
