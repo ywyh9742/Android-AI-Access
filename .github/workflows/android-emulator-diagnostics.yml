@@ -39,11 +39,14 @@ jobs:
           cache: gradle
           cache-dependency-path: experiments/android/**/*.gradle*
 
-      - name: Build app and instrumentation test APK
+      - name: Build app, run unit tests and lint
         working-directory: experiments/android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace :app:assembleDebug
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Validate emulator diagnostic script syntax
+        run: bash -n experiments/android/ci/run-emulator-diagnostics.sh
 
       - name: Run on Pixel 7 Pro emulator (API 36)
         uses: reactivecircus/android-emulator-runner@v2
@@ -63,7 +66,6 @@ jobs:
           path: |
             experiments/android/diagnostics/
             experiments/android/app/build/reports/
-            experiments/android/app/build/outputs/androidTest-results/
-            experiments/android/app/build/outputs/apk/androidTest/
+            experiments/android/app/build/outputs/apk/debug/
           if-no-files-found: warn
           retention-days: 14

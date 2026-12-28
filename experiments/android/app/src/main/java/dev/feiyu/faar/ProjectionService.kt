@@ -58,6 +58,8 @@ class ProjectionService:Service() {
  private val destroying=AtomicBoolean(false)
  private val projectionStopRequested=AtomicBoolean(false)
  private val codecLock=Any()
+ private var encoderRecoveryAttempts=0
+ private var encoderTransientRetries=0
  private fun recordStopReason(reason:String,result:String="STOPPED",detail:String="") {
   lastStopReason=reason
   getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
@@ -172,6 +174,8 @@ class ProjectionService:Service() {
   return START_NOT_STICKY
  }
  private fun startEncoder() {
+  encoderRecoveryAttempts=0
+  encoderTransientRetries=0
   frameSnapshotError=null
   val snapshotBridge=try {
    FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
@@ -292,10 +296,12 @@ class ProjectionService:Service() {
      false
     } else {
      val index=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
-      if(running.get()) {
-       failCaptureSession("输出读取失败",error)
+      if(running.get() && recoverCodecFailure("输出读取失败",error)) {
+       MediaCodec.INFO_TRY_AGAIN_LATER
+      } else {
+       if(running.get()) failCaptureSession("输出读取失败",error)
+       null
       }
-      null
      }
      if(index==null) {
       false
@@ -351,6 +357,66 @@ class ProjectionService:Service() {
    if(!continueLoop) break
   }
  }
+ /**
+  * Recover only codec failures Android explicitly marks recoverable/transient.
+  * Reuse the existing VirtualDisplay and replace its Surface: Android 14+
+  * permits only one createVirtualDisplay() call for each consent session.
+  */
+ private fun recoverCodecFailure(stage:String,error:Exception):Boolean {
+  val codecError=error as? MediaCodec.CodecException ?: return false
+  if(codecError.isTransient) {
+   if(encoderTransientRetries>=3) return false
+   encoderTransientRetries++
+   try { Thread.sleep(150L*encoderTransientRetries) } catch(_:InterruptedException) {
+    Thread.currentThread().interrupt()
+    return false
+   }
+   try {
+    AuditLog.record(this,"屏幕采集会话","编码器瞬时重试","RETRYING",
+     "stage=$stage; attempt=$encoderTransientRetries; \${error.message ?: error.javaClass.simpleName}")
+   } catch(_:Exception) {}
+   return running.get() && !projectionStopRequested.get()
+  }
+  if(!codecError.isRecoverable || encoderRecoveryAttempts>=2) return false
+  encoderRecoveryAttempts++
+  val current=codec ?: return false
+  var replacementSurface:Surface?=null
+  return try {
+   val oldSurface=encoderSurface
+   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
+    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
+    setInteger(MediaFormat.KEY_BIT_RATE,targetBitrate)
+    setInteger(MediaFormat.KEY_FRAME_RATE,targetFps)
+    setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
+   }
+   current.stop()
+   current.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
+   replacementSurface=current.createInputSurface()
+   val activeDisplay=display ?: throw IllegalStateException("屏幕虚拟显示已释放，无法恢复编码器")
+   activeDisplay.setSurface(replacementSurface)
+   current.start()
+   encoderSurface=replacementSurface
+   replacementSurface=null
+   try { oldSurface?.release() } catch(_:Exception) {}
+   frameBridge?.resetDecoderForEncoderRestart()
+   frameSnapshotAvailable=false
+   codecConfigPackets=emptyList()
+   encoderTransientRetries=0
+   try {
+    AuditLog.record(this,"屏幕采集会话","MediaCodec 已恢复","RECOVERED",
+     "stage=$stage; attempt=$encoderRecoveryAttempts; VirtualDisplay 与原授权会话保持不变。")
+   } catch(_:Exception) {}
+   true
+  } catch(recoveryError:Exception) {
+   try { replacementSurface?.release() } catch(_:Exception) {}
+   try {
+    AuditLog.record(this,"屏幕采集会话","MediaCodec 恢复失败","FAILED",
+     "stage=$stage; attempt=$encoderRecoveryAttempts; \${recoveryError.message ?: recoveryError.javaClass.simpleName}")
+   } catch(_:Exception) {}
+   false
+  }
+ }
+
  private fun failCaptureSession(stage:String,error:Exception) {
   if(!running.getAndSet(false)) return
   isRunning=false

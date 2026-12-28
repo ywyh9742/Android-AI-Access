@@ -416,9 +416,7 @@ override fun onBackPressed() {
             textSize = 11f
             setTextColor(white)
             minHeight = dp(48)
-            minimumWidth = dp(64)
-            scaleX = 0.90f
-            scaleY = 0.90f
+            minimumWidth = dp(88)
             setPadding(dp(2), 0, dp(2), 0)
             isChecked = enabled
             styleSwitchControl(this)
@@ -453,7 +451,6 @@ override fun onBackPressed() {
         masterCard.setOnClickListener { masterToggle.isChecked = !masterToggle.isChecked }
         content.addView(masterCard, itemParams().apply { bottomMargin = dp(12) })
         runtimeStatusPanel(enabled)
-        aiChatLobbyPanel()
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
     }
 
@@ -609,15 +606,27 @@ override fun onBackPressed() {
     ) {
         val accessibilityEnabled = FaarAccessibilityService.isEnabledInSystemSettings(this)
         val accessibilityConnected = FaarAccessibilityService.isConnected()
+        val accessibilityCanRead = FaarAccessibilityService.canRetrieveWindowContent()
+        val accessibilityCanGesture = FaarAccessibilityService.canPerformGestures()
         val accessibilityValue = when {
-            accessibilityConnected -> "已连接"
-            accessibilityEnabled -> "系统已启用，等待连接"
-            else -> "未启用"
+            !accessibilityConnected && accessibilityEnabled -> "系统已启用，等待连接"
+            !accessibilityConnected -> "未启用"
+            accessibilityCanRead && accessibilityCanGesture -> "已连接 · 读取与手势可用"
+            accessibilityCanRead -> "已连接 · 窗口读取可用，手势不可用"
+            accessibilityCanGesture -> "已连接 · 手势可用，窗口读取不可用"
+            else -> "已连接，但读取与手势能力不可用"
         }
+        val accessibilityReady = accessibilityConnected && accessibilityCanRead && accessibilityCanGesture
         addPanelDataRow(
             content, "无障碍服务", accessibilityValue,
-            "用于读取可访问界面结构和执行经授权的触控操作。",
-            accessibilityConnected,
+            when {
+                !accessibilityConnected -> "用于读取可访问界面结构和执行经授权的触控操作；请在 Android 设置中启用并等待服务连接。"
+                !accessibilityCanRead && !accessibilityCanGesture -> "服务已连接，但系统未提供窗口读取和手势能力；请检查无障碍服务配置。"
+                !accessibilityCanRead -> "服务已连接，但窗口内容读取能力不可用；界面树读取和 OCR 敏感区域排除可能受影响。"
+                !accessibilityCanGesture -> "服务已连接，但系统未提供手势能力；点击和滑动操作不可用。"
+                else -> "窗口内容读取与手势能力均已连接；实际操作仍受运行总开关和单项授权约束。"
+            },
+            accessibilityReady,
             { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         )
 
@@ -755,7 +764,7 @@ override fun onBackPressed() {
     private fun settingsPanel() {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         section("设置", "权限与 AI 操作授权分别进入独立页面管理。")
-        card("Android 系统权限", "查看无障碍、屏幕采集、通知、蓝牙和后台运行授权状态。") {
+        card("Android 系统权限", "查看无障碍、通知、蓝牙和后台运行授权状态；屏幕会话统一在「原生」页面管理。") {
             page = "permissions"; render()
         }
         card("AI 操作权限", "单独管理高权限模式，以及本机 AI 和配对 Agent 的操作授权。") {
@@ -1057,12 +1066,16 @@ override fun onBackPressed() {
     private fun styleSwitchControl(control: Switch) {
         control.visibility = View.VISIBLE
         control.alpha = 1f
-        control.minimumHeight = maxOf(control.minimumHeight, dp(48))
+        control.minimumHeight = maxOf(control.minimumHeight, dp(52))
+        control.minimumWidth = maxOf(control.minimumWidth, dp(88))
+        control.isClickable = true
+        control.isFocusable = true
+        control.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         if (Build.VERSION.SDK_INT < 21) return
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
         // Keep both states visibly distinguishable on every supported theme.
         control.thumbTintList = android.content.res.ColorStateList(
-            states, intArrayOf(accent, Color.rgb(238, 242, 248))
+            states, intArrayOf(FaarAppearance.contentColorFor(accent), Color.rgb(238, 242, 248))
         )
         control.trackTintList = android.content.res.ColorStateList(
             states,
@@ -1090,7 +1103,7 @@ override fun onBackPressed() {
             minimumHeight = dp(48)
             setPadding(dp(4), dp(6), dp(4), dp(6))
             setTextColor(white)
-            minimumWidth = dp(72)
+            minimumWidth = dp(88)
             styleSwitchControl(this)
             isChecked = allowed
             setOnCheckedChangeListener { button, checked ->
@@ -1324,160 +1337,6 @@ override fun onBackPressed() {
         val action: () -> Unit
     )
 
-private fun aiChatLobbyPanel() {
-        section("AI 聊天", "在大厅选择当前模型与思考强度；发送消息或打开完整聊天时会保留选择。")
-        val panel = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(13), dp(14), dp(13))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surfaceAlt, 18, accent)
-            clipToOutline = Build.VERSION.SDK_INT >= 21
-            clipChildren = true
-            clipToPadding = true
-        }
-        val providerNames = linkedMapOf(
-            "deepseek" to "DeepSeek", "qwen" to "阿里云 Qwen", "baidu" to "百度千帆",
-            "zhipu" to "智谱 GLM", "moonshot" to "Kimi", "siliconflow" to "硅基流动",
-            "volcengine" to "火山引擎", "tencent" to "腾讯混元", "openai" to "OpenAI",
-            "anthropic" to "Claude", "gemini" to "Gemini", "custom" to "自定义模型"
-        )
-        val providerPrefs = getSharedPreferences("faar_ai_provider_config", MODE_PRIVATE)
-        val choices = providerNames.keys.flatMap { id ->
-            val base = providerPrefs.getString(id + "_base", "").orEmpty()
-            val key = AiProviderStore.get(this, id)
-            AiModelSelectionStore.read(providerPrefs.getString(id + "_models", null),
-                providerPrefs.getString(id + "_model", ""))
-                .filter { AiProviderPolicy.isChatReady(id, base, it, key) }
-                .map { AiModelChoice(id, it) }
-        }
-        val configuredModel = choices.firstOrNull()
-        panel.addView(label(if (configuredModel != null) "当前模型已配置" else "还没有可用模型",
-            12f, if (configuredModel != null) green else accent, true))
-        fun themedSpinnerAdapter(values: List<String>): android.widget.ArrayAdapter<String> =
-            object : android.widget.ArrayAdapter<String>(this, android.R.layout.simple_spinner_item, values) {
-                init { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
-                override fun getView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
-                    return (super.getView(position, convertView, parent) as TextView).apply {
-                        setTextColor(FaarAppearance.readableTextColor(white, surfaceAlt))
-                        textSize = 12f
-                        setPadding(dp(10), dp(8), dp(10), dp(8))
-                    }
-                }
-                override fun getDropDownView(position: Int, convertView: View?, parent: android.view.ViewGroup): View {
-                    return (super.getDropDownView(position, convertView, parent) as TextView).apply {
-                        setTextColor(FaarAppearance.readableTextColor(white, surface))
-                        setBackgroundColor(surface)
-                        textSize = 13f
-                        setPadding(dp(12), dp(10), dp(12), dp(10))
-                    }
-                }
-            }
-        val modelPicker = android.widget.Spinner(this).apply {
-            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
-        }
-        modelPicker.adapter = themedSpinnerAdapter(
-            if (choices.isEmpty()) listOf("尚未配置模型") else choices.map {
-                "${providerNames[it.providerId] ?: it.providerId} · ${it.modelId}"
-            })
-        modelPicker.isEnabled = choices.isNotEmpty()
-        panel.addView(label("当前模型", 11f, muted, true))
-        panel.addView(modelPicker)
-        val effortPicker = android.widget.Spinner(this).apply {
-            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
-        }
-        panel.addView(label("思考强度", 11f, muted, true))
-        panel.addView(effortPicker)
-        fun supportsStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
-            "openai" -> choice.modelId.matches(Regex("(?i)^(o[134]|gpt-5).*"))
-            "deepseek" -> choice.modelId.contains("reasoner", true) ||
-                choice.modelId.contains("flash", true) || choice.modelId.contains("v4", true)
-            "qwen" -> choice.modelId.contains("qwen3.5-plus", true) || choice.modelId.contains("qwen3.6-plus", true) ||
-                choice.modelId.contains("qwen3.7-plus", true) || choice.modelId.contains("qwen3.7-max", true) ||
-                choice.modelId.contains("qwen4-max", true)
-            "anthropic" -> choice.modelId.contains("claude-3-7", true) ||
-                choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true) || choice.modelId.contains("claude-haiku-4-5", true)
-            "gemini" -> choice.modelId.contains("2.5", true) || choice.modelId.contains("3", true)
-            else -> false
-        }
-        fun updateEffort(choice: AiModelChoice?) {
-            val supported = choice != null && supportsStrength(choice)
-            effortPicker.adapter = themedSpinnerAdapter(
-                if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）"))
-            effortPicker.isEnabled = supported
-            effortPicker.alpha = if (supported) 1f else 0.62f
-            if (supported && choice != null) {
-                val saved = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
-                    .getString("effort_${choice.providerId}_${choice.modelId}", "standard")
-                effortPicker.setSelection(when (saved) { "enhanced" -> 1; "deep" -> 2; else -> 0 })
-            }
-        }
-        updateEffort(configuredModel)
-        modelPicker.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                updateEffort(choices.getOrNull(position))
-            }
-        }
-        effortPicker.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                val choice = choices.getOrNull(modelPicker.selectedItemPosition) ?: return
-                if (!supportsStrength(choice)) return
-                val value = when (position) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
-                getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE).edit()
-                    .putString("effort_${choice.providerId}_${choice.modelId}", value).apply()
-            }
-        }
-        val draft = EditText(this).apply {
-            hint = "向当前连接的 AI 描述你的想法…"; textSize = 14f; minLines = 2; maxLines = 4
-            setTextColor(white); setHintTextColor(muted)
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 14, accent)
-            clipToOutline = Build.VERSION.SDK_INT >= 21
-        }
-        val composer = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(dp(4), dp(4), dp(4), dp(4))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 16, accent)
-            clipToOutline = Build.VERSION.SDK_INT >= 21
-            clipChildren = true
-            clipToPadding = true
-        }
-        composer.addView(draft, LinearLayout.LayoutParams(0, -2, 1f))
-        val sendDraft = Button(this).apply {
-            text = "发送  ↑"; isAllCaps = false; textSize = 13f
-            minWidth = dp(70); minHeight = dp(48)
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-            setTextColor(FaarAppearance.contentColorFor(accent))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, accent, 13, accent)
-            clipToOutline = Build.VERSION.SDK_INT >= 21
-            setOnClickListener {
-                val choice = choices.getOrNull(modelPicker.selectedItemPosition)
-                if (choice == null) { startActivity(Intent(this@FaarControlCenterActivity, MainActivity::class.java).putExtra("open_ai_center", true)); return@setOnClickListener }
-                val message = draft.text.toString().trim()
-                if (message.isBlank()) toast("先输入一条消息。")
-                else startActivity(chatIntent(choice, effortPicker.selectedItemPosition, message, true))
-            }
-        }
-        composer.addView(sendDraft, LinearLayout.LayoutParams(dp(82), dp(48)).apply { leftMargin = dp(7) })
-        panel.addView(composer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
-        val openChat = Button(this).apply {
-            text = if (choices.isNotEmpty()) "打开完整聊天  ↗" else "配置模型服务"
-            isAllCaps = false; textSize = 13f; minHeight = dp(48)
-            setTextColor(FaarAppearance.contentColorFor(accent))
-            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, accent, 14, accent)
-            clipToOutline = Build.VERSION.SDK_INT >= 21
-            setOnClickListener {
-                val choice = choices.getOrNull(modelPicker.selectedItemPosition)
-                if (choice == null) startActivity(Intent(this@FaarControlCenterActivity, MainActivity::class.java).putExtra("open_ai_center", true))
-                else startActivity(chatIntent(choice, effortPicker.selectedItemPosition, null, false))
-            }
-        }
-        panel.addView(openChat, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(8) })
-        if (choices.isEmpty()) panel.addView(label("尚未配置可用模型。点击上方入口添加服务商、API Key 和模型目录。", 11f, muted))
-        content.addView(panel, itemParams())
-    }
-
     private fun openCapabilitySetup(runtimeState: CapabilityRuntimeState) {
         when (runtimeState.capability.id) {
             AndroidInteractionAdapter.ACCESSIBILITY_CONTROL -> {
@@ -1532,10 +1391,6 @@ private fun authorizationCataloguePanel() {
             "后台运行与电池优化", if (ignoresBattery) "不受限制" else "由系统管理",
             "查看 Android 电池优化策略；系统可能仍会限制后台活动。", ignoresBattery
         ) { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) })
-        add("android.session.media_projection", AuthorizationCatalogEntry(
-            "屏幕采集单次授权", if (ProjectionService.isRunning) "本次会话已授权" else "每次启动时授权",
-            "MediaProjection 授权不能永久保存；启动新会话时必须重新经过系统确认。", ProjectionService.isRunning
-        ) { openScreenCaptureSetup() })
         val btPermissions = if (Build.VERSION.SDK_INT >= 31)
             listOf(android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT)
         else listOf(android.Manifest.permission.ACCESS_FINE_LOCATION)

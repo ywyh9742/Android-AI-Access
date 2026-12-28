@@ -14,6 +14,7 @@ data class AiPendingToolCall(val id: String, val name: String, val arguments: JS
 object AiToolRuntime {
     fun openAiTools(context: Context): JSONArray {
         val tools = JSONArray()
+        if (runtimeMasterEnabled(context)) {
         AiToolSchemas.addOpenAiTool(tools, "device_get_snapshot",
             "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
             AiToolSchemas.emptyObjectSchema())
@@ -39,6 +40,7 @@ object AiToolRuntime {
             AiToolSchemas.addOpenAiTool(tools, "bluetooth_open_native_explorer",
                 "Open FAAR's Android-native BLE explorer so the user can manually scan, choose a device, connect, inspect GATT and collect read/notify samples. This tool never starts a scan or connection by itself; the user performs each radio action in the native UI.",
                 AiToolSchemas.emptyObjectSchema())
+        }
         }
         AiToolSchemas.addOpenAiTool(tools, "screen_get_session_status",
             "Check whether the user-authorized screen capture session is currently active. Does not start capture or read pixels.",
@@ -93,6 +95,19 @@ object AiToolRuntime {
         return tools
     }
 
+    private fun runtimeMasterEnabled(context: Context): Boolean =
+        context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("runtime_master_enabled", false)
+
+    private fun requiresRuntimeMaster(name: String): Boolean = name in setOf(
+        "device_get_snapshot", "native_capability_catalog", "native_capability_invoke",
+        "voice_get_status", "android_speak", "android_speak_stop",
+        "bluetooth_open_native_explorer", "bluetooth_get_session_snapshot",
+        "screen_recognize_text", "screen_get_ui_snapshot",
+        "android_app_launch", "android_settings_open", "android_execute_dag",
+        "android_tap", "android_swipe"
+    )
+
     fun canReadScreen(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
         return prefs.getBoolean("runtime_master_enabled", false) &&
@@ -131,6 +146,14 @@ object AiToolRuntime {
         arguments: JSONObject,
         confirm: (title: String, detail: String) -> Boolean
     ): JSONObject {
+        if (!runtimeMasterEnabled(context) && requiresRuntimeMaster(name)) {
+            return resultJson(
+                "NOT_STARTED",
+                "FAAR 运行总开关已关闭；原生能力、设备数据和相关操作不会启动。",
+                JSONObject(),
+                "RUNTIME_MASTER_DISABLED"
+            )
+        }
         return try {
             when (name) {
                 "voice_get_status" -> {

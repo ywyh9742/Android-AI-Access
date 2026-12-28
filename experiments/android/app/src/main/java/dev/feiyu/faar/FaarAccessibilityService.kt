@@ -93,6 +93,18 @@ class FaarAccessibilityService:AccessibilityService() {
      latch.countDown()
      return@post
     }
+    val readBlockReason = when {
+     active !== service -> "ACCESSIBILITY_SERVICE_DISCONNECTED"
+     !prefs.getBoolean("runtime_master_enabled",false) -> "FAAR_MASTER_SWITCH_DISABLED"
+     !runCatching { service.serviceInfo.canRetrieveWindowContent }.getOrDefault(false) ->
+      "WINDOW_CONTENT_RETRIEVAL_UNAVAILABLE"
+     else -> null
+    }
+    if(readBlockReason != null) {
+     result.set(JSONObject().put("available",false).put("reason",readBlockReason))
+     latch.countDown()
+     return@post
+    }
     val queue=java.util.ArrayDeque<Triple<AccessibilityNodeInfo,Int,Int>>()
     try {
      val root=service.rootInActiveWindow

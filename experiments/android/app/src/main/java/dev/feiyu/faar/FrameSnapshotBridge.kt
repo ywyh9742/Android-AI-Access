@@ -295,6 +295,24 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         return out
     }
 
+    /**
+     * Drop the decoder state when the upstream H.264 encoder is recreated.
+     * Keep the JPEG listener/server alive; the next output format configures a
+     * fresh decoder without reopening the MediaProjection session.
+     */
+    @Synchronized
+    fun resetDecoderForEncoderRestart() {
+        val previous = decoder
+        decoder = null
+        sourceFormat = null
+        lastConfigureAttemptMs = 0L
+        decoderReady = false
+        latestFrame = null
+        lastEncodedAtMs = 0L
+        try { previous?.stop() } catch (_: Exception) { }
+        try { previous?.release() } catch (_: Exception) { }
+    }
+
     @Synchronized
     fun stop() {
         if (!running.compareAndSet(true, false)) return

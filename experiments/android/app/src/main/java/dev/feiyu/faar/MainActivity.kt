@@ -118,12 +118,19 @@ class MainActivity:Activity() {
   applyPalette()
   agreementAccepted=hasAcceptedAgreement()
   applyDisplayPreferences()
-  if(agreementAccepted && nativeRefreshBusy.compareAndSet(false,true)) {
+  val runtimeEnabled=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+   .getBoolean("runtime_master_enabled",false)
+  if(agreementAccepted && runtimeEnabled && nativeRefreshBusy.compareAndSet(false,true)) {
    try {
     Thread({
      try {
-      NativeCapabilityRuntime.initialize(applicationContext)
-      NativeCapabilityRuntime.refresh()
+      val runtimePrefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+      if(runtimePrefs.getBoolean("runtime_master_enabled",false)) {
+       NativeCapabilityRuntime.initialize(applicationContext)
+       if(runtimePrefs.getBoolean("runtime_master_enabled",false)) {
+        NativeCapabilityRuntime.refresh()
+       }
+      }
      } catch(error:Exception) {
       try {
        AuditLog.record(applicationContext,"原生能力","主界面生命周期刷新","FAILED",
@@ -729,20 +736,26 @@ private fun statusTextOrToast(message:String) {
   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
   val access=FaarAccessibilityService.isConnected()
   val accessibilityEnabledInSettings=FaarAccessibilityService.isEnabledInSystemSettings(this)
+  val accessibilityCanRead=FaarAccessibilityService.canRetrieveWindowContent()
+  val accessibilityCanGesture=FaarAccessibilityService.canPerformGestures()
   val pairedTouchAllowed=PairedAutomationPolicy.isAllowed(
    runtimeMasterEnabled=prefs.getBoolean("runtime_master_enabled",false),
    highPrivilegeEnabled=prefs.getBoolean("high_privilege_mode",false),
    consentEnabled=prefs.getBoolean("allow_paired_automation",false),
-   accessibilityServiceEnabled=access
+   accessibilityServiceEnabled=access,
+   accessibilityGesturesAvailable=accessibilityCanGesture
   )
   videoText.text=if(video) "● 视频采集：运行中" else "○ 视频采集：未启动"
   videoText.setTextColor(if(video) Color.rgb(104,220,164) else muted)
   accessText.text=when {
-   access -> "● Android 无障碍服务：已连接"
+   access && accessibilityCanRead && accessibilityCanGesture -> "● Android 无障碍：已连接 · 界面读取与手势可用"
+   access && accessibilityCanRead -> "◐ Android 无障碍：已连接 · 窗口读取可用，手势不可用"
+   access && accessibilityCanGesture -> "◐ Android 无障碍：已连接 · 手势可用，窗口读取不可用"
+   access -> "◐ Android 无障碍：已连接，但读取与手势能力不可用"
    accessibilityEnabledInSettings -> "◐ Android 无障碍：系统已启用，服务未连接"
    else -> "○ Android 无障碍服务：未启用"
   }
-  accessText.setTextColor(if(access) Color.rgb(104,220,164) else if(accessibilityEnabledInSettings) accent else muted)
+  accessText.setTextColor(if(access && accessibilityCanRead && accessibilityCanGesture) Color.rgb(104,220,164) else if(access || accessibilityEnabledInSettings) accent else muted)
   statusText.text=buildString {
    append("本机指令桥 18766 · ")
    append(if(BridgeServer.isRunning()) "已监听" else "未监听")
@@ -750,7 +763,7 @@ private fun statusTextOrToast(message:String) {
    append(if(pairedTouchAllowed) "持续授权中（不会逐次弹窗）" else "未完整授权")
    if(video) append("\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
    else {
-    append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+    append("\n屏幕采集未启动；设备数据与命令桥状态受 FAAR 运行总开关管理。")
     val reason=ProjectionService.lastStopReason
      ?: prefs.getString("projection_last_stop_reason",null)
     val detail=ProjectionService.lastStartupError
