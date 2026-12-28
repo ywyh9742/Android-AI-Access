@@ -50,6 +50,9 @@
 - experiments/android/：Android 工程源码、资源、测试、Gradle 配置，以及工程 README、构建、协议、结构和 UI 资源说明。
 - experiments/development-and-testing/androguard-mcp-bridge/：独立 Python 分析工具的程序、依赖清单、测试和自身 README。
 - fixes/：具体版本或问题的原始调查、修复和实测记录；0.0.15 同时保存最终测试记录与完整开发/模拟器验证记录。
+- fixes/0.0.15_TEST_RECORD.md：最终 APK、正式 CI、模拟器证据边界和归档清单。
+- fixes/0.0.15_DEVELOPMENT_RECORD.md：0.0.15 逐轮开发记录、模拟器诊断、失败根因与最终证据复核。
+- insurance/Android-AI-Access-0.0.15-test.apk 与同名 `.sha256`：0.0.15 唯一长期备份 APK 及校验文件。
 - release/：版本台账、manifest 和不可变源码快照。
 - insurance/：APK、校验文件、第三方许可和历史归档恢复工具资料。
 - 根目录 WORK-LOG.md：持续追加的近期工作记录。
