@@ -124,7 +124,7 @@ PREVIEW_OK=0
 for i in $(seq 1 30); do
   adb shell uiautomator dump /sdcard/ocr-preview.xml >/dev/null 2>&1
   adb shell cat /sdcard/ocr-preview.xml > "$D/ocr-preview-ui.xml" 2>/dev/null
-  if grep -q "实时画面 ·" "$D/ocr-preview-ui.xml"; then PREVIEW_OK=1; break; fi
+  if grep -q "实时画面预览" "$D/ocr-preview-ui.xml"; then PREVIEW_OK=1; break; fi
   if grep -q "画面帧初始化失败" "$D/ocr-preview-ui.xml"; then break; fi
   sleep 1
 done
