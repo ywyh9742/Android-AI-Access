@@ -36,7 +36,7 @@ APK_SHA="$(sha256sum "$APK" | awk '{print $1}')"
 APK_SIZE="$(stat -c '%s' "$APK")"
 test "$APK_SHA" = "$EXPECTED_SHA"
 test "$APK_SIZE" = "$EXPECTED_SIZE"
-(cd "$(dirname "$APK")" && sha256sum -c "$(basename "$APK_SUM")")
+(cd "$ARTIFACT_DIR" && sha256sum -c "app/build/outputs/apk/debug/app-debug.apk.sha256")
 unzip -t "$APK" >/dev/null
 git -C "$ROOT" cat-file -e "$SOURCE_COMMIT^{commit}"
 test "$(git -C "$ROOT" rev-parse "$SOURCE_COMMIT:experiments/android")" = "$ANDROID_TREE_SHA"
