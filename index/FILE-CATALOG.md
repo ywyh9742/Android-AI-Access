@@ -31,7 +31,8 @@
 
 历史版本源码快照仍保留其原始内部路径 `development/android/`，位于 `release/source-code/test-version/<版本>/`，不可修改。
 
-- `experiments/android/app/src/main/java/dev/feiyu/faar/ScreenTextRecognition.kt`：从 MediaProjection 最新帧执行本机 ML Kit 中文 OCR，并尽力排除无障碍节点标记的密码/可编辑区域。
+- `experiments/android/app/src/main/java/dev/feiyu/faar/ScreenTextRecognition.kt`：从 MediaProjection 最新帧执行本机 ML Kit 中文 OCR，将物理屏幕坐标缩放到帧像素后尽力排除无障碍节点标记的密码/可编辑区域。
+- `experiments/android/app/src/test/java/dev/feiyu/faar/ScreenTextRecognitionTest.kt`：覆盖敏感区域坐标缩放和无效尺寸拒绝。
 
 ## 独立工具与客户端
 
