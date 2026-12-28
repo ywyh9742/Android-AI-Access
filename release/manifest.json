@@ -711,7 +711,7 @@
         "version_code_from_source": 10
       },
       "test_status": "not-built; not-tested; no-apk",
-      "notes": "2026-12-28：用户明确授权创建 0.0.15 开发分支。首轮投屏/无障碍生命周期修复与 UI 整理已准备，仍待完整审查和自动化验证。当前没有 APK、没有源码快照归档，也没有 CI、模拟器或设备验证结果；不得作为可安装版本展示。"
+      "notes": "2026-12-28：在既有 0.0.15 开发位置完成屏幕 OCR 工具接入、帧新鲜度与解码恢复、无障碍节点读取/手势能力门控及真实显示坐标校验；补充开关可见性、原生状态/可配置项状态分区，并将多 AI 协作入口移出大厅。新增坐标缩放、服务能力和帧快照测试用例，但尚未编译或运行。当前没有 APK、没有源码快照归档、没有 CI/模拟器/实机验证；不得作为可安装版本展示。"
     },
     {
       "id": "app-version-0.1.0",
@@ -930,7 +930,7 @@
     "version_groups": 16,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 has no verified installable APK or immutable source snapshot in the repository; Bitrise Build #2 skipped signing and the downloaded APK produced an Android package-parse error. 0.1.0 and 0.2.0 are intentional historical test placeholders without verified APK/source archives."
+    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 canonical APK and immutable source snapshot are archived; physical-device installation/launch acceptance remains pending. Historical placeholder slots are not verified releases."
   },
   "source_archives": [
     {
