@@ -36,6 +36,7 @@ class MainActivity:Activity() {
  private lateinit var accessText:TextView
  private lateinit var previewImage:ImageView
  private lateinit var previewText:TextView
+ private lateinit var ocrResultText:TextView
  private lateinit var pairingTokenText:TextView
  private lateinit var pairingTokenInput:EditText
  private val mainHandler=Handler(Looper.getMainLooper())
@@ -293,6 +294,8 @@ class MainActivity:Activity() {
    previewText=label("启动屏幕视频后，这里会显示实时画面。",12f,muted)
    addView(previewText)
    button("本机识别屏幕文字",accent) { confirmAndRunScreenOcr() }
+   ocrResultText=label("识别结果将在此显示；仅本机处理。",13f,primary).apply { setTextIsSelectable(true) }
+   addView(ocrResultText)
   }
   card {
    addView(label("触控控制",18f,primary,true))
@@ -443,7 +446,7 @@ class MainActivity:Activity() {
    .setMessage("FAAR 将仅在本机处理最近一帧授权画面。识别出的文字会显示在本页面；不会发送截图。屏幕文字可能包含私人信息。是否仅本次允许？")
    .setNegativeButton("取消",null)
    .setPositiveButton("仅本次允许") { _,_ ->
-    previewText.text="正在本机识别屏幕文字…"
+    ocrResultText.text="正在本机识别屏幕文字…"
     Thread({
      val result=ScreenTextRecognition.recognizeLatest()
      val available=result.optBoolean("available")
@@ -455,7 +458,7 @@ class MainActivity:Activity() {
      Log.i("FAAR_SCREEN_OCR","available=$available reason=$reason frameAgeMs=$frameAge blockCount=$blockCount detail=${detail.take(160)}")
      mainHandler.post {
       if(!isFinishing && !isDestroyed) {
-       previewText.text=if(available) "屏幕文字识别成功（本机处理）\n$recognizedText"
+       ocrResultText.text=if(available) "屏幕文字识别成功（本机处理）\n$recognizedText"
         else "屏幕识别失败：${if(reason.isNotBlank()) reason else "SCREEN_OCR_FAILED"}\n$detail"
        revealScreenOcrResult()
       }
@@ -465,12 +468,12 @@ class MainActivity:Activity() {
    .show()
  }
  private fun revealScreenOcrResult() {
-  var parent:android.view.ViewParent?=previewText.parent
+  var parent:android.view.ViewParent?=ocrResultText.parent
   while(parent!=null && parent !is ScrollView) parent=parent.parent
   val scroll=parent as? ScrollView ?: return
   val bounds=android.graphics.Rect()
-  previewText.getDrawingRect(bounds)
-  scroll.offsetDescendantRectToMyCoords(previewText,bounds)
+  ocrResultText.getDrawingRect(bounds)
+  scroll.offsetDescendantRectToMyCoords(ocrResultText,bounds)
   scroll.post { scroll.smoothScrollTo(0,bounds.top) }
  }
  private fun requestScreenCapture() {
