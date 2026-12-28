@@ -926,7 +926,7 @@
     "version_groups": 16,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 has no verified installable APK or immutable source snapshot in the repository; Bitrise Build #2 skipped signing and the downloaded APK produced an Android package-parse error."
+    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 canonical APK, SHA-256 sidecar, and immutable source snapshot are archived; device installation remains pending. Earlier Build #2 package-parse error applies to that historical build, not the current canonical archive."
   },
   "source_archives": [
     {
@@ -1075,7 +1075,7 @@
       "app_version": "0.2.9",
       "track": "test",
       "label": "历史测试版本",
-      "status": "ci-passed-apk-artifact-not-mirrored"
+      "status": "canonical-apk-and-source-recorded-device-feedback"
     },
     {
       "app_version": "0.2.10",
@@ -1126,8 +1126,8 @@
       "track": "test",
       "label": "内部测试版｜整体验证通过，实机安装待确认",
       "status": "canonical-apk-and-source-archived; latest-full-validation-passed; device-install-pending",
-      "source_commit": "ef018a80cc40c78d8972cffa7cba55a14923f53a",
-      "source_branch": "test/0.0.14-interactive-theme-refresh",
+      "source_commit": "713c03c3b73c9e1246485ed491c579e550f5d3e6",
+      "source_branch": "fix/0.0.14-rounded-outline-test",
       "version_code_from_source": 9,
       "test_record": "fixes/0.0.14_TEST_RECORD.md"
     }
@@ -1152,7 +1152,7 @@
   "archive_verification": {
     "verified_commit": "57f4b208e373c01069910e5a1b8040419461409e",
     "buildkite_build": 1133,
-    "result": "10 APK files and 10 SHA-256 sidecars present in main Git tree; historical APKs 0.2.1–0.2.8 SHA-256 verified during recovery; 0.2.9–0.2.10 previously verified.",
+    "result": "14 APK files and 14 SHA-256 sidecars are listed in the repository archive; historical APK SHA-256 verification evidence is retained in the version records. This statement reflects archive metadata and sidecars, not a fresh binary rehash of every APK.",
     "verified_at": "2026-12-24",
     "0.0.12_recovery": {
       "buildkite_build": 1497,
