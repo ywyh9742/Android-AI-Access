@@ -1,3 +1,8 @@
+### Run 26 失败项根因定位与 Run 27 检查修正
+- Run 26 的唯一失败项不是分类缺失：Android AccessibilityNodeInfoDumper 明确记录「原生数据状态」节点存在，但其屏幕边界为 `y=400..-995`，被标记为 invisible child；说明原生页保留了此前的滚动位置，标题滚到了视口上方。原生两分类的存在性检查没有先回到页面顶部，形成误报。
+- 开关指标还发现第三个 AI 授权开关在首屏底部仅露出 11px；随后滚动后以完整 182px 高度出现。此前检查只要求边界大于 0，过于宽松。
+- Run 27 检查已改为：先向下滚动手势回到原生页顶部，再分别核验两个标题；开关可见性按当前屏幕 density 换算，要求至少 80dp 宽、48dp 高，确保完整可见而非只露出边缘。屏幕尺寸与密度只读取一次，减少无效 ADB 调用。
+
 ### 2026-12-28 · MediaCodec 有界恢复与授权会话生命周期
 - 针对 Android 明确标记为 recoverable 的 `MediaCodec.CodecException`，增加最多 2 次编码器原位恢复：停止并重新配置同一编码器、创建新的输入 Surface，再通过现有 `VirtualDisplay.setSurface()` 切换输入；不重复创建 VirtualDisplay。
 - 对 transient 编码器异常最多进行 3 次短暂退避重试；恢复时清空旧 H.264 codec-config 缓存并重置 JPEG 解码器，等待新输出格式和新帧重新建立预览。

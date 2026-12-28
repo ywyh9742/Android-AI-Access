@@ -249,21 +249,29 @@ def tap(labels,timeout=10):
 def switch_nodes(root):
     if root is None: return []
     return [n for n in root.iter("node") if "Switch" in n.attrib.get("class","")]
+display_size=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True,timeout=5).stdout
+display_density=subprocess.run(["adb","shell","wm","density"],capture_output=True,text=True,timeout=5).stdout
+size_match=re.search(r"(\d+)x(\d+)",display_size)
+density_match=re.search(r"(\d+)",display_density)
+display_w,display_h=(map(int,size_match.groups()) if size_match else (1440,3120))
+density_scale=(int(density_match.group(1))/160.0 if density_match else 1.0)
+min_switch_w=int(80*density_scale)
+min_switch_h=int(48*density_scale)
 def switch_visible(node):
     m=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
     if not m or node.attrib.get("visible-to-user","true")!="true": return False
     x1,y1,x2,y2=map(int,m.groups())
-    size=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True).stdout
-    dims=re.search(r"(\d+)x(\d+)",size)
-    return x2>x1 and y2>y1 and (not dims or (x1>=0 and y1>=0 and x2<=int(dims.group(1)) and y2<=int(dims.group(2))))
+    return (x1>=0 and y1>=0 and x2<=display_w and y2<=display_h and
+        x2-x1>=min_switch_w and y2-y1>=min_switch_h)
 def report_switches(page,nodes):
     for i,node in enumerate(nodes):
         metrics.append(f"{page}[{i}] class={node.attrib.get('class','')} bounds={node.attrib.get('bounds','')} visible={node.attrib.get('visible-to-user','')} enabled={node.attrib.get('enabled','')} checked={node.attrib.get('checked','')} desc={node.attrib.get('content-desc','')}")
 def swipe_down_page():
-    size=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True).stdout
-    dims=re.search(r"(\d+)x(\d+)",size)
-    width,height=(map(int,dims.groups()) if dims else (1440,3120))
-    subprocess.run(["adb","shell","input","swipe",str(width//2),str(int(height*.78)),str(width//2),str(int(height*.28)),"450"],
+    subprocess.run(["adb","shell","input","swipe",str(display_w//2),str(int(display_h*.78)),str(display_w//2),str(int(display_h*.28)),"450"],
+        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
+    time.sleep(.6)
+def swipe_up_page():
+    subprocess.run(["adb","shell","input","swipe",str(display_w//2),str(int(display_h*.28)),str(display_w//2),str(int(display_h*.78)),"450"],
         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
     time.sleep(.6)
 steps=[]
@@ -271,8 +279,22 @@ steps=[]
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(2)
 root=hierarchy()
-if "原生数据状态" not in set(values(root)): tap("原生",8)
-root=hierarchy(); v=values(root); unique=set(v)
+native_nav_tap=False
+if "原生数据状态" not in set(values(root)):
+    native_nav_tap=tap("原生",8)
+for _ in range(5):
+    root=hierarchy(); v=values(root); unique=set(v)
+    if "原生数据状态" in unique and "可配置项状态" in unique: break
+    swipe_up_page()
+native_deadline=time.time()+5
+while time.time()<native_deadline:
+    root=hierarchy(); v=values(root); unique=set(v)
+    if "原生数据状态" in unique and "可配置项状态" in unique: break
+    time.sleep(.5)
+metrics.append("native_visible_headings="+",".join(sorted(x for x in unique if x in ("原生数据状态","可配置项状态","可配置项授权","原生能力","授权目录"))))
+steps.append(("native_navigation_reached","原生数据状态" in unique or native_nav_tap))
+steps.append(("native_data_section_present","原生数据状态" in unique))
+steps.append(("configurable_items_section_present","可配置项状态" in unique))
 # Confirm the foreground service survives while MainActivity is backgrounded.
 media_after_return=subprocess.run(["adb","shell","dumpsys","media_projection"],capture_output=True,text=True).stdout
 services_after_return=subprocess.run(["adb","shell","dumpsys","activity","services","dev.feiyu.faar"],capture_output=True,text=True).stdout
