@@ -1,4 +1,5 @@
 name: Archive verified Android-AI-Access 0.0.15 artifact
+# Re-run archive-only validation using the retained build artifact; no Android rebuild.
 
 on:
   push:
