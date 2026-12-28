@@ -11,13 +11,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: android-ai-access-0.0.16-validation
+  cancel-in-progress: false
 
 jobs:
-  validate-and-build:
-    name: Unit tests, lint and APK
+  validate-build-and-archive:
+    name: Unit tests, lint, APK and canonical archive
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Checkout development workspace
         uses: actions/checkout@v4
@@ -27,12 +31,21 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Android 36 SDK
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -40,7 +53,7 @@ jobs:
           python-version: "3.12"
 
       - name: Run analysis bridge unit tests
-        run: python -m unittest discover -s tools/android-analysis/androguard-mcp-bridge -p 'test_*.py'
+        run: python -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p 'test_*.py'
 
       - name: Verify target app version
         working-directory: development/android
@@ -48,24 +61,51 @@ jobs:
           grep -F 'versionCode = 11' app/build.gradle.kts
           grep -F 'versionName = "0.0.16"' app/build.gradle.kts
 
-      - name: Run Android unit tests, lint and build
+      - name: Build and validate Android app
         working-directory: development/android
+        shell: bash
         run: |
+          set -euo pipefail
+          chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace \
             :app:testDebugUnitTest \
             :app:lintDebug \
             :app:assembleDebugAndroidTest \
             :app:assembleDebug
 
-      - name: Verify APK identity and prepare checksums
+      - name: Verify APK identity and prepare build evidence
         shell: bash
         run: |
           set -euo pipefail
           APK="development/android/app/build/outputs/apk/debug/app-debug.apk"
+          META="development/android/app/build/outputs/apk/debug/output-metadata.json"
           test -s "$APK"
-          BADGING="$(aapt dump badging "$APK")"
+          python3 - "$META" <<'PY'
+          import json, sys
+          meta = json.load(open(sys.argv[1], encoding="utf-8"))
+          item = meta["elements"][0]
+          assert item["versionCode"] == 11, item
+          assert item["versionName"] == "0.0.16", item
+          assert item["outputFile"] == "app-debug.apk", item
+          PY
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
           printf '%s\n' "$BADGING" | grep -F "versionCode='11'"
           printf '%s\n' "$BADGING" | grep -F "versionName='0.0.16'"
+          TEST_TOTAL="$(python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          files = list(pathlib.Path("development/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          assert files, "No JVM unit-test XML reports found"
+          totals = [0, 0, 0, 0]
+          for file in files:
+              root = ET.parse(file).getroot()
+              for i, key in enumerate(("tests", "failures", "errors", "skipped")):
+                  totals[i] += int(root.attrib.get(key, 0))
+          assert totals[0] > 0 and totals[1] == 0 and totals[2] == 0, totals
+          print(",".join(map(str, totals)))
+          PY
+          )"
           OUT="$RUNNER_TEMP/android-ai-access-0.0.16"
           mkdir -p "$OUT"
           cp "$APK" "$OUT/Android-AI-Access-0.0.16-test.apk"
@@ -76,10 +116,17 @@ jobs:
           {
             echo "app_version=0.0.16"
             echo "version_code=11"
+            echo "package_name=dev.feiyu.faar"
             echo "source_branch=$GITHUB_REF_NAME"
             echo "source_commit=$GITHUB_SHA"
+            echo "android_tree_sha=$(git rev-parse "$GITHUB_SHA:development/android")"
+            echo "android_file_count=$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
+            echo "test_counts=$TEST_TOTAL"
+            echo "lint=passed"
             echo "apk_size_bytes=$(stat -c '%s' "$OUT/Android-AI-Access-0.0.16-test.apk")"
             echo "apk_sha256=$(cut -d ' ' -f 1 "$OUT/Android-AI-Access-0.0.16-test.sha256")"
+            echo "run_id=$GITHUB_RUN_ID"
+            echo "run_url=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > "$OUT/BUILD-INFO.txt"
 
       - name: Upload verified APK and build metadata
@@ -87,8 +134,19 @@ jobs:
         with:
           name: android-ai-access-0.0.16-apk
           path: |
-            ${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.apk
-            ${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.sha256
-            ${{ runner.temp }}/android-ai-access-0.0.16/BUILD-INFO.txt
+            \${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.apk
+            \${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.sha256
+            \${{ runner.temp }}/android-ai-access-0.0.16/BUILD-INFO.txt
           if-no-files-found: error
           retention-days: 14
+
+      - name: Checkout main archive workspace
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-archive
+          persist-credentials: true
+
+      - name: Archive APK and update version records on main
+        shell: bash
+        run: bash .github/scripts/archive-0.0.16.sh
