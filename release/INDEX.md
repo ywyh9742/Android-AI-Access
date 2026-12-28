@@ -27,7 +27,7 @@
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
 | **0.0.14** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6 的 APK 与源码已归档；GitHub Actions Run #3 对同一运行时代码完成整体验证（141 项 Android 单元测试、9 项桥接工具测试、Lint、APK 构建全部通过；Lint 有 187 条 warning、无 error）。实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
-| **0.0.15** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256)（67675860 bytes；2dd15c77…） | [精确源码快照](source-code/test-version/0.0.15/README.md) | Run 52384012340：166 项单测通过、Lint 0 errors, 150 warnings；同一来源 Android 16 模拟器 16 项 UI、MediaProjection/JPEG 预览和中文 OCR 通过；实机、AI 工具端到端与 MediaCodec 故障注入待验证。详见 [测试记录](../fixes/0.0.15_TEST_RECORD.md)。 |
+| **0.0.15** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256)（67,675,860 bytes；2dd15c77…） | [精确源码快照](source-code/test-version/0.0.15/README.md) | 已完成 Redmi K80 / Android 16 实机测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。自动化与 Android 16 模拟器检查通过项见 [测试记录](../fixes/0.0.15_TEST_RECORD.md)。 |
 
 ## 设计继承关系
 
@@ -56,5 +56,5 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 - 精确源码来源：提交 `6433459bdd3172280f9c50a347b002a8aa635636`；Android tree SHA `4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d`，118 个文件；快照位于 `release/source-code/test-version/0.0.15/`。
 - GitHub Actions Run 52384012340：166 项 JVM 单元测试通过，Lint 0 errors / 150 warnings，Debug APK 构建与 Artifact 上传成功。
 - 同一 APK/源码来源的 Android 16 模拟器验收：安装启动、控制中心 16 项 UI 检查、MediaProjection 授权与实时 JPEG 预览、中文 OCR（17 个文字块）通过。
-- 尚未完成：Redmi K80 实机验收、真实 AI 模型工具端到端调用、MediaCodec 故障注入和长时间采集稳定性测试。
+- Redmi K80 / Android 16 实机已测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。真实 AI 模型工具端到端调用、MediaCodec 故障注入和长时间采集稳定性仍未验证。
 - 详细证据见 [0.0.15 测试记录](../fixes/0.0.15_TEST_RECORD.md) 与 [开发/模拟器记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md)。历史候选包及不同来源的模拟器运行记录保留在日志中，不替代当前唯一归档 APK 的身份。
