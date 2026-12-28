@@ -1,0 +1,49 @@
+name: Complete Android-AI-Access 0.0.15 archive replacement
+
+on:
+  push:
+    branches:
+      - test/0.0.15-core-ui-recovery
+    paths:
+      - .github/workflows/archive-0.0.15-complete.yml
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: archive-android-ai-access-0.0.15
+  cancel-in-progress: false
+
+jobs:
+  complete-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out archive helper
+        uses: actions/checkout@v4
+      - name: Download completed APK and emulator evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: android-ai-access-0.0.15-candidate-apk-and-evidence
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 52384012340
+          path: downloaded
+          merge-multiple: true
+      - name: Validate archive helper
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -n .github/scripts/archive-existing-0.0.15.sh
+          python3 - <<'PY'
+          import ast, pathlib, re
+          source = pathlib.Path(".github/scripts/archive-existing-0.0.15.sh").read_text(encoding="utf-8")
+          blocks = re.findall(r"python3 - .*?<<'PY'\n(.*?)\nPY", source, re.S)
+          if len(blocks) < 4:
+              raise SystemExit(f"Expected at least 4 embedded Python blocks, got {len(blocks)}")
+          for index, block in enumerate(blocks, 1):
+              ast.parse(block, filename=f"archive-helper-{index}.py")
+          PY
+      - name: Replace and verify canonical 0.0.15 archive
+        run: bash .github/scripts/archive-existing-0.0.15.sh downloaded
