@@ -659,7 +659,7 @@ override fun onBackPressed() {
         states.forEach { state ->
             val capability = state.capability
             val permissionSummary = capability.permissionRequirements.joinToString("；") { requirement ->
-                "\${requirement.userFacingName}：\${if (requirement.granted) "已授权" else when (requirement.state) {
+                "${requirement.userFacingName}：${if (requirement.granted) "已授权" else when (requirement.state) {
                     PermissionState.NOT_GRANTED -> "未授权"
                     PermissionState.REVOKED -> "已撤销"
                     PermissionState.EXPIRED -> "已过期"

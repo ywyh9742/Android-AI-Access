@@ -40,6 +40,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     private val imageThread = HandlerThread("FAAR-Frame-Snapshot")
     private var imageReader: ImageReader? = null
     private var decoder: MediaCodec? = null
+    private var sourceFormat: MediaFormat? = null
     private var server: ServerSocket? = null
     @Volatile private var latestFrame: Snapshot? = null
     @Volatile private var lastEncodedAtMs: Long = 0
@@ -110,6 +111,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     @Synchronized
     fun configure(format: MediaFormat) {
         if (!running.get() || decoder != null) return
+        sourceFormat = format
         var candidate: MediaCodec? = null
         try {
             val decoderFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
@@ -136,8 +138,9 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
 
     @Synchronized
     fun offer(data: ByteArray, ptsUs: Long, flags: Int) {
-        val d = decoder ?: return
         if (!running.get() || (flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) return
+        if (decoder == null) sourceFormat?.let { configure(it) }
+        val d = decoder ?: return
         try {
             val inputIndex = d.dequeueInputBuffer(0)
             if (inputIndex >= 0) {
@@ -297,6 +300,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         try { decoder?.stop() } catch (_: Exception) { }
         try { decoder?.release() } catch (_: Exception) { }
         decoder = null
+        sourceFormat = null
         decoderReady = false
         try { imageReader?.close() } catch (_: Exception) { }
         imageReader = null
