@@ -27,12 +27,12 @@
 
 ## 仓库平台配置
 
-- .github/workflows/android-validation.yml：当前 Android 自动化验证工作流。
-- .github/dependabot.yml：平台依赖更新配置。
+- `config/platform/github/workflows/android-validation.yml`：原 Android 自动化验证工作流配置文件（迁入后 GitHub Actions 不再自动识别该路径）。
+- `config/platform/github/dependabot.yml`：原平台依赖更新配置文件（迁入后 Dependabot 不再自动识别该路径）。
 - .gitignore：仓库根目录的忽略规则文件。
 - config/.buildkite/：保留的历史流水线和容器配置，不作为当前验证入口。
 
-以上均不属于七个业务目录。
+平台配置文件已全部归入 `config/`，不再占用仓库根部一级目录。
 
 ## index/ 文档分类
 
