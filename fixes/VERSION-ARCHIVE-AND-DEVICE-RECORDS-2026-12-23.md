@@ -34,7 +34,7 @@
 - APK：[GitHub Release v0.2.3-test](https://github.com/ywyh9742/Android-AI-Access/releases/download/v0.2.3-test/Android-AI-Access-0.2.3-test.apk)，67,626,608 bytes。
 - Release 正文记录 SHA-256：`35711863692e1abe9884b57a2ba52709d4aa89de6b3123d12008f1cd80edfd04`（尚未重新下载复算）。
 - Buildkite：#138；分支 `fix/android-theme-resource-linking`；来源 commit `d68e84831906c5933dd006dfeea279b74e01bfcc`。
-- 精确源码：[Android 工程 commit](https://github.com/ywyh9742/Android-AI-Access/tree/d68e84831906c5933dd006dfeea279b74e01bfcc/development/android)。当前仓库未保存该版本重复源码快照，按精确 commit 追溯。
+- 精确源码快照：[0.2.3 源码说明](../release/source-code/test-version/0.2.3/README.md)，完整工程位于 `release/source-code/test-version/0.2.3/development/android/`。快照对应来源 commit `d68e84831906c5933dd006dfeea279b74e01bfcc` 和 Android tree SHA `24066ffe4692faca5323434811ca5fb4318e41c0`；无需再以外部 commit 链接替代仓库内快照。
 - Release 正文称自动化测试发布，设备安装/启动验证可能待完成；未找到明确实机反馈。
 - 更正：此前“当前 main 未找到 APK”仅适用于旧归档路径/索引副本，不代表 GitHub Release APK 不存在。详见 [0.2.3–0.2.6 恢复记录](0.2.3-0.2.6_VERSION_ARCHIVE.md)。
 
