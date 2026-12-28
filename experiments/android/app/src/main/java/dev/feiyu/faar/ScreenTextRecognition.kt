@@ -20,8 +20,14 @@ object ScreenTextRecognition {
     private const val MAX_TEXT_CHARS = 12_000
 
     fun recognizeLatest(): JSONObject {
+        if (!ProjectionService.isRunning) {
+            return unavailable("SCREEN_CAPTURE_STOPPED", "The screen capture session is no longer active.")
+        }
         val snapshot = ProjectionService.latestFrameSnapshot()
             ?: return unavailable("SCREEN_FRAME_NOT_READY", "No fresh decoded screen frame is available.")
+        if (!ProjectionService.isRunning) {
+            return unavailable("SCREEN_CAPTURE_STOPPED", "The screen capture session stopped before OCR began.")
+        }
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(snapshot.jpeg, 0, snapshot.jpeg.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
