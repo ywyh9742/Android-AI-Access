@@ -1219,7 +1219,8 @@
       "test_record": "fixes/0.0.15_TEST_RECORD.md",
       "apk_repository_path": "insurance/Android-AI-Access-0.0.15-test.apk",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
-      "development_record": "fixes/0.0.15_DEVELOPMENT_RECORD.md"
+      "development_record": "fixes/0.0.15_DEVELOPMENT_RECORD.md",
+      "apk_binary_metadata_verified": false
     }
   ],
   "version_tracks": {
@@ -1293,7 +1294,7 @@
         "warnings": 187
       },
       "instrumentation": "test-apk-compiled;not-executed-on-device",
-      "emulator": "not-run",
+      "emulator": "passed-on-earlier-0.0.15-source-snapshot;final-apk-emulator-equivalence-not-established",
       "device": "not-confirmed",
       "apk_repository_path": "insurance/Android-AI-Access-0.0.15-test.apk",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.15-test.sha256",
