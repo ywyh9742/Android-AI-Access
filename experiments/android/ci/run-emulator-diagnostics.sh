@@ -200,7 +200,7 @@ else
 fi
 echo "ocr_success=$OCR_OK" >> "$D/summary.txt"
 
-# Verify the control-center layout, switch visibility and page ownership after OCR.
+# Verify control-center page ownership, native-panel gating and switch visibility.
 UI_LAYOUT_OK=0
 python3 - <<'PY'
 import subprocess,time,xml.etree.ElementTree as ET,re,pathlib
@@ -222,9 +222,8 @@ def tap(labels,timeout=10):
     while time.time()<end:
         root=hierarchy()
         if root is not None:
-            nodes=list(root.iter("node"))
             for exact in (True,False):
-                for node in nodes:
+                for node in root.iter("node"):
                     text=node.attrib.get("text","").strip()
                     desc=node.attrib.get("content-desc","").strip()
                     matched=any((v in labels if exact else any(k.lower() in v.lower() for k in labels))
@@ -249,22 +248,24 @@ def switch_visible(node):
     x1,y1,x2,y2=map(int,m.groups())
     size=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True).stdout
     dims=re.search(r"(\d+)x(\d+)",size)
-    return x2>x1 and y2>y1 and (not dims or (x1>=0 and y1>=0 and x2<=int(dims.group(1)) and y2<=int(dims.group(2))))
+    return x2-x1>=150 and y2-y1>=90 and (not dims or (x1>=0 and y1>=0 and x2<=int(dims.group(1)) and y2<=int(dims.group(2))))
 steps=[]
-# Return from the dedicated screen-session workspace to the control center.
+# Return from the screen-session workspace to the native page in Control Center.
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(2)
 root=hierarchy()
 if "原生数据状态" not in values(root): tap("原生",8)
-root=hierarchy()
-v=values(root)
+root=hierarchy(); v=values(root)
 steps.append(("native_two_categories",
     sum(x=="原生数据状态" for x in v)==1 and sum(x=="可配置项状态" for x in v)==1))
-# The Hall contains runtime status only; chat and multi-model collaboration belong to Chat.
+steps.append(("native_has_no_third_category",
+    not any(x in ("可配置项授权","原生能力","授权目录") for x in v)))
+# The Hall contains runtime status only; all chat experiences stay on Chat.
 tap("大厅",8); root=hierarchy(); v=values(root)
 steps.append(("hall_has_no_chat_panel",not any(x in v for x in ("AI 聊天","多 AI 协作实验"))))
 tap("聊天",8); root=hierarchy(); v=values(root)
-steps.append(("chat_page_owns_collaboration","多 AI 协作实验" in v))
+steps.append(("chat_page_owns_chat_and_collaboration",
+    "AI 聊天" in v and "多 AI 协作实验" in v))
 # Android system permissions must not duplicate the one-time screen-session entry.
 tap("设置",8); root=hierarchy(); v=values(root)
 steps.append(("no_more_permissions_entry",not any("更多权限" in x for x in v)))
@@ -273,10 +274,11 @@ steps.append(("no_duplicate_screen_session_entry",not any("屏幕采集单次授
 # Four independently authorized AI switches must all be visible and enabled.
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
-tap("AI 操作权限",8); root=hierarchy()
-sw=switch_nodes(root)
+tap("AI 操作权限",8); root=hierarchy(); sw=switch_nodes(root)
 steps.append(("ai_permission_switches_visible",
     len(sw)==4 and all(switch_visible(n) and n.attrib.get("enabled","true")=="true" for n in sw)))
+steps.append(("no_standalone_tts_test_panel",
+    not any("TTS 测试" in x or "原生语音输出测试" in x for x in values(root))))
 # The full-screen preference is a separate, visible settings switch.
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
@@ -306,18 +308,7 @@ steps.append(("native_page_empty_when_master_off",not any(any(term in x for term
 (out/"control-center-ui.txt").write_text("\n".join(
     f"{name}: {'PASS' if ok else 'FAIL'}" for name,ok in steps)+"\n",encoding="utf-8")
 PY
-if grep -qv ': PASS
-adb shell dumpsys media_projection > "$D/media-projection-after-ocr.txt" 2>&1
-adb shell dumpsys activity services dev.feiyu.faar > "$D/app-services.txt" 2>&1
-adb shell dumpsys accessibility > "$D/accessibility.txt" 2>&1
-adb logcat -d -v threadtime > "$D/logcat.txt" 2>&1
-adb logcat -d -b crash -v threadtime > "$D/crash-buffer.txt" 2>&1
-adb shell dumpsys activity activities > "$D/activities.txt" 2>&1
-echo "workflow_commit=$GITHUB_SHA" >> "$D/summary.txt"
-if [ "$OCR_OK" -ne 1 ]; then exit 25; fi
-if [ "$UI_LAYOUT_OK" -ne 1 ]; then exit 26; fi
-exit 0
- "$D/control-center-ui.txt"; then UI_LAYOUT_OK=0; else UI_LAYOUT_OK=1; fi
+UI_LAYOUT_OK=$(python3 -c 'from pathlib import Path; p=Path("experiments/android/diagnostics/control-center-ui.txt"); lines=p.read_text(encoding="utf-8").splitlines() if p.exists() else []; print("1" if lines and all(line.endswith(": PASS") for line in lines) else "0")')
 echo "ui_layout_success=$UI_LAYOUT_OK" >> "$D/summary.txt"
 
 # Avoid storing a post-OCR screenshot that may contain private recognized text.
@@ -328,4 +319,6 @@ adb logcat -d -v threadtime > "$D/logcat.txt" 2>&1
 adb logcat -d -b crash -v threadtime > "$D/crash-buffer.txt" 2>&1
 adb shell dumpsys activity activities > "$D/activities.txt" 2>&1
 echo "workflow_commit=$GITHUB_SHA" >> "$D/summary.txt"
-if [ "$OCR_OK" -eq 1 ]; then exit 0; else exit 25; fi
+if [ "$OCR_OK" -ne 1 ]; then exit 25; fi
+if [ "$UI_LAYOUT_OK" -ne 1 ]; then exit 26; fi
+exit 0

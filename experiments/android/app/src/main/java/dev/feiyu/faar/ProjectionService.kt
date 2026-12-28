@@ -317,6 +317,7 @@ class ProjectionService:Service() {
         }
        }
       } else if(index>=0) {
+       var codecResetDuringBuffer=false
        try {
         val buffer=current.getOutputBuffer(index)
         if(buffer!=null && info.size>0) {
@@ -337,15 +338,21 @@ class ProjectionService:Service() {
           if(videoPeer===peer) videoPeer=null
           peer.close()
          }
+         encoderTransientRetries=0
         }
        } catch(error:Exception) {
-        if(running.get()) {
-         failCaptureSession("输出帧处理失败",error)
-        }
+        val codecError=error as? MediaCodec.CodecException
+        codecResetDuringBuffer=running.get() && codecError?.isRecoverable==true &&
+         recoverCodecFailure("输出帧处理失败",error)
+        if(running.get() && !codecResetDuringBuffer) failCaptureSession("输出帧处理失败",error)
        } finally {
-        try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
-         if(running.get()) {
-          failCaptureSession("输出缓冲区释放失败",error)
+        if(!codecResetDuringBuffer) {
+         try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
+          val codecError=error as? MediaCodec.CodecException
+          if(running.get() && !(codecError?.isRecoverable==true &&
+              recoverCodecFailure("输出缓冲区释放失败",error))) {
+           failCaptureSession("输出缓冲区释放失败",error)
+          }
          }
         }
        }
@@ -373,7 +380,7 @@ class ProjectionService:Service() {
    }
    try {
     AuditLog.record(this,"屏幕采集会话","编码器瞬时重试","RETRYING",
-     "stage=$stage; attempt=$encoderTransientRetries; \${error.message ?: error.javaClass.simpleName}")
+     "stage=$stage; attempt=$encoderTransientRetries; ${error.message ?: error.javaClass.simpleName}")
    } catch(_:Exception) {}
    return running.get() && !projectionStopRequested.get()
   }
@@ -401,6 +408,9 @@ class ProjectionService:Service() {
    frameBridge?.resetDecoderForEncoderRestart()
    frameSnapshotAvailable=false
    codecConfigPackets=emptyList()
+   val stalePeer=videoPeer
+   videoPeer=null
+   stalePeer?.close()
    encoderTransientRetries=0
    try {
     AuditLog.record(this,"屏幕采集会话","MediaCodec 已恢复","RECOVERED",
@@ -411,7 +421,7 @@ class ProjectionService:Service() {
    try { replacementSurface?.release() } catch(_:Exception) {}
    try {
     AuditLog.record(this,"屏幕采集会话","MediaCodec 恢复失败","FAILED",
-     "stage=$stage; attempt=$encoderRecoveryAttempts; \${recoveryError.message ?: recoveryError.javaClass.simpleName}")
+     "stage=$stage; attempt=$encoderRecoveryAttempts; ${recoveryError.message ?: recoveryError.javaClass.simpleName}")
    } catch(_:Exception) {}
    false
   }

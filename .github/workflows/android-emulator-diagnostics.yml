@@ -39,14 +39,27 @@ jobs:
           cache: gradle
           cache-dependency-path: experiments/android/**/*.gradle*
 
+      - name: Validate emulator diagnostic scripts
+        run: |
+          bash -n experiments/android/ci/run-emulator-diagnostics.sh
+          python3 - <<'PY'
+          import ast
+          import re
+          from pathlib import Path
+          source = Path("experiments/android/ci/run-emulator-diagnostics.sh").read_text(encoding="utf-8")
+          blocks = re.findall(r"python3 - <<'PY'\n(.*?)\nPY", source, re.S)
+          if not blocks:
+              raise SystemExit("No embedded Python diagnostics blocks found")
+          for index, block in enumerate(blocks, 1):
+              ast.parse(block, filename=f"diagnostic-block-{index}.py")
+          print(f"Validated shell syntax and {len(blocks)} embedded Python blocks.")
+          PY
+
       - name: Build app, run unit tests and lint
         working-directory: experiments/android
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-
-      - name: Validate emulator diagnostic script syntax
-        run: bash -n experiments/android/ci/run-emulator-diagnostics.sh
 
       - name: Run on Pixel 7 Pro emulator (API 36)
         uses: reactivecircus/android-emulator-runner@v2

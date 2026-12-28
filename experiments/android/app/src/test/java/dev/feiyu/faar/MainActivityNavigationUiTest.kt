@@ -1,9 +1,13 @@
 package dev.feiyu.faar
 
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Switch
 import android.widget.TextView
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -12,7 +16,23 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 
 @RunWith(RobolectricTestRunner::class)
-class MainActivityNavigationUiTest {
+class ControlCenterNavigationUiTest {
+    private fun context(): Context = RuntimeEnvironment.getApplication()
+
+    private fun launch(page: String? = null): FaarControlCenterActivity {
+        val context = context()
+        context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
+            .putString("accepted_version", "4.3.0").commit()
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()
+            .putBoolean("runtime_master_enabled", false)
+            .putBoolean("high_privilege_mode", false)
+            .commit()
+        val intent = Intent(context, FaarControlCenterActivity::class.java).apply {
+            if (page != null) putExtra("page", page)
+        }
+        return Robolectric.buildActivity(FaarControlCenterActivity::class.java, intent).setup().get()
+    }
+
     private fun containsText(view: View, expected: String): Boolean {
         if (view is TextView && view.text?.toString() == expected) return true
         if (view is ViewGroup) {
@@ -23,17 +43,76 @@ class MainActivityNavigationUiTest {
         return false
     }
 
+    private fun switches(view: View): List<Switch> {
+        if (view !is ViewGroup) return if (view is Switch) listOf(view) else emptyList()
+        return buildList {
+            for (index in 0 until view.childCount) addAll(switches(view.getChildAt(index)))
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * context().resources.displayMetrics.density).toInt()
+
     @Test
-    fun defaultLaunchShowsUnifiedDashboardEntryActions() {
-        val context = RuntimeEnvironment.getApplication()
-        context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
-            .putString("accepted_version", "4.3.0").commit()
-        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+    fun defaultLaunchShowsHallWithoutChatOrMultiAiPanel() {
+        val activity = launch()
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertTrue(containsText(root, "FAAR"))
-        assertTrue(containsText(root, "打开 AI 接入中心"))
-        assertTrue(containsText(root, "打开设置"))
-        assertTrue(containsText(root, "屏幕视频"))
+        assertTrue(containsText(root, "运行状态"))
+        assertFalse(containsText(root, "AI 聊天"))
+        assertFalse(containsText(root, "多 AI 协作实验"))
+        assertEquals(1, switches(root).size)
         activity.finish()
+    }
+
+    @Test
+    fun chatPageKeepsOrdinaryChatAndMultiAiCollaborationSeparateFromHall() {
+        val activity = launch("chat")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "AI 聊天"))
+        assertTrue(containsText(root, "多 AI 协作实验"))
+        activity.finish()
+    }
+
+    @Test
+    fun nativePageShowsNoPermissionOrConfigurationRowsWhenMasterIsOff() {
+        val activity = launch("native")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertFalse(containsText(root, "原生数据状态"))
+        assertFalse(containsText(root, "可配置项状态"))
+        assertFalse(containsText(root, "无障碍服务"))
+        assertEquals(0, switches(root).size)
+        activity.finish()
+    }
+
+    @Test
+    fun aiAuthorizationAndFullscreenSwitchesRemainVisibleAndAccessible() {
+        val permissions = launch("ai_permissions")
+        val permissionSwitches = switches(permissions.findViewById(android.R.id.content))
+        assertEquals(4, permissionSwitches.size)
+        assertTrue(permissionSwitches.all {
+            it.visibility == View.VISIBLE && it.isEnabled && it.isClickable && it.isFocusable &&
+                it.minimumWidth >= dp(88) && it.minimumHeight >= dp(52)
+        })
+        permissions.finish()
+
+        val settings = launch("settings")
+        val fullscreenSwitches = switches(settings.findViewById(android.R.id.content))
+        assertEquals(1, fullscreenSwitches.size)
+        assertTrue(fullscreenSwitches.single().visibility == View.VISIBLE)
+        assertTrue(fullscreenSwitches.single().isClickable && fullscreenSwitches.single().isFocusable)
+        assertTrue(fullscreenSwitches.single().minimumWidth >= dp(88))
+        settings.finish()
+    }
+
+    @Test
+    fun screenSessionHasOneCanonicalEntryAndSettingsHaveNoMorePermissionsPage() {
+        val settings = launch("settings")
+        val settingsRoot = settings.findViewById<ViewGroup>(android.R.id.content)
+        assertFalse(containsText(settingsRoot, "更多权限"))
+        settings.finish()
+
+        val permissions = launch("permissions")
+        val permissionRoot = permissions.findViewById<ViewGroup>(android.R.id.content)
+        assertFalse(containsText(permissionRoot, "屏幕采集单次授权"))
+        permissions.finish()
     }
 }

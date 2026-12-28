@@ -1616,16 +1616,4 @@ private fun openScreenCaptureSetup() {
         }
     }
 
-private fun chatIntent(choice: AiModelChoice, effortPosition: Int, draft: String?, autoSend: Boolean): Intent {
-        val effort = when (effortPosition) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
-        return Intent(this, AiChatActivity::class.java)
-            .putExtra("preferred_provider_id", choice.providerId)
-            .putExtra("preferred_model_id", choice.modelId)
-            .putExtra("preferred_effort", effort)
-            .apply {
-                if (!draft.isNullOrBlank()) putExtra("draft_prompt", draft)
-                putExtra("auto_send", autoSend)
-            }
-    }
-
 }

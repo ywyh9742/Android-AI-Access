@@ -1,3 +1,16 @@
+### 2026-12-28 · Run 24 单元测试结果与回归测试校正
+- 自动触发的 Run 24：`52245698389`，链接：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52245698389
+- 构建在 `:app:testDebugUnitTest` 阶段停止：156 项测试中 5 项失败，尚未执行 Lint、APK 构建或模拟器；因此没有新的可安装 APK。
+- 失败原因已从测试报告确认：4 项主题测试断言与当前明确的视觉规则不一致（仅 glass/nature/clay 使用层次渐变；其他主题保持纯色材质；Robolectric 不可靠实现 Outline 查询；terminal 主题按设计使用 0.84 pressedAlpha），另 1 项导航测试仍把旧 MainActivity 当作启动首页，未覆盖当前 Control Center 大厅结构。
+- 没有跳过或删除这些测试；已将断言改为验证实际设计约束，并新增 Control Center 导航/开关/原生面板空态测试及 AI 原生工具总开关门禁测试。
+- Run 24 的测试报告附件：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52245698389/artifacts/18028184746
+- 修正诊断脚本尾部结构，并将 shell 与内嵌 Python 语法检查前置到 Gradle 之前，避免无效消耗构建时间。
+
+### 2026-12-28 · 下一轮整体验证范围
+- 一轮执行单元测试、Lint、APK 构建、Shell/Python 诊断脚本语法检查、Android 16 模拟器 OCR 与控制中心 UI 检查。
+- 模拟器需确认 OCR 结果可见、两个原生分类正确、关闭总开关时页面空白、聊天与多 AI 协作不进入大厅、权限目录无重复屏幕会话入口、AI 授权开关与全屏开关均可见且可操作。
+- MediaCodec 恢复逻辑已实现有界重试与同一 VirtualDisplay Surface 替换，但无法靠普通成功路径证明故障恢复；需要把“恢复分支已实现”和“故障注入验收”分开记录。
+
 ### 2026-12-28 · MediaCodec 有界恢复与授权会话生命周期
 - 针对 Android 明确标记为 recoverable 的 `MediaCodec.CodecException`，增加最多 2 次编码器原位恢复：停止并重新配置同一编码器、创建新的输入 Surface，再通过现有 `VirtualDisplay.setSurface()` 切换输入；不重复创建 VirtualDisplay。
 - 对 transient 编码器异常最多进行 3 次短暂退避重试；恢复时清空旧 H.264 codec-config 缓存并重置 JPEG 解码器，等待新输出格式和新帧重新建立预览。
