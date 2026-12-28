@@ -50,12 +50,11 @@
 GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52192976419) 已对 `main` 完成整体验证：桥接工具 9 项测试通过；Android 单元测试 141 项全部通过（0 失败、0 错误、0 跳过）；Android Instrumentation 测试 APK 成功编译（未在设备/模拟器执行）；Lint 0 error、187 warning；Debug APK 构建成功。构建 APK 二进制元数据已读取，确认包名 `dev.feiyu.faar`、versionName `0.0.14`、versionCode `9`。本次运行产物 SHA-256 为 `0bce759a824cb10299d3788e3968c6df48f2ea82b92021c1b47c7ca75ada0f89`，仅为 1 天保留期的验证 artifact；为遵守每个软件版本只保留一个 APK 的规则，继续保留已在仓库长期归档、校验通过的 Bitrise Build #6 唯一 APK（SHA-256 `4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417`），不另存第二份 APK。对比来源后，应用运行时代码与 0.0.14 已归档源码快照一致；本次来源只在测试源码注释/说明及工程路径整理方面有变化。实机安装仍待确认。
 
 
-### 0.0.15 最终 APK 归档与验证状态（2026-12-29）
+### 0.0.15 唯一 APK 归档与验证状态（2026-12-29）
 
-- 唯一 APK 已保存至 `insurance/Android-AI-Access-0.0.15-test.apk`，SHA-256 sidecar 同目录；大小 67,724,928 bytes，SHA-256 `ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c`。
-- 最终构建来源为 `a5864935872040858daebfa33e6f0971ad89df8f`；Android tree SHA `4b63dfae98e0570665867522a3a360d1d1674cee`，109 个文件、135 个路径。
-- GitHub Actions Run #5：9 项桥接测试、141 项 Android 单元测试通过；Lint 0 error、187 warning；APK 构建和 artifact 上传通过。
-- Android 16 模拟器 Run #28：166 项单元测试通过；Lint 0 error、150 warning；安装/启动、MediaProjection 授权、H.264/JPEG 预览、本机 OCR（18 个文字块）、16 项控制中心 UI 检查通过，崩溃日志缓冲区为空。
-- **证据边界：**Run #28 使用提交 `70a2ec09...`、Android tree SHA `efdadffb...` 和另一 APK（SHA-256 `b08a7fe7...`）。最终 APK 来自提交 `a586493...`、Android tree SHA `4b63dfae...`；两套 Android 源码有 43 个文件路径内容不同，故 Run #28 不能当作最终 APK 的同一源码/二进制验收。最终 APK 模拟器等价验证与实机验收仍待确认。
-- 最终源码中的 `ProjectionService.kt` 与 0.0.14 源码快照相同；不能据 Run #28 较早源码的投屏通过结果，宣称最终 APK 已修复长时间采集退出问题。
-- 归档工作流 [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52271536591) 已成功完成最终 APK 下载和 APK/源码快照校验步骤。详见 [测试记录](../fixes/0.0.15_TEST_RECORD.md) 与 [开发/模拟器记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md)。
+- 当前唯一归档 APK：`insurance/Android-AI-Access-0.0.15-test.apk`，大小 67,675,860 bytes；SHA-256 `2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e`，与 sidecar、构建元数据一致。
+- 精确源码来源：提交 `6433459bdd3172280f9c50a347b002a8aa635636`；Android tree SHA `4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d`，118 个文件；快照位于 `release/source-code/test-version/0.0.15/`。
+- GitHub Actions Run 52384012340：166 项 JVM 单元测试通过，Lint 0 errors / 150 warnings，Debug APK 构建与 Artifact 上传成功。
+- 同一 APK/源码来源的 Android 16 模拟器验收：安装启动、控制中心 16 项 UI 检查、MediaProjection 授权与实时 JPEG 预览、中文 OCR（17 个文字块）通过。
+- 尚未完成：Redmi K80 实机验收、真实 AI 模型工具端到端调用、MediaCodec 故障注入和长时间采集稳定性测试。
+- 详细证据见 [0.0.15 测试记录](../fixes/0.0.15_TEST_RECORD.md) 与 [开发/模拟器记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md)。历史候选包及不同来源的模拟器运行记录保留在日志中，不替代当前唯一归档 APK 的身份。
