@@ -922,11 +922,11 @@
   ],
   "verification_summary": {
     "scope": "software-version-ledger",
-    "versions_reviewed": 14,
+    "versions_reviewed": 15,
     "version_groups": 16,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 canonical APK, SHA-256 sidecar, and immutable source snapshot are archived; device installation remains pending. Earlier Build #2 package-parse error applies to that historical build, not the current canonical archive."
+    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 canonical APK, SHA-256 sidecar, and immutable source snapshot are archived; device installation remains pending. Earlier Build #2 package-parse error applies to that historical build, not the current canonical archive. 0.0.15 source snapshot is archived and its CI APK artifact SHA-256 is verified, but the APK is not yet mirrored into insurance/; emulator and real-device validation remain pending. The version's video subsystem is present, but ProjectionService.kt is unchanged from its 0.0.14 baseline, so the previously reported long-running capture exit issue is not independently confirmed as fixed by 0.0.15."
   },
   "source_archives": [
     {
@@ -1028,6 +1028,16 @@
       "file_count": 108,
       "path_count": 133,
       "notes": "精确源码快照已归档；Build #6 APK 已归档，设备安装待确认。"
+    },
+    {
+      "id": "app-version-0.0.15-source",
+      "app_version": "0.0.15",
+      "path": "release/source-code/test-version/0.0.15/",
+      "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
+      "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
+      "file_count": 109,
+      "path_count": 135,
+      "notes": "精确源码快照已按构建来源提交归档；APK 已由 GitHub Actions Run #5 构建并校验 SHA-256，但当前仅保留为 CI artifact，尚未镜像到 insurance/。模拟器与实机验收待执行。"
     }
   ],
   "version_classification": [
@@ -1140,6 +1150,21 @@
       "source_branch": "fix/0.0.14-rounded-outline-test",
       "version_code_from_source": 9,
       "test_record": "fixes/0.0.14_TEST_RECORD.md"
+    },
+    {
+      "app_version": "0.0.15",
+      "track": "test",
+      "label": "内部测试版｜源码快照已归档；CI 构建与自动化检查通过；APK artifact 尚未镜像至保险区；设备验收待确认",
+      "status": "source-snapshot-archived;ci-apk-artifact-verified-not-mirrored;automated-tests-passed;device-validation-pending",
+      "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
+      "android_tree_sha": "4b63dfae98e0570665867522a3a360d1d1674cee",
+      "source_archive": "release/source-code/test-version/0.0.15/",
+      "source_file_count": 109,
+      "apk_version_name": "0.0.15",
+      "apk_version_code": 10,
+      "apk_sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
+      "apk_size_bytes": 67724928,
+      "test_record": "fixes/0.0.15_TEST_RECORD.md"
     }
   ],
   "version_tracks": {
@@ -1186,6 +1211,35 @@
       "sha256sums_artifact_id": "01a2b0f3-8a43-4317-8f2f-7cd6b8014ebc",
       "job_id": "01a2b0ea-f3e8-4422-9156-82da69485fe9",
       "status": "apk-and-source-snapshot-verified"
+    },
+    "0.0.15_build": {
+      "provider": "GitHub Actions",
+      "run_number": 5,
+      "run_id": 52260075862,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862",
+      "source_commit": "a5864935872040858daebfa33e6f0971ad89df8f",
+      "artifact_id": 18035218133,
+      "artifact_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52260075862/artifacts/18035218133",
+      "status": "build-and-artifact-upload-passed;artifact-downloaded-and-sha256-rechecked;not-yet-mirrored-to-insurance",
+      "apk_sha256": "ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
+      "apk_size_bytes": 67724928,
+      "android_unit_tests": {
+        "tests": 141,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "bridge_tests": {
+        "tests": 9,
+        "passed": 9
+      },
+      "lint": {
+        "errors": 0,
+        "warnings": 187
+      },
+      "instrumentation": "test-apk-compiled;not-executed-on-device",
+      "emulator": "not-run",
+      "device": "not-confirmed"
     }
   },
   "versioning": {
