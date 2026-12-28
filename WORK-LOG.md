@@ -86,3 +86,13 @@
 - 新增测试覆盖 AI 上下文不触发原生能力发现、配对命令桥不能在总开关关闭时启动。
 - 新增独立 Activity 烟测：AI 聊天页保留模型、思考强度和发送控件；多 AI 协作页独立加载，不进入大厅。
 - MediaCodec 恢复流程补充停止竞态保护；重置解码器时清除旧帧与旧错误状态，避免恢复后继续展示过期错误。
+
+
+### 2026-12-28 · Run 27 Android 16 模拟器整体验收通过
+- Run 27：`52250116000`，链接：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52250116000
+- 单元测试：166 项通过，0 失败；Lint：0 errors、150 warnings；APK 构建成功。
+- Android 16 模拟器：安装与启动、MediaProjection 授权、H.264/JPEG 预览、本机中文 OCR（`available=true`、18 个文字块）、确认弹窗关闭与结果回显均通过；崩溃日志为空。
+- 控制中心 16 项检查全部通过：原生页两个分类均可到达且无第三分类；大厅无聊天面板，聊天与多 AI 协作在独立页面；4 个 AI 授权开关均可完整滚动到达，全屏开关与大厅总开关可见，主开关重绘后仍可见；关闭总开关后原生页面为空，MediaProjection 与 ProjectionService 均停止。
+- Run 27 Artifact：`18032426251`，含 APK、测试报告与模拟器诊断：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52250116000/artifacts/18032426251
+- 本轮 APK：67,675,860 bytes；SHA-256：`3b0dda9ef943375e6740e6c589fd5ea101d63dafa7e9862bb17a4448800c5508`。该产物仅为本轮测试 APK，不代表实机验收或对外发行。
+- 本轮为 Android 16 模拟器整体验收通过；仍待实机验证，以及真实模型发起 `screen_recognize_text` 的 AI 工具端到端验收。MediaCodec recoverable 故障注入分支也尚未完成专项验证。
