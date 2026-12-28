@@ -432,7 +432,6 @@ object FaarAppearance {
                 val baseTranslationY = view.translationY
                 val baseTranslationZ = view.translationZ
                 val baseAlpha = view.alpha
-                val baseRotation = view.rotation
                 val pressed = AnimatorSet().apply {
                     playTogether(
                         ObjectAnimator.ofFloat(view, View.SCALE_X, baseScaleX * spec.pressedScaleX),
@@ -452,8 +451,7 @@ object FaarAppearance {
                         ObjectAnimator.ofFloat(view, View.TRANSLATION_X, baseTranslationX),
                         ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, baseTranslationY),
                         ObjectAnimator.ofFloat(view, View.ALPHA, baseAlpha),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ),
-                        ObjectAnimator.ofFloat(view, View.ROTATION, baseRotation)
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ)
                     )
                     duration = (spec.durationMs * 1.35f).toLong()
                     interpolator = interactionInterpolator(spec.motionCurve, returning = true)
