@@ -103,3 +103,10 @@
 - 独立的 `CollaborationActivity` 实验模块及其实现未删除，避免把“移除大厅入口”扩大为删除整个实验功能；当前控制中心不再提供该入口。
 - 同步 Robolectric 导航测试与 Android 16 模拟器诊断断言：大厅不出现聊天入口，聊天页不出现多 AI 实验室入口；独立协作 Activity 的既有测试继续保留。
 - 本次仅完成源码、测试和记录修改，尚未重新构建或模拟器验收。
+
+### 2026-12-28 · Android-AI-Access 0.0.15 归档
+- 从 GitHub Actions Run 52260075862 取得构建产物；Android 单元测试、instrumentation APK 编译、Lint 与 Debug APK 构建均通过。
+- 唯一 APK 写入 `insurance/`，SHA-256：`ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c`。
+- 精确源码快照写入 `release/source-code/test-version/0.0.15/development/android/`；来源 commit、tree SHA 与 109 个文件已校验。
+- 同步 manifest、版本总表、源码导航、APK 保险说明、文件目录和 0.0.15 测试/开发记录。
+- 仅记录 CI 实际结果，不将其描述为模拟器或实机验收通过。

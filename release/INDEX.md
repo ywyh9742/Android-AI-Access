@@ -27,7 +27,7 @@
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
 | **0.0.14** | [唯一 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6：Android Build、Lint、Unit Test 通过；debug V2 签名校验通过；APK 与精确源码快照均已归档，实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)及 [APK artifact](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab)。 |
-| **0.0.15** | 无 | 无（开发分支） | 开发中：已接入本机屏幕 OCR、有效帧检测/恢复、无障碍读取与手势能力校验、真实显示坐标映射；修复开关可见性，原生面板拆为「原生状态/可配置项状态」，多 AI 协作移至聊天页。新增回归用例但尚未编译或运行测试/Lint、无实机验证，无 APK。详见 [开发记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md)。 |
+| **0.0.15** | [唯一 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256) | [精确源码快照](source-code/test-version/0.0.15/README.md) | CI Run 52260075862：单元测试、instrumentation APK 编译、Lint 与 Debug 构建通过；模拟器/实机安装状态未由此推定。详见 [测试记录](../fixes/0.0.15_TEST_RECORD.md) 与 [开发记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md)。 |
 | **0.1.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 | **0.2.0** | 无 | 无 | 历史测试编号槽： 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 
