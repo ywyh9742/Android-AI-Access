@@ -31,6 +31,8 @@
 
 历史版本源码快照仍保留其原始内部路径 `development/android/`，位于 `release/source-code/test-version/<版本>/`，不可修改。
 
+- `experiments/android/app/src/main/java/dev/feiyu/faar/ScreenTextRecognition.kt`：从 MediaProjection 最新帧执行本机 ML Kit 中文 OCR，并尽力排除无障碍节点标记的密码/可编辑区域。
+
 ## 独立工具与客户端
 
 - `experiments/development-and-testing/androguard-mcp-bridge/`：Python APK/DEX 静态分析 MCP 服务及测试。

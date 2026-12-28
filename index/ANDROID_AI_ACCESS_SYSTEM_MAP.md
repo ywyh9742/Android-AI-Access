@@ -12,7 +12,7 @@ This document defines the ownership boundaries for the Android runtime UI and ca
 | AI 聊天 | Conversation history, file intake, provider requests and per-request AI tool approvals | Provider credential storage or direct Android permission management |
 | 设置 | Appearance, display behavior, legal information, system settings links and authorization controls | Duplicate provider or chat configuration |
 
-The multi-AI collaboration implementation is retained and exposed as a distinct workspace card on the home dashboard. It is not embedded inside AI connection or ordinary chat panels; its UI and history remain owned by CollaborationActivity.
+The multi-AI collaboration implementation is retained as a separate workspace card under the Chat page. It is not shown in the Hall, AI connection or ordinary single-chat area; its UI and history remain owned by CollaborationActivity.
 
 ## Runtime lifecycle ownership
 
@@ -49,16 +49,16 @@ The internal capability bus is the authority for in-app native capability availa
 
 ## Current Android UI ownership
 
-- **原生能力中心**: live device snapshot and Android system settings entry points.
+- **原生能力中心**: 「原生状态」负责 live device snapshot；「可配置项状态」负责无障碍、屏幕采集和已注册原生能力的状态/授权入口。
 - **权限与授权**: Accessibility state, MediaProjection session state, battery exemption status, paired automation consent and paired voice consent.
 - **AI 接入**: provider/model/API configuration only.
-- **AI 聊天**: conversation history, approved data egress and per-action in-app AI tools.
+- **AI 聊天**: conversation history, approved data egress, per-action in-app AI tools and the separate multi-AI collaboration workspace entry.
 - **设置**: appearance, legal information and authorization switches.
 - **AI 活动记录**: local bounded audit trail for AI chat requests and authenticated paired-agent commands.
 
 ## Audit privacy and coverage
 
-The local audit log retains at most 100 recent events. It records actor, action, timestamp, outcome and limited non-sensitive metadata. It deliberately excludes prompt content, generated speech text, screen images, touch coordinates and API credentials.
+The local audit log retains at most 100 recent events. It records actor, action, timestamp, outcome and limited non-sensitive metadata. It deliberately excludes prompt content, generated speech text, screen images/OCR text, touch coordinates and API credentials.
 
 Current audit coverage includes direct model chat requests and authenticated external-client actions handled by the optional local bridge. Multi-agent collaboration, external plugins and other internal actions are not yet fully instrumented; the UI must disclose this limitation until those paths emit events.
 
