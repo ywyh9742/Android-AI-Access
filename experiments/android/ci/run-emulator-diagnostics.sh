@@ -48,6 +48,20 @@ def tap(labels, timeout=18):
                         return True
         time.sleep(.8)
     return False
+
+def tap_scrolling(labels, attempts=8):
+    # Native capability rows are below the live device-status cards. Scroll the
+    # actual page between hierarchy checks instead of assuming the row is visible.
+    for _ in range(attempts):
+        if tap(labels, 2):
+            return True
+        subprocess.run(
+            ["adb", "shell", "input", "swipe", "720", "2550", "720", "950", "450"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10
+        )
+        time.sleep(.7)
+    return False
+
 steps=[]
 # Dismiss Android's one-time immersive-mode education overlay if present.
 tap(["Got it","知道了"],3)
@@ -62,7 +76,7 @@ if all(ok for _,ok in steps):
     steps.append(("runtime_master_switch",master))
     native=tap(["原生"],12) if master else False
     steps.append(("native_tab",native))
-    capture=tap(["屏幕采集与识别"],18) if native else False
+    capture=tap_scrolling(["屏幕采集与识别"],8) if native else False
     steps.append(("screen_capture_entry",capture))
     if capture:
         tap(["Got it","知道了"],3)
