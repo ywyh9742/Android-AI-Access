@@ -320,7 +320,8 @@ class BridgeServer private constructor(private val context: Context) {
             runtimeMasterEnabled = masterEnabled(),
             highPrivilegeEnabled = highPrivilegeEnabled(),
             consentEnabled = prefs.getBoolean("allow_paired_automation", false),
-            accessibilityServiceEnabled = FaarAccessibilityService.active != null
+            accessibilityServiceEnabled = FaarAccessibilityService.isConnected(),
+            accessibilityGesturesAvailable = FaarAccessibilityService.canPerformGestures()
         )
     }
 
@@ -330,6 +331,7 @@ class BridgeServer private constructor(private val context: Context) {
         "runtime_master_disabled" -> "Enable the FAAR runtime master switch first."
         "high_privilege_mode_required" -> "Unlock FAAR high-privilege mode first."
         "accessibility_not_enabled" -> "Enable FAAR AccessibilityService in Android Settings first."
+        "accessibility_gestures_unavailable" -> "The active AccessibilityService does not expose gesture dispatch."
         else -> "Enable paired-client touch authorization in FAAR settings first."
     }
 

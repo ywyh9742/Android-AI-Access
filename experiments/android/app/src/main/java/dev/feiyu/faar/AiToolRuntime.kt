@@ -95,7 +95,9 @@ object AiToolRuntime {
 
     fun canReadScreen(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-        return prefs.getBoolean("runtime_master_enabled", false) && FaarAccessibilityService.active != null
+        return prefs.getBoolean("runtime_master_enabled", false) &&
+            FaarAccessibilityService.isConnected() &&
+            FaarAccessibilityService.canRetrieveWindowContent()
     }
 
     fun canRecognizeScreen(context: Context): Boolean {
@@ -109,7 +111,8 @@ object AiToolRuntime {
             runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
             highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
             consentEnabled = prefs.getBoolean("allow_paired_automation", false),
-            accessibilityServiceEnabled = FaarAccessibilityService.active != null
+            accessibilityServiceEnabled = FaarAccessibilityService.isConnected(),
+            accessibilityGesturesAvailable = FaarAccessibilityService.canPerformGestures()
         )
     }
 
@@ -318,7 +321,8 @@ object AiToolRuntime {
                     val highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false)
                     val consentEnabled = prefs.getBoolean("allow_paired_automation", false)
                     val blockReason = PairedAutomationPolicy.blockReason(
-                        masterEnabled, highPrivilegeEnabled, consentEnabled, serviceEnabled
+                        masterEnabled, highPrivilegeEnabled, consentEnabled, serviceEnabled,
+                        FaarAccessibilityService.canPerformGestures()
                     )
                     JSONObject()
                         .put("status", "COMPLETED")
