@@ -457,11 +457,21 @@ class MainActivity:Activity() {
       if(!isFinishing && !isDestroyed) {
        previewText.text=if(available) "屏幕文字识别成功（本机处理）\n$recognizedText"
         else "屏幕识别失败：${if(reason.isNotBlank()) reason else "SCREEN_OCR_FAILED"}\n$detail"
+       revealScreenOcrResult()
       }
      }
     },"FAAR-OnDevice-Screen-OCR").start()
    }
    .show()
+ }
+ private fun revealScreenOcrResult() {
+  var parent:android.view.ViewParent?=previewText.parent
+  while(parent!=null && parent !is ScrollView) parent=parent.parent
+  val scroll=parent as? ScrollView ?: return
+  val bounds=android.graphics.Rect()
+  previewText.getDrawingRect(bounds)
+  scroll.offsetDescendantRectToMyCoords(previewText,bounds)
+  scroll.post { scroll.smoothScrollTo(0,bounds.top) }
  }
  private fun requestScreenCapture() {
   if(ProjectionService.isRunning) {
