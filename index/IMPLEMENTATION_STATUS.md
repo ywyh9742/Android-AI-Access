@@ -1,8 +1,9 @@
 # FAAR implementation status
 
 Historical implementation inventory: 2026-12-23  
-Current source of truth: `trunk`  
-**Important:** the capability descriptions below are a historical engineering snapshot, not a current build/test status. For current software-version, APK, CI and device-test evidence, use [release/INDEX.md](../release/INDEX.md) and the linked `fixes/*_TEST_RECORD.md` files. Do not infer current verification from the old pending-status notes below.
+Active Android development workspace: retired from `experiments/`.  
+Current version/source authority: [release/INDEX.md](../release/INDEX.md) and its linked immutable source snapshots.  
+**Important:** the capability descriptions below are a historical engineering snapshot, not a current build/test status. For current APK, CI and device-test evidence, use [release/INDEX.md](../release/INDEX.md) and the linked `fixes/*_TEST_RECORD.md` files. Do not infer current verification from the old pending-status notes below.
 
 This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
 

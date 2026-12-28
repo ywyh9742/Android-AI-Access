@@ -18,10 +18,10 @@
 
 | 内容 | 入口 |
 |---|---|
-| Android 应用工程 | [工程 README](../experiments/android/README.md) |
-| 工程构建、单测与 Lint | [构建指南](../experiments/android/BUILDING.md) |
-| 工程协议与结构 | [协议](../experiments/android/PROTOCOL.md) · [结构](../experiments/android/STRUCTURE.md) |
-| UI 资源来源与记录 | [UI 资源说明](../experiments/android/UI_ASSET_SOURCING.md) |
+| Android 应用源码与工程说明 | [版本源码快照导航](../release/source-code/README.md) · [0.0.15 完整源码](../release/source-code/test-version/0.0.15/development/android/README.md) |
+| 0.0.15 构建、单测与 Lint | [归档构建指南](../release/source-code/test-version/0.0.15/development/android/BUILDING.md) |
+| 0.0.15 协议与结构 | [协议](../release/source-code/test-version/0.0.15/development/android/PROTOCOL.md) · [结构](../release/source-code/test-version/0.0.15/development/android/STRUCTURE.md) |
+| UI 资源来源与记录 | [归档 UI 资源说明](../release/source-code/test-version/0.0.15/development/android/UI_ASSET_SOURCING.md) |
 | 独立 APK/DEX 分析工具 | [Androguard MCP Bridge](../experiments/development-and-testing/androguard-mcp-bridge/README.md) |
 | 架构研究与技术调研 | [研发资料导航](research/README.md) |
 

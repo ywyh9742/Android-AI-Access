@@ -16,7 +16,7 @@
 | 路径 | 实际用途 | 主要内容 |
 |---|---|---|
 | config/ | 仓库级历史构建配置存放处 | .buildkite/ 下保留的历史流水线定义和构建容器文件，不代表当前活动的验证入口 |
-| experiments/ | 软件工程与开发测试工具 | android/ 是 Android 应用工程；development-and-testing/androguard-mcp-bridge/ 是独立的 APK/DEX 与蓝牙抓包分析工具 |
+| experiments/ | 独立开发测试工具 | development-and-testing/androguard-mcp-bridge/ 是独立的 APK/DEX 与蓝牙抓包分析工具；Android 应用完整源码按版本保存在 release/source-code/ |
 | fixes/ | 问题调查、修复过程和版本实测证据 | 按软件版本组织的测试记录、完整开发/模拟器记录、修复报告、历史问题调查及版本归档专题 |
 | index/ | 项目文档中心 | 产品与架构说明、实现状态、工作规则、配置指南、研究资料、维护导航、版本规范和文件索引 |
 | insurance/ | 安装包备份与恢复保险区 | 各软件版本的 APK（含 0.0.15）、SHA-256 校验文件、第三方许可声明，以及已退役的历史归档恢复工具 |
@@ -47,7 +47,7 @@
 
 ## 与所属内容放在一起的资料
 
-- experiments/android/：Android 工程源码、资源、测试、Gradle 配置，以及工程 README、构建、协议、结构和 UI 资源说明。
+- release/source-code/test-version/<版本>/development/android/：对应软件版本的完整 Android 工程源码、资源、测试、Gradle 配置及工程说明。
 - experiments/development-and-testing/androguard-mcp-bridge/：独立 Python 分析工具的程序、依赖清单、测试和自身 README。
 - fixes/：具体版本或问题的原始调查、修复和实测记录；0.0.15 同时保存最终测试记录与完整开发/模拟器验证记录。
 - fixes/0.0.15_TEST_RECORD.md：最终 APK、正式 CI、模拟器证据边界和归档清单。
