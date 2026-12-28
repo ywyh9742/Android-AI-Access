@@ -49,9 +49,9 @@ class FaarAccessibilityService:AccessibilityService() {
    x.isFinite() && y.isFinite() && width>0 && height>0 &&
     x>=0f && y>=0f && x<width.toFloat() && y<height.toFloat()
 
-  private fun insideScreen(x:Float,y:Float):Boolean {
-   val service=active ?: return false
-   if (!automationAllowed(service) || !service.serviceInfo.canPerformGestures) return false
+  /** Real physical display bounds shared by gesture validation and OCR redaction mapping. */
+  internal fun currentDisplayBounds():Rect? {
+   val service=active ?: return null
    val metrics=DisplayMetrics()
    try {
     val windowManager=service.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager
@@ -59,10 +59,17 @@ class FaarAccessibilityService:AccessibilityService() {
     @Suppress("DEPRECATION")
     (display ?: windowManager.defaultDisplay).getRealMetrics(metrics)
    } catch (_:Exception) {
-    val fallback=service.resources.displayMetrics
-    metrics.setTo(fallback)
+    metrics.setTo(service.resources.displayMetrics)
    }
-   return isWithinDisplay(x,y,metrics.widthPixels,metrics.heightPixels)
+   return if(metrics.widthPixels>0 && metrics.heightPixels>0)
+    Rect(0,0,metrics.widthPixels,metrics.heightPixels) else null
+  }
+
+  private fun insideScreen(x:Float,y:Float):Boolean {
+   val service=active ?: return false
+   if (!automationAllowed(service) || !service.serviceInfo.canPerformGestures) return false
+   val bounds=currentDisplayBounds() ?: return false
+   return isWithinDisplay(x,y,bounds.width(),bounds.height())
   }
   fun snapshotUi(maxNodes:Int=60):JSONObject {
    val service=active ?: return JSONObject().put("available",false).put("reason","ACCESSIBILITY_SERVICE_INACTIVE")

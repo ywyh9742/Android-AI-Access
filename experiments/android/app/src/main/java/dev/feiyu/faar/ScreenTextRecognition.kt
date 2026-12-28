@@ -9,6 +9,7 @@ import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.chinese.ChineseTextRecognizerOptions
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
 
 /**
  * Performs one-shot on-device OCR over the newest user-authorized MediaProjection frame.
@@ -41,7 +42,7 @@ object ScreenTextRecognition {
 
         var recognizer: com.google.mlkit.vision.text.TextRecognizer? = null
         try {
-            val sensitiveRegions = readSensitiveBounds()
+            val sensitiveRegions = readSensitiveBounds(bitmap.width, bitmap.height)
             recognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
             val recognized = Tasks.await(
                 recognizer.process(InputImage.fromBitmap(bitmap, 0)),
@@ -76,10 +77,27 @@ object ScreenTextRecognition {
 
     private data class SensitiveRegions(val bounds: List<Rect>, val status: String)
 
-    private fun readSensitiveBounds(): SensitiveRegions {
+    internal fun scaleBoundsToFrame(
+        screenBounds: Rect,
+        displayWidth: Int,
+        displayHeight: Int,
+        frameWidth: Int,
+        frameHeight: Int
+    ): Rect? {
+        if (displayWidth <= 0 || displayHeight <= 0 || frameWidth <= 0 || frameHeight <= 0) return null
+        val left = (screenBounds.left.toFloat() * frameWidth / displayWidth).roundToInt().coerceIn(0, frameWidth)
+        val top = (screenBounds.top.toFloat() * frameHeight / displayHeight).roundToInt().coerceIn(0, frameHeight)
+        val right = (screenBounds.right.toFloat() * frameWidth / displayWidth).roundToInt().coerceIn(0, frameWidth)
+        val bottom = (screenBounds.bottom.toFloat() * frameHeight / displayHeight).roundToInt().coerceIn(0, frameHeight)
+        return Rect(left, top, right, bottom).takeIf { !it.isEmpty }
+    }
+
+    private fun readSensitiveBounds(frameWidth: Int, frameHeight: Int): SensitiveRegions {
         if (!FaarAccessibilityService.isConnected()) {
             return SensitiveRegions(emptyList(), "accessibility-unavailable-user-confirmed-full-screen-read")
         }
+        val displayBounds = FaarAccessibilityService.currentDisplayBounds()
+            ?: return SensitiveRegions(emptyList(), "display-bounds-unavailable-user-confirmed-full-screen-read")
         val snapshot = FaarAccessibilityService.snapshotUi(80)
         if (!snapshot.optBoolean("available")) {
             return SensitiveRegions(emptyList(), "accessibility-snapshot-unavailable-user-confirmed-full-screen-read")
@@ -91,13 +109,16 @@ object ScreenTextRecognition {
             val node = nodes.optJSONObject(index) ?: continue
             if (!node.optBoolean("editable") && !node.optBoolean("password")) continue
             val bounds = node.optJSONObject("bounds") ?: continue
-            val rect = Rect(
+            val screenRect = Rect(
                 bounds.optInt("left"), bounds.optInt("top"),
                 bounds.optInt("right"), bounds.optInt("bottom")
             )
-            if (!rect.isEmpty) result += rect
+            val frameRect = scaleBoundsToFrame(
+                screenRect, displayBounds.width(), displayBounds.height(), frameWidth, frameHeight
+            )
+            if (frameRect != null) result += frameRect
         }
-        return SensitiveRegions(result, "editable-and-password-node-overlaps-excluded-when-reported")
+        return SensitiveRegions(result, "editable-and-password-node-bounds-scaled-to-frame-and-overlaps-excluded")
     }
 
     private fun unavailable(reason: String, detail: String): JSONObject =
