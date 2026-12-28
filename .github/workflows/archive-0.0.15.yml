@@ -1,0 +1,135 @@
+name: Archive Android-AI-Access 0.0.15
+
+on:
+  push:
+    branches:
+      - test/0.0.15-core-ui-recovery
+    paths:
+      - .github/workflows/archive-0.0.15.yml
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout the existing 0.0.15 test branch
+        uses: actions/checkout@v4
+        with:
+          ref: test/0.0.15-core-ui-recovery
+          fetch-depth: 0
+
+      - name: Download the exact successful CI artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: android-ai-access-0.0.15-artifact
+          repository: ywyh9742/Android-AI-Access
+          run-id: 52260075862
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/aa015-artifact
+
+      - name: Verify APK and archive exact source snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p insurance release/source-code/test-version/0.0.15
+          unzip -q /tmp/aa015-artifact/*.zip -d /tmp/aa015
+          APK=/tmp/aa015/app-debug.apk
+          test -s "$APK"
+          EXPECTED=ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c
+          ACTUAL="$(sha256sum "$APK" | awk '{print $1}')"
+          test "$ACTUAL" = "$EXPECTED"
+          printf '%s  %s\n' "$ACTUAL" Android-AI-Access-0.0.15-test.apk > insurance/Android-AI-Access-0.0.15-test.sha256
+          cp "$APK" insurance/Android-AI-Access-0.0.15-test.apk
+
+          SOURCE_COMMIT=a5864935872040858daebfa33e6f0971ad89df8f
+          git cat-file -e "$SOURCE_COMMIT:experiments/android"
+          TREE_SHA="$(git rev-parse "$SOURCE_COMMIT:experiments/android")"
+          FILE_COUNT="$(git ls-tree -r --name-only "$SOURCE_COMMIT:experiments/android" | wc -l | tr -d ' ')"
+          test "$TREE_SHA" = 4b63dfae98e0570665867522a3a360d1d1674cee
+          test "$FILE_COUNT" = 109
+          TMP_SOURCE="$(mktemp -d)"
+          git archive "$SOURCE_COMMIT" experiments/android | tar -x -C "$TMP_SOURCE"
+          mkdir -p release/source-code/test-version/0.0.15
+          rm -rf release/source-code/test-version/0.0.15/experiments
+          mv "$TMP_SOURCE/experiments" release/source-code/test-version/0.0.15/
+          cat > release/source-code/test-version/0.0.15/README.md <<EOF
+          # Android-AI-Access 0.0.15 源码快照
+
+          - 来源 commit：$SOURCE_COMMIT
+          - Android 工程路径：experiments/android
+          - Android tree SHA：$TREE_SHA
+          - 文件数：$FILE_COUNT
+          - CI 来源：GitHub Actions Run 52260075862
+          - APK SHA-256：$ACTUAL
+
+          本快照由构建所用的精确来源提交导出，保留原始工程文件；此归档仅用于备份与还原。
+          EOF
+
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("release/manifest.json")
+          data=json.loads(p.read_text(encoding="utf-8"))
+          groups=data["groups"]
+          entry=next((x for x in groups if x.get("app_version")=="0.0.15"), None)
+          if entry is None:
+              entry={
+                "id":"app-version-0.0.15",
+                "app_version":"0.0.15",
+                "classification":"test",
+                "promotion_status":"not-promoted"
+              }
+              groups.append(entry)
+          entry.update({
+            "path":"release/source-code/test-version/0.0.15/",
+            "label":"测试版｜唯一 APK 与精确源码快照已归档",
+            "archive_status":"apk-sha256-and-source-snapshot-in-repository",
+            "source":{
+              "source_commit":"a5864935872040858daebfa33e6f0971ad89df8f",
+              "android_tree_sha":"4b63dfae98e0570665867522a3a360d1d1674cee",
+              "android_file_count":109
+            },
+            "test_status":"github-actions-ci-passed; emulator-and-physical-device-acceptance-not-claimed",
+            "repository_archive_status":"archived-in-existing-0.0.15-test-branch",
+            "repository_apk_path":"insurance/Android-AI-Access-0.0.15-test.apk",
+            "sha256":"ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c",
+            "sha256_sidecar":"insurance/Android-AI-Access-0.0.15-test.sha256",
+            "source_snapshot_path":"release/source-code/test-version/0.0.15/"
+          })
+          p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
+
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("release/INDEX.md")
+          s=p.read_text(encoding="utf-8")
+          s=s.replace("| **0.0.15** | 无 | 无（开发分支） | 开发中：", "| **0.0.15** | [唯一 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256) | [精确源码快照](source-code/test-version/0.0.15/README.md) | CI Run 52260075862 Passed；模拟器与实机验收状态不作推定。开发记录：")
+          p.write_text(s,encoding="utf-8")
+          p=Path("insurance/README.md")
+          s=p.read_text(encoding="utf-8").replace("`0.0.11`, `0.0.12`, `0.0.13`, `0.0.14`", "`0.0.11`, `0.0.12`, `0.0.13`, `0.0.14`, `0.0.15`")
+          s += "\n## 0.0.15 测试版\n\n- APK：`Android-AI-Access-0.0.15-test.apk`\n- SHA-256：`ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c`\n- 来源：GitHub Actions Run 52260075862。\n- 用途：备份与还原，不代表公开发行。\n"
+          p.write_text(s,encoding="utf-8")
+          p=Path("release/source-code/README.md")
+          s=p.read_text(encoding="utf-8")
+          s=s.replace("| 0.0.14 | `713c03c3b73c9e1246485ed491c579e550f5d3e6` | `fa2830e5fe45676cb7017e0b2456a58552fd7203` | 108 |", "| 0.0.14 | `713c03c3b73c9e1246485ed491c579e550f5d3e6` | `fa2830e5fe45676cb7017e0b2456a58552fd7203` | 108 |\n| 0.0.15 | `a5864935872040858daebfa33e6f0971ad89df8f` | `4b63dfae98e0570665867522a3a360d1d1674cee` | 109 |")
+          s=s.replace("0.1.0、0.2.0：", "0.1.0、0.2.0：")
+          p.write_text(s,encoding="utf-8")
+          p=Path("index/FILE-CATALOG.md")
+          s=p.read_text(encoding="utf-8").replace("当前仓库内有 14 个唯一 APK 和 14 个 SHA-256 sidecar", "当前归档分支内有 15 个唯一 APK 和 15 个 SHA-256 sidecar").replace("当前已归档 14 份不可变源码快照", "当前已归档 15 份不可变源码快照")
+          p.write_text(s,encoding="utf-8")
+          p=Path("WORK-LOG.md")
+          s=p.read_text(encoding="utf-8")
+          s += "\n### 2026-12-28 · 0.0.15 归档\n- APK 与 SHA-256 sidecar 已按保险归档规则写入 `insurance/`；精确源码快照写入 `release/source-code/test-version/0.0.15/`。\n- 来源：GitHub Actions Run 52260075862；SHA-256：`ba41e8fdc5315d8d9bfda06963e61f2d173c259ee981202d2c79bfaf9017d22c`。\n- 仅记录 CI 构建结果，不将其表述为模拟器或实机验收通过。\n"
+          p.write_text(s,encoding="utf-8")
+          PY
+
+          test "$(sha256sum insurance/Android-AI-Access-0.0.15-test.apk | awk '{print $1}')" = "$EXPECTED"
+          sha256sum -c insurance/Android-AI-Access-0.0.15-test.sha256
+          git add insurance/Android-AI-Access-0.0.15-test.apk insurance/Android-AI-Access-0.0.15-test.sha256 release/source-code/test-version/0.0.15 release/manifest.json release/INDEX.md release/source-code/README.md insurance/README.md index/FILE-CATALOG.md WORK-LOG.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "archive(test): preserve Android-AI-Access 0.0.15"
+          git push origin HEAD:test/0.0.15-core-ui-recovery
