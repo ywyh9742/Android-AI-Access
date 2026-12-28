@@ -1,5 +1,6 @@
 package dev.feiyu.faar
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.os.Handler
@@ -24,7 +25,9 @@ class FaarAccessibilityService:AccessibilityService() {
    private set
   fun isConnected():Boolean = active != null
   fun canRetrieveWindowContent():Boolean = active?.serviceInfo?.canRetrieveWindowContent == true
-  fun canPerformGestures():Boolean = active?.serviceInfo?.canPerformGestures == true
+  fun canPerformGestures():Boolean = active?.let(::hasGestureCapability) == true
+  private fun hasGestureCapability(service: FaarAccessibilityService): Boolean =
+   service.serviceInfo.capabilities and AccessibilityServiceInfo.CAPABILITY_CAN_PERFORM_GESTURES != 0
   fun isEnabledInSystemSettings(context:android.content.Context):Boolean {
    val enabled=android.provider.Settings.Secure.getString(
     context.contentResolver,android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
@@ -42,7 +45,7 @@ class FaarAccessibilityService:AccessibilityService() {
     highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
     consentEnabled = prefs.getBoolean("allow_paired_automation", false),
     accessibilityServiceEnabled = active === service,
-    accessibilityGesturesAvailable = service.serviceInfo.canPerformGestures
+    accessibilityGesturesAvailable = hasGestureCapability(service)
    )
   }
   internal fun isWithinDisplay(x:Float,y:Float,width:Int,height:Int):Boolean =
@@ -67,7 +70,7 @@ class FaarAccessibilityService:AccessibilityService() {
 
   private fun insideScreen(x:Float,y:Float):Boolean {
    val service=active ?: return false
-   if (!automationAllowed(service) || !service.serviceInfo.canPerformGestures) return false
+   if (!automationAllowed(service) || !hasGestureCapability(service)) return false
    val bounds=currentDisplayBounds() ?: return false
    return isWithinDisplay(x,y,bounds.width(),bounds.height())
   }
