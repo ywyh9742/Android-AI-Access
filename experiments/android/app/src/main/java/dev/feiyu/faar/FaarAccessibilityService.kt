@@ -7,6 +7,9 @@ import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.graphics.Rect
+import android.os.Build
+import android.util.DisplayMetrics
+import android.view.WindowManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
@@ -39,11 +42,24 @@ class FaarAccessibilityService:AccessibilityService() {
     accessibilityServiceEnabled = active === service
    )
   }
+  internal fun isWithinDisplay(x:Float,y:Float,width:Int,height:Int):Boolean =
+   x.isFinite() && y.isFinite() && width>0 && height>0 &&
+    x>=0f && y>=0f && x<width.toFloat() && y<height.toFloat()
+
   private fun insideScreen(x:Float,y:Float):Boolean {
    val service=active ?: return false
    if (!automationAllowed(service)) return false
-   val metrics=service.resources.displayMetrics
-   return x.isFinite() && y.isFinite() && x>=0f && y>=0f && x<metrics.widthPixels && y<metrics.heightPixels
+   val metrics=DisplayMetrics()
+   try {
+    val windowManager=service.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager
+    val display=if(Build.VERSION.SDK_INT>=30) service.display else null
+    @Suppress("DEPRECATION")
+    (display ?: windowManager.defaultDisplay).getRealMetrics(metrics)
+   } catch (_:Exception) {
+    val fallback=service.resources.displayMetrics
+    metrics.setTo(fallback)
+   }
+   return isWithinDisplay(x,y,metrics.widthPixels,metrics.heightPixels)
   }
   fun snapshotUi(maxNodes:Int=60):JSONObject {
    val service=active ?: return JSONObject().put("available",false).put("reason","ACCESSIBILITY_SERVICE_INACTIVE")

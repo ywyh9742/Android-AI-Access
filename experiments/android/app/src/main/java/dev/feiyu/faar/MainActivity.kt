@@ -64,6 +64,11 @@ class MainActivity:Activity() {
          previewImage.setImageBitmap(bitmap)
          previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
         }
+       } else if(previewActive) {
+        mainHandler.post {
+         val detail=ProjectionService.frameSnapshotError
+         previewText.text=if(!detail.isNullOrBlank()) "画面帧初始化失败：$detail" else "屏幕采集已运行，正在等待首帧解码…"
+        }
        }
       }
      } catch(_:Exception) {

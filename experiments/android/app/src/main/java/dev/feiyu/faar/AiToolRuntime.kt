@@ -59,6 +59,11 @@ object AiToolRuntime {
                 "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
                 AiToolSchemas.emptyObjectSchema())
         }
+        if (canRecognizeScreen(context)) {
+            AiToolSchemas.addOpenAiTool(tools, "screen_recognize_text",
+                "Run on-device Chinese OCR on the newest user-authorized screen frame. Only recognized text is returned to the current AI provider after one-time confirmation; no screenshot image is sent. Editable/password regions are excluded when their accessibility bounds are available, but OCR may still contain private information.",
+                AiToolSchemas.emptyObjectSchema())
+        }
         if (canControlIntents(context) || canControlGestures(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_execute_dag",
                 "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, an allowed action, its exact arguments and optional dependsOn step IDs. FAAR validates the graph, previews the entire plan, then asks for approval before every step. Independent branches may proceed in separate dependency waves; failed prerequisites block only dependants. This is not permission to invent coordinates or bypass normal gates.",
@@ -91,6 +96,11 @@ object AiToolRuntime {
     fun canReadScreen(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
         return prefs.getBoolean("runtime_master_enabled", false) && FaarAccessibilityService.active != null
+    }
+
+    fun canRecognizeScreen(context: Context): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return prefs.getBoolean("runtime_master_enabled", false) && ProjectionService.isRunning
     }
 
     fun canControlGestures(context: Context): Boolean {
@@ -263,7 +273,32 @@ object AiToolRuntime {
                 "screen_get_session_status" -> JSONObject()
                     .put("status", "COMPLETED")
                     .put("summary", "Read the current screen capture session state.")
-                    .put("output", JSONObject().put("active", ProjectionService.isRunning))
+                    .put("output", JSONObject()
+                        .put("active", ProjectionService.isRunning)
+                        .put("frameSnapshotAvailable", ProjectionService.hasFreshFrame())
+                        .put("frameSnapshotError", ProjectionService.frameSnapshotError.orEmpty()))
+                "screen_recognize_text" -> {
+                    if (!canRecognizeScreen(context)) {
+                        resultJson("NOT_STARTED", "Start the user-authorized screen capture session first.", JSONObject(), "SCREEN_CAPTURE_REQUIRED")
+                    } else if (!confirm("识别当前屏幕文字", "FAAR 将在本机对最近一帧屏幕画面执行中文 OCR，并把识别出的文字发送给当前 AI 服务商；不会发送截图图片。文字可能包含私人信息、验证码或屏幕中显示的秘密。若无障碍节点可用，会尽量排除密码框和可编辑区域。是否仅为本次读取授权？")) {
+                        try { AuditLog.record(context, "本机 AI", "screen_recognize_text", "DENIED", "用户拒绝屏幕文字识别") } catch (_: Exception) { }
+                        resultJson("NOT_STARTED", "The user denied this one-time screen OCR request.", JSONObject(), "USER_DENIED")
+                    } else {
+                        val recognized = ScreenTextRecognition.recognizeLatest(context)
+                        val available = recognized.optBoolean("available")
+                        try {
+                            AuditLog.record(context, "本机 AI", "screen_recognize_text",
+                                if (available) "COMPLETED" else "FAILED",
+                                recognized.optString("reason", "on-device screen OCR"))
+                        } catch (_: Exception) { }
+                        resultJson(
+                            if (available) "COMPLETED" else "FAILED",
+                            "Returned on-device OCR text from the newest authorized screen frame; the screenshot image itself was not sent.",
+                            recognized,
+                            if (available) null else recognized.optString("reason", "SCREEN_OCR_FAILED")
+                        )
+                    }
+                }
                 "screen_get_ui_snapshot" -> {
                     if (!canReadScreen(context)) {
                         resultJson("NOT_STARTED", "Enable the FAAR master switch and Android accessibility service first.", JSONObject(), "PERMISSION_REQUIRED")

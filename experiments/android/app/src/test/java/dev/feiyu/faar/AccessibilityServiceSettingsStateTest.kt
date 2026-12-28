@@ -50,5 +50,15 @@ class AccessibilityServiceSettingsStateTest {
             ""
         )
         assertFalse(FaarAccessibilityService.isEnabledInSystemSettings(context))
+    } 
+    @Test
+    fun gestureCoordinatesUseRealDisplayBoundsAndRejectNonFiniteValues() {
+        assertTrue(FaarAccessibilityService.isWithinDisplay(0f, 0f, 1080, 2400))
+        assertTrue(FaarAccessibilityService.isWithinDisplay(1079.9f, 2399.9f, 1080, 2400))
+        assertFalse(FaarAccessibilityService.isWithinDisplay(1080f, 1200f, 1080, 2400))
+        assertFalse(FaarAccessibilityService.isWithinDisplay(500f, 2400f, 1080, 2400))
+        assertFalse(FaarAccessibilityService.isWithinDisplay(Float.NaN, 10f, 1080, 2400))
+        assertFalse(FaarAccessibilityService.isWithinDisplay(Float.POSITIVE_INFINITY, 10f, 1080, 2400))
     }
+
 }

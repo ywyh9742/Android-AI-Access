@@ -39,6 +39,9 @@ class ProjectionService:Service() {
   @Volatile var lastStartupError:String?=null; private set
   @Volatile var frameSnapshotError:String?=null; private set
   @Volatile var lastStopReason:String?=null; private set
+  @Volatile private var activeFrameBridge:FrameSnapshotBridge?=null
+  fun latestFrameSnapshot():FrameSnapshotBridge.Snapshot? = activeFrameBridge?.latestSnapshot()
+  fun hasFreshFrame():Boolean = activeFrameBridge?.hasFreshFrame==true
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -170,7 +173,7 @@ class ProjectionService:Service() {
  }
  private fun startEncoder() {
   frameSnapshotError=null
-  frameBridge=try {
+  val snapshotBridge=try {
    FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
   } catch(error:Exception) {
    // JPEG snapshots are auxiliary to the primary H.264 stream.
@@ -178,6 +181,8 @@ class ProjectionService:Service() {
    try { AuditLog.record(this,"帧快照桥接","启动失败","DEGRADED",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
    null
   }
+  frameBridge=snapshotBridge
+  activeFrameBridge=snapshotBridge
   // A listener can start even when the AVC decoder cannot be configured.
   // Advertise snapshots only after the decoder itself becomes ready.
   frameSnapshotAvailable=false
@@ -298,8 +303,8 @@ class ProjectionService:Service() {
       if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
        try {
         frameBridge?.configure(current.outputFormat)
-        frameSnapshotAvailable=frameBridge?.decoderReady==true
-        if(frameSnapshotAvailable) frameSnapshotError=null
+        frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
+        frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
        } catch(error:Exception) {
         if(running.get()) {
          failCaptureSession("输出格式读取失败",error)
@@ -314,8 +319,8 @@ class ProjectionService:Service() {
          val bytes=ByteArray(info.size)
          buffer.get(bytes)
          frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
-         frameSnapshotAvailable=frameBridge?.decoderReady==true
-         if(frameSnapshotAvailable) frameSnapshotError=null
+         frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
+         frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
          val packet=ByteBuffer.allocate(16+bytes.size)
           .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
          if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {
@@ -367,7 +372,11 @@ class ProjectionService:Service() {
   // BridgeServer is an independent runtime service and is controlled by the master switch.
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
-  isRunning=false; frameSnapshotAvailable=false; running.set(false); frameBridge?.stop(); frameBridge=null
+  isRunning=false; frameSnapshotAvailable=false; running.set(false)
+  val snapshotBridge=frameBridge
+  if(activeFrameBridge===snapshotBridge) activeFrameBridge=null
+  snapshotBridge?.stop()
+  frameBridge=null
   videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}; server=null
   try { display?.release() } catch(_:Exception) {}; display=null
   try { projection?.stop() } catch(_:Exception) {}; projection=null

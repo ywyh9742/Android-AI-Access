@@ -32,6 +32,8 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         private const val MAX_JPEG_BYTES = 4 * 1024 * 1024
     }
 
+    data class Snapshot(val jpeg: ByteArray, val timestampMs: Long)
+
     private val running = AtomicBoolean(false)
     private val clientSlots = Semaphore(2)
     private val clientSockets = ConcurrentHashMap.newKeySet<Socket>()
@@ -39,23 +41,32 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     private var imageReader: ImageReader? = null
     private var decoder: MediaCodec? = null
     private var server: ServerSocket? = null
-    @Volatile private var latestJpeg: ByteArray? = null
-    @Volatile private var latestTimestampMs: Long = 0
+    @Volatile private var latestFrame: Snapshot? = null
     @Volatile private var lastEncodedAtMs: Long = 0
+    @Volatile var lastError: String? = null
+        private set
     @Volatile var decoderReady: Boolean = false
         private set
 
     /** True only while a decoded JPEG frame is still within the freshness window. */
     val hasFreshFrame: Boolean
         get() {
-            val timestamp = latestTimestampMs
-            return latestJpeg != null && timestamp > 0L &&
+            val timestamp = latestFrame?.timestampMs ?: 0L
+            return latestFrame != null && timestamp > 0L &&
                 System.currentTimeMillis() - timestamp in 0L..5_000L
         }
+
+    /** Returns a defensive copy of the newest frame, only while it is fresh. */
+    fun latestSnapshot(): Snapshot? {
+        val frame = latestFrame ?: return null
+        if (System.currentTimeMillis() - frame.timestampMs !in 0L..5_000L) return null
+        return Snapshot(frame.jpeg.copyOf(), frame.timestampMs)
+    }
 
     @Synchronized
     fun start() {
         if (!running.compareAndSet(false, true)) return
+        lastError = null
         try {
             imageThread.start()
             val handler = Handler(imageThread.looper)
@@ -73,10 +84,12 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                                     val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
                                         .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
                                     if (encoded && output.size() <= MAX_JPEG_BYTES) {
-                                        latestJpeg = output.toByteArray()
-                                        latestTimestampMs = now
+                                        latestFrame = Snapshot(output.toByteArray(), now)
+                                        lastError = null
                                     }
-                                } catch (_: Exception) { }
+                                } catch (error: Exception) {
+                                    lastError = error.message ?: error.javaClass.simpleName
+                                }
                             }
                         }
                     }
@@ -112,7 +125,8 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
             created.start()
             decoder = created
             decoderReady = true
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            lastError = error.message ?: error.javaClass.simpleName
             decoderReady = false
             try { candidate?.stop() } catch (_: Exception) { }
             try { candidate?.release() } catch (_: Exception) { }
@@ -142,9 +156,10 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                 if (outputIndex < 0) break
                 d.releaseOutputBuffer(outputIndex, true)
             }
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             // A decoder runtime failure invalidates snapshot readiness. Release the
             // broken auxiliary decoder, but never interrupt the primary H.264 stream.
+            lastError = error.message ?: error.javaClass.simpleName
             decoderReady = false
             try { d.stop() } catch (_: Exception) { }
             try { d.release() } catch (_: Exception) { }
@@ -211,10 +226,9 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                 val supplied = auth.toString(Charsets.UTF_8.name()).removeSuffix("\r")
                 if (!MessageDigest.isEqual(supplied.toByteArray(Charsets.UTF_8), pairingToken.toByteArray(Charsets.UTF_8))) return@use
                 client.soTimeout = 0
-                val frame = latestJpeg
-                val fresh = frame != null && System.currentTimeMillis() - latestTimestampMs <= 5000
-                val timestamp = if (fresh) latestTimestampMs else 0L
-                val bytes = if (fresh) frame!! else ByteArray(0)
+                val frame = latestSnapshot()
+                val timestamp = frame?.timestampMs ?: 0L
+                val bytes = frame?.jpeg ?: ByteArray(0)
                 val header = ByteBuffer.allocate(12).putLong(timestamp).putInt(bytes.size).array()
                 val out = client.getOutputStream()
                 out.write(header)
@@ -287,6 +301,6 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         try { imageReader?.close() } catch (_: Exception) { }
         imageReader = null
         try { imageThread.quitSafely() } catch (_: Exception) { }
-        latestJpeg = null
+        latestFrame = null
     }
 }
