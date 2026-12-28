@@ -18,6 +18,7 @@ import kotlin.math.roundToInt
 object ScreenTextRecognition {
     private const val MAX_OCR_DIMENSION = 2048
     private const val MAX_TEXT_CHARS = 12_000
+    private const val OCR_TASK_TIMEOUT_SECONDS = 60
 
     fun recognizeLatest(): JSONObject {
         if (!ProjectionService.isRunning) {
@@ -59,7 +60,7 @@ object ScreenTextRecognition {
             recognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
             val recognized = Tasks.await(
                 recognizer.process(InputImage.fromBitmap(bitmap, 0)),
-                15,
+                OCR_TASK_TIMEOUT_SECONDS.toLong(),
                 TimeUnit.SECONDS
             )
             val visibleBlocks = recognized.textBlocks.filterNot { block ->
