@@ -26,7 +26,7 @@
 | **0.0.11** | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [源码](source-code/test-version/0.0.11/README.md) | 已实测：总开关和聊天 UI 改进明显，但整体逻辑性差；CI #1363 Passed。 |
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
-| **0.0.14** | [唯一 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6：Android Build、Lint、Unit Test 通过；debug V2 签名校验通过；APK 与精确源码快照均已归档，实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)及 [APK artifact](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001/installable-artifacts/81cd156be69932ab)。 |
+| **0.0.14** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6 的 APK 与源码已归档；GitHub Actions Run #3 对同一运行时代码完成整体验证（141 项 Android 单元测试、9 项桥接工具测试、Lint、APK 构建全部通过；Lint 有 187 条 warning、无 error）。实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
 
 ## 设计继承关系
 
@@ -41,6 +41,9 @@
 - APK 备份不等于公开发行；目前没有已确认的外部发行版。
 - 版本来源和机器可读状态以 [manifest.json](manifest.json) 为准；源码目录以 [源码快照导航](source-code/README.md) 为准；具体反馈以对应 `fixes/*_TEST_RECORD.md` 为准。
 
-### 0.0.14 归档状态（2026-12-27）
+### 0.0.14 归档与最新验证状态（更新于 2026-12-28）
 
 唯一测试 APK 与 SHA-256 sidecar 已保存至 `insurance/`，SHA-256 校验通过，来源为 Bitrise Build #6。已从构建日志提取并核验精确源码提交 `713c03c3b73c9e1246485ed491c579e550f5d3e6`，Android tree SHA `fa2830e5fe45676cb7017e0b2456a58552fd7203`（108 个文件）已按原始 Git tree 归档；实机安装结果待确认。
+
+
+GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52192976419) 已对 `main` 完成整体验证：桥接工具 9 项测试通过；Android 单元测试 141 项全部通过（0 失败、0 错误、0 跳过）；Android Instrumentation 测试 APK 成功编译（未在设备/模拟器执行）；Lint 0 error、187 warning；Debug APK 构建成功。构建 APK 二进制元数据已读取，确认包名 `dev.feiyu.faar`、versionName `0.0.14`、versionCode `9`。本次运行产物 SHA-256 为 `0bce759a824cb10299d3788e3968c6df48f2ea82b92021c1b47c7ca75ada0f89`，仅为 1 天保留期的验证 artifact；为遵守每个软件版本只保留一个 APK 的规则，继续保留已在仓库长期归档、校验通过的 Bitrise Build #6 唯一 APK（SHA-256 `4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417`），不另存第二份 APK。对比来源后，应用运行时代码与 0.0.14 已归档源码快照一致；本次来源只在测试源码注释/说明及工程路径整理方面有变化。实机安装仍待确认。
