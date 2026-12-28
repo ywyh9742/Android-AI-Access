@@ -62,13 +62,11 @@ jobs:
 
             INSTALL_EXIT=99
             adb devices -l > diagnostics/emulator-devices.txt 2>&1
-            {
-              echo "device=$(adb shell getprop ro.product.model | tr -d '\r')"
-              echo "android_release=$(adb shell getprop ro.build.version.release | tr -d '\r')"
-              echo "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
-              echo "screen_size=$(adb shell wm size | tr -d '\r')"
-              echo "screen_density=$(adb shell wm density | tr -d '\r')"
-            } > diagnostics/device-profile.txt
+            echo "device=$(adb shell getprop ro.product.model | tr -d '\r')" > diagnostics/device-profile.txt
+            echo "android_release=$(adb shell getprop ro.build.version.release | tr -d '\r')" >> diagnostics/device-profile.txt
+            echo "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')" >> diagnostics/device-profile.txt
+            echo "screen_size=$(adb shell wm size | tr -d '\r')" >> diagnostics/device-profile.txt
+            echo "screen_density=$(adb shell wm density | tr -d '\r')" >> diagnostics/device-profile.txt
 
             ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest
             TEST_EXIT=$?
@@ -163,11 +161,9 @@ jobs:
             adb logcat -d -v threadtime > diagnostics/logcat.txt 2>&1
             adb logcat -d -b crash -v threadtime > diagnostics/crash-buffer.txt 2>&1
             adb shell dumpsys activity activities > diagnostics/activities.txt 2>&1
-            {
-              echo "instrumentation_exit=$TEST_EXIT"
-              echo "install_exit=$INSTALL_EXIT"
-              echo "workflow_commit=$GITHUB_SHA"
-            } >> diagnostics/summary.txt
+            echo "instrumentation_exit=$TEST_EXIT" >> diagnostics/summary.txt
+            echo "install_exit=$INSTALL_EXIT" >> diagnostics/summary.txt
+            echo "workflow_commit=$GITHUB_SHA" >> diagnostics/summary.txt
             if [ "$TEST_EXIT" -ne 0 ]; then exit "$TEST_EXIT"; fi
             if [ "$INSTALL_EXIT" -ne 0 ]; then exit "$INSTALL_EXIT"; fi
 
