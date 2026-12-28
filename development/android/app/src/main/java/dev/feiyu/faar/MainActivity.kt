@@ -1,5 +1,6 @@
 package dev.feiyu.faar
 import android.app.Activity
+import android.util.Log
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -35,6 +36,7 @@ class MainActivity:Activity() {
  private lateinit var accessText:TextView
  private lateinit var previewImage:ImageView
  private lateinit var previewText:TextView
+ private lateinit var ocrResultText:TextView
  private lateinit var pairingTokenText:TextView
  private lateinit var pairingTokenInput:EditText
  private val mainHandler=Handler(Looper.getMainLooper())
@@ -64,10 +66,18 @@ class MainActivity:Activity() {
          previewImage.setImageBitmap(bitmap)
          previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
         }
+       } else if(previewActive) {
+        mainHandler.post {
+         val detail=ProjectionService.frameSnapshotError
+         previewText.text=if(!detail.isNullOrBlank()) "画面帧初始化失败：$detail" else "屏幕采集已运行，正在等待首帧解码…"
+        }
        }
       }
      } catch(_:Exception) {
-      if(previewActive) mainHandler.post { previewText.text="等待首帧解码…" }
+      if(previewActive) mainHandler.post {
+       val detail=ProjectionService.frameSnapshotError
+       previewText.text=if(!detail.isNullOrBlank()) "画面帧初始化失败：$detail" else "等待首帧解码…"
+      }
      } finally { previewBusy.set(false) }
     }
    } else if(!ProjectionService.isRunning) {
@@ -108,12 +118,19 @@ class MainActivity:Activity() {
   applyPalette()
   agreementAccepted=hasAcceptedAgreement()
   applyDisplayPreferences()
-  if(agreementAccepted && nativeRefreshBusy.compareAndSet(false,true)) {
+  val runtimeEnabled=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+   .getBoolean("runtime_master_enabled",false)
+  if(agreementAccepted && runtimeEnabled && nativeRefreshBusy.compareAndSet(false,true)) {
    try {
     Thread({
      try {
-      NativeCapabilityRuntime.initialize(applicationContext)
-      NativeCapabilityRuntime.refresh()
+      val runtimePrefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
+      if(runtimePrefs.getBoolean("runtime_master_enabled",false)) {
+       NativeCapabilityRuntime.initialize(applicationContext)
+       if(runtimePrefs.getBoolean("runtime_master_enabled",false)) {
+        NativeCapabilityRuntime.refresh()
+       }
+      }
      } catch(error:Exception) {
       try {
        AuditLog.record(applicationContext,"原生能力","主界面生命周期刷新","FAILED",
@@ -255,20 +272,11 @@ class MainActivity:Activity() {
   root=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(gutter,dp(18),gutter,dp(28)) }
   val contentWidth=if(maxWidth==Int.MAX_VALUE) -1 else dp(maxWidth)
   scroll.addView(root,android.widget.FrameLayout.LayoutParams(contentWidth,-2).apply { if(contentWidth>0) gravity=android.view.Gravity.CENTER_HORIZONTAL })
-  root.addView(label("FAAR",30f,primary,true))
-  root.addView(label("FEIYU ANDROID AGENT RUNTIME",11f,accent,true))
+  root.addView(label("屏幕会话",25f,primary,true))
+  root.addView(label("SCREEN CAPTURE · LIVE PREVIEW · LOCAL PAIRING",10f,accent,true))
+  root.addView(label("本页面只管理屏幕采集、实时画面与本机配对；模型连接和应用设置请从主控制中心进入。",12f,muted))
   card {
-   addView(label("AI 接入中心",18f,primary,true))
-   addView(label("管理 AI 模型 API 与工具服务。优先提供中国大陆可访问的平台，同时保留国际服务和自定义接口。",13f,muted))
-   button("打开 AI 接入中心",accent) { buildAiCenter() }
-  }
-  card {
-   addView(label("设置",18f,primary,true))
-   addView(label("常规选项与开发者功能入口。",13f,muted))
-   button("打开设置",accent) { buildSettings() }
-  }
-  card {
-   addView(label("运行总览",18f,primary,true))
+   addView(label("运行状态",18f,primary,true))
    statusText=label("正在读取状态…",13f,muted); addView(statusText)
    videoText=label("",14f,primary,true); addView(videoText)
    accessText=label("",14f,primary,true); addView(accessText)
@@ -277,8 +285,8 @@ class MainActivity:Activity() {
    addView(label("屏幕视频",18f,primary,true))
    addView(label("通过 Android 系统授权捕获真实屏幕，编码为 H.264 视频流。",13f,muted))
    button("授权并启动视频",accent) { requestScreenCapture() }
-   button("停止视频与控制桥",panel) {
-    stopService(Intent(this@MainActivity,ProjectionService::class.java)); previewImage.setImageDrawable(null); previewText.text="屏幕视频已停止。"; refreshStatus()
+   button("停止屏幕采集",panel) {
+    stopService(Intent(this@MainActivity,ProjectionService::class.java)); previewImage.setImageDrawable(null); previewText.text="屏幕采集已停止；无障碍服务与本机命令桥保持独立运行。"; refreshStatus()
    }
   }
   card {
@@ -292,6 +300,9 @@ class MainActivity:Activity() {
    addView(previewImage,LinearLayout.LayoutParams(-1,dp(360)))
    previewText=label("启动屏幕视频后，这里会显示实时画面。",12f,muted)
    addView(previewText)
+   button("本机识别屏幕文字",accent) { confirmAndRunScreenOcr() }
+   ocrResultText=label("识别结果将在此显示；仅本机处理。",13f,primary).apply { setTextIsSelectable(true) }
+   addView(ocrResultText)
   }
   card {
    addView(label("触控控制",18f,primary,true))
@@ -376,26 +387,8 @@ class MainActivity:Activity() {
   startActivity(Intent(this,FaarControlCenterActivity::class.java).putExtra("page","settings"))
   finish()
  }
- private fun applyDisplayPreferences() {
-  val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
-  if(prefs.getBoolean("keep_screen_awake",false)) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-  else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-  val immersive=prefs.getBoolean("immersive_console",true)
-  if(android.os.Build.VERSION.SDK_INT>=30) {
-   val controller=window.insetsController ?: return
-   controller.systemBarsBehavior=android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-   if(immersive) controller.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
-   else controller.show(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
-  } else {
-   @Suppress("DEPRECATION")
-   window.decorView.systemUiVisibility=if(immersive) (android.view.View.SYSTEM_UI_FLAG_FULLSCREEN or android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY) else 0
-  }
-  if(android.os.Build.VERSION.SDK_INT>=28) {
-   val attrs=window.attributes
-   attrs.layoutInDisplayCutoutMode=if(immersive) android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT
-   window.attributes=attrs
-  }
- }
+ private fun applyDisplayPreferences() = FaarAppearance.applyDisplayPreferences(this)
+
  private fun buildDeveloperMode() {
   newRoot()
   root.addView(label("开发者中心",25f,primary,true))
@@ -445,7 +438,52 @@ class MainActivity:Activity() {
   button("返回开发者中心",accent) { buildDeveloperMode() }
  }
  private val aiProviders=AiProviderCatalog.providers
-  private fun requestScreenCapture() {
+  private fun confirmAndRunScreenOcr() {
+  if(!ProjectionService.isRunning) {
+   previewText.text="屏幕识别不可用：请先完成 Android 屏幕共享授权。"
+   return
+  }
+  if(!ProjectionService.hasFreshFrame()) {
+   val detail=ProjectionService.frameSnapshotError
+   previewText.text=if(!detail.isNullOrBlank()) "屏幕帧尚未就绪：$detail" else "屏幕帧尚未就绪：正在等待真实 JPEG 画面。"
+   return
+  }
+  android.app.AlertDialog.Builder(this)
+   .setTitle("识别当前屏幕文字")
+   .setMessage("FAAR 将仅在本机处理最近一帧授权画面。识别出的文字会显示在本页面；不会发送截图。屏幕文字可能包含私人信息。是否仅本次允许？")
+   .setNegativeButton("取消",null)
+   .setPositiveButton("仅本次允许") { _,_ ->
+    ocrResultText.text="正在本机识别屏幕文字…"
+    Thread({
+     val result=ScreenTextRecognition.recognizeLatest()
+     val available=result.optBoolean("available")
+     val reason=result.optString("reason","")
+     val detail=result.optString("detail","")
+     val recognizedText=result.optString("text","")
+     val frameAge=result.optLong("frameAgeMs",-1L)
+     val blockCount=result.optInt("blockCount",0)
+     Log.i("FAAR_SCREEN_OCR","available=$available reason=$reason frameAgeMs=$frameAge blockCount=$blockCount detail=${detail.take(160)}")
+     mainHandler.post {
+      if(!isFinishing && !isDestroyed) {
+       ocrResultText.text=if(available) "屏幕文字识别成功（本机处理）\n$recognizedText"
+        else "屏幕识别失败：${if(reason.isNotBlank()) reason else "SCREEN_OCR_FAILED"}\n$detail"
+       revealScreenOcrResult()
+      }
+     }
+    },"FAAR-OnDevice-Screen-OCR").start()
+   }
+   .show()
+ }
+ private fun revealScreenOcrResult() {
+  var parent:android.view.ViewParent?=ocrResultText.parent
+  while(parent!=null && parent !is ScrollView) parent=parent.parent
+  val scroll=parent as? ScrollView ?: return
+  val bounds=android.graphics.Rect()
+  ocrResultText.getDrawingRect(bounds)
+  scroll.offsetDescendantRectToMyCoords(ocrResultText,bounds)
+  scroll.post { scroll.smoothScrollTo(0,bounds.top) }
+ }
+ private fun requestScreenCapture() {
   if(ProjectionService.isRunning) {
    statusTextOrToast("屏幕采集已在运行，无需重复授权。")
    if(::statusText.isInitialized) refreshStatus()
@@ -696,28 +734,57 @@ private fun statusTextOrToast(message:String) {
  private fun refreshStatus() {
   val video=ProjectionService.isRunning
   val prefs=getSharedPreferences("faar_settings",Context.MODE_PRIVATE)
-  val access=FaarAccessibilityService.active!=null
+  val access=FaarAccessibilityService.isConnected()
+  val accessibilityEnabledInSettings=FaarAccessibilityService.isEnabledInSystemSettings(this)
+  val accessibilityCanRead=FaarAccessibilityService.canRetrieveWindowContent()
+  val accessibilityCanGesture=FaarAccessibilityService.canPerformGestures()
   val pairedTouchAllowed=PairedAutomationPolicy.isAllowed(
    runtimeMasterEnabled=prefs.getBoolean("runtime_master_enabled",false),
    highPrivilegeEnabled=prefs.getBoolean("high_privilege_mode",false),
    consentEnabled=prefs.getBoolean("allow_paired_automation",false),
-   accessibilityServiceEnabled=access
+   accessibilityServiceEnabled=access,
+   accessibilityGesturesAvailable=accessibilityCanGesture
   )
   videoText.text=if(video) "● 视频采集：运行中" else "○ 视频采集：未启动"
   videoText.setTextColor(if(video) Color.rgb(104,220,164) else muted)
-  accessText.text=if(access) "● Android 无障碍服务：已启用" else "○ Android 无障碍服务：未启用"
-  accessText.setTextColor(if(access) Color.rgb(104,220,164) else muted)
+  accessText.text=when {
+   access && accessibilityCanRead && accessibilityCanGesture -> "● Android 无障碍：已连接 · 界面读取与手势可用"
+   access && accessibilityCanRead -> "◐ Android 无障碍：已连接 · 窗口读取可用，手势不可用"
+   access && accessibilityCanGesture -> "◐ Android 无障碍：已连接 · 手势可用，窗口读取不可用"
+   access -> "◐ Android 无障碍：已连接，但读取与手势能力不可用"
+   accessibilityEnabledInSettings -> "◐ Android 无障碍：系统已启用，服务未连接"
+   else -> "○ Android 无障碍服务：未启用"
+  }
+  accessText.setTextColor(if(access && accessibilityCanRead && accessibilityCanGesture) Color.rgb(104,220,164) else if(access || accessibilityEnabledInSettings) accent else muted)
   statusText.text=buildString {
    append("本机指令桥 18766 · ")
    append(if(BridgeServer.isRunning()) "已监听" else "未监听")
    append("\n配对 Agent 点击/滑动：")
    append(if(pairedTouchAllowed) "持续授权中（不会逐次弹窗）" else "未完整授权")
    if(video) append("\n视频端口 18765 · 画面快照端口 18767 · H.264 采集运行中")
-   else append("\n屏幕采集未启动；原生设备数据桥仍可独立使用。")
+   else {
+    append("\n屏幕采集未启动；设备数据与命令桥状态受 FAAR 运行总开关管理。")
+    val reason=ProjectionService.lastStopReason
+     ?: prefs.getString("projection_last_stop_reason",null)
+    val detail=ProjectionService.lastStartupError
+     ?: prefs.getString("projection_last_error",null)
+    if(!reason.isNullOrBlank()) append("\n最近一次投屏结束原因：").append(reason)
+    if(!detail.isNullOrBlank()) append("\n诊断信息：").append(detail.take(180))
+   }
+   if(accessibilityEnabledInSettings && !access)
+    append("\n无障碍系统开关已启用，但 FAAR 服务尚未完成绑定。")
   }
  }
  private fun card(content:LinearLayout.()->Unit) {
-  val box=LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(dp(18),dp(18),dp(18),dp(18)); background=FaarAppearance.artSurface(this@MainActivity,panel,18,accent); content() }
+  val box=LinearLayout(this).apply {
+   orientation=LinearLayout.VERTICAL
+   setPadding(dp(18),dp(18),dp(18),dp(18))
+   background=FaarAppearance.artSurface(this@MainActivity,panel,18,accent)
+   clipToOutline=Build.VERSION.SDK_INT>=21
+   clipChildren=true
+   clipToPadding=true
+   content()
+  }
   root.addView(box,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(11) })
  }
  private fun buttonIn(target:LinearLayout,title:String,color:Int,action:()->Unit) {
@@ -732,6 +799,27 @@ private fun statusTextOrToast(message:String) {
   text=value; textSize=size; setTextColor(color); typeface=FaarAppearance.typefaceFor(this@MainActivity,bold); setPadding(0,dp(5),0,dp(5)); letterSpacing=if(size<=12f) 0.015f else 0f
  }
  private fun dp(v:Int)=(v*resources.displayMetrics.density).toInt()
+ private fun confirmProjectionStartup(attempt:Int) {
+  if(isFinishing || isDestroyed || !::statusText.isInitialized) return
+  if(ProjectionService.isRunning) {
+   statusText.text="屏幕采集已启动并正在运行。"
+   refreshStatus()
+   return
+  }
+  val error=ProjectionService.lastStartupError
+  val reason=ProjectionService.lastStopReason
+  if(!error.isNullOrBlank() || !reason.isNullOrBlank()) {
+   statusText.text="屏幕采集未能保持运行：${reason ?: "启动失败"}" +
+    if(error.isNullOrBlank()) "" else "\n$error"
+   refreshStatus()
+   return
+  }
+  if(attempt<12) mainHandler.postDelayed({ confirmProjectionStartup(attempt+1) },500L)
+  else {
+   statusText.text="系统授权已返回，但尚未确认屏幕采集服务运行。请检查前台服务通知与系统后台限制。"
+   refreshStatus()
+  }
+ }
  @Deprecated("Legacy result callback retained for compatibility")
  override fun onActivityResult(requestCode:Int,resultCode:Int,data:Intent?) {
   super.onActivityResult(requestCode,resultCode,data)
@@ -743,7 +831,8 @@ private fun statusTextOrToast(message:String) {
    try {
     startForegroundService(serviceIntent)
     if(::statusText.isInitialized) statusText.text="屏幕授权已开启，正在启动视频与控制服务…"
-    statusTextOrToast("屏幕采集已启动")
+    statusTextOrToast("屏幕采集正在启动…")
+    mainHandler.postDelayed({ confirmProjectionStartup(0) },500L)
    } catch(error:Exception) {
     val detail=error.message?.take(160) ?: error.javaClass.simpleName
     if(::statusText.isInitialized) statusText.text="屏幕采集启动失败：$detail"

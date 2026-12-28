@@ -1,5 +1,6 @@
 package dev.feiyu.faar
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
 import android.graphics.Path
 import android.os.Handler
@@ -7,6 +8,9 @@ import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.graphics.Rect
+import android.os.Build
+import android.util.DisplayMetrics
+import android.view.WindowManager
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.concurrent.CountDownLatch
@@ -19,25 +23,65 @@ class FaarAccessibilityService:AccessibilityService() {
  companion object {
   @Volatile var active:FaarAccessibilityService?=null
    private set
+  fun isConnected():Boolean = active != null
+  fun canRetrieveWindowContent():Boolean = active?.let { service ->
+   runCatching { service.serviceInfo.canRetrieveWindowContent }.getOrDefault(false)
+  } ?: false
+  fun canPerformGestures():Boolean = active?.let(::hasGestureCapability) == true
+  private fun hasGestureCapability(service: FaarAccessibilityService): Boolean = runCatching {
+   service.serviceInfo.capabilities and AccessibilityServiceInfo.CAPABILITY_CAN_PERFORM_GESTURES != 0
+  }.getOrDefault(false)
+  fun isEnabledInSystemSettings(context:android.content.Context):Boolean {
+   val enabled=android.provider.Settings.Secure.getString(
+    context.contentResolver,android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
+   val expected=android.content.ComponentName(context,FaarAccessibilityService::class.java).flattenToString()
+   return isComponentEnabledInSettings(enabled,expected)
+  }
+  internal fun isComponentEnabledInSettings(enabled:String?,expected:String):Boolean {
+   if(enabled.isNullOrBlank() || expected.isBlank()) return false
+   return enabled.split(':').any { it.trim().equals(expected,true) }
+  }
   private fun automationAllowed(service: FaarAccessibilityService): Boolean {
    val prefs = service.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
    return PairedAutomationPolicy.isAllowed(
     runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
     highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
     consentEnabled = prefs.getBoolean("allow_paired_automation", false),
-    accessibilityServiceEnabled = active === service
+    accessibilityServiceEnabled = active === service,
+    accessibilityGesturesAvailable = hasGestureCapability(service)
    )
   }
+  internal fun isWithinDisplay(x:Float,y:Float,width:Int,height:Int):Boolean =
+   x.isFinite() && y.isFinite() && width>0 && height>0 &&
+    x>=0f && y>=0f && x<width.toFloat() && y<height.toFloat()
+
+  /** Real physical display bounds shared by gesture validation and OCR redaction mapping. */
+  internal fun currentDisplayBounds():Rect? {
+   val service=active ?: return null
+   val metrics=DisplayMetrics()
+   try {
+    val windowManager=service.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager
+    val display=if(Build.VERSION.SDK_INT>=30) service.display else null
+    @Suppress("DEPRECATION")
+    (display ?: windowManager.defaultDisplay).getRealMetrics(metrics)
+   } catch (_:Exception) {
+    metrics.setTo(service.resources.displayMetrics)
+   }
+   return if(metrics.widthPixels>0 && metrics.heightPixels>0)
+    Rect(0,0,metrics.widthPixels,metrics.heightPixels) else null
+  }
+
   private fun insideScreen(x:Float,y:Float):Boolean {
    val service=active ?: return false
-   if (!automationAllowed(service)) return false
-   val metrics=service.resources.displayMetrics
-   return x.isFinite() && y.isFinite() && x>=0f && y>=0f && x<metrics.widthPixels && y<metrics.heightPixels
+   if (!automationAllowed(service) || !hasGestureCapability(service)) return false
+   val bounds=currentDisplayBounds() ?: return false
+   return isWithinDisplay(x,y,bounds.width(),bounds.height())
   }
   fun snapshotUi(maxNodes:Int=60):JSONObject {
    val service=active ?: return JSONObject().put("available",false).put("reason","ACCESSIBILITY_SERVICE_INACTIVE")
    val prefs=service.getSharedPreferences("faar_settings",android.content.Context.MODE_PRIVATE)
    if(!prefs.getBoolean("runtime_master_enabled",false)) return JSONObject().put("available",false).put("reason","FAAR_MASTER_SWITCH_DISABLED")
+   if(!runCatching { service.serviceInfo.canRetrieveWindowContent }.getOrDefault(false)) return JSONObject().put("available",false).put("reason","WINDOW_CONTENT_RETRIEVAL_UNAVAILABLE")
    if(Looper.myLooper()==Looper.getMainLooper()) return JSONObject().put("available",false).put("reason","MAIN_THREAD_CALL_NOT_ALLOWED")
    val result=java.util.concurrent.atomic.AtomicReference<JSONObject>()
    val latch=CountDownLatch(1)
@@ -49,6 +93,18 @@ class FaarAccessibilityService:AccessibilityService() {
      if(expiredBeforeRead) false else { readStarted=true; true }
     }
     if(!shouldRead) {
+     latch.countDown()
+     return@post
+    }
+    val readBlockReason = when {
+     active !== service -> "ACCESSIBILITY_SERVICE_DISCONNECTED"
+     !prefs.getBoolean("runtime_master_enabled",false) -> "FAAR_MASTER_SWITCH_DISABLED"
+     !runCatching { service.serviceInfo.canRetrieveWindowContent }.getOrDefault(false) ->
+      "WINDOW_CONTENT_RETRIEVAL_UNAVAILABLE"
+     else -> null
+    }
+    if(readBlockReason != null) {
+     result.set(JSONObject().put("available",false).put("reason",readBlockReason))
      latch.countDown()
      return@post
     }
@@ -218,12 +274,33 @@ class FaarAccessibilityService:AccessibilityService() {
    }
   }
  }
- override fun onServiceConnected() { active=this }
+ private fun recordLifecycle(action:String,result:String,detail:String) {
+  try {
+   Thread({
+    try {
+     AuditLog.record(applicationContext,"Android 无障碍",action,result,detail)
+    } catch(_:Throwable) { /* Diagnostics must never terminate the accessibility service. */ }
+   },"FAAR-Accessibility-Audit").apply { isDaemon=true; start() }
+  } catch(_:Throwable) { /* Service lifecycle must remain independent from audit logging. */ }
+ }
+
+ override fun onServiceConnected() {
+  super.onServiceConnected()
+  active=this
+  recordLifecycle("服务已连接","CONNECTED","FAAR AccessibilityService 已完成系统绑定。")
+ }
  override fun onAccessibilityEvent(event:AccessibilityEvent?) {}
- override fun onInterrupt() {}
+ override fun onInterrupt() {
+  recordLifecycle("系统中断服务","INTERRUPTED","Android 调用了 AccessibilityService.onInterrupt。")
+ }
  override fun onUnbind(intent:android.content.Intent?):Boolean {
   if(active===this) active=null
+  recordLifecycle("服务解绑","DISCONNECTED","Android AccessibilityService.onUnbind。")
   return super.onUnbind(intent)
  }
- override fun onDestroy() { if(active===this) active=null; super.onDestroy() }
+ override fun onDestroy() {
+  if(active===this) active=null
+  recordLifecycle("服务销毁","DESTROYED","Android AccessibilityService.onDestroy。")
+  super.onDestroy()
+ }
 }

@@ -11,36 +11,31 @@ Requirements:
 From the repository root, run:
 
 ```sh
-./development/android/ci/run-local-validation.sh
+./experiments/android/ci/run-local-validation.sh
 ```
 
-The runner executes the Python bridge unit tests, Android JVM unit tests, Android instrumentation-test compilation, Android Lint, and debug APK assembly. JVM tests use Robolectric 4.18.1; this is the version already validated by the retained 0.0.12 ARM64 build, whereas the mainline's older 4.14.1 produced native-runtime initialization failures on the ARM64 runner.
+The runner executes the Python bridge unit tests, Android JVM unit tests, Android instrumentation-test compilation, Android Lint, and debug APK assembly. JVM tests use Robolectric 4.18.1. The first invocation may download the pinned Gradle 8.11.1 distribution and verifies its published SHA-256 before use.
 
 Expected APK:
 
-`development/android/app/build/outputs/apk/debug/app-debug.apk`
+`experiments/android/app/build/outputs/apk/debug/app-debug.apk`
 
-The first invocation may download the pinned Gradle 8.11.1 distribution and verifies its published SHA-256 before use.
+## Active CI
 
-## Build configuration
+The active CI project is [Android-AI-Access on Bitrise](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001). Workflow configuration, trigger settings, environment variables and build steps are maintained in that project. Do not infer active workflow behavior from historical container files in this repository.
 
-The Buildkite pipeline definition is stored at `config/.buildkite/pipeline.yml`; its Android build image is `config/.buildkite/Dockerfile.android`. The pipeline runs bridge tests, `:app:testDebugUnitTest`, `:app:assembleDebugAndroidTest` (instrumentation-test compilation), `:app:lintDebug`, and `:app:assembleDebug`. On the ARM64 hosted queue it targets `linux/arm64`. Google’s Linux SDK Build Tools package contains x86-64 native executables, so the Docker image replaces `aapt2`, `aidl`, `zipalign`, and `split-select` with pinned AOSP-derived ARM64 builds from `Commit451/android-arm-build-tools` release `platform-tools-36.0.0`; each downloaded binary is SHA-256 checked and its ELF header is required to report `AArch64`. The Gradle command passes `-Pandroid.aapt2FromMavenOverride=/opt/android-sdk/build-tools/36.0.0/aapt2` so AGP uses that verified native binary instead of its x86-64 Maven AAPT2.
+The retained 0.0.14 Bitrise run completed Android build, unit tests and Lint.
 
-Android library dependencies resolve through Google's Maven Central mirror before the canonical Maven Central endpoint. This keeps Maven Central as a fallback while avoiding transient HTTP 429 throttling on the hosted runner. Plugin resolution remains unchanged.
+**Current trigger gate:** the existing `run_tests` trigger still points to `freeze/0.0.14-2026-12-26`, not the 0.0.15 development branch. A previous manual Start build attempt redirected to a Pro trial. Do not activate the trial, provide card verification, save workflow changes, or trigger a build until a no-trial workflow and the correct branch selection are verified. Once cleared, inspect the exact run's step list, test reports and artifact list; run one build at a time and wait for its result before deciding whether another run is needed.
 
-The Docker image also runs `aapt2 version` during image construction; a wrong-architecture or checksum-mismatched tool fails before Gradle starts. The repository location of the pipeline file does not prove which path is configured in the Buildkite web interface. Confirm the pipeline's configured YAML path there before relying on automatic builds.
+## What CI does not prove
 
-## What local validation does not prove
-
-A successful run proves compilation, JVM tests, lint, and debug APK packaging in that environment. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior.
-
+A successful CI run proves only the steps actually executed in that run. It does not replace emulator or physical-device tests for BLE hardware, MediaProjection, accessibility behavior, background execution, or OEM-specific Android behavior. In particular, screen capture and AccessibilityService must be verified on a real device.
 
 ## APK archive workflow
 
-Every Buildkite run archives the generated Debug APK directly as a Buildkite artifact. No GitHub Release, version publication, release tag, or GitHub release token is required.
-
-When an APK exists, the EXIT handler creates and uploads the APK, `SHA256SUMS`, and `BUILD-INFO.txt` from that same build. Each upload is retried up to three times. A failed APK or metadata upload makes the step fail and is reported explicitly; test reports are uploaded separately and cannot turn a failed APK archive into a success. If the build fails after producing an APK, the EXIT handler still attempts to archive it, while the overall Buildkite result remains failed.
-
-After a build, verify all three artifacts under that exact Buildkite build's **Artifacts** tab. Recompute the APK SHA-256 after download and compare it with `SHA256SUMS`; confirm the source commit and branch in `BUILD-INFO.txt`. A green build alone is not proof that the APK artifact is present and complete.
-
-The Buildkite artifact is the build output archive, not a public app release. Version classification, canonical APK selection, and repository release indexes are maintained separately when explicitly required.
+- A Bitrise artifact is a run-scoped build output, not a public app release or a canonical software-version archive.
+- Verify the exact run's APK artifact is present and downloadable; do not infer artifact availability from a green status alone.
+- When a software version is accepted for backup, retain only that version's single APK and matching SHA-256 sidecar, together with its source snapshot and version record.
+- Do not create a public release, tag or additional archive entry merely because CI passed.
+- Keep CI, emulator, physical-device and user acceptance results separate in the version record.

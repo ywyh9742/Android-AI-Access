@@ -18,17 +18,49 @@ object BleSessionController {
     fun sessionGeneration(): Long = generation
 
     @Synchronized
-    fun beginConnection(name: String, address: String) {
+    fun beginConnection(name: String, address: String): Long {
         deviceName = name
         deviceAddress = address
         generation++
         servicesJson = "[]"
         observationsJson = "[]"
         connected = false
+        return generation
     }
 
+
+    /** Generation-checked callback update; stale GATT callbacks cannot revive a closed session. */
     @Synchronized
-    fun updateConnectionState(value: Boolean) { connected = value }
+    fun updateConnectionState(expectedGeneration: Long, value: Boolean): Boolean {
+        if (generation != expectedGeneration) return false
+        connected = value
+        return true
+    }
+
+    /** Generation-checked service publication for asynchronous Bluetooth callbacks. */
+    @Synchronized
+    fun setServices(expectedGeneration: Long, name: String, address: String, services: String): Boolean {
+        if (generation != expectedGeneration) return false
+        deviceName = name
+        deviceAddress = address
+        servicesJson = services
+        connected = true
+        return true
+    }
+
+    /** Append an observation only while it belongs to the active GATT generation. */
+    @Synchronized
+    fun appendObservation(expectedGeneration: Long, entry: JSONObject): Boolean {
+        if (generation != expectedGeneration || !connected) return false
+        val list = JSONArray(observationsJson)
+        list.put(entry)
+        val bounded = JSONArray()
+        for (index in maxOf(0, list.length() - 80) until list.length()) {
+            bounded.put(list.getJSONObject(index))
+        }
+        observationsJson = bounded.toString()
+        return true
+    }
 
     /** Invalidates callbacks from a closed Activity while retaining the last user-collected snapshot. */
     @Synchronized
@@ -46,14 +78,6 @@ object BleSessionController {
         observationsJson = "[]"
         connected = false
         generation++
-    }
-
-    @Synchronized
-    fun setServices(name: String, address: String, services: String) {
-        deviceName = name
-        deviceAddress = address
-        servicesJson = services
-        connected = true
     }
 
     // Keep the raw Bluetooth address local; only user-collected protocol data

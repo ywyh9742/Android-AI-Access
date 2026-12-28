@@ -1,6 +1,6 @@
 # Android 工程结构说明
 
-> 本文按当前 Git tree 中实际存在的文件归类。它描述工程内部结构，不改变 Gradle 源集、包名或构建行为。
+> 本文按当前活动工程中实际存在的文件归类。它描述工程内部结构，不改变 Gradle 源集、包名或构建行为。
 
 ## 工程根目录
 
@@ -28,26 +28,26 @@
 | `app/src/test/` | JVM 单元测试 | 不需要 Android 设备的策略、协议、分析器和纯逻辑测试 |
 | `app/src/androidTest/` | Android instrumentation tests | 需要 Android 测试运行环境的 UI、服务生命周期、存储和平台集成测试 |
 
-测试源集必须留在 App 模块内，不能归入仓库级 `tools/`。
+测试源集必须留在 App 模块内，不能归入仓库级 `experiments/development-and-testing/`。
 
 ## 工程内 CI 辅助脚本
 
 - `ci/run-local-validation.sh`：从仓库根目录运行 Python 分析工具测试、Android JVM 测试、Lint 和 Debug APK 构建。
 - `ci/run-emulator-smoke.sh`：模拟器 Smoke Test 入口。
 
-这些脚本直接服务于本 Android 工程，留在 `development/android/ci/`。仓库级 Buildkite pipeline 和 CI Dockerfile 则位于 `config/.buildkite/`。
+这些脚本直接服务于本 Android 工程，留在 `experiments/android/ci/`。当前仓库级 CI 工作流由 [Bitrise 项目](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001) 管理；`config/` 中保留的历史构建容器资料不代表当前工作流。
 
 ## 独立工具边界
 
-以下内容不属于 Gradle App 工程，已从工程或实验目录独立归类：
+以下内容不属于 Gradle App 工程，已从活动工程或实验目录独立归类：
 
-- `tools/android-analysis/androguard-mcp-bridge/`：Python MCP APK/DEX 静态分析工具及其测试。
-- `tools/client-integrations/faar-local-client.mjs`：Node.js 外部客户端，连接 Android App 的 loopback 视频、帧和命令接口。
+- `experiments/development-and-testing/androguard-mcp-bridge/`：Python MCP APK/DEX 静态分析工具及其测试。
+- `experiments/android/adapters/faar-local-client.mjs`：Node.js 外部客户端，连接 Android App 的 loopback 视频、帧和命令接口。
 
 ## 分类原则
 
 1. Kotlin 源码、Android 资源、Manifest、Gradle、应用测试和工程内 CI 脚本共同组成完整 Android 开发工程。
 2. 工程内配置文件仍属于工程，不因文件内容是配置就整体移入 `config/`。
-3. 可独立运行、独立依赖管理的外部工具放在仓库级 `tools/`。
+3. 可独立运行、独立依赖管理的外部工具放在仓库级 `experiments/development-and-testing/`。
 4. 研究文档放在 `experiments/`；工程审计与修复记录放在 `fixes/`；重要二进制产物及完整性证据放在 `insurance/`。
 5. 不为目录整洁改变运行代码的包路径、Gradle source set 或运行行为。

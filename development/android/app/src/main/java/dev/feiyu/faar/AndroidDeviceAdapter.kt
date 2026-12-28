@@ -37,7 +37,9 @@ class AndroidDeviceAdapter(private val context: Context) : NativeCapabilityAdapt
     }
 
     override fun invoke(invocation: CapabilityInvocation): CapabilityInvocationResult = when (invocation.capabilityId) {
-        DEVICE_STATE -> {
+        DEVICE_STATE -> synchronized(PairedAutomationPolicy) {
+            // Serialize the complete read with the master-switch transition. Once
+            // disabling returns, no device snapshot can still be in flight.
             val enabled = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
                 .getBoolean("runtime_master_enabled", false)
             if (!enabled) {

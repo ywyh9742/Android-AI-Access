@@ -12,9 +12,13 @@ android {
         applicationId = "dev.feiyu.faar"
         minSdk = 29
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.0.14"
+        versionCode = 11
+        versionName = "0.0.16"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     compileOptions {

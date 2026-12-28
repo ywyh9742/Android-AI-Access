@@ -23,17 +23,24 @@ class BridgeServer private constructor(private val context: Context) {
 
         @Synchronized
         fun start(context: Context) {
+            val app = context.applicationContext
+            val masterEnabled = app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                .getBoolean("runtime_master_enabled", false)
+            if (!masterEnabled) {
+                stop()
+                return
+            }
             if (instance?.running?.get() == true) return
-            val server = BridgeServer(context.applicationContext)
+            val server = BridgeServer(app)
             try {
                 // Validate the encrypted pairing credential before opening a
                 // listener that would otherwise accept clients but reject every request.
-                PairingStore.token(context.applicationContext)
+                PairingStore.token(app)
                 if (server.voiceAllowed()) {
-                    try { VoiceOutputEngine.initialize(context.applicationContext) }
+                    try { VoiceOutputEngine.initialize(app) }
                     catch (error: Exception) {
                         // Optional TTS must never prevent the command/video bridge from starting.
-                        AuditLog.record(context, "语音引擎", "初始化失败", error.javaClass.simpleName)
+                        AuditLog.record(app, "语音引擎", "初始化失败", error.javaClass.simpleName)
                     }
                 }
                 server.startInternal()
@@ -182,6 +189,9 @@ class BridgeServer private constructor(private val context: Context) {
     }
 
     private fun process(request: JSONObject): JSONObject {
+        if (!masterEnabled()) {
+            return JSONObject().put("ok", false).put("error", "runtime_master_disabled")
+        }
         val supplied = request.optString("token")
         val expected = PairingStore.token(context)
         if (!MessageDigest.isEqual(supplied.toByteArray(), expected.toByteArray())) {
@@ -193,7 +203,15 @@ class BridgeServer private constructor(private val context: Context) {
                 .put("video", ProjectionService.isRunning)
                 .put("frameSnapshot", ProjectionService.frameSnapshotAvailable)
                 .put("commandBridge", isRunning())
-                .put("accessibility", FaarAccessibilityService.active != null)
+                .put("accessibility", FaarAccessibilityService.isConnected())
+                .put("accessibilityEnabledInSettings", FaarAccessibilityService.isEnabledInSystemSettings(context))
+                .put("accessibilityConnected", FaarAccessibilityService.isConnected())
+                .put("projectionLastStopReason", (ProjectionService.lastStopReason
+                    ?: context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                        .getString("projection_last_stop_reason", null)).orEmpty())
+                .put("projectionLastError", (ProjectionService.lastStartupError
+                    ?: context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                        .getString("projection_last_error", null)).orEmpty())
                 .put("automationAllowed", automationAllowed())
                 .put("automationConsentEnabled", automationConsentEnabled())
                 .put("automationBlockReason", automationBlockReason().orEmpty())
@@ -312,7 +330,8 @@ class BridgeServer private constructor(private val context: Context) {
             runtimeMasterEnabled = masterEnabled(),
             highPrivilegeEnabled = highPrivilegeEnabled(),
             consentEnabled = prefs.getBoolean("allow_paired_automation", false),
-            accessibilityServiceEnabled = FaarAccessibilityService.active != null
+            accessibilityServiceEnabled = FaarAccessibilityService.isConnected(),
+            accessibilityGesturesAvailable = FaarAccessibilityService.canPerformGestures()
         )
     }
 
@@ -322,6 +341,7 @@ class BridgeServer private constructor(private val context: Context) {
         "runtime_master_disabled" -> "Enable the FAAR runtime master switch first."
         "high_privilege_mode_required" -> "Unlock FAAR high-privilege mode first."
         "accessibility_not_enabled" -> "Enable FAAR AccessibilityService in Android Settings first."
+        "accessibility_gestures_unavailable" -> "The active AccessibilityService does not expose gesture dispatch."
         else -> "Enable paired-client touch authorization in FAAR settings first."
     }
 
