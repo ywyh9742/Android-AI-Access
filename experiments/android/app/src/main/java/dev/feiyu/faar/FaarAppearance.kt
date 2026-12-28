@@ -29,7 +29,8 @@ data class FaarInteractionSpec(
     val pressedTranslationYDp: Float,
     val pressedTranslationZDp: Float,
     val pressedAlpha: Float,
-    val durationMs: Long
+    val durationMs: Long,
+    val motionCurve: String
 )
 
 object FaarAppearance {
@@ -369,18 +370,37 @@ object FaarAppearance {
      * clay compression and OLED edge-light.
      */
     fun interactionSpec(style: FaarStyle): FaarInteractionSpec = when (style.family) {
-        "instrument" -> FaarInteractionSpec(22, 10, 0.996f, 0.996f, 0f, 0f, 1.5f, 1f, 95L)
-        "paper" -> FaarInteractionSpec(18, 4, 1.0f, 0.994f, 0f, 1.4f, 0f, 0.94f, 180L)
-        "terminal" -> FaarInteractionSpec(76, 2, 1.012f, 0.99f, 1f, 0f, 2.5f, 0.88f, 55L)
-        "glass" -> FaarInteractionSpec(48, 22, 1.018f, 1.018f, 0f, -1f, 4f, 1f, 190L)
-        "nature" -> FaarInteractionSpec(30, 18, 0.995f, 0.985f, 0f, -1.2f, 1f, 0.98f, 230L)
-        "retro" -> FaarInteractionSpec(92, 2, 1.0f, 1.0f, 1.5f, 2f, -2f, 1f, 48L)
-        "clay" -> FaarInteractionSpec(34, 26, 1.018f, 0.962f, 0f, 1f, -1f, 1f, 145L)
-        "oled" -> FaarInteractionSpec(54, 6, 1.004f, 1.004f, 0f, 0f, 1f, 0.96f, 115L)
-        else -> FaarInteractionSpec(28, radiusDpFallback(style), 0.995f, 0.995f, 0f, 0f, 1f, 1f, 100L)
+        "instrument" -> FaarInteractionSpec(22, 10, 0.996f, 0.996f, 0f, 0f, 1.5f, 1f, 95L, "precision")
+        "paper" -> FaarInteractionSpec(18, 4, 1.0f, 0.994f, 0f, 1.4f, 0f, 0.94f, 180L, "ink")
+        "terminal" -> FaarInteractionSpec(76, 2, 1.012f, 0.99f, 1f, 0f, 2.5f, 0.88f, 55L, "pulse")
+        "glass" -> FaarInteractionSpec(48, 22, 1.018f, 1.018f, 0f, -1f, 4f, 1f, 190L, "spring")
+        "nature" -> FaarInteractionSpec(30, 18, 0.995f, 0.985f, 0f, -1.2f, 1f, 0.98f, 230L, "organic")
+        "retro" -> FaarInteractionSpec(92, 2, 1.0f, 1.0f, 1.5f, 2f, -2f, 1f, 48L, "snap")
+        "clay" -> FaarInteractionSpec(34, 26, 1.018f, 0.962f, 0f, 1f, -1f, 1f, 145L, "compression")
+        "oled" -> FaarInteractionSpec(54, 6, 1.004f, 1.004f, 0f, 0f, 1f, 0.96f, 115L, "edge")
+        else -> FaarInteractionSpec(28, radiusDpFallback(style), 0.995f, 0.995f, 0f, 0f, 1f, 1f, 100L, "precision")
     }
 
     private fun radiusDpFallback(style: FaarStyle): Int = style.radiusDp
+
+    /** Each theme owns a distinct motion curve for both press-in and release. */
+    private fun interactionInterpolator(
+        curve: String,
+        returning: Boolean
+    ): android.view.animation.Interpolator = when (curve) {
+        "ink" -> android.view.animation.DecelerateInterpolator(if (returning) 1.5f else 2.0f)
+        "pulse" -> if (returning) android.view.animation.DecelerateInterpolator(1.0f)
+            else android.view.animation.LinearInterpolator()
+        "spring" -> if (returning) android.view.animation.OvershootInterpolator(1.35f)
+            else android.view.animation.DecelerateInterpolator(1.1f)
+        "organic" -> android.view.animation.AccelerateDecelerateInterpolator()
+        "snap" -> if (returning) android.view.animation.DecelerateInterpolator(1.0f)
+            else android.view.animation.AccelerateInterpolator(2.4f)
+        "compression" -> if (returning) android.view.animation.OvershootInterpolator(0.75f)
+            else android.view.animation.DecelerateInterpolator(2.2f)
+        "edge" -> android.view.animation.DecelerateInterpolator(if (returning) 1.8f else 1.25f)
+        else -> android.view.animation.DecelerateInterpolator(1.5f)
+    }
 
     /** Apply theme-specific press motion and a shape-matched foreground ripple. */
     fun applyInteractiveFeedback(
@@ -412,6 +432,7 @@ object FaarAppearance {
                 val baseTranslationY = view.translationY
                 val baseTranslationZ = view.translationZ
                 val baseAlpha = view.alpha
+                val baseRotation = view.rotation
                 val pressed = AnimatorSet().apply {
                     playTogether(
                         ObjectAnimator.ofFloat(view, View.SCALE_X, baseScaleX * spec.pressedScaleX),
@@ -422,7 +443,7 @@ object FaarAppearance {
                         ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ + spec.pressedTranslationZDp * density)
                     )
                     duration = spec.durationMs
-                    interpolator = android.view.animation.DecelerateInterpolator()
+                    interpolator = interactionInterpolator(spec.motionCurve, returning = false)
                 }
                 val released = AnimatorSet().apply {
                     playTogether(
@@ -431,10 +452,11 @@ object FaarAppearance {
                         ObjectAnimator.ofFloat(view, View.TRANSLATION_X, baseTranslationX),
                         ObjectAnimator.ofFloat(view, View.TRANSLATION_Y, baseTranslationY),
                         ObjectAnimator.ofFloat(view, View.ALPHA, baseAlpha),
-                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ)
+                        ObjectAnimator.ofFloat(view, View.TRANSLATION_Z, baseTranslationZ),
+                        ObjectAnimator.ofFloat(view, View.ROTATION, baseRotation)
                     )
                     duration = (spec.durationMs * 1.35f).toLong()
-                    interpolator = android.view.animation.DecelerateInterpolator()
+                    interpolator = interactionInterpolator(spec.motionCurve, returning = true)
                 }
                 view.stateListAnimator = StateListAnimator().apply {
                     addState(intArrayOf(android.R.attr.state_pressed), pressed)

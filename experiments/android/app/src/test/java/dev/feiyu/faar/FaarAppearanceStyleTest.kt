@@ -440,6 +440,10 @@ class FaarAppearanceStyleTest {
         assertTrue(specs.all { it.pressedScaleY in 0.95f..1.03f })
         assertTrue(specs.all { it.pressedAlpha in 0.85f..1f })
         assertTrue(specs.all { it.durationMs in 40L..250L })
+        assertEquals(
+            setOf("precision", "ink", "pulse", "spring", "organic", "snap", "compression", "edge"),
+            specs.map { it.motionCurve }.toSet()
+        )
     }
 
     @Test fun eachThemeInstallsItsOwnMotionAndShapeBoundRipple() {
