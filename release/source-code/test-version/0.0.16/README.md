@@ -9,7 +9,7 @@
 - 文件数：118
 - 工程路径：development/android/
 - APK：尚未构建
-- 来源提交：将在源码快照提交完成后补录
+- 来源提交：8cbf60543e58b2fefbba6f234b343bbfe35599eb
 
 ## 本版修改范围
 
