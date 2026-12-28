@@ -24,7 +24,14 @@ object ScreenTextRecognition {
             return unavailable("SCREEN_CAPTURE_STOPPED", "The screen capture session is no longer active.")
         }
         val snapshot = ProjectionService.latestFrameSnapshot()
-            ?: return unavailable("SCREEN_FRAME_NOT_READY", "No fresh decoded screen frame is available.")
+            ?: return unavailable(
+                "SCREEN_FRAME_NOT_READY",
+                "No fresh decoded screen frame is available. Wait for the live screen preview to show a current frame, then retry."
+            )
+        val frameAgeMs = System.currentTimeMillis() - snapshot.timestampMs
+        if (frameAgeMs !in 0L..5_000L) {
+            return unavailable("SCREEN_FRAME_STALE", "The decoded screen frame is older than five seconds. Wait for a new frame and retry.")
+        }
         if (!ProjectionService.isRunning) {
             return unavailable("SCREEN_CAPTURE_STOPPED", "The screen capture session stopped before OCR began.")
         }
@@ -62,6 +69,12 @@ object ScreenTextRecognition {
             val fullText = visibleBlocks.map { it.text.trim() }
                 .filter { it.isNotEmpty() }
                 .joinToString("\n")
+            if (fullText.isBlank()) {
+                return unavailable(
+                    "SCREEN_OCR_NO_TEXT",
+                    "A fresh frame was processed, but no readable text was detected. Check screen visibility, language, and frame orientation."
+                )
+            }
             return JSONObject()
                 .put("available", true)
                 .put("text", fullText.take(MAX_TEXT_CHARS))
