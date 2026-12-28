@@ -64,3 +64,20 @@
 - 一轮执行单元测试、Lint、APK 构建、Shell/Python 诊断脚本语法检查、Android 16 模拟器 OCR 与控制中心 UI 检查。
 - 模拟器需确认 OCR 结果可见、两个原生分类正确、关闭总开关时页面空白、聊天与多 AI 协作不进入大厅、权限目录无重复屏幕会话入口、AI 授权开关与全屏开关均可见且可操作。
 - MediaCodec 恢复逻辑已实现有界重试与同一 VirtualDisplay Surface 替换，但无法靠普通成功路径证明故障恢复；需要把“恢复分支已实现”和“故障注入验收”分开记录。
+
+### 2026-12-28 · Run 25 模拟器验收结果
+- Run 25：`52246481332`，链接：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52246481332
+- Shell 与内嵌 Python 语法预检通过；单元测试、Lint、APK 构建全部通过。Lint 为 0 errors、150 warnings（包含弃用与样式提示，未阻断构建；后续按优先级清理）。
+- Android 16 模拟器屏幕授权、前台 ProjectionService、MediaProjection 会话、OCR 引擎与结果 UI 全部通过；`ocr-result.txt` 显示 `available=true`、`blockCount=17`，crash buffer 为空。
+- 控制中心 UI 自动化未通过，workflow 以 exit 26 结束：原生两分类检查采用了不稳的 text/content-desc 计数；开关检查要求所有开关同时可见且固定像素尺寸；总开关点击未优先命中 Switch 节点。当前不能据此宣称控制中心 UI 验收通过，也不能直接认定为应用逻辑缺陷。
+- Run 25 Artifact：`18030082333`，包含 APK、OCR 记录、控制中心检查结果、服务与崩溃日志：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52246481332/artifacts/18030082333
+- 已重写 UI 自动化：Switch 节点优先点击、按滚动可达性检查四个 AI 授权开关、唯一标题集合验证原生两分类、记录安全的开关边界指标；AI 授权开关补上唯一 contentDescription 与 labelFor，提升 TalkBack 和自动化识别可靠性。
+- 下一轮增加 OCR 后及 MainActivity 退到后台后的前台服务存活检查，并验证总开关关闭后 MediaProjection/ProjectionService 停止。
+
+### 2026-12-28 · 原生总开关隐藏路径补齐
+- 全量扫描 52 个 Kotlin 主源码文件后，发现 AI 请求上下文 `AiRuntimeContext.build()` 仍会在每次 AI 请求时无条件初始化并刷新原生能力目录；配对命令桥的启动入口也缺少自身总开关保护。
+- 已补上 AI 上下文门禁：总开关关闭时直接返回空能力目录和 `DISABLED_BY_MASTER_SWITCH`，不初始化、不刷新。
+- 已补上配对命令桥启动与请求级门禁：总开关关闭时停止/不启动桥服务，并拒绝所有请求。
+- 新增测试覆盖 AI 上下文不触发原生能力发现、配对命令桥不能在总开关关闭时启动。
+- 新增独立 Activity 烟测：AI 聊天页保留模型、思考强度和发送控件；多 AI 协作页独立加载，不进入大厅。
+- MediaCodec 恢复流程补充停止竞态保护；重置解码器时清除旧帧与旧错误状态，避免恢复后继续展示过期错误。

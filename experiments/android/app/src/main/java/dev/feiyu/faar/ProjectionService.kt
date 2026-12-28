@@ -370,6 +370,7 @@ class ProjectionService:Service() {
   * permits only one createVirtualDisplay() call for each consent session.
   */
  private fun recoverCodecFailure(stage:String,error:Exception):Boolean {
+  if(!running.get() || projectionStopRequested.get()) return false
   val codecError=error as? MediaCodec.CodecException ?: return false
   if(codecError.isTransient) {
    if(encoderTransientRetries>=3) return false
@@ -407,6 +408,7 @@ class ProjectionService:Service() {
    try { oldSurface?.release() } catch(_:Exception) {}
    frameBridge?.resetDecoderForEncoderRestart()
    frameSnapshotAvailable=false
+   frameSnapshotError=null
    codecConfigPackets=emptyList()
    val stalePeer=videoPeer
    videoPeer=null

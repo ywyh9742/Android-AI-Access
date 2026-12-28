@@ -21,6 +21,14 @@ object AiRuntimeContext {
                 .put("bluetoothSamples", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
                 .put("screenContent", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
                 .put("filesNotificationsClipboard", "NOT_INCLUDED"))
+        val runtimeEnabled = app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+            .getBoolean("runtime_master_enabled", false)
+        if (!runtimeEnabled) {
+            packet.put("nativeRuntime", "DISABLED_BY_MASTER_SWITCH")
+                .put("capabilities", JSONArray())
+            return packet.toString()
+        }
+        packet.put("nativeRuntime", "ENABLED")
         try {
             val bus = NativeCapabilityRuntime.initialize(app)
             val states = bus.refresh()

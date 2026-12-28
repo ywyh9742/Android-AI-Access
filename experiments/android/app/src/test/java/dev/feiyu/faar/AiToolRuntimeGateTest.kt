@@ -55,4 +55,29 @@ class AiToolRuntimeGateTest {
         assertEquals("RUNTIME_MASTER_DISABLED", result.getString("errorCode"))
         assertFalse("no device read or confirmation should start with the master switch off", confirmationRequested)
     }
+    @Test
+    fun aiRuntimeContextDoesNotDiscoverNativeCapabilitiesWhenMasterIsOff() {
+        val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()
+            .putBoolean("runtime_master_enabled", false).commit()
+
+        val packet = JSONObject(AiRuntimeContext.build(context))
+
+        assertEquals("DISABLED_BY_MASTER_SWITCH", packet.getString("nativeRuntime"))
+        assertEquals(0, packet.getJSONArray("capabilities").length())
+    }
+
+    @Test
+    fun pairedCommandBridgeCannotStartWhenMasterIsOff() {
+        val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()
+            .putBoolean("runtime_master_enabled", false).commit()
+        BridgeServer.stop()
+
+        BridgeServer.start(context)
+
+        assertFalse(BridgeServer.isRunning())
+        BridgeServer.stop()
+    }
+
 }

@@ -309,6 +309,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         decoderReady = false
         latestFrame = null
         lastEncodedAtMs = 0L
+        lastError = null
         try { previous?.stop() } catch (_: Exception) { }
         try { previous?.release() } catch (_: Exception) { }
     }

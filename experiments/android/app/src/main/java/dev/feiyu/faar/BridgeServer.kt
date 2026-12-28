@@ -23,17 +23,24 @@ class BridgeServer private constructor(private val context: Context) {
 
         @Synchronized
         fun start(context: Context) {
+            val app = context.applicationContext
+            val masterEnabled = app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+                .getBoolean("runtime_master_enabled", false)
+            if (!masterEnabled) {
+                stop()
+                return
+            }
             if (instance?.running?.get() == true) return
-            val server = BridgeServer(context.applicationContext)
+            val server = BridgeServer(app)
             try {
                 // Validate the encrypted pairing credential before opening a
                 // listener that would otherwise accept clients but reject every request.
-                PairingStore.token(context.applicationContext)
+                PairingStore.token(app)
                 if (server.voiceAllowed()) {
-                    try { VoiceOutputEngine.initialize(context.applicationContext) }
+                    try { VoiceOutputEngine.initialize(app) }
                     catch (error: Exception) {
                         // Optional TTS must never prevent the command/video bridge from starting.
-                        AuditLog.record(context, "语音引擎", "初始化失败", error.javaClass.simpleName)
+                        AuditLog.record(app, "语音引擎", "初始化失败", error.javaClass.simpleName)
                     }
                 }
                 server.startInternal()
@@ -182,6 +189,9 @@ class BridgeServer private constructor(private val context: Context) {
     }
 
     private fun process(request: JSONObject): JSONObject {
+        if (!masterEnabled()) {
+            return JSONObject().put("ok", false).put("error", "runtime_master_disabled")
+        }
         val supplied = request.optString("token")
         val expected = PairingStore.token(context)
         if (!MessageDigest.isEqual(supplied.toByteArray(), expected.toByteArray())) {

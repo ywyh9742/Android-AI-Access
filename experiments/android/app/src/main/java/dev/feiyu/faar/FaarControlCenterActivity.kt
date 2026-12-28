@@ -793,10 +793,9 @@ override fun onBackPressed() {
         val immersiveSwitch = Switch(this).apply {
             minimumWidth = dp(64)
             minimumHeight = dp(48)
-            contentDescription = "沉浸式全屏"
+            contentDescription = "沉浸式全屏开关"
             styleSwitchControl(this)
             isChecked = immersive
-            contentDescription = "沉浸式全屏"
             setOnCheckedChangeListener { _, checked ->
                 prefs.edit().putBoolean("immersive_console", checked).apply()
                 applyImmersiveMode()
@@ -1095,9 +1094,14 @@ override fun onBackPressed() {
             setPadding(dp(14), dp(12), dp(14), dp(10))
             background = rounded(surface, 15)
         }
-        row.addView(label(title, 13f, white, true))
+        val titleLabel = label(title, 13f, white, true).apply {
+            id = View.generateViewId()
+        }
+        row.addView(titleLabel)
         row.addView(label(detail, 11f, muted))
         val toggle = Switch(this).apply {
+            contentDescription = "$title 开关"
+            labelFor = titleLabel.id
             text = if (allowed) "已允许" else "未允许"
             textSize = 14f
             minimumHeight = dp(48)

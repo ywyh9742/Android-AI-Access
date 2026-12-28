@@ -88,8 +88,10 @@ class ControlCenterNavigationUiTest {
         val permissions = launch("ai_permissions")
         val permissionSwitches = switches(permissions.findViewById(android.R.id.content))
         assertEquals(4, permissionSwitches.size)
+        assertEquals(4, permissionSwitches.map { it.contentDescription.toString() }.toSet().size)
         assertTrue(permissionSwitches.all {
             it.visibility == View.VISIBLE && it.isEnabled && it.isClickable && it.isFocusable &&
+                it.contentDescription.toString().endsWith("开关") &&
                 it.minimumWidth >= dp(88) && it.minimumHeight >= dp(52)
         })
         permissions.finish()
@@ -98,6 +100,7 @@ class ControlCenterNavigationUiTest {
         val fullscreenSwitches = switches(settings.findViewById(android.R.id.content))
         assertEquals(1, fullscreenSwitches.size)
         assertTrue(fullscreenSwitches.single().visibility == View.VISIBLE)
+        assertEquals("沉浸式全屏开关", fullscreenSwitches.single().contentDescription.toString())
         assertTrue(fullscreenSwitches.single().isClickable && fullscreenSwitches.single().isFocusable)
         assertTrue(fullscreenSwitches.single().minimumWidth >= dp(88))
         settings.finish()
@@ -115,4 +118,22 @@ class ControlCenterNavigationUiTest {
         assertFalse(containsText(permissionRoot, "屏幕采集单次授权"))
         permissions.finish()
     }
+    @Test
+    fun standaloneAiChatKeepsModelAndThinkingControlsOutsideTheHall() {
+        val activity = Robolectric.buildActivity(AiChatActivity::class.java).setup().get()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "当前模型"))
+        assertTrue(containsText(root, "思考强度"))
+        assertTrue(containsText(root, "↑"))
+        activity.finish()
+    }
+
+    @Test
+    fun multiAiCollaborationLoadsAsASeparateWorkspace() {
+        val activity = Robolectric.buildActivity(CollaborationActivity::class.java).setup().get()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "模型交叉验证"))
+        activity.finish()
+    }
+
 }

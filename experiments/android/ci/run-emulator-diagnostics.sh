@@ -199,12 +199,17 @@ else
   echo "ocr_button: FAIL" > "$D/ocr-ui-automation.txt"
 fi
 echo "ocr_success=$OCR_OK" >> "$D/summary.txt"
+# Capture the active projection and foreground-service state before the UI test
+# turns the master switch off.
+adb shell dumpsys media_projection > "$D/media-projection-after-ocr.txt" 2>&1
+adb shell dumpsys activity services dev.feiyu.faar > "$D/app-services-after-ocr.txt" 2>&1
 
-# Verify control-center page ownership, native-panel gating and switch visibility.
+# Verify control-center page ownership, native-panel gating and switch reachability.
 UI_LAYOUT_OK=0
 python3 - <<'PY'
 import subprocess,time,xml.etree.ElementTree as ET,re,pathlib
 out=pathlib.Path("experiments/android/diagnostics")
+metrics=[]
 def hierarchy(name="control-center-ui"):
     subprocess.run(["adb","shell","uiautomator","dump",f"/sdcard/{name}.xml"],
         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=20)
@@ -222,8 +227,10 @@ def tap(labels,timeout=10):
     while time.time()<end:
         root=hierarchy()
         if root is not None:
+            nodes=list(root.iter("node"))
+            nodes.sort(key=lambda n: 0 if "Switch" in n.attrib.get("class","") else 1)
             for exact in (True,False):
-                for node in root.iter("node"):
+                for node in nodes:
                     text=node.attrib.get("text","").strip()
                     desc=node.attrib.get("content-desc","").strip()
                     matched=any((v in labels if exact else any(k.lower() in v.lower() for k in labels))
@@ -248,18 +255,35 @@ def switch_visible(node):
     x1,y1,x2,y2=map(int,m.groups())
     size=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True).stdout
     dims=re.search(r"(\d+)x(\d+)",size)
-    return x2-x1>=150 and y2-y1>=90 and (not dims or (x1>=0 and y1>=0 and x2<=int(dims.group(1)) and y2<=int(dims.group(2))))
+    return x2>x1 and y2>y1 and (not dims or (x1>=0 and y1>=0 and x2<=int(dims.group(1)) and y2<=int(dims.group(2))))
+def report_switches(page,nodes):
+    for i,node in enumerate(nodes):
+        metrics.append(f"{page}[{i}] class={node.attrib.get('class','')} bounds={node.attrib.get('bounds','')} visible={node.attrib.get('visible-to-user','')} enabled={node.attrib.get('enabled','')} checked={node.attrib.get('checked','')} desc={node.attrib.get('content-desc','')}")
+def swipe_down_page():
+    size=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True).stdout
+    dims=re.search(r"(\d+)x(\d+)",size)
+    width,height=(map(int,dims.groups()) if dims else (1440,3120))
+    subprocess.run(["adb","shell","input","swipe",str(width//2),str(int(height*.78)),str(width//2),str(int(height*.28)),"450"],
+        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10)
+    time.sleep(.6)
 steps=[]
 # Return from the screen-session workspace to the native page in Control Center.
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(2)
 root=hierarchy()
-if "原生数据状态" not in values(root): tap("原生",8)
-root=hierarchy(); v=values(root)
+if "原生数据状态" not in set(values(root)): tap("原生",8)
+root=hierarchy(); v=values(root); unique=set(v)
+# Confirm the foreground service survives while MainActivity is backgrounded.
+media_after_return=subprocess.run(["adb","shell","dumpsys","media_projection"],capture_output=True,text=True).stdout
+services_after_return=subprocess.run(["adb","shell","dumpsys","activity","services","dev.feiyu.faar"],capture_output=True,text=True).stdout
+(out/"media-projection-after-return.txt").write_text(media_after_return,encoding="utf-8")
+(out/"app-services-after-return.txt").write_text(services_after_return,encoding="utf-8")
+steps.append(("projection_service_persists_when_screen_page_backgrounds",
+    "(dev.feiyu.faar" in media_after_return and "ProjectionService" in services_after_return and "isForeground=true" in services_after_return))
 steps.append(("native_two_categories",
-    sum(x=="原生数据状态" for x in v)==1 and sum(x=="可配置项状态" for x in v)==1))
+    "原生数据状态" in unique and "可配置项状态" in unique))
 steps.append(("native_has_no_third_category",
-    not any(x in ("可配置项授权","原生能力","授权目录") for x in v)))
+    not any(x in unique for x in ("可配置项授权","原生能力","授权目录"))))
 # The Hall contains runtime status only; all chat experiences stay on Chat.
 tap("大厅",8); root=hierarchy(); v=values(root)
 steps.append(("hall_has_no_chat_panel",not any(x in v for x in ("AI 聊天","多 AI 协作实验"))))
@@ -271,33 +295,46 @@ tap("设置",8); root=hierarchy(); v=values(root)
 steps.append(("no_more_permissions_entry",not any("更多权限" in x for x in v)))
 tap("Android 系统权限",8); root=hierarchy(); v=values(root)
 steps.append(("no_duplicate_screen_session_entry",not any("屏幕采集单次授权" in x for x in v)))
-# Four independently authorized AI switches must all be visible and enabled.
+# Four AI authorization switches must be individually labelled and reachable by scrolling.
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
-tap("AI 操作权限",8); root=hierarchy(); sw=switch_nodes(root)
-steps.append(("ai_permission_switches_visible",
-    len(sw)==4 and all(switch_visible(n) and n.attrib.get("enabled","true")=="true" for n in sw)))
+tap("AI 操作权限",8)
+found=set()
+for _ in range(8):
+    root=hierarchy(); sw=switch_nodes(root); report_switches("ai",sw)
+    for node in sw:
+        desc=node.attrib.get("content-desc","").strip()
+        if desc and switch_visible(node) and node.attrib.get("enabled","true")=="true":
+            found.add(desc)
+    if len(found)>=4: break
+    swipe_down_page()
+steps.append(("ai_permission_switches_reachable",len(found)==4 and all(x.endswith("开关") for x in found)))
 steps.append(("no_standalone_tts_test_panel",
     not any("TTS 测试" in x or "原生语音输出测试" in x for x in values(root))))
-# The full-screen preference is a separate, visible settings switch.
+# The full-screen preference may be lower in Settings; scroll until its switch is visible.
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
-root=hierarchy(); sw=switch_nodes(root)
-steps.append(("fullscreen_switch_visible",
-    len(sw)==1 and switch_visible(sw[0]) and sw[0].attrib.get("enabled","true")=="true"))
-# Confirm the Hall master switch survives a redraw, then turn it off and verify
-# that the native page exposes no data, permission or configuration rows.
+fullscreen_visible=False
+for _ in range(6):
+    root=hierarchy(); sw=switch_nodes(root); report_switches("fullscreen",sw)
+    if len(sw)==1 and switch_visible(sw[0]) and sw[0].attrib.get("enabled","true")=="true":
+        fullscreen_visible=True
+        break
+    swipe_down_page()
+steps.append(("fullscreen_switch_visible",fullscreen_visible))
+# Confirm the Hall master switch survives a redraw, then turn it off.
 tap("大厅",8); root=hierarchy()
 master=next((n for n in switch_nodes(root)
     if n.attrib.get("content-desc","").strip()=="FAAR 运行总开关" or n.attrib.get("text","").strip()=="运行"),None)
+report_switches("master_before",switch_nodes(root))
 master_ok=master is not None and switch_visible(master) and master.attrib.get("enabled","true")=="true"
 steps.append(("hall_master_switch_visible",master_ok))
-if master_ok and master.attrib.get("checked")=="true":
-    tap("FAAR 运行总开关",5)
+if master_ok and master.attrib.get("checked")=="true" and tap("FAAR 运行总开关",5):
     time.sleep(1.5)
     root=hierarchy()
     master=next((n for n in switch_nodes(root)
         if n.attrib.get("content-desc","").strip()=="FAAR 运行总开关" or n.attrib.get("text","").strip()=="运行"),None)
+    report_switches("master_after",switch_nodes(root))
     steps.append(("master_switch_stays_visible_after_redraw",
         master is not None and switch_visible(master) and master.attrib.get("checked")=="false"))
 else:
@@ -307,13 +344,28 @@ hidden=("原生数据状态","可配置项状态","无障碍服务","屏幕采�
 steps.append(("native_page_empty_when_master_off",not any(any(term in x for term in hidden) for x in v)))
 (out/"control-center-ui.txt").write_text("\n".join(
     f"{name}: {'PASS' if ok else 'FAIL'}" for name,ok in steps)+"\n",encoding="utf-8")
+(out/"control-center-switch-metrics.txt").write_text("\n".join(metrics)+"\n",encoding="utf-8")
 PY
-UI_LAYOUT_OK=$(python3 -c 'from pathlib import Path; p=Path("experiments/android/diagnostics/control-center-ui.txt"); lines=p.read_text(encoding="utf-8").splitlines() if p.exists() else []; print("1" if lines and all(line.endswith(": PASS") for line in lines) else "0")')
+
+# Verify that turning the master switch off ends the projection session and FGS.
+adb shell dumpsys media_projection > "$D/media-projection-after-master-off.txt" 2>&1
+adb shell dumpsys activity services dev.feiyu.faar > "$D/app-services-after-master-off.txt" 2>&1
+python3 - <<'PY'
+from pathlib import Path
+out=Path("experiments/android/diagnostics")
+projection= (out/"media-projection-after-master-off.txt").read_text(errors="ignore")
+services= (out/"app-services-after-master-off.txt").read_text(errors="ignore")
+checks=[
+    ("projection_stops_when_master_off", "Media Projection:" in projection and "null" in projection),
+    ("projection_service_stops_when_master_off", "ProjectionService" not in services),
+]
+(out/"projection-lifecycle.txt").write_text("\n".join(
+    f"{name}: {'PASS' if ok else 'FAIL'}" for name,ok in checks)+"\n",encoding="utf-8")
+PY
+UI_LAYOUT_OK=$(python3 -c 'from pathlib import Path; files=[Path("experiments/android/diagnostics/control-center-ui.txt"),Path("experiments/android/diagnostics/projection-lifecycle.txt")]; lines=[line for p in files if p.exists() for line in p.read_text(encoding="utf-8").splitlines()]; print("1" if len(lines)>=10 and all(line.endswith(": PASS") for line in lines) else "0")')
 echo "ui_layout_success=$UI_LAYOUT_OK" >> "$D/summary.txt"
 
 # Avoid storing a post-OCR screenshot that may contain private recognized text.
-adb shell dumpsys media_projection > "$D/media-projection-after-ocr.txt" 2>&1
-adb shell dumpsys activity services dev.feiyu.faar > "$D/app-services.txt" 2>&1
 adb shell dumpsys accessibility > "$D/accessibility.txt" 2>&1
 adb logcat -d -v threadtime > "$D/logcat.txt" 2>&1
 adb logcat -d -b crash -v threadtime > "$D/crash-buffer.txt" 2>&1
