@@ -1,0 +1,36 @@
+name: Archive verified Android-AI-Access 0.0.15 build
+
+on:
+  push:
+    branches:
+      - test/0.0.15-core-ui-recovery
+    paths:
+      - .github/workflows/archive-existing-0.0.15.yml
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: android-ai-access-0.0.15-archive
+  cancel-in-progress: false
+
+jobs:
+  replace-canonical-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out candidate history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download the verified APK and acceptance evidence from Run 36
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 52382319567 --repo "$GITHUB_REPOSITORY" --name "android-ai-access-0.0.15-candidate-apk-and-evidence" --dir "$RUNNER_TEMP/0.0.15-artifact"
+
+      - name: Replace 0.0.15 APK, checksum, exact source snapshot and records on main
+        run: bash .github/scripts/archive-existing-0.0.15.sh "$RUNNER_TEMP/0.0.15-artifact"
