@@ -18,7 +18,7 @@ BUILD_INFO="$ARTIFACT_DIR/app/build/outputs/apk/debug/BUILD-INFO.txt"
 TEST_REPORT="$ARTIFACT_DIR/app/build/reports/tests/testDebugUnitTest/index.html"
 LINT_REPORT="$ARTIFACT_DIR/app/build/reports/lint-results-debug.txt"
 DIAG="$ARTIFACT_DIR/diagnostics"
-for f in "$APK" "$APK_SUM" "$META" "$BUILD_INFO" "$TEST_REPORT" "$LINT_REPORT" "$DIAG/summary.txt" "$DIAG/control-center-ui.txt" "$DIAG/projection-lifecycle.txt" "$DIAG/ocr-result.txt" "$DIAG/ocr-ui-automation.txt" "$DIAG/install.txt" "$DIAG/crash-buffer.txt"; do
+for f in "$APK" "$APK_SUM" "$META" "$BUILD_INFO" "$TEST_REPORT" "$LINT_REPORT" "$DIAG/summary.txt" "$DIAG/control-center-ui.txt" "$DIAG/projection-lifecycle.txt" "$DIAG/ocr-result.txt" "$DIAG/ocr-ui-automation.txt" "$DIAG/install.txt"; do
   test -s "$f" || { echo "Required artifact file missing or empty: $f" >&2; exit 1; }
 done
 python3 - "$META" <<'PY'
@@ -65,6 +65,7 @@ test "$(grep -c 'PASS' "$DIAG/control-center-ui.txt")" -eq 16
 ! grep -q 'FAIL' "$DIAG/control-center-ui.txt"
 test "$(grep -c 'PASS' "$DIAG/projection-lifecycle.txt")" -eq 2
 grep -q 'Success' "$DIAG/install.txt"
+test -f "$DIAG/crash-buffer.txt"
 test ! -s "$DIAG/crash-buffer.txt"
 git -C "$ROOT" fetch origin main
 git -C "$ROOT" worktree add "$TMP/main" origin/main
