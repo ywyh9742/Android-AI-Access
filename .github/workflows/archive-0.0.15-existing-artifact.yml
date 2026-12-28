@@ -28,8 +28,8 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: android-ai-access-0.0.15-candidate-apk-and-evidence
-          github-token: \${{ secrets.GITHUB_TOKEN }}
-          repository: \${{ github.repository }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
           run-id: 52384012340
           path: downloaded
           merge-multiple: true
