@@ -23,6 +23,8 @@ class FaarAccessibilityService:AccessibilityService() {
   @Volatile var active:FaarAccessibilityService?=null
    private set
   fun isConnected():Boolean = active != null
+  fun canRetrieveWindowContent():Boolean = active?.serviceInfo?.canRetrieveWindowContent == true
+  fun canPerformGestures():Boolean = active?.serviceInfo?.canPerformGestures == true
   fun isEnabledInSystemSettings(context:android.content.Context):Boolean {
    val enabled=android.provider.Settings.Secure.getString(
     context.contentResolver,android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
@@ -48,7 +50,7 @@ class FaarAccessibilityService:AccessibilityService() {
 
   private fun insideScreen(x:Float,y:Float):Boolean {
    val service=active ?: return false
-   if (!automationAllowed(service)) return false
+   if (!automationAllowed(service) || !service.serviceInfo.canPerformGestures) return false
    val metrics=DisplayMetrics()
    try {
     val windowManager=service.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager
@@ -65,6 +67,7 @@ class FaarAccessibilityService:AccessibilityService() {
    val service=active ?: return JSONObject().put("available",false).put("reason","ACCESSIBILITY_SERVICE_INACTIVE")
    val prefs=service.getSharedPreferences("faar_settings",android.content.Context.MODE_PRIVATE)
    if(!prefs.getBoolean("runtime_master_enabled",false)) return JSONObject().put("available",false).put("reason","FAAR_MASTER_SWITCH_DISABLED")
+   if(!service.serviceInfo.canRetrieveWindowContent) return JSONObject().put("available",false).put("reason","WINDOW_CONTENT_RETRIEVAL_UNAVAILABLE")
    if(Looper.myLooper()==Looper.getMainLooper()) return JSONObject().put("available",false).put("reason","MAIN_THREAD_CALL_NOT_ALLOWED")
    val result=java.util.concurrent.atomic.AtomicReference<JSONObject>()
    val latch=CountDownLatch(1)
