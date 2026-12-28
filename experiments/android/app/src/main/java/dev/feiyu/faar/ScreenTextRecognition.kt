@@ -1,6 +1,5 @@
 package dev.feiyu.faar
 
-import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Rect
@@ -19,7 +18,7 @@ object ScreenTextRecognition {
     private const val MAX_OCR_DIMENSION = 2048
     private const val MAX_TEXT_CHARS = 12_000
 
-    fun recognizeLatest(context: Context): JSONObject {
+    fun recognizeLatest(): JSONObject {
         val snapshot = ProjectionService.latestFrameSnapshot()
             ?: return unavailable("SCREEN_FRAME_NOT_READY", "No fresh decoded screen frame is available.")
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
@@ -42,7 +41,7 @@ object ScreenTextRecognition {
 
         var recognizer: com.google.mlkit.vision.text.TextRecognizer? = null
         try {
-            val sensitiveBounds = readSensitiveBounds()
+            val sensitiveRegions = readSensitiveBounds()
             recognizer = TextRecognition.getClient(ChineseTextRecognizerOptions.Builder().build())
             val recognized = Tasks.await(
                 recognizer.process(InputImage.fromBitmap(bitmap, 0)),
@@ -51,7 +50,7 @@ object ScreenTextRecognition {
             )
             val visibleBlocks = recognized.textBlocks.filterNot { block ->
                 val blockBounds = block.boundingBox
-                blockBounds != null && sensitiveBounds.any { Rect.intersects(blockBounds, it) }
+                blockBounds != null && sensitiveRegions.bounds.any { Rect.intersects(blockBounds, it) }
             }
             val fullText = visibleBlocks.map { it.text.trim() }
                 .filter { it.isNotEmpty() }
@@ -63,11 +62,7 @@ object ScreenTextRecognition {
                 .put("blockCount", visibleBlocks.size)
                 .put("frameTimestampMs", snapshot.timestampMs)
                 .put("frameAgeMs", (System.currentTimeMillis() - snapshot.timestampMs).coerceAtLeast(0L))
-                .put("sensitiveRegionHandling", if (FaarAccessibilityService.isConnected()) {
-                    "editable-and-password-node-overlaps-excluded-when-reported"
-                } else {
-                    "accessibility-unavailable-user-confirmed-full-screen-read"
-                })
+                .put("sensitiveRegionHandling", sensitiveRegions.status)
         } catch (interrupted: InterruptedException) {
             Thread.currentThread().interrupt()
             return unavailable("SCREEN_OCR_INTERRUPTED", "Screen OCR was interrupted.")
@@ -79,11 +74,18 @@ object ScreenTextRecognition {
         }
     }
 
-    private fun readSensitiveBounds(): List<Rect> {
-        if (!FaarAccessibilityService.isConnected()) return emptyList()
+    private data class SensitiveRegions(val bounds: List<Rect>, val status: String)
+
+    private fun readSensitiveBounds(): SensitiveRegions {
+        if (!FaarAccessibilityService.isConnected()) {
+            return SensitiveRegions(emptyList(), "accessibility-unavailable-user-confirmed-full-screen-read")
+        }
         val snapshot = FaarAccessibilityService.snapshotUi(80)
-        if (!snapshot.optBoolean("available")) return emptyList()
-        val nodes = snapshot.optJSONArray("nodes") ?: return emptyList()
+        if (!snapshot.optBoolean("available")) {
+            return SensitiveRegions(emptyList(), "accessibility-snapshot-unavailable-user-confirmed-full-screen-read")
+        }
+        val nodes = snapshot.optJSONArray("nodes")
+            ?: return SensitiveRegions(emptyList(), "accessibility-node-list-unavailable-user-confirmed-full-screen-read")
         val result = ArrayList<Rect>()
         for (index in 0 until nodes.length()) {
             val node = nodes.optJSONObject(index) ?: continue
@@ -95,7 +97,7 @@ object ScreenTextRecognition {
             )
             if (!rect.isEmpty) result += rect
         }
-        return result
+        return SensitiveRegions(result, "editable-and-password-node-overlaps-excluded-when-reported")
     }
 
     private fun unavailable(reason: String, detail: String): JSONObject =

@@ -421,13 +421,7 @@ override fun onBackPressed() {
             scaleY = 0.90f
             setPadding(dp(2), 0, dp(2), 0)
             isChecked = enabled
-            if (Build.VERSION.SDK_INT >= 21) {
-                thumbTintList = android.content.res.ColorStateList.valueOf(if (enabled) accent else muted)
-                trackTintList = android.content.res.ColorStateList.valueOf(
-                    if (enabled) Color.argb(150, Color.red(accent), Color.green(accent), Color.blue(accent))
-                    else Color.argb(90, Color.red(muted), Color.green(muted), Color.blue(muted))
-                )
-            }
+            styleSwitchControl(this)
             setOnCheckedChangeListener { _, checked ->
                 synchronized(PairedAutomationPolicy) {
                     prefs.edit().putBoolean("runtime_master_enabled", checked).apply()
@@ -459,9 +453,6 @@ override fun onBackPressed() {
         masterCard.setOnClickListener { masterToggle.isChecked = !masterToggle.isChecked }
         content.addView(masterCard, itemParams().apply { bottomMargin = dp(12) })
         runtimeStatusPanel(enabled)
-        card("多 AI 协作实验", "独立工作区：多个模型分别分析并交叉审阅，不混入普通聊天或模型接入设置。") {
-            startActivity(Intent(this, CollaborationActivity::class.java))
-        }
         aiChatLobbyPanel()
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
     }
@@ -469,12 +460,18 @@ override fun onBackPressed() {
     private fun nativePanel() {
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
-        section("原生数据", if (runtimeEnabled) "Android 设备状态" else "开启大厅运行总开关后显示设备状态。")
+        section("原生能力", "分为原生状态与可配置项状态；设备数据和权限配置各自独立展示。")
+        subsection("原生状态")
 
         // Keep this page deliberately simple: it is a device-data snapshot,
         // not a second capability catalogue or permission centre.
         // With the master switch off, do not initialize or display device data.
-        if (!runtimeEnabled) return
+        if (!runtimeEnabled) {
+            hint("开启大厅运行总开关后，才会读取实时设备状态。")
+            subsection("可配置项状态")
+            nativeConfigurationStatus(getSharedPreferences("faar_settings", MODE_PRIVATE), null)
+            return
+        }
 
         if (!NativeCapabilityRuntime.isInitialized()) {
             nativeInitializationError?.let { detail ->
@@ -603,6 +600,102 @@ override fun onBackPressed() {
             values["displayRotation"]?.toIntOrNull() in 0..3,
             "当前 Android 显示方向"
         )
+
+        subsection("可配置项状态")
+        nativeConfigurationStatus(getSharedPreferences("faar_settings", MODE_PRIVATE), bus.snapshot())
+    }
+
+    private fun nativeConfigurationStatus(
+        prefs: android.content.SharedPreferences,
+        states: List<CapabilityRuntimeState>?
+    ) {
+        val accessibilityEnabled = FaarAccessibilityService.isEnabledInSystemSettings(this)
+        val accessibilityConnected = FaarAccessibilityService.isConnected()
+        val accessibilityValue = when {
+            accessibilityConnected -> "已连接"
+            accessibilityEnabled -> "系统已启用，等待连接"
+            else -> "未启用"
+        }
+        addPanelDataRow(
+            content, "无障碍服务", accessibilityValue,
+            "用于读取可访问界面结构和执行经授权的触控操作。",
+            accessibilityConnected,
+            { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+        )
+
+        val screenReady = ProjectionService.isRunning && ProjectionService.hasFreshFrame()
+        val screenValue = when {
+            screenReady -> "采集与画面帧可用"
+            ProjectionService.isRunning -> "采集运行中，等待画面帧"
+            else -> "未启动"
+        }
+        addPanelDataRow(
+            content, "屏幕采集与识别", screenValue,
+            ProjectionService.frameSnapshotError?.let { "画面帧异常：$it" }
+                ?: "需要 Android 单次屏幕授权；画面识别仅在本机执行并逐次确认。",
+            screenReady,
+            { openScreenCaptureSetup() }
+        )
+
+        if (states == null) {
+            val bluetoothSupported = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)
+            addPanelDataRow(
+                content, "蓝牙能力",
+                if (bluetoothSupported) "设备支持" else "设备不支持",
+                "扫描、连接和 GATT 采样由用户在原生蓝牙面板中手动发起。",
+                bluetoothSupported,
+                if (bluetoothSupported) ({ startActivity(Intent(this, BleExplorerActivity::class.java)) }) else null
+            )
+            addPanelDataRow(
+                content, "AI 操作权限",
+                if (prefs.getBoolean("high_privilege_mode", false)) "高权限模式已解锁" else "默认锁定",
+                "启动应用、系统设置、配对 Agent 操作等授权在「设置 → AI 操作权限」中逐项管理。",
+                prefs.getBoolean("high_privilege_mode", false),
+                { page = "ai_permissions"; render() }
+            )
+            return
+        }
+
+        states.forEach { state ->
+            val capability = state.capability
+            val permissionSummary = capability.permissionRequirements.joinToString("；") { requirement ->
+                "\${requirement.userFacingName}：\${if (requirement.granted) "已授权" else when (requirement.state) {
+                    PermissionState.NOT_GRANTED -> "未授权"
+                    PermissionState.REVOKED -> "已撤销"
+                    PermissionState.EXPIRED -> "已过期"
+                    PermissionState.UNKNOWN -> "待检测"
+                    PermissionState.GRANTED -> "已授权"
+                }}"
+            }
+            val detail = listOfNotNull(
+                capability.description.takeIf { it.isNotBlank() },
+                permissionSummary.takeIf { it.isNotBlank() },
+                capability.availabilityReason?.takeIf { it.isNotBlank() }
+            ).joinToString(" · ")
+            val value = when (capability.availability) {
+                CapabilityAvailability.AVAILABLE -> "可用"
+                CapabilityAvailability.NEEDS_PERMISSION -> "需要授权"
+                CapabilityAvailability.UNAVAILABLE -> "不可用"
+                CapabilityAvailability.NOT_CONNECTED -> "未连接"
+                CapabilityAvailability.UNKNOWN -> "待检测"
+            }
+            val action: (() -> Unit)? = when {
+                capability.permissionRequirements.any { it.kind == PermissionKind.ACCESSIBILITY_SERVICE } ->
+                    ({ startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
+                capability.permissionRequirements.any { it.kind == PermissionKind.SESSION_CONSENT } ->
+                    ({ openScreenCaptureSetup() })
+                capability.permissionRequirements.any { it.kind == PermissionKind.OPTIONAL_PRIVILEGED } ->
+                    ({ page = "ai_permissions"; render() })
+                capability.permissionRequirements.isNotEmpty() ->
+                    ({ openAppSettings() })
+                else -> null
+            }
+            addPanelDataRow(
+                content, capability.title, value, detail.ifBlank { "当前能力没有额外配置项。" },
+                capability.availability == CapabilityAvailability.AVAILABLE,
+                action
+            )
+        }
     }
 
     private fun aiPanel() {
@@ -680,6 +773,10 @@ override fun onBackPressed() {
         immersiveLabels.addView(label("隐藏状态栏与导航栏；从屏幕边缘滑动可临时呼出", 10f, muted))
         immersiveRow.addView(immersiveLabels, LinearLayout.LayoutParams(0, -2, 1f))
         val immersiveSwitch = Switch(this).apply {
+            minimumWidth = dp(64)
+            minimumHeight = dp(48)
+            contentDescription = "沉浸式全屏"
+            styleSwitchControl(this)
             isChecked = immersive
             contentDescription = "沉浸式全屏"
             setOnCheckedChangeListener { _, checked ->
@@ -948,6 +1045,19 @@ override fun onBackPressed() {
         content.addView(row, itemParams())
     }
 
+    private fun styleSwitchControl(control: Switch) {
+        if (Build.VERSION.SDK_INT < 21) return
+        val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
+        control.thumbTintList = android.content.res.ColorStateList(states, intArrayOf(accent, muted))
+        control.trackTintList = android.content.res.ColorStateList(
+            states,
+            intArrayOf(
+                Color.argb(170, Color.red(accent), Color.green(accent), Color.blue(accent)),
+                Color.argb(105, Color.red(muted), Color.green(muted), Color.blue(muted))
+            )
+        )
+    }
+
     private fun consentRow(title: String, detail: String, key: String, prefs: android.content.SharedPreferences) {
         val allowed = prefs.getBoolean(key, false) &&
             prefs.getBoolean("runtime_master_enabled", false) &&
@@ -965,6 +1075,8 @@ override fun onBackPressed() {
             minimumHeight = dp(48)
             setPadding(dp(4), dp(6), dp(4), dp(6))
             setTextColor(white)
+            minimumWidth = dp(72)
+            styleSwitchControl(this)
             isChecked = allowed
             setOnCheckedChangeListener { button, checked ->
                 if (checked && !prefs.getBoolean("runtime_master_enabled", false)) {

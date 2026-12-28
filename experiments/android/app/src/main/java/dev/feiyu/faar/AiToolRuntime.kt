@@ -284,7 +284,7 @@ object AiToolRuntime {
                         try { AuditLog.record(context, "本机 AI", "screen_recognize_text", "DENIED", "用户拒绝屏幕文字识别") } catch (_: Exception) { }
                         resultJson("NOT_STARTED", "The user denied this one-time screen OCR request.", JSONObject(), "USER_DENIED")
                     } else {
-                        val recognized = ScreenTextRecognition.recognizeLatest(context)
+                        val recognized = ScreenTextRecognition.recognizeLatest()
                         val available = recognized.optBoolean("available")
                         try {
                             AuditLog.record(context, "本机 AI", "screen_recognize_text",
