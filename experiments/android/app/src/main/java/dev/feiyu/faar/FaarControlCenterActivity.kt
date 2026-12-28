@@ -460,17 +460,12 @@ override fun onBackPressed() {
     private fun nativePanel() {
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
-        section("原生能力", "分为原生状态与可配置项状态；设备数据和权限配置各自独立展示。")
-        subsection("原生状态")
 
-        // Live device readings and configurable native capability states are separate sections.
-        // With the master switch off, do not initialize adapters or read device data.
-        if (!runtimeEnabled) {
-            hint("开启大厅运行总开关后，才会读取实时设备状态。")
-            subsection("可配置项状态")
-            nativeConfigurationStatus(getSharedPreferences("faar_settings", MODE_PRIVATE), null)
-            return
-        }
+        // The native page is intentionally empty while the master runtime switch is off:
+        // do not expose permission/configuration rows or initialize/read native adapters.
+        if (!runtimeEnabled) return
+
+        subsection("原生数据状态")
 
         if (!NativeCapabilityRuntime.isInitialized()) {
             nativeInitializationError?.let { detail ->
@@ -1060,14 +1055,20 @@ override fun onBackPressed() {
     }
 
     private fun styleSwitchControl(control: Switch) {
+        control.visibility = View.VISIBLE
+        control.alpha = 1f
+        control.minimumHeight = maxOf(control.minimumHeight, dp(48))
         if (Build.VERSION.SDK_INT < 21) return
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        control.thumbTintList = android.content.res.ColorStateList(states, intArrayOf(accent, muted))
+        // Keep both states visibly distinguishable on every supported theme.
+        control.thumbTintList = android.content.res.ColorStateList(
+            states, intArrayOf(accent, Color.rgb(238, 242, 248))
+        )
         control.trackTintList = android.content.res.ColorStateList(
             states,
             intArrayOf(
-                Color.argb(170, Color.red(accent), Color.green(accent), Color.blue(accent)),
-                Color.argb(105, Color.red(muted), Color.green(muted), Color.blue(muted))
+                Color.argb(220, Color.red(accent), Color.green(accent), Color.blue(accent)),
+                Color.argb(190, Color.red(muted), Color.green(muted), Color.blue(muted))
             )
         )
     }
