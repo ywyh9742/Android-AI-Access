@@ -378,6 +378,9 @@ class FaarAppearanceStyleTest {
                     context, style, FaarAppearance.surfaceFor(style, dark),
                     style.radiusDp, FaarAppearance.accentFor(style, dark), dark
                 ) as android.graphics.drawable.GradientDrawable
+                // GradientDrawable exposes its outline only after Android assigns view bounds.
+                // Give the drawable realistic non-empty bounds before inspecting its outline.
+                drawable.setBounds(0, 0, 100, 100)
                 val outline = android.graphics.Outline()
                 drawable.getOutline(outline)
                 assertTrue("${style.id} must expose a non-empty rounded outline in dark=$dark",
