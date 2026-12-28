@@ -1,6 +1,6 @@
 # 远端 Git 分支现状
 
-> 核验日期：2026-12-27。以下是 GitHub 远端当前可见的 28 条分支 ref 清单，不表示这些分支均经用户授权创建，也不构成保留、删除或改动它们的授权。
+> 核验日期：2026-12-29。以下是 GitHub 远端当前可见的 29 条分支 ref 清单，不表示这些分支均经用户授权创建，也不构成保留、删除或改动它们的授权。
 
 ## 唯一主线
 
@@ -34,6 +34,7 @@
 - `test/0.0.12-panel-logic-rebuild`
 - `test/0.0.13-ui-hierarchy-gradient`
 - `test/0.0.14-interactive-theme-refresh`
+- `test/0.0.15-core-ui-recovery`
 - `test/0.2.9-test-build-001`
 - `test/0.2.10-test-build-001`
 - `test/0.2.11-test-build-001`
