@@ -1,3 +1,5 @@
+- **2026-12-28｜修复圆角轮廓自动化测试的测试前置条件** — 核对 GitHub Actions Run #2 的完整任务日志及测试源码，确认唯一失败项为 \`FaarAppearanceStyleTest.everyThemeSurfaceExposesItsRoundedOutline\`。根因是测试直接调用 \`GradientDrawable.getOutline()\`，却没有先设置非空 Drawable bounds；该 API 需要有效边界才能生成轮廓。仅在测试中补充 100×100 的测试边界并保留原有轮廓/圆角断言，未改动应用运行时代码、主题实现、APK、源码快照或版本身份。代码提交后工作流会按 main 的路径规则自动触发一次验证；结果待完成后核验，不预先标记通过。
+
 
 - **2026-12-28｜启动当前 main 最新 Android 工程验证** — 首次验证在 Android SDK 初始化阶段失败，日志显示初始化动作尝试安装已不可用的 `tools` 包，尚未进入应用测试或 APK 构建。将 SDK 初始化限定为安装 `platform-tools`，其余 SDK 36 / Build Tools 36.0.0 仍由后续步骤显式安装；该修复提交后由工作流自动触发一次新的验证。当前运行结果待核验，不将其预先记作任何软件版本或成功构建。
 - **2026-12-28｜接入 GitHub Actions Android 验证流程** — 新增仅面向 main 工程变更与手动触发的 Android 验证工作流，采用标准 ubuntu-latest Runner、Java 17 和 Android SDK 36；执行分析桥接 Python 单元测试、Android Unit Test、Android Test APK 编译、Lint 与 Debug APK 构建，成功时生成 SHA-256/构建信息并上传 1 天保留期的 APK 构件，失败时仍尝试上传测试报告。权限限定 contents: read，不使用仓库密钥、不响应外部 Pull Request、不执行发布或长期归档写入；保留 config/ 中的历史构建定义。同步配置说明、配置总索引与完整文件目录，并纠正配置索引中的 Android 工程路径。工作流首次执行已触发，Run #1（https://github.com/ywyh9742/Android-AI-Access/actions/runs/52191390057）已进入运行状态，当前尚未完成；APK 与验证结论待运行结束后核验。Bitrise 当前流程未作切换，未触发第二个构建。
