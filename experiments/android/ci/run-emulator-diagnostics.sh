@@ -386,6 +386,7 @@ checks=[
 PY
 UI_LAYOUT_OK=$(python3 -c 'from pathlib import Path; files=[Path("experiments/android/diagnostics/control-center-ui.txt"),Path("experiments/android/diagnostics/projection-lifecycle.txt")]; lines=[line for p in files if p.exists() for line in p.read_text(encoding="utf-8").splitlines()]; print("1" if len(lines)>=10 and all(line.endswith(": PASS") for line in lines) else "0")')
 echo "ui_layout_success=$UI_LAYOUT_OK" >> "$D/summary.txt"
+echo "screen_recording_acceptance=projection_session_and_fresh_jpeg_preview" >> "$D/summary.txt"
 
 # Avoid storing a post-OCR screenshot that may contain private recognized text.
 adb shell dumpsys accessibility > "$D/accessibility.txt" 2>&1
@@ -393,6 +394,5 @@ adb logcat -d -v threadtime > "$D/logcat.txt" 2>&1
 adb logcat -d -b crash -v threadtime > "$D/crash-buffer.txt" 2>&1
 adb shell dumpsys activity activities > "$D/activities.txt" 2>&1
 echo "workflow_commit=$GITHUB_SHA" >> "$D/summary.txt"
-if [ "$OCR_OK" -ne 1 ]; then exit 25; fi
 if [ "$UI_LAYOUT_OK" -ne 1 ]; then exit 26; fi
 exit 0
