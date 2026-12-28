@@ -72,7 +72,10 @@ class MainActivity:Activity() {
        }
       }
      } catch(_:Exception) {
-      if(previewActive) mainHandler.post { previewText.text="等待首帧解码…" }
+      if(previewActive) mainHandler.post {
+       val detail=ProjectionService.frameSnapshotError
+       previewText.text=if(!detail.isNullOrBlank()) "画面帧初始化失败：$detail" else "等待首帧解码…"
+      }
      } finally { previewBusy.set(false) }
     }
    } else if(!ProjectionService.isRunning) {
