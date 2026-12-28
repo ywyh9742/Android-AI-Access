@@ -141,9 +141,17 @@ def tap(label,timeout=12):
         try: root=ET.fromstring(raw)
         except Exception: root=None
         if root is not None:
-            for node in root.iter("node"):
-                value=(node.attrib.get("text","")+" "+node.attrib.get("content-desc","")).strip()
-                if label.lower() in value.lower():
+            nodes=list(root.iter("node"))
+            # Match the actual button, not the dialog message that mentions it.
+            # The message contains “是否仅本次允许？”, so substring matching taps
+            # the message body and leaves the confirmation dialog open.
+            ordered=[n for n in nodes if n.attrib.get("class","").endswith("Button") and n.attrib.get("clickable")=="true"]
+            ordered += [n for n in nodes if n not in ordered and n.attrib.get("clickable")=="true"]
+            ordered += [n for n in nodes if n not in ordered]
+            node=next((n for n in ordered if label.strip() in (n.attrib.get("text","").strip(),n.attrib.get("content-desc","").strip())),None)
+            if node is None:
+                node=next((n for n in ordered if label.lower() in (n.attrib.get("text","")+" "+n.attrib.get("content-desc","")).lower()),None)
+            if node is not None:
                     match=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",node.attrib.get("bounds",""))
                     if match:
                         x1,y1,x2,y2=map(int,match.groups())
