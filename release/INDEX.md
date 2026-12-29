@@ -28,7 +28,7 @@
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
 | **0.0.14** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6 的 APK 与源码已归档；GitHub Actions Run #3 对同一运行时代码完成整体验证（141 项 Android 单元测试、9 项桥接工具测试、Lint、APK 构建全部通过；Lint 有 187 条 warning、无 error）。实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
 | **0.0.15** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256)（67,675,860 bytes；2dd15c77…） | [精确源码快照](source-code/test-version/0.0.15/README.md) | 已完成 Redmi K80 / Android 16 实机测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。自动化与 Android 16 模拟器检查通过项见 [测试记录](../fixes/0.0.15_TEST_RECORD.md)。 |
-| **0.0.16** | [唯一 APK](../insurance/Android-AI-Access-0.0.16-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.16-test.sha256)（67,692,244 bytes） | [精确源码快照](source-code/test-version/0.0.16/README.md) | Run 52450310315：168 项 JVM 单测通过，Lint、Instrumentation 测试 APK 编译及 Debug APK 构建通过；模拟器与 Redmi K80 实机待验证。详见 [记录](../fixes/0.0.16_TEST_RECORD.md)。 |
+| **0.0.16** | [唯一 APK](../insurance/Android-AI-Access-0.0.16-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.16-test.sha256)（67,692,244 bytes） | [精确源码快照](source-code/test-version/0.0.16/README.md) | Run 52450310315 自动化验证通过；Redmi K80 / Android 16 实机反馈：板块错误、特定情况下 UI 消失、屏幕识别不可用，实机验收未通过。详见 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。 |
 
 ## 设计继承关系
 
@@ -66,5 +66,5 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 - 唯一 APK：`insurance/Android-AI-Access-0.0.16-test.apk`，67,692,244 bytes；SHA-256 `710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7`，sidecar 已归档。
 - 精确源码快照：`release/source-code/test-version/0.0.16/`，来源 `3e0e164a12a53de57109f6d93f0ccad3c62a5bb8`，Android tree SHA `d9e7df8d26db0ffdfe37c97f67cef833150c2a2a`，118 个源码文件；Gradle/build 生成产物已清除。
 - GitHub Actions [Run 52450310315](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52450310315)：168 项 JVM 单元测试通过，Lint 通过，Instrumentation 测试 APK 编译通过（未在设备执行），Debug APK 构建和归档成功。
-- Android 16 模拟器、Redmi K80 实机及无障碍服务故障复核仍待执行；源码兼容性加固不等于实机故障已解决。
+- Redmi K80 / Android 16 实机已完成用户测试：板块错误、特定情况下 UI 消失、屏幕识别无法使用；实机验收未通过。具体复现步骤和根因仍待调查；不得将 CI 结果视为实机通过。
 - 详见 [开发记录](../fixes/0.0.16_DEVELOPMENT_RECORD.md) 与 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。
