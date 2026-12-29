@@ -1,15 +1,6 @@
 name: Android AI Access 0.0.17 validation
 
 on:
-  push:
-    branches:
-      - integration/repository-cleanup-2026-12-26
-    paths:
-      - "development/android/**"
-      - "tools/android-analysis/androguard-mcp-bridge/**"
-      - ".github/workflows/android-0.0.17-validation.yml"
-      - ".github/workflows/android-0.0.16-validation.yml"
-      - ".github/scripts/archive-0.0.17.sh"
   workflow_dispatch:
 
 permissions:

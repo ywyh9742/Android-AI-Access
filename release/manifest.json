@@ -829,10 +829,10 @@
       "path": "release/source-code/test-version/0.0.17/",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器矩阵 pending",
+      "label": "内部测试版｜APK 与源码已归档；Redmi K80 实机验收未通过，后续修复见 0.0.18",
       "archive_status": "apk-sha256-and-source-snapshot-archived-in-integration-branch",
-      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;multi-device-emulator-matrix-pending",
-      "notes": "Run 52489435086：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 已编译、未在设备执行。模拟器矩阵：not-run-yet；Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36。Redmi K80 实机复测待完成。",
+      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;multi-device-emulator-matrix-not-run-yet;physical-device-retest-failed-screen-recognition-unopenable-diagnostics-overall-status-wrong-log-selection-refresh-loss-master-switch-color-low-contrast-feedback-cancel-entry-disappears-hall-runtime-layout-incomplete-native-config-items-incomplete",
+      "notes": "Run 52489435086：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 已编译、未在设备执行；模拟器矩阵未执行。Redmi K80 / Android 16 用户实机反馈：屏幕识别无法打开；诊断窗未显示整体运行状态；长按复制内容可能被刷新清除；部分主题总开关颜色不明显；反馈取消后入口可能消失；大厅运行状态不完整/不整齐；原生可配置项不完整。实机验收未通过。源码复核确认总开关关闭时原生页会提前返回并隐藏屏幕会话入口，但用户本次具体触发状态尚未确认；不得将其当作唯一实机根因。后续修复归入 0.0.18。",
       "repository_archive_status": "verified-in-integration-branch",
       "source_snapshot_path": "release/source-code/test-version/0.0.17/",
       "source": {
@@ -863,7 +863,18 @@
           "filename": "Android-AI-Access-0.0.17-test.sha256",
           "sha256": "a599b49c8de6e0347bbe1a82c4360545411ce8140fa830fb6dd3f397c634b0f5"
         }
-      ]
+      ],
+      "physical_device_retest": "Redmi K80 / Android 16 tested; user-reported screen recognition cannot open and UI/diagnostics issues; acceptance failed"
+    },
+    {
+      "id": "app-version-0.0.18",
+      "app_version": "0.0.18",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "label": "内部测试版｜源码修改已完成；尚未构建或归档",
+      "archive_status": "development-source-updated;apk-not-built;sha256-not-generated;source-snapshot-not-archived",
+      "test_status": "source-and-regression-tests-authored;not-run;ci-trigger-gate-not-cleared",
+      "notes": "基于 0.0.17 继续修复屏幕会话入口、全面运行诊断、日志长按复制保护、总开关状态颜色、反馈取消返回、大厅运行状态排版及原生可配置项展示。版本源配置 versionName=0.0.18、versionCode=13。当前仅有工作区源码与测试代码修改；尚未编译、执行测试或生成 APK/SHA-256/源码快照，不代表已构建或归档。详见 fixes/0.0.18_DEVELOPMENT_RECORD.md 与 fixes/0.0.18_TEST_RECORD.md。"
     },
     {
       "id": "app-version-0.1.0",
@@ -1360,8 +1371,8 @@
     {
       "app_version": "0.0.17",
       "track": "test",
-      "label": "内部测试版｜0.0.17",
-      "status": "canonical-apk-source-and-sha256-archived;multi-device-emulator-matrix-pending",
+      "label": "内部测试版｜归档完整；Redmi K80 / Android 16 实机验收未通过",
+      "status": "canonical-apk-source-and-sha256-archived;unit-tests-and-lint-passed;emulator-matrix-not-run;physical-device-tested-failed-screen-recognition-and-diagnostics-ui-regressions",
       "version_code_from_source": 12,
       "test_record": "fixes/0.0.17_TEST_RECORD.md",
       "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md",
@@ -1377,7 +1388,16 @@
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.17-test.sha256",
       "emulator_matrix_status": "not-run-yet",
       "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
-      "physical_device_retest": "Redmi K80 / Android 16 pending"
+      "physical_device_retest": "Redmi K80 / Android 16 tested; user-reported screen recognition cannot open and UI/diagnostics issues; acceptance failed"
+    },
+    {
+      "app_version": "0.0.18",
+      "track": "test",
+      "label": "内部测试版｜源码修改已完成；尚未构建/归档",
+      "status": "development-in-progress;version-code-13;build-not-run;apk-not-archived;tests-not-run",
+      "version_code_from_source": 13,
+      "test_record": "fixes/0.0.18_TEST_RECORD.md",
+      "development_record": "fixes/0.0.18_DEVELOPMENT_RECORD.md"
     }
   ],
   "version_tracks": {
@@ -1434,7 +1454,7 @@
       "android_file_count": 118
     },
     "0.0.17": {
-      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;unit-tests-and-lint-passed;multi-device-emulator-matrix-pending",
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;unit-tests-and-lint-passed;emulator-matrix-not-run;physical-device-test-failed",
       "run_id": 52489435086,
       "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52489435086",
       "apk_sha256": "a599b49c8de6e0347bbe1a82c4360545411ce8140fa830fb6dd3f397c634b0f5",
@@ -1442,7 +1462,7 @@
       "android_file_count": 119,
       "emulator_matrix_status": "not-run-yet",
       "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
-      "physical_device_retest": "pending"
+      "physical_device_retest": "Redmi K80 / Android 16 tested; user-reported screen recognition cannot open and UI/diagnostics issues; acceptance failed"
     }
   },
   "versioning": {

@@ -24,7 +24,7 @@
 | 0.0.16 | `3e0e164a12a53de57109f6d93f0ccad3c62a5bb8` | `d9e7df8d26db0ffdfe37c97f67cef833150c2a2a` | 118 |
 | 0.0.17 | dfc70ad80c52f15564dddaa294bc1c1c7376af01 | abcaa24bdfa7f4d2de71045f0d99c8e7e0d31dc2 | 119 |
 
-每个版本的完整工程位于对应的 `test-version/<版本>/development/android/`；版本级来源说明位于同目录的 `README.md`。0.0.16 唯一 APK、SHA-256 sidecar 与精确源码快照均已归档；快照已清理 Gradle/build 生成产物。
+每个版本的完整工程位于对应的 `test-version/<版本>/development/android/`；版本级来源说明位于同目录的 `README.md`。0.0.16、0.0.17 唯一 APK、SHA-256 sidecar 与精确源码快照均已归档；快照已清理 Gradle/build 生成产物。
 
 
 ## 维护规则

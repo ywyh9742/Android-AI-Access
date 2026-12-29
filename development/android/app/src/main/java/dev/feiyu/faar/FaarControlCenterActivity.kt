@@ -667,6 +667,13 @@ override fun onSaveInstanceState(outState: Bundle) {
         button("授权并启动屏幕采集", accent, runtimeEnabled && !ProjectionService.isRunning) {
             requestControlCenterScreenCapture()
         }
+        if (!runtimeEnabled) {
+            hint("屏幕会话入口已打开，但运行总开关当前关闭。请先前往大厅手动开启总开关，再返回本页发起 Android 单次授权。")
+            button("前往大厅开启运行总开关", surface) {
+                page = "home"
+                render()
+            }
+        }
         button("停止屏幕采集", surface, ProjectionService.isRunning) {
             stopService(Intent(this, ProjectionService::class.java))
             screenPreviewBitmap?.let { runCatching { it.recycle() } }
@@ -814,6 +821,8 @@ override fun onSaveInstanceState(outState: Bundle) {
 
         if (!runtimeEnabled) {
             hint("运行总开关关闭，设备数据读取已暂停。FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。Android 已授予的系统权限仍保留；开启总开关后才会恢复设备数据读取。")
+            subsection("可配置项状态")
+            nativeConfigurationStatus(getSharedPreferences("faar_settings", MODE_PRIVATE), null)
             return
         }
 
@@ -1001,18 +1010,77 @@ override fun onSaveInstanceState(outState: Bundle) {
 
         if (states == null) {
             val bluetoothSupported = packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)
+            val bluetoothPermissions = if (Build.VERSION.SDK_INT >= 31) {
+                listOf(android.Manifest.permission.BLUETOOTH_SCAN, android.Manifest.permission.BLUETOOTH_CONNECT)
+            } else {
+                listOf(android.Manifest.permission.ACCESS_FINE_LOCATION)
+            }
+            val bluetoothGranted = bluetoothPermissions.all {
+                checkSelfPermission(it) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            }
+            val bluetoothEnabled = runCatching {
+                (getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)?.adapter?.isEnabled == true
+            }.getOrDefault(false)
+            val bluetoothValue = when {
+                !bluetoothSupported -> "设备不支持"
+                !bluetoothGranted -> "需要附近设备权限"
+                !bluetoothEnabled -> "系统蓝牙未开启"
+                else -> "可用"
+            }
             addPanelDataRow(
-                content, "蓝牙能力",
-                if (bluetoothSupported) "设备支持" else "设备不支持",
-                "扫描、连接和 GATT 采样由用户在原生蓝牙面板中手动发起。",
-                bluetoothSupported,
+                content, "蓝牙 BLE 设备与 GATT 数据", bluetoothValue,
+                if (!bluetoothSupported) "当前设备没有 BLE 硬件能力。"
+                else if (!bluetoothGranted) "需要授予附近设备扫描/连接权限；Android 11 及以下使用定位权限。"
+                else "请开启系统蓝牙；扫描、连接和 GATT 采样均由用户主动发起。",
+                bluetoothSupported && bluetoothGranted && bluetoothEnabled,
                 if (bluetoothSupported) ({ startActivity(Intent(this, BleExplorerActivity::class.java)) }) else null
             )
+
+            val masterEnabled = prefs.getBoolean("runtime_master_enabled", false)
+            val highPrivilege = prefs.getBoolean("high_privilege_mode", false)
+            fun gateValue(key: String): String = when {
+                !masterEnabled -> "总开关关闭"
+                !highPrivilege -> "需要解锁高权限模式"
+                prefs.getBoolean(key, false) -> "已允许"
+                else -> "未授权"
+            }
+            fun gateDetail(title: String): String =
+                "$title；需要运行总开关、高权限模式和对应单项授权同时满足。具体操作仍受各自确认流程约束。"
             addPanelDataRow(
-                content, "AI 操作权限",
-                if (prefs.getBoolean("high_privilege_mode", false)) "高权限模式已解锁" else "默认锁定",
-                "启动应用、系统设置、配对 Agent 操作等授权在「设置 → AI 操作权限」中逐项管理。",
-                prefs.getBoolean("high_privilege_mode", false),
+                content, "AI 高权限模式", if (highPrivilege) "已解锁" else "已锁定",
+                "该开关位于「设置 → AI 操作权限」；解锁后仍需逐项管理本机 AI 和配对 Agent 授权。",
+                highPrivilege,
+                { page = "ai_permissions"; render() }
+            )
+            addPanelDataRow(
+                content, "AI 启动应用与打开系统设置", gateValue("allow_ai_intents"),
+                gateDetail("在「设置 → AI 操作权限」中单独管理；每次操作仍需确认。"),
+                masterEnabled && highPrivilege && prefs.getBoolean("allow_ai_intents", false),
+                { page = "ai_permissions"; render() }
+            )
+            addPanelDataRow(
+                content, "配对 Agent 点击与滑动", gateValue("allow_paired_automation"),
+                gateDetail("这是持续有效的操作授权；仅对可信配对客户端开启。"),
+                masterEnabled && highPrivilege && prefs.getBoolean("allow_paired_automation", false),
+                { page = "ai_permissions"; render() }
+            )
+            addPanelDataRow(
+                content, "配对 Agent 语音输出", gateValue("allow_paired_voice"),
+                gateDetail("允许配对客户端调用本机 TTS；本机 AI 的语音操作另按次确认。"),
+                masterEnabled && highPrivilege && prefs.getBoolean("allow_paired_voice", false),
+                { page = "ai_permissions"; render() }
+            )
+            addPanelDataRow(
+                content, "配对 AI 客户端读取 BLE 观察数据", gateValue("allow_paired_ble_export"),
+                gateDetail("仅提供用户已采集的 GATT 信息与有限样本，不允许客户端自行扫描、连接或写入。"),
+                masterEnabled && highPrivilege && prefs.getBoolean("allow_paired_ble_export", false),
+                { page = "ai_permissions"; render() }
+            )
+            addPanelDataRow(
+                content, "Android 原生语音引擎",
+                if (VoiceOutputEngine.isReady()) "引擎就绪" else "待初始化",
+                VoiceOutputEngine.error() ?: "通过 Android TextToSpeech 提供本机语音；实际播放仍需对应操作确认。",
+                VoiceOutputEngine.isReady(),
                 { page = "ai_permissions"; render() }
             )
             return
@@ -1066,6 +1134,39 @@ override fun onSaveInstanceState(outState: Bundle) {
                 action
             )
         }
+
+        val masterEnabled = prefs.getBoolean("runtime_master_enabled", false)
+        val highPrivilege = prefs.getBoolean("high_privilege_mode", false)
+        fun pairedGateValue(key: String): String = when {
+            !masterEnabled -> "总开关关闭"
+            !highPrivilege -> "需要解锁高权限模式"
+            prefs.getBoolean(key, false) -> "已允许"
+            else -> "未授权"
+        }
+        addPanelDataRow(
+            content, "AI 高权限模式", if (highPrivilege) "已解锁" else "已锁定",
+            "在「设置 → AI 操作权限」中管理；解锁本身不会自动授予任何单项操作权限。",
+            highPrivilege,
+            { page = "ai_permissions"; render() }
+        )
+        addPanelDataRow(
+            content, "配对 Agent 点击与滑动", pairedGateValue("allow_paired_automation"),
+            "可信配对客户端的持续授权；必须同时开启总开关和高权限模式。",
+            masterEnabled && highPrivilege && prefs.getBoolean("allow_paired_automation", false),
+            { page = "ai_permissions"; render() }
+        )
+        addPanelDataRow(
+            content, "配对 Agent 语音输出", pairedGateValue("allow_paired_voice"),
+            "允许配对客户端调用本机 TTS；与本机 AI 的按次确认流程分离。",
+            masterEnabled && highPrivilege && prefs.getBoolean("allow_paired_voice", false),
+            { page = "ai_permissions"; render() }
+        )
+        addPanelDataRow(
+            content, "配对 AI 客户端读取 BLE 观察数据", pairedGateValue("allow_paired_ble_export"),
+            "仅导出用户已采集的 GATT 元数据与有限样本；不允许客户端自行扫描、连接或写入。",
+            masterEnabled && highPrivilege && prefs.getBoolean("allow_paired_ble_export", false),
+            { page = "ai_permissions"; render() }
+        )
     }
 
     private fun aiPanel() {
@@ -1428,15 +1529,17 @@ override fun onSaveInstanceState(outState: Bundle) {
         control.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
         if (Build.VERSION.SDK_INT < 21) return
         val states = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        // Keep both states visibly distinguishable on every supported theme.
+        // Use semantic on/off colors instead of each theme's accent. This keeps
+        // the master switch unmistakable in light, dark and low-saturation themes.
+        val enabledTrack = Color.rgb(22, 151, 91)
+        val disabledTrack = Color.rgb(91, 101, 114)
         control.thumbTintList = android.content.res.ColorStateList(
-            states, intArrayOf(FaarAppearance.contentColorFor(accent), Color.rgb(238, 242, 248))
+            states, intArrayOf(FaarAppearance.contentColorFor(enabledTrack), Color.WHITE)
         )
         control.trackTintList = android.content.res.ColorStateList(
-            states,
-            intArrayOf(
-                Color.argb(220, Color.red(accent), Color.green(accent), Color.blue(accent)),
-                Color.argb(190, Color.red(muted), Color.green(muted), Color.blue(muted))
+            states, intArrayOf(
+                Color.argb(245, Color.red(enabledTrack), Color.green(enabledTrack), Color.blue(enabledTrack)),
+                Color.argb(230, Color.red(disabledTrack), Color.green(disabledTrack), Color.blue(disabledTrack))
             )
         )
     }
@@ -1600,6 +1703,8 @@ override fun onSaveInstanceState(outState: Bundle) {
     }
 
     private fun feedbackDialog() {
+        feedbackReturnPage = page
+        feedbackSharePending = false
         val input = EditText(this).apply {
             hint = "描述遇到的问题（可选）"
             textSize = 14f
@@ -1613,18 +1718,18 @@ override fun onSaveInstanceState(outState: Bundle) {
             setHintTextColor(muted)
         }
         val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarControlCenterActivity))
-            .setTitle("反馈 FAAR")
+            .setTitle("反馈与问题报告")
             .setView(input)
             .setNegativeButton("取消", null)
             .setPositiveButton("分享") { _, _ ->
                 val text = input.text.toString().ifBlank { "FAAR 反馈" } +
                     "\nAndroid SDK: ${Build.VERSION.SDK_INT}" +
-                    "\n屏幕采集: ${ProjectionService.isRunning}" +
+                    "\n应用运行状态: ${DeviceDiagnostics.runtimeOverview(this@FaarControlCenterActivity).optString("overallStatus")}" +
+                    "\n屏幕采集会话: ${ProjectionService.isRunning}" +
                     "\n无障碍: ${FaarAccessibilityService.isConnected()}"
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_SUBJECT, "FAAR 反馈")
                     .putExtra(Intent.EXTRA_TEXT, text)
-                feedbackReturnPage = page
                 feedbackSharePending = true
                 try {
                     startActivityForResult(
@@ -1637,7 +1742,27 @@ override fun onSaveInstanceState(outState: Bundle) {
                     render()
                 }
             }.create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.setOnClickListener {
+                feedbackSharePending = false
+                dialog.dismiss()
+            }
+        }
+        dialog.setOnDismissListener {
+            if (!feedbackSharePending) restoreFeedbackPageAfterDismiss()
+        }
         showResponsiveDialog(dialog)
+    }
+
+    private fun restoreFeedbackPageAfterDismiss() {
+        if (feedbackSharePending || isFinishing || isDestroyed) return
+        val targetPage = feedbackReturnPage
+        screenHandler.post {
+            if (!feedbackSharePending && !isFinishing && !isDestroyed) {
+                page = targetPage
+                runCatching { render() }
+            }
+        }
     }
 
     private fun showResponsiveDialog(dialog: android.app.AlertDialog) {
@@ -1864,36 +1989,44 @@ private fun runtimeStatusPanel(enabled: Boolean) {
             clipToPadding = true
         }
         panel.addView(label("运行状态", 17f, white, true))
-        panel.addView(label("这里只展示运行事实；配置与授权统一在下方目录管理。", 11f, muted))
+        panel.addView(label("总体状态与各子系统分别展示；未授权或未启动的单项能力不会被误报为应用整体故障。", 11f, muted))
         fun state(title: String, value: String, detail: String) {
-            val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(9), 0, dp(7)) }
-            val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            top.addView(label(title, 12f, white, true), LinearLayout.LayoutParams(0, -2, 1f))
-            top.addView(label(value, 11f, accent, true))
-            row.addView(top)
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(1), dp(8), dp(1), dp(7))
+            }
+            val statusColor = when {
+                value.contains("故障") || value.contains("异常") || value.contains("需要检查") -> Color.rgb(220, 86, 86)
+                value.contains("运行中") || value.contains("已连接") || value.contains("监听中") ||
+                    value.contains("已配置") || value.contains("可用") || value.contains("就绪") -> green
+                else -> accent
+            }
+            row.addView(label(title, 11f, white, true))
+            row.addView(label(value, 13f, statusColor, true))
             row.addView(label(detail, 10f, muted))
             panel.addView(row)
+            panel.addView(View(this).apply { setBackgroundColor(Color.argb(28, Color.red(muted), Color.green(muted), Color.blue(muted))) },
+                LinearLayout.LayoutParams(-1, dp(1)))
         }
-        state("运行总开关", if (enabled) "运行中" else "已停止", "控制本机 Agent 能力运行；不会撤销 Android 已授予的系统权限。")
-        state("原生能力服务", if (enabled && NativeCapabilityRuntime.isInitialized()) "运行中" else "未运行", "未初始化时显示待检测，不隐藏配置目录。")
-        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-        val accessibilityConnected = FaarAccessibilityService.isConnected()
-        val accessibilityEnabled = FaarAccessibilityService.isEnabledInSystemSettings(this)
-        state("无障碍服务",
-            if (accessibilityConnected) "已连接" else if (accessibilityEnabled) "系统已启用，服务未连接" else "未启用",
-            if (accessibilityConnected) "FAAR 已完成 Android 系统绑定。"
-            else if (accessibilityEnabled) "系统开关已打开，但服务当前未连接；可重新启用服务恢复绑定。"
-            else "需要在 Android 无障碍设置中主动启用。")
-        val projectionReason = ProjectionService.lastStopReason
-            ?: prefs.getString("projection_last_stop_reason", null)
-        val projectionError = ProjectionService.lastStartupError
-            ?: prefs.getString("projection_last_error", null)
-        state("屏幕采集", if (ProjectionService.isRunning) "运行中" else "未运行",
-            if (ProjectionService.isRunning) "MediaProjection 与 H.264 编码会话正在运行。"
-            else listOfNotNull(projectionReason, projectionError).joinToString(" · ").ifBlank { "每次启动都需要 Android 单次授权。" })
-        state("本机命令桥", if (BridgeServer.isRunning()) "监听中" else "未运行",
+        val overview = DeviceDiagnostics.runtimeOverview(this)
+        state("整体运行状态", overview.optString("overallStatus"), overview.optString("overallDetail"))
+        state("应用进程", "运行中", "PID ${android.os.Process.myPid()}；当前控制中心正在显示。")
+        state("运行总开关", if (enabled) "已开启" else "已暂停", "控制本机 Agent 能力运行；不会撤销 Android 已授予的系统权限。")
+        state("原生能力服务", overview.optString("nativeCapabilities"),
+            "未初始化或总开关关闭时，设备数据读取保持暂停；可配置项仍应可见。")
+        state("无障碍服务", overview.optString("accessibility"),
+            "用于读取可访问界面结构与执行经授权的触控操作；其连接状态独立于屏幕采集会话。")
+        state("屏幕采集会话", overview.optString("screenCaptureSession"),
+            overview.optString("screenCaptureDetail").ifBlank {
+                "Android MediaProjection 需要每次会话单独授权；屏幕 OCR 在画面帧就绪后按次确认。"
+            })
+        state("本机命令桥", overview.optString("commandBridge"),
             "命令桥由运行总开关管理，与屏幕采集会话独立。")
-        state("AI 接入状态", if (configuredModelLabel() != null) "已配置" else "未连接", configuredModelSummary())
+        state("AI 模型接入", overview.optString("aiProvider"), overview.optString("aiProviderDetail"))
+        state("蓝牙 BLE", overview.optString("bluetooth"),
+            "附近设备权限、系统蓝牙开关和用户主动扫描/连接状态在原生配置项中分别显示。")
+        state("Android 原生语音", overview.optString("nativeVoice"),
+            VoiceOutputEngine.error() ?: "使用系统 TextToSpeech；引擎状态不代表正在播放。")
         content.addView(panel, itemParams())
     }
 

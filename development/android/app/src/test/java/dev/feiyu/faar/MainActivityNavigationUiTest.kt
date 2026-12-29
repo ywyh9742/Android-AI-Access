@@ -3,13 +3,17 @@ package dev.feiyu.faar
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.os.Looper
 import android.view.View
+import org.robolectric.Shadows
+import org.robolectric.shadows.ShadowAlertDialog
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Switch
 import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -120,10 +124,18 @@ class ControlCenterNavigationUiTest {
         val activity = launch("native")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertFalse(containsText(root, "原生数据状态"))
-        assertFalse(containsText(root, "可配置项状态"))
+        assertTrue(containsText(root, "可配置项状态"))
         assertTrue(containsTextContaining(root, "运行总开关关闭，设备数据读取已暂停"))
         assertTrue(containsTextContaining(root, "FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态"))
         assertTrue(containsTextContaining(root, "Android 已授予的系统权限仍保留"))
+        assertTrue(containsText(root, "无障碍服务"))
+        assertTrue(containsText(root, "屏幕采集与识别"))
+        assertTrue(containsText(root, "蓝牙 BLE 设备与 GATT 数据"))
+        assertTrue(containsText(root, "AI 高权限模式"))
+        assertTrue(containsText(root, "AI 启动应用与打开系统设置"))
+        assertTrue(containsText(root, "配对 Agent 点击与滑动"))
+        assertTrue(containsText(root, "配对 Agent 语音输出"))
+        assertTrue(containsText(root, "配对 AI 客户端读取 BLE 观察数据"))
         assertFalse(containsText(root, "设备状态"))
         assertEquals(0, switches(root).size)
         activity.finish()
@@ -153,6 +165,22 @@ class ControlCenterNavigationUiTest {
     }
 
     @Test
+    fun masterSwitchUsesClearlyDistinctOnAndOffColorsAcrossAllEightThemes() {
+        val prefs = context().getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        FaarAppearance.styles.forEach { style ->
+            prefs.edit().putString("ui_style", style.id).putString("appearance", "dark").commit()
+            val activity = launch("home")
+            val master = switches(activity.findViewById(android.R.id.content)).single()
+            val track = master.trackTintList
+                ?: throw AssertionError("master switch track tint must exist for ${style.id}")
+            val checked = track.getColorForState(intArrayOf(android.R.attr.state_checked), 0)
+            val unchecked = track.getColorForState(intArrayOf(), 0)
+            assertTrue("master switch on/off colors must differ for ${style.id}", checked != unchecked)
+            activity.finish()
+        }
+    }
+
+    @Test
     fun screenSessionHasOneCanonicalEntryAndSettingsHaveNoMorePermissionsPage() {
         val settings = launch("settings")
         val settingsRoot = settings.findViewById<ViewGroup>(android.R.id.content)
@@ -173,6 +201,59 @@ class ControlCenterNavigationUiTest {
         assertTrue(containsTextContaining(root, "等待实时预览出现后，识别按钮才可用"))
         assertTrue(containsTextContaining(root, "无障碍服务不是文字识别的前置条件"))
         assertTrue(containsText(root, "本机识别屏幕文字"))
+        activity.finish()
+    }
+
+    @Test
+    fun screenSessionEntryRemainsOpenableWhenMasterSwitchIsOff() {
+        val activity = launch("native")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "屏幕采集与识别"))
+        val captureRow = findClickableParent(root, "屏幕采集与识别")
+        assertTrue("screen capture configuration row must remain clickable while paused", captureRow != null)
+        captureRow?.performClick()
+        assertTrue("screen session page should open without changing the master switch", containsText(
+            activity.findViewById(android.R.id.content), "授权并启动屏幕采集"
+        ))
+        assertTrue(containsText(activity.findViewById(android.R.id.content), "前往大厅开启运行总开关"))
+        activity.finish()
+    }
+
+    private fun findClickableParent(root: View, expected: String): View? {
+        if (root is TextView && root.text?.toString() == expected) {
+            var parent = root.parent
+            while (parent is View) {
+                if (parent.isClickable) return parent
+                parent = parent.parent
+            }
+        }
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                findClickableParent(root.getChildAt(index), expected)?.let { return it }
+            }
+        }
+        return null
+    }
+
+    @Test
+    fun cancellingFeedbackDialogRestoresSettingsAndCanBeOpenedAgain() {
+        val activity = launch("settings")
+        val openDialog = FaarControlCenterActivity::class.java.getDeclaredMethod("feedbackDialog").apply {
+            isAccessible = true
+        }
+        openDialog.invoke(activity)
+        val first = ShadowAlertDialog.getLatestAlertDialog()
+        assertTrue(first.isShowing)
+        first.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "反馈与问题报告"))
+        openDialog.invoke(activity)
+        val second = ShadowAlertDialog.getLatestAlertDialog()
+        assertTrue("feedback dialog must remain reusable after Cancel", second.isShowing)
+        second.dismiss()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(containsText(activity.findViewById(android.R.id.content), "反馈与问题报告"))
         activity.finish()
     }
 

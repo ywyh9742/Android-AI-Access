@@ -323,13 +323,20 @@ steps.append(("chat_page_shows_only_ordinary_chat",
 tap("设置",8); root=hierarchy(); v=values(root)
 # Reproduce the feedback-share round trip and verify the settings hierarchy returns.
 feedback_entry=tap_scrolling(["反馈与问题报告"],6)
-feedback_share=tap(["分享"],8) if feedback_entry else False
+feedback_cancel=tap(["取消"],8) if feedback_entry else False
+time.sleep(1)
+root=hierarchy(); v=values(root)
+feedback_cancel_return=("反馈与问题报告" in v and "应用信息" in v)
+feedback_reopen=tap_scrolling(["反馈与问题报告"],6) if feedback_cancel_return else False
+feedback_share=tap(["分享"],8) if feedback_reopen else False
 if feedback_share:
     subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
     time.sleep(2)
 root=hierarchy(); v=values(root)
+steps.append(("feedback_cancel_restores_settings_and_entry",
+    feedback_entry and feedback_cancel and feedback_cancel_return and feedback_reopen and "反馈与问题报告" in v))
 steps.append(("feedback_share_return_restores_settings",
-    feedback_entry and feedback_share and "反馈与问题报告" in v and "应用信息" in v))
+    feedback_reopen and feedback_share and "反馈与问题报告" in v and "应用信息" in v))
 tap("设置",8); root=hierarchy(); v=values(root)
 steps.append(("no_more_permissions_entry",not any("更多权限" in x for x in v)))
 tap("Android 系统权限",8); root=hierarchy(); v=values(root)
@@ -379,11 +386,24 @@ if master_ok and master.attrib.get("checked")=="true" and tap("FAAR 运行总开
 else:
     steps.append(("master_switch_stays_visible_after_redraw",False))
 tap("原生",8); root=hierarchy(); v=values(root)
-hidden=("原生数据状态","可配置项状态","无障碍服务","屏幕采集与识别","蓝牙能力","设备状态")
-steps.append(("native_master_off_restores_legacy_notice",
+steps.append(("native_master_off_restores_paused_notice",
     any("运行总开关关闭，设备数据读取已暂停" in x for x in v)))
-steps.append(("native_master_off_replaces_two_panels",
-    not any(term in v for term in ("原生数据状态","可配置项状态"))))
+steps.append(("native_master_off_keeps_configurable_panel",
+    "可配置项状态" in unique and all(x in unique for x in (
+        "无障碍服务","屏幕采集与识别","蓝牙 BLE 设备与 GATT 数据",
+        "AI 高权限模式","AI 启动应用与打开系统设置","配对 Agent 点击与滑动",
+        "配对 Agent 语音输出","配对 AI 客户端读取 BLE 观察数据"))))
+steps.append(("native_master_off_does_not_start_device_telemetry",
+    "原生数据状态" not in unique and "设备状态" not in unique))
+steps.append(("screen_capture_entry_visible_when_master_off",
+    "屏幕采集与识别" in unique))
+screen_entry_tap=tap_scrolling(["屏幕采集与识别"],6)
+root=hierarchy(); screen_values=set(values(root))
+steps.append(("screen_session_page_openable_when_master_off",
+    screen_entry_tap and "授权并启动屏幕采集" in screen_values and
+    "前往大厅开启运行总开关" in screen_values))
+subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+time.sleep(1)
 (out/"control-center-ui.txt").write_text("\n".join(
     f"{name}: {'PASS' if ok else 'FAIL'}" for name,ok in steps)+"\n",encoding="utf-8")
 (out/"control-center-switch-metrics.txt").write_text("\n".join(metrics)+"\n",encoding="utf-8")

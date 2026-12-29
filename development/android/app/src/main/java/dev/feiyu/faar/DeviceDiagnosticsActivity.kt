@@ -23,6 +23,8 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import android.text.Selection
+import android.text.Spannable
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -77,6 +79,127 @@ object DeviceDiagnostics {
         return out.sortedBy { it.time }.takeLast(LIMIT + 100)
     }
 
+    fun runtimeOverview(c: Context): JSONObject {
+        val prefs = c.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val master = prefs.getBoolean("runtime_master_enabled", false)
+        val events = read(c)
+        val errors = events.count { it.level.equals("ERROR", true) }
+        val warnings = events.count { it.level.equals("WARN", true) || it.level.equals("WARNING", true) }
+        val crashText = crash(c)
+        val hasCrash = crashText != "No retained crash report."
+        val accessibilityEnabled = runCatching {
+            FaarAccessibilityService.isEnabledInSystemSettings(c)
+        }.getOrDefault(false)
+        val accessibilityConnected = runCatching {
+            FaarAccessibilityService.isConnected()
+        }.getOrDefault(false)
+        val projection = ProjectionService.isRunning
+        val freshFrame = runCatching { ProjectionService.hasFreshFrame() }.getOrDefault(false)
+        val nativeInitialized = NativeCapabilityRuntime.isInitialized()
+        val bridgeRunning = runCatching { BridgeServer.isRunning() }.getOrDefault(false)
+        val aiPrefs = c.getSharedPreferences("faar_ai_provider_config", Context.MODE_PRIVATE)
+        val aiProviderLabels = linkedMapOf(
+            "deepseek" to "DeepSeek", "qwen" to "Qwen", "baidu" to "百度千帆",
+            "zhipu" to "智谱 GLM", "moonshot" to "Kimi", "siliconflow" to "硅基流动",
+            "volcengine" to "火山引擎", "tencent" to "腾讯混元", "openai" to "OpenAI",
+            "anthropic" to "Claude", "gemini" to "Gemini", "custom" to "自定义模型"
+        )
+        val configuredModels = aiProviderLabels.mapNotNull { (id, name) ->
+            val base = aiPrefs.getString(id + "_base", "").orEmpty()
+            val key = AiProviderStore.get(c, id)
+            val models = AiModelSelectionStore.read(
+                aiPrefs.getString(id + "_models", null), aiPrefs.getString(id + "_model", "")
+            ).filter { AiProviderPolicy.isChatReady(id, base, it, key) }
+            models.takeIf { it.isNotEmpty() }?.let { "$name：${it.joinToString("、")}" }
+        }
+        val aiConfigured = configuredModels.isNotEmpty() &&
+            runCatching { AiProviderCatalog.hasConfiguredProvider(c) }.getOrDefault(false)
+        val aiDetail = if (configuredModels.isEmpty()) {
+            "尚未接入可用 AI 模型；请在 AI 接入页面配置服务商、API Key 和模型。"
+        } else {
+            configuredModels.joinToString("；") + "。已配置不代表网络连通性测试或模型调用已通过。"
+        }
+        val bluetoothSupported = c.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)
+        val bluetoothPermissions = if (Build.VERSION.SDK_INT >= 31) {
+            listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+        val bluetoothPermissionGranted = bluetoothPermissions.all {
+            runCatching { c.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }.getOrDefault(false)
+        }
+        val bluetoothAdapterEnabled = runCatching {
+            (c.getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)
+                ?.adapter?.isEnabled == true
+        }.getOrDefault(false)
+        val ttsReady = runCatching { VoiceOutputEngine.isReady() }.getOrDefault(false)
+        val projectionError = ProjectionService.lastStartupError
+            ?: ProjectionService.frameSnapshotError
+            ?: ProjectionService.lastStopReason
+        val overall = when {
+            !master -> "已暂停"
+            hasCrash || errors > 0 -> "需要检查"
+            else -> "运行中"
+        }
+        val overallDetail = when {
+            !master -> "运行总开关已关闭；自动化与本机服务暂停。系统已授予的权限不会自动撤销。"
+            hasCrash -> "检测到最近一次保留的崩溃报告，请查看崩溃记录与完整日志。"
+            errors > 0 -> "应用记录中存在错误事件；请按时间顺序查看日志，并结合各子系统当前状态判断是否仍在发生。"
+            else -> "应用运行总开关已开启；各子系统独立显示授权、连接与运行情况。单项能力未启动不代表整个应用故障。"
+        }
+        val accessibility = when {
+            accessibilityConnected -> "已连接"
+            accessibilityEnabled -> "系统已启用，等待服务连接"
+            else -> "未启用"
+        }
+        val screen = when {
+            projection && freshFrame -> "采集运行中，画面帧就绪"
+            projection -> "采集运行中，等待画面帧"
+            else -> "未启动（需本次系统授权）"
+        }
+        val native = when {
+            !master -> "已暂停"
+            nativeInitialized -> "已初始化"
+            else -> "等待初始化"
+        }
+        val bridge = when {
+            bridgeRunning -> "监听中"
+            !master -> "已暂停"
+            else -> "未启动"
+        }
+        val ai = if (aiConfigured) "已配置" else "未配置"
+        val bluetooth = when {
+            !bluetoothSupported -> "设备不支持 BLE"
+            !bluetoothPermissionGranted -> "需要附近设备权限"
+            !bluetoothAdapterEnabled -> "系统蓝牙未开启"
+            else -> "可用，等待用户主动扫描/连接"
+        }
+        val voice = when {
+            ttsReady -> "引擎就绪"
+            !VoiceOutputEngine.error().isNullOrBlank() -> "初始化异常"
+            else -> "待初始化"
+        }
+        return JSONObject()
+            .put("capturedAt", System.currentTimeMillis())
+            .put("overallStatus", overall)
+            .put("overallDetail", overallDetail)
+            .put("process", JSONObject().put("pid", android.os.Process.myPid())
+                .put("uid", android.os.Process.myUid()).put("state", "应用进程运行中"))
+            .put("masterSwitch", if (master) "开启" else "关闭")
+            .put("nativeCapabilities", native)
+            .put("accessibility", accessibility)
+            .put("screenCaptureSession", screen)
+            .put("screenCaptureDetail", sanitize(projectionError.orEmpty()))
+            .put("commandBridge", bridge)
+            .put("aiProvider", ai)
+            .put("aiProviderDetail", aiDetail)
+            .put("bluetooth", bluetooth)
+            .put("nativeVoice", voice)
+            .put("errorCount", errors)
+            .put("warningCount", warnings)
+            .put("crashReportPresent", hasCrash)
+    }
+
     fun snapshot(c: Context): JSONObject {
         val info = try {
             @Suppress("DEPRECATION")
@@ -102,8 +225,18 @@ object DeviceDiagnostics {
         val accessibility = runCatching { FaarAccessibilityService.isEnabledInSystemSettings(c) }.getOrDefault(false)
         val connected = runCatching { FaarAccessibilityService.isConnected() }.getOrDefault(false)
         val permissions = JSONArray()
-        listOf(Manifest.permission.INTERNET, Manifest.permission.ACCESS_NETWORK_STATE, Manifest.permission.POST_NOTIFICATIONS,
-            Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.ACCESS_FINE_LOCATION).forEach {
+        listOf(
+            Manifest.permission.INTERNET,
+            Manifest.permission.ACCESS_NETWORK_STATE,
+            Manifest.permission.FOREGROUND_SERVICE,
+            Manifest.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION,
+            Manifest.permission.POST_NOTIFICATIONS,
+            Manifest.permission.BLUETOOTH,
+            Manifest.permission.BLUETOOTH_ADMIN,
+            Manifest.permission.BLUETOOTH_SCAN,
+            Manifest.permission.BLUETOOTH_CONNECT,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ).forEach {
             permissions.put(JSONObject().put("permission", it).put("granted",
                 runCatching { c.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }.getOrDefault(false)))
         }
@@ -129,6 +262,7 @@ object DeviceDiagnostics {
                 .put("accessibilityEnabled", accessibility).put("accessibilityConnected", connected)
                 .put("bluetoothLeSupported", c.packageManager.hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE)))
             .put("permissions", permissions)
+            .put("overallRuntime", runtimeOverview(c))
             .put("systemLimit", "普通应用无法读取其他应用/系统进程的完整私有日志；MediaProjection 需要 Android 单次授权。")
     }
 
@@ -140,6 +274,7 @@ object DeviceDiagnostics {
         out.append("生成时间：").append(time(System.currentTimeMillis())).append("\n")
         out.append("范围：应用运行日志、Activity 生命周期、操作审计、设备/权限/服务状态。\n")
         out.append("限制：Android 沙盒不允许普通应用读取其他进程完整私有日志。\n\n")
+        out.append("=== OVERALL RUNTIME STATUS ===\n").append(runtimeOverview(c).toString(2)).append("\n\n")
         out.append("=== DEVICE SNAPSHOT ===\n").append(snapshot(c).toString(2)).append("\n\n")
         out.append("=== SUMMARY ===\n记录 ").append(entries.size).append(" · 错误 ").append(errors).append(" · 警告 ").append(warnings).append("\n\n")
         out.append("=== CHRONOLOGICAL RECORDS ===\n")
@@ -173,6 +308,10 @@ class DeviceDiagnosticsActivity : Activity() {
     private var summary: TextView? = null
     private var query = ""
     private var filter = "ALL"
+    private var logRefreshPaused = false
+    private var lastRenderedLogText = ""
+    private var refreshToggleButton: Button? = null
+    private var logHint: TextView? = null
     private val ticker = object : Runnable {
         override fun run() { if (!isFinishing && !isDestroyed) { refresh(); handler.postDelayed(this, 2000L) } }
     }
@@ -186,6 +325,22 @@ class DeviceDiagnosticsActivity : Activity() {
         root.addView(TextView(this).apply { text = "全面运行检查 · 实时日志 / 操作记录 / 设备状态"; textSize = 12f; setTextColor(muted); setPadding(0, 5, 0, 12) })
         summary = TextView(this).apply { textSize = 12f; setTextColor(fg); setPadding(12, 12, 12, 12); setBackgroundColor(Color.rgb(18, 25, 35)) }
         root.addView(summary, LinearLayout.LayoutParams(-1, -2))
+        val runtimeStatus = TextView(this).apply {
+            textSize = 11f
+            setTextColor(muted)
+            setPadding(12, 10, 12, 10)
+            setBackgroundColor(Color.rgb(15, 21, 30))
+        }
+        root.addView(runtimeStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
+        runtimeStatusView = runtimeStatus
+        val environment = TextView(this).apply {
+            textSize = 11f
+            setTextColor(muted)
+            setPadding(12, 10, 12, 10)
+            setBackgroundColor(Color.rgb(18, 25, 35))
+        }
+        root.addView(environment, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
+        environmentStatusView = environment
         val search = EditText(this).apply {
             hint = "搜索日志、模块、错误码或关键词"; setSingleLine(true); textSize = 13f; setTextColor(fg); setHintTextColor(muted)
             setPadding(12, 4, 12, 4); setBackgroundColor(Color.rgb(18, 25, 35))
@@ -202,7 +357,39 @@ class DeviceDiagnosticsActivity : Activity() {
                 LinearLayout.LayoutParams(0, 42, 1f).apply { setMargins(2, 8, 2, 8) })
         }
         root.addView(filters)
-        logView = TextView(this).apply { textSize = 11f; setTextColor(Color.rgb(190, 215, 235)); typeface = android.graphics.Typeface.MONOSPACE; setTextIsSelectable(true); setPadding(12, 12, 12, 12); setBackgroundColor(Color.BLACK) }
+        val logControls = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        refreshToggleButton = makeButton("暂停日志自动刷新", accent) {
+            logRefreshPaused = !logRefreshPaused
+            refreshToggleButton?.text = if (logRefreshPaused) "恢复日志自动刷新" else "暂停日志自动刷新"
+            logHint?.text = if (logRefreshPaused) "日志自动刷新已暂停；设备与整体状态仍会更新。" else "长按日志选择并复制；存在文本选区时自动刷新会暂时保留当前内容。"
+        }
+        logControls.addView(refreshToggleButton, LinearLayout.LayoutParams(0, 40, 1f).apply { rightMargin = 4 })
+        logControls.addView(makeButton("立即刷新", accent) {
+            logView?.let { view ->
+                (view.text as? Spannable)?.let { Selection.removeSelection(it) }
+            }
+            logRefreshPaused = false
+            refreshToggleButton?.text = "暂停日志自动刷新"
+            refresh(forceLogUpdate = true)
+        }, LinearLayout.LayoutParams(0, 40, 1f).apply { leftMargin = 4 })
+        root.addView(logControls, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 4 })
+        logHint = TextView(this).apply {
+            text = "长按日志选择并复制；存在文本选区时自动刷新会暂时保留当前内容。"
+            textSize = 10f
+            setTextColor(muted)
+            setPadding(2, 4, 2, 5)
+        }
+        root.addView(logHint)
+        logView = TextView(this).apply {
+            textSize = 11f
+            setTextColor(Color.rgb(190, 215, 235))
+            typeface = android.graphics.Typeface.MONOSPACE
+            setTextIsSelectable(true)
+            isLongClickable = true
+            contentDescription = "运行日志，可长按选择和复制文本"
+            setPadding(12, 12, 12, 12)
+            setBackgroundColor(Color.BLACK)
+        }
         root.addView(ScrollView(this).apply { addView(logView); isFillViewport = true }, LinearLayout.LayoutParams(-1, 0, 1f))
         val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         actions.addView(makeButton("复制全部", accent) { copy(DeviceDiagnostics.report(this@DeviceDiagnosticsActivity)) },
@@ -217,24 +404,87 @@ class DeviceDiagnosticsActivity : Activity() {
         setContentView(root); refresh(); handler.postDelayed(ticker, 2000L)
     }
 
+    private var runtimeStatusView: TextView? = null
+    private var environmentStatusView: TextView? = null
+
     private fun makeButton(title: String, color: Int, action: () -> Unit) =
         Button(this).apply { text = title; isAllCaps = false; textSize = 11f; setTextColor(color); setBackgroundColor(Color.rgb(18, 25, 35)); setOnClickListener { action() } }
 
-    private fun refresh() {
+    private fun refresh(forceLogUpdate: Boolean = false) {
         val all = DeviceDiagnostics.read(this)
         val shown = all.filter { (filter == "ALL" || it.level == filter) && (query.isBlank() || it.source.contains(query, true) || it.message.contains(query, true)) }
         val errors = all.count { it.level == "ERROR" }; val warnings = all.count { it.level == "WARN" || it.level == "WARNING" }
-        summary?.text = "设备：${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n" +
-            "记录 ${all.size} · 筛选 ${shown.size} · 错误 $errors · 警告 $warnings\n" +
-            "总开关：" + (if (getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) "开启" else "关闭") +
-            " · 屏幕采集：" + (if (ProjectionService.isRunning) "运行中" else "未运行") +
-            " · 无障碍：" + (if (FaarAccessibilityService.isConnected()) "已连接" else "未连接")
+        val snapshot = DeviceDiagnostics.snapshot(this)
+        val overview = snapshot.optJSONObject("overallRuntime") ?: DeviceDiagnostics.runtimeOverview(this)
+        val device = snapshot.optJSONObject("device") ?: JSONObject()
+        val app = snapshot.optJSONObject("app") ?: JSONObject()
+        val runtime = snapshot.optJSONObject("runtime") ?: JSONObject()
+        val permissions = snapshot.optJSONArray("permissions")
+        val permissionCount = permissions?.length() ?: 0
+        val grantedCount = if (permissions == null) 0 else
+            (0 until permissions.length()).count { permissions.optJSONObject(it)?.optBoolean("granted", false) == true }
+        val battery = runtime.optInt("batteryPercent", -1).let { if (it >= 0) "$it%" else "未知" }
+        val memoryTotal = runtime.optLong("memoryTotalBytes", -1L)
+        val memoryAvailable = runtime.optLong("memoryAvailableBytes", -1L)
+        val storageAvailable = runtime.optLong("appStorageAvailableBytes", -1L)
+        val memoryLabel = if (memoryTotal > 0L && memoryAvailable >= 0L) {
+            "${formatBytes(memoryAvailable)} 可用 / ${formatBytes(memoryTotal)} 总量"
+        } else "未知"
+        val thermalLabel = when (runtime.optInt("thermalStatus", -1)) {
+            PowerManager.THERMAL_STATUS_NONE -> "正常"
+            PowerManager.THERMAL_STATUS_LIGHT -> "轻微"
+            PowerManager.THERMAL_STATUS_MODERATE -> "中等"
+            PowerManager.THERMAL_STATUS_SEVERE -> "严重"
+            PowerManager.THERMAL_STATUS_CRITICAL -> "临界"
+            PowerManager.THERMAL_STATUS_EMERGENCY -> "紧急"
+            PowerManager.THERMAL_STATUS_SHUTDOWN -> "系统热关机"
+            else -> "未知"
+        }
+        environmentStatusView?.text =
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            "应用：${app.optString("package")} · ${app.optString("version")} (versionCode ${app.optString("versionCode")}) · ABI ${(device.optJSONArray("abis")?.let { array -> (0 until array.length()).joinToString(", ") { array.optString(it) } }).orEmpty()}\n" +
+            "设备资源：电量 $battery · 内存 $memoryLabel · 应用可用存储 ${if (storageAvailable >= 0L) formatBytes(storageAvailable) else "未知"}\n" +
+            "设备状态：热状态 $thermalLabel · 网络 ${runtime.optString("network", "unknown")}（已验证：${runtime.optBoolean("networkValidated", false)}）\n" +
+            "权限概览：$grantedCount / $permissionCount 项已授予 · BLE 支持：${runtime.optBoolean("bluetoothLeSupported", false)}"
+        summary?.text = "运行状态：${overview.optString("overallStatus")}\n" +
+            "记录 ${all.size} · 筛选 ${shown.size} · 错误 $errors · 警告 $warnings · 崩溃报告：${if (overview.optBoolean("crashReportPresent")) "存在" else "无"}"
+        runtimeStatusView?.text = overview.optString("overallDetail") + "\n" +
+            "原生能力：${overview.optString("nativeCapabilities")} · 无障碍：${overview.optString("accessibility")}\n" +
+            "屏幕会话：${overview.optString("screenCaptureSession")} · 命令桥：${overview.optString("commandBridge")}\n" +
+            "AI 接入：${overview.optString("aiProvider")} · 蓝牙：${overview.optString("bluetooth")} · 原生语音：${overview.optString("nativeVoice")}"
         val out = StringBuilder()
         shown.takeLast(600).forEach { e ->
             out.append(DeviceDiagnostics.time(e.time)).append("  ").append(e.level.padEnd(5)).append("  [")
                 .append(e.source).append("] ").append(e.message).append("\n")
         }
-        logView?.text = if (out.isEmpty()) "当前筛选没有记录。" else out.toString()
+        val nextText = if (out.isEmpty()) "当前筛选没有记录。" else out.toString()
+        val current = logView?.text as? Spannable
+        val hasSelection = current != null &&
+            Selection.getSelectionStart(current) >= 0 &&
+            Selection.getSelectionEnd(current) >= 0 &&
+            Selection.getSelectionStart(current) != Selection.getSelectionEnd(current)
+        if (forceLogUpdate || (!logRefreshPaused && !hasSelection)) {
+            if (nextText != lastRenderedLogText || logView?.text?.toString() != nextText) {
+                logView?.text = nextText
+                lastRenderedLogText = nextText
+            }
+            logHint?.text = if (logRefreshPaused) {
+                "日志自动刷新已暂停；整体运行状态仍会更新。"
+            } else {
+                "长按日志选择并复制；文本选区存在时自动刷新会暂时保留内容。"
+            }
+        } else if (hasSelection) {
+            logHint?.text = "已保留当前文本选区；复制完成后可点“立即刷新”或恢复自动刷新。"
+        } else {
+            logHint?.text = "日志自动刷新已暂停；整体运行状态仍会更新。"
+        }
+    }
+
+    private fun formatBytes(value: Long): String {
+        if (value < 0L) return "未知"
+        val mib = value / (1024.0 * 1024.0)
+        return if (mib >= 1024.0) String.format(Locale.ROOT, "%.1f GB", mib / 1024.0)
+        else String.format(Locale.ROOT, "%.0f MB", mib)
     }
 
     private fun copy(value: String) {

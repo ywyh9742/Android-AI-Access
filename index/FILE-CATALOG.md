@@ -547,3 +547,16 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 诊断日志、操作审计汇总、设备状态、实时检查界面、搜索筛选、复制和 ZIP 导出。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — 应用启动、崩溃与 Activity 生命周期记录。
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 设置入口及控制中心页面记录。
+
+
+### 0.0.18 开发与回归测试（尚未构建）
+
+- `development/android/app/build.gradle.kts` — 内部测试版本配置 0.0.18 / versionCode 13。
+- `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 全面运行状态与设备环境/权限概览、日志长按选区保护、刷新暂停/恢复及手动刷新。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 屏幕会话入口可达性、暂停/运行时完整可配置项清单（含 AI 高权限模式、配对 Agent 授权）、大厅运行状态布局、总开关状态色及反馈取消返回恢复。
+- `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt` — 原生配置项、屏幕会话入口、反馈取消与八种主题下总开关状态色回归测试。
+- `development/android/app/src/test/java/dev/feiyu/faar/DeviceDiagnosticsUiTest.kt` — 总体运行诊断内容与日志选区刷新保护回归测试。
+- `development/android/ci/run-emulator-diagnostics.sh` — 增加反馈取消/重新打开、总开关关闭后的原生配置项与屏幕会话入口检查。
+- `fixes/0.0.18_DEVELOPMENT_RECORD.md`、`fixes/0.0.18_TEST_RECORD.md` — 本版开发范围与待执行验收清单。
+- `.github/workflows/android-0.0.17-validation.yml` — 历史 0.0.17 验证流程改为仅手动触发，避免 0.0.18 源码更新误触发 0.0.17 版本校验。
+- 0.0.18 尚无 APK、SHA-256 sidecar 或不可变源码快照；本轮没有触发构建或测试。
