@@ -213,3 +213,4 @@
 - **2026-12-26｜补齐 0.0.14 全页面圆角裁切与 AI 文字对比度** — 将共享圆角裁切接入 `FaarHomeActivity`、`MainActivity`、`FaarControlCenterActivity` 每次完整渲染及 `FaarLegalActivity`；修正协议页重复调用；AI 主界面/聊天完成布局后追加渐变感知文字对比度校正。测试覆盖八主题明暗模式圆角 Outline、裁切工具行为和各渐变停止色对比度。应用源码最新提交：`e4d532dd1f5c8a140ef5bc36f7f443d6a68c170c`；manifest 已同步。静态源码核对完成；JVM 测试、Lint、APK 构建、模拟器/实机均未执行；未触发 CI，尚无 APK。
 
 - **2026-12-26｜统一 0.0.14 主要交互控件的触控反馈** — 新增 `FaarAppearance.applyInteractiveFeedback()`，按控件圆角生成 Ripple 遮罩；接入首页工作区卡片、AI 主界面主要操作按钮和原生能力控制中心按钮，保持涟漪不越过圆角。首页交互反馈改用共享实现；增加 Ripple 前景回归测试。应用源码提交：`e2bbc625a3b48ecb9571fbf309d763071c6e7dbf`；回归测试提交：`a28b4bcf055a47fa5745892c730aa9dc611b5e7b`；manifest、版本索引、测试记录、文件目录已同步。未运行 JVM 测试、Lint、APK 构建或设备测试；未触发 CI，尚无 APK。
+- **2026-12-29｜0.0.17 原位增加全面设备诊断中心** — 设置页底部增加实时诊断窗口，整合应用日志、Activity 生命周期、AuditLog 操作记录、设备/权限/服务状态、搜索筛选、复制与 ZIP 导出；敏感字段脱敏；归档脚本改为校验后替换。等待本轮 CI 与实机验证。

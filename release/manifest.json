@@ -829,39 +829,39 @@
       "path": "release/source-code/test-version/0.0.17/",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器矩阵 failed-or-incomplete",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器矩阵 pending",
       "archive_status": "apk-sha256-and-source-snapshot-archived-in-integration-branch",
-      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;multi-device-emulator-matrix-failed-or-incomplete",
-      "notes": "Run 52474123686：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 已编译、未在设备执行。模拟器矩阵：failure；Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36。Redmi K80 实机复测待完成。",
+      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;multi-device-emulator-matrix-pending",
+      "notes": "Run 52489435086：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 已编译、未在设备执行。模拟器矩阵：not-run-yet；Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36。Redmi K80 实机复测待完成。",
       "repository_archive_status": "verified-in-integration-branch",
       "source_snapshot_path": "release/source-code/test-version/0.0.17/",
       "source": {
         "platform": "GitHub Actions",
         "source_branch": "integration/repository-cleanup-2026-12-26",
-        "source_commit": "925fab55f96e8732ccbfc2eca7b066c7959ef40b",
-        "build_run_id": 52474123686,
-        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52474123686",
+        "source_commit": "dfc70ad80c52f15564dddaa294bc1c1c7376af01",
+        "build_run_id": 52489435086,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52489435086",
         "version_name_from_apk": "0.0.17",
         "version_code_from_apk": 12,
-        "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
-        "android_file_count": 118
+        "android_tree_sha": "abcaa24bdfa7f4d2de71045f0d99c8e7e0d31dc2",
+        "android_file_count": 119
       },
       "repository_apk_path": "insurance/Android-AI-Access-0.0.17-test.apk",
-      "sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3",
+      "sha256": "a599b49c8de6e0347bbe1a82c4360545411ce8140fa830fb6dd3f397c634b0f5",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.17-test.sha256",
       "files": [
         {
           "id": "app-0.0.17-apk",
           "path": "insurance/Android-AI-Access-0.0.17-test.apk",
           "filename": "Android-AI-Access-0.0.17-test.apk",
-          "size_bytes": 67725012,
-          "sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3"
+          "size_bytes": 67757816,
+          "sha256": "a599b49c8de6e0347bbe1a82c4360545411ce8140fa830fb6dd3f397c634b0f5"
         },
         {
           "id": "app-0.0.17-sha256",
           "path": "insurance/Android-AI-Access-0.0.17-test.sha256",
           "filename": "Android-AI-Access-0.0.17-test.sha256",
-          "sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3"
+          "sha256": "a599b49c8de6e0347bbe1a82c4360545411ce8140fa830fb6dd3f397c634b0f5"
         }
       ]
     },
@@ -1361,21 +1361,21 @@
       "app_version": "0.0.17",
       "track": "test",
       "label": "内部测试版｜0.0.17",
-      "status": "canonical-apk-source-and-sha256-archived;multi-device-emulator-matrix-failed-or-incomplete",
+      "status": "canonical-apk-source-and-sha256-archived;multi-device-emulator-matrix-pending",
       "version_code_from_source": 12,
       "test_record": "fixes/0.0.17_TEST_RECORD.md",
       "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md",
-      "source_commit": "925fab55f96e8732ccbfc2eca7b066c7959ef40b",
-      "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
+      "source_commit": "dfc70ad80c52f15564dddaa294bc1c1c7376af01",
+      "android_tree_sha": "abcaa24bdfa7f4d2de71045f0d99c8e7e0d31dc2",
       "source_archive": "release/source-code/test-version/0.0.17/",
-      "source_file_count": 118,
+      "source_file_count": 119,
       "apk_version_name": "0.0.17",
       "apk_version_code": 12,
-      "apk_sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3",
-      "apk_size_bytes": 67725012,
+      "apk_sha256": "a599b49c8de6e0347bbe1a82c4360545411ce8140fa830fb6dd3f397c634b0f5",
+      "apk_size_bytes": 67757816,
       "apk_repository_path": "insurance/Android-AI-Access-0.0.17-test.apk",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.17-test.sha256",
-      "emulator_matrix_status": "failure",
+      "emulator_matrix_status": "not-run-yet",
       "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
       "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
@@ -1434,13 +1434,13 @@
       "android_file_count": 118
     },
     "0.0.17": {
-      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;unit-tests-and-lint-passed;multi-device-emulator-matrix-failed-or-incomplete",
-      "run_id": 52474123686,
-      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52474123686",
-      "apk_sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3",
-      "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
-      "android_file_count": 118,
-      "emulator_matrix_status": "failure",
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;unit-tests-and-lint-passed;multi-device-emulator-matrix-pending",
+      "run_id": 52489435086,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52489435086",
+      "apk_sha256": "a599b49c8de6e0347bbe1a82c4360545411ce8140fa830fb6dd3f397c634b0f5",
+      "android_tree_sha": "abcaa24bdfa7f4d2de71045f0d99c8e7e0d31dc2",
+      "android_file_count": 119,
+      "emulator_matrix_status": "not-run-yet",
       "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
       "physical_device_retest": "pending"
     }

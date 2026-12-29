@@ -24,10 +24,16 @@ object AuditLog {
             .put("result", result.take(40))
             .put("detail", detail.take(120)))
         val editor = prefs.edit().putString(KEY_EVENTS, next.toString())
-        return if (durable) editor.commit() else {
-            editor.apply()
-            true
+        val saved = if (durable) editor.commit() else { editor.apply(); true }
+        if (saved) {
+            val level = when {
+                result.contains("FAIL", true) || result.contains("ERROR", true) -> "ERROR"
+                result.contains("WARN", true) || result.contains("BLOCK", true) || result.contains("UNKNOWN", true) -> "WARN"
+                else -> "INFO"
+            }
+            DeviceDiagnostics.record(context, level, actor, listOf(action, result, detail).filter { it.isNotBlank() }.joinToString(" · "))
         }
+        return saved
     }
 
     fun read(context: Context): JSONArray {
