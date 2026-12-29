@@ -32,4 +32,4 @@
 ## 0.0.17 开发与实测
 
 - [0.0.17 测试记录](0.0.17_TEST_RECORD.md) · [开发记录](0.0.17_DEVELOPMENT_RECORD.md)。
-- [0.0.18 测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md)（开发修改已写入，构建与验证待执行）。
+- [0.0.18 测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md)（APK 与源码已归档；构建/JVM/Lint 通过；模拟器矩阵进行中）。

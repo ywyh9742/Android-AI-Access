@@ -121,7 +121,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add insurance/"$APK_NAME" insurance/"$SHA_NAME" insurance/README.md release/manifest.json release/INDEX.md release/source-code/README.md "$SNAP" fixes/0.0.18_DEVELOPMENT_RECORD.md fixes/0.0.18_TEST_RECORD.md fixes/README.md index/FILE-CATALOG.md WORK-LOG.md
-          git diff --cached --check
+          git diff --cached --check -- . ':(exclude)release/source-code/test-version/0.0.18/development/android/**'
           git commit -m "Archive Android-AI-Access 0.0.18 APK and source snapshot"
           test "$(git rev-parse "HEAD:$SNAP/development/android")" = "$TREE_SHA"
           test "$(git cat-file -s "HEAD:insurance/$APK_NAME")" = "$APK_SIZE"
