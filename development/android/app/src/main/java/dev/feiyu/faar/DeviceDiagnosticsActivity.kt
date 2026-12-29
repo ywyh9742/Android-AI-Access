@@ -225,18 +225,26 @@ object DeviceDiagnostics {
         val accessibility = runCatching { FaarAccessibilityService.isEnabledInSystemSettings(c) }.getOrDefault(false)
         val connected = runCatching { FaarAccessibilityService.isConnected() }.getOrDefault(false)
         val permissions = JSONArray()
-        listOf(
+        val reportedPermissions = mutableListOf(
             Manifest.permission.INTERNET,
             Manifest.permission.ACCESS_NETWORK_STATE,
-            Manifest.permission.FOREGROUND_SERVICE,
-            Manifest.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION,
-            Manifest.permission.POST_NOTIFICATIONS,
-            Manifest.permission.BLUETOOTH,
-            Manifest.permission.BLUETOOTH_ADMIN,
-            Manifest.permission.BLUETOOTH_SCAN,
-            Manifest.permission.BLUETOOTH_CONNECT,
-            Manifest.permission.ACCESS_FINE_LOCATION
-        ).forEach {
+            Manifest.permission.FOREGROUND_SERVICE
+        )
+        if (Build.VERSION.SDK_INT >= 34) {
+            reportedPermissions += Manifest.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION
+        }
+        if (Build.VERSION.SDK_INT >= 33) {
+            reportedPermissions += Manifest.permission.POST_NOTIFICATIONS
+        }
+        if (Build.VERSION.SDK_INT >= 31) {
+            reportedPermissions += Manifest.permission.BLUETOOTH_SCAN
+            reportedPermissions += Manifest.permission.BLUETOOTH_CONNECT
+        } else {
+            reportedPermissions += Manifest.permission.BLUETOOTH
+            reportedPermissions += Manifest.permission.BLUETOOTH_ADMIN
+            reportedPermissions += Manifest.permission.ACCESS_FINE_LOCATION
+        }
+        reportedPermissions.forEach {
             permissions.put(JSONObject().put("permission", it).put("granted",
                 runCatching { c.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }.getOrDefault(false)))
         }
