@@ -36,3 +36,5 @@
 - **2026-12-26｜记录 0.0.12 用户实机测试反馈** — 根据用户对 0012 的实际使用反馈，记录三项明确 UI 问题：板块嵌套重复、缺少渐变质感、背景超出圆角边框。测试记录位于 `fixes/0.0.12_TEST_RECORD.md`，设备信息按既有设备上下文记为 Redmi K80 / Android 16；不扩大为整包验收结论。同步更新 `release/INDEX.md`、`fixes/README.md` 与 `index/FILE-CATALOG.md`。本次仅维护测试证据和索引，未修改 Android 源码，未运行 CI/构建。
 
 - **2026-12-29｜修复 0.0.19 第二轮构建编译错误** — GitHub Actions Run 52526035257 失败日志确认 `FaarApplication.kt` 对可空的 `ApplicationExitInfo.description` 直接调用 `.take(180)`，导致 Kotlin 编译失败。已改为安全调用并仅在非空时追加系统说明；未改变进程退出诊断逻辑。修复后自动触发的验证待完成；本轮未手动重复触发，未归档 APK。
+
+- **2026-12-29｜修正 0.0.19 大厅状态标题回归测试失败** — Run 52527251027 中 Kotlin 主源码编译已通过，但 177 项 JVM 测试有 1 项失败：`defaultLaunchShowsDirectHallChatComposerWithoutMultiAiPanel` 在第 82 行找不到精确标题“运行状态”。核对界面发现实际标题为“核心运行状态”；将其精简为“运行状态”，不改变状态内容或功能。新一轮验证由源码更新自动触发，待结果；未生成或归档 APK。
