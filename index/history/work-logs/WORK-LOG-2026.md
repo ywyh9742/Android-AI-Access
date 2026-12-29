@@ -190,3 +190,14 @@
 
 
 - **2026-12-29｜归档 Android-AI-Access 0.0.16** — 在现有 integration 工作分支归档唯一 APK、SHA-256 sidecar 与 118 文件精确源码快照；同步 manifest、版本索引、测试/开发记录、保险目录说明、文件目录和源码导航。Run 52450310315；单元测试 168,0,0,0，Lint 与 APK 构建通过；模拟器及实机验收待执行。
+
+
+## 根工作日志较早条目归档（2026-12-29）
+
+- **2026-12-26｜核对 0.0.14 与 main 的分支差异** — 按仓库总入口要求核对当前 main，并比较分支。当前 0.0.14 开发分支相对 main 有 244 个独有提交，main 有 110 个本分支尚未包含的提交；Android UI 源文件及 Gradle 配置存在不同版本。确认本轮继续以 0.0.13 精确源码为开发基线，不整分支 merge/rebase；在 UI 完成后、CI 前逐项审查 main 的运行逻辑和构建配置，只选择性整合必要变更。同步 0.0.14 测试记录、版本索引、manifest。测试记录提交 07dbd17c2d038898534ce93fc0511e4723f98192，版本索引 7a297509d3418a6202e6f6a2978bf985f7e85b89，manifest f129827d54fb899b34876843a13635ccc8ef0e87。未运行测试/Lint/构建/设备验证，未触发 CI，无 APK。
+
+- **2026-12-26｜完成 0.0.14 CI 前代码与构建审查** — 重新核对 AI-START-HERE、系统地图、工程结构、BUILDING、版本规则和当前 main。检查八主题材质、交互动画、圆角裁切、页面遍历时序及 33 项主题测试源码；选择性吸收 main 的 Maven Central 镜像 fallback 与确定性能力计划超时测试。将 `:app:assembleDebugAndroidTest` 加入 Buildkite 与本地验证任务；同步 BUILDING、测试记录、版本索引、manifest。关键提交：能力计划测试 9e9fafaa835b830d4bda9c64b2a32aac879d2365，Maven 镜像 d4bd067e8456fbdf9bc3020aba43f03d59994d82，CI instrumentation 编译 38044dcf594ff4eed239663d5d3a2d75ee725fe2，manifest 109cb076f7aeabbda9cae2730ddf3a7360ea4de4，测试记录 9d890a4caa2ecc06c9644d6180ca37b136443ff6。静态审查完成；JVM、instrumentation 编译、Lint、APK 构建、模拟器/实机尚未执行。
+
+- **2026-12-29｜修复 0.0.16 CI Artifact 路径** — Run #52448046720 中 JVM 单测、Lint、Android Instrumentation APK 编译、Debug APK 构建及 APK 身份核验均成功；失败原因仅为上传步骤将 `${{ runner.temp }}` 写成带反斜杠的字面路径，导致找不到已生成的文件，归档步骤因此跳过。修正 `.github/workflows/android-0.0.16-validation.yml` 中三条 Artifact 路径表达式，移除多余转义。未修改 Android 应用源码、main、目录结构或分支结构；修复提交后由工作流自动触发下一轮验证，待确认 Artifact 上传与 APK 仓库归档。
+
+- **2026-12-29｜定位 0.0.16 归档步骤失败** — Run #52449062898 中测试、Lint、Debug APK、身份核验与 Artifact 上传均成功，归档脚本启动即以 exit 1 退出，日志未暴露失败命令。仅为归档脚本启用 Bash 跟踪输出（`set -x`），下一轮明确定位首个失败门禁；未更改 APK、应用源码、main 内容或目录结构。
