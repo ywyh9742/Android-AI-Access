@@ -871,10 +871,10 @@
       "app_version": "0.0.18",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "内部测试版｜APK、SHA-256 与精确源码快照已归档；模拟器测试进行中",
+      "label": "实机复测已记录｜界面内容仍有错误、屏幕识别不可用",
       "archive_status": "canonical-apk-sha256-and-exact-source-snapshot-archived",
-      "test_status": "bridge-9-passed;jvm-176-passed;lint-passed;instrumentation-compiled-not-executed;emulator-matrix-in-progress;physical-device-pending",
-      "notes": "构建 Run 52502313052：桥接 9 项、JVM 176 项通过，Lint 通过；Instrumentation 测试 APK 仅编译。归档时 Pixel 2/API29 进行中，Pixel 6/API34 与 Pixel 8/API36 排队；Redmi K80 实机待验收。",
+      "test_status": "bridge-9-passed;jvm-176-passed;lint-passed;instrumentation-compiled-not-executed;emulator-matrix-failed;physical-device-tested;screen-recognition-unavailable;ui-content-errors;post-capture-process-restart-observed-cause-unconfirmed",
+      "notes": "GitHub Actions Run 52502313052：桥接 9 项、JVM 176 项与 Lint 通过，Instrumentation APK 仅编译。Pixel 2/API29 与 Pixel 6/API34 模拟器诊断在 uiautomator dump 20 秒超时后失败；Pixel 8/API36 诊断脚本 exit code 1，原因未确认。2026-12-29 Redmi K80 / Android 16 实测：界面内容仍有一些错误，屏幕识别仍不可用。日志显示屏幕采集与 H.264 服务于 19:22:32.301 报告 STARTED，19:22:36.878 再次出现应用进程启动；仅凭现有日志不能确认崩溃或进程退出原因。",
       "path": "release/source-code/test-version/0.0.18/",
       "source": {
         "platform": "GitHub Actions",
@@ -906,7 +906,20 @@
           "filename": "Android-AI-Access-0.0.18-test.sha256",
           "sha256": "3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9"
         }
-      ]
+      ],
+      "user_test_evidence": {
+        "date": "2026-12-29",
+        "device": "Redmi K80",
+        "android_version": 16,
+        "result_summary": "界面内容仍有一些错误；屏幕识别仍不可以用。",
+        "log_observation": {
+          "screen_capture_and_h264_started_at": "19:22:32.301",
+          "application_process_started_again_at": "19:22:36.878",
+          "approximate_interval_seconds": 4.6,
+          "interpretation": "服务报告启动成功后再次出现应用进程启动记录；退出原因未知，不能据此确认崩溃或归因于具体组件。"
+        },
+        "acceptance_scope": "屏幕识别实测未通过；界面内容问题已记录；其他未报告项目不作推断。"
+      }
     },
     {
       "id": "app-version-0.1.0",

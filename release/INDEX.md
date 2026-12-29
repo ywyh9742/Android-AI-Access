@@ -30,7 +30,7 @@
 | **0.0.15** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256)（67,675,860 bytes；2dd15c77…） | [精确源码快照](source-code/test-version/0.0.15/README.md) | 已完成 Redmi K80 / Android 16 实机测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。自动化与 Android 16 模拟器检查通过项见 [测试记录](../fixes/0.0.15_TEST_RECORD.md)。 |
 | **0.0.16** | [唯一 APK](../insurance/Android-AI-Access-0.0.16-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.16-test.sha256)（67,692,244 bytes） | [精确源码快照](source-code/test-version/0.0.16/README.md) | Run 52450310315 自动化验证通过；Redmi K80 / Android 16 实机反馈：板块错误、特定情况下 UI 消失、屏幕识别不可用，实机验收未通过。详见 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。 |
 | **0.0.17** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.17-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.17-test.sha256)（67,757,816 bytes；a599b49c…） | [精确源码快照](source-code/test-version/0.0.17/README.md) | Run 52489435086：171 项 JVM 测试、Lint 与 APK 构建通过；模拟器矩阵未执行；Redmi K80 / Android 16 用户实测未通过：屏幕识别无法打开，诊断/复制/反馈/状态面板存在问题。详见 [测试记录](../fixes/0.0.17_TEST_RECORD.md)。 |
-| **0.0.18** | [Android-AI-Access-0.0.18-test.apk](../insurance/Android-AI-Access-0.0.18-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.18-test.sha256)（67790588 bytes） | [精确源码快照](source-code/test-version/0.0.18/README.md) | 内部测试版，versionName 0.0.18 / versionCode 13；桥接 9 项、JVM 176 项与 Lint 通过；模拟器矩阵进行中，Redmi K80 实机待测。详见 [开发记录](../fixes/0.0.18_DEVELOPMENT_RECORD.md) 与 [测试记录](../fixes/0.0.18_TEST_RECORD.md)。 |
+| **0.0.18** | [Android-AI-Access-0.0.18-test.apk](../insurance/Android-AI-Access-0.0.18-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.18-test.sha256)（67,790,588 bytes） | [精确源码快照](source-code/test-version/0.0.18/README.md) | 桥接 9 项、JVM 176 项与 Lint 通过；模拟器矩阵 3 项均失败（UI 自动化读取超时/脚本退出）；Redmi K80 / Android 16 实测：界面内容仍有错误、屏幕识别仍不可用；屏幕采集启动后约 4.6 秒再次记录进程启动，原因未确认。详见 [测试记录](../fixes/0.0.18_TEST_RECORD.md)。 |
 
 ## 设计继承关系
 
@@ -87,10 +87,10 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 - GitHub Actions [Run 52489435086](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52489435086)：171 项 JVM 测试通过、Lint 与 Debug APK 构建通过；Instrumentation APK 仅编译，未执行。
 - Pixel 2 / Pixel 6 / Pixel 8 模拟器矩阵当时未执行；Redmi K80 / Android 16 后续用户实测未通过，问题详见 [0.0.17 测试记录](../fixes/0.0.17_TEST_RECORD.md)。上述自动化结果不等同于实机通过。
 
-### 0.0.18 构建与归档状态
+### 0.0.18 构建、归档与实机复测状态
 
-- APK：insurance/Android-AI-Access-0.0.18-test.apk；67790588 bytes；SHA-256：3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9。
-- 精确源码快照：release/source-code/test-version/0.0.18/；来源 commit：0f1d68a2c25fa2626a7a65adf700586b13a5bf83；Android tree SHA：ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c；120 个文件。
-- 构建：桥接 9 项、JVM 176 项、Lint 通过；Instrumentation 测试 APK 已编译，未执行。
-- 模拟器矩阵归档时仍在执行；Redmi K80 / Android 16 实机验收待执行。
-- 构建 Run：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52502313052。
+- APK：`insurance/Android-AI-Access-0.0.18-test.apk`；67,790,588 bytes；SHA-256：`3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9`。
+- 精确源码快照：`release/source-code/test-version/0.0.18/`；来源 commit：`0f1d68a2c25fa2626a7a65adf700586b13a5bf83`；Android tree SHA：`ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c`；120 个文件。
+- GitHub Actions [Run 52502313052](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52502313052)：桥接 9 项、JVM 176 项、Lint 通过；Instrumentation APK 仅编译，未执行。
+- Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 模拟器任务均失败；Pixel 2/6 的 UI 层级读取超时，Pixel 8 诊断脚本退出码为 1，具体原因未确认。
+- Redmi K80 / Android 16 实测：界面内容仍有一些错误，屏幕识别仍不可用；日志在屏幕采集与 H.264 服务报告启动成功约 4.6 秒后再次出现应用进程启动，退出原因未确认。实机问题与日志证据见 [0.0.18 测试记录](../fixes/0.0.18_TEST_RECORD.md)。
