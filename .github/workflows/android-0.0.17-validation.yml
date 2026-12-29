@@ -113,7 +113,7 @@ jobs:
 
   emulator:
     name: Emulator regression · ${{ matrix.device }}
-    needs: build
+    needs: [build, archive]
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
@@ -161,8 +161,8 @@ jobs:
           retention-days: 14
 
   archive:
-    name: Archive APK, source and results
-    needs: [build, emulator]
+    name: Archive APK and source before emulator tests
+    needs: build
     if: always() && needs.build.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -174,6 +174,6 @@ jobs:
           path: ${{ runner.temp }}/android-ai-access-0.0.17
       - name: Archive exact 0.0.17 build
         env:
-          EMULATOR_MATRIX_STATUS: ${{ needs.emulator.result }}
+          EMULATOR_MATRIX_STATUS: not-run-yet
           EMULATOR_PROFILES: "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36"
         run: bash .github/scripts/archive-0.0.17.sh

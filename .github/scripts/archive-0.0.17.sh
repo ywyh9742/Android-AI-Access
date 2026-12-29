@@ -44,7 +44,7 @@ v = os.environ
 apk = "insurance/Android-AI-Access-0.0.17-test.apk"
 sidecar = "insurance/Android-AI-Access-0.0.17-test.sha256"
 snapshot = "release/source-code/test-version/0.0.17/"
-matrix = "passed" if v["EMULATOR_MATRIX_STATUS"] == "success" else "failed-or-incomplete"
+matrix = "passed" if v["EMULATOR_MATRIX_STATUS"] == "success" else ("pending" if v["EMULATOR_MATRIX_STATUS"] in ("not-run-yet", "not-run", "pending") else "failed-or-incomplete")
 manifest_path = root / "release/manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 group = next((x for x in manifest["groups"] if x.get("app_version") == "0.0.17"), None)
