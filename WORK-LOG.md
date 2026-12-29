@@ -1,4 +1,5 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-29｜完成历史归档迁移与索引校正** — 将 main 独有的 0.0.14/0.0.15 APK、SHA-256、完整源码快照、测试记录、归档指南和版本规范迁入现有工作区；补齐 0.0.14–0.0.16 版本总表、manifest、保险说明、源码导航与测试索引。0.0.16 快照清除 1,562 个 Gradle/build 生成文件，保留 118 个源码文件。归档资料已在目标工作区核对后，再清理 main 中对应归档内容；未触发 CI，未修改 Android 活动源码。
 
 - **2026-12-29｜修复 0.0.16 构建中的两处测试编译错误** — 按 CI #52408542105 日志定位：Android 公共 SDK 不提供测试引用的 `AccessibilityServiceInfo.FLAG_DEFAULT`，测试改为验证 XML `flagDefault` 对应的 `0x1` 标志位；导航 UI 测试不再直接调用受保护的 `Activity.onResume()`，改由 Robolectric ActivityController 的 pause/resume 生命周期触发。仅修改两项 JVM 测试与本工作日志；未改应用运行源码、main 或目录结构。修复后 JVM/Lint/APK 构建待 CI 验证。
 
@@ -46,4 +47,3 @@
 
 - **2026-12-29｜定位 0.0.16 归档步骤失败** — Run #52449062898 中测试、Lint、Debug APK、身份核验与 Artifact 上传均成功，归档脚本启动即以 exit 1 退出，日志未暴露失败命令。仅为归档脚本启用 Bash 跟踪输出（`set -x`），下一轮明确定位首个失败门禁；未更改 APK、应用源码、main 内容或目录结构。
 
-- **2026-12-29｜归档 Android-AI-Access 0.0.16** — 在现有 integration 工作分支归档唯一 APK、SHA-256 sidecar 与 118 文件精确源码快照；同步 manifest、版本索引、测试/开发记录、保险目录说明、文件目录和源码导航。Run 52450310315；单元测试 168,0,0,0，Lint 与 APK 构建通过；模拟器及实机验收待执行。

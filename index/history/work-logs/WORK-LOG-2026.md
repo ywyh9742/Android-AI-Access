@@ -174,3 +174,19 @@
 - **2026-12-26｜校正内部版本归档状态** — 对照 main Git tree、版本索引、机器清单与源码快照说明，确认 0.0.11 APK/SHA-256 与源码均已在仓库，修正其源码 README 中仍称 APK 待恢复的过期描述；补齐 manifest 中缺失的 0.0.12 条目，并将其状态明确为“源码快照已入库、APK 未归档”，同步版本总表、保险目录说明与源码导航。0.0.12 来源 commit `c7537ca5883a3f87295b18f195443a66f42298df`，Android tree SHA `d5af494cf0243d365d987b56f6df0805a46685f7`（108 文件），Buildkite #1497 Passed；未将 CI Artifact 误记为仓库 APK。未删除任何历史 APK、源码、测试证据或构建记录；未运行 CI/构建。
 
 - **2026-12-26｜记录 0.0.14 首次 CI 结果** — 最终审查提交后 GitHub 状态显示 Buildkite #1828 Failed，链接 https://buildkite.com/ywyh9742/android-ai-access/builds/1828；当前连接无法读取 Buildkite 步骤日志，故失败阶段、JVM/Lint/AndroidTest/APK 阶段结果及 APK Artifact 是否上传均标记为待核实，不猜测具体失败原因。GitHub 同时报告 CircleCI Pipeline #2491 error，链接 https://app.circleci.com/pipelines/gh/ywyh9742/Android-AI-Access/2491。同步 0.0.14 测试记录、版本索引和 manifest；未重跑 CI，等待失败日志分析后再决定下一次构建。
+
+
+## 从历史主线迁入的补充工作记录（保留原始日期）
+
+- **2026-12-27｜0.0.14 APK 保险归档** — 保存原始 APK 与 SHA-256 sidecar，校验通过。来源 Bitrise Build #6；源码快照待精确匹配，实机安装结果待确认。未改变分支结构，未触发 CI、未运行构建或测试。
+
+- **2026-12-27｜同步 0.0.14 版本索引** — 将 Build #6 APK、SHA-256、来源和待核实源码状态同步至机器可读 manifest、版本总表、源码导航与文件目录；修正 APK/sidecar 数量为 14，保留 13 份已核验源码快照。去除重复归档日志；未修改源码、测试证据或分支结构，未触发 CI、未运行构建或测试。
+
+- **2026-12-26｜完成 0.0.14 CI 前代码与构建审查** — 重新核对 AI-START-HERE、系统地图、工程结构、BUILDING、版本规则和当前 main。检查八主题材质、交互动画、圆角裁切、页面遍历时序及 33 项主题测试源码；选择性吸收 main 的 Maven Central 镜像 fallback 与确定性能力计划超时测试。将 `:app:assembleDebugAndroidTest` 加入 Buildkite 与本地验证任务；同步 BUILDING、测试记录、版本索引、manifest。关键提交：能力计划测试 9e9fafaa835b830d4bda9c64b2a32aac879d2365，Maven 镜像 d4bd067e8456fbdf9bc3020aba43f03d59994d82，CI instrumentation 编译 38044dcf594ff4eed239663d5d3a2d75ee725fe2，manifest 109cb076f7aeabbda9cae2730ddf3a7360ea4de4，测试记录 9d890a4caa2ecc06c9644d6180ca37b136443ff6。静态审查完成；JVM、instrumentation 编译、Lint、APK 构建、模拟器/实机尚未执行。
+
+- **2026-12-27｜恢复固定七目录并统一项目入口** — 以历史提交 `491432135037508024110d04f560870df03bde6a` 的原始七目录结构为依据，将当前 Android 工程迁入 `experiments/android/`，APK 分析工具迁入 `experiments/development-and-testing/androguard-mcp-bridge/`，Node 客户端迁入 `experiments/android/adapters/`，退役恢复脚本迁入 `insurance/archive-recovery/`；恢复 `trash/`。移除根级重复入口 `AI-START-HERE.md`，将完整工作规则并入根 `README.md`；更新 Buildkite pipeline、工程脚本、恢复脚本和导航索引中的路径。明确未经用户明确要求不得创建、删除、重命名、切换或重分类任何分支。核对固定七目录与关键路径；未触发 CI、未构建 APK、未运行测试；未改 APK、历史源码快照或实测记录。
+
+- **2026-12-26｜核对 0.0.14 与 main 的分支差异** — 按仓库总入口要求核对当前 main，并比较分支。当前 0.0.14 开发分支相对 main 有 244 个独有提交，main 有 110 个本分支尚未包含的提交；Android UI 源文件及 Gradle 配置存在不同版本。确认本轮继续以 0.0.13 精确源码为开发基线，不整分支 merge/rebase；在 UI 完成后、CI 前逐项审查 main 的运行逻辑和构建配置，只选择性整合必要变更。同步 0.0.14 测试记录、版本索引、manifest。测试记录提交 07dbd17c2d038898534ce93fc0511e4723f98192，版本索引 7a297509d3418a6202e6f6a2978bf985f7e85b89，manifest f129827d54fb899b34876843a13635ccc8ef0e87。未运行测试/Lint/构建/设备验证，未触发 CI，无 APK。
+
+
+- **2026-12-29｜归档 Android-AI-Access 0.0.16** — 在现有 integration 工作分支归档唯一 APK、SHA-256 sidecar 与 118 文件精确源码快照；同步 manifest、版本索引、测试/开发记录、保险目录说明、文件目录和源码导航。Run 52450310315；单元测试 168,0,0,0，Lint 与 APK 构建通过；模拟器及实机验收待执行。

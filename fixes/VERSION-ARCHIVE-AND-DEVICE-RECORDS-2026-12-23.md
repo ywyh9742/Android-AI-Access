@@ -43,3 +43,8 @@
 - 0.2.7 唯一归档下载包：Build #627。
 - 0.2.8 唯一归档下载包：Build #644；Build #639 作为已实测历史构建保留，版本级实机记录：屏幕检测授权成功后退出授权面板。
 - 历史 Buildkite 构建和测试记录不等于同一应用版本的多个最终下载包。
+
+
+## 补充源码追溯说明
+
+- 精确源码快照：[0.2.3 源码说明](../release/source-code/test-version/0.2.3/README.md)，完整工程位于 `release/source-code/test-version/0.2.3/development/android/`。快照对应来源 commit `d68e84831906c5933dd006dfeea279b74e01bfcc` 和 Android tree SHA `24066ffe4692faca5323434811ca5fb4318e41c0`；无需再以外部 commit 链接替代仓库内快照。

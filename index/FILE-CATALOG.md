@@ -62,11 +62,11 @@
 
 - `config/README.md` — 仓库级配置分类与维护导航。
 
-### tools/archive-recovery
+### insurance/archive-recovery
 
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具状态、0.0.12 已完成归档的证据、脚本禁用边界与后续单版本恢复规则。
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本；明确禁止执行，不得用于任何归档任务。
-- `tools/archive-recovery/recover-0.2.9-0.2.10.sh` — 已归档版本的旧恢复脚本，保留作历史追溯，不再执行。
+- `insurance/archive-recovery/README.md` — 历史 APK 恢复工具状态、0.0.12 已完成归档的证据、脚本禁用边界与后续单版本恢复规则。
+- `insurance/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本；明确禁止执行，不得用于任何归档任务。
+- `insurance/archive-recovery/recover-0.2.9-0.2.10.sh` — 已归档版本的旧恢复脚本，保留作历史追溯，不再执行。
 
 ### config/.buildkite
 
@@ -471,7 +471,7 @@
 - `release/source-code/test-version/0.2.2/` 至 `0.2.6/` — 0.2.2–0.2.6 精确 Android 源码快照，分别对应来源 commit；每个目录包含 README、完整 `development/android/` Git tree。
 - `release/source-code/test-version/0.2.7/`、`0.2.8/` — 已有精确 Android 源码快照。
 - `release/source-code/test-version/0.2.9/`、`0.2.10/` — 新增精确 Android 源码快照。
-- `tools/archive-recovery/README.md` — 历史 APK 恢复工具说明；0.0.11、0.0.12、0.2.1–0.2.10 的唯一 APK 均已归档；旧批量恢复脚本禁止执行。
+- `insurance/archive-recovery/README.md` — 历史 APK 恢复工具说明；0.0.11、0.0.12、0.2.1–0.2.10 的唯一 APK 均已归档；旧批量恢复脚本禁止执行。
 
 
 ### release/source-code/test-version/0.0.11
@@ -489,7 +489,7 @@
 - `insurance/Android-AI-Access-0.0.12-test.sha256` — 0.0.12 唯一 APK 的 SHA-256 sidecar；与来源 SHA256SUMS 一致。
 - `insurance/Android-AI-Access-0.0.13-test.apk`、`insurance/Android-AI-Access-0.0.13-test.sha256` — 0.0.13 唯一测试 APK 与 SHA-256 sidecar；APK versionName=0.0.13、versionCode=8 已独立核验。
 - `insurance/Android-AI-Access-0.2.1-test.git-blob-sha1` — 历史 0.2.1 APK 的 Git blob SHA-1 辅助身份记录；不替代 SHA-256 sidecar。
-- `tools/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本，明确禁止执行；0.0.12 已恢复完成，不得重复运行。
+- `insurance/archive-recovery/run-buildkite-recovery.sh` — 历史批量恢复脚本，明确禁止执行；0.0.12 已恢复完成，不得重复运行。
 - `insurance/Android-AI-Access-0.0.13-test.apk` — 0.0.13 唯一测试 APK 归档。
 - `insurance/Android-AI-Access-0.0.13-test.sha256` — 对应 APK SHA-256 sidecar。
 - `release/source-code/test-version/0.0.13/` — 来源 commit `$COMMIT` 的完整 Android 源码快照（tree `$TREE`，108 文件）。
@@ -508,3 +508,13 @@
 - insurance/Android-AI-Access-0.0.16-test.apk 与 insurance/Android-AI-Access-0.0.16-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar。
 - release/source-code/test-version/0.0.16/ — 本次构建对应的完整 Android 源码快照。
 - fixes/0.0.16_TEST_RECORD.md 与 fixes/0.0.16_DEVELOPMENT_RECORD.md — 测试和开发记录。
+
+
+## 本轮归档文件导航（2026-12-29）
+
+- APK 与校验文件：`insurance/`，包括 0.0.11–0.0.16 和历史 0.2.1–0.2.10。
+- 版本总表与机器清单：`release/INDEX.md`、`release/manifest.json`。
+- 精确源码快照：`release/source-code/README.md`，逐版本目录位于 `release/source-code/test-version/`。
+- 版本修复、开发和实测证据：`fixes/README.md`。
+- 归档规则与导航：`index/archives/`、`index/standards/`。
+- 历史恢复脚本资料：`insurance/archive-recovery/`，仅作追溯，不作为常规恢复入口。
