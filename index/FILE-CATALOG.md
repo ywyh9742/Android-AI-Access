@@ -549,7 +549,7 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 设置入口及控制中心页面记录。
 
 
-### 0.0.18 构建、归档与回归测试
+### 0.0.18 开发与回归测试（尚未构建）
 
 - `development/android/app/build.gradle.kts` — 内部测试版本配置 0.0.18 / versionCode 13。
 - `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 全面运行状态与设备环境/权限概览、日志长按选区保护、刷新暂停/恢复及手动刷新。
@@ -559,5 +559,4 @@
 - `development/android/ci/run-emulator-diagnostics.sh` — 增加反馈取消/重新打开、总开关关闭后的原生配置项与屏幕会话入口检查。
 - `fixes/0.0.18_DEVELOPMENT_RECORD.md`、`fixes/0.0.18_TEST_RECORD.md` — 本版开发范围与待执行验收清单。
 - `.github/workflows/android-0.0.17-validation.yml` — 历史 0.0.17 验证流程改为仅手动触发，避免 0.0.18 源码更新误触发 0.0.17 版本校验。
-- insurance/Android-AI-Access-0.0.18-test.apk 与 insurance/Android-AI-Access-0.0.18-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar（67790588 bytes）。
-- release/source-code/test-version/0.0.18/ — 来源 commit 0f1d68a2c25fa2626a7a65adf700586b13a5bf83 的精确 Android 源码快照（tree ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c，120 个文件）。
+- 0.0.18 尚无 APK、SHA-256 sidecar 或不可变源码快照；本轮没有触发构建或测试。

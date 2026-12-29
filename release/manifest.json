@@ -871,42 +871,10 @@
       "app_version": "0.0.18",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "内部测试版｜APK、SHA-256 与精确源码快照已归档；模拟器测试进行中",
-      "archive_status": "canonical-apk-sha256-and-exact-source-snapshot-archived",
-      "test_status": "bridge-9-passed;jvm-176-passed;lint-passed;instrumentation-compiled-not-executed;emulator-matrix-in-progress;physical-device-pending",
-      "notes": "构建 Run 52502313052：桥接 9 项、JVM 176 项通过，Lint 通过；Instrumentation 测试 APK 仅编译。归档时 Pixel 2/API29 进行中，Pixel 6/API34 与 Pixel 8/API36 排队；Redmi K80 实机待验收。",
-      "path": "release/source-code/test-version/0.0.18/",
-      "source": {
-        "platform": "GitHub Actions",
-        "source_branch": "integration/repository-cleanup-2026-12-26",
-        "source_commit": "0f1d68a2c25fa2626a7a65adf700586b13a5bf83",
-        "build_run_id": 52502313052,
-        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52502313052",
-        "version_name_from_apk": "0.0.18",
-        "version_code_from_apk": 13,
-        "android_tree_sha": "ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c",
-        "android_file_count": 120
-      },
-      "repository_archive_status": "verified-in-integration-workspace",
-      "repository_apk_path": "insurance/Android-AI-Access-0.0.18-test.apk",
-      "sha256": "3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9",
-      "sha256_sidecar": "insurance/Android-AI-Access-0.0.18-test.sha256",
-      "source_snapshot_path": "release/source-code/test-version/0.0.18/",
-      "files": [
-        {
-          "id": "app-0.0.18-apk",
-          "path": "insurance/Android-AI-Access-0.0.18-test.apk",
-          "filename": "Android-AI-Access-0.0.18-test.apk",
-          "size_bytes": 67790588,
-          "sha256": "3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9"
-        },
-        {
-          "id": "app-0.0.18-sha256",
-          "path": "insurance/Android-AI-Access-0.0.18-test.sha256",
-          "filename": "Android-AI-Access-0.0.18-test.sha256",
-          "sha256": "3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9"
-        }
-      ]
+      "label": "内部测试版｜源码修改已完成；尚未构建或归档",
+      "archive_status": "development-source-updated;apk-not-built;sha256-not-generated;source-snapshot-not-archived",
+      "test_status": "source-and-regression-tests-authored;not-run;ci-trigger-gate-not-cleared",
+      "notes": "基于 0.0.17 继续修复屏幕会话入口、全面运行诊断、日志长按复制保护、总开关状态颜色、反馈取消返回、大厅运行状态排版及原生可配置项展示。版本源配置 versionName=0.0.18、versionCode=13。当前仅有工作区源码与测试代码修改；尚未编译、执行测试或生成 APK/SHA-256/源码快照，不代表已构建或归档。详见 fixes/0.0.18_DEVELOPMENT_RECORD.md 与 fixes/0.0.18_TEST_RECORD.md。"
     },
     {
       "id": "app-version-0.1.0",
@@ -1425,23 +1393,11 @@
     {
       "app_version": "0.0.18",
       "track": "test",
-      "label": "内部测试版｜0.0.18 APK 与源码已归档",
-      "status": "canonical-apk-sha256-and-source-snapshot-archived;bridge-jvm-lint-passed;emulator-matrix-in-progress;physical-device-pending",
+      "label": "内部测试版｜源码修改已完成；尚未构建/归档",
+      "status": "development-in-progress;version-code-13;build-not-run;apk-not-archived;tests-not-run",
       "version_code_from_source": 13,
       "test_record": "fixes/0.0.18_TEST_RECORD.md",
-      "development_record": "fixes/0.0.18_DEVELOPMENT_RECORD.md",
-      "source_commit": "0f1d68a2c25fa2626a7a65adf700586b13a5bf83",
-      "android_tree_sha": "ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c",
-      "source_archive": "release/source-code/test-version/0.0.18/",
-      "source_file_count": 120,
-      "apk_version_name": "0.0.18",
-      "apk_version_code": 13,
-      "apk_sha256": "3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9",
-      "apk_size_bytes": 67790588,
-      "apk_repository_path": "insurance/Android-AI-Access-0.0.18-test.apk",
-      "sha256_sidecar": "insurance/Android-AI-Access-0.0.18-test.sha256",
-      "emulator_matrix_status": "in-progress",
-      "physical_device_retest": "Redmi K80 / Android 16 pending"
+      "development_record": "fixes/0.0.18_DEVELOPMENT_RECORD.md"
     }
   ],
   "version_tracks": {
@@ -1507,17 +1463,6 @@
       "emulator_matrix_status": "not-run-yet",
       "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
       "physical_device_retest": "Redmi K80 / Android 16 tested; user-reported screen recognition cannot open and UI/diagnostics issues; acceptance failed"
-    },
-    "0.0.18": {
-      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;build-tests-and-lint-passed;emulator-matrix-in-progress;physical-device-pending",
-      "run_id": 52502313052,
-      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52502313052",
-      "apk_sha256": "3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9",
-      "apk_size_bytes": 67790588,
-      "android_tree_sha": "ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c",
-      "android_file_count": 120,
-      "emulator_matrix_status": "in-progress",
-      "physical_device_retest": "pending"
     }
   },
   "versioning": {

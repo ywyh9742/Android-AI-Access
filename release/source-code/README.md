@@ -35,5 +35,3 @@
 4. 归档快照不可修改；修复必须进入新的内部测试版本。
 5. APK 与源码状态以 [版本总表](../INDEX.md) 和 [manifest](../manifest.json) 为准。
 
-
-| 0.0.18 | 0f1d68a2c25fa2626a7a65adf700586b13a5bf83 | ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c | 120 |
