@@ -654,6 +654,48 @@
       "notes": "0.0.14 开发状态。Bitrise Build #2 构建流程通过，但签名步骤跳过；用户下载 APK 后安装提示解析包错误，尚未完成真机安装验收。此前 Buildkite #1828 失败阶段未核实。开发分支源码和 APK 均未完成仓库版本归档。不得将 CI 流程通过等同于 APK 可安装或实机通过。 源码修改目标与代码审查细节见 fixes/0.0.14_TEST_RECORD.md。"
     },
     {
+      "id": "app-version-0.0.16",
+      "app_version": "0.0.16",
+      "path": "release/source-code/test-version/0.0.16/",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "platform": "GitHub Actions",
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "source_commit": "3e0e164a12a53de57109f6d93f0ccad3c62a5bb8",
+        "build_run_id": 52450310315,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52450310315",
+        "version_name_from_apk": "0.0.16",
+        "version_code_from_apk": 11,
+        "android_tree_sha": "d9e7df8d26db0ffdfe37c97f67cef833150c2a2a",
+        "android_file_count": 118
+      },
+      "label": "内部测试版｜唯一 APK、SHA-256 与源码快照已归档；设备验收待执行",
+      "archive_status": "apk-sha256-and-source-snapshot-archived-in-integration-branch",
+      "test_status": "unit-tests-passed-lint-passed-instrumentation-apk-compiled-debug-apk-built;emulator-and-device-pending",
+      "notes": "Run 52450310315：tests/failures/errors/skipped=168,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 仅编译未执行。APK 身份已核验；Android 16 模拟器及 Redmi K80 实机待验证。",
+      "repository_archive_status": "verified-in-integration-branch",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.16-test.apk",
+      "sha256": "710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.16-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.16/",
+      "files": [
+        {
+          "id": "app-0.0.16-apk",
+          "path": "insurance/Android-AI-Access-0.0.16-test.apk",
+          "filename": "Android-AI-Access-0.0.16-test.apk",
+          "size_bytes": 67692244,
+          "sha256": "710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7"
+        },
+        {
+          "id": "app-0.0.16-sha256",
+          "path": "insurance/Android-AI-Access-0.0.16-test.sha256",
+          "filename": "Android-AI-Access-0.0.16-test.sha256",
+          "sha256": "710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7"
+        }
+      ]
+    },
+    {
       "id": "app-version-0.1.0",
       "app_version": "0.1.0",
       "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",

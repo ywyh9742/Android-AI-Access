@@ -1,0 +1,3997 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.10.1" type="incidents">
+
+    <incident
+        id="ApplySharedPref"
+        severity="warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background">
+        <fix-replace
+            description="Replace commit() with apply()"
+            oldPattern="(commit)\s*\("
+            replacement="apply"
+            priority="0"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+            line="44"
+            column="90"
+            startOffset="1902"
+            endLine="44"
+            endColumn="98"
+            endOffset="1910"/>
+    </incident>
+
+    <incident
+        id="ApplySharedPref"
+        severity="warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background">
+        <fix-replace
+            description="Replace commit() with apply()"
+            oldPattern="(commit)\s*\("
+            replacement="apply"
+            priority="0"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+            line="69"
+            column="40"
+            startOffset="2877"
+            endLine="69"
+            endColumn="48"
+            endOffset="2885"/>
+    </incident>
+
+    <incident
+        id="ApplySharedPref"
+        severity="warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background">
+        <fix-replace
+            description="Replace commit() with apply()"
+            oldPattern="(commit)\s*\("
+            replacement="apply"
+            priority="0"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AuditLog.kt"
+            line="27"
+            column="36"
+            startOffset="1294"
+            endLine="27"
+            endColumn="44"
+            endOffset="1302"/>
+    </incident>
+
+    <incident
+        id="ApplySharedPref"
+        severity="warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background">
+        <fix-replace
+            description="Replace commit() with apply()"
+            oldPattern="(commit)\s*\("
+            replacement="apply"
+            priority="0"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+            line="81"
+            column="105"
+            startOffset="3651"
+            endLine="81"
+            endColumn="113"
+            endOffset="3659"/>
+    </incident>
+
+    <incident
+        id="ApplySharedPref"
+        severity="warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background">
+        <fix-replace
+            description="Replace commit() with apply()"
+            oldPattern="(commit)\s*\("
+            replacement="apply"
+            priority="0"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="877"
+            column="66"
+            startOffset="41249"
+            endLine="877"
+            endColumn="74"
+            endOffset="41257"/>
+    </incident>
+
+    <incident
+        id="ApplySharedPref"
+        severity="warning"
+        message="Consider using `apply()` instead; `commit` writes its data to persistent storage immediately, whereas `apply` will handle it in the background">
+        <fix-replace
+            description="Replace commit() with apply()"
+            oldPattern="(commit)\s*\("
+            replacement="apply"
+            priority="0"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+            line="74"
+            column="18"
+            startOffset="3117"
+            endLine="74"
+            endColumn="26"
+            endOffset="3125"/>
+    </incident>
+
+    <incident
+        id="ImplicitSamInstance"
+        severity="warning"
+        message="This argument is a new instance so `stopService` will not remove anything">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="451"
+            column="33"
+            startOffset="21054"
+            endLine="451"
+            endColumn="102"
+            endOffset="21123"/>
+    </incident>
+
+    <incident
+        id="ImplicitSamInstance"
+        severity="warning"
+        message="This argument is a new instance so `stopService` will not remove anything">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="289"
+            column="17"
+            startOffset="12852"
+            endLine="289"
+            endColumn="72"
+            endOffset="12907"/>
+    </incident>
+
+    <incident
+        id="OldTargetApi"
+        severity="warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.">
+        <fix-replace
+            description="Update targetSdkVersion to 36"
+            oldString="35"
+            replacement="36"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="14"
+            column="9"
+            startOffset="272"
+            endLine="14"
+            endColumn="23"
+            endOffset="286"/>
+    </incident>
+
+    <incident
+        id="UseSwitchCompatOrMaterialCode"
+        severity="warning"
+        message="Use `SwitchCompat` from AppCompat or `SwitchMaterial` from Material library">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="426"
+            column="9"
+            startOffset="19877"
+            endLine="458"
+            endColumn="10"
+            endOffset="21353"/>
+    </incident>
+
+    <incident
+        id="UseSwitchCompatOrMaterialCode"
+        severity="warning"
+        message="Use `SwitchCompat` from AppCompat or `SwitchMaterial` from Material library">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="815"
+            column="9"
+            startOffset="38059"
+            endLine="826"
+            endColumn="10"
+            endOffset="38541"/>
+    </incident>
+
+    <incident
+        id="UseSwitchCompatOrMaterialCode"
+        severity="warning"
+        message="Use `SwitchCompat` from AppCompat or `SwitchMaterial` from Material library">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1087"
+            column="36"
+            startOffset="52545"
+            endLine="1087"
+            endColumn="51"
+            endOffset="52560"/>
+    </incident>
+
+    <incident
+        id="UseSwitchCompatOrMaterialCode"
+        severity="warning"
+        message="Use `SwitchCompat` from AppCompat or `SwitchMaterial` from Material library">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1124"
+            column="9"
+            startOffset="54327"
+            endLine="1175"
+            endColumn="10"
+            endOffset="56918"/>
+    </incident>
+
+    <incident
+        id="AndroidGradlePluginVersion"
+        severity="warning"
+        message="A newer version of Gradle than 8.11.1 is available: 8.14.9">
+        <fix-replace
+            description="Update to 8.14.9"
+            oldString="8.11.1"
+            replacement="8.14.9"
+            priority="0"/>
+        <location
+            file="$HOME/work/Android-AI-Access/Android-AI-Access/development/android/gradle/wrapper/gradle-wrapper.properties"
+            line="3"
+            column="17"
+            startOffset="81"
+            endLine="3"
+            endColumn="81"
+            endOffset="145"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0">
+        <fix-replace
+            description="Change to 1.7.0"
+            family="Update versions"
+            oldString="1.6.2"
+            replacement="1.7.0"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="48"
+            column="31"
+            startOffset="1343"
+            endLine="48"
+            endColumn="59"
+            endOffset="1371"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.test:core than 1.6.1 is available: 1.7.0">
+        <fix-replace
+            description="Change to 1.7.0"
+            family="Update versions"
+            oldString="1.6.1"
+            replacement="1.7.0"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="49"
+            column="31"
+            startOffset="1403"
+            endLine="49"
+            endColumn="57"
+            endOffset="1429"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0">
+        <fix-replace
+            description="Change to 1.3.0"
+            family="Update versions"
+            oldString="1.2.1"
+            replacement="1.3.0"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="50"
+            column="31"
+            startOffset="1461"
+            endLine="50"
+            endColumn="62"
+            endOffset="1492"/>
+    </incident>
+
+    <incident
+        id="TrustAllX509TrustManager"
+        severity="warning"
+        message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk15to18/1.72/32faf4d74dbc333fb3a7a6c80c30417cf888fc7a/bcpkix-jdk15to18-1.72.jar"/>
+    </incident>
+
+    <incident
+        id="TrustAllX509TrustManager"
+        severity="warning"
+        message="`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk15to18/1.72/32faf4d74dbc333fb3a7a6c80c30417cf888fc7a/bcpkix-jdk15to18-1.72.jar"/>
+    </incident>
+
+    <incident
+        id="TrustAllX509TrustManager"
+        severity="warning"
+        message="`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers">
+        <location
+            file="$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk15to18/1.72/32faf4d74dbc333fb3a7a6c80c30417cf888fc7a/bcpkix-jdk15to18-1.72.jar"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="183"
+            column="35"
+            startOffset="8408"
+            endLine="183"
+            endColumn="73"
+            endOffset="8446"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="183"
+            column="35"
+            startOffset="8408"
+            endLine="183"
+            endColumn="73"
+            endOffset="8446"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="188"
+            column="17"
+            startOffset="8647"
+            endLine="188"
+            endColumn="55"
+            endOffset="8685"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="202"
+            column="17"
+            startOffset="9288"
+            endLine="202"
+            endColumn="55"
+            endOffset="9326"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="242"
+            column="29"
+            startOffset="11419"
+            endLine="242"
+            endColumn="67"
+            endOffset="11457"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="242"
+            column="29"
+            startOffset="11419"
+            endLine="242"
+            endColumn="67"
+            endOffset="11457"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="254"
+            column="29"
+            startOffset="11955"
+            endLine="254"
+            endColumn="67"
+            endOffset="11993"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="254"
+            column="29"
+            startOffset="11955"
+            endLine="254"
+            endColumn="67"
+            endOffset="11993"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AndroidDeviceAdapter.kt"
+            line="182"
+            column="27"
+            startOffset="8180"
+            endLine="182"
+            endColumn="54"
+            endOffset="8207"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is never &lt; 29">
+        <fix-data conditional="false"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AndroidDeviceAdapter.kt"
+            line="195"
+            column="20"
+            startOffset="8880"
+            endLine="195"
+            endColumn="46"
+            endOffset="8906"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarAppearance.kt"
+            line="348"
+            column="13"
+            startOffset="16921"
+            endLine="348"
+            endColumn="40"
+            endOffset="16948"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarAppearance.kt"
+            line="523"
+            column="13"
+            startOffset="24424"
+            endLine="523"
+            endColumn="40"
+            endOffset="24451"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarAppearance.kt"
+            line="573"
+            column="13"
+            startOffset="27496"
+            endLine="573"
+            endColumn="40"
+            endOffset="27523"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarAppearance.kt"
+            line="608"
+            column="56"
+            startOffset="29062"
+            endLine="608"
+            endColumn="83"
+            endOffset="29089"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarAppearance.kt"
+            line="609"
+            column="33"
+            startOffset="29156"
+            endLine="609"
+            endColumn="60"
+            endOffset="29183"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarAppearance.kt"
+            line="819"
+            column="13"
+            startOffset="40107"
+            endLine="819"
+            endColumn="40"
+            endOffset="40134"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarAppearance.kt"
+            line="858"
+            column="13"
+            startOffset="42301"
+            endLine="858"
+            endColumn="40"
+            endOffset="42328"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `Build.VERSION.SDK_INT >= 28` is always true here (`SDK_INT` = 29)">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="258"
+            column="61"
+            startOffset="11253"
+            endLine="258"
+            endColumn="88"
+            endOffset="11280"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `Build.VERSION.SDK_INT >= 28` is always true here (`SDK_INT` = 29)">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="259"
+            column="60"
+            startOffset="11391"
+            endLine="259"
+            endColumn="87"
+            endOffset="11418"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `Build.VERSION.SDK_INT >= 28` is always true here (`SDK_INT` = 29)">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="260"
+            column="62"
+            startOffset="11530"
+            endLine="260"
+            endColumn="89"
+            endOffset="11557"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="379"
+            column="29"
+            startOffset="17392"
+            endLine="379"
+            endColumn="56"
+            endOffset="17419"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="379"
+            column="29"
+            startOffset="17392"
+            endLine="379"
+            endColumn="56"
+            endOffset="17419"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="747"
+            column="29"
+            startOffset="34780"
+            endLine="747"
+            endColumn="56"
+            endOffset="34807"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="747"
+            column="29"
+            startOffset="34780"
+            endLine="747"
+            endColumn="56"
+            endOffset="34807"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="758"
+            column="29"
+            startOffset="35354"
+            endLine="758"
+            endColumn="56"
+            endOffset="35381"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="758"
+            column="29"
+            startOffset="35354"
+            endLine="758"
+            endColumn="56"
+            endOffset="35381"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="809"
+            column="29"
+            startOffset="37691"
+            endLine="809"
+            endColumn="56"
+            endOffset="37718"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="809"
+            column="29"
+            startOffset="37691"
+            endLine="809"
+            endColumn="56"
+            endOffset="37718"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is never &lt; 29">
+        <fix-data conditional="false"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1095"
+            column="13"
+            startOffset="52932"
+            endLine="1095"
+            endColumn="39"
+            endOffset="52958"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1185"
+            column="29"
+            startOffset="57351"
+            endLine="1185"
+            endColumn="56"
+            endOffset="57378"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1185"
+            column="29"
+            startOffset="57351"
+            endLine="1185"
+            endColumn="56"
+            endOffset="57378"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1208"
+            column="29"
+            startOffset="58477"
+            endLine="1208"
+            endColumn="56"
+            endOffset="58504"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1208"
+            column="29"
+            startOffset="58477"
+            endLine="1208"
+            endColumn="56"
+            endOffset="58504"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1244"
+            column="29"
+            startOffset="60106"
+            endLine="1244"
+            endColumn="56"
+            endOffset="60133"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1244"
+            column="29"
+            startOffset="60106"
+            endLine="1244"
+            endColumn="56"
+            endOffset="60133"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1412"
+            column="17"
+            startOffset="67260"
+            endLine="1412"
+            endColumn="44"
+            endOffset="67287"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is never &lt; 29">
+        <fix-data conditional="false"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1414"
+            column="30"
+            startOffset="67472"
+            endLine="1414"
+            endColumn="56"
+            endOffset="67498"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1517"
+            column="29"
+            startOffset="73786"
+            endLine="1517"
+            endColumn="56"
+            endOffset="73813"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1517"
+            column="29"
+            startOffset="73786"
+            endLine="1517"
+            endColumn="56"
+            endOffset="73813"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1565"
+            column="29"
+            startOffset="76692"
+            endLine="1565"
+            endColumn="56"
+            endOffset="76719"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1565"
+            column="29"
+            startOffset="76692"
+            endLine="1565"
+            endColumn="56"
+            endOffset="76719"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1584"
+            column="29"
+            startOffset="77330"
+            endLine="1584"
+            endColumn="56"
+            endOffset="77357"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1584"
+            column="29"
+            startOffset="77330"
+            endLine="1584"
+            endColumn="56"
+            endOffset="77357"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarLegalActivity.kt"
+            line="280"
+            column="34"
+            startOffset="11669"
+            endLine="280"
+            endColumn="72"
+            endOffset="11707"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarLegalActivity.kt"
+            line="281"
+            column="35"
+            startOffset="11791"
+            endLine="281"
+            endColumn="73"
+            endOffset="11829"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="783"
+            column="18"
+            startOffset="35938"
+            endLine="783"
+            endColumn="43"
+            endOffset="35963"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="783"
+            column="18"
+            startOffset="35938"
+            endLine="783"
+            endColumn="43"
+            endOffset="35963"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorManagerActivity.kt"
+            line="294"
+            column="25"
+            startOffset="13920"
+            endLine="294"
+            endColumn="63"
+            endOffset="13958"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorManagerActivity.kt"
+            line="294"
+            column="25"
+            startOffset="13920"
+            endLine="294"
+            endColumn="63"
+            endOffset="13958"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorManagerActivity.kt"
+            line="307"
+            column="25"
+            startOffset="14446"
+            endLine="307"
+            endColumn="63"
+            endOffset="14484"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorManagerActivity.kt"
+            line="307"
+            column="25"
+            startOffset="14446"
+            endLine="307"
+            endColumn="63"
+            endOffset="14484"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+            line="94"
+            column="6"
+            startOffset="4363"
+            endLine="94"
+            endColumn="31"
+            endOffset="4388"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 29">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+            line="451"
+            column="6"
+            startOffset="18587"
+            endLine="451"
+            endColumn="31"
+            endOffset="18612"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 29. Merge all the resources in this folder into `mipmap-anydpi`.">
+        <fix-data file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26" folderName="mipmap-anydpi" requiresApi="29"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26"/>
+    </incident>
+
+    <incident
+        id="StaticFieldLeak"
+        severity="warning"
+        message="Do not place Android context classes in static fields (static reference to `BridgeServer` which has field `context` pointing to `Context`); this is a memory leak">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/BridgeServer.kt"
+            line="22"
+            column="9"
+            startOffset="665"
+            endLine="22"
+            endColumn="61"
+            endOffset="717"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `Int.toDrawable` instead?">
+        <fix-replace
+            description="Replace with the toDrawable extension function"
+            family="Replace with the toDrawable extension function"
+            robot="true"
+            independent="true"
+            oldString="android.graphics.drawable.ColorDrawable(&#xA;                    FaarAppearance.resolve(this@AiChatActivity).surface&#xA;                )"
+            replacement="FaarAppearance.resolve(this@AiChatActivity).surface.toDrawable()"
+            reformat="value"
+            imports="androidx.core.graphics.drawable.toDrawable"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                startOffset="8732"
+                endOffset="8862"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="189"
+            column="44"
+            startOffset="8732"
+            endLine="191"
+            endColumn="18"
+            endOffset="8862"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `Int.toDrawable` instead?">
+        <fix-replace
+            description="Replace with the toDrawable extension function"
+            family="Replace with the toDrawable extension function"
+            robot="true"
+            independent="true"
+            oldString="android.graphics.drawable.ColorDrawable(panel)"
+            replacement="panel.toDrawable()"
+            reformat="value"
+            imports="androidx.core.graphics.drawable.toDrawable"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                startOffset="9373"
+                endOffset="9419"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="203"
+            column="44"
+            startOffset="9373"
+            endLine="203"
+            endColumn="90"
+            endOffset="9419"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57297"
+                    endOffset="57302"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57302"
+                    endOffset="57303"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57303"
+                    endOffset="57304"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57369"
+                    endOffset="57377"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="1087"
+            column="21"
+            startOffset="57291"
+            endLine="1087"
+            endColumn="33"
+            endOffset="57303"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57297"
+                    endOffset="57302"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57302"
+                    endOffset="57303"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57303"
+                    endOffset="57304"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+                    startOffset="57369"
+                    endOffset="57377"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiChatActivity.kt"
+            line="1087"
+            column="21"
+            startOffset="57291"
+            endLine="1087"
+            endColumn="33"
+            endOffset="57303"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="1826"
+                    endOffset="1831"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="1831"
+                    endOffset="1832"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="1832"
+                    endOffset="1833"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="1901"
+                    endOffset="1910"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+            line="43"
+            column="9"
+            startOffset="1755"
+            endLine="44"
+            endColumn="20"
+            endOffset="1832"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="2851"
+                    endOffset="2856"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="2856"
+                    endOffset="2857"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="2857"
+                    endOffset="2858"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+                    startOffset="2876"
+                    endOffset="2885"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiProviderStore.kt"
+            line="68"
+            column="9"
+            startOffset="2780"
+            endLine="69"
+            endColumn="20"
+            endOffset="2857"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="android.net.Uri.parse(&quot;package:${context.packageName}&quot;)"
+            replacement="&quot;package:${context.packageName}&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AndroidDeviceAdapter.kt"
+                startOffset="12717"
+                endOffset="12772"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AndroidDeviceAdapter.kt"
+            line="264"
+            column="27"
+            startOffset="12717"
+            endLine="264"
+            endColumn="82"
+            endOffset="12772"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="android.net.Uri.parse(&quot;package:${context.packageName}&quot;)"
+            replacement="&quot;package:${context.packageName}&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AndroidDeviceAdapter.kt"
+                startOffset="12717"
+                endOffset="12772"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AndroidDeviceAdapter.kt"
+            line="264"
+            column="27"
+            startOffset="12717"
+            endLine="264"
+            endColumn="82"
+            endOffset="12772"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AuditLog.kt"
+                    startOffset="2726"
+                    endOffset="2731"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AuditLog.kt"
+                    startOffset="2731"
+                    endOffset="2732"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AuditLog.kt"
+                    startOffset="2732"
+                    endOffset="2733"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AuditLog.kt"
+                    startOffset="2751"
+                    endOffset="2759"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AuditLog.kt"
+            line="63"
+            column="9"
+            startOffset="2649"
+            endLine="63"
+            endColumn="92"
+            endOffset="2732"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="android.net.Uri.parse(&quot;https://github.com/nphil/BlueShark&quot;)"
+            replacement="&quot;https://github.com/nphil/BlueShark&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/BleExplorerActivity.kt"
+                startOffset="8538"
+                endOffset="8597"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/BleExplorerActivity.kt"
+            line="172"
+            column="100"
+            startOffset="8538"
+            endLine="172"
+            endColumn="159"
+            endOffset="8597"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="3576"
+                    endOffset="3581"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="3581"
+                    endOffset="3582"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="3582"
+                    endOffset="3583"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="3650"
+                    endOffset="3659"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+            line="81"
+            column="9"
+            startOffset="3555"
+            endLine="81"
+            endColumn="36"
+            endOffset="3582"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="8456"
+                    endOffset="8461"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="8461"
+                    endOffset="8462"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="8462"
+                    endOffset="8463"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+                    startOffset="8480"
+                    endOffset="8489"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ChatHistoryStore.kt"
+            line="189"
+            column="9"
+            startOffset="8435"
+            endLine="189"
+            endColumn="36"
+            endOffset="8462"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `ViewGroup.isNotEmpty` instead?">
+        <fix-replace
+            description="Replace with the isNotEmpty extension function"
+            family="Replace with the isNotEmpty extension function"
+            robot="true"
+            independent="true"
+            oldString="content.childCount > 0"
+            replacement="content.isNotEmpty()"
+            reformat="value"
+            imports="androidx.core.view.isNotEmpty"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                startOffset="4837"
+                endOffset="4859"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="123"
+            column="56"
+            startOffset="4837"
+            endLine="123"
+            endColumn="78"
+            endOffset="4859"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="20486"
+                    endOffset="20491"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="20491"
+                    endOffset="20492"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="20492"
+                    endOffset="20493"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="20817"
+                    endOffset="20825"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="20538"
+                    endOffset="20538"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="20607"
+                    endOffset="20607"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="20681"
+                    endOffset="20681"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="440"
+            column="25"
+            startOffset="20480"
+            endLine="440"
+            endColumn="37"
+            endOffset="20492"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="38362"
+                    endOffset="38367"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="38367"
+                    endOffset="38368"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="38368"
+                    endOffset="38369"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="38409"
+                    endOffset="38417"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="822"
+            column="17"
+            startOffset="38356"
+            endLine="822"
+            endColumn="29"
+            endOffset="38368"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="41177"
+                    endOffset="41182"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="41182"
+                    endOffset="41183"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="41216"
+                    endOffset="41217"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="41248"
+                    endOffset="41257"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="876"
+            column="29"
+            startOffset="41125"
+            endLine="876"
+            endColumn="87"
+            endOffset="41183"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="46845"
+                    endOffset="46850"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="46850"
+                    endOffset="46851"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="46851"
+                    endOffset="46852"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="46882"
+                    endOffset="46890"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="968"
+            column="17"
+            startOffset="46793"
+            endLine="968"
+            endColumn="75"
+            endOffset="46851"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49642"
+                    endOffset="49647"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49647"
+                    endOffset="49648"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49689"
+                    endOffset="49690"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="50102"
+                    endOffset="50110"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49649"
+                    endOffset="49649"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49730"
+                    endOffset="49730"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49809"
+                    endOffset="49809"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49895"
+                    endOffset="49895"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="49976"
+                    endOffset="49976"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1022"
+            column="37"
+            startOffset="49636"
+            endLine="1022"
+            endColumn="49"
+            endOffset="49648"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="51738"
+                    endOffset="51743"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="51743"
+                    endOffset="51744"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="51773"
+                    endOffset="51774"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="52127"
+                    endOffset="52135"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="51745"
+                    endOffset="51745"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="51815"
+                    endOffset="51815"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="51889"
+                    endOffset="51889"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="51958"
+                    endOffset="51958"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="52032"
+                    endOffset="52032"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1067"
+            column="25"
+            startOffset="51732"
+            endLine="1067"
+            endColumn="37"
+            endOffset="51744"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="55875"
+                    endOffset="55880"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="55880"
+                    endOffset="55881"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="55881"
+                    endOffset="55882"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="55903"
+                    endOffset="55911"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1152"
+            column="33"
+            startOffset="55869"
+            endLine="1152"
+            endColumn="45"
+            endOffset="55881"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="56695"
+                    endOffset="56700"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="56700"
+                    endOffset="56701"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="56701"
+                    endOffset="56702"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                    startOffset="56724"
+                    endOffset="56732"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1169"
+            column="25"
+            startOffset="56689"
+            endLine="1169"
+            endColumn="37"
+            endOffset="56701"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="android.net.Uri.parse(&quot;package:$packageName&quot;)"
+            replacement="&quot;package:$packageName&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                startOffset="63505"
+                endOffset="63550"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="1337"
+            column="13"
+            startOffset="63505"
+            endLine="1337"
+            endColumn="58"
+            endOffset="63550"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `Bitmap.scale` instead?">
+        <fix-replace
+            description="Replace with the scale extension function"
+            family="Replace with the scale extension function"
+            robot="true"
+            independent="true"
+            oldString="Bitmap.createScaledBitmap(&#xA;                source,&#xA;                (source.width * scale).toInt().coerceAtLeast(1),&#xA;                (source.height * scale).toInt().coerceAtLeast(1),&#xA;                true&#xA;            )"
+            replacement="source.scale((source.width * scale).toInt().coerceAtLeast(1), (source.height * scale).toInt().coerceAtLeast(1))"
+            reformat="value"
+            imports="androidx.core.graphics.scale"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FileIntakeReader.kt"
+                startOffset="10394"
+                endOffset="10610"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FileIntakeReader.kt"
+            line="194"
+            column="13"
+            startOffset="10394"
+            endLine="199"
+            endColumn="14"
+            endOffset="10610"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+                    startOffset="10548"
+                    endOffset="10553"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+                    startOffset="10553"
+                    endOffset="10554"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+                    startOffset="10558"
+                    endOffset="10559"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+                    startOffset="10605"
+                    endOffset="10613"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="241"
+            column="3"
+            startOffset="10492"
+            endLine="241"
+            endColumn="65"
+            endOffset="10554"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="android.net.Uri.parse(p.consoleUrl)"
+            replacement="p.consoleUrl.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+                startOffset="29718"
+                endOffset="29753"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="641"
+            column="51"
+            startOffset="29718"
+            endLine="641"
+            endColumn="86"
+            endOffset="29753"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2748"
+                    endOffset="2753"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2753"
+                    endOffset="2754"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2767"
+                    endOffset="2768"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3057"
+                    endOffset="3065"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2755"
+                    endOffset="2755"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2793"
+                    endOffset="2793"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2843"
+                    endOffset="2843"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2901"
+                    endOffset="2901"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="2959"
+                    endOffset="2959"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+            line="72"
+            column="9"
+            startOffset="2742"
+            endLine="72"
+            endColumn="21"
+            endOffset="2754"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3208"
+                    endOffset="3213"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3213"
+                    endOffset="3214"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3227"
+                    endOffset="3228"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3264"
+                    endOffset="3272"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+            line="82"
+            column="9"
+            startOffset="3150"
+            endLine="82"
+            endColumn="73"
+            endOffset="3214"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3523"
+                    endOffset="3528"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3528"
+                    endOffset="3529"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3529"
+                    endOffset="3530"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+                    startOffset="3659"
+                    endOffset="3667"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/McpConnectorStore.kt"
+            line="90"
+            column="9"
+            startOffset="3517"
+            endLine="90"
+            endColumn="21"
+            endOffset="3529"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1471"
+                    endOffset="1476"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1476"
+                    endOffset="1477"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1494"
+                    endOffset="1495"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1583"
+                    endOffset="1592"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1478"
+                    endOffset="1478"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1531"
+                    endOffset="1531"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+            line="38"
+            column="19"
+            startOffset="1459"
+            endLine="38"
+            endColumn="37"
+            endOffset="1477"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1875"
+                    endOffset="1880"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1880"
+                    endOffset="1881"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1894"
+                    endOffset="1895"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1980"
+                    endOffset="1989"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1882"
+                    endOffset="1882"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="1936"
+                    endOffset="1936"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+            line="48"
+            column="15"
+            startOffset="1863"
+            endLine="48"
+            endColumn="33"
+            endOffset="1881"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="3004"
+                    endOffset="3009"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with (commit = true) {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement="(commit = true) {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="3009"
+                    endOffset="3010"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="3027"
+                    endOffset="3028"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".commit()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="3116"
+                    endOffset="3125"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="3011"
+                    endOffset="3011"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+                    startOffset="3064"
+                    endOffset="3064"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/PairingStore.kt"
+            line="71"
+            column="13"
+            startOffset="2992"
+            endLine="71"
+            endColumn="31"
+            endOffset="3010"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="2819"
+                    endOffset="2824"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="2824"
+                    endOffset="2825"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="2829"
+                    endOffset="2830"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="2989"
+                    endOffset="2997"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="2826"
+                    endOffset="2826"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with     "
+                robot="true"
+                independent="true"
+                oldString=""
+                replacement="    "
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="2878"
+                    endOffset="2878"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+            line="65"
+            column="3"
+            startOffset="2768"
+            endLine="65"
+            endColumn="60"
+            endOffset="2825"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="5181"
+                    endOffset="5186"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="5186"
+                    endOffset="5187"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="5192"
+                    endOffset="5193"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+                    startOffset="5296"
+                    endOffset="5304"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProjectionService.kt"
+            line="114"
+            column="4"
+            startOffset="5130"
+            endLine="114"
+            endColumn="61"
+            endOffset="5187"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `SharedPreferences.edit` instead?">
+        <fix-composite
+            description="Replace with the edit extension function"
+            family="Replace with the edit extension function"
+            robot="true"
+            independent="true">
+            <fix-replace
+                description="Replace with edit"
+                robot="true"
+                independent="true"
+                oldString="edit("
+                replacement="edit"
+                reformat="value"
+                imports="androidx.core.content.edit"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProviderModelCatalog.kt"
+                    startOffset="8137"
+                    endOffset="8142"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with  {"
+                robot="true"
+                independent="true"
+                oldString=")"
+                replacement=" {"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProviderModelCatalog.kt"
+                    startOffset="8142"
+                    endOffset="8143"/>
+            </fix-replace>
+            <fix-replace
+                description="Delete &quot;.&quot;"
+                robot="true"
+                independent="true"
+                oldString="."
+                replacement=""
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProviderModelCatalog.kt"
+                    startOffset="8143"
+                    endOffset="8144"/>
+            </fix-replace>
+            <fix-replace
+                description="Replace with }"
+                robot="true"
+                independent="true"
+                oldString=".apply()"
+                replacement="}"
+                priority="0">
+                <range
+                    file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProviderModelCatalog.kt"
+                    startOffset="8177"
+                    endOffset="8185"/>
+            </fix-replace>
+        </fix-composite>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ProviderModelCatalog.kt"
+            line="180"
+            column="13"
+            startOffset="8045"
+            endLine="181"
+            endColumn="24"
+            endOffset="8143"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/BleExplorerActivity.kt"
+            line="110"
+            column="21"
+            startOffset="4613"
+            endLine="110"
+            endColumn="65"
+            endOffset="4657"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/BleExplorerActivity.kt"
+            line="115"
+            column="21"
+            startOffset="4838"
+            endLine="115"
+            endColumn="32"
+            endOffset="4849"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/BleExplorerActivity.kt"
+            line="123"
+            column="21"
+            startOffset="5298"
+            endLine="123"
+            endColumn="44"
+            endOffset="5321"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="110"
+            column="26"
+            startOffset="6082"
+            endLine="110"
+            endColumn="55"
+            endOffset="6111"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="144"
+            column="19"
+            startOffset="7626"
+            endLine="144"
+            endColumn="28"
+            endOffset="7635"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="195"
+            column="23"
+            startOffset="9951"
+            endLine="195"
+            endColumn="88"
+            endOffset="10016"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="195"
+            column="24"
+            startOffset="9952"
+            endLine="195"
+            endColumn="41"
+            endOffset="9969"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="228"
+            column="39"
+            startOffset="12165"
+            endLine="228"
+            endColumn="81"
+            endOffset="12207"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="228"
+            column="39"
+            startOffset="12165"
+            endLine="229"
+            endColumn="118"
+            endOffset="12327"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="253"
+            column="35"
+            startOffset="13331"
+            endLine="253"
+            endColumn="59"
+            endOffset="13355"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="253"
+            column="35"
+            startOffset="13331"
+            endLine="253"
+            endColumn="75"
+            endOffset="13371"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="269"
+            column="31"
+            startOffset="14041"
+            endLine="269"
+            endColumn="62"
+            endOffset="14072"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="269"
+            column="31"
+            startOffset="14041"
+            endLine="269"
+            endColumn="78"
+            endOffset="14088"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="269"
+            column="31"
+            startOffset="14041"
+            endLine="270"
+            endColumn="101"
+            endOffset="14191"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="269"
+            column="32"
+            startOffset="14042"
+            endLine="269"
+            endColumn="57"
+            endOffset="14067"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="327"
+            column="31"
+            startOffset="17453"
+            endLine="328"
+            endColumn="37"
+            endOffset="17553"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="327"
+            column="31"
+            startOffset="17453"
+            endLine="328"
+            endColumn="53"
+            endOffset="17569"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="327"
+            column="31"
+            startOffset="17453"
+            endLine="329"
+            endColumn="44"
+            endOffset="17615"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="327"
+            column="31"
+            startOffset="17453"
+            endLine="329"
+            endColumn="68"
+            endOffset="17639"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="328"
+            column="21"
+            startOffset="17537"
+            endLine="328"
+            endColumn="37"
+            endOffset="17553"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="329"
+            column="21"
+            startOffset="17592"
+            endLine="329"
+            endColumn="44"
+            endOffset="17615"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="389"
+            column="23"
+            startOffset="20245"
+            endLine="389"
+            endColumn="140"
+            endOffset="20362"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="389"
+            column="23"
+            startOffset="20245"
+            endLine="390"
+            endColumn="28"
+            endOffset="20392"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="389"
+            column="23"
+            startOffset="20245"
+            endLine="390"
+            endColumn="103"
+            endOffset="20467"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/CollaborationActivity.kt"
+            line="389"
+            column="95"
+            startOffset="20317"
+            endLine="389"
+            endColumn="140"
+            endOffset="20362"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="72"
+            column="28"
+            startOffset="2895"
+            endLine="72"
+            endColumn="57"
+            endOffset="2924"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="72"
+            column="29"
+            startOffset="2896"
+            endLine="72"
+            endColumn="33"
+            endOffset="2900"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="92"
+            column="25"
+            startOffset="3835"
+            endLine="92"
+            endColumn="57"
+            endOffset="3867"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+            line="886"
+            column="33"
+            startOffset="41689"
+            endLine="886"
+            endColumn="35"
+            endOffset="41691"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="67"
+            column="27"
+            startOffset="2576"
+            endLine="67"
+            endColumn="49"
+            endOffset="2598"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="67"
+            column="27"
+            startOffset="2576"
+            endLine="67"
+            endColumn="55"
+            endOffset="2604"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="67"
+            column="27"
+            startOffset="2576"
+            endLine="67"
+            endColumn="69"
+            endOffset="2618"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="356"
+            column="23"
+            startOffset="15737"
+            endLine="356"
+            endColumn="70"
+            endOffset="15784"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="443"
+            column="22"
+            startOffset="20500"
+            endLine="443"
+            endColumn="50"
+            endOffset="20528"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="812"
+            column="20"
+            startOffset="37967"
+            endLine="812"
+            endColumn="52"
+            endOffset="37999"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="812"
+            column="20"
+            startOffset="37967"
+            endLine="813"
+            endColumn="49"
+            endOffset="38050"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="838"
+            column="52"
+            startOffset="39119"
+            endLine="838"
+            endColumn="70"
+            endOffset="39137"/>
+    </incident>
+
+    <incident
+        id="SetTextI18n"
+        severity="warning"
+        message="String literal in `setText` can not be translated. Use Android resources instead.">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+            line="842"
+            column="52"
+            startOffset="39247"
+            endLine="842"
+            endColumn="87"
+            endOffset="39282"/>
+    </incident>
+
+</incidents>

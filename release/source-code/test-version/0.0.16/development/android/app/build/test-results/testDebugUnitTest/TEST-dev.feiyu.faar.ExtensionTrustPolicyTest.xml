@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.feiyu.faar.ExtensionTrustPolicyTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-29T04:41:54" hostname="runnervmee2he" time="0.689">
+  <properties/>
+  <testcase name="trustPolicySnapshotsCallerOwnedTrustConfiguration" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.073"/>
+  <testcase name="rejectsUntrustedSignerAndUnsupportedCapability" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.059"/>
+  <testcase name="signatureBindsDeclaredPermissionsAndCompatibilityRange" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.027"/>
+  <testcase name="rejectsArtifactTampering" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.081"/>
+  <testcase name="semanticVersionPrecedenceHandlesPrereleaseAndBuildMetadata" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.175"/>
+  <testcase name="rejectsIncompatibleApiAndMalformedVersions" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.084"/>
+  <testcase name="rejectsInvalidPrereleaseNumericIdentifiersAndSignerIds" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.115"/>
+  <testcase name="verifiesTrustedSignedArtifact" classname="dev.feiyu.faar.ExtensionTrustPolicyTest" time="0.074"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

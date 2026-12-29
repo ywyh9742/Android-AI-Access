@@ -502,3 +502,9 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/FaarHomeActivity.kt` — 首页横向运行总开关、异步服务启停保护及页面级圆角轮廓裁切。
 - `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt`、`FaarControlCenterActivity.kt`、`FaarLegalActivity.kt` — AI 主界面/聊天、原生能力控制中心与协议页面接入共享圆角裁切。
 - `development/android/app/src/test/java/dev/feiyu/faar/FaarAppearanceStyleTest.kt` — 八套主题、明暗模式、文字对比、圆角 Outline 与差异化交互回归测试。
+
+### 0.0.16 归档
+
+- insurance/Android-AI-Access-0.0.16-test.apk 与 insurance/Android-AI-Access-0.0.16-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar。
+- release/source-code/test-version/0.0.16/ — 本次构建对应的完整 Android 源码快照。
+- fixes/0.0.16_TEST_RECORD.md 与 fixes/0.0.16_DEVELOPMENT_RECORD.md — 测试和开发记录。

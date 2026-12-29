@@ -27,6 +27,7 @@
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
 | **0.0.14** | 尚无仓库内 APK | 开发分支 `test/0.0.14-interactive-theme-refresh`；源码快照未归档 | Bitrise Build #2 构建流程通过，但签名步骤跳过；用户下载的 APK 安装时提示解析包错误，尚未完成真机安装验收。此前 Buildkite #1828 失败阶段未核实。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
+| **0.0.16** | [唯一 APK](../insurance/Android-AI-Access-0.0.16-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.16-test.sha256) | [源码快照](source-code/test-version/0.0.16/README.md) | Run 52450310315：单元测试 168,0,0,0，Lint 与 APK 构建通过；模拟器及实机待验证。详见 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。 |
 | **0.1.0** | 无 | 无 | <badge>历史测试编号槽</badge> 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 | **0.2.0** | 无 | 无 | <badge>历史测试编号槽</badge> 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
 

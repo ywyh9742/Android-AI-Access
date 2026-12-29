@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.feiyu.faar.AiToolRuntimeGateTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-29T04:41:50" hostname="runnervmee2he" time="0.088">
+  <properties/>
+  <testcase name="pairedCommandBridgeCannotStartWhenMasterIsOff" classname="dev.feiyu.faar.AiToolRuntimeGateTest" time="0.019"/>
+  <testcase name="nativeToolsAreNotAdvertisedWhenRuntimeMasterIsOff" classname="dev.feiyu.faar.AiToolRuntimeGateTest" time="0.024"/>
+  <testcase name="aiRuntimeContextDoesNotDiscoverNativeCapabilitiesWhenMasterIsOff" classname="dev.feiyu.faar.AiToolRuntimeGateTest" time="0.022"/>
+  <testcase name="staleNativeToolCallsAreRejectedBeforeConfirmationWhenRuntimeIsOff" classname="dev.feiyu.faar.AiToolRuntimeGateTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

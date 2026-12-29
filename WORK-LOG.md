@@ -45,3 +45,5 @@
 - **2026-12-29｜修复 0.0.16 CI Artifact 路径** — Run #52448046720 中 JVM 单测、Lint、Android Instrumentation APK 编译、Debug APK 构建及 APK 身份核验均成功；失败原因仅为上传步骤将 `${{ runner.temp }}` 写成带反斜杠的字面路径，导致找不到已生成的文件，归档步骤因此跳过。修正 `.github/workflows/android-0.0.16-validation.yml` 中三条 Artifact 路径表达式，移除多余转义。未修改 Android 应用源码、main、目录结构或分支结构；修复提交后由工作流自动触发下一轮验证，待确认 Artifact 上传与 APK 仓库归档。
 
 - **2026-12-29｜定位 0.0.16 归档步骤失败** — Run #52449062898 中测试、Lint、Debug APK、身份核验与 Artifact 上传均成功，归档脚本启动即以 exit 1 退出，日志未暴露失败命令。仅为归档脚本启用 Bash 跟踪输出（`set -x`），下一轮明确定位首个失败门禁；未更改 APK、应用源码、main 内容或目录结构。
+
+- **2026-12-29｜归档 Android-AI-Access 0.0.16** — 在现有 integration 工作分支归档唯一 APK、SHA-256 sidecar 与 118 文件精确源码快照；同步 manifest、版本索引、测试/开发记录、保险目录说明、文件目录和源码导航。Run 52450310315；单元测试 168,0,0,0，Lint 与 APK 构建通过；模拟器及实机验收待执行。

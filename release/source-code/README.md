@@ -35,3 +35,4 @@
 4. 归档快照不可修改；修复必须进入新的内部测试版本。
 5. APK 与源码状态以 [版本总表](../INDEX.md) 和 [manifest](../manifest.json) 为准。
 
+- [0.0.16](test-version/0.0.16/README.md) — APK、SHA-256 与源码快照已归档。

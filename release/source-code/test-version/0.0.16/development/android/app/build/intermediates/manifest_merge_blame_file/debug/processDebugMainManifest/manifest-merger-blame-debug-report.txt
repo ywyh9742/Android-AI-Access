@@ -1,0 +1,362 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="dev.feiyu.faar"
+4    android:versionCode="11"
+5    android:versionName="0.0.16" >
+6
+7    <uses-sdk
+8        android:minSdkVersion="29"
+9        android:targetSdkVersion="35" />
+10
+11    <uses-feature
+11-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:3:1-86
+12        android:name="android.hardware.bluetooth_le"
+12-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:3:15-59
+13        android:required="false" />
+13-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:3:60-84
+14
+15    <uses-permission
+15-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:4:1-90
+16        android:name="android.permission.BLUETOOTH"
+16-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:4:18-61
+17        android:maxSdkVersion="30" />
+17-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:4:62-88
+18    <uses-permission
+18-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:5:1-96
+19        android:name="android.permission.BLUETOOTH_ADMIN"
+19-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:5:18-67
+20        android:maxSdkVersion="30" />
+20-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:5:68-94
+21    <uses-permission
+21-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:6:1-101
+22        android:name="android.permission.ACCESS_FINE_LOCATION"
+22-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:6:18-72
+23        android:maxSdkVersion="30" />
+23-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:6:73-99
+24    <uses-permission
+24-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:7:1-115
+25        android:name="android.permission.BLUETOOTH_SCAN"
+25-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:7:18-66
+26        android:usesPermissionFlags="neverForLocation" />
+26-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:7:67-113
+27    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+27-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:8:1-71
+27-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:8:18-69
+28    <uses-permission android:name="android.permission.INTERNET" />
+28-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:1-62
+28-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:18-60
+29    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+29-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:62-135
+29-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:79-133
+30    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+30-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:135-206
+30-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:152-204
+31    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+31-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:206-294
+31-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:223-292
+32    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+32-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:294-365
+32-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:9:311-363
+33
+34    <queries>
+34-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:10:1-13:11
+35        <package android:name="dev.nphil.blueshark" />
+35-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:11:1-46
+35-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:11:10-44
+36
+37        <intent>
+37-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:1-128
+38            <action android:name="android.intent.action.MAIN" />
+38-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:9-60
+38-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:17-58
+39
+40            <category android:name="android.intent.category.LAUNCHER" />
+40-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:60-119
+40-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:70-117
+41        </intent>
+42    </queries>
+43
+44    <permission
+44-->[androidx.core:core:1.12.0] /home/runner/.gradle/caches/8.11.1/transforms/87f898045db904c299a0d33eba81231d/transformed/core-1.12.0/AndroidManifest.xml:22:5-24:47
+45        android:name="dev.feiyu.faar.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+45-->[androidx.core:core:1.12.0] /home/runner/.gradle/caches/8.11.1/transforms/87f898045db904c299a0d33eba81231d/transformed/core-1.12.0/AndroidManifest.xml:23:9-81
+46        android:protectionLevel="signature" />
+46-->[androidx.core:core:1.12.0] /home/runner/.gradle/caches/8.11.1/transforms/87f898045db904c299a0d33eba81231d/transformed/core-1.12.0/AndroidManifest.xml:24:9-44
+47
+48    <uses-permission android:name="dev.feiyu.faar.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+48-->[androidx.core:core:1.12.0] /home/runner/.gradle/caches/8.11.1/transforms/87f898045db904c299a0d33eba81231d/transformed/core-1.12.0/AndroidManifest.xml:26:5-97
+48-->[androidx.core:core:1.12.0] /home/runner/.gradle/caches/8.11.1/transforms/87f898045db904c299a0d33eba81231d/transformed/core-1.12.0/AndroidManifest.xml:26:22-94
+49
+50    <application
+50-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:1-20:15
+51        android:name="dev.feiyu.faar.FaarApplication"
+51-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:105-136
+52        android:allowBackup="false"
+52-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:198-225
+53        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+53-->[androidx.core:core:1.12.0] /home/runner/.gradle/caches/8.11.1/transforms/87f898045db904c299a0d33eba81231d/transformed/core-1.12.0/AndroidManifest.xml:28:18-86
+54        android:dataExtractionRules="@xml/data_extraction_rules"
+54-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:14-70
+55        android:debuggable="true"
+56        android:extractNativeLibs="false"
+57        android:fullBackupContent="false"
+57-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:71-104
+58        android:icon="@mipmap/ic_launcher"
+58-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:260-294
+59        android:label="Android AI Access"
+59-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:226-259
+60        android:networkSecurityConfig="@xml/network_security_config"
+60-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:137-197
+61        android:roundIcon="@mipmap/ic_launcher"
+61-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:295-334
+62        android:theme="@style/Theme.FAAR" >
+62-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:14:335-368
+63        <activity
+63-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:15:1-71
+64            android:name="dev.feiyu.faar.FaarLegalActivity"
+64-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:15:11-44
+65            android:exported="false" />
+65-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:15:45-69
+66        <activity
+66-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:15:71-299
+67            android:name="dev.feiyu.faar.FaarControlCenterActivity"
+67-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:15:81-122
+68            android:exported="true" >
+68-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:15:123-146
+69            <intent-filter>
+69-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:15:147-288
+70                <action android:name="android.intent.action.MAIN" />
+70-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:9-60
+70-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:17-58
+71
+72                <category android:name="android.intent.category.LAUNCHER" />
+72-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:60-119
+72-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:12:70-117
+73            </intent-filter>
+74        </activity>
+75        <activity
+75-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:1-81
+76            android:name="dev.feiyu.faar.McpConnectorManagerActivity"
+76-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:11-54
+77            android:exported="false" />
+77-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:55-79
+78        <activity
+78-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:81-153
+79            android:name="dev.feiyu.faar.BleExplorerActivity"
+79-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:91-126
+80            android:exported="false" />
+80-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:127-151
+81        <activity
+81-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:153-227
+82            android:name="dev.feiyu.faar.CollaborationActivity"
+82-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:163-200
+83            android:exported="false" />
+83-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:201-225
+84        <activity
+84-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:227-294
+85            android:name="dev.feiyu.faar.AiChatActivity"
+85-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:237-267
+86            android:exported="false" />
+86-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:16:268-292
+87        <activity
+87-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:1-771
+88            android:name="dev.feiyu.faar.ShareToAiActivity"
+88-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:11-44
+89            android:excludeFromRecents="true"
+89-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:94-127
+90            android:exported="true"
+90-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:45-68
+91            android:noHistory="true"
+91-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:69-93
+92            android:theme="@android:style/Theme.Translucent.NoTitleBar" >
+92-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:128-187
+93            <intent-filter>
+93-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:188-760
+94                <action android:name="android.intent.action.SEND" />
+94-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:203-254
+94-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:211-252
+95                <action android:name="android.intent.action.SEND_MULTIPLE" />
+95-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:254-314
+95-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:262-312
+96
+97                <category android:name="android.intent.category.DEFAULT" />
+97-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:314-372
+97-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:324-370
+98
+99                <data android:mimeType="text/*" />
+99-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+99-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+100                <data android:mimeType="application/json" />
+100-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+100-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+101                <data android:mimeType="application/xml" />
+101-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+101-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+102                <data android:mimeType="application/pdf" />
+102-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+102-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+103                <data android:mimeType="application/vnd.android.package-archive" />
+103-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+103-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+104                <data android:mimeType="image/jpeg" />
+104-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+104-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+105                <data android:mimeType="image/png" />
+105-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+105-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+106                <data android:mimeType="image/webp" />
+106-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+106-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+107                <data android:mimeType="image/bmp" />
+107-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:372-405
+107-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:378-403
+108            </intent-filter>
+109        </activity>
+110        <activity
+110-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:771-836
+111            android:name="dev.feiyu.faar.MainActivity"
+111-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:781-809
+112            android:exported="false" />
+112-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:17:810-834
+113
+114        <service
+114-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:18:1-118
+115            android:name="dev.feiyu.faar.ProjectionService"
+115-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:18:10-43
+116            android:exported="false"
+116-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:18:44-68
+117            android:foregroundServiceType="mediaProjection" />
+117-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:18:69-116
+118        <service
+118-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:1-412
+119            android:name="dev.feiyu.faar.FaarAccessibilityService"
+119-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:10-50
+120            android:exported="true"
+120-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:118-141
+121            android:label="Android AI Access Touch Control"
+121-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:142-189
+122            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+122-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:51-117
+123            <intent-filter>
+123-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:190-295
+124                <action android:name="android.accessibilityservice.AccessibilityService" />
+124-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:205-279
+124-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:213-277
+125            </intent-filter>
+126
+127            <meta-data
+127-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:295-402
+128                android:name="android.accessibilityservice"
+128-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:306-349
+129                android:resource="@xml/faar_accessibility_service" />
+129-->/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:19:350-400
+130        </service>
+131        <service
+131-->[com.google.android.gms:play-services-mlkit-text-recognition-common:19.1.0] /home/runner/.gradle/caches/8.11.1/transforms/3052dc211937f09504b6bc1e03a8588f/transformed/play-services-mlkit-text-recognition-common-19.1.0/AndroidManifest.xml:9:9-15:19
+132            android:name="com.google.mlkit.common.internal.MlKitComponentDiscoveryService"
+132-->[com.google.android.gms:play-services-mlkit-text-recognition-common:19.1.0] /home/runner/.gradle/caches/8.11.1/transforms/3052dc211937f09504b6bc1e03a8588f/transformed/play-services-mlkit-text-recognition-common-19.1.0/AndroidManifest.xml:10:13-91
+133            android:directBootAware="true"
+133-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:17:13-43
+134            android:exported="false" >
+134-->[com.google.android.gms:play-services-mlkit-text-recognition-common:19.1.0] /home/runner/.gradle/caches/8.11.1/transforms/3052dc211937f09504b6bc1e03a8588f/transformed/play-services-mlkit-text-recognition-common-19.1.0/AndroidManifest.xml:11:13-37
+135            <meta-data
+135-->[com.google.android.gms:play-services-mlkit-text-recognition-common:19.1.0] /home/runner/.gradle/caches/8.11.1/transforms/3052dc211937f09504b6bc1e03a8588f/transformed/play-services-mlkit-text-recognition-common-19.1.0/AndroidManifest.xml:12:13-14:85
+136                android:name="com.google.firebase.components:com.google.mlkit.vision.text.internal.TextRegistrar"
+136-->[com.google.android.gms:play-services-mlkit-text-recognition-common:19.1.0] /home/runner/.gradle/caches/8.11.1/transforms/3052dc211937f09504b6bc1e03a8588f/transformed/play-services-mlkit-text-recognition-common-19.1.0/AndroidManifest.xml:13:17-114
+137                android:value="com.google.firebase.components.ComponentRegistrar" />
+137-->[com.google.android.gms:play-services-mlkit-text-recognition-common:19.1.0] /home/runner/.gradle/caches/8.11.1/transforms/3052dc211937f09504b6bc1e03a8588f/transformed/play-services-mlkit-text-recognition-common-19.1.0/AndroidManifest.xml:14:17-82
+138            <meta-data
+138-->[com.google.mlkit:vision-common:17.3.0] /home/runner/.gradle/caches/8.11.1/transforms/33e135dafbf133f648f05665ce93c184/transformed/vision-common-17.3.0/AndroidManifest.xml:12:13-14:85
+139                android:name="com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar"
+139-->[com.google.mlkit:vision-common:17.3.0] /home/runner/.gradle/caches/8.11.1/transforms/33e135dafbf133f648f05665ce93c184/transformed/vision-common-17.3.0/AndroidManifest.xml:13:17-124
+140                android:value="com.google.firebase.components.ComponentRegistrar" />
+140-->[com.google.mlkit:vision-common:17.3.0] /home/runner/.gradle/caches/8.11.1/transforms/33e135dafbf133f648f05665ce93c184/transformed/vision-common-17.3.0/AndroidManifest.xml:14:17-82
+141            <meta-data
+141-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:20:13-22:85
+142                android:name="com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar"
+142-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:21:17-120
+143                android:value="com.google.firebase.components.ComponentRegistrar" />
+143-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:22:17-82
+144        </service>
+145
+146        <provider
+146-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:9:9-13:38
+147            android:name="com.google.mlkit.common.internal.MlKitInitProvider"
+147-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:10:13-78
+148            android:authorities="dev.feiyu.faar.mlkitinitprovider"
+148-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:11:13-69
+149            android:exported="false"
+149-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:12:13-37
+150            android:initOrder="99" />
+150-->[com.google.mlkit:common:18.11.0] /home/runner/.gradle/caches/8.11.1/transforms/1236f330dfbb8caea975b7d88a4d526b/transformed/common-18.11.0/AndroidManifest.xml:13:13-35
+151
+152        <activity
+152-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9462352127e34ba7b3f7bcc239dbc418/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+153            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+153-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9462352127e34ba7b3f7bcc239dbc418/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+154            android:exported="false"
+154-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9462352127e34ba7b3f7bcc239dbc418/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+155            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+155-->[com.google.android.gms:play-services-base:18.5.0] /home/runner/.gradle/caches/8.11.1/transforms/9462352127e34ba7b3f7bcc239dbc418/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+156
+157        <meta-data
+157-->[com.google.android.gms:play-services-basement:18.4.0] /home/runner/.gradle/caches/8.11.1/transforms/d58e8afd09d516cf5fa511e1955cc5e8/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:9-122
+158            android:name="com.google.android.gms.version"
+158-->[com.google.android.gms:play-services-basement:18.4.0] /home/runner/.gradle/caches/8.11.1/transforms/d58e8afd09d516cf5fa511e1955cc5e8/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:20-65
+159            android:value="@integer/google_play_services_version" />
+159-->[com.google.android.gms:play-services-basement:18.4.0] /home/runner/.gradle/caches/8.11.1/transforms/d58e8afd09d516cf5fa511e1955cc5e8/transformed/play-services-basement-18.4.0/AndroidManifest.xml:6:66-119
+160
+161        <provider
+161-->[androidx.emoji2:emoji2:1.2.0] /home/runner/.gradle/caches/8.11.1/transforms/79dca2ce3aa42f7e85438195223411d3/transformed/emoji2-1.2.0/AndroidManifest.xml:24:9-32:20
+162            android:name="androidx.startup.InitializationProvider"
+162-->[androidx.emoji2:emoji2:1.2.0] /home/runner/.gradle/caches/8.11.1/transforms/79dca2ce3aa42f7e85438195223411d3/transformed/emoji2-1.2.0/AndroidManifest.xml:25:13-67
+163            android:authorities="dev.feiyu.faar.androidx-startup"
+163-->[androidx.emoji2:emoji2:1.2.0] /home/runner/.gradle/caches/8.11.1/transforms/79dca2ce3aa42f7e85438195223411d3/transformed/emoji2-1.2.0/AndroidManifest.xml:26:13-68
+164            android:exported="false" >
+164-->[androidx.emoji2:emoji2:1.2.0] /home/runner/.gradle/caches/8.11.1/transforms/79dca2ce3aa42f7e85438195223411d3/transformed/emoji2-1.2.0/AndroidManifest.xml:27:13-37
+165            <meta-data
+165-->[androidx.emoji2:emoji2:1.2.0] /home/runner/.gradle/caches/8.11.1/transforms/79dca2ce3aa42f7e85438195223411d3/transformed/emoji2-1.2.0/AndroidManifest.xml:29:13-31:52
+166                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+166-->[androidx.emoji2:emoji2:1.2.0] /home/runner/.gradle/caches/8.11.1/transforms/79dca2ce3aa42f7e85438195223411d3/transformed/emoji2-1.2.0/AndroidManifest.xml:30:17-75
+167                android:value="androidx.startup" />
+167-->[androidx.emoji2:emoji2:1.2.0] /home/runner/.gradle/caches/8.11.1/transforms/79dca2ce3aa42f7e85438195223411d3/transformed/emoji2-1.2.0/AndroidManifest.xml:31:17-49
+168            <meta-data
+168-->[androidx.lifecycle:lifecycle-process:2.4.1] /home/runner/.gradle/caches/8.11.1/transforms/a1939586518baf4728d616c9e9cc9484/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:31:13-33:52
+169                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+169-->[androidx.lifecycle:lifecycle-process:2.4.1] /home/runner/.gradle/caches/8.11.1/transforms/a1939586518baf4728d616c9e9cc9484/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:32:17-78
+170                android:value="androidx.startup" />
+170-->[androidx.lifecycle:lifecycle-process:2.4.1] /home/runner/.gradle/caches/8.11.1/transforms/a1939586518baf4728d616c9e9cc9484/transformed/lifecycle-process-2.4.1/AndroidManifest.xml:33:17-49
+171        </provider>
+172
+173        <service
+173-->[com.google.android.datatransport:transport-backend-cct:2.3.3] /home/runner/.gradle/caches/8.11.1/transforms/a3ba2a25c1739d66b03cfabae0be1ee4/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:29:9-35:19
+174            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+174-->[com.google.android.datatransport:transport-backend-cct:2.3.3] /home/runner/.gradle/caches/8.11.1/transforms/a3ba2a25c1739d66b03cfabae0be1ee4/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:30:13-103
+175            android:exported="false" >
+175-->[com.google.android.datatransport:transport-backend-cct:2.3.3] /home/runner/.gradle/caches/8.11.1/transforms/a3ba2a25c1739d66b03cfabae0be1ee4/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:31:13-37
+176            <meta-data
+176-->[com.google.android.datatransport:transport-backend-cct:2.3.3] /home/runner/.gradle/caches/8.11.1/transforms/a3ba2a25c1739d66b03cfabae0be1ee4/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:32:13-34:39
+177                android:name="backend:com.google.android.datatransport.cct.CctBackendFactory"
+177-->[com.google.android.datatransport:transport-backend-cct:2.3.3] /home/runner/.gradle/caches/8.11.1/transforms/a3ba2a25c1739d66b03cfabae0be1ee4/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:33:17-94
+178                android:value="cct" />
+178-->[com.google.android.datatransport:transport-backend-cct:2.3.3] /home/runner/.gradle/caches/8.11.1/transforms/a3ba2a25c1739d66b03cfabae0be1ee4/transformed/transport-backend-cct-2.3.3/AndroidManifest.xml:34:17-36
+179        </service>
+180        <service
+180-->[com.google.android.datatransport:transport-runtime:2.2.6] /home/runner/.gradle/caches/8.11.1/transforms/d3e69515a5e78e0220ca85e6b0a84486/transformed/transport-runtime-2.2.6/AndroidManifest.xml:26:9-30:19
+181            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService"
+181-->[com.google.android.datatransport:transport-runtime:2.2.6] /home/runner/.gradle/caches/8.11.1/transforms/d3e69515a5e78e0220ca85e6b0a84486/transformed/transport-runtime-2.2.6/AndroidManifest.xml:27:13-117
+182            android:exported="false"
+182-->[com.google.android.datatransport:transport-runtime:2.2.6] /home/runner/.gradle/caches/8.11.1/transforms/d3e69515a5e78e0220ca85e6b0a84486/transformed/transport-runtime-2.2.6/AndroidManifest.xml:28:13-37
+183            android:permission="android.permission.BIND_JOB_SERVICE" >
+183-->[com.google.android.datatransport:transport-runtime:2.2.6] /home/runner/.gradle/caches/8.11.1/transforms/d3e69515a5e78e0220ca85e6b0a84486/transformed/transport-runtime-2.2.6/AndroidManifest.xml:29:13-69
+184        </service>
+185
+186        <receiver
+186-->[com.google.android.datatransport:transport-runtime:2.2.6] /home/runner/.gradle/caches/8.11.1/transforms/d3e69515a5e78e0220ca85e6b0a84486/transformed/transport-runtime-2.2.6/AndroidManifest.xml:32:9-34:40
+187            android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"
+187-->[com.google.android.datatransport:transport-runtime:2.2.6] /home/runner/.gradle/caches/8.11.1/transforms/d3e69515a5e78e0220ca85e6b0a84486/transformed/transport-runtime-2.2.6/AndroidManifest.xml:33:13-132
+188            android:exported="false" />
+188-->[com.google.android.datatransport:transport-runtime:2.2.6] /home/runner/.gradle/caches/8.11.1/transforms/d3e69515a5e78e0220ca85e6b0a84486/transformed/transport-runtime-2.2.6/AndroidManifest.xml:34:13-37
+189    </application>
+190
+191</manifest>
