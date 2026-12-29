@@ -8,6 +8,7 @@ on:
       - "development/android/**"
       - "tools/android-analysis/androguard-mcp-bridge/**"
       - ".github/workflows/android-0.0.16-validation.yml"
+      - ".github/scripts/archive-0.0.16.sh"
   workflow_dispatch:
 
 permissions:
@@ -140,13 +141,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Checkout main archive workspace
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          path: main-archive
-          persist-credentials: true
-
-      - name: Archive APK and update version records on main
+      - name: Archive APK and update version records on integration workspace
         shell: bash
         run: bash .github/scripts/archive-0.0.16.sh
