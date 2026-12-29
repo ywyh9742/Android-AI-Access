@@ -7,4 +7,4 @@
 - 来源 Buildkite：[#1363 Passed](https://buildkite.com/ywyh9742/android-ai-access/builds/1363)
 - CI 验证：JVM 单元测试、androidTest 编译、Lint、Debug APK 组装通过。
 - 本目录中的 `development/android/` 直接对应精确 Git tree，完整保存该版本 Android 工程。
-- APK 二进制仍待从 CI Artifact 恢复并放入 `insurance/`；APK 内 versionName/versionCode 与 SHA-256 尚未核验。CI Passed 不代表实机测试通过。
+- APK 已保存于 [`insurance/Android-AI-Access-0.0.11-test.apk`](../../../../insurance/Android-AI-Access-0.0.11-test.apk)，配套 SHA-256 sidecar 为 [`Android-AI-Access-0.0.11-test.sha256`](../../../../insurance/Android-AI-Access-0.0.11-test.sha256)，本版本 APK 与源码快照均已归档。APK 内 versionName/versionCode 的独立二进制核验状态仍以版本总表和 manifest 为准。CI Passed 不代表实机测试通过。

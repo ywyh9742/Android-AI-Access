@@ -1,6 +1,6 @@
 # 源码版本归档
 
-本目录只保存按软件版本组织的不可变源码快照。当前开发源码位于 `development/android/`；历史快照只用于还原和追溯，禁止直接修改。版本规则见 [VERSIONING.md](../VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
+本目录保存按软件版本组织的不可变源码快照。Android 活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。需要继续开发时，应在该开发工作区进行，不得直接修改本目录中的版本快照。快照只用于版本还原和追溯。版本规则见 [版本编号规范](../../index/standards/VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
 
 ## 已归档快照
 
@@ -19,13 +19,12 @@
 | 0.0.11 | `a5cf3ad09987a23d4690e7f206293e42f926c0b5` | `2c77c04ef60e4d23c0b000fb11c43b75a2feeef7` | 108 files / 133 paths |
 | 0.0.12 | `c7537ca5883a3f87295b18f195443a66f42298df` | `d5af494cf0243d365d987b56f6df0805a46685f7` | 108 |
 | 0.0.13 | `70fecf0b37822a2ef44085b6c5a272636eddec42` | `212d819daea81553dc91fa190ab116542966378d` | 108 |
+| 0.0.14 | `713c03c3b73c9e1246485ed491c579e550f5d3e6` | `fa2830e5fe45676cb7017e0b2456a58552fd7203` | 108 |
+| 0.0.15 | 6433459bdd3172280f9c50a347b002a8aa635636 | 4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d | 118 |
+| 0.0.16 | `3e0e164a12a53de57109f6d93f0ccad3c62a5bb8` | `d9e7df8d26db0ffdfe37c97f67cef833150c2a2a` | 118 |
 
-每个版本的完整工程位于对应的 `test-version/<版本>/development/android/`；版本级来源说明位于同目录的 `README.md`。
+每个版本的完整工程位于对应的 `test-version/<版本>/development/android/`；版本级来源说明位于同目录的 `README.md`。0.0.16 唯一 APK、SHA-256 sidecar 与精确源码快照均已归档；快照已清理 Gradle/build 生成产物。
 
-## 尚无源码快照
-
-- **0.0.14：** 开发仍在进行；尚未完成可安装 APK 验收，也未建立不可变源码快照。
-- **0.1.0、0.2.0：** 历史测试编号槽；没有可核验的源码快照，不得创建虚假占位源码。
 
 ## 维护规则
 
@@ -35,4 +34,3 @@
 4. 归档快照不可修改；修复必须进入新的内部测试版本。
 5. APK 与源码状态以 [版本总表](../INDEX.md) 和 [manifest](../manifest.json) 为准。
 
-- [0.0.16](test-version/0.0.16/README.md) — APK、SHA-256 与源码快照已归档。

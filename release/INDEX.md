@@ -1,6 +1,6 @@
 # 软件版本归档索引
 
-> 所有内部软件版本统一按**测试版**管理。新测试序列使用 `0.0.x`；历史 `0.2.1–0.2.10` 保留原编号。原内部正式验证编号槽 `0.1.0`、`0.2.0` 已撤销正式属性，保留为历史测试版占位。只有真正对外发行时才使用独立的 `vX.Y.Z`。详见 [版本编号规范](VERSIONING.md)。
+> 本目录保存软件版本台账、机器可读 manifest 和不可变源码快照；APK 备份位于 `insurance/`，不代表对外发行。所有内部软件版本统一按**测试版**管理。新测试序列使用 `0.0.x`；历史 `0.2.1–0.2.10` 保留原编号。只有真正对外发行时才使用独立的 `vX.Y.Z`。详见 [版本编号规范](../index/standards/VERSIONING.md)。
 
 ## 实测记录口径
 
@@ -26,10 +26,9 @@
 | **0.0.11** | [唯一 APK](../insurance/Android-AI-Access-0.0.11-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.11-test.sha256) | [源码](source-code/test-version/0.0.11/README.md) | 已实测：总开关和聊天 UI 改进明显，但整体逻辑性差；CI #1363 Passed。 |
 | **0.0.12** | [唯一 APK](../insurance/Android-AI-Access-0.0.12-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.12-test.sha256) | [源码](source-code/test-version/0.0.12/README.md) | 已实测：板块嵌套重复、渐变缺失、背景越过圆角；CI #1497 Passed，#1595 恢复并核对 SHA256SUMS。APK 内版本字段尚未独立读取。详见 [记录](../fixes/0.0.12_TEST_RECORD.md)。 |
 | **0.0.13** | [唯一 APK](../insurance/Android-AI-Access-0.0.13-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.13-test.sha256) | [源码](source-code/test-version/0.0.13/README.md) | CI #1660 Passed；用户实测：界面风格有问题、背景超出圆角边框。详见 [记录](../fixes/0.0.13_TEST_RECORD.md)。 |
-| **0.0.14** | 尚无仓库内 APK | 开发分支 `test/0.0.14-interactive-theme-refresh`；源码快照未归档 | Bitrise Build #2 构建流程通过，但签名步骤跳过；用户下载的 APK 安装时提示解析包错误，尚未完成真机安装验收。此前 Buildkite #1828 失败阶段未核实。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
-| **0.0.16** | [唯一 APK](../insurance/Android-AI-Access-0.0.16-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.16-test.sha256) | [源码快照](source-code/test-version/0.0.16/README.md) | Run 52450310315：单元测试 168,0,0,0，Lint 与 APK 构建通过；模拟器及实机待验证。详见 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。 |
-| **0.1.0** | 无 | 无 | <badge>历史测试编号槽</badge> 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
-| **0.2.0** | 无 | 无 | <badge>历史测试编号槽</badge> 原内部正式验证属性已撤销；当前未找到可核验 APK、源码快照及来源证据。 |
+| **0.0.14** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6 的 APK 与源码已归档；GitHub Actions Run #3 对同一运行时代码完成整体验证（141 项 Android 单元测试、9 项桥接工具测试、Lint、APK 构建全部通过；Lint 有 187 条 warning、无 error）。实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
+| **0.0.15** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256)（67,675,860 bytes；2dd15c77…） | [精确源码快照](source-code/test-version/0.0.15/README.md) | 已完成 Redmi K80 / Android 16 实机测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。自动化与 Android 16 模拟器检查通过项见 [测试记录](../fixes/0.0.15_TEST_RECORD.md)。 |
+| **0.0.16** | [唯一 APK](../insurance/Android-AI-Access-0.0.16-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.16-test.sha256)（67,692,244 bytes） | [精确源码快照](source-code/test-version/0.0.16/README.md) | Run 52450310315：168 项 JVM 单测通过，Lint、Instrumentation 测试 APK 编译及 Debug APK 构建通过；模拟器与 Redmi K80 实机待验证。详见 [记录](../fixes/0.0.16_TEST_RECORD.md)。 |
 
 ## 设计继承关系
 
@@ -42,5 +41,30 @@
 - 每个软件版本只保留一个 APK；APK、SHA-256 sidecar、完整源码快照和测试记录均须在本仓库中可查。
 - 同版本重复构建不新增 APK 或源码副本；Build/Job/Artifact 只作为来源字段。
 - APK 备份不等于公开发行；目前没有已确认的外部发行版。
-- `0.1.0`、`0.2.0` 是占位编号，不得伪造归档内容。
 - 版本来源和机器可读状态以 [manifest.json](manifest.json) 为准；源码目录以 [源码快照导航](source-code/README.md) 为准；具体反馈以对应 `fixes/*_TEST_RECORD.md` 为准。
+
+### 0.0.14 归档与最新验证状态（更新于 2026-12-28）
+
+唯一测试 APK 与 SHA-256 sidecar 已保存至 `insurance/`，SHA-256 校验通过，来源为 Bitrise Build #6。已从构建日志提取并核验精确源码提交 `713c03c3b73c9e1246485ed491c579e550f5d3e6`，Android tree SHA `fa2830e5fe45676cb7017e0b2456a58552fd7203`（108 个文件）已按原始 Git tree 归档；实机安装结果待确认。
+
+
+GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52192976419) 已对 `main` 完成整体验证：桥接工具 9 项测试通过；Android 单元测试 141 项全部通过（0 失败、0 错误、0 跳过）；Android Instrumentation 测试 APK 成功编译（未在设备/模拟器执行）；Lint 0 error、187 warning；Debug APK 构建成功。构建 APK 二进制元数据已读取，确认包名 `dev.feiyu.faar`、versionName `0.0.14`、versionCode `9`。本次运行产物 SHA-256 为 `0bce759a824cb10299d3788e3968c6df48f2ea82b92021c1b47c7ca75ada0f89`，仅为 1 天保留期的验证 artifact；为遵守每个软件版本只保留一个 APK 的规则，继续保留已在仓库长期归档、校验通过的 Bitrise Build #6 唯一 APK（SHA-256 `4d322b4dcf496cee7c50eef004aefb6484cdcef3f399ad444f778095c1efa417`），不另存第二份 APK。对比来源后，应用运行时代码与 0.0.14 已归档源码快照一致；本次来源只在测试源码注释/说明及工程路径整理方面有变化。实机安装仍待确认。
+
+
+### 0.0.15 唯一 APK 归档与验证状态（2026-12-29）
+
+- 当前唯一归档 APK：`insurance/Android-AI-Access-0.0.15-test.apk`，大小 67,675,860 bytes；SHA-256 `2dd15c773a90e37c04db5b3f231463e0085bedd14d23b539b045c383b976155e`，与 sidecar、构建元数据一致。
+- 精确源码来源：提交 `6433459bdd3172280f9c50a347b002a8aa635636`；Android tree SHA `4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d`，118 个文件；快照位于 `release/source-code/test-version/0.0.15/`。
+- GitHub Actions Run 52384012340：166 项 JVM 单元测试通过，Lint 0 errors / 150 warnings，Debug APK 构建与 Artifact 上传成功。
+- 同一 APK/源码来源的 Android 16 模拟器验收：安装启动、控制中心 16 项 UI 检查、MediaProjection 授权与实时 JPEG 预览、中文 OCR（17 个文字块）通过。
+- Redmi K80 / Android 16 实机已测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。真实 AI 模型工具端到端调用、MediaCodec 故障注入和长时间采集稳定性仍未验证。
+- 详细证据见 [0.0.15 测试记录](../fixes/0.0.15_TEST_RECORD.md) 与 [开发/模拟器记录](../fixes/0.0.15_DEVELOPMENT_RECORD.md)。历史候选包及不同来源的模拟器运行记录保留在日志中，不替代当前唯一归档 APK 的身份。
+
+
+### 0.0.16 构建与归档状态（更新于 2026-12-29）
+
+- 唯一 APK：`insurance/Android-AI-Access-0.0.16-test.apk`，67,692,244 bytes；SHA-256 `710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7`，sidecar 已归档。
+- 精确源码快照：`release/source-code/test-version/0.0.16/`，来源 `3e0e164a12a53de57109f6d93f0ccad3c62a5bb8`，Android tree SHA `d9e7df8d26db0ffdfe37c97f67cef833150c2a2a`，118 个源码文件；Gradle/build 生成产物已清除。
+- GitHub Actions [Run 52450310315](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52450310315)：168 项 JVM 单元测试通过，Lint 通过，Instrumentation 测试 APK 编译通过（未在设备执行），Debug APK 构建和归档成功。
+- Android 16 模拟器、Redmi K80 实机及无障碍服务故障复核仍待执行；源码兼容性加固不等于实机故障已解决。
+- 详见 [开发记录](../fixes/0.0.16_DEVELOPMENT_RECORD.md) 与 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。
