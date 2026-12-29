@@ -507,7 +507,7 @@
 
 - insurance/Android-AI-Access-0.0.16-test.apk 与 insurance/Android-AI-Access-0.0.16-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar。
 - release/source-code/test-version/0.0.16/ — 本次构建对应的完整 Android 源码快照。
-- fixes/0.0.16_TEST_RECORD.md 与 fixes/0.0.16_DEVELOPMENT_RECORD.md — 测试和开发记录。
+- fixes/0.0.16_TEST_RECORD.md 与 fixes/0.0.16_DEVELOPMENT_RECORD.md — 测试和开发记录；测试记录已归档 Redmi K80 实机的板块错误、特定情况下 UI 消失及屏幕识别不可用反馈，实机验收未通过。
 
 
 ## 本轮归档文件导航（2026-12-29）
