@@ -10,11 +10,21 @@ COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | 
 test "$COUNT" -ge 118
 SNAP="$ROOT/release/source-code/test-version/0.0.17"
 mkdir -p "$ROOT/insurance" "$SNAP/development"
-cp "$APK" "$ROOT/insurance/Android-AI-Access-0.0.17-test.apk"
-cp "$SHA_FILE" "$ROOT/insurance/Android-AI-Access-0.0.17-test.sha256"
+STAGE="$RUNNER_TEMP/android-ai-access-0.0.17-archive-stage"
+rm -rf "$STAGE"
+mkdir -p "$STAGE/insurance" "$STAGE/source/development"
+cp "$APK" "$STAGE/insurance/Android-AI-Access-0.0.17-test.apk"
+cp "$SHA_FILE" "$STAGE/insurance/Android-AI-Access-0.0.17-test.sha256"
+(cd "$STAGE/insurance" && sha256sum -c Android-AI-Access-0.0.17-test.sha256)
+cp -a "$ROOT/development/android" "$STAGE/source/development/android"
+test -s "$STAGE/source/development/android/app/build.gradle.kts"
+# Keep the previous canonical archive intact until the new APK checksum and source are staged.
+mv -f "$STAGE/insurance/Android-AI-Access-0.0.17-test.apk" "$ROOT/insurance/Android-AI-Access-0.0.17-test.apk"
+mv -f "$STAGE/insurance/Android-AI-Access-0.0.17-test.sha256" "$ROOT/insurance/Android-AI-Access-0.0.17-test.sha256"
+rm -rf "$SNAP"
+mv "$STAGE/source" "$SNAP"
+rm -rf "$STAGE"
 (cd "$ROOT/insurance" && sha256sum -c Android-AI-Access-0.0.17-test.sha256)
-rm -rf "$SNAP/development/android"
-cp -a "$ROOT/development/android" "$SNAP/development/android"
 export APK_SHA="$(cut -d ' ' -f 1 "$SHA_FILE")"
 export APK_SIZE="$(stat -c '%s' "$APK")"
 export SOURCE_COMMIT="$GITHUB_SHA"

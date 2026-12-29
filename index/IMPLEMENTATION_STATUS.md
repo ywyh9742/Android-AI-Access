@@ -329,3 +329,11 @@ Reuse decisions:
 
 - The last pre-change Android workflow run (`49941673449`) failed before any workflow step appeared. Its job had no step records and its log download returned `BlobNotFound`; rerunning the job produced the same runner-startup failure. This is an external Actions runner/dispatch failure, not a reported Kotlin or test failure.
 - The recovery implementation and Robolectric tests are committed on `feature/faar-android-runtime-apk`, but no CI run has yet executed against these new commits. Do not treat them as build-verified or release-ready until a runner executes the tests, lint and APK build.
+
+
+## 0.0.17 设备诊断中心
+
+- 已加入应用内全面检查窗口：应用运行日志、Activity 生命周期、操作审计、设备与权限状态、MediaProjection 状态、崩溃报告。
+- 支持实时刷新、搜索、级别筛选、完整报告复制和 ZIP 导出。
+- Android 系统其他进程的私有日志不在普通应用可读取范围内；不可将其标记为已采集。
+- 实现状态：源码已写入，等待 CI 构建与自动化验证；实机行为待测。

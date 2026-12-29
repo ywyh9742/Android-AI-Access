@@ -69,8 +69,9 @@ object DeviceDiagnostics {
                 val result = x.optString("result", "INFO")
                 val level = if (result.contains("FAIL", true) || result.contains("ERROR", true)) "ERROR"
                     else if (result.contains("WARN", true) || result.contains("BLOCK", true) || result.contains("UNKNOWN", true)) "WARN" else "INFO"
-                out.add(Entry(x.optLong("time"), level, x.optString("actor", "操作记录"),
-                    sanitize(listOf(x.optString("action"), result, x.optString("detail")).filter { it.isNotBlank() }.joinToString(" · "))))
+                val source = x.optString("actor", "操作记录")
+                val message = sanitize(listOf(x.optString("action"), result, x.optString("detail")).filter { it.isNotBlank() }.joinToString(" · "))
+                if (out.none { it.source == source && it.message == message }) out.add(Entry(x.optLong("time"), level, source, message))
             }
         } catch (_: Throwable) { }
         return out.sortedBy { it.time }.takeLast(LIMIT + 100)

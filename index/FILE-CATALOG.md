@@ -540,3 +540,10 @@
 - insurance/Android-AI-Access-0.0.17-test.apk 与 insurance/Android-AI-Access-0.0.17-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar。
 - release/source-code/test-version/0.0.17/ — 本次构建对应的精确 Android 源码快照。
 - fixes/0.0.17_TEST_RECORD.md 与 fixes/0.0.17_DEVELOPMENT_RECORD.md — 测试和开发记录。
+
+
+### 0.0.17 全面设备诊断中心
+
+- `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 诊断日志、操作审计汇总、设备状态、实时检查界面、搜索筛选、复制和 ZIP 导出。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — 应用启动、崩溃与 Activity 生命周期记录。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 设置入口及控制中心页面记录。
