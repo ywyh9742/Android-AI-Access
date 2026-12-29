@@ -211,6 +211,26 @@ object DeviceDiagnostics {
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
         val status = battery?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+        val batteryTemperature = battery?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
+        val batteryVoltage = battery?.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1) ?: -1
+        val plugged = battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+        val batteryState = when (status) {
+            BatteryManager.BATTERY_STATUS_CHARGING -> "充电中"
+            BatteryManager.BATTERY_STATUS_FULL -> "已充满"
+            BatteryManager.BATTERY_STATUS_DISCHARGING -> "放电中"
+            BatteryManager.BATTERY_STATUS_NOT_CHARGING -> "未充电"
+            else -> "未知"
+        }
+        val pluggedLabel = when (plugged) {
+            BatteryManager.BATTERY_PLUGGED_AC -> "交流电源"
+            BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "无线充电"
+            else -> if (plugged == 0) "未连接电源" else "其他电源"
+        }
+        val storage = runCatching {
+            StatFs(c.filesDir.absolutePath).let { it.availableBytes to it.totalBytes }
+        }.getOrDefault(-1L to -1L)
+        val appHeap = Runtime.getRuntime()
         val thermal = if (Build.VERSION.SDK_INT >= 29) runCatching { (c.getSystemService(Context.POWER_SERVICE) as PowerManager).currentThermalStatus }.getOrDefault(-1) else -1
         val cm = c.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val caps = runCatching { cm?.getNetworkCapabilities(cm.activeNetwork) }.getOrNull()
@@ -254,10 +274,16 @@ object DeviceDiagnostics {
             .put("device", JSONObject().put("manufacturer", Build.MANUFACTURER).put("model", Build.MODEL)
                 .put("android", Build.VERSION.RELEASE).put("sdk", Build.VERSION.SDK_INT).put("abis", JSONArray(Build.SUPPORTED_ABIS.toList())))
             .put("runtime", JSONObject().put("uptimeMs", android.os.SystemClock.elapsedRealtime())
+                .put("cpuCores", appHeap.availableProcessors())
                 .put("memoryAvailableBytes", memory.availMem).put("memoryTotalBytes", memory.totalMem).put("lowMemory", memory.lowMemory)
-                .put("appStorageAvailableBytes", runCatching { StatFs(c.filesDir.absolutePath).availableBytes }.getOrDefault(-1L))
+                .put("appHeapMaxBytes", appHeap.maxMemory()).put("appHeapTotalBytes", appHeap.totalMemory())
+                .put("appHeapFreeBytes", appHeap.freeMemory())
+                .put("appStorageAvailableBytes", storage.first).put("appStorageTotalBytes", storage.second)
                 .put("batteryPercent", if (level >= 0 && scale > 0) level * 100 / scale else -1)
-                .put("batteryStatus", status).put("thermalStatus", thermal).put("network", network)
+                .put("batteryStatus", status).put("batteryState", batteryState)
+                .put("batteryTemperatureC", if (batteryTemperature >= 0) batteryTemperature / 10.0 else -1.0)
+                .put("batteryVoltageMv", batteryVoltage).put("batteryPlugged", plugged).put("batteryPluggedLabel", pluggedLabel)
+                .put("thermalStatus", thermal).put("network", network)
                 .put("networkValidated", caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) ?: false)
                 .put("masterEnabled", prefs.getBoolean("runtime_master_enabled", false))
                 .put("highPrivilegeMode", prefs.getBoolean("high_privilege_mode", false))
@@ -435,9 +461,32 @@ class DeviceDiagnosticsActivity : Activity() {
         val memoryTotal = runtime.optLong("memoryTotalBytes", -1L)
         val memoryAvailable = runtime.optLong("memoryAvailableBytes", -1L)
         val storageAvailable = runtime.optLong("appStorageAvailableBytes", -1L)
+        val storageTotal = runtime.optLong("appStorageTotalBytes", -1L)
+        val heapMax = runtime.optLong("appHeapMaxBytes", -1L)
+        val heapTotal = runtime.optLong("appHeapTotalBytes", -1L)
+        val heapFree = runtime.optLong("appHeapFreeBytes", -1L)
+        val heapUsed = if (heapTotal >= heapFree && heapFree >= 0L) heapTotal - heapFree else -1L
         val memoryLabel = if (memoryTotal > 0L && memoryAvailable >= 0L) {
             "${formatBytes(memoryAvailable)} 可用 / ${formatBytes(memoryTotal)} 总量"
         } else "未知"
+        val heapLabel = if (heapUsed >= 0L && heapMax > 0L) {
+            "${formatBytes(heapUsed)} 已用 / ${formatBytes(heapMax)} 上限"
+        } else "未知"
+        val storageLabel = if (storageAvailable >= 0L && storageTotal > 0L) {
+            "${formatBytes(storageAvailable)} 可用 / ${formatBytes(storageTotal)} 总量"
+        } else "未知"
+        val batteryTemperature = runtime.optDouble("batteryTemperatureC", -1.0)
+        val batteryTemperatureLabel = if (batteryTemperature >= 0.0) String.format(Locale.ROOT, "%.1f°C", batteryTemperature) else "温度未知"
+        val batteryVoltage = runtime.optInt("batteryVoltageMv", -1)
+        val batteryVoltageLabel = if (batteryVoltage > 0) "$batteryVoltage mV" else "电压未知"
+        val networkLabel = when (runtime.optString("network")) {
+            "wifi" -> "Wi-Fi"
+            "cellular" -> "移动网络"
+            "ethernet" -> "以太网"
+            "disconnected" -> "未连接"
+            "bluetooth" -> "蓝牙网络"
+            else -> "其他/未知网络"
+        }
         val thermalLabel = when (runtime.optInt("thermalStatus", -1)) {
             PowerManager.THERMAL_STATUS_NONE -> "正常"
             PowerManager.THERMAL_STATUS_LIGHT -> "轻微"
@@ -451,8 +500,10 @@ class DeviceDiagnosticsActivity : Activity() {
         environmentStatusView?.text =
             "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
             "应用：${app.optString("package")} · ${app.optString("version")} (versionCode ${app.optString("versionCode")}) · ABI ${(device.optJSONArray("abis")?.let { array -> (0 until array.length()).joinToString(", ") { array.optString(it) } }).orEmpty()}\n" +
-            "设备资源：电量 $battery · 内存 $memoryLabel · 应用可用存储 ${if (storageAvailable >= 0L) formatBytes(storageAvailable) else "未知"}\n" +
-            "设备状态：热状态 $thermalLabel · 网络 ${runtime.optString("network", "unknown")}（已验证：${runtime.optBoolean("networkValidated", false)}）\n" +
+            "设备资源：电量 $battery（${runtime.optString("batteryState", "未知")}，$batteryTemperatureLabel，$batteryVoltageLabel，${runtime.optString("batteryPluggedLabel", "电源未知")}）\n" +
+            "内存：$memoryLabel · 应用堆：$heapLabel · CPU 逻辑核心：${runtime.optInt("cpuCores", -1)}\n" +
+            "应用数据分区：$storageLabel\n" +
+            "设备状态：热状态 $thermalLabel · 网络 $networkLabel（已验证：${runtime.optBoolean("networkValidated", false)}）\n" +
             "权限概览：$grantedCount / $permissionCount 项已授予 · BLE 支持：${runtime.optBoolean("bluetoothLeSupported", false)}"
         summary?.text = "运行状态：${overview.optString("overallStatus")}\n" +
             "记录 ${all.size} · 筛选 ${shown.size} · 错误 $errors · 警告 $warnings · 崩溃报告：${if (overview.optBoolean("crashReportPresent")) "存在" else "无"}"

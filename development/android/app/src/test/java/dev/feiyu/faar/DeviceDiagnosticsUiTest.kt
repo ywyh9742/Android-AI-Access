@@ -40,6 +40,8 @@ class DeviceDiagnosticsUiTest {
         assertTrue(containsText(root, "屏幕会话："))
         assertTrue(containsText(root, "设备与系统："))
         assertTrue(containsText(root, "权限概览："))
+        assertTrue(containsText(root, "CPU 逻辑核心："))
+        assertTrue(containsText(root, "应用数据分区："))
         val report = DeviceDiagnostics.report(context)
         assertTrue(report.contains("OVERALL RUNTIME STATUS"))
         assertTrue(report.contains("overallStatus"))
