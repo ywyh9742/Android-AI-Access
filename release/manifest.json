@@ -798,10 +798,10 @@
         "android_tree_sha": "d9e7df8d26db0ffdfe37c97f67cef833150c2a2a",
         "android_file_count": 118
       },
-      "label": "内部测试版｜唯一 APK、SHA-256 与源码快照已归档；设备验收待执行",
+      "label": "内部测试版｜唯一 APK、SHA-256 与源码快照已归档；Redmi K80 实机验收未通过",
       "archive_status": "apk-sha256-and-source-snapshot-archived-in-integration-branch",
-      "test_status": "unit-tests-passed-lint-passed-instrumentation-apk-compiled-debug-apk-built;emulator-and-device-pending",
-      "notes": "Run 52450310315：tests/failures/errors/skipped=168,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 仅编译未执行。APK 身份已核验；Android 16 模拟器及 Redmi K80 实机待验证。",
+      "test_status": "unit-tests-passed-lint-passed-instrumentation-apk-compiled-debug-apk-built;physical-device-tested-failed;ui-section-errors;conditional-ui-disappearance;screen-recognition-unusable",
+      "notes": "Run 52450310315：168 项 JVM 单元测试通过，Lint 与 Debug APK 构建通过；Instrumentation 测试 APK 仅编译未执行。Redmi K80 / Android 16 用户实机反馈：板块错误、特定情况下 UI 消失、屏幕识别无法使用；实机验收未通过。复现步骤和根因待调查。",
       "repository_archive_status": "verified-in-integration-branch",
       "repository_apk_path": "insurance/Android-AI-Access-0.0.16-test.apk",
       "sha256": "710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7",
@@ -1362,7 +1362,7 @@
       "status": "apk-and-source-snapshot-verified"
     },
     "0.0.16": {
-      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived; 168-jvm-tests-passed; lint-and-debug-apk-build-passed; emulator-and-device-pending",
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;168-jvm-tests-passed;lint-and-debug-apk-build-passed;physical-device-tested-failed-ui-section-errors-conditional-ui-disappearance-screen-recognition-unusable",
       "run_id": 52450310315,
       "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52450310315",
       "apk_sha256": "710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7",
