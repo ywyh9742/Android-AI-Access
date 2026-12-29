@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: android-ai-access-0.0.17-validation
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -116,6 +116,8 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -144,6 +146,7 @@ jobs:
           profile: ${{ matrix.profile }}
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           disable-animations: true
+          emulator-boot-timeout: 900
           script: |
             set -euo pipefail
             APK_PATH="$RUNNER_TEMP/android-ai-access-0.0.17/Android-AI-Access-0.0.17-test.apk" \
