@@ -138,6 +138,7 @@ jobs:
         with:
           name: android-ai-access-0.0.17-apk
           path: ${{ runner.temp }}/android-ai-access-0.0.17
+      # Keep APK_PATH at step scope: emulator-runner executes script lines in separate shells.
       - uses: reactivecircus/android-emulator-runner@v2
         env:
           APK_PATH: ${{ runner.temp }}/android-ai-access-0.0.17/Android-AI-Access-0.0.17-test.apk
