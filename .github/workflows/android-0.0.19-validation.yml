@@ -5,7 +5,6 @@ on:
     branches:
       - integration/repository-cleanup-2026-12-26
     paths:
-      - ".github/workflows/android-0.0.19-validation.yml"
       - "development/android/**"
       - "tools/android-analysis/**"
       - "fixes/0.0.19_*.md"
@@ -81,7 +80,7 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='13'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='14'"
           printf '%s\n' "$BADGING" | grep -F "versionName='0.0.19'"
           TEST_COUNTS="$(python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
@@ -107,7 +106,7 @@ jobs:
           ANDROID_FILE_COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
           {
             echo "app_version=0.0.19"
-            echo "version_code=13"
+            echo "version_code=14"
             echo "package_name=dev.feiyu.faar"
             echo "test_counts=$TEST_COUNTS"
             echo "bridge_tests=$BRIDGE_TESTS"
