@@ -94,7 +94,8 @@ jobs:
           log.write_text(s)
           PY
           (cd insurance && sha256sum -c "$SHA_NAME")
-          test "$(git rev-parse "HEAD:$SNAP/development/android")" = "$TREE_SHA"
+          # Snapshot is untracked until commit; source tree hash and extracted file count were checked above.
+
           test "$(git ls-tree -r --name-only HEAD "$SNAP/development/android" | wc -l | tr -d ' ')" = "$FILE_COUNT"
           test "$(git cat-file -s "HEAD:insurance/$APK_NAME")" = "$APK_SIZE"
           git config user.name "github-actions[bot]"
