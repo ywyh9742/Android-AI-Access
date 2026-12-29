@@ -8,4 +8,4 @@
 
 ## Android 应用开发位置
 
-Android 应用源码开发、日常修复和构建准备只能在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/` 进行。禁止在 `main` 上开发。主线只用于项目规则、版本归档、不可变源码快照、测试/修复记录、索引和工作日志；不得擅自创建新分支。
+Android 应用源码开发、日常修复和构建准备只能在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/` 进行。禁止在 `main` 上开发或存放版本归档。主线只用于稳定项目规则与入口文档，不保存版本归档；不得擅自创建新分支。

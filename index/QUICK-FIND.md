@@ -18,10 +18,10 @@
 
 | 内容 | 入口 |
 |---|---|
-| Android 应用源码与工程说明 | [版本源码快照导航](../release/source-code/README.md) · [0.0.15 完整源码](../release/source-code/test-version/0.0.15/development/android/README.md) |
-| 0.0.15 构建、单测与 Lint | [归档构建指南](../release/source-code/test-version/0.0.15/development/android/BUILDING.md) |
-| 0.0.15 协议与结构 | [协议](../release/source-code/test-version/0.0.15/development/android/PROTOCOL.md) · [结构](../release/source-code/test-version/0.0.15/development/android/STRUCTURE.md) |
-| UI 资源来源与记录 | [归档 UI 资源说明](../release/source-code/test-version/0.0.15/development/android/UI_ASSET_SOURCING.md) |
+| Android 应用源码与工程说明 | [版本源码快照导航](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/README.md) · [0.0.15 完整源码](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/test-version/0.0.15/development/android/README.md) |
+| 0.0.15 构建、单测与 Lint | [归档构建指南](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/test-version/0.0.15/development/android/BUILDING.md) |
+| 0.0.15 协议与结构 | [协议](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/test-version/0.0.15/development/android/PROTOCOL.md) · [结构](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/test-version/0.0.15/development/android/STRUCTURE.md) |
+| UI 资源来源与记录 | [归档 UI 资源说明](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/test-version/0.0.15/development/android/UI_ASSET_SOURCING.md) |
 | 独立 APK/DEX 分析工具 | [Androguard MCP Bridge](../experiments/development-and-testing/androguard-mcp-bridge/README.md) |
 | 架构研究与技术调研 | [研发资料导航](research/README.md) |
 
@@ -31,19 +31,19 @@
 |---|---|
 | 仓库级构建配置说明 | [配置指南](configuration/README.md) |
 | 配置完整清单 | [配置总索引](history/docs/CONFIGURATION-INDEX.md) |
-| 软件版本与实测状态 | [版本总表](../release/INDEX.md) |
-| 机器可读版本数据 | [版本 manifest](../release/manifest.json) |
-| APK 与 SHA-256 备份 | [保险归档指南](archives/INSURANCE.md) |
-| 不可变源码快照 | [源码快照导航](../release/source-code/README.md) |
+| 软件版本与实测状态 | [版本总表](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md) |
+| 机器可读版本数据 | [版本 manifest](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/manifest.json) |
+| APK 与 SHA-256 备份 | [保险归档指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/INSURANCE.md) |
+| 不可变源码快照 | [源码快照导航](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/README.md) |
 | 版本编号与溯源规范 | [版本编号](standards/VERSIONING.md) · [版本溯源](standards/TRACEABILITY.md) |
-| 版本资料归档说明 | [版本归档指南](archives/RELEASES.md) |
+| 版本资料归档说明 | [版本归档指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/RELEASES.md) |
 
 ## 缺陷、修复与历史记录
 
 | 内容 | 入口 |
 |---|---|
 | 缺陷调查、修复方案和版本实测 | [修复记录导航](maintenance/FIXES.md) |
-| 版本级实测摘要 | [版本总表](../release/INDEX.md) |
+| 版本级实测摘要（归档工作区） | [版本总表](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md) |
 | 较早工作日志 | [2026 年历史工作日志](history/work-logs/WORK-LOG-2026.md) |
 
 ## 查找原则

@@ -18,17 +18,17 @@
 | 配置指南与清单 | [配置说明](configuration/README.md) · [配置总索引](history/docs/CONFIGURATION-INDEX.md) |
 | 架构研究与技术调研 | [研发资料导航](research/README.md) |
 | 版本编号与溯源规范 | [版本编号规范](standards/VERSIONING.md) · [版本溯源规范](standards/TRACEABILITY.md) |
-| 版本资料归档说明 | [版本归档指南](archives/RELEASES.md) |
-| APK 备份说明 | [APK 备份指南](archives/INSURANCE.md) |
+| 版本资料归档说明 | [版本归档指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/RELEASES.md) |
+| APK 备份说明 | [APK 备份指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/INSURANCE.md) |
 | 缺陷、修复与实测导航 | [修复记录导航](maintenance/FIXES.md) |
 
 ## 与项目内容放在一起的资料
 
-- Android 应用活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。主线中的各版本源码位于 [不可变源码快照](../release/source-code/README.md)，仅用于版本追溯和归档，不直接修改。
+- Android 应用活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。归档工作区中的各版本源码位于 [不可变源码快照](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/README.md)，仅用于版本追溯和归档，不直接修改。
 - `experiments/development-and-testing/androguard-mcp-bridge/`：独立 APK/DEX 与蓝牙抓包分析工具；程序、依赖、测试和工具自身 README 放在一起。
-- `fixes/`：具体版本的问题调查、修复过程和实测证据，按软件版本追溯。
-- `release/`：软件版本总表、manifest 和不可变源码快照；不代表这些版本已经对外发行。
-- `insurance/`：实际 APK 备份、SHA-256 校验文件、第三方许可及历史归档恢复工具资料。
+- 版本修复与实测证据：https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/fixes/README.md
+- 版本总表、manifest 和不可变源码快照：https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md · https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/manifest.json · https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/README.md
+- APK、SHA-256 与许可备份：https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/insurance/README.md
 - 根目录 `WORK-LOG.md`：近期持续工作记录，便于维护时直接追加。
 
 ## 仓库目录职责
@@ -37,10 +37,10 @@
 
 - `config/`：仓库级构建配置文件。
 - `experiments/`：研究资料与独立 APK/DEX、蓝牙抓包分析工具；Android 活动开发工作区位于既有开发分支的 `development/android/`，主线只保存版本源码快照。
-- `fixes/`：缺陷调查、修复记录和版本实测证据。
+- 缺陷调查、修复记录和版本实测证据：https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/fixes/README.md
 - `index/`：项目文档、规范和导航。
-- `insurance/`：APK 与校验文件的备份保险区。
-- `release/`：版本台账、manifest 和源码快照。
+- APK 与校验文件备份：https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/insurance/README.md
+- 版本台账、manifest 和源码快照：https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md
 - `trash/`：预留的废弃/临时内容区，目前只有占位文件。
 
 仓库根部的一级目录严格限定为七个业务目录。GitHub 平台配置资料已归入 `config/platform/github/`；根目录仍保留必要的项目首页和维护文件。

@@ -25,7 +25,7 @@
 
 七个业务目录的名称、数量和位置固定，不因本说明更新而调整。
 
-## Android 活动开发工作区\n\n- 开发分支：`integration/repository-cleanup-2026-12-26`。\n- 工程路径：`development/android/`（仅存在于该开发分支，不属于 main 的根目录结构）。\n- `main` 仅保存各版本不可变源码快照和归档记录，禁止在主线上进行 Android 应用日常开发。\n\n## 仓库平台配置
+## Android 活动开发工作区\n\n- 开发分支：`integration/repository-cleanup-2026-12-26`。\n- 工程路径：`development/android/`（仅存在于该开发分支，不属于 main 的根目录结构）。\n- `main` 不保存 APK、版本源码快照、版本台账或测试/修复归档。归档目录和完整文件清单维护在现有工作区 `integration/repository-cleanup-2026-12-26`。\n\n## 仓库平台配置
 
 - `config/platform/github/workflows/android-validation.yml`：迁入配置区的历史 Android 验证工作流文件；GitHub Actions 不会从该路径自动识别。
 - `config/platform/github/dependabot.yml`：迁入配置区的历史依赖更新配置；Dependabot 不会从该路径自动识别。
@@ -75,3 +75,14 @@
 - [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md)
 - [配置总索引](history/docs/CONFIGURATION-INDEX.md)
 - [2026 年历史工作日志](history/work-logs/WORK-LOG-2026.md)
+
+
+## 归档资料位置
+
+main 不保存 APK、SHA-256、不可变源码快照、版本测试记录或归档台账。完整归档资料及文件索引位于现有工作区：
+
+- [版本总表](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md)
+- [机器可读 manifest](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/manifest.json)
+- [源码快照导航](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/README.md)
+- [APK 保险区说明](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/insurance/README.md)
+- [修复与实测记录索引](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/fixes/README.md)
