@@ -15,7 +15,7 @@
 | 0.0.13 用户实测反馈 | [0.0.13 测试记录](0.0.13_TEST_RECORD.md) |
 | 0.0.14 UI 修复与验证 | [0.0.14 测试记录](0.0.14_TEST_RECORD.md) |
 | 0.0.15 开发、模拟器与实机验证 | [开发记录](0.0.15_DEVELOPMENT_RECORD.md) · [测试记录](0.0.15_TEST_RECORD.md) |
-| 0.0.16 开发与构建验证 | [开发记录](0.0.16_DEVELOPMENT_RECORD.md) · [测试记录](0.0.16_TEST_RECORD.md) |
+| 0.0.16 实机反馈与开发/构建记录 | [测试记录](0.0.16_TEST_RECORD.md) · [开发记录](0.0.16_DEVELOPMENT_RECORD.md) |
 
 
 ## 记录规则
