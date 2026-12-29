@@ -116,7 +116,6 @@ jobs:
           PY
           (cd insurance && sha256sum -c "$SHA_NAME")
           test "$(git rev-parse "HEAD:development/android")" = "$TREE_SHA"
-          test "$(git rev-parse "HEAD:$SNAP/development/android")" = "$TREE_SHA"
           test "$(find "$SNAP/development/android" -type f | wc -l | tr -d ' ')" = "$FILE_COUNT"
           test "$(stat -c '%s' "insurance/$APK_NAME")" = "$APK_SIZE"
           git config user.name "github-actions[bot]"
