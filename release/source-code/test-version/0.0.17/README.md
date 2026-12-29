@@ -1,10 +1,15 @@
 # Android-AI-Access 0.0.17 源码快照
 
-此目录在 0.0.17 验证构建完成后登记唯一 APK 对应的完整 Android 源码快照。
+来源：integration/repository-cleanup-2026-12-26 / 9915015d676990d527274fe327b2aed9444d6b61
 
-- 版本：0.0.17（versionCode 12）
-- 当前状态：构建与多机型模拟器验证待执行
-- 计划设备：Pixel 2 / Android 10（API 29）、Pixel 6 / Android 14（API 34）、Pixel 8 / Android 16（API 36）
-- 真实设备：Redmi K80 / Android 16 待复测
+Android tree SHA：c81fa34e7732772d4cc770ac4ffd8b8e731d05a2（118 文件）
 
-CI 完成后，本文件将更新来源 commit、Android tree SHA、文件数、APK SHA-256 和测试结果。
+APK：insurance/Android-AI-Access-0.0.17-test.apk
+
+SHA-256：2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8
+
+Run 52469294764：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52469294764
+
+模拟器矩阵：failure；Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36
+
+Redmi K80 / Android 16 实机复测仍待执行。

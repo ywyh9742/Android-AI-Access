@@ -1,4 +1,6 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-29｜归档 Android-AI-Access 0.0.17** — APK、SHA-256 与精确源码快照已归档；JVM tests 171,0,0,0、Lint 与构建通过；多机型模拟器矩阵 failure（Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36）；Redmi K80 实机复测待执行。Run 52469294764。
+
 - **2026-12-29｜修正 0.0.17 模拟器 CI 环境** — 首轮 Pixel 2 模拟器因 GitHub Linux runner 无硬件加速、且未启用 TCG 软件 CPU 仿真而无法启动；未进入 APK 安装和应用测试。已在模拟器任务设置 `ANDROID_I_WANT_MY_TCG=yes`、延长启动等待时间，并启用同一验证组的新任务自动取消旧任务，避免并行消耗。
 
 - **2026-12-29｜修正 0.0.17 首轮测试编译错误** — 首轮构建确认应用主源码已完成 Kotlin 编译；唯一错误为新增测试直接调用 Activity 的 protected onActivityResult。已将回归测试改为反射触发回调，不改应用运行逻辑；等待下一轮构建验证。
@@ -36,18 +38,3 @@
 - **2026-12-26｜补齐 0.0.14 全页面圆角裁切与 AI 文字对比度** — 将共享圆角裁切接入 `FaarHomeActivity`、`MainActivity`、`FaarControlCenterActivity` 每次完整渲染及 `FaarLegalActivity`；修正协议页重复调用；AI 主界面/聊天完成布局后追加渐变感知文字对比度校正。测试覆盖八主题明暗模式圆角 Outline、裁切工具行为和各渐变停止色对比度。应用源码最新提交：`e4d532dd1f5c8a140ef5bc36f7f443d6a68c170c`；manifest 已同步。静态源码核对完成；JVM 测试、Lint、APK 构建、模拟器/实机均未执行；未触发 CI，尚无 APK。
 
 - **2026-12-26｜统一 0.0.14 主要交互控件的触控反馈** — 新增 `FaarAppearance.applyInteractiveFeedback()`，按控件圆角生成 Ripple 遮罩；接入首页工作区卡片、AI 主界面主要操作按钮和原生能力控制中心按钮，保持涟漪不越过圆角。首页交互反馈改用共享实现；增加 Ripple 前景回归测试。应用源码提交：`e2bbc625a3b48ecb9571fbf309d763071c6e7dbf`；回归测试提交：`a28b4bcf055a47fa5745892c730aa9dc611b5e7b`；manifest、版本索引、测试记录、文件目录已同步。未运行 JVM 测试、Lint、APK 构建或设备测试；未触发 CI，尚无 APK。
-
-- **2026-12-26｜为 0.0.14 建立八套主题差异化交互语言** — `FaarAppearance.kt` 新增八种独立交互参数与 StateListAnimator：瑞士精准轻触、纸感压印位移、终端快速脉冲、玻璃悬浮抬升、自然柔性回弹、复古硬边瞬击、柔陶压缩形变、OLED 边缘微光；各自配置涟漪强度、遮罩圆角、缩放/位移/层级和动画时长。共享机制接入首页、AI 主界面/聊天、原生能力中心和协议页可点击目标；保留 Switch、EditText、SeekBar 原生反馈。主题描述、测试记录、版本索引、文件目录和 manifest 已同步。源码提交：`45177b9d236c7289cf1d412f6429f71d2ba56103`；测试提交：`67b0ab04cc0edfdd721d97e13b0eba17ed92e3b5`；manifest 提交：`981d11a8d8ac9baeac38e27a71b413591658ff52`。新增参数唯一性、交互动画安装和原生控件保护测试；尚未运行 JVM、Lint、构建或设备测试，未触发 CI，无 APK。
-
-- **2026-12-26｜细化 0.0.14 八套主题的独立动作反馈** — 将主题交互参数从单一缩放扩展为 X/Y 独立缩放、横纵位移、按压透明度、Z 层级、涟漪强度/遮罩和时长；终端采用快速横向脉冲，柔陶采用横向鼓起与纵向压缩，复古采用下压瞬击，玻璃采用放大抬升，其他主题各有独立节奏。补充双轴动作/透明度测试，并同步测试记录、版本总表和 manifest。源码提交：`70cf76caea7b4fa7bfa0f257965bb9871b3c72ad`；测试提交：`8cda6019bc7be1b371f259168e3e6d02114b4c74`；manifest 提交：`5b784772d77a490e741517d3ab1c9d610f92ead1`。未运行 JVM、Lint、构建或设备测试；未触发 CI，无 APK。
-
-- **2026-12-26｜审查 0.0.14 主题交互并吸收高级交互设计原则** — 阅读仓库总入口、工作指南、文件目录、Android 结构、系统地图及版本记录；参考 Apple Design Awards 2026 与 Core77 2026 Interaction 案例，提炼触觉控制、层次材质、状态因果清晰和动效克制原则。代码审查发现旧回归测试仍错误期待已移除的 LayerDrawable；修正为验证单层圆角材质。修复主题动画覆盖既有 StateListAnimator、将禁用态 alpha/自定义缩放位移硬重置、嵌套可点击容器重复动画及自定义 foreground 被覆盖的问题：动画以控件原始状态为基准，保留原生动画，嵌套父容器只保留涟漪、由最内层目标执行按压动画。新增回归用例，FaarAppearanceStyleTest 共 32 项，尚未执行。同步 0.0.14 测试记录、版本索引和 manifest；源码提交 a8e52b651c9330272659a8b6ef332b32901ef613，测试提交 1c4c3cda890c39f464c222d8b01e7d82de80bd47，测试记录 727a45d639ff02a570df2971aeb7933461f904c6，版本索引 4eac7b3c71fd56972dcdb1414269ebedbd2695ea，manifest 97a058de2a919ba14c63f3087caa62ca8273d886。未运行 JVM/Lint/构建/模拟器/实机，未触发 CI，无 APK。
-
-- **2026-12-26｜修正 0.0.14 页面交互遍历时序** — 继续逐页审查发现首页在创建正文/底部导航之前、AI 页面在 newRoot() 刚 setContentView 后就执行全局交互遍历，导致后续生成的控件可能漏掉主题动画与圆角裁切。将首页共享遍历移至页面与导航创建完成后；AI 页面改为同步页面构建结束后延迟执行。同步 0.0.14 测试记录、版本索引、manifest。首页源码提交 9f3a7958e34772ef92d6d7cb1b73eba0523b1fae，AI 页面源码提交 eb87e9d046669162cc3f4006eb9b823e968c835b，测试记录 5702bb5ba0b875e08148bca24e0d17a763d8fbd5，版本索引 e8ee9f7c7e94c2f11ebdba4d89782cc3882aa236，manifest 1cc21637968c5aa9ae0337535d0cb04b1c75d8e9。未运行测试/Lint/构建/设备验证，未触发 CI，无 APK。
-
-- **2026-12-26｜补齐 0.0.14 自定义前景控件的主题动效** — 进一步细化全局交互遍历：将按压动画与 Ripple 的缺失状态独立判断，控件已有自定义 foreground 时仍保留原前景并补齐缺失动画；已有 StateListAnimator 时仍可单独补齐 Ripple。新增对应回归测试，FaarAppearanceStyleTest 共 33 项源码测试，尚未执行。同步测试记录、版本索引和 manifest。源码提交 ef018a80cc40c78d8972cffa7cba55a14923f53a，测试提交 20c657b34e44e8f715e883e100c590bce981315d，测试记录 f237cb55c3ab33847a68f5a3905b1ce66ca6bfd9，版本索引 149294848cc6ca27d75ae27fa767524173e0c52b，manifest ff8c2b181721ca236628e05749cc70b55ed46cf8。未运行 JVM/Lint/构建/模拟器/实机，未触发 CI，无 APK。
-
-
-
-
-

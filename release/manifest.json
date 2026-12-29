@@ -829,12 +829,41 @@
       "path": "release/source-code/test-version/0.0.17/",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "内部测试版｜开发完成；构建与多机型模拟器验证待执行",
-      "archive_status": "development-complete;build-and-emulator-validation-pending",
-      "test_status": "pending",
-      "notes": "基于 0.0.16 开发：恢复大厅 AI 直聊、原生关闭提示、反馈分享返回恢复；屏幕识别改为控制中心内页，并增加 AVC 软件解码与 JPEG 直采降级。真实设备根因尚待 0.0.17 实机诊断。",
-      "repository_archive_status": "build-pending",
-      "source_snapshot_path": "release/source-code/test-version/0.0.17/"
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器矩阵 failed-or-incomplete",
+      "archive_status": "apk-sha256-and-source-snapshot-archived-in-integration-branch",
+      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;multi-device-emulator-matrix-failed-or-incomplete",
+      "notes": "Run 52469294764：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 已编译、未在设备执行。模拟器矩阵：failure；Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36。Redmi K80 实机复测待完成。",
+      "repository_archive_status": "verified-in-integration-branch",
+      "source_snapshot_path": "release/source-code/test-version/0.0.17/",
+      "source": {
+        "platform": "GitHub Actions",
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "source_commit": "9915015d676990d527274fe327b2aed9444d6b61",
+        "build_run_id": 52469294764,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52469294764",
+        "version_name_from_apk": "0.0.17",
+        "version_code_from_apk": 12,
+        "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
+        "android_file_count": 118
+      },
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.17-test.apk",
+      "sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.17-test.sha256",
+      "files": [
+        {
+          "id": "app-0.0.17-apk",
+          "path": "insurance/Android-AI-Access-0.0.17-test.apk",
+          "filename": "Android-AI-Access-0.0.17-test.apk",
+          "size_bytes": 67725012,
+          "sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8"
+        },
+        {
+          "id": "app-0.0.17-sha256",
+          "path": "insurance/Android-AI-Access-0.0.17-test.sha256",
+          "filename": "Android-AI-Access-0.0.17-test.sha256",
+          "sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8"
+        }
+      ]
     },
     {
       "id": "app-version-0.1.0",
@@ -1331,11 +1360,24 @@
     {
       "app_version": "0.0.17",
       "track": "test",
-      "label": "内部测试版｜开发完成",
-      "status": "development-complete;ci-and-multi-device-emulator-validation-pending",
+      "label": "内部测试版｜0.0.17",
+      "status": "canonical-apk-source-and-sha256-archived;multi-device-emulator-matrix-failed-or-incomplete",
       "version_code_from_source": 12,
       "test_record": "fixes/0.0.17_TEST_RECORD.md",
-      "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md"
+      "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md",
+      "source_commit": "9915015d676990d527274fe327b2aed9444d6b61",
+      "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
+      "source_archive": "release/source-code/test-version/0.0.17/",
+      "source_file_count": 118,
+      "apk_version_name": "0.0.17",
+      "apk_version_code": 12,
+      "apk_sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8",
+      "apk_size_bytes": 67725012,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.17-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.17-test.sha256",
+      "emulator_matrix_status": "failure",
+      "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
+      "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
   ],
   "version_tracks": {
@@ -1392,10 +1434,15 @@
       "android_file_count": 118
     },
     "0.0.17": {
-      "result": "development-complete;build-and-multi-device-emulator-validation-pending",
-      "version_code": 12,
-      "test_record": "fixes/0.0.17_TEST_RECORD.md",
-      "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md"
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;unit-tests-and-lint-passed;multi-device-emulator-matrix-failed-or-incomplete",
+      "run_id": 52469294764,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52469294764",
+      "apk_sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8",
+      "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
+      "android_file_count": 118,
+      "emulator_matrix_status": "failure",
+      "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
+      "physical_device_retest": "pending"
     }
   },
   "versioning": {

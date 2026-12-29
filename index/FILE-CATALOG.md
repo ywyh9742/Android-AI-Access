@@ -533,3 +533,10 @@
 - development/android/ci/run-emulator-diagnostics.sh — UI、分享返回、MediaProjection、JPEG 首帧和中文 OCR 多设备诊断。
 - .github/workflows/android-0.0.17-validation.yml 与 .github/scripts/archive-0.0.17.sh — 0.0.17 单次构建、多机型模拟器验证及归档流程。
 - fixes/0.0.17_TEST_RECORD.md、fixes/0.0.17_DEVELOPMENT_RECORD.md — 本版本测试与开发记录。
+
+
+### 0.0.17 归档
+
+- insurance/Android-AI-Access-0.0.17-test.apk 与 insurance/Android-AI-Access-0.0.17-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar。
+- release/source-code/test-version/0.0.17/ — 本次构建对应的精确 Android 源码快照。
+- fixes/0.0.17_TEST_RECORD.md 与 fixes/0.0.17_DEVELOPMENT_RECORD.md — 测试和开发记录。

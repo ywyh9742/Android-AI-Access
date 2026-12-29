@@ -22,7 +22,7 @@
 | 0.0.14 | `713c03c3b73c9e1246485ed491c579e550f5d3e6` | `fa2830e5fe45676cb7017e0b2456a58552fd7203` | 108 |
 | 0.0.15 | 6433459bdd3172280f9c50a347b002a8aa635636 | 4c7b1c68b1e694598cd55fe81f6ba045e2a79c9d | 118 |
 | 0.0.16 | `3e0e164a12a53de57109f6d93f0ccad3c62a5bb8` | `d9e7df8d26db0ffdfe37c97f67cef833150c2a2a` | 118 |
-| 0.0.17 | 构建后登记 | 构建后登记 | 待归档 |
+| 0.0.17 | 9915015d676990d527274fe327b2aed9444d6b61 | c81fa34e7732772d4cc770ac4ffd8b8e731d05a2 | 118 |
 
 每个版本的完整工程位于对应的 `test-version/<版本>/development/android/`；版本级来源说明位于同目录的 `README.md`。0.0.16 唯一 APK、SHA-256 sidecar 与精确源码快照均已归档；快照已清理 Gradle/build 生成产物。
 
