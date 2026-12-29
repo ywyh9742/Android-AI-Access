@@ -1992,7 +1992,7 @@ private fun runtimeStatusPanel() {
             clipChildren = true
             clipToPadding = true
         }
-        panel.addView(label("核心运行状态", 17f, white, true))
+        panel.addView(label("运行状态", 17f, white, true))
         panel.addView(label("仅保留关键能力状态；运行总开关已在上方独立控制。", 11f, muted))
         fun state(title: String, value: String, detail: String) {
             val row = LinearLayout(this).apply {
