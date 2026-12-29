@@ -1,4 +1,6 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-29｜修正 0.0.17 模拟器诊断脚本调用** — TCG 已使 Pixel 2/API29、Pixel 6/API34、Pixel 8/API36 模拟器全部启动；三套任务均在安装 APK 前因 emulator-runner 逐行执行 script、误将 APK_PATH 行末反斜杠作为命令而 exit 127。已改为独立 export 与 bash 调用，并同步测试记录、开发记录、manifest、版本索引及保险目录说明；待重跑应用诊断。
+
 - **2026-12-29｜归档 Android-AI-Access 0.0.17** — APK、SHA-256 与精确源码快照已归档；JVM tests 171,0,0,0、Lint 与构建通过；多机型模拟器矩阵 failure（Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36）；Redmi K80 实机复测待执行。Run 52469294764。
 
 - **2026-12-29｜修正 0.0.17 模拟器 CI 环境** — 首轮 Pixel 2 模拟器因 GitHub Linux runner 无硬件加速、且未启用 TCG 软件 CPU 仿真而无法启动；未进入 APK 安装和应用测试。已在模拟器任务设置 `ANDROID_I_WANT_MY_TCG=yes`、延长启动等待时间，并启用同一验证组的新任务自动取消旧任务，避免并行消耗。

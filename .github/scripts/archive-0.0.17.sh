@@ -118,7 +118,9 @@ s=ins.read_text(encoding="utf-8")
 tick=chr(96)
 s=s.replace(tick+"0.0.15"+tick+"、"+tick+"0.0.16"+tick+"（待构建归档）。",
  tick+"0.0.15"+tick+"、"+tick+"0.0.16"+tick+"、"+tick+"0.0.17"+tick+"。")
-s=s.replace("0.0.17（待构建归档）","0.0.17（已归档）")
+s=s.replace(tick+"0.0.17"+tick+"（待构建归档）",tick+"0.0.17"+tick)
+s=s.replace(tick+"0.0.17"+tick+"：构建待完成，成功后归档唯一 APK 与 SHA-256 sidecar。",
+ tick+"0.0.17"+tick+f"：{v['APK_SIZE']} bytes；SHA-256 "+tick+v["APK_SHA"]+tick+"。")
 if "0.0.17 唯一 APK" not in s: s+=f"\n- 0.0.17 唯一 APK：{v['APK_SIZE']} bytes；SHA-256 {v['APK_SHA']}。\n"
 ins.write_text(s,encoding="utf-8")
 

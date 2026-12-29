@@ -829,10 +829,10 @@
       "path": "release/source-code/test-version/0.0.17/",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器矩阵 failed-or-incomplete",
+      "label": "内部测试版｜APK、SHA-256 与源码快照已归档；模拟器已启动但诊断脚本调用失败，应用测试待重跑",
       "archive_status": "apk-sha256-and-source-snapshot-archived-in-integration-branch",
-      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;multi-device-emulator-matrix-failed-or-incomplete",
-      "notes": "Run 52469294764：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 已编译、未在设备执行。模拟器矩阵：failure；Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36。Redmi K80 实机复测待完成。",
+      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;emulator-booted-all-profiles;diagnostics-script-shell-invocation-failed-before-apk-install",
+      "notes": "Run 52469294764：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过。Pixel 2/API29、Pixel 6/API34、Pixel 8/API36 均启动成功，但诊断脚本未执行 APK 安装：runner 将 APK_PATH 行末反斜杠单独交给 shell，报 exit 127。不是应用测试结果；修正后待重跑。Redmi K80 实机复测待完成。",
       "repository_archive_status": "verified-in-integration-branch",
       "source_snapshot_path": "release/source-code/test-version/0.0.17/",
       "source": {
@@ -1434,13 +1434,13 @@
       "android_file_count": 118
     },
     "0.0.17": {
-      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;unit-tests-and-lint-passed;multi-device-emulator-matrix-failed-or-incomplete",
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;171-jvm-tests-passed;lint-passed;emulators-booted;diagnostics-script-shell-invocation-failed-before-app-test",
       "run_id": 52469294764,
       "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52469294764",
       "apk_sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8",
       "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
       "android_file_count": 118,
-      "emulator_matrix_status": "failure",
+      "emulator_matrix_status": "emulators-booted;app-diagnostics-not-executed",
       "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
       "physical_device_retest": "pending"
     }

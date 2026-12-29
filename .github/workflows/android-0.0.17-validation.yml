@@ -149,8 +149,8 @@ jobs:
           emulator-boot-timeout: 900
           script: |
             set -euo pipefail
-            APK_PATH="$RUNNER_TEMP/android-ai-access-0.0.17/Android-AI-Access-0.0.17-test.apk" \
-              bash development/android/ci/run-emulator-diagnostics.sh
+            export APK_PATH="$RUNNER_TEMP/android-ai-access-0.0.17/Android-AI-Access-0.0.17-test.apk"
+            bash development/android/ci/run-emulator-diagnostics.sh
       - uses: actions/upload-artifact@v4
         if: always()
         with:
