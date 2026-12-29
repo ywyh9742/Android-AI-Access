@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+set -x
+
 ROOT="$GITHUB_WORKSPACE"
 OUT="$RUNNER_TEMP/android-ai-access-0.0.16"
 MAIN="$ROOT/main-archive"
