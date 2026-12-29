@@ -29,6 +29,9 @@
 - [0.0.16 测试记录](0.0.16_TEST_RECORD.md) 与 [开发记录](0.0.16_DEVELOPMENT_RECORD.md)。
 
 
+## 0.0.19 开发与实测
+- [0.0.19 开发记录](0.0.19_DEVELOPMENT_RECORD.md) · [测试记录](0.0.19_TEST_RECORD.md)（大厅/原生状态精简、全屏开关可见性、屏幕识别直接 JPEG 降级；验证待执行）。
+
 ## 0.0.17 开发与实测
 
 - [0.0.17 测试记录](0.0.17_TEST_RECORD.md) · [开发记录](0.0.17_DEVELOPMENT_RECORD.md)。

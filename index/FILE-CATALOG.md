@@ -561,3 +561,14 @@
 - `.github/workflows/android-0.0.17-validation.yml` — 历史 0.0.17 验证流程改为仅手动触发，避免 0.0.18 源码更新误触发 0.0.17 版本校验。
 - insurance/Android-AI-Access-0.0.18-test.apk 与 insurance/Android-AI-Access-0.0.18-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar（67790588 bytes）。
 - release/source-code/test-version/0.0.18/ — 来源 commit 0f1d68a2c25fa2626a7a65adf700586b13a5bf83 的精确 Android 源码快照（tree ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c，120 个文件）。
+
+
+### 0.0.19 开发与验证
+
+- `.github/workflows/android-0.0.19-validation.yml` — 0.0.19 单次构建、桥接/JVM/Lint、顺序多机型模拟器诊断与版本归档。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt` — 大厅运行状态精简、原生暂停态单条说明、设置页全屏开关前置与显式尺寸。
+- `development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt` — 3 秒无首帧时切换直接 JPEG 采集的策略与首帧诊断。
+- `development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt` — Android 历史进程退出原因诊断。
+- `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt`、`ScreenTextRecognitionTest.kt` — 大厅/原生/开关可见性与首帧降级策略回归测试。
+- `development/android/ci/run-emulator-diagnostics.sh` — 同步原生暂停态预期，保留屏幕采集与 OCR 诊断。
+- `fixes/0.0.19_DEVELOPMENT_RECORD.md`、`fixes/0.0.19_TEST_RECORD.md` — 0.0.19 开发范围与测试状态。

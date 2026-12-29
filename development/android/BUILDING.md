@@ -11,22 +11,20 @@ Requirements:
 From the repository root, run:
 
 ```sh
-./experiments/android/ci/run-local-validation.sh
+./development/android/ci/run-local-validation.sh
 ```
 
 The runner executes the Python bridge unit tests, Android JVM unit tests, Android instrumentation-test compilation, Android Lint, and debug APK assembly. JVM tests use Robolectric 4.18.1. The first invocation may download the pinned Gradle 8.11.1 distribution and verifies its published SHA-256 before use.
 
 Expected APK:
 
-`experiments/android/app/build/outputs/apk/debug/app-debug.apk`
+`development/android/app/build/outputs/apk/debug/app-debug.apk`
 
 ## Active CI
 
-The active CI project is [Android-AI-Access on Bitrise](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001). Workflow configuration, trigger settings, environment variables and build steps are maintained in that project. Do not infer active workflow behavior from historical container files in this repository.
+The active internal test workflow is [Android AI Access 0.0.19 validation](../../.github/workflows/android-0.0.19-validation.yml) on the existing `integration/repository-cleanup-2026-12-26` work branch. It runs once per matching source/workflow push or manual dispatch. A concurrency group prevents overlapping 0.0.19 runs; emulator jobs run sequentially. The workflow runs bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK assembly, then performs Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 diagnostics. When the build succeeds, it archives the unique APK, SHA-256 sidecar and exact Android source snapshot in this repository, recording emulator failure separately from build success.
 
-The retained 0.0.14 Bitrise run completed Android build, unit tests and Lint.
-
-**Current trigger gate:** the existing `run_tests` trigger still points to `freeze/0.0.14-2026-12-26`, not the 0.0.15 development branch. A previous manual Start build attempt redirected to a Pro trial. Do not activate the trial, provide card verification, save workflow changes, or trigger a build until a no-trial workflow and the correct branch selection are verified. Once cleared, inspect the exact run's step list, test reports and artifact list; run one build at a time and wait for its result before deciding whether another run is needed.
+The 0.0.18 validation workflow is retained for manual historical reruns only; it no longer triggers on current Android source changes.
 
 ## What CI does not prove
 

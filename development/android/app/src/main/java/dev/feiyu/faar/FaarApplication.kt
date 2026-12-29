@@ -20,6 +20,7 @@ class FaarApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         DeviceDiagnostics.record(this, "INFO", "Application", "应用进程启动")
+        recordPreviousProcessExits()
         // Install diagnostics before any app-owned initialization so early startup
         // failures (including agreement-gate launches) are captured as well.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -81,6 +82,54 @@ class FaarApplication : Application() {
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
             override fun onActivityDestroyed(activity: Activity) { DeviceDiagnostics.record(this@FaarApplication, "DEBUG", "ActivityLifecycle", activity.javaClass.simpleName + " destroyed") }
         })
+    }
+
+    private fun recordPreviousProcessExits() {
+        if (android.os.Build.VERSION.SDK_INT < 30) return
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return
+        val prefs = getSharedPreferences("faar_device_diagnostics", Context.MODE_PRIVATE)
+        var lastRecorded = prefs.getLong("last_process_exit_timestamp", 0L)
+        val exits = runCatching {
+            manager.getHistoricalProcessExitReasons(packageName, 0, 8)
+        }.getOrDefault(emptyList())
+        exits.asSequence()
+            .filter { it.processName == packageName || it.processName.startsWith("$packageName:") }
+            .filter { it.timestamp > lastRecorded }
+            .sortedBy { it.timestamp }
+            .forEach { exit ->
+                val reason = when (exit.reason) {
+                    android.app.ApplicationExitInfo.REASON_EXIT_SELF -> "应用主动退出"
+                    android.app.ApplicationExitInfo.REASON_SIGNALED -> "进程收到系统信号"
+                    android.app.ApplicationExitInfo.REASON_LOW_MEMORY -> "系统内存回收"
+                    android.app.ApplicationExitInfo.REASON_CRASH -> "应用崩溃"
+                    android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "原生代码崩溃"
+                    android.app.ApplicationExitInfo.REASON_ANR -> "应用无响应（ANR）"
+                    android.app.ApplicationExitInfo.REASON_INITIALIZATION_FAILURE -> "应用初始化失败"
+                    android.app.ApplicationExitInfo.REASON_PERMISSION_CHANGE -> "权限变化导致进程结束"
+                    android.app.ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE -> "系统判定资源使用过量"
+                    android.app.ApplicationExitInfo.REASON_USER_REQUESTED -> "用户请求结束进程"
+                    android.app.ApplicationExitInfo.REASON_USER_STOPPED -> "用户停止应用"
+                    android.app.ApplicationExitInfo.REASON_DEPENDENCY_DIED -> "依赖进程结束"
+                    else -> "其他进程退出原因（${exit.reason}）"
+                }
+                val severity = when (exit.reason) {
+                    android.app.ApplicationExitInfo.REASON_CRASH,
+                    android.app.ApplicationExitInfo.REASON_CRASH_NATIVE,
+                    android.app.ApplicationExitInfo.REASON_ANR -> "ERROR"
+                    else -> "WARN"
+                }
+                val detail = buildString {
+                    append(reason)
+                    append("；时间=").append(exit.timestamp)
+                    append("；PID=").append(exit.pid)
+                    append("；PSS=").append(exit.pss).append("KB")
+                    append("；RSS=").append(exit.rss).append("KB")
+                    if (!exit.description.isNullOrBlank()) append("；系统说明=").append(exit.description.take(180))
+                }
+                DeviceDiagnostics.record(this, severity, "上次进程退出", detail)
+                lastRecorded = maxOf(lastRecorded, exit.timestamp)
+                prefs.edit().putLong("last_process_exit_timestamp", lastRecorded).apply()
+            }
     }
 
     private fun persistCrashReport(report: String) {

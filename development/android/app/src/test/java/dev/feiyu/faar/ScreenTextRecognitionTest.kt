@@ -2,13 +2,25 @@ package dev.feiyu.faar
 
 import android.graphics.Rect
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
 class ScreenTextRecognitionTest {
+    @Test
+    fun directJpegFallbackStartsAfterBoundedFirstFrameWait() {
+        assertFalse(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(0L, 10_000L, false, false))
+        assertFalse(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(1_000L, 3_999L, false, false))
+        assertTrue(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(1_000L, 4_000L, false, false))
+        assertFalse(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(1_000L, 9_000L, true, false))
+        assertFalse(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(1_000L, 9_000L, false, true))
+        assertFalse(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(5_000L, 4_000L, false, false))
+    }
+
     @Test
     fun accessibilityBoundsAreScaledIntoDecodedFrameCoordinates() {
         val scaled = ScreenTextRecognition.scaleBoundsToFrame(

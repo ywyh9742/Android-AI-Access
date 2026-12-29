@@ -922,6 +922,26 @@
       }
     },
     {
+      "id": "app-version-0.0.19",
+      "app_version": "0.0.19",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "label": "开发中｜大厅/原生状态精简、全屏开关可见性与屏幕识别首帧降级",
+      "archive_status": "not-yet-archived",
+      "test_status": "source-changes-written;bridge-jvm-lint-build-pending;emulator-matrix-pending;physical-device-pending",
+      "notes": "基于 0.0.18 精确源码快照（Android tree SHA ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c，120 files）。修改大厅状态精简、原生总开关关闭时仅显示暂停说明、全屏开关前置与显式尺寸；屏幕采集无首帧超过 3 秒时切换 ImageReader 直接 JPEG 采集，并增加 Android ApplicationExitInfo 历史进程退出原因诊断。所有构建、自动化、模拟器和实机验证待执行。",
+      "path": "release/source-code/test-version/0.0.19/",
+      "source": {
+        "platform": "GitHub Actions",
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "baseline_app_version": "0.0.18",
+        "baseline_android_tree_sha": "ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c"
+      },
+      "repository_archive_status": "not-yet-archived",
+      "development_record": "fixes/0.0.19_DEVELOPMENT_RECORD.md",
+      "test_record": "fixes/0.0.19_TEST_RECORD.md"
+    },
+    {
       "id": "app-version-0.1.0",
       "app_version": "0.1.0",
       "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
@@ -1454,6 +1474,27 @@
       "apk_repository_path": "insurance/Android-AI-Access-0.0.18-test.apk",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.18-test.sha256",
       "emulator_matrix_status": "in-progress",
+      "physical_device_retest": "Redmi K80 / Android 16 pending"
+    },
+    {
+      "app_version": "0.0.19",
+      "track": "test",
+      "label": "内部测试版开发中｜基于 0.0.18 的界面精简与屏幕识别修复",
+      "status": "source-changes-written;build-not-run;emulator-not-run;physical-device-pending",
+      "version_code_from_source": 14,
+      "test_record": "fixes/0.0.19_TEST_RECORD.md",
+      "development_record": "fixes/0.0.19_DEVELOPMENT_RECORD.md",
+      "source_commit": null,
+      "android_tree_sha": null,
+      "source_archive": "release/source-code/test-version/0.0.19/",
+      "source_file_count": null,
+      "apk_version_name": null,
+      "apk_version_code": null,
+      "apk_sha256": null,
+      "apk_size_bytes": null,
+      "apk_repository_path": null,
+      "sha256_sidecar": null,
+      "emulator_matrix_status": "pending",
       "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
   ],

@@ -559,7 +559,7 @@ override fun onSaveInstanceState(outState: Bundle) {
         masterCard.isFocusable = true
         masterCard.setOnClickListener { masterToggle.isChecked = !masterToggle.isChecked }
         content.addView(masterCard, itemParams().apply { bottomMargin = dp(12) })
-        runtimeStatusPanel(enabled)
+        runtimeStatusPanel()
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
         aiChatLobbyPanel()
     }
@@ -798,7 +798,7 @@ override fun onSaveInstanceState(outState: Bundle) {
             ProjectionService.isRunning && ProjectionService.hasFreshFrame() && ProjectionService.videoStreamAvailable ->
                 "屏幕采集与实时画面已就绪；本机文字识别可用，H.264 视频流也已启动。"
             ProjectionService.isRunning && ProjectionService.hasFreshFrame() ->
-                "屏幕采集与本机文字识别已就绪；设备的视频编码能力受限，当前使用 JPEG 识别模式。原因：${ProjectionService.videoStreamError?.take(140).orEmpty()}"
+                "本机屏幕识别画面已就绪；当前使用直接 JPEG 采集通道，连续 H.264 视频流未启用。原因：${ProjectionService.videoStreamError?.take(140).orEmpty()}"
             ProjectionService.isRunning ->
                 "屏幕采集服务已启动，正在等待首帧。 ${detail?.take(180).orEmpty()}"
             !detail.isNullOrBlank() ->
@@ -820,9 +820,7 @@ override fun onSaveInstanceState(outState: Bundle) {
             .getBoolean("runtime_master_enabled", false)
 
         if (!runtimeEnabled) {
-            hint("运行总开关关闭，设备数据读取已暂停。FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。Android 已授予的系统权限仍保留；开启总开关后才会恢复设备数据读取。")
-            subsection("可配置项状态")
-            nativeConfigurationStatus(getSharedPreferences("faar_settings", MODE_PRIVATE), null)
+            hint("运行总开关尚未开启，原生能力暂不运行。开启大厅总开关后，这里才会显示设备数据与各项能力状态。Android 已授予的系统权限仍会保留。")
             return
         }
 
@@ -1216,37 +1214,30 @@ override fun onSaveInstanceState(outState: Bundle) {
 
     private fun settingsPanel() {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-        section("设置", "权限与 AI 操作授权分别进入独立页面管理。")
-        card("Android 系统权限", "查看无障碍、通知、蓝牙和后台运行授权状态；屏幕会话统一在「原生」页面管理。") {
-            page = "permissions"; render()
-        }
-        card("AI 操作权限", "单独管理高权限模式，以及本机 AI 和配对 Agent 的操作授权。") {
-            page = "ai_permissions"; render()
-        }
-        section("显示与体验", "集中管理明暗模式、界面主题与全屏显示。")
-        subsection("明暗模式")
-        appearanceOption("跟随系统", "system")
-        appearanceOption("深色模式", "dark")
-        appearanceOption("浅色模式", "light")
-        subsection("界面风格")
-        stylePickerRow()
+        section("设置", "显示、权限与应用资料。")
+        section("显示与体验", "常用显示开关放在设置页前部，避免滚动后难以找到。")
         subsection("全屏显示")
         val immersive = prefs.getBoolean("immersive_console", true)
         val immersiveRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(80)
             setPadding(dp(14), dp(12), dp(14), dp(12))
             background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 14, accent)
             clipToOutline = Build.VERSION.SDK_INT >= 21
+            clipChildren = true
+            clipToPadding = true
         }
         val immersiveLabels = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         immersiveLabels.addView(label("沉浸式全屏", 13f, white, true))
         immersiveLabels.addView(label("隐藏状态栏与导航栏；从屏幕边缘滑动可临时呼出", 10f, muted))
         immersiveRow.addView(immersiveLabels, LinearLayout.LayoutParams(0, -2, 1f))
         val immersiveSwitch = Switch(this).apply {
-            minimumWidth = dp(64)
-            minimumHeight = dp(48)
+            minimumWidth = dp(104)
+            minimumHeight = dp(56)
             contentDescription = "沉浸式全屏开关"
+            isClickable = true
+            isFocusable = true
             styleSwitchControl(this)
             isChecked = immersive
             setOnCheckedChangeListener { _, checked ->
@@ -1255,8 +1246,21 @@ override fun onSaveInstanceState(outState: Bundle) {
                 toast(if (checked) "已开启沉浸式全屏" else "已关闭沉浸式全屏")
             }
         }
-        immersiveRow.addView(immersiveSwitch)
+        immersiveRow.addView(immersiveSwitch, LinearLayout.LayoutParams(dp(104), dp(56)))
         content.addView(immersiveRow, itemParams())
+        subsection("明暗模式")
+        appearanceOption("跟随系统", "system")
+        appearanceOption("深色模式", "dark")
+        appearanceOption("浅色模式", "light")
+        subsection("界面风格")
+        stylePickerRow()
+        section("权限与授权", "系统权限和 AI 操作授权分别管理。")
+        card("Android 系统权限", "查看无障碍、通知、蓝牙和后台运行授权状态；屏幕会话统一在「原生」页面管理。") {
+            page = "permissions"; render()
+        }
+        card("AI 操作权限", "单独管理高权限模式，以及本机 AI 和配对 Agent 的操作授权。") {
+            page = "ai_permissions"; render()
+        }
         section("其他", "法律信息、反馈与应用资料。")
         card("用户协议与隐私", "只读查看用户协议、隐私政策和免责声明") {
             startActivity(Intent(this, FaarLegalActivity::class.java).putExtra("review_only", true))
@@ -1979,7 +1983,7 @@ private fun aiPermissionsPanel() {
         statusRow("附件与内容发送", true, "聊天附件和外部模型数据发送按当前会话的明确授权流程处理；附件采用临时暂存并自动过期。", "按次确认")
     }
 
-private fun runtimeStatusPanel(enabled: Boolean) {
+private fun runtimeStatusPanel() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(15), dp(16), dp(15))
@@ -1988,8 +1992,8 @@ private fun runtimeStatusPanel(enabled: Boolean) {
             clipChildren = true
             clipToPadding = true
         }
-        panel.addView(label("运行状态", 17f, white, true))
-        panel.addView(label("总体状态与各子系统分别展示；未授权或未启动的单项能力不会被误报为应用整体故障。", 11f, muted))
+        panel.addView(label("核心运行状态", 17f, white, true))
+        panel.addView(label("仅保留关键能力状态；运行总开关已在上方独立控制。", 11f, muted))
         fun state(title: String, value: String, detail: String) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
@@ -1997,7 +2001,7 @@ private fun runtimeStatusPanel(enabled: Boolean) {
             }
             val statusColor = when {
                 value.contains("故障") || value.contains("异常") || value.contains("需要检查") -> Color.rgb(220, 86, 86)
-                value.contains("运行中") || value.contains("已连接") || value.contains("监听中") ||
+                value.contains("运行中") || value.contains("已连接") ||
                     value.contains("已配置") || value.contains("可用") || value.contains("就绪") -> green
                 else -> accent
             }
@@ -2009,24 +2013,16 @@ private fun runtimeStatusPanel(enabled: Boolean) {
                 LinearLayout.LayoutParams(-1, dp(1)))
         }
         val overview = DeviceDiagnostics.runtimeOverview(this)
-        state("整体运行状态", overview.optString("overallStatus"), overview.optString("overallDetail"))
-        state("应用进程", "运行中", "PID ${android.os.Process.myPid()}；当前控制中心正在显示。")
-        state("运行总开关", if (enabled) "已开启" else "已暂停", "控制本机 Agent 能力运行；不会撤销 Android 已授予的系统权限。")
-        state("原生能力服务", overview.optString("nativeCapabilities"),
-            "未初始化或总开关关闭时，设备数据读取保持暂停；可配置项仍应可见。")
+        state("整体状态", overview.optString("overallStatus"), overview.optString("overallDetail"))
+        state("原生能力", overview.optString("nativeCapabilities"),
+            "设备数据读取由大厅总开关控制。")
         state("无障碍服务", overview.optString("accessibility"),
-            "用于读取可访问界面结构与执行经授权的触控操作；其连接状态独立于屏幕采集会话。")
-        state("屏幕采集会话", overview.optString("screenCaptureSession"),
+            "用于读取可访问界面结构和执行经授权的触控操作。")
+        state("屏幕识别", overview.optString("screenCaptureSession"),
             overview.optString("screenCaptureDetail").ifBlank {
-                "Android MediaProjection 需要每次会话单独授权；屏幕 OCR 在画面帧就绪后按次确认。"
+                "需要 Android 单次授权；本机 OCR 在实时画面帧就绪后按次确认。"
             })
-        state("本机命令桥", overview.optString("commandBridge"),
-            "命令桥由运行总开关管理，与屏幕采集会话独立。")
-        state("AI 模型接入", overview.optString("aiProvider"), overview.optString("aiProviderDetail"))
-        state("蓝牙 BLE", overview.optString("bluetooth"),
-            "附近设备权限、系统蓝牙开关和用户主动扫描/连接状态在原生配置项中分别显示。")
-        state("Android 原生语音", overview.optString("nativeVoice"),
-            VoiceOutputEngine.error() ?: "使用系统 TextToSpeech；引擎状态不代表正在播放。")
+        state("AI 模型", overview.optString("aiProvider"), overview.optString("aiProviderDetail"))
         content.addView(panel, itemParams())
     }
 

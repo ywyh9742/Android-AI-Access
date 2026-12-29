@@ -86,6 +86,11 @@ class ControlCenterNavigationUiTest {
         assertEquals(1, editTexts(root).size)
         assertFalse(containsText(root, "多 AI 协作实验"))
         assertEquals(1, switches(root).size)
+        assertFalse(containsText(root, "运行总开关"))
+        assertFalse(containsText(root, "应用进程"))
+        assertFalse(containsText(root, "本机命令桥"))
+        assertFalse(containsText(root, "Android 原生语音"))
+        assertFalse(containsText(root, "蓝牙 BLE"))
         activity.finish()
     }
 
@@ -124,18 +129,13 @@ class ControlCenterNavigationUiTest {
         val activity = launch("native")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertFalse(containsText(root, "原生数据状态"))
-        assertTrue(containsText(root, "可配置项状态"))
-        assertTrue(containsTextContaining(root, "运行总开关关闭，设备数据读取已暂停"))
-        assertTrue(containsTextContaining(root, "FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态"))
-        assertTrue(containsTextContaining(root, "Android 已授予的系统权限仍保留"))
-        assertTrue(containsText(root, "无障碍服务"))
-        assertTrue(containsText(root, "屏幕采集与识别"))
-        assertTrue(containsText(root, "蓝牙 BLE 设备与 GATT 数据"))
-        assertTrue(containsText(root, "AI 高权限模式"))
-        assertTrue(containsText(root, "AI 启动应用与打开系统设置"))
-        assertTrue(containsText(root, "配对 Agent 点击与滑动"))
-        assertTrue(containsText(root, "配对 Agent 语音输出"))
-        assertTrue(containsText(root, "配对 AI 客户端读取 BLE 观察数据"))
+        assertFalse(containsText(root, "可配置项状态"))
+        assertTrue(containsTextContaining(root, "运行总开关尚未开启，原生能力暂不运行"))
+        assertTrue(containsTextContaining(root, "Android 已授予的系统权限仍会保留"))
+        assertFalse(containsText(root, "无障碍服务"))
+        assertFalse(containsText(root, "屏幕采集与识别"))
+        assertFalse(containsText(root, "蓝牙 BLE 设备与 GATT 数据"))
+        assertFalse(containsText(root, "AI 高权限模式"))
         assertFalse(containsText(root, "设备状态"))
         assertEquals(0, switches(root).size)
         activity.finish()
@@ -160,7 +160,9 @@ class ControlCenterNavigationUiTest {
         assertTrue(fullscreenSwitches.single().visibility == View.VISIBLE)
         assertEquals("沉浸式全屏开关", fullscreenSwitches.single().contentDescription.toString())
         assertTrue(fullscreenSwitches.single().isClickable && fullscreenSwitches.single().isFocusable)
-        assertTrue(fullscreenSwitches.single().minimumWidth >= dp(88))
+        assertTrue(fullscreenSwitches.single().minimumWidth >= dp(104))
+        assertTrue(fullscreenSwitches.single().minimumHeight >= dp(56))
+        assertEquals(dp(104), fullscreenSwitches.single().layoutParams.width)
         settings.finish()
     }
 
@@ -205,17 +207,11 @@ class ControlCenterNavigationUiTest {
     }
 
     @Test
-    fun screenSessionEntryRemainsOpenableWhenMasterSwitchIsOff() {
-        val activity = launch("native")
+    fun screenSessionPageExplainsMasterPrerequisiteWhenMasterSwitchIsOff() {
+        val activity = launch("screen")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertTrue(containsText(root, "屏幕采集与识别"))
-        val captureRow = findClickableParent(root, "屏幕采集与识别")
-        assertTrue("screen capture configuration row must remain clickable while paused", captureRow != null)
-        captureRow?.performClick()
-        assertTrue("screen session page should open without changing the master switch", containsText(
-            activity.findViewById(android.R.id.content), "授权并启动屏幕采集"
-        ))
-        assertTrue(containsText(activity.findViewById(android.R.id.content), "前往大厅开启运行总开关"))
+        assertTrue(containsText(root, "授权并启动屏幕采集"))
+        assertTrue(containsText(root, "前往大厅开启运行总开关"))
         activity.finish()
     }
 

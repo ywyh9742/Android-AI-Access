@@ -385,23 +385,15 @@ if master_ok and master.attrib.get("checked")=="true" and tap("FAAR 运行总开
         master is not None and switch_visible(master) and master.attrib.get("checked")=="false"))
 else:
     steps.append(("master_switch_stays_visible_after_redraw",False))
-tap("原生",8); root=hierarchy(); v=values(root)
-steps.append(("native_master_off_restores_paused_notice",
-    any("运行总开关关闭，设备数据读取已暂停" in x for x in v)))
-steps.append(("native_master_off_keeps_configurable_panel",
-    "可配置项状态" in unique and all(x in unique for x in (
-        "无障碍服务","屏幕采集与识别","蓝牙 BLE 设备与 GATT 数据",
-        "AI 高权限模式","AI 启动应用与打开系统设置","配对 Agent 点击与滑动",
-        "配对 Agent 语音输出","配对 AI 客户端读取 BLE 观察数据"))))
+tap("原生",8); root=hierarchy(); v=values(root); unique=set(v)
+steps.append(("native_master_off_shows_only_pause_notice",
+    any("运行总开关尚未开启，原生能力暂不运行" in x for x in v) and
+    "原生数据状态" not in unique and "可配置项状态" not in unique and
+    not any(x in unique for x in ("无障碍服务","屏幕采集与识别","蓝牙 BLE 设备与 GATT 数据","设备状态"))))
 steps.append(("native_master_off_does_not_start_device_telemetry",
     "原生数据状态" not in unique and "设备状态" not in unique))
-steps.append(("screen_capture_entry_visible_when_master_off",
-    "屏幕采集与识别" in unique))
-screen_entry_tap=tap_scrolling(["屏幕采集与识别"],6)
-root=hierarchy(); screen_values=set(values(root))
-steps.append(("screen_session_page_openable_when_master_off",
-    screen_entry_tap and "授权并启动屏幕采集" in screen_values and
-    "前往大厅开启运行总开关" in screen_values))
+steps.append(("screen_capture_entry_hidden_while_master_off",
+    "屏幕采集与识别" not in unique))
 subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 time.sleep(1)
 (out/"control-center-ui.txt").write_text("\n".join(

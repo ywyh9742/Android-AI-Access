@@ -31,6 +31,20 @@ import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
+internal object ScreenFrameFallbackPolicy {
+  const val FIRST_FRAME_TIMEOUT_MS = 3_000L
+
+  fun shouldSwitchToDirectJpeg(
+   encoderStartedAtMs: Long,
+   nowMs: Long,
+   hasFreshFrame: Boolean,
+   snapshotOnly: Boolean
+  ): Boolean {
+   if(snapshotOnly || hasFreshFrame || encoderStartedAtMs<=0L || nowMs<encoderStartedAtMs) return false
+   return nowMs-encoderStartedAtMs>=FIRST_FRAME_TIMEOUT_MS
+  }
+}
+
 class ProjectionService:Service() {
  companion object {
   const val EXTRA_RESULT_CODE="result_code"; const val EXTRA_RESULT_DATA="result_data"
@@ -70,6 +84,7 @@ class ProjectionService:Service() {
  private var encoderStartedAtMs=0L
  private var encoderRecoveryAttempts=0
  private var encoderTransientRetries=0
+ private val firstFrameRecorded=AtomicBoolean(false)
  private fun recordStopReason(reason:String,result:String="STOPPED",detail:String="") {
   lastStopReason=reason
   getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
@@ -158,6 +173,7 @@ class ProjectionService:Service() {
      }
      recordStopReason("Android 已结束屏幕共享会话","STOPPED_BY_SYSTEM",
       "可能是用户撤销授权、系统策略结束或屏幕共享被系统停止；需结合设备日志进一步区分。")
+     DeviceDiagnostics.record(this,"WARN","屏幕采集会话","MediaProjection 回调报告系统已结束授权会话")
      stopSelf()
     }
    },Handler(Looper.getMainLooper()))
@@ -177,10 +193,10 @@ class ProjectionService:Service() {
    try {
     AuditLog.record(
      this,"屏幕采集会话",
-     if(videoStreamAvailable) "屏幕采集与 H.264 服务启动成功" else "屏幕采集与本机识别降级模式启动",
+     if(videoStreamAvailable) "屏幕采集会话已启动" else "屏幕采集与本机识别模式已启动",
      if(videoStreamAvailable) "STARTED" else "DEGRADED",
-     if(videoStreamAvailable) "MediaProjection、H.264 编码器和视频服务已启动"
-      else (videoStreamError ?: "本机 JPEG 识别已启动；H.264 视频流不可用")
+     if(videoStreamAvailable) "MediaProjection 与 H.264 编码器/视频服务已启动；本机识别仍需等待实时首帧。"
+      else (videoStreamError ?: "本机 JPEG 识别已启动；连续 H.264 视频流未启用。")
     )
    } catch(_:Exception) {}
   } catch(error:Exception) {
@@ -209,10 +225,18 @@ class ProjectionService:Service() {
   decoderFailureSinceMs=0L
   encoderStartedAtMs=0L
   frameSnapshotError=null
+  firstFrameRecorded.set(false)
+  DeviceDiagnostics.record(this,"INFO","屏幕采集会话","开始建立授权画面帧通道")
   val snapshotBridge=try {
    FrameSnapshotBridge(width,height,PairingStore.token(this)) {
     frameSnapshotAvailable=true
-   }.also { it.start() }
+    if(firstFrameRecorded.compareAndSet(false,true)) {
+     DeviceDiagnostics.record(this,"INFO","屏幕采集帧","首帧已生成；本机 OCR 可读取新鲜画面")
+    }
+   }.also {
+    it.start()
+    DeviceDiagnostics.record(this,"INFO","屏幕采集帧","JPEG 图像读取器已启动，等待画面帧")
+   }
   } catch(error:Exception) {
    frameSnapshotError=error.message ?: error.javaClass.simpleName
    try { AuditLog.record(this,"帧快照桥接","启动失败","DEGRADED",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
@@ -351,6 +375,7 @@ class ProjectionService:Service() {
   try {
    AuditLog.record(this,"屏幕采集会话","启用 JPEG 本机识别模式","DEGRADED",reason.take(220))
   } catch(_:Exception) {}
+  DeviceDiagnostics.record(this,"WARN","屏幕采集会话","已切换直接 JPEG 画面采集以保障本机识别：" + reason.take(180))
  }
 
  private fun switchToSnapshotOnlyMode(reason:String) {
@@ -512,9 +537,12 @@ class ProjectionService:Service() {
     }
    }
    if(!continueLoop) break
-   if(snapshotFallbackReason.isNullOrBlank() && !frameSnapshotAvailable &&
-      encoderStartedAtMs>0L && System.currentTimeMillis()-encoderStartedAtMs>=8_000L) {
-    snapshotFallbackReason=frameBridge?.lastError ?: "H.264 编码/解码路径启动后未生成首帧"
+   if(snapshotFallbackReason.isNullOrBlank() &&
+      ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(
+       encoderStartedAtMs,System.currentTimeMillis(),frameSnapshotAvailable,snapshotOnlyMode.get()
+      )) {
+    snapshotFallbackReason=frameBridge?.lastError
+     ?: "H.264 编码/解码路径在 ${ScreenFrameFallbackPolicy.FIRST_FRAME_TIMEOUT_MS}ms 内未生成首帧"
    }
    if(!snapshotFallbackReason.isNullOrBlank()) {
     switchToSnapshotOnlyMode(snapshotFallbackReason!!)
