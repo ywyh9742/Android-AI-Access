@@ -926,20 +926,44 @@
       "app_version": "0.0.19",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "开发中｜大厅/原生状态精简、全屏开关可见性与屏幕识别首帧降级",
-      "archive_status": "not-yet-archived",
-      "test_status": "source-changes-written;bridge-jvm-lint-build-pending;emulator-matrix-pending;physical-device-pending",
-      "notes": "基于 0.0.18 精确源码快照（Android tree SHA ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c，120 files）。修改大厅状态精简、原生总开关关闭时仅显示暂停说明、全屏开关前置与显式尺寸；屏幕采集无首帧超过 3 秒时切换 ImageReader 直接 JPEG 采集，并增加 Android ApplicationExitInfo 历史进程退出原因诊断。所有构建、自动化、模拟器和实机验证待执行。",
+      "label": "内部测试版｜APK/SHA-256/精确源码快照已归档；桥接/JVM/Lint/构建通过；模拟器诊断失败；实机待测",
+      "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-integration-workspace",
+      "test_status": "bridge-9-passed;jvm-177-passed;lint-passed;debug-apk-built;emulator-matrix-failed;physical-device-pending",
+      "notes": "Run 52528902665：桥接 9 项、JVM 177 项（0 失败/错误/跳过）、Lint 与 Debug APK 构建通过，APK 身份已核验。Pixel 2/API29、Pixel 6/API34、Pixel 8/API36 模拟器诊断均失败，uiautomator dump 超时；归档与模拟器结果分别记录。Redmi K80 / Android 16 实机待测。",
       "path": "release/source-code/test-version/0.0.19/",
       "source": {
         "platform": "GitHub Actions",
         "source_branch": "integration/repository-cleanup-2026-12-26",
-        "baseline_app_version": "0.0.18",
-        "baseline_android_tree_sha": "ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c"
+        "source_commit": "b17e7f18f8ac2fac596744a32a49e09bcaed8515",
+        "build_run_id": 52528902665,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52528902665",
+        "version_name_from_apk": "0.0.19",
+        "version_code_from_apk": 14,
+        "android_tree_sha": "1e8f0871ed62b8b25444a91b407aa692e5232aca",
+        "android_file_count": 120
       },
-      "repository_archive_status": "not-yet-archived",
+      "repository_archive_status": "verified-in-integration-workspace",
       "development_record": "fixes/0.0.19_DEVELOPMENT_RECORD.md",
-      "test_record": "fixes/0.0.19_TEST_RECORD.md"
+      "test_record": "fixes/0.0.19_TEST_RECORD.md",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.19-test.apk",
+      "sha256": "0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.19-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.19/",
+      "files": [
+        {
+          "id": "app-0.0.19-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.19-test.apk",
+          "filename": "Android-AI-Access-0.0.19-test.apk",
+          "size_bytes": 67790588,
+          "sha256": "0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd"
+        },
+        {
+          "id": "app-0.0.19-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.19-test.sha256",
+          "filename": "Android-AI-Access-0.0.19-test.sha256",
+          "sha256": "0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd"
+        }
+      ]
     },
     {
       "id": "app-version-0.1.0",
@@ -1479,23 +1503,25 @@
     {
       "app_version": "0.0.19",
       "track": "test",
-      "label": "内部测试版开发中｜基于 0.0.18 的界面精简与屏幕识别修复",
-      "status": "source-changes-written;build-not-run;emulator-not-run;physical-device-pending",
+      "label": "内部测试版｜APK/SHA-256/精确源码快照已归档；模拟器诊断失败；实机待测",
+      "status": "canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-failed;physical-device-pending",
       "version_code_from_source": 14,
       "test_record": "fixes/0.0.19_TEST_RECORD.md",
       "development_record": "fixes/0.0.19_DEVELOPMENT_RECORD.md",
-      "source_commit": null,
-      "android_tree_sha": null,
+      "source_commit": "b17e7f18f8ac2fac596744a32a49e09bcaed8515",
+      "android_tree_sha": "1e8f0871ed62b8b25444a91b407aa692e5232aca",
       "source_archive": "release/source-code/test-version/0.0.19/",
-      "source_file_count": null,
-      "apk_version_name": null,
-      "apk_version_code": null,
-      "apk_sha256": null,
-      "apk_size_bytes": null,
-      "apk_repository_path": null,
-      "sha256_sidecar": null,
-      "emulator_matrix_status": "pending",
-      "physical_device_retest": "Redmi K80 / Android 16 pending"
+      "source_file_count": 120,
+      "apk_version_name": "0.0.19",
+      "apk_version_code": 14,
+      "apk_sha256": "0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd",
+      "apk_size_bytes": 67790588,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.19-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.19-test.sha256",
+      "emulator_matrix_status": "failure",
+      "physical_device_retest": "Redmi K80 / Android 16 pending",
+      "source_branch": "integration/repository-cleanup-2026-12-26",
+      "apk_binary_metadata_verified": true
     }
   ],
   "version_tracks": {
@@ -1571,6 +1597,17 @@
       "android_tree_sha": "ceed3d01739eeebe6cd4dbec84ebb37fa61bdf3c",
       "android_file_count": 120,
       "emulator_matrix_status": "in-progress",
+      "physical_device_retest": "pending"
+    },
+    "0.0.19": {
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;bridge-jvm-lint-build-passed;emulator-matrix-failed;physical-device-pending",
+      "run_id": 52528902665,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52528902665",
+      "apk_sha256": "0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd",
+      "apk_size_bytes": 67790588,
+      "android_tree_sha": "1e8f0871ed62b8b25444a91b407aa692e5232aca",
+      "android_file_count": 120,
+      "emulator_matrix_status": "failure",
       "physical_device_retest": "pending"
     }
   },

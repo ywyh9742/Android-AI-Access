@@ -572,3 +572,10 @@
 - `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt`、`ScreenTextRecognitionTest.kt` — 大厅/原生/开关可见性与首帧降级策略回归测试。
 - `development/android/ci/run-emulator-diagnostics.sh` — 同步原生暂停态预期，保留屏幕采集与 OCR 诊断。
 - `fixes/0.0.19_DEVELOPMENT_RECORD.md`、`fixes/0.0.19_TEST_RECORD.md` — 0.0.19 开发范围与测试状态。
+
+
+### 0.0.19 APK 与源码归档
+
+- insurance/Android-AI-Access-0.0.19-test.apk 与 insurance/Android-AI-Access-0.0.19-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar。
+- release/source-code/test-version/0.0.19/ — 来源 commit b17e7f18f8ac2fac596744a32a49e09bcaed8515 的精确 Android 源码快照（tree 1e8f0871ed62b8b25444a91b407aa692e5232aca，120 文件）。
+- fixes/0.0.19_DEVELOPMENT_RECORD.md 与 fixes/0.0.19_TEST_RECORD.md — 开发、构建、归档及验证记录。

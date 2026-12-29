@@ -36,3 +36,5 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 
 
 - 0.0.18 唯一 APK：67790588 bytes；SHA-256 3e23beeb5e36cea329281180c846636786819b1a8e2956017cb33413fa9544c9。
+
+- 0.0.19 唯一 APK：67790588 bytes；SHA-256 0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd。
