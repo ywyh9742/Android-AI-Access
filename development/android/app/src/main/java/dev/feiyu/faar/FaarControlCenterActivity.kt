@@ -2013,7 +2013,8 @@ private fun runtimeStatusPanel() {
                 LinearLayout.LayoutParams(-1, dp(1)))
         }
         val overview = DeviceDiagnostics.runtimeOverview(this)
-        state("整体状态", overview.optString("overallStatus"), overview.optString("overallDetail"))
+        state("整体状态", overview.optString("overallStatus"),
+            "单项能力未启动不代表应用整体故障；详细诊断请查看设备诊断中心。")
         state("原生能力", overview.optString("nativeCapabilities"),
             "设备数据读取由大厅总开关控制。")
         state("无障碍服务", overview.optString("accessibility"),

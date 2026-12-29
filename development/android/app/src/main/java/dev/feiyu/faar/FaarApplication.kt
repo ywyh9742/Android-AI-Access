@@ -93,7 +93,7 @@ class FaarApplication : Application() {
             manager.getHistoricalProcessExitReasons(packageName, 0, 8)
         }.getOrDefault(emptyList())
         exits.asSequence()
-            .filter { it.processName == packageName || it.processName.startsWith("$packageName:") }
+            .filter { it.processName == packageName || it.processName?.startsWith("$packageName:") == true }
             .filter { it.timestamp > lastRecorded }
             .sortedBy { it.timestamp }
             .forEach { exit ->

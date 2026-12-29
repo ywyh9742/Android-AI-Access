@@ -173,7 +173,7 @@ class ProjectionService:Service() {
      }
      recordStopReason("Android 已结束屏幕共享会话","STOPPED_BY_SYSTEM",
       "可能是用户撤销授权、系统策略结束或屏幕共享被系统停止；需结合设备日志进一步区分。")
-     DeviceDiagnostics.record(this,"WARN","屏幕采集会话","MediaProjection 回调报告系统已结束授权会话")
+     DeviceDiagnostics.record(this@ProjectionService,"WARN","屏幕采集会话","MediaProjection 回调报告系统已结束授权会话")
      stopSelf()
     }
    },Handler(Looper.getMainLooper()))
