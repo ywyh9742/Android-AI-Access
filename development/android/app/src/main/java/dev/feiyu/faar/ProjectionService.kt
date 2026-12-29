@@ -461,7 +461,7 @@ class ProjectionService:Service() {
     if(!running.get() || codec!==current) {
      false
     } else {
-     val index=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
+     val index: Int?=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
       if(running.get() && recoverCodecFailure("输出读取失败",error)) {
        MediaCodec.INFO_TRY_AGAIN_LATER
       } else {
