@@ -829,25 +829,25 @@
       "path": "release/source-code/test-version/0.0.17/",
       "classification": "test",
       "promotion_status": "not-promoted",
-      "label": "内部测试版｜APK、SHA-256 与源码快照已归档；模拟器已启动但诊断脚本调用失败，应用测试待重跑",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；模拟器矩阵 failed-or-incomplete",
       "archive_status": "apk-sha256-and-source-snapshot-archived-in-integration-branch",
-      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;emulator-booted-all-profiles;diagnostics-script-shell-invocation-failed-before-apk-install",
-      "notes": "Run 52469294764：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过。Pixel 2/API29、Pixel 6/API34、Pixel 8/API36 均启动成功，但诊断脚本未执行 APK 安装：runner 将 APK_PATH 行末反斜杠单独交给 shell，报 exit 127。不是应用测试结果；修正后待重跑。Redmi K80 实机复测待完成。",
+      "test_status": "unit-tests-passed-lint-passed-debug-apk-built;multi-device-emulator-matrix-failed-or-incomplete",
+      "notes": "Run 52474123686：JVM tests/failures/errors/skipped=171,0,0,0；Lint 与 APK 构建通过；Instrumentation 测试 APK 已编译、未在设备执行。模拟器矩阵：failure；Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36。Redmi K80 实机复测待完成。",
       "repository_archive_status": "verified-in-integration-branch",
       "source_snapshot_path": "release/source-code/test-version/0.0.17/",
       "source": {
         "platform": "GitHub Actions",
         "source_branch": "integration/repository-cleanup-2026-12-26",
-        "source_commit": "9915015d676990d527274fe327b2aed9444d6b61",
-        "build_run_id": 52469294764,
-        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52469294764",
+        "source_commit": "925fab55f96e8732ccbfc2eca7b066c7959ef40b",
+        "build_run_id": 52474123686,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52474123686",
         "version_name_from_apk": "0.0.17",
         "version_code_from_apk": 12,
         "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
         "android_file_count": 118
       },
       "repository_apk_path": "insurance/Android-AI-Access-0.0.17-test.apk",
-      "sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8",
+      "sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.17-test.sha256",
       "files": [
         {
@@ -855,13 +855,13 @@
           "path": "insurance/Android-AI-Access-0.0.17-test.apk",
           "filename": "Android-AI-Access-0.0.17-test.apk",
           "size_bytes": 67725012,
-          "sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8"
+          "sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3"
         },
         {
           "id": "app-0.0.17-sha256",
           "path": "insurance/Android-AI-Access-0.0.17-test.sha256",
           "filename": "Android-AI-Access-0.0.17-test.sha256",
-          "sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8"
+          "sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3"
         }
       ]
     },
@@ -1365,13 +1365,13 @@
       "version_code_from_source": 12,
       "test_record": "fixes/0.0.17_TEST_RECORD.md",
       "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md",
-      "source_commit": "9915015d676990d527274fe327b2aed9444d6b61",
+      "source_commit": "925fab55f96e8732ccbfc2eca7b066c7959ef40b",
       "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
       "source_archive": "release/source-code/test-version/0.0.17/",
       "source_file_count": 118,
       "apk_version_name": "0.0.17",
       "apk_version_code": 12,
-      "apk_sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8",
+      "apk_sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3",
       "apk_size_bytes": 67725012,
       "apk_repository_path": "insurance/Android-AI-Access-0.0.17-test.apk",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.17-test.sha256",
@@ -1434,13 +1434,13 @@
       "android_file_count": 118
     },
     "0.0.17": {
-      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;171-jvm-tests-passed;lint-passed;emulators-booted;diagnostics-script-shell-invocation-failed-before-app-test",
-      "run_id": 52469294764,
-      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52469294764",
-      "apk_sha256": "2670049a56cf781cdb55000a5d392f4b1ed19c4a4d64ac0c021dc991fe2ec3f8",
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived;unit-tests-and-lint-passed;multi-device-emulator-matrix-failed-or-incomplete",
+      "run_id": 52474123686,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52474123686",
+      "apk_sha256": "47aa49fc77fbb5eb2ef01da51e1570026d31c691b174d27c51495214c20688c3",
       "android_tree_sha": "c81fa34e7732772d4cc770ac4ffd8b8e731d05a2",
       "android_file_count": 118,
-      "emulator_matrix_status": "emulators-booted;app-diagnostics-not-executed",
+      "emulator_matrix_status": "failure",
       "emulator_profiles": "Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36",
       "physical_device_retest": "pending"
     }

@@ -38,7 +38,3 @@
 - **2026-12-26｜继续完善 0.0.14 UI 与运行状态可靠性** — 对照 0.0.11 原始首页总开关实现，保留既有偏好键、服务启动入口和授权撤销边界；为异步启动增加代次保护，避免快速切换时旧任务覆盖新状态，启动失败时回滚总开关并撤销配对自动化/语音/高权限授权。为首页整页动态视图递归启用圆角背景自身的 Outline 裁切，且只对带圆角背景的容器启用裁切，不改变普通布局容器阴影；增加八主题明暗模式圆角 Outline 回归测试。同步 0.0.14 测试记录、版本索引、manifest 与文件目录。源码提交：`297d04b3622133d6d0216d073baddf0a9cf9eea2`；manifest 提交：`3d44bc4af679dd63f7db90e1d9f851d7259c3519`。JVM 测试、Lint、APK 构建、模拟器/实机均未执行；未触发 CI，尚无 APK。
 
 - **2026-12-26｜将 0.0.14 圆角裁切修复扩展到全应用主要页面** — 将裁切逻辑抽为 `FaarAppearance.applyRoundedClipping()` 共享工具，在首页工作区、AI 主界面/聊天、原生能力控制中心每次渲染及协议页面接入；仅对自带圆角 GradientDrawable/RippleDrawable 背景的视图启用 Outline 裁切，普通容器保留原始阴影与溢出行为。新增共享裁切行为测试。应用源码最新提交：`0dcf9b9224bce3325b9ff97097f936b366feb58b`；主题/裁切回归测试提交：`113752bba8b4def24ff101afcfb11172abfb3ac4`；manifest 已同步来源提交。JVM 测试、Lint、APK 构建、模拟器/实机均未执行；未触发 CI，尚无 APK。
-
-- **2026-12-26｜补齐 0.0.14 全页面圆角裁切与 AI 文字对比度** — 将共享圆角裁切接入 `FaarHomeActivity`、`MainActivity`、`FaarControlCenterActivity` 每次完整渲染及 `FaarLegalActivity`；修正协议页重复调用；AI 主界面/聊天完成布局后追加渐变感知文字对比度校正。测试覆盖八主题明暗模式圆角 Outline、裁切工具行为和各渐变停止色对比度。应用源码最新提交：`e4d532dd1f5c8a140ef5bc36f7f443d6a68c170c`；manifest 已同步。静态源码核对完成；JVM 测试、Lint、APK 构建、模拟器/实机均未执行；未触发 CI，尚无 APK。
-
-- **2026-12-26｜统一 0.0.14 主要交互控件的触控反馈** — 新增 `FaarAppearance.applyInteractiveFeedback()`，按控件圆角生成 Ripple 遮罩；接入首页工作区卡片、AI 主界面主要操作按钮和原生能力控制中心按钮，保持涟漪不越过圆角。首页交互反馈改用共享实现；增加 Ripple 前景回归测试。应用源码提交：`e2bbc625a3b48ecb9571fbf309d763071c6e7dbf`；回归测试提交：`a28b4bcf055a47fa5745892c730aa9dc611b5e7b`；manifest、版本索引、测试记录、文件目录已同步。未运行 JVM 测试、Lint、APK 构建或设备测试；未触发 CI，尚无 APK。
