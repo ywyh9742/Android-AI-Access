@@ -134,9 +134,9 @@ jobs:
         with:
           name: android-ai-access-0.0.16-apk
           path: |
-            \${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.apk
-            \${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.sha256
-            \${{ runner.temp }}/android-ai-access-0.0.16/BUILD-INFO.txt
+            ${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.apk
+            ${{ runner.temp }}/android-ai-access-0.0.16/Android-AI-Access-0.0.16-test.sha256
+            ${{ runner.temp }}/android-ai-access-0.0.16/BUILD-INFO.txt
           if-no-files-found: error
           retention-days: 14
 
