@@ -75,9 +75,19 @@ class ControlCenterNavigationUiTest {
 
     @Test
     fun resumedControlCenterRebuildsDetachedSettingsHierarchy() {
-        val activity = launch("settings")
+        val context = context()
+        context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
+            .putString("accepted_version", "4.3.0").commit()
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()
+            .putBoolean("runtime_master_enabled", false)
+            .putBoolean("high_privilege_mode", false)
+            .commit()
+        val intent = Intent(context, FaarControlCenterActivity::class.java).putExtra("page", "settings")
+        val controller = Robolectric.buildActivity(FaarControlCenterActivity::class.java, intent)
+        val activity = controller.setup().get()
         activity.setContentView(TextView(activity).apply { text = "temporary external view" })
-        activity.onResume()
+        // Exercise the public lifecycle transition instead of calling protected onResume().
+        controller.pause().resume()
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "显示与体验"))
         assertTrue(containsText(root, "沉浸式全屏"))

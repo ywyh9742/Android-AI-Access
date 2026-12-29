@@ -64,7 +64,8 @@ class AccessibilityServiceSettingsStateTest {
                 assertTrue(parser.getAttributeBooleanValue(namespace, "canRetrieveWindowContent", false))
                 assertTrue(parser.getAttributeBooleanValue(namespace, "canPerformGestures", false))
                 val flags = parser.getAttributeIntValue(namespace, "accessibilityFlags", 0)
-                assertTrue(flags and AccessibilityServiceInfo.FLAG_DEFAULT != 0)
+                // The XML enum flagDefault maps to bit 0x1; FLAG_DEFAULT is not exposed by the public SDK.
+                assertTrue(flags and 0x1 != 0)
                 assertTrue(flags and AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS != 0)
                 assertTrue(flags and AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS != 0)
                 found = true
