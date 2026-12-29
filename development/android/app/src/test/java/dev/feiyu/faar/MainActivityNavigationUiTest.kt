@@ -180,7 +180,11 @@ class ControlCenterNavigationUiTest {
     fun returningFromFeedbackShareRebuildsTheSettingsPage() {
         val activity = launch("settings")
         activity.setContentView(TextView(activity).apply { text = "temporary share-return surface" })
-        activity.onActivityResult(7102, Activity.RESULT_CANCELED, null)
+        val callback = FaarControlCenterActivity::class.java.getDeclaredMethod(
+            "onActivityResult", Integer.TYPE, Integer.TYPE, Intent::class.java
+        )
+        callback.isAccessible = true
+        callback.invoke(activity, 7102, Activity.RESULT_CANCELED, null)
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "显示与体验"))
         assertTrue(containsText(root, "沉浸式全屏"))
