@@ -1,4 +1,6 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-29｜修正 0.0.17 模拟器 APK 路径传递** — emulator-runner 将 script 多行按单独 shell 命令执行，先前 export 变量无法跨行继承；已改为 action step 级 APK_PATH 环境变量，诊断脚本只保留单行 bash 调用。
+
 - **2026-12-29｜修正 0.0.17 模拟器诊断脚本调用** — TCG 已使 Pixel 2/API29、Pixel 6/API34、Pixel 8/API36 模拟器全部启动；三套任务均在安装 APK 前因 emulator-runner 逐行执行 script、误将 APK_PATH 行末反斜杠作为命令而 exit 127。已改为独立 export 与 bash 调用，并同步测试记录、开发记录、manifest、版本索引及保险目录说明；待重跑应用诊断。
 
 - **2026-12-29｜归档 Android-AI-Access 0.0.17** — APK、SHA-256 与精确源码快照已归档；JVM tests 171,0,0,0、Lint 与构建通过；多机型模拟器矩阵 failure（Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36）；Redmi K80 实机复测待执行。Run 52469294764。
