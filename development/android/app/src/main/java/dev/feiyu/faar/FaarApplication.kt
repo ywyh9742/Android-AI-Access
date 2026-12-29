@@ -124,7 +124,7 @@ class FaarApplication : Application() {
                     append("；PID=").append(exit.pid)
                     append("；PSS=").append(exit.pss).append("KB")
                     append("；RSS=").append(exit.rss).append("KB")
-                    if (!exit.description.isNullOrBlank()) append("；系统说明=").append(exit.description.take(180))
+                    exit.description?.take(180)?.let { append("；系统说明=").append(it) }
                 }
                 DeviceDiagnostics.record(this, severity, "上次进程退出", detail)
                 lastRecorded = maxOf(lastRecorded, exit.timestamp)
