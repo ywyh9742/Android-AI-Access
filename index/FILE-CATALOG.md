@@ -65,7 +65,7 @@
 - release/ 保存版本身份、版本索引、机器可读版本数据和对应源码快照。
 - insurance/ 保存实际 APK 备份及其 SHA-256 校验文件。
 - fixes/ 保存版本测试反馈、缺陷调查和修复证据。
-- 当前版本状态以 [版本总表](../release/INDEX.md) 和 [manifest](../release/manifest.json) 为准；APK 备份不等于对外发行。
+- 当前版本状态以 [版本总表](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md) 和 [manifest](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/manifest.json) 为准；APK 备份不等于对外发行。
 
 ## 关键索引
 
