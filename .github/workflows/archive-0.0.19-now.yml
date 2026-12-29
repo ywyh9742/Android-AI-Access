@@ -64,7 +64,7 @@ jobs:
           import json, os, pathlib, re
           root=pathlib.Path.cwd(); v=os.environ
           apk="insurance/"+v["APK_NAME"]; side="insurance/"+v["SHA_NAME"]; snap=v["SNAP"]+"/"
-          run="https://github.com/ywyh9742/Android-AI-Access/actions/runs/"+v["RUN_ID"]
+          run="https://github.com/ywyh9742/Android-AI-Access/actions/runs/"+str(v["RUN_ID"])
           tests=[177,0,0,0]; bridge=9; sha=v["APK_SHA"]; size=int(v["APK_SIZE"]); tree=v["TREE_SHA"]; count=int(v["FILE_COUNT"])
           mp=root/"release/manifest.json"; m=json.loads(mp.read_text())
           g=next(x for x in m["groups"] if x.get("app_version")=="0.0.19")
