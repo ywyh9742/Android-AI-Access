@@ -465,8 +465,8 @@ class ProjectionService:Service() {
       if(running.get() && recoverCodecFailure("输出读取失败",error)) {
        MediaCodec.INFO_TRY_AGAIN_LATER
       } else {
-       if(running.get()) failCaptureSession("输出读取失败",error)
-       null
+       snapshotFallbackReason = "H.264 编码器输出读取失败：" + (error.message ?: error.javaClass.simpleName)
+       MediaCodec.INFO_TRY_AGAIN_LATER
       }
      }
      if(index==null) {
@@ -479,7 +479,7 @@ class ProjectionService:Service() {
         frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
        } catch(error:Exception) {
         if(running.get()) {
-         failCaptureSession("输出格式读取失败",error)
+         snapshotFallbackReason = "H.264 输出格式读取失败：" + (error.message ?: error.javaClass.simpleName)
         }
        }
       } else if(index>=0) {
@@ -519,14 +519,17 @@ class ProjectionService:Service() {
         val codecError=error as? MediaCodec.CodecException
         codecResetDuringBuffer=running.get() && codecError?.isRecoverable==true &&
          recoverCodecFailure("输出帧处理失败",error)
-        if(running.get() && !codecResetDuringBuffer) failCaptureSession("输出帧处理失败",error)
+        if(running.get() && !codecResetDuringBuffer) {
+         snapshotFallbackReason = "H.264 输出帧处理失败：" + (error.message ?: error.javaClass.simpleName)
+         codecResetDuringBuffer = true
+        }
        } finally {
         if(!codecResetDuringBuffer) {
          try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
           val codecError=error as? MediaCodec.CodecException
           if(running.get() && !(codecError?.isRecoverable==true &&
               recoverCodecFailure("输出缓冲区释放失败",error))) {
-           failCaptureSession("输出缓冲区释放失败",error)
+           snapshotFallbackReason = "H.264 输出缓冲区释放失败：" + (error.message ?: error.javaClass.simpleName)
           }
          }
         }
