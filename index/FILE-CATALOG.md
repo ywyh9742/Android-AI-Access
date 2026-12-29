@@ -17,10 +17,10 @@
 |---|---|---|
 | config/ | 仓库级配置及历史配置存放处 | 历史流水线定义、构建容器文件和迁移归档的平台配置副本；不代表当前活动验证入口 |
 | experiments/ | 研究资料与独立分析工具 | development-and-testing/androguard-mcp-bridge/ 是独立的 APK/DEX 与蓝牙抓包分析工具；Android 活动开发工作区位于现有开发分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/` |
-| fixes/ | 问题调查、修复过程和版本实测证据 | 按软件版本组织的测试记录、完整开发/模拟器记录、修复报告、历史问题调查及版本归档专题 |
+| fixes/ | 固定归档目录占位 | main 仅保留目录占位；实际测试记录、开发/模拟器记录和修复证据统一维护在现有工作区 `integration/repository-cleanup-2026-12-26/fixes/`。|
 | index/ | 项目文档中心 | 产品与架构说明、实现状态、工作规则、配置指南、研究资料、维护导航、版本规范和文件索引 |
-| insurance/ | 安装包备份与恢复保险区 | 各软件版本的 APK、SHA-256 校验文件、第三方许可声明，以及已退役的历史归档恢复工具资料 |
-| release/ | 软件版本资料与源码快照区 | 版本总表、机器可读 manifest、源码快照导航和按版本保存的不可变源码快照；此目录不表示已有对外发行版 |
+| insurance/ | 固定归档目录占位 | main 仅保留目录占位；APK、SHA-256、第三方许可和历史恢复资料统一维护在现有工作区 `integration/repository-cleanup-2026-12-26/insurance/`。|
+| release/ | 固定归档目录占位 | main 仅保留目录占位；版本总表、manifest 和不可变源码快照统一维护在现有工作区 `integration/repository-cleanup-2026-12-26/release/`。|
 | trash/ | 预留的废弃/临时内容存放区 | 当前仅有目录占位文件，没有实际归档内容；不得把它当作普通资料目录 |
 
 七个业务目录的名称、数量和位置固定，不因本说明更新而调整。
