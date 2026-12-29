@@ -19,6 +19,7 @@ class FaarApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        DeviceDiagnostics.record(this, "INFO", "Application", "应用进程启动")
         // Install diagnostics before any app-owned initialization so early startup
         // failures (including agreement-gate launches) are captured as well.
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -39,6 +40,7 @@ class FaarApplication : Application() {
                     appendLine()
                     append(writer.toString())
                 }
+                DeviceDiagnostics.record(this, "ERROR", "UncaughtException", "thread=" + thread.name + "\n" + writer.toString())
                 persistCrashReport(report)
             } catch (_: Throwable) {
                 // Crash reporting must never replace the original failure.
@@ -51,9 +53,10 @@ class FaarApplication : Application() {
         }
         try { AuditLog.reconcileInFlight(this) } catch (_: Exception) { }
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
-            override fun onActivityCreated(activity: Activity, state: Bundle?) {}
-            override fun onActivityStarted(activity: Activity) {}
+            override fun onActivityCreated(activity: Activity, state: Bundle?) { DeviceDiagnostics.record(this@FaarApplication, "DEBUG", "ActivityLifecycle", activity.javaClass.simpleName + " created") }
+            override fun onActivityStarted(activity: Activity) { DeviceDiagnostics.record(this@FaarApplication, "DEBUG", "ActivityLifecycle", activity.javaClass.simpleName + " started") }
             override fun onActivityResumed(activity: Activity) {
+                DeviceDiagnostics.record(this@FaarApplication, "DEBUG", "ActivityLifecycle", activity.javaClass.simpleName + " resumed")
                 // Never attach a diagnostic window while an Activity is only being
                 // created. Wait until Android has resumed and attached its window.
                 activity.window.decorView.post {
@@ -73,10 +76,10 @@ class FaarApplication : Application() {
                     }
                 }
             }
-            override fun onActivityPaused(activity: Activity) {}
-            override fun onActivityStopped(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) { DeviceDiagnostics.record(this@FaarApplication, "DEBUG", "ActivityLifecycle", activity.javaClass.simpleName + " paused") }
+            override fun onActivityStopped(activity: Activity) { DeviceDiagnostics.record(this@FaarApplication, "DEBUG", "ActivityLifecycle", activity.javaClass.simpleName + " stopped") }
             override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
-            override fun onActivityDestroyed(activity: Activity) {}
+            override fun onActivityDestroyed(activity: Activity) { DeviceDiagnostics.record(this@FaarApplication, "DEBUG", "ActivityLifecycle", activity.javaClass.simpleName + " destroyed") }
         })
     }
 

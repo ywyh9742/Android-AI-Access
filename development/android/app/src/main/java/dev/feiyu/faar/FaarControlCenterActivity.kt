@@ -71,6 +71,7 @@ class FaarControlCenterActivity : Activity() {
     // Rebuild the visible hierarchy when the user changes light/dark mode or skin.
     // Updating palette fields alone leaves already-created native views with stale colors.
     private var renderedAppearanceKey: String? = null
+    private var lastDiagnosticPage: String? = null
 
     private fun appearanceKey(): String {
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
@@ -324,6 +325,7 @@ override fun onSaveInstanceState(outState: Bundle) {
     private fun applyImmersiveMode() = FaarAppearance.applyDisplayPreferences(this)
 
     private fun render() {
+        if (lastDiagnosticPage != page) { lastDiagnosticPage = page; DeviceDiagnostics.record(this, "INFO", "控制中心页面", "进入页面：" + page) }
         val previousScrollY = if (activeScrollPage == page) activeScrollView?.scrollY ?: pendingScrollY else pendingScrollY
         val gutter = dp(FaarAppearance.horizontalGutterDp(this))
         val compactHeight = FaarAppearance.isCompactHeight(this)
@@ -1160,6 +1162,10 @@ override fun onSaveInstanceState(outState: Bundle) {
         }
         card("反馈与问题报告", "描述问题，检查后通过系统分享") { feedbackDialog() }
         card("应用信息", "查看版本、权限和系统应用设置") { openAppSettings() }
+        card("设备诊断", "全面检查运行日志、操作记录、权限、服务状态与设备状态；支持实时筛选、复制和下载完整报告。") {
+            DeviceDiagnostics.record(this, "INFO", "设置", "打开设备诊断中心")
+            startActivity(Intent(this, DeviceDiagnosticsActivity::class.java))
+        }
     }
 
     private fun stylePickerRow() {
