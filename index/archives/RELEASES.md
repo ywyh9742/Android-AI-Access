@@ -15,6 +15,6 @@
 - APK 归档仅用于备份和还原，不创建新的 GitHub Release/Tag。历史外部下载地址仅作为来源证据，不能作为用户取回文件的必经入口。
 
 
-## 0.0.16 当前归档状态
+## 0.0.19 当前归档状态
 
-唯一 APK、SHA-256 sidecar、精确源码快照及测试记录均已归档。Run 52450310315 的 168 项 JVM 单元测试、Lint、Instrumentation APK 编译和 Debug APK 构建通过；模拟器和实机验收待执行。详见 [版本总表](../../release/INDEX.md)。
+0.0.19 唯一 APK、SHA-256 sidecar、精确源码快照及测试记录均已进入本仓库文件树。APK 为 67,790,588 bytes，SHA-256 为 `0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd`；来源 commit `b17e7f18f8ac2fac596744a32a49e09bcaed8515`，Android tree SHA `1e8f0871ed62b8b25444a91b407aa692e5232aca`（120 个文件）。Run 52528902665 的桥接 9 项、JVM 177 项、Lint 与 Debug APK 构建通过；模拟器诊断因 `uiautomator dump` 超时失败，Redmi K80 / Android 16 实机待测。归档任务 Run 52629603046 已完成。详见 [版本总表](../../release/INDEX.md) 与 [0.0.19 测试记录](../../fixes/0.0.19_TEST_RECORD.md)。

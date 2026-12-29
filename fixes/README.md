@@ -16,6 +16,9 @@
 | 0.0.14 UI 修复与验证 | [0.0.14 测试记录](0.0.14_TEST_RECORD.md) |
 | 0.0.15 开发、模拟器与实机验证 | [开发记录](0.0.15_DEVELOPMENT_RECORD.md) · [测试记录](0.0.15_TEST_RECORD.md) |
 | 0.0.16 实机反馈与开发/构建记录 | [测试记录](0.0.16_TEST_RECORD.md) · [开发记录](0.0.16_DEVELOPMENT_RECORD.md) |
+| 0.0.17 开发与实测 | [测试记录](0.0.17_TEST_RECORD.md) · [开发记录](0.0.17_DEVELOPMENT_RECORD.md) |
+| 0.0.18 开发与实测 | [测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md) |
+| 0.0.19 开发、构建、归档与实测状态 | [测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md) |
 
 
 ## 记录规则
@@ -26,13 +29,9 @@
 - 新增、移动或改名记录后，同步更新 [完整文件目录](../index/FILE-CATALOG.md) 和 [工作日志](../WORK-LOG.md)。
 - 不删除历史证据；纠正错误时保留可追溯事实。
 
-- [0.0.16 测试记录](0.0.16_TEST_RECORD.md) 与 [开发记录](0.0.16_DEVELOPMENT_RECORD.md)。
 
-
-## 0.0.19 开发与实测
-- [0.0.19 开发记录](0.0.19_DEVELOPMENT_RECORD.md) · [测试记录](0.0.19_TEST_RECORD.md)（APK/SHA-256/精确源码快照已归档；桥接/JVM/Lint/构建通过，模拟器诊断失败，实机待测）。
-
-## 0.0.17 开发与实测
+## 0.0.17–0.0.19 开发与实测
 
 - [0.0.17 测试记录](0.0.17_TEST_RECORD.md) · [开发记录](0.0.17_DEVELOPMENT_RECORD.md)。
-- [0.0.18 测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md)（APK 与源码已归档；构建/JVM/Lint 通过；模拟器矩阵进行中）。
+- [0.0.18 测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md)。
+- [0.0.19 测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md)：APK、SHA-256 sidecar 与精确源码快照已归档；桥接/JVM/Lint/构建通过；模拟器诊断失败，Redmi K80 实机待测。
