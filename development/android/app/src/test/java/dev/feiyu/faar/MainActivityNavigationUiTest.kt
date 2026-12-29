@@ -1,9 +1,11 @@
 package dev.feiyu.faar
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.Switch
 import android.widget.TextView
 import org.junit.Assert.assertEquals
@@ -53,6 +55,13 @@ class ControlCenterNavigationUiTest {
         return false
     }
 
+    private fun editTexts(view: View): List<EditText> {
+        if (view !is ViewGroup) return if (view is EditText) listOf(view) else emptyList()
+        return buildList {
+            for (index in 0 until view.childCount) addAll(editTexts(view.getChildAt(index)))
+        }
+    }
+
     private fun switches(view: View): List<Switch> {
         if (view !is ViewGroup) return if (view is Switch) listOf(view) else emptyList()
         return buildList {
@@ -63,11 +72,14 @@ class ControlCenterNavigationUiTest {
     private fun dp(value: Int): Int = (value * context().resources.displayMetrics.density).toInt()
 
     @Test
-    fun defaultLaunchShowsHallChatEntryWithoutMultiAiPanel() {
+    fun defaultLaunchShowsDirectHallChatComposerWithoutMultiAiPanel() {
         val activity = launch()
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "运行状态"))
         assertTrue(containsText(root, "AI 聊天"))
+        assertTrue(containsText(root, "发送"))
+        assertTrue(containsText(root, "完整聊天") || containsText(root, "配置模型"))
+        assertEquals(1, editTexts(root).size)
         assertFalse(containsText(root, "多 AI 协作实验"))
         assertEquals(1, switches(root).size)
         activity.finish()
@@ -107,10 +119,11 @@ class ControlCenterNavigationUiTest {
     fun nativePageExplainsPausedStateWithoutStartingNativeAdaptersWhenMasterIsOff() {
         val activity = launch("native")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertTrue(containsText(root, "原生数据状态"))
-        assertTrue(containsText(root, "可配置项状态"))
-        assertTrue(containsTextContaining(root, "运行总开关当前关闭"))
-        assertTrue(containsTextContaining(root, "开启运行总开关后"))
+        assertFalse(containsText(root, "原生数据状态"))
+        assertFalse(containsText(root, "可配置项状态"))
+        assertTrue(containsTextContaining(root, "运行总开关关闭，设备数据读取已暂停"))
+        assertTrue(containsTextContaining(root, "FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态"))
+        assertTrue(containsTextContaining(root, "Android 已授予的系统权限仍保留"))
         assertFalse(containsText(root, "设备状态"))
         assertEquals(0, switches(root).size)
         activity.finish()
@@ -151,6 +164,42 @@ class ControlCenterNavigationUiTest {
         assertFalse(containsText(permissionRoot, "屏幕采集单次授权"))
         permissions.finish()
     }
+    @Test
+    fun screenSessionStaysInsideControlCenterAndExplainsAllPrerequisites() {
+        val activity = launch("screen")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "屏幕识别"))
+        assertTrue(containsText(root, "授权并启动屏幕采集"))
+        assertTrue(containsTextContaining(root, "等待实时预览出现后，识别按钮才可用"))
+        assertTrue(containsTextContaining(root, "无障碍服务不是文字识别的前置条件"))
+        assertTrue(containsText(root, "本机识别屏幕文字"))
+        activity.finish()
+    }
+
+    @Test
+    fun returningFromFeedbackShareRebuildsTheSettingsPage() {
+        val activity = launch("settings")
+        activity.setContentView(TextView(activity).apply { text = "temporary share-return surface" })
+        activity.onActivityResult(7102, Activity.RESULT_CANCELED, null)
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "显示与体验"))
+        assertTrue(containsText(root, "沉浸式全屏"))
+        activity.finish()
+    }
+
+    @Test
+    fun legacyScreenCaptureEntryDoesNotFinishWhenMasterSwitchIsOff() {
+        val context = context()
+        context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
+            .putString("accepted_version", "4.3.0").commit()
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()
+            .putBoolean("runtime_master_enabled", false).commit()
+        val intent = Intent(context, MainActivity::class.java).putExtra("open_screen_capture", true)
+        val activity = Robolectric.buildActivity(MainActivity::class.java, intent).setup().get()
+        assertFalse(activity.isFinishing)
+        activity.finish()
+    }
+
     @Test
     fun standaloneAiChatKeepsModelAndThinkingControlsOutsideTheHall() {
         val activity = Robolectric.buildActivity(AiChatActivity::class.java).setup().get()

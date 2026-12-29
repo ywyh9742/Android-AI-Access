@@ -824,6 +824,19 @@
       ]
     },
     {
+      "id": "app-version-0.0.17",
+      "app_version": "0.0.17",
+      "path": "release/source-code/test-version/0.0.17/",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "label": "内部测试版｜开发完成；构建与多机型模拟器验证待执行",
+      "archive_status": "development-complete;build-and-emulator-validation-pending",
+      "test_status": "pending",
+      "notes": "基于 0.0.16 开发：恢复大厅 AI 直聊、原生关闭提示、反馈分享返回恢复；屏幕识别改为控制中心内页，并增加 AVC 软件解码与 JPEG 直采降级。真实设备根因尚待 0.0.17 实机诊断。",
+      "repository_archive_status": "build-pending",
+      "source_snapshot_path": "release/source-code/test-version/0.0.17/"
+    },
+    {
       "id": "app-version-0.1.0",
       "app_version": "0.1.0",
       "label": "历史测试版编号槽｜原内部正式验证属性已撤销，编号保留",
@@ -1314,6 +1327,15 @@
         "android_accessibility": "无法正常使用",
         "result": "实机验收未通过"
       }
+    },
+    {
+      "app_version": "0.0.17",
+      "track": "test",
+      "label": "内部测试版｜开发完成",
+      "status": "development-complete;ci-and-multi-device-emulator-validation-pending",
+      "version_code_from_source": 12,
+      "test_record": "fixes/0.0.17_TEST_RECORD.md",
+      "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md"
     }
   ],
   "version_tracks": {
@@ -1368,6 +1390,12 @@
       "apk_sha256": "710184b441c6df7482056de8d9d0f0e004ae9f03627825a2c0a032e06a738cd7",
       "android_tree_sha": "d9e7df8d26db0ffdfe37c97f67cef833150c2a2a",
       "android_file_count": 118
+    },
+    "0.0.17": {
+      "result": "development-complete;build-and-multi-device-emulator-validation-pending",
+      "version_code": 12,
+      "test_record": "fixes/0.0.17_TEST_RECORD.md",
+      "development_record": "fixes/0.0.17_DEVELOPMENT_RECORD.md"
     }
   },
   "versioning": {

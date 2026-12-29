@@ -524,3 +524,12 @@
 
 - `index/history/docs/CONFIGURATION-INDEX-2026-12-26-legacy.md` — 2026-12-26 旧版配置入口索引；保留当时的配置路径和结构记录，不作为当前配置入口。
 - `index/history/docs/REPOSITORY-ORGANIZATION-2026-12-26-legacy.md` — 2026-12-26 旧版仓库组织规则快照；仅用于历史追溯，现行归档位置以本文件及 `index/archives/` 现行指南为准。
+
+
+### 0.0.17 开发与归档
+
+- development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt — 大厅 AI 直聊、原生关闭提示、反馈返回恢复与屏幕识别内页。
+- development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt、FrameSnapshotBridge.kt — AVC 编解码兼容与 JPEG 本机识别降级。
+- development/android/ci/run-emulator-diagnostics.sh — UI、分享返回、MediaProjection、JPEG 首帧和中文 OCR 多设备诊断。
+- .github/workflows/android-0.0.17-validation.yml 与 .github/scripts/archive-0.0.17.sh — 0.0.17 单次构建、多机型模拟器验证及归档流程。
+- fixes/0.0.17_TEST_RECORD.md、fixes/0.0.17_DEVELOPMENT_RECORD.md — 本版本测试与开发记录。

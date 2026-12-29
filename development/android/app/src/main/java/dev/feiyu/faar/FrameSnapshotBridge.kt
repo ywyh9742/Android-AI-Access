@@ -6,9 +6,11 @@ import android.graphics.YuvImage
 import android.media.Image
 import android.media.ImageReader
 import android.media.MediaCodec
+import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.os.Handler
 import android.os.HandlerThread
+import android.view.Surface
 import java.io.ByteArrayOutputStream
 import java.security.MessageDigest
 import java.net.InetAddress
@@ -26,7 +28,12 @@ import java.util.concurrent.atomic.AtomicBoolean
  * newest decoded video frame as a bounded JPEG snapshot for compatible external
  * clients and in-app local OCR. The primary H.264 stream remains the continuous video source.
  */
-class FrameSnapshotBridge(private val width: Int, private val height: Int, private val pairingToken: String) {
+class FrameSnapshotBridge(
+    private val width: Int,
+    private val height: Int,
+    private val pairingToken: String,
+    private val onFreshFrame: (() -> Unit)? = null
+) {
     companion object {
         const val PORT = 18767
         private const val MAX_JPEG_BYTES = 4 * 1024 * 1024
@@ -39,6 +46,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
     private val clientSockets = ConcurrentHashMap.newKeySet<Socket>()
     private val imageThread = HandlerThread("FAAR-Frame-Snapshot")
     private var imageReader: ImageReader? = null
+    val captureSurface: Surface? get() = imageReader?.surface
     private var decoder: MediaCodec? = null
     private var sourceFormat: MediaFormat? = null
     private var lastConfigureAttemptMs: Long = 0L
@@ -88,6 +96,7 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
                                     if (encoded && output.size() <= MAX_JPEG_BYTES) {
                                         latestFrame = Snapshot(output.toByteArray(), now)
                                         lastError = null
+                                        onFreshFrame?.invoke()
                                     }
                                 } catch (error: Exception) {
                                     lastError = error.message ?: error.javaClass.simpleName
@@ -116,31 +125,71 @@ class FrameSnapshotBridge(private val width: Int, private val height: Int, priva
         val now = System.currentTimeMillis()
         if (now - lastConfigureAttemptMs < 1_500L) return
         lastConfigureAttemptMs = now
-        var candidate: MediaCodec? = null
-        try {
-            val decoderFormat = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height)
-            for (key in listOf("csd-0", "csd-1", "csd-2")) {
-                if (format.containsKey(key)) {
-                    val source = format.getByteBuffer(key)?.duplicate()
-                    if (source != null) decoderFormat.setByteBuffer(key, source)
+        fun decoderFormat(): MediaFormat {
+            return MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, width, height).apply {
+                for (key in listOf("csd-0", "csd-1", "csd-2")) {
+                    if (format.containsKey(key)) {
+                        val source = format.getByteBuffer(key)?.duplicate()
+                        if (source != null) setByteBuffer(key, source)
+                    }
                 }
             }
+        }
+        var defaultCodecName: String? = null
+        var defaultError: String? = null
+        var candidate: MediaCodec? = null
+        try {
             val created = MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
             candidate = created
-            created.configure(decoderFormat, imageReader?.surface, null, 0)
+            defaultCodecName = created.name
+            created.configure(decoderFormat(), imageReader?.surface, null, 0)
             created.start()
             decoder = created
             decoderReady = true
             lastError = null
+            return
         } catch (error: Exception) {
-            lastError = error.message ?: error.javaClass.simpleName
-            decoderReady = false
+            defaultError = error.message ?: error.javaClass.simpleName
             try { candidate?.stop() } catch (_: Exception) { }
             try { candidate?.release() } catch (_: Exception) { }
-            decoder = null
+            candidate = null
         }
+        val fallbackErrors = ArrayList<String>()
+        val fallbackDecoders = try {
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+                .filter { info ->
+                    !info.isEncoder &&
+                        info.name != defaultCodecName &&
+                        info.supportedTypes.any { it.equals(MediaFormat.MIMETYPE_VIDEO_AVC, ignoreCase = true) }
+                }
+                .sortedWith(compareByDescending<android.media.MediaCodecInfo> { it.isHardwareAccelerated }.thenBy { it.name })
+        } catch (_: Exception) {
+            emptyList()
+        }
+        for (info in fallbackDecoders) {
+            var fallback: MediaCodec? = null
+            try {
+                fallback = MediaCodec.createByCodecName(info.name)
+                fallback.configure(decoderFormat(), imageReader?.surface, null, 0)
+                fallback.start()
+                decoder = fallback
+                decoderReady = true
+                lastError = null
+                return
+            } catch (error: Exception) {
+                fallbackErrors += "${info.name}: ${error.message ?: error.javaClass.simpleName}"
+                try { fallback?.stop() } catch (_: Exception) { }
+                try { fallback?.release() } catch (_: Exception) { }
+            }
+        }
+        decoder = null
+        decoderReady = false
+        lastError = buildString {
+            append("默认 AVC 解码器不可用：").append(defaultError ?: "未知错误")
+            if (fallbackErrors.isEmpty()) append("；系统未提供其他可用的 AVC 解码器")
+            else append("；软件解码器尝试失败：").append(fallbackErrors.take(3).joinToString(" | "))
+        }.take(240)
     }
-
     @Synchronized
     fun offer(data: ByteArray, ptsUs: Long, flags: Int) {
         if (!running.get() || (flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) return

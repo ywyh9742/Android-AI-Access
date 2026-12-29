@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
-mkdir -p experiments/android/diagnostics
-D=experiments/android/diagnostics
+D="${ANDROID_DIAGNOSTICS_DIR:-experiments/android/diagnostics}"
+mkdir -p "$D"
 TEST_EXIT=0
 INSTALL_EXIT=99
 adb devices -l > "$D/emulator-devices.txt" 2>&1
@@ -11,7 +11,9 @@ echo "sdk=$(adb shell getprop ro.build.version.sdk | tr -d '\r')" >> "$D/device-
 echo "screen_size=$(adb shell wm size | tr -d '\r')" >> "$D/device-profile.txt"
 echo "screen_density=$(adb shell wm density | tr -d '\r')" >> "$D/device-profile.txt"
 
-adb install -r experiments/android/app/build/outputs/apk/debug/app-debug.apk > "$D/install.txt" 2>&1
+APK_PATH="${APK_PATH:-development/android/app/build/outputs/apk/debug/app-debug.apk}"
+if [ ! -f "$APK_PATH" ]; then echo "APK not found: $APK_PATH" >&2; exit 98; fi
+adb install -r "$APK_PATH" > "$D/install.txt" 2>&1
 INSTALL_EXIT=$?
 echo "install_exit=$INSTALL_EXIT" >> "$D/summary.txt"
 if [ "$INSTALL_EXIT" -ne 0 ]; then exit "$INSTALL_EXIT"; fi
@@ -50,13 +52,18 @@ def tap(labels, timeout=18):
     return False
 
 def tap_scrolling(labels, attempts=8):
-    # Native capability rows are below the live device-status cards. Scroll the
-    # actual page between hierarchy checks instead of assuming the row is visible.
+    # Derive swipe coordinates from the actual emulator profile.
+    size_text=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True,timeout=5).stdout
+    match=re.search(r"(\d+)x(\d+)",size_text)
+    width,height=(map(int,match.groups()) if match else (1080,1920))
+    x=width//2
+    y1=int(height*.82)
+    y2=int(height*.30)
     for _ in range(attempts):
         if tap(labels, 2):
             return True
         subprocess.run(
-            ["adb", "shell", "input", "swipe", "720", "2550", "720", "950", "450"],
+            ["adb", "shell", "input", "swipe", str(x), str(y1), str(x), str(y2), "450"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10
         )
         time.sleep(.7)
@@ -80,15 +87,14 @@ if all(ok for _,ok in steps):
     steps.append(("screen_capture_entry",capture))
     if capture:
         tap(["Got it","知道了"],3)
-        # Some app builds request MediaProjection as soon as the screen-session
-        # row opens; others show an in-app start button first. Detect the real
-        # Android SystemUI consent dialog before looking for the app button.
+        # The Control Center keeps the session page open and waits for an explicit
+        # user action before Android's one-time screen-sharing consent appears.
         consent_labels=["Share screen","Start now","Start recording","立即开始","开始录制","开始投屏"]
-        consent=tap(consent_labels,6)
+        consent=tap(consent_labels,3)
         if consent:
             steps.append(("start_capture_button",True))
         else:
-            start=tap(["授权并启动视频","开始屏幕采集","开始共享屏幕","启动屏幕采集"],18)
+            start=tap(["授权并启动屏幕采集","授权并启动视频","开始屏幕采集","开始共享屏幕","启动屏幕采集"],18)
             steps.append(("start_capture_button",start))
             if start:
                 consent=tap(consent_labels,18)
@@ -306,13 +312,24 @@ steps.append(("native_two_categories",
     "原生数据状态" in unique and "可配置项状态" in unique))
 steps.append(("native_has_no_third_category",
     not any(x in unique for x in ("可配置项授权","原生能力","授权目录"))))
-# The Hall contains runtime status only; Chat contains ordinary chat only. The experimental multi-AI lab has no Control Center entry.
+# The Hall restores the earlier direct composer; full chat remains a separate page.
 tap("大厅",8); root=hierarchy(); v=values(root)
-steps.append(("hall_has_no_chat_panel",not any(x in v for x in ("AI 聊天","多 AI 协作实验"))))
+steps.append(("hall_has_direct_chat_composer",
+    "AI 聊天" in v and "发送" in v and ("完整聊天" in v or "配置模型" in v) and "多 AI 协作实验" not in v))
 tap("聊天",8); root=hierarchy(); v=values(root)
 steps.append(("chat_page_shows_only_ordinary_chat",
     "AI 聊天" in v and "多 AI 协作实验" not in v))
 # Android system permissions must not duplicate the one-time screen-session entry.
+tap("设置",8); root=hierarchy(); v=values(root)
+# Reproduce the feedback-share round trip and verify the settings hierarchy returns.
+feedback_entry=tap_scrolling(["反馈与问题报告"],6)
+feedback_share=tap(["分享"],8) if feedback_entry else False
+if feedback_share:
+    subprocess.run(["adb","shell","input","keyevent","4"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    time.sleep(2)
+root=hierarchy(); v=values(root)
+steps.append(("feedback_share_return_restores_settings",
+    feedback_entry and feedback_share and "反馈与问题报告" in v and "应用信息" in v))
 tap("设置",8); root=hierarchy(); v=values(root)
 steps.append(("no_more_permissions_entry",not any("更多权限" in x for x in v)))
 tap("Android 系统权限",8); root=hierarchy(); v=values(root)
@@ -363,7 +380,10 @@ else:
     steps.append(("master_switch_stays_visible_after_redraw",False))
 tap("原生",8); root=hierarchy(); v=values(root)
 hidden=("原生数据状态","可配置项状态","无障碍服务","屏幕采集与识别","蓝牙能力","设备状态")
-steps.append(("native_page_empty_when_master_off",not any(any(term in x for term in hidden) for x in v)))
+steps.append(("native_master_off_restores_legacy_notice",
+    any("运行总开关关闭，设备数据读取已暂停" in x for x in v)))
+steps.append(("native_master_off_replaces_two_panels",
+    not any(term in v for term in ("原生数据状态","可配置项状态"))))
 (out/"control-center-ui.txt").write_text("\n".join(
     f"{name}: {'PASS' if ok else 'FAIL'}" for name,ok in steps)+"\n",encoding="utf-8")
 (out/"control-center-switch-metrics.txt").write_text("\n".join(metrics)+"\n",encoding="utf-8")
@@ -395,4 +415,5 @@ adb logcat -d -b crash -v threadtime > "$D/crash-buffer.txt" 2>&1
 adb shell dumpsys activity activities > "$D/activities.txt" 2>&1
 echo "workflow_commit=$GITHUB_SHA" >> "$D/summary.txt"
 if [ "$UI_LAYOUT_OK" -ne 1 ]; then exit 26; fi
+if [ "$OCR_OK" -ne 1 ]; then exit 27; fi
 exit 0

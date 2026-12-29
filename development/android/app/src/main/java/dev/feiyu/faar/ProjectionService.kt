@@ -9,6 +9,7 @@ import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
+import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
@@ -36,12 +37,18 @@ class ProjectionService:Service() {
   private const val CHANNEL="faar_projection"; private const val PORT=18765
   @Volatile var isRunning=false; private set
   @Volatile var frameSnapshotAvailable=false; private set
+  @Volatile var videoStreamAvailable=false; private set
+  @Volatile var videoStreamError:String?=null; private set
   @Volatile var lastStartupError:String?=null; private set
   @Volatile var frameSnapshotError:String?=null; private set
   @Volatile var lastStopReason:String?=null; private set
   @Volatile private var activeFrameBridge:FrameSnapshotBridge?=null
   fun latestFrameSnapshot():FrameSnapshotBridge.Snapshot? = activeFrameBridge?.latestSnapshot()
-  fun hasFreshFrame():Boolean = activeFrameBridge?.hasFreshFrame==true
+  fun hasFreshFrame():Boolean {
+   val ready=activeFrameBridge?.hasFreshFrame==true
+   frameSnapshotAvailable=ready
+   return ready
+  }
  }
  private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
@@ -57,7 +64,10 @@ class ProjectionService:Service() {
  private val startupInProgress=AtomicBoolean(false)
  private val destroying=AtomicBoolean(false)
  private val projectionStopRequested=AtomicBoolean(false)
+ private val snapshotOnlyMode=AtomicBoolean(false)
  private val codecLock=Any()
+ private var decoderFailureSinceMs=0L
+ private var encoderStartedAtMs=0L
  private var encoderRecoveryAttempts=0
  private var encoderTransientRetries=0
  private fun recordStopReason(reason:String,result:String="STOPPED",detail:String="") {
@@ -108,14 +118,19 @@ class ProjectionService:Service() {
    }
    lastStartupError=null
    frameSnapshotError=null
+   videoStreamAvailable=false
+   videoStreamError=null
+   snapshotOnlyMode.set(false)
+   decoderFailureSinceMs=0L
+   encoderStartedAtMs=0L
    lastStopReason=null
    destroying.set(false)
    projectionStopRequested.set(false)
    getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
     .remove("projection_last_stop_reason").remove("projection_last_error").remove("projection_last_stop_at").apply()
    val notification=Notification.Builder(this,CHANNEL)
-    .setContentTitle("FAAR 屏幕视频服务运行中")
-    .setContentText("H.264 18765 · JPEG 帧 18767")
+    .setContentTitle("FAAR 屏幕采集服务运行中")
+    .setContentText("本机屏幕识别与视频流按设备能力运行")
     .setSmallIcon(android.R.drawable.presence_video_online).setOngoing(true).build()
    startForeground(1,notification,ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
    val resultCode=intent?.getIntExtra(EXTRA_RESULT_CODE,0) ?: 0
@@ -150,15 +165,30 @@ class ProjectionService:Service() {
    if(projectionStopRequested.get() || !running.get() || !isRunning) {
     throw IllegalStateException("Android 在视频启动期间结束了屏幕共享会话")
    }
-   startVideoServer()
+   if(videoStreamAvailable && !snapshotOnlyMode.get()) {
+    try { startVideoServer() }
+    catch(error:Exception) {
+     switchToSnapshotOnlyMode("H.264 本机视频监听不可用：${error.message ?: error.javaClass.simpleName}")
+    }
+   }
    if(projectionStopRequested.get() || !running.get()) {
     throw IllegalStateException("屏幕共享会话在视频服务启动期间结束")
    }
-   try { AuditLog.record(this,"屏幕采集会话","启动成功","STARTED","MediaProjection、H.264 编码器和视频服务已启动") } catch(_:Exception) {}
+   try {
+    AuditLog.record(
+     this,"屏幕采集会话",
+     if(videoStreamAvailable) "屏幕采集与 H.264 服务启动成功" else "屏幕采集与本机识别降级模式启动",
+     if(videoStreamAvailable) "STARTED" else "DEGRADED",
+     if(videoStreamAvailable) "MediaProjection、H.264 编码器和视频服务已启动"
+      else (videoStreamError ?: "本机 JPEG 识别已启动；H.264 视频流不可用")
+    )
+   } catch(_:Exception) {}
   } catch(error:Exception) {
    val detail=error.message ?: error.javaClass.simpleName
    isRunning=false
    frameSnapshotAvailable=false
+   videoStreamAvailable=false
+   videoStreamError=detail
    running.set(false)
    if (!projectionStopRequested.get()) {
     lastStartupError=detail
@@ -176,27 +206,34 @@ class ProjectionService:Service() {
  private fun startEncoder() {
   encoderRecoveryAttempts=0
   encoderTransientRetries=0
+  decoderFailureSinceMs=0L
+  encoderStartedAtMs=0L
   frameSnapshotError=null
   val snapshotBridge=try {
-   FrameSnapshotBridge(width,height,PairingStore.token(this)).also { it.start() }
+   FrameSnapshotBridge(width,height,PairingStore.token(this)) {
+    frameSnapshotAvailable=true
+   }.also { it.start() }
   } catch(error:Exception) {
-   // JPEG snapshots are auxiliary to the primary H.264 stream.
    frameSnapshotError=error.message ?: error.javaClass.simpleName
    try { AuditLog.record(this,"帧快照桥接","启动失败","DEGRADED",error.message ?: error.javaClass.simpleName) } catch(_:Exception) {}
    null
   }
   frameBridge=snapshotBridge
   activeFrameBridge=snapshotBridge
-  // A listener can start even when the AVC decoder cannot be configured.
-  // Advertise snapshots only after a fresh JPEG has actually been decoded.
   frameSnapshotAvailable=false
   val format=MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC,width,height).apply {
    setInteger(MediaFormat.KEY_COLOR_FORMAT,MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
    setInteger(MediaFormat.KEY_BIT_RATE,targetBitrate); setInteger(MediaFormat.KEY_FRAME_RATE,targetFps); setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
   }
-  val encoder=MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+  val encoder=try {
+   createConfiguredAvcEncoder(format)
+  } catch(error:Exception) {
+   startSnapshotOnlyCapture(
+    "当前设备无法建立 H.264 编码器：${error.message ?: error.javaClass.simpleName}"
+   )
+   return
+  }
   try {
-   encoder.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
    val surface=encoder.createInputSurface()
    encoderSurface=surface
    encoder.start()
@@ -211,10 +248,13 @@ class ProjectionService:Service() {
     }
     running.set(true)
     isRunning=true
+    videoStreamAvailable=true
+    videoStreamError=null
+    encoderStartedAtMs=System.currentTimeMillis()
+    snapshotOnlyMode.set(false)
    }
   } catch(error:Exception) {
-   running.set(false)
-   isRunning=false
+   if(projectionStopRequested.get() || destroying.get()) throw error
    try { display?.release() } catch(_:Exception) {}
    display=null
    try { encoder.stop() } catch(_:Exception) {}
@@ -222,11 +262,109 @@ class ProjectionService:Service() {
    encoderSurface=null
    try { encoder.release() } catch(_:Exception) {}
    codec=null
-   throw error
+   try {
+    startSnapshotOnlyCapture(
+     "H.264 编码启动失败，已切换为本机 JPEG 识别：${error.message ?: error.javaClass.simpleName}"
+    )
+   } catch(fallbackError:Exception) {
+    throw IllegalStateException(
+     "H.264 启动失败：${error.message ?: error.javaClass.simpleName}；JPEG 降级也失败：${fallbackError.message ?: fallbackError.javaClass.simpleName}",
+     fallbackError
+    )
+   }
+   return
   }
   Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
  }
+
+ private fun createConfiguredAvcEncoder(format:MediaFormat):MediaCodec {
+  val failures=ArrayList<String>()
+  val candidates=MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
+   .filter { info ->
+    info.isEncoder && info.supportedTypes.any {
+     it.equals(MediaFormat.MIMETYPE_VIDEO_AVC,ignoreCase=true)
+    }
+   }
+   .sortedWith(compareByDescending<MediaCodecInfo> { it.isHardwareAccelerated }.thenBy { it.name })
+  for(info in candidates) {
+   val capabilities=try { info.getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC) }
+    catch(error:Exception) { failures += "${info.name}: ${error.message}"; continue }
+   if(!capabilities.colorFormats.contains(MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)) continue
+   var candidate:MediaCodec?=null
+   try {
+    candidate=MediaCodec.createByCodecName(info.name)
+    candidate.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
+    return candidate
+   } catch(error:Exception) {
+    failures += "${info.name}: ${error.message ?: error.javaClass.simpleName}"
+    try { candidate?.stop() } catch(_:Exception) {}
+    try { candidate?.release() } catch(_:Exception) {}
+   }
+  }
+  throw IllegalStateException(
+   "没有可用的 AVC Surface 编码器" +
+    if(failures.isEmpty()) "（设备未提供兼容编码器）" else "：" + failures.take(4).joinToString(" | ")
+  )
+ }
+
+ private fun startSnapshotOnlyCapture(reason:String) {
+  val target=frameBridge?.captureSurface
+   ?: throw IllegalStateException("JPEG 图像读取器不可用，无法启动本机识别降级")
+  val activeDisplay=display
+  if(activeDisplay!=null) {
+   activeDisplay.setSurface(target)
+  } else {
+   display=projection?.createVirtualDisplay(
+    "FAAR-JPEG",width,height,density,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,target,null,null
+   ) ?: throw IllegalStateException("Android 未能创建 JPEG 屏幕采集显示")
+  }
+  // Guard before closing the listener: its accept thread may wake immediately.
+  snapshotOnlyMode.set(true)
+  videoStreamAvailable=false
+  encoderStartedAtMs=0L
+  frameBridge?.resetDecoderForEncoderRestart()
+  synchronized(codecLock) {
+   val previousCodec=codec
+   codec=null
+   try { previousCodec?.stop() } catch(_:Exception) {}
+   try { previousCodec?.release() } catch(_:Exception) {}
+   val previousSurface=encoderSurface
+   encoderSurface=null
+   try { previousSurface?.release() } catch(_:Exception) {}
+  }
+  try { server?.close() } catch(_:Exception) {}
+  server=null
+  videoPeer?.close()
+  videoPeer=null
+  codecConfigPackets=emptyList()
+  synchronized(codecLock) {
+   if(projectionStopRequested.get() || destroying.get()) {
+    throw IllegalStateException("MediaProjection 会话已结束，无法切换 JPEG 识别")
+   }
+   running.set(true)
+   isRunning=true
+   videoStreamAvailable=false
+   videoStreamError=reason.take(220)
+   frameSnapshotAvailable=false
+   frameSnapshotError=null
+  }
+  try {
+   AuditLog.record(this,"屏幕采集会话","启用 JPEG 本机识别模式","DEGRADED",reason.take(220))
+  } catch(_:Exception) {}
+ }
+
+ private fun switchToSnapshotOnlyMode(reason:String) {
+  if(snapshotOnlyMode.get() || !running.get()) return
+  try {
+   startSnapshotOnlyCapture(
+    "H.264 帧解码在此设备上不可用，已切换为直接 JPEG 识别：$reason"
+   )
+  } catch(error:Exception) {
+   failCaptureSession("切换 JPEG 识别模式失败",error)
+  }
+ }
  private fun startVideoServer() {
+  if(!videoStreamAvailable || snapshotOnlyMode.get()) return
   if(projectionStopRequested.get() || destroying.get()) {
    throw IllegalStateException("MediaProjection 会话已结束，不能启动视频监听")
   }
@@ -247,7 +385,9 @@ class ProjectionService:Service() {
      Thread({ writeVideo(next) },"FAAR-H264-Writer").start()
     }
    } catch(error:Exception) {
-    if(running.get()) failCaptureSession("视频服务异常",error)
+    if(running.get() && !snapshotOnlyMode.get()) {
+     switchToSnapshotOnlyMode("H.264 视频监听异常：${error.message ?: error.javaClass.simpleName}")
+    }
    }
   },"FAAR-Video-Loopback").start()
  }
@@ -289,8 +429,9 @@ class ProjectionService:Service() {
  }
  private fun drainEncoder() {
   val info=MediaCodec.BufferInfo()
-  while(running.get()) {
+  while(running.get() && !snapshotOnlyMode.get()) {
    val current=codec ?: break
+   var snapshotFallbackReason:String?=null
    val continueLoop=synchronized(codecLock) {
     if(!running.get() || codec!==current) {
      false
@@ -328,6 +469,15 @@ class ProjectionService:Service() {
          frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
          frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
          frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
+         val bridge=frameBridge
+         if(bridge?.decoderReady==true) {
+          decoderFailureSinceMs=0L
+         } else if(!bridge?.lastError.isNullOrBlank()) {
+          if(decoderFailureSinceMs==0L) decoderFailureSinceMs=System.currentTimeMillis()
+          if(System.currentTimeMillis()-decoderFailureSinceMs>=5_000L) {
+           snapshotFallbackReason=bridge?.lastError
+          }
+         }
          val packet=ByteBuffer.allocate(16+bytes.size)
           .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
          if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {
@@ -362,6 +512,14 @@ class ProjectionService:Service() {
     }
    }
    if(!continueLoop) break
+   if(snapshotFallbackReason.isNullOrBlank() && !frameSnapshotAvailable &&
+      encoderStartedAtMs>0L && System.currentTimeMillis()-encoderStartedAtMs>=8_000L) {
+    snapshotFallbackReason=frameBridge?.lastError ?: "H.264 编码/解码路径启动后未生成首帧"
+   }
+   if(!snapshotFallbackReason.isNullOrBlank()) {
+    switchToSnapshotOnlyMode(snapshotFallbackReason!!)
+    break
+   }
   }
  }
  /**
@@ -433,6 +591,8 @@ class ProjectionService:Service() {
   if(!running.getAndSet(false)) return
   isRunning=false
   frameSnapshotAvailable=false
+  videoStreamAvailable=false
+  videoStreamError=error.message ?: error.javaClass.simpleName
   recordStopReason("屏幕采集运行故障：$stage","FAILED",error.message ?: error.javaClass.simpleName)
   Handler(Looper.getMainLooper()).post { stopSelf() }
  }
@@ -450,7 +610,8 @@ class ProjectionService:Service() {
   // BridgeServer is an independent runtime service and is controlled by the master switch.
   if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
   thermalManager=null
-  isRunning=false; frameSnapshotAvailable=false; running.set(false)
+  isRunning=false; frameSnapshotAvailable=false; videoStreamAvailable=false
+  videoStreamError=null; snapshotOnlyMode.set(false); encoderStartedAtMs=0L; running.set(false)
   val snapshotBridge=frameBridge
   if(activeFrameBridge===snapshotBridge) activeFrameBridge=null
   snapshotBridge?.stop()

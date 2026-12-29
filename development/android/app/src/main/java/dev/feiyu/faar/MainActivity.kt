@@ -108,7 +108,9 @@ class MainActivity:Activity() {
   }
   if(intent.getBooleanExtra("open_screen_capture",false)) {
    buildDashboard()
-   requestScreenCapture()
+   window.decorView.post {
+    if(!isFinishing && !isDestroyed) requestScreenCapture()
+   }
   } else if(intent.getBooleanExtra("open_ai_center",false)) buildAiCenter()
   else if(intent.getBooleanExtra("open_developer",false)) buildDeveloperMode()
   else buildDashboard()
@@ -490,7 +492,9 @@ class MainActivity:Activity() {
    return
   }
   if(!getSharedPreferences("faar_settings",Context.MODE_PRIVATE).getBoolean("runtime_master_enabled",false)) {
-   statusTextOrToast("请先开启 FAAR 总开关"); finish(); return
+   if(::statusText.isInitialized) statusText.text="屏幕采集尚未启动：请先回到大厅开启 FAAR 总开关。当前页面不会自动退出。"
+   statusTextOrToast("请先开启 FAAR 总开关")
+   return
   }
   val manager=getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
   startActivityForResult(createScreenCaptureIntent(manager),requestCode)

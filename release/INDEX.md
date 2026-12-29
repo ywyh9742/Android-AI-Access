@@ -29,6 +29,7 @@
 | **0.0.14** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.14-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.14-test.sha256)（Bitrise Build #6） | [精确源码快照](source-code/test-version/0.0.14/README.md) | Build #6 的 APK 与源码已归档；GitHub Actions Run #3 对同一运行时代码完成整体验证（141 项 Android 单元测试、9 项桥接工具测试、Lint、APK 构建全部通过；Lint 有 187 条 warning、无 error）。实机安装待确认。详见 [记录](../fixes/0.0.14_TEST_RECORD.md)。 |
 | **0.0.15** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.15-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.15-test.sha256)（67,675,860 bytes；2dd15c77…） | [精确源码快照](source-code/test-version/0.0.15/README.md) | 已完成 Redmi K80 / Android 16 实机测试：部分面板内容缺失，Android 无障碍无法正常使用；实机验收未通过。自动化与 Android 16 模拟器检查通过项见 [测试记录](../fixes/0.0.15_TEST_RECORD.md)。 |
 | **0.0.16** | [唯一 APK](../insurance/Android-AI-Access-0.0.16-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.16-test.sha256)（67,692,244 bytes） | [精确源码快照](source-code/test-version/0.0.16/README.md) | Run 52450310315 自动化验证通过；Redmi K80 / Android 16 实机反馈：板块错误、特定情况下 UI 消失、屏幕识别不可用，实机验收未通过。详见 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。 |
+| **0.0.17** | 构建与归档待完成 | [源码快照说明](source-code/test-version/0.0.17/README.md) | 基于 0.0.16 开发；恢复大厅直聊与原生关闭提示，修复反馈返回 UI 恢复，并重构屏幕识别入口及编解码降级。API 29/34/36 多机型模拟器验证待执行。详见 [测试记录](../fixes/0.0.17_TEST_RECORD.md)。 |
 
 ## 设计继承关系
 
@@ -68,3 +69,11 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 - GitHub Actions [Run 52450310315](https://github.com/ywyh9742/Android-AI-Access/actions/runs/52450310315)：168 项 JVM 单元测试通过，Lint 通过，Instrumentation 测试 APK 编译通过（未在设备执行），Debug APK 构建和归档成功。
 - Redmi K80 / Android 16 实机已完成用户测试：板块错误、特定情况下 UI 消失、屏幕识别无法使用；实机验收未通过。具体复现步骤和根因仍待调查；不得将 CI 结果视为实机通过。
 - 详见 [开发记录](../fixes/0.0.16_DEVELOPMENT_RECORD.md) 与 [测试记录](../fixes/0.0.16_TEST_RECORD.md)。
+
+
+### 0.0.17 开发状态（更新于 2026-12-29）
+
+- 内部测试版本：0.0.17；versionCode 12；基于 0.0.16 唯一源码快照继续开发。
+- 主要改动：恢复大厅 AI 直聊面板和原生关闭总开关提示；修复反馈分享返回后的页面重建；屏幕识别改为控制中心内页，并增加 AVC 软件解码与 JPEG 直采降级路径。
+- 自动化构建与 Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 多机型模拟器验证待执行；Redmi K80 实机复测待执行。
+- 详见 [开发记录](../fixes/0.0.17_DEVELOPMENT_RECORD.md) 与 [测试记录](../fixes/0.0.17_TEST_RECORD.md)。

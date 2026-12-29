@@ -6,13 +6,18 @@ import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.widget.FrameLayout
+import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.Gravity
@@ -21,6 +26,7 @@ import android.view.WindowInsetsController
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
@@ -44,6 +50,24 @@ class FaarControlCenterActivity : Activity() {
     private var activeScrollPage: String? = null
     private var page = "home"
     private var pendingScrollY = 0
+    private var feedbackSharePending = false
+    private var feedbackReturnPage = "settings"
+    private var screenPreviewImage: ImageView? = null
+    private var screenStatusText: TextView? = null
+    private var screenOcrButton: Button? = null
+    private var screenOcrResult: TextView? = null
+    private var screenPreviewBitmap: Bitmap? = null
+    private var screenPreviewTimestampMs = 0L
+    private val screenHandler = Handler(Looper.getMainLooper())
+    private val screenPreviewTicker = object : Runnable {
+        override fun run() {
+            if (page != "screen" || isFinishing || isDestroyed) return
+            updateScreenSessionPreview()
+            screenHandler.postDelayed(this, 1_000L)
+        }
+    }
+    private val screenCaptureRequestCode = 4102
+    private val feedbackShareRequestCode = 7102
     // Rebuild the visible hierarchy when the user changes light/dark mode or skin.
     // Updating palette fields alone leaves already-created native views with stale colors.
     private var renderedAppearanceKey: String? = null
@@ -87,6 +111,8 @@ class FaarControlCenterActivity : Activity() {
         page = savedInstanceState?.getString("control_center_page")
             ?: intent.getStringExtra("page") ?: "home"
         pendingScrollY = savedInstanceState?.getInt("control_center_scroll_y", 0) ?: 0
+        feedbackSharePending = savedInstanceState?.getBoolean("feedback_share_pending", false) ?: false
+        feedbackReturnPage = savedInstanceState?.getString("feedback_return_page") ?: "settings"
         try { render() } catch (_: Throwable) {
             setContentView(TextView(this).apply {
                 text = "FAAR 启动遇到界面初始化问题。请重新打开应用或查看启动诊断。"
@@ -101,16 +127,69 @@ class FaarControlCenterActivity : Activity() {
 override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("control_center_page", page)
         outState.putInt("control_center_scroll_y", activeScrollView?.scrollY ?: pendingScrollY)
+        outState.putBoolean("feedback_share_pending", feedbackSharePending)
+        outState.putString("feedback_return_page", feedbackReturnPage)
         super.onSaveInstanceState(outState)
     }
 
     override fun onBackPressed() {
-        if (page == "permissions" || page == "ai_permissions") {
-            page = "settings"
-            render()
-        } else {
-            super.onBackPressed()
+        when (page) {
+            "screen" -> { page = "native"; render() }
+            "permissions", "ai_permissions" -> { page = "settings"; render() }
+            else -> super.onBackPressed()
         }
+    }
+
+    @Deprecated("Legacy result callback retained for broad Android compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            screenCaptureRequestCode -> {
+                var screenCaptureStarted = false
+                if (resultCode == RESULT_OK && data != null) {
+                    val serviceIntent = Intent(this, ProjectionService::class.java).apply {
+                        putExtra(ProjectionService.EXTRA_RESULT_CODE, resultCode)
+                        putExtra(ProjectionService.EXTRA_RESULT_DATA, data)
+                    }
+                    try {
+                        startForegroundService(serviceIntent)
+                        screenCaptureStarted = true
+                        screenStatusText?.text = "Android 已授权，正在启动屏幕采集并等待首帧…"
+                        screenHandler.postDelayed({ updateScreenSessionPreview() }, 500L)
+                    } catch (error: Exception) {
+                        val detail = error.message ?: error.javaClass.simpleName
+                        screenStatusText?.text = "屏幕采集启动失败：$detail"
+                        toast("屏幕采集启动失败：$detail")
+                    }
+                } else {
+                    screenStatusText?.text = "未获得本次屏幕共享授权。你可以留在此页重新发起授权。"
+                    toast("未授权屏幕采集；FAAR 未读取屏幕。")
+                }
+                if (screenCaptureStarted && !isFinishing && !isDestroyed && page == "screen") {
+                    render()
+                    startScreenPreviewPolling()
+                } else if (page == "screen" && !isFinishing && !isDestroyed) {
+                    startScreenPreviewPolling()
+                }
+            }
+            feedbackShareRequestCode -> {
+                feedbackSharePending = false
+                page = feedbackReturnPage
+                if (!isFinishing && !isDestroyed) render()
+            }
+        }
+    }
+
+    override fun onPause() {
+        screenHandler.removeCallbacks(screenPreviewTicker)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        screenHandler.removeCallbacks(screenPreviewTicker)
+        screenPreviewBitmap?.let { bitmap -> runCatching { bitmap.recycle() } }
+        screenPreviewBitmap = null
+        super.onDestroy()
     }
 
     override fun onResume() {
@@ -118,6 +197,11 @@ override fun onSaveInstanceState(outState: Bundle) {
         if (legalAccepted()) {
             safeApplyAppearance()
             safeApplyImmersiveMode()
+        }
+        if (feedbackSharePending) {
+            feedbackSharePending = false
+            page = feedbackReturnPage
+            try { render() } catch (_: Throwable) { }
         }
         val hierarchyNeedsRestore = !::content.isInitialized || !::shell.isInitialized ||
             !runCatching { shell.isAttachedToWindow && content.childCount > 0 }.getOrDefault(false)
@@ -133,6 +217,7 @@ override fun onSaveInstanceState(outState: Bundle) {
         if (runtimeEnabled && ::content.isInitialized && legalAccepted()) {
             startRuntimeServicesIfNeeded()
         }
+        if (page == "screen") startScreenPreviewPolling()
     }
 
     private fun startRuntimeServicesIfNeeded() {
@@ -269,6 +354,13 @@ override fun onSaveInstanceState(outState: Bundle) {
             )
             insets
         }
+        if (page != "screen") {
+            screenHandler.removeCallbacks(screenPreviewTicker)
+            screenPreviewImage = null
+            screenStatusText = null
+            screenOcrButton = null
+            screenOcrResult = null
+        }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -278,7 +370,7 @@ override fun onSaveInstanceState(outState: Bundle) {
         brand.addView(label("FAAR", 23f, white, true))
         brand.addView(label("ANDROID DEVICE RUNTIME", 9f, muted, true))
         header.addView(brand, LinearLayout.LayoutParams(0, -2, 1f))
-        header.addView(label(when (page) { "native" -> "NATIVE"; "ai" -> "AI CONNECTION"; "chat" -> "AI CHAT"; "settings" -> "PREFERENCES"; "permissions" -> "PERMISSIONS"; "ai_permissions" -> "AI PERMISSIONS"; else -> "DEVICE READY" }, 9f, accent, true))
+        header.addView(label(when (page) { "native" -> "NATIVE"; "screen" -> "SCREEN SESSION"; "ai" -> "AI CONNECTION"; "chat" -> "AI CHAT"; "settings" -> "PREFERENCES"; "permissions" -> "PERMISSIONS"; "ai_permissions" -> "AI PERMISSIONS"; else -> "DEVICE READY" }, 9f, accent, true))
         shell.addView(header)
 
         val scroll = ScrollView(this).apply { clipToPadding = false; isFillViewport = true }
@@ -309,7 +401,8 @@ override fun onSaveInstanceState(outState: Bundle) {
         )
         var selectedNavGlyph: View? = null
         tabs.forEach { (key, glyph, title) ->
-            val selected = page == key || (key == "settings" && page in setOf("permissions", "ai_permissions"))
+            val selected = page == key || (key == "native" && page == "screen") ||
+                (key == "settings" && page in setOf("permissions", "ai_permissions"))
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
@@ -343,6 +436,7 @@ override fun onSaveInstanceState(outState: Bundle) {
 
         when (page) {
             "native" -> nativePanel()
+            "screen" -> screenPanel()
             "ai" -> aiPanel()
             "chat" -> chatPanel()
             "settings" -> settingsPanel()
@@ -465,13 +559,250 @@ override fun onSaveInstanceState(outState: Bundle) {
         content.addView(masterCard, itemParams().apply { bottomMargin = dp(12) })
         runtimeStatusPanel(enabled)
         if (!enabled) hint("总开关关闭时，FAAR 不会执行 Agent 自动化或语音操作。Android 系统权限不会因此被自动撤销。")
-        card(
-            "AI 聊天",
-            if (hasAi()) "打开普通 AI 聊天，与当前已配置模型继续对话。"
-            else "尚未配置模型服务；进入 AI 接入页面完成配置后即可聊天。"
-        ) {
-            if (hasAi()) startActivity(Intent(this, AiChatActivity::class.java))
-            else { page = "ai"; render() }
+        aiChatLobbyPanel()
+    }
+
+    private fun aiChatLobbyPanel() {
+        section("AI 聊天", "在大厅直接输入消息；完整聊天保留历史、附件与工具审批。")
+        val hasModel = hasAi()
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(13), dp(14), dp(13))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 18, accent)
+            clipChildren = true
+            clipToPadding = true
+        }
+        panel.addView(label(if (hasModel) "模型服务已配置" else "尚未配置模型",
+            12f, if (hasModel) green else accent, true))
+        panel.addView(label(
+            if (hasModel) "当前模型：${configuredModelSummary()}"
+            else "先在“接入”中配置服务商、模型 ID 和 API Key。",
+            11f, muted
+        ))
+        val draft = EditText(this).apply {
+            hint = "输入消息…"
+            textSize = 14f
+            minLines = 2
+            maxLines = 4
+            setTextColor(white)
+            setHintTextColor(muted)
+            setPadding(dp(11), dp(9), dp(11), dp(9))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 12, accent)
+        }
+        panel.addView(draft, itemParams().apply { topMargin = dp(9) })
+        val actions = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val sendDraft = Button(this)
+        sendDraft.text = "发送"
+        sendDraft.isAllCaps = false
+        sendDraft.minHeight = dp(46)
+        sendDraft.setTextColor(FaarAppearance.contentColorFor(accent))
+        sendDraft.background = rounded(accent, 12)
+        sendDraft.setOnClickListener {
+            val message = draft.text.toString().trim()
+            if (message.isBlank()) {
+                toast("先输入一条消息。")
+            } else {
+                val autoSend = hasAi()
+                try {
+                    startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java)
+                        .putExtra("draft_prompt", message)
+                        .putExtra("auto_send", autoSend))
+                } catch (error: Exception) {
+                    toast("无法打开聊天页面：${error.message ?: error.javaClass.simpleName}")
+                }
+            }
+        }
+        FaarAppearance.applyInteractiveFeedback(sendDraft, 12, accent)
+        actions.addView(sendDraft, LinearLayout.LayoutParams(0, dp(46), 1f))
+        val openChat = Button(this).apply {
+            text = if (hasModel) "完整聊天" else "配置模型"
+            isAllCaps = false
+            minHeight = dp(46)
+            setTextColor(FaarAppearance.contentColorFor(surface))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, surface, 12, accent)
+            setOnClickListener {
+                if (!hasAi()) {
+                    page = "ai"
+                    render()
+                } else {
+                    startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java)
+                        .putExtra("draft_prompt", draft.text.toString().trim()))
+                }
+            }
+            FaarAppearance.applyInteractiveFeedback(this, 12, accent)
+        }
+        actions.addView(openChat, LinearLayout.LayoutParams(0, dp(46), 1f).apply { leftMargin = dp(7) })
+        panel.addView(actions, itemParams().apply { topMargin = dp(8) })
+        panel.addView(label(
+            "只有点击“发送”才会把这条消息交给当前模型；屏幕、设备状态和文件不会自动附加。",
+            10f, muted
+        ).apply { setPadding(0, dp(7), 0, 0) })
+        content.addView(panel, itemParams())
+    }
+
+    private fun screenPanel() {
+        section("屏幕识别", "通过 Android 单次授权读取当前屏幕；画面与文字仅在本机处理。")
+        val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
+            .getBoolean("runtime_master_enabled", false)
+        val status = label("", 12f, muted)
+        screenStatusText = status
+        content.addView(status, itemParams())
+        content.addView(label("实时画面预览", 18f, white, true), itemParams())
+        val preview = ImageView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            maxHeight = dp(360)
+            screenPreviewBitmap?.let { setImageBitmap(it) }
+        }
+        screenPreviewImage = preview
+        content.addView(preview, LinearLayout.LayoutParams(-1, dp(260)).apply {
+            topMargin = dp(5)
+        })
+        button("授权并启动屏幕采集", accent, runtimeEnabled && !ProjectionService.isRunning) {
+            requestControlCenterScreenCapture()
+        }
+        button("停止屏幕采集", surface, ProjectionService.isRunning) {
+            stopService(Intent(this, ProjectionService::class.java))
+            screenPreviewBitmap?.let { runCatching { it.recycle() } }
+            screenPreviewBitmap = null
+            screenPreviewTimestampMs = 0L
+            render()
+        }
+        val recognize = Button(this).apply {
+            text = "本机识别屏幕文字"
+            isAllCaps = false
+            isEnabled = runtimeEnabled && ProjectionService.isRunning && ProjectionService.hasFreshFrame()
+            minHeight = dp(48)
+            setTextColor(FaarAppearance.contentColorFor(accent))
+            background = FaarAppearance.artSurface(this@FaarControlCenterActivity, accent, 14, accent)
+            setOnClickListener { runScreenOcr() }
+            FaarAppearance.applyInteractiveFeedback(this, 14, accent)
+        }
+        screenOcrButton = recognize
+        content.addView(recognize, itemParams())
+        val result = label("尚未执行识别。", 12f, muted)
+        screenOcrResult = result
+        content.addView(result, itemParams())
+        hint("使用条件：先开启大厅运行总开关；点击授权按钮并在 Android 系统弹窗中允许屏幕共享；等待实时预览出现后，识别按钮才可用。每次新建采集会话都需重新授权。无障碍服务不是文字识别的前置条件；若无障碍未连接，密码框和可编辑区域的敏感内容排除能力会受限。")
+        updateScreenSessionPreview()
+        startScreenPreviewPolling()
+    }
+
+    private fun requestControlCenterScreenCapture() {
+        if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
+            toast("请先回到大厅开启 FAAR 运行总开关。")
+            updateScreenSessionPreview()
+            return
+        }
+        if (ProjectionService.isRunning) {
+            updateScreenSessionPreview()
+            return
+        }
+        try {
+            val manager = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
+            val request = if (Build.VERSION.SDK_INT >= 34) {
+                manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+            } else {
+                manager.createScreenCaptureIntent()
+            }
+            startActivityForResult(request, screenCaptureRequestCode)
+        } catch (error: Exception) {
+            val detail = error.message ?: error.javaClass.simpleName
+            screenStatusText?.text = "无法打开 Android 屏幕授权：$detail"
+            toast("无法发起屏幕授权：$detail")
+        }
+    }
+
+    private fun runScreenOcr() {
+        if (!ProjectionService.isRunning || !ProjectionService.hasFreshFrame()) {
+            updateScreenSessionPreview()
+            toast("实时画面尚未就绪；请等待预览出现后再识别。")
+            return
+        }
+        val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this))
+            .setTitle("识别当前屏幕文字")
+            .setMessage("FAAR 将仅在本机处理最近一帧授权画面。识别出的文字会显示在本页面，不会发送截图。屏幕文字可能包含私人信息。是否仅本次允许？")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("仅本次允许") { _, _ ->
+                screenOcrResult?.text = "正在本机识别屏幕文字…"
+                screenOcrButton?.isEnabled = false
+                Thread({
+                    val result = runCatching { ScreenTextRecognition.recognizeLatest() }
+                        .getOrElse { error ->
+                            org.json.JSONObject().put("available", false)
+                                .put("reason", "SCREEN_OCR_FAILED")
+                                .put("detail", error.message ?: error.javaClass.simpleName)
+                        }
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            val available = result.optBoolean("available")
+                            screenOcrResult?.text = if (available) {
+                                "屏幕文字识别成功（本机处理）\n" + result.optString("text", "")
+                            } else {
+                                "屏幕识别失败：${result.optString("reason", "SCREEN_OCR_FAILED")}\n" +
+                                    result.optString("detail", "请查看屏幕采集状态后重试。")
+                            }
+                            screenOcrButton?.isEnabled = ProjectionService.hasFreshFrame()
+                        }
+                    }
+                }, "FAAR-Control-Center-Screen-OCR").start()
+            }
+            .create()
+        FaarAppearance.showReadableDialog(dialog)
+        dialog.window?.setLayout(FaarAppearance.dialogWidthPx(this, 0.92f), -2)
+    }
+
+    private fun updateScreenSessionPreview() {
+        val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
+        val runtimeEnabled = prefs.getBoolean("runtime_master_enabled", false)
+        val snapshot = ProjectionService.latestFrameSnapshot()
+        if (snapshot != null && snapshot.timestampMs != screenPreviewTimestampMs) {
+            val decoded = BitmapFactory.decodeByteArray(snapshot.jpeg, 0, snapshot.jpeg.size)
+            if (decoded != null) {
+                val previous = screenPreviewBitmap
+                screenPreviewBitmap = decoded
+                screenPreviewTimestampMs = snapshot.timestampMs
+                screenPreviewImage?.setImageBitmap(decoded)
+                if (previous != null && previous !== decoded) runCatching { previous.recycle() }
+            }
+        }
+        if (!ProjectionService.isRunning && snapshot == null && screenPreviewBitmap != null) {
+            screenPreviewImage?.setImageDrawable(null)
+            screenPreviewBitmap?.let { runCatching { it.recycle() } }
+            screenPreviewBitmap = null
+            screenPreviewTimestampMs = 0L
+        }
+        val savedError = prefs.getString("projection_last_error", null)
+        val savedStop = prefs.getString("projection_last_stop_reason", null)
+        val detail = ProjectionService.lastStartupError
+            ?: ProjectionService.frameSnapshotError
+            ?: ProjectionService.videoStreamError
+            ?: ProjectionService.lastStopReason
+            ?: savedError
+            ?: savedStop
+        screenStatusText?.text = when {
+            !runtimeEnabled -> "运行总开关已关闭。请先回到大厅开启总开关，再发起屏幕授权。"
+            ProjectionService.isRunning && ProjectionService.hasFreshFrame() && ProjectionService.videoStreamAvailable ->
+                "屏幕采集与实时画面已就绪；本机文字识别可用，H.264 视频流也已启动。"
+            ProjectionService.isRunning && ProjectionService.hasFreshFrame() ->
+                "屏幕采集与本机文字识别已就绪；设备的视频编码能力受限，当前使用 JPEG 识别模式。原因：${ProjectionService.videoStreamError?.take(140).orEmpty()}"
+            ProjectionService.isRunning ->
+                "屏幕采集服务已启动，正在等待首帧。 ${detail?.take(180).orEmpty()}"
+            !detail.isNullOrBlank() ->
+                "屏幕采集未能启动或已结束：$detail"
+            else -> "尚未启动。请点击“授权并启动屏幕采集”，并在 Android 系统弹窗中明确允许。"
+        }
+        screenOcrButton?.isEnabled = runtimeEnabled && ProjectionService.isRunning && ProjectionService.hasFreshFrame()
+    }
+
+    private fun startScreenPreviewPolling() {
+        screenHandler.removeCallbacks(screenPreviewTicker)
+        if (page == "screen" && !isFinishing && !isDestroyed) {
+            screenHandler.post(screenPreviewTicker)
         }
     }
 
@@ -480,10 +811,7 @@ override fun onSaveInstanceState(outState: Bundle) {
             .getBoolean("runtime_master_enabled", false)
 
         if (!runtimeEnabled) {
-            subsection("原生数据状态")
-            hint("运行总开关当前关闭。设备状态读取、原生能力服务和自动化执行均已暂停；此状态不会撤销 Android 系统已授予的权限。")
-            subsection("可配置项状态")
-            hint("各项系统授权与配置仍由 Android 和本机设置分别管理。开启运行总开关后，应用才会按现有授权使用对应能力。")
+            hint("运行总开关关闭，设备数据读取已暂停。FAAR 不会主动读取电量、温度、内存、存储、网络或屏幕状态。Android 已授予的系统权限仍保留；开启总开关后才会恢复设备数据读取。")
             return
         }
 
@@ -1290,7 +1618,18 @@ override fun onSaveInstanceState(outState: Bundle) {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                     .putExtra(Intent.EXTRA_SUBJECT, "FAAR 反馈")
                     .putExtra(Intent.EXTRA_TEXT, text)
-                startActivity(Intent.createChooser(send, "选择分享方式"))
+                feedbackReturnPage = page
+                feedbackSharePending = true
+                try {
+                    startActivityForResult(
+                        Intent.createChooser(send, "选择分享方式"),
+                        feedbackShareRequestCode
+                    )
+                } catch (error: Exception) {
+                    feedbackSharePending = false
+                    toast("无法打开分享方式：${error.message ?: error.javaClass.simpleName}")
+                    render()
+                }
             }.create()
         showResponsiveDialog(dialog)
     }
@@ -1635,11 +1974,11 @@ private fun configuredModelLabel(): String? {
     }
 
 private fun openScreenCaptureSetup() {
-        if (!getSharedPreferences("faar_settings", MODE_PRIVATE).getBoolean("runtime_master_enabled", false)) {
-            toast("请先在大厅开启 FAAR 总开关")
-        } else {
-            startActivity(Intent(this, MainActivity::class.java).putExtra("open_screen_capture", true))
-        }
+        // Keep the user in the Control Center. The screen-session page explains
+        // prerequisites and reports service/codec failures instead of launching
+        // a second Activity that can appear to close immediately on OEM devices.
+        page = "screen"
+        render()
     }
 
 }
