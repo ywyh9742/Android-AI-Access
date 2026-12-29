@@ -518,3 +518,9 @@
 - 版本修复、开发和实测证据：`fixes/README.md`。
 - 归档规则与导航：`index/archives/`、`index/standards/`。
 - 历史恢复脚本资料：`insurance/archive-recovery/`，仅作追溯，不作为常规恢复入口。
+
+
+### 历史说明文件（已标记为旧版）
+
+- `index/history/docs/CONFIGURATION-INDEX-2026-12-26-legacy.md` — 2026-12-26 旧版配置入口索引；保留当时的配置路径和结构记录，不作为当前配置入口。
+- `index/history/docs/REPOSITORY-ORGANIZATION-2026-12-26-legacy.md` — 2026-12-26 旧版仓库组织规则快照；仅用于历史追溯，现行归档位置以本文件及 `index/archives/` 现行指南为准。
