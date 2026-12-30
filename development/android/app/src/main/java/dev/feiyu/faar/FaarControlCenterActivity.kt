@@ -204,13 +204,10 @@ override fun onSaveInstanceState(outState: Bundle) {
             page = feedbackReturnPage
             try { render() } catch (_: Throwable) { }
         }
-        val hierarchyNeedsRestore = !::content.isInitialized || !::shell.isInitialized ||
-            !runCatching { shell.isAttachedToWindow && content.childCount > 0 }.getOrDefault(false)
-        val appearanceChanged = ::content.isInitialized &&
-            runCatching { renderedAppearanceKey != appearanceKey() }.getOrDefault(false)
-        if (hierarchyNeedsRestore || appearanceChanged) {
-            try { render() } catch (_: Throwable) { /* Keep the readable fallback and retry on the next resume. */ }
-        }
+        // External Settings / permission panels can return with a detached or stale
+        // view hierarchy on some OEM builds. Recreate the current page on every resume;
+        // render() preserves the active page and its scroll position.
+        try { render() } catch (_: Throwable) { /* Keep the readable fallback and retry on the next resume. */ }
         // Adapter discovery may touch Android services and must never block the
         // Activity's main thread. Share the same guard as the manual refresh.
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
@@ -867,11 +864,6 @@ override fun onSaveInstanceState(outState: Bundle) {
         subsection("原生数据状态")
         if (!runtimeEnabled) {
             hint("运行总开关尚未开启，设备数据读取与原生能力暂停；Android 已授予的系统权限仍会保留。")
-            subsection("可配置项状态")
-            val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
-            nativeConfigurationStatus(prefs, null)
-            subsection("AI 权限状态")
-            nativeAiPermissionStatus(prefs)
             return
         }
 
@@ -1258,31 +1250,36 @@ override fun onSaveInstanceState(outState: Bundle) {
         immersiveLabels.addView(label("沉浸式全屏", 13f, white, true))
         immersiveLabels.addView(label("隐藏状态栏与导航栏；从屏幕边缘滑动可临时呼出", 10f, muted))
         immersiveRow.addView(immersiveLabels, LinearLayout.LayoutParams(0, -2, 1f))
-        val immersiveSwitch = Switch(this).apply {
-            minimumWidth = dp(104)
-            minimumHeight = dp(56)
+        val immersiveButton = TextView(this).apply {
+            minimumWidth = dp(92)
+            minimumHeight = dp(42)
+            gravity = Gravity.CENTER
+            textSize = 12f
+            typeface = FaarAppearance.typefaceFor(this@FaarControlCenterActivity, true)
             contentDescription = "沉浸式全屏开关"
             isClickable = true
             isFocusable = true
-            textOn = "开"
-            textOff = "关"
-            showText = true
-            switchMinWidth = dp(70)
-            thumbTextPadding = dp(5)
-            textSize = 11f
-            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
-            styleSwitchControl(this)
-            isChecked = immersive
-            setOnCheckedChangeListener { _, checked ->
-                prefs.edit().putBoolean("immersive_console", checked).apply()
+            setPadding(dp(13), dp(9), dp(13), dp(9))
+            fun updateState(enabled: Boolean) {
+                text = if (enabled) "● 已开启" else "○ 已关闭"
+                setTextColor(if (enabled) FaarAppearance.contentColorFor(accent) else white)
+                background = FaarAppearance.artSurface(
+                    this@FaarControlCenterActivity, if (enabled) accent else surfaceAlt, 22, accent
+                )
+            }
+            updateState(immersive)
+            setOnClickListener {
+                val enabled = !prefs.getBoolean("immersive_console", true)
+                prefs.edit().putBoolean("immersive_console", enabled).commit()
+                updateState(enabled)
                 applyImmersiveMode()
-                toast(if (checked) "已开启沉浸式全屏" else "已关闭沉浸式全屏")
+                toast(if (enabled) "已开启沉浸式全屏" else "已关闭沉浸式全屏")
             }
         }
-        immersiveRow.addView(immersiveSwitch, LinearLayout.LayoutParams(dp(116), dp(60)))
+        immersiveRow.addView(immersiveButton, LinearLayout.LayoutParams(dp(100), dp(48)))
         immersiveRow.isClickable = true
         immersiveRow.isFocusable = true
-        immersiveRow.setOnClickListener { immersiveSwitch.isChecked = !immersiveSwitch.isChecked }
+        immersiveRow.setOnClickListener { immersiveButton.performClick() }
         content.addView(immersiveRow, itemParams())
         subsection("明暗模式")
         appearanceOption("跟随系统", "system")
@@ -1307,8 +1304,8 @@ override fun onSaveInstanceState(outState: Bundle) {
                 toast("无法打开反馈窗口：${it.message ?: it.javaClass.simpleName}")
             }
         }
-        card("应用信息", "查看应用版本、包名、系统版本与应用设置") {
-            page = "about"; render()
+        card("应用信息", "直接打开 Android 系统应用信息页，管理权限、通知与存储。") {
+            openAppSettings()
         }
         card("设备诊断", "查看运行日志、操作记录、权限、服务状态与设备状态；支持筛选、复制和完整报告导出。") {
             DeviceDiagnostics.record(this, "INFO", "设置", "打开设备诊断中心")
