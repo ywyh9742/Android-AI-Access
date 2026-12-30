@@ -76,7 +76,7 @@ group = {
   "build_run_id": run_id, "build_run_url": run_url, "version_name_from_apk": V,
   "version_code_from_apk": VC, "android_tree_sha": tree_sha, "android_file_count": len(files)},
  "test_status": status,
- "notes": f"Run {run_id}: bridge {bridge}; JVM tests/failures/errors/skipped={counts}; Lint and Debug APK build passed. Instrumentation APK compiled but not run; emulator matrix not run; Redmi K80 / Android 16 pending.",
+ "notes": f"与 0.0.21 为同一功能版本；仅 versionName/versionCode 从 0.0.21/16 调整为 0.1.0/17。Run {run_id}: bridge {bridge}; JVM tests/failures/errors/skipped={counts}; Lint and Debug APK build passed. Instrumentation APK compiled but not run; emulator matrix not run; Redmi K80 / Android 16 pending.",
  "repository_archive_status": "verified-in-repository-git-tree", "repository_apk_path": APK_REL,
  "sha256": digest, "sha256_sidecar": SHA_REL, "source_snapshot_path": str(SNAP) + "/",
  "files": [{"id":"app-0.1.0-canonical-apk","path":APK_REL,"filename":APK,"size_bytes":size,"sha256":digest},
@@ -99,10 +99,10 @@ manifest.setdefault("source_archives", []).append({
  "id":"app-version-0.1.0-source","app_version":V,"path":str(SNAP)+"/",
  "source_commit":commit,"android_tree_sha":tree_sha,"file_count":len(files),
  "path_count":len(files)+1,
- "notes":"与 0.1.0 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"})
+ "notes":"与 0.1.0 唯一归档 APK 对应的精确源码快照；0.1.0 与 0.0.21 属于同一功能版本，仅版本元数据不同；CI 构建通过，模拟器与实机待测。"})
 manifest["version_classification"] = [x for x in manifest.get("version_classification", []) if x.get("app_version") != V]
 manifest.setdefault("version_classification", []).append({
- "app_version":V,"track":"official","label":"内部正式验证版（非公开发行）｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
+ "app_version":V,"track":"official","label":"内部正式验证版（非公开发行；与 0.0.21 同一功能版本）｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
  "status":status+";canonical-apk-source-and-sha256-archived","version_code_from_source":VC,
  "test_record":"fixes/0.1.0_TEST_RECORD.md","development_record":"fixes/0.1.0_DEVELOPMENT_RECORD.md",
  "source_branch":branch,"apk_version_name":V,"apk_version_code":VC,"apk_binary_metadata_verified":True,
@@ -122,12 +122,12 @@ manifest["version_tracks"] = {
 manifest["versioning"] = manifest.get("versioning", {})
 manifest["versioning"].update({"internal_test":"0.0.x","internal_formal_validation":"0.x.0","external_public_release":"vX.Y.Z","external_release_only_when":"actually distributed to end users"})
 manifest["historical_formal_slots"] = ["0.2.0"]
-manifest["former_formal_track_status"] = "0.1.0 assigned; 0.2.0 remains an unassigned placeholder"
+manifest["former_formal_track_status"] = "0.1.0 assigned; 0.2.0 remains an unassigned placeholder; 0.0.21 and 0.1.0 are the same functional version under test and internal formal-validation labels"
 manifest["versioning"]["historical_formal_slots"] = ["0.2.0"]
-manifest["versioning"]["former_formal_track_status"] = "0.1.0 assigned; 0.2.0 remains an unassigned placeholder"
+manifest["versioning"]["former_formal_track_status"] = "0.1.0 assigned; 0.2.0 remains an unassigned placeholder; 0.0.21 and 0.1.0 are the same functional version under test and internal formal-validation labels"
 if isinstance(manifest["versioning"].get("sequence_change"), dict):
-    manifest["versioning"]["sequence_change"]["display_order"] = "Historical APKs 0.2.1–0.2.10 retain original identities; test sequence 0.0.x; internal formal validation begins at 0.1.0; 0.2.0 remains an unassigned placeholder."
-    manifest["versioning"]["sequence_change"]["note"] = "0.1.0 is assigned to the first internal formal-validation build. 0.2.0 remains an unassigned placeholder."
+    manifest["versioning"]["sequence_change"]["display_order"] = "Historical APKs 0.2.1–0.2.10 retain original identities; 0.0.21 and 0.1.0 are the same functional version under test and internal formal-validation labels; 0.2.0 remains an unassigned placeholder."
+    manifest["versioning"]["sequence_change"]["note"] = "0.1.0 is assigned to the first internal formal-validation identity of the same functional version as 0.0.21. 0.2.0 remains an unassigned placeholder."
 manifest["version_tracks"] = {
  "test": {"pattern":"0.0.x","purpose":"internal iteration, fixes and test builds"},
  "official": {"pattern":"0.x.0","purpose":"internal formal validation and functional freeze; not public distribution"},
