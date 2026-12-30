@@ -30,6 +30,7 @@ import java.nio.ByteBuffer
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 
 internal object ScreenFrameFallbackPolicy {
   const val FIRST_FRAME_TIMEOUT_MS = 3_000L
@@ -64,7 +65,8 @@ class ProjectionService:Service() {
    return ready
   }
  }
- private var projection:MediaProjection?=null; private var codec:MediaCodec?=null
+ private var projection:MediaProjection?=null
+ @Volatile private var codec:MediaCodec?=null
  private var display:VirtualDisplay?=null; private var server:ServerSocket?=null
  private var frameBridge:FrameSnapshotBridge?=null
  private var encoderSurface:Surface?=null
@@ -80,6 +82,8 @@ class ProjectionService:Service() {
  private val projectionStopRequested=AtomicBoolean(false)
  private val snapshotOnlyMode=AtomicBoolean(false)
  private val codecLock=Any()
+ private val pendingEncoderBitrate=AtomicInteger(0)
+ @Volatile private var frameWatchdogThread:Thread?=null
  private var decoderFailureSinceMs=0L
  private var encoderStartedAtMs=0L
  private var encoderRecoveryAttempts=0
@@ -97,11 +101,10 @@ class ProjectionService:Service() {
  private var targetBitrate=2500000; private var targetFps=20
  private var thermalManager:PowerManager?=null
  private val thermalListener=PowerManager.OnThermalStatusChangedListener { status ->
+  // PowerManager may dispatch this callback on the main thread. Never call MediaCodec
+  // or wait for codecLock here: the encoder drain path can be inside a vendor codec.
   val reduced=status>=PowerManager.THERMAL_STATUS_SEVERE
-  val bitrate=if(reduced) (targetBitrate*0.55f).toInt() else targetBitrate
-  synchronized(codecLock) {
-   if(running.get()) try { codec?.setParameters(Bundle().apply { putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE,bitrate) }) } catch(_:Exception) {}
-  }
+  pendingEncoderBitrate.set(if(reduced) (targetBitrate*0.55f).toInt() else targetBitrate)
  }
  override fun onCreate() {
   super.onCreate()
@@ -298,7 +301,11 @@ class ProjectionService:Service() {
    }
    return
   }
-  Thread({ drainEncoder() },"FAAR-H264-Encoder").start()
+  Thread({ drainEncoder() },"FAAR-H264-Encoder").apply {
+   isDaemon=true
+   start()
+  }
+  startFrameWatchdog()
  }
 
  private fun createConfiguredAvcEncoder(format:MediaFormat):MediaCodec {
@@ -332,8 +339,11 @@ class ProjectionService:Service() {
  }
 
  private fun startSnapshotOnlyCapture(reason:String) {
+  if(!snapshotOnlyMode.compareAndSet(false,true)) return
   val target=frameBridge?.captureSurface
    ?: throw IllegalStateException("JPEG 图像读取器不可用，无法启动本机识别降级")
+  // Switch the VirtualDisplay first. The JPEG reader must start receiving frames
+  // before any potentially slow vendor MediaCodec teardown is attempted.
   val activeDisplay=display
   if(activeDisplay!=null) {
    activeDisplay.setSurface(target)
@@ -342,19 +352,25 @@ class ProjectionService:Service() {
     "FAAR-JPEG",width,height,density,DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,target,null,null
    ) ?: throw IllegalStateException("Android 未能创建 JPEG 屏幕采集显示")
   }
-  // Guard before closing the listener: its accept thread may wake immediately.
-  snapshotOnlyMode.set(true)
   videoStreamAvailable=false
   encoderStartedAtMs=0L
   frameBridge?.resetDecoderForEncoderRestart()
+  var previousCodec:MediaCodec?=null
+  var previousSurface:Surface?=null
   synchronized(codecLock) {
-   val previousCodec=codec
+   previousCodec=codec
    codec=null
+   previousSurface=encoderSurface
+   encoderSurface=null
+  }
+  // Codec shutdown is deliberately isolated from the main thread and frame reader.
+  Thread({
    try { previousCodec?.stop() } catch(_:Exception) {}
    try { previousCodec?.release() } catch(_:Exception) {}
-   val previousSurface=encoderSurface
-   encoderSurface=null
    try { previousSurface?.release() } catch(_:Exception) {}
+  },"FAAR-Codec-Teardown").apply {
+   isDaemon=true
+   start()
   }
   try { server?.close() } catch(_:Exception) {}
   server=null
@@ -378,6 +394,30 @@ class ProjectionService:Service() {
   DeviceDiagnostics.record(this,"WARN","屏幕采集会话","已切换直接 JPEG 画面采集以保障本机识别：" + reason.take(180))
  }
 
+ private fun startFrameWatchdog() {
+  frameWatchdogThread?.interrupt()
+  val watcher=Thread({
+   while(running.get() && !snapshotOnlyMode.get() && !destroying.get()) {
+    val fresh=frameBridge?.hasFreshFrame==true
+    if(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(
+      encoderStartedAtMs,System.currentTimeMillis(),fresh,snapshotOnlyMode.get()
+    )) {
+     val reason=frameBridge?.lastError
+      ?: "独立帧看门狗检测到 H.264 路径未持续产生新鲜帧，切换直接 JPEG"
+     switchToSnapshotOnlyMode(reason)
+     break
+    }
+    try { Thread.sleep(400L) } catch(_:InterruptedException) {
+     Thread.currentThread().interrupt()
+     break
+    }
+   }
+  },"FAAR-Frame-Watchdog").apply {
+   isDaemon=true
+  }
+  frameWatchdogThread=watcher
+  watcher.start()
+ }
  private fun switchToSnapshotOnlyMode(reason:String) {
   if(snapshotOnlyMode.get() || !running.get()) return
   try {
@@ -456,93 +496,105 @@ class ProjectionService:Service() {
   val info=MediaCodec.BufferInfo()
   while(running.get() && !snapshotOnlyMode.get()) {
    val current=codec ?: break
+   if(!running.get() || snapshotOnlyMode.get() || codec!==current) break
    var snapshotFallbackReason:String?=null
-   val continueLoop=synchronized(codecLock) {
-    if(!running.get() || codec!==current) {
-     false
+   // Do not hold codecLock across dequeueOutputBuffer(). Some OEM codec
+   // implementations can stall in native code far beyond the requested timeout.
+   // The watchdog must remain able to redirect the VirtualDisplay to JPEG.
+   val index: Int?=try {
+    current.dequeueOutputBuffer(info,100_000)
+   } catch(error:Exception) {
+    if(running.get() && !snapshotOnlyMode.get() &&
+       recoverCodecFailure("输出读取失败",error)) {
+     MediaCodec.INFO_TRY_AGAIN_LATER
     } else {
-     val index: Int?=try { current.dequeueOutputBuffer(info,100_000) } catch(error:Exception) {
-      if(running.get() && recoverCodecFailure("输出读取失败",error)) {
-       MediaCodec.INFO_TRY_AGAIN_LATER
-      } else {
-       snapshotFallbackReason = "H.264 编码器输出读取失败：" + (error.message ?: error.javaClass.simpleName)
-       MediaCodec.INFO_TRY_AGAIN_LATER
+     snapshotFallbackReason="H.264 编码器输出读取失败：" + (error.message ?: error.javaClass.simpleName)
+     null
+    }
+   }
+   if(index==null) {
+    if(!snapshotFallbackReason.isNullOrBlank()) {
+     switchToSnapshotOnlyMode(snapshotFallbackReason!!)
+     break
+    }
+    continue
+   }
+   if(!running.get() || snapshotOnlyMode.get() || codec!==current) break
+   if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+    try {
+     frameBridge?.configure(current.outputFormat)
+     frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
+     frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
+    } catch(error:Exception) {
+     snapshotFallbackReason="H.264 输出格式读取失败：" + (error.message ?: error.javaClass.simpleName)
+    }
+   } else if(index>=0) {
+    var codecResetDuringBuffer=false
+    try {
+     val buffer=current.getOutputBuffer(index)
+     if(buffer!=null && info.size>0) {
+      buffer.position(info.offset)
+      buffer.limit(info.offset+info.size)
+      val bytes=ByteArray(info.size)
+      buffer.get(bytes)
+      frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
+      frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
+      frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
+      val bridge=frameBridge
+      if(bridge?.decoderReady==true) {
+       decoderFailureSinceMs=0L
+      } else if(!bridge?.lastError.isNullOrBlank()) {
+       if(decoderFailureSinceMs==0L) decoderFailureSinceMs=System.currentTimeMillis()
+       if(System.currentTimeMillis()-decoderFailureSinceMs>=5_000L) {
+        snapshotFallbackReason=bridge?.lastError
+       }
       }
+      val packet=ByteBuffer.allocate(16+bytes.size)
+       .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
+      if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {
+       codecConfigPackets=(codecConfigPackets+packet).takeLast(4)
+      }
+      val peer=videoPeer
+      if(peer!=null && !peer.packets.offer(packet)) {
+       if(videoPeer===peer) videoPeer=null
+       peer.close()
+      }
+      encoderTransientRetries=0
      }
-     if(index==null) {
-      false
-     } else {
-      if(index==MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-       try {
-        frameBridge?.configure(current.outputFormat)
-        frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
-        frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
-       } catch(error:Exception) {
-        if(running.get()) {
-         snapshotFallbackReason = "H.264 输出格式读取失败：" + (error.message ?: error.javaClass.simpleName)
-        }
-       }
-      } else if(index>=0) {
-       var codecResetDuringBuffer=false
-       try {
-        val buffer=current.getOutputBuffer(index)
-        if(buffer!=null && info.size>0) {
-         buffer.position(info.offset)
-         buffer.limit(info.offset+info.size)
-         val bytes=ByteArray(info.size)
-         buffer.get(bytes)
-         frameBridge?.offer(bytes,info.presentationTimeUs,info.flags)
-         frameSnapshotAvailable=frameBridge?.hasFreshFrame==true
-         frameSnapshotError=if(frameSnapshotAvailable) null else frameBridge?.lastError
-         val bridge=frameBridge
-         if(bridge?.decoderReady==true) {
-          decoderFailureSinceMs=0L
-         } else if(!bridge?.lastError.isNullOrBlank()) {
-          if(decoderFailureSinceMs==0L) decoderFailureSinceMs=System.currentTimeMillis()
-          if(System.currentTimeMillis()-decoderFailureSinceMs>=5_000L) {
-           snapshotFallbackReason=bridge?.lastError
-          }
-         }
-         val packet=ByteBuffer.allocate(16+bytes.size)
-          .putLong(info.presentationTimeUs).putInt(info.flags).putInt(bytes.size).put(bytes).array()
-         if((info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG)!=0) {
-          codecConfigPackets=(codecConfigPackets+packet).takeLast(4)
-         }
-         val peer=videoPeer
-         if(peer!=null && !peer.packets.offer(packet)) {
-          if(videoPeer===peer) videoPeer=null
-          peer.close()
-         }
-         encoderTransientRetries=0
-        }
-       } catch(error:Exception) {
-        val codecError=error as? MediaCodec.CodecException
-        codecResetDuringBuffer=running.get() && codecError?.isRecoverable==true &&
-         recoverCodecFailure("输出帧处理失败",error)
-        if(running.get() && !codecResetDuringBuffer) {
-         snapshotFallbackReason = "H.264 输出帧处理失败：" + (error.message ?: error.javaClass.simpleName)
-         codecResetDuringBuffer = true
-        }
-       } finally {
-        if(!codecResetDuringBuffer) {
-         try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
-          val codecError=error as? MediaCodec.CodecException
-          if(running.get() && !(codecError?.isRecoverable==true &&
-              recoverCodecFailure("输出缓冲区释放失败",error))) {
-           snapshotFallbackReason = "H.264 输出缓冲区释放失败：" + (error.message ?: error.javaClass.simpleName)
-          }
-         }
-        }
+    } catch(error:Exception) {
+     val codecError=error as? MediaCodec.CodecException
+     codecResetDuringBuffer=running.get() && !snapshotOnlyMode.get() &&
+      codecError?.isRecoverable==true && recoverCodecFailure("输出帧处理失败",error)
+     if(running.get() && !codecResetDuringBuffer && !snapshotOnlyMode.get()) {
+      snapshotFallbackReason="H.264 输出帧处理失败：" + (error.message ?: error.javaClass.simpleName)
+     }
+    } finally {
+     if(!codecResetDuringBuffer && !snapshotOnlyMode.get() && codec===current) {
+      try { current.releaseOutputBuffer(index,false) } catch(error:Exception) {
+       val codecError=error as? MediaCodec.CodecException
+       if(running.get() && !snapshotOnlyMode.get() &&
+          !(codecError?.isRecoverable==true && recoverCodecFailure("输出缓冲区释放失败",error))) {
+        snapshotFallbackReason="H.264 输出缓冲区释放失败：" + (error.message ?: error.javaClass.simpleName)
        }
       }
-      running.get()
      }
     }
    }
-   if(!continueLoop) break
+   if(!running.get() || snapshotOnlyMode.get()) break
+   val requestedBitrate=pendingEncoderBitrate.getAndSet(0)
+   if(requestedBitrate>0 && codec===current) {
+    try {
+     current.setParameters(Bundle().apply {
+      putInt(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE,requestedBitrate)
+     })
+    } catch(error:Exception) {
+     DeviceDiagnostics.record(this,"WARN","屏幕采集编码器","热状态码率调整失败：" +
+      (error.message ?: error.javaClass.simpleName).take(120))
+    }
+   }
    if(snapshotFallbackReason.isNullOrBlank() &&
       ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(
-       encoderStartedAtMs,System.currentTimeMillis(),frameSnapshotAvailable,snapshotOnlyMode.get()
+       encoderStartedAtMs,System.currentTimeMillis(),frameBridge?.hasFreshFrame==true,snapshotOnlyMode.get()
       )) {
     snapshotFallbackReason=frameBridge?.lastError
      ?: "H.264 编码/解码路径在 ${ScreenFrameFallbackPolicy.FIRST_FRAME_TIMEOUT_MS}ms 内未生成首帧"
@@ -559,7 +611,7 @@ class ProjectionService:Service() {
   * permits only one createVirtualDisplay() call for each consent session.
   */
  private fun recoverCodecFailure(stage:String,error:Exception):Boolean {
-  if(!running.get() || projectionStopRequested.get()) return false
+  if(!running.get() || projectionStopRequested.get() || snapshotOnlyMode.get()) return false
   val codecError=error as? MediaCodec.CodecException ?: return false
   if(codecError.isTransient) {
    if(encoderTransientRetries>=3) return false
@@ -634,6 +686,9 @@ class ProjectionService:Service() {
  override fun onDestroy() {
   destroying.set(true)
   projectionStopRequested.set(true)
+  frameWatchdogThread?.interrupt()
+  frameWatchdogThread=null
+  pendingEncoderBitrate.set(0)
   if(lastStopReason==null && (isRunning || projection!=null)) {
    recordStopReason("屏幕采集服务已结束","STOPPED","采集服务生命周期结束；若非用户主动停止，请结合系统日志排查。")
   }
