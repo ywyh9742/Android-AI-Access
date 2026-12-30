@@ -994,7 +994,7 @@
       "id": "app-version-0.0.20",
       "app_version": "0.0.20",
       "path": "release/source-code/test-version/0.0.20/",
-      "label": "内部测试版｜APK、SHA-256 与精确源码快照已归档；多机型模拟器矩阵待执行；实机待测",
+      "label": "内部测试版｜APK、SHA-256 与精确源码快照已归档；多机型模拟器矩阵未全部通过（failure）；实机待测",
       "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-integration-workspace",
       "classification": "test",
       "promotion_status": "not-promoted",
@@ -1009,7 +1009,7 @@
         "android_tree_sha": "3b1557cd3f0c4e98a908ecc8f2ecdf6cbcd051c6",
         "android_file_count": 120
       },
-      "test_status": "bridge-9-passed;jvm-182-passed;lint-passed;debug-apk-built;emulator-matrix-pending;physical-device-pending",
+      "test_status": "bridge-passed;jvm-passed;lint-passed;debug-apk-built;emulator-matrix-failure;physical-device-pending",
       "notes": "GitHub Actions Run 52680098560：桥接工具 9 项测试；JVM tests/failures/errors/skipped=182,0,0,0；Lint、Instrumentation APK 编译与 Debug APK 构建通过。Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 顺序模拟器矩阵：pending；详细诊断见该 Run 的 diagnostics artifacts。Redmi K80 / Android 16 实机复测待完成。",
       "repository_archive_status": "verified-in-integration-workspace",
       "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
@@ -1062,7 +1062,7 @@
           "archive_role": "canonical"
         },
         "emulator_matrix": {
-          "status": "pending-after-archive",
+          "status": "failure",
           "profiles": [
             "Pixel 2 / API 29",
             "Pixel 6 / API 34",
@@ -1614,8 +1614,8 @@
     {
       "app_version": "0.0.20",
       "track": "test",
-      "label": "内部测试版｜唯一 APK、SHA-256 与源码快照已归档；模拟器矩阵待执行；实机待测",
-      "status": "canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-pending;physical-device-pending",
+      "label": "内部测试版｜APK、SHA-256 与源码快照已归档；模拟器矩阵未全部通过（failure）；实机待测",
+      "status": "canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-failure;physical-device-pending",
       "version_code_from_source": 15,
       "test_record": "fixes/0.0.20_TEST_RECORD.md",
       "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
@@ -1732,7 +1732,7 @@
       "apk_size_bytes": 67806972,
       "android_tree_sha": "3b1557cd3f0c4e98a908ecc8f2ecdf6cbcd051c6",
       "android_file_count": 120,
-      "emulator_matrix_status": "pending",
+      "emulator_matrix_status": "failure",
       "physical_device_retest": "pending"
     }
   },
