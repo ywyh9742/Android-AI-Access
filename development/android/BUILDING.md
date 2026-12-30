@@ -22,9 +22,9 @@ Expected APK:
 
 ## Active CI
 
-The active internal test workflow is [Android AI Access 0.0.19 validation](../../.github/workflows/android-0.0.19-validation.yml) on the existing `integration/repository-cleanup-2026-12-26` work branch. It runs once per matching source/workflow push or manual dispatch. A concurrency group prevents overlapping 0.0.19 runs; emulator jobs run sequentially. The workflow runs bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK assembly, then performs Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 diagnostics. The canonical APK, SHA-256 sidecar and exact Android source snapshot are archived after a successful build even if emulator diagnostics fail; emulator status is recorded separately from build status.
+The active internal test workflow is [Android AI Access 0.0.20 validation](../../.github/workflows/android-0.0.20-validation.yml) on the existing `integration/repository-cleanup-2026-12-26` work branch. It is manual-dispatch only; do not trigger it until the full code review and local source checks are complete. Run one validation at a time. The workflow runs bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK assembly, then performs Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 diagnostics sequentially. The canonical APK, SHA-256 sidecar and exact Android source snapshot are archived after a successful build; emulator status is recorded separately from build status.
 
-The 0.0.18 validation workflow is retained for manual historical reruns only; it no longer triggers on current Android source changes.
+The 0.0.19 validation workflow is retained for manual historical reruns only and no longer triggers on current Android source changes.
 
 ## What CI does not prove
 
