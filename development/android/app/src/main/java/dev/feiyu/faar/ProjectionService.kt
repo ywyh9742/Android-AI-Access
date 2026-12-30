@@ -180,6 +180,7 @@ class ProjectionService:Service() {
     }
    },Handler(Looper.getMainLooper()))
    startEncoder()
+   if(running.get()) startFrameWatchdog()
    if(projectionStopRequested.get() || !running.get() || !isRunning) {
     throw IllegalStateException("Android 在视频启动期间结束了屏幕共享会话")
    }
@@ -311,7 +312,6 @@ class ProjectionService:Service() {
    isDaemon=true
    start()
   }
-  startFrameWatchdog()
  }
 
  private fun createConfiguredAvcEncoder(format:MediaFormat):MediaCodec {
