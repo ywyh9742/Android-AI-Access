@@ -1,7 +1,16 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-30 (0.0.22 CI passed; emulator and physical-device validation pending)  
-Branch: existing integration work area
+Last reviewed: 2026-12-30 (0.0.23 source updated; CI pending)  
+Branch: integration/repository-cleanup-2026-12-26
+
+## 0.0.23 status (CI pending)
+
+- Version: 0.0.23 / versionCode 19; based on 0.0.22. Previous APKs and source snapshots remain immutable.
+- The AI connection center now presents one unified management panel for all providers and their configured/usable models.
+- The panel displays provider readiness and model lists, and exposes the current default chat model selector in the same place.
+- Provider-specific endpoint, encrypted API key, model discovery, add/remove model and provider cleanup continue using the existing implementation.
+- Added a Robolectric UI regression test for the unified AI connection panel.
+- GitHub Actions validation and canonical APK/source archive are pending. Emulator and Redmi K80 / Android 16 validation have not been run.
 
 ## 0.0.22 status (CI passed; device validation pending)
 
@@ -11,19 +20,6 @@ Branch: existing integration work area
 - Bridge tests: 9 passed. Android JVM tests: 202 passed, 0 failures/errors/skips. Lint passed. Instrumentation APK compiled and Debug APK built.
 - APK, SHA-256 and exact 124-file source snapshot are archived. CI Run 52757839764: https://github.com/ywyh9742/Android-AI-Access/actions/runs/52757839764.
 - Instrumentation runner and API 29/34/36 emulator matrix were not run. Redmi K80 / Android 16 physical-device validation and live search-service end-to-end verification remain pending.
-
-Last reviewed: 2026-12-23 (MediaProjection default-display flow and centralized AI provider catalog)  
-Branch: unified repository integration line (default-branch transition pending)
-
-This file separates working code from partial integrations and product proposals. A capability is only **implemented** when there is a concrete runtime path, permission handling, failure behavior and a relevant test. A descriptor, roadmap item or UI label alone is not implementation evidence.
-
-## Verification update (2026-12-23)
-
-- API 34+ screen-capture requests now use MediaProjectionConfig.createConfigForDefaultDisplay(); older Android versions retain the legacy intent. Both in-app entry points share the same master-switch and authorization path.
-- The 2026-12-23 review of APK-Test-Warning Run #27 found a false positive: the first system Start button led to Android's second single-app selector; dumpsys media_projection was null and ActivityManager had no ProjectionService. The old test's broad grep matched the word "projection" in "Media Projection: null". See [the full fault timeline and repair record](../fixes/MEDIA_PROJECTION_AND_PROVIDER_CATALOG_2026-12-23.md).
-- AI provider IDs, labels, endpoints and protocol notes now come from AiProviderCatalog. Home, control-center and chat status use that shared registry; the Baidu Qianfan provider is no longer omitted from readiness status.
-- Added AiProviderCatalogTest and tightened the public emulator script to require a non-null session owned by dev.feiyu.faar plus a running ProjectionService. The test script change is in the separate APK-Test-Warning repository.
-- Buildkite compilation/unit tests/Lint/APK output and the corrected API 35 emulator session test are pending; Redmi K80 / Android 16 physical-device validation is also pending. No pass is claimed until those runs produce evidence.
 
 ## Implemented in the Android app
 
