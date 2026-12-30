@@ -993,7 +993,7 @@
     {
       "id": "app-version-0.0.20",
       "app_version": "0.0.20",
-      "path": "release/source-code/test-version/0.0.20/",
+      "path": null,
       "label": "内部测试版｜开发中；屏幕采集独立看门狗与 JPEG 降级修复待验证",
       "archive_status": "development-in-progress;apk-and-source-not-yet-archived",
       "classification": "test",
