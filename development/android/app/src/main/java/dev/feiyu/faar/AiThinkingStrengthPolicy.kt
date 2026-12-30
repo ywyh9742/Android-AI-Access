@@ -11,7 +11,7 @@ object AiThinkingStrengthPolicy {
         return when (choice.providerId) {
             "openai" -> model.matches(Regex("^(o[134]|gpt-[56])([-.]|$).*"))
             "deepseek" -> model.contains("reasoner") || model.contains("flash") || model.contains("v4")
-            "qwen" -> model.contains("qwen3") || model.contains("qwen4")
+            "qwen" -> model.contains("qwen4") || model.contains("qwen3.8")
             "anthropic" -> model.contains("claude-3-7") ||
                 Regex("claude-(opus|sonnet|haiku)-4").containsMatchIn(model) ||
                 Regex("claude-(opus|sonnet|haiku|fable|mythos)-5").containsMatchIn(model) ||
@@ -72,8 +72,15 @@ object AiThinkingStrengthPolicy {
                 })
             }
             "qwen" -> {
-                body.put("enable_thinking", true)
-                body.put("thinking_budget", budget)
+                // The current chat transport is non-streaming. Use reasoning_effort
+                // for Qwen4/Qwen3.8; older Qwen thinking_budget controls require
+                // streaming on supported deployments and are intentionally hidden.
+                val effort = if (model.contains("qwen4")) {
+                    when (strength) { "standard" -> "low"; "enhanced" -> "high"; else -> "xhigh" }
+                } else {
+                    when (strength) { "standard" -> "low"; "enhanced" -> "medium"; else -> "xhigh" }
+                }
+                body.put("reasoning_effort", effort)
             }
             "anthropic" -> {
                 val adaptive = model.contains("claude-opus-4-6") || model.contains("claude-sonnet-4-6") ||

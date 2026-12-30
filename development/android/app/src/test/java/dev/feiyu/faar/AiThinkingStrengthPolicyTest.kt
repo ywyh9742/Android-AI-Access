@@ -15,8 +15,20 @@ class AiThinkingStrengthPolicyTest {
     @Test fun qwenEnablesThinkingAndSetsBudget() {
         val body = JSONObject()
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("qwen", "qwen4-max"), "enhanced")
-        assertTrue(body.getBoolean("enable_thinking"))
-        assertEquals(4096, body.getInt("thinking_budget"))
+        assertEquals("high", body.getString("reasoning_effort"))
+        assertFalse(body.has("enable_thinking"))
+        assertFalse(body.has("thinking_budget"))
+    }
+
+    @Test fun qwenThreePointFiveDoesNotAdvertiseNonStreamingEffortControls() {
+        assertFalse(AiThinkingStrengthPolicy.supports(AiModelChoice("qwen", "qwen3.5-plus")))
+    }
+
+    @Test fun qwenThreePointEightMapsThreeLevelsToSupportedEfforts() {
+        val body = JSONObject()
+        AiThinkingStrengthPolicy.apply(body, AiModelChoice("qwen", "qwen3.8-max"), "enhanced")
+        assertEquals("medium", body.getString("reasoning_effort"))
+        assertFalse(body.has("thinking_budget"))
     }
 
     @Test fun geminiThreeUsesThinkingLevelInsteadOfBudget() {
