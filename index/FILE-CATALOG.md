@@ -620,3 +620,13 @@
 - `fixes/0.1.0_TEST_RECORD.md`：0.1.0 CI、模拟器与实机验收。
 - `release/source-code/formal-validation/0.1.0/`：不可变源码快照。
 - `insurance/Android-AI-Access-0.1.0-internal.apk`：唯一内部正式验证 APK。
+
+
+## Android-AI-Access 0.0.23
+
+- `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt` — 将 AI 接入中心改为单一总面板，统一展示服务商、模型列表、可用状态与默认模型选择；沿用现有服务商配置详情流程。
+- `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt` — 新增统一 AI 接入管理面板的 UI 回归测试。
+- `development/android/app/build.gradle.kts` — 版本号 0.0.23 / versionCode 19。
+- `.github/workflows/android-0.0.23-validation.yml` — 0.0.23 GitHub Actions 验证与仓库内 APK/源码归档流程。
+- `.github/scripts/archive-0.0.23.py` — 校验并归档 0.0.23 APK、SHA-256、精确源码快照、Manifest 与版本索引。
+- `fixes/0.0.23_DEVELOPMENT_RECORD.md`、`fixes/0.0.23_TEST_RECORD.md` — 本版开发范围与 CI/模拟器/实机状态。
