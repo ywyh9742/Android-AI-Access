@@ -91,6 +91,11 @@ mp = ROOT / "release/manifest.json"
 manifest = json.loads(mp.read_text(encoding="utf-8"))
 need(not any(x.get("app_version") == V for x in manifest.get("groups", [])), "Manifest already contains 0.0.21.")
 manifest["groups"].append(group)
+manifest.setdefault("source_archives", []).append({
+ "id":"app-version-0.0.21-source","app_version":V,"path":str(SNAP)+"/",
+ "source_commit":commit,"android_tree_sha":tree_sha,"file_count":len(files),
+ "path_count":len(files)+1,
+ "notes":"与 0.0.21 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"})
 manifest.setdefault("version_classification", []).append({
  "app_version":V,"track":"test","label":"内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
  "status":status+";canonical-apk-source-and-sha256-archived","version_code_from_source":VC,

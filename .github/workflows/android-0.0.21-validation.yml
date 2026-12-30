@@ -75,9 +75,9 @@ jobs:
           PY
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
-          printf '%s\\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
-          printf '%s\\n' "$BADGING" | grep -F "versionCode='16'"
-          printf '%s\\n' "$BADGING" | grep -F "versionName='0.0.21'"
+          printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='16'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='0.0.21'"
           TEST_COUNTS="$(python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
           files = list(pathlib.Path("development/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))

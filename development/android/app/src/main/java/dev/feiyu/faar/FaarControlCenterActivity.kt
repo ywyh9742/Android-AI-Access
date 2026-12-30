@@ -617,7 +617,7 @@ override fun onSaveInstanceState(outState: Bundle) {
             effortSelect.alpha = if (supported) 1f else 0.62f
             if (choice != null) {
                 val saved = chatPrefs.getString("effort_${choice.providerId}_${choice.modelId}", "standard")
-                effortSelect.setSelection(when (saved) { "enhanced" -> 1; "deep" -> 2; else -> 0 })
+                effortSelect.setSelection(AiThinkingStrengthPolicy.effortPosition(choice, saved ?: "standard"))
                 effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                     override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                     override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
