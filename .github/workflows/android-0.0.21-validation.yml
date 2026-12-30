@@ -1,4 +1,4 @@
-name: Android AI Access 0.1.0 validation
+name: Android AI Access 0.1.0 validation # internal formal validation; not a public release
 
 on:
   push:
