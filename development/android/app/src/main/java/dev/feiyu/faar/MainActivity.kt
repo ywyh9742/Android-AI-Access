@@ -623,31 +623,88 @@ class MainActivity:Activity() {
     if(currentModels.isEmpty()) "尚未导入模型目录" else "已配置 "+currentModels.size+" 个模型；添加或刷新时会一次性导入完整目录。",
     12f,muted
    ))
-   buttonIn(this,"添加提供商并导入全部模型",accent) {
-    importProviderCatalog(p,base.text.toString().trim(),key.text.toString())
-   }
-   buttonIn(this,"刷新完整模型目录",panel) {
+   buttonIn(this,"同步模型目录",accent) {
     importProviderCatalog(p,base.text.toString().trim(),key.text.toString())
    }
    if(currentModels.isNotEmpty()) {
-    buttonIn(this,"查看已导入模型（"+currentModels.size+"）",panel) {
+    buttonIn(this,"管理已添加模型（"+currentModels.size+"）",panel) {
      android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
-      .setTitle(p.name+" · 已导入模型")
-      .setItems(currentModels.toTypedArray(),null)
-      .setPositiveButton("关闭",null).create().also { FaarAppearance.showReadableDialog(it) }
+      .setTitle(p.name+" · 选择要删除的模型")
+      .setItems(currentModels.toTypedArray()) { _, index ->
+       val target = currentModels[index]
+       android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
+        .setTitle("删除模型配置？")
+        .setMessage("将从本机移除“"+target+"”及其思考强度偏好；API Key 和服务商地址会保留。")
+        .setNegativeButton("取消",null)
+        .setPositiveButton("删除") { _, _ ->
+         val remaining = currentModels.filterNot { it == target }
+         val current = prefs.getString(p.id+"_model","").orEmpty()
+         val next = if (current == target) remaining.firstOrNull().orEmpty() else current
+         val edit = prefs.edit()
+         if (remaining.isEmpty()) edit.remove(p.id+"_models").remove(p.id+"_model")
+         else edit.putString(p.id+"_models",AiModelSelectionStore.encode(remaining))
+             .putString(p.id+"_model",next)
+         if (!edit.commit()) {
+          statusTextOrToast("模型删除失败，配置未改变。")
+         } else {
+          val chatPrefs = getSharedPreferences("faar_ai_chat_preferences",Context.MODE_PRIVATE)
+          val chatEdit = chatPrefs.edit().remove("effort_"+p.id+"_"+target)
+          if (chatPrefs.getString("selected_provider_id",null) == p.id &&
+              chatPrefs.getString("selected_model_id",null) == target) {
+           if (next.isNotBlank()) chatEdit.putString("selected_model_id",next)
+           else chatEdit.remove("selected_provider_id").remove("selected_model_id")
+          }
+          chatEdit.apply()
+          statusTextOrToast("已删除模型配置："+target)
+          if (intent.getBooleanExtra("open_ai_center",false)) {
+           setResult(RESULT_OK,Intent().putExtra("model_removed_provider_id",p.id)
+            .putExtra("model_removed_id",target))
+           finish()
+          } else buildProviderConfig(p)
+         }
+        }.create().also { FaarAppearance.showReadableDialog(it) }
+      }.setNegativeButton("关闭",null).create().also { FaarAppearance.showReadableDialog(it) }
     }
    }
   }
   card {
    addView(label("API Key",15f,primary,true))
-   addView(label("前往模型厂商获取 API Key，再返回这里填写。密钥使用 Android Keystore 加密保存在本机。",12f,muted))
-   if(p.consoleUrl.isNotBlank()) buttonIn(this,"前往厂商获取 API Key",accent) {
+   addView(label("密钥使用 Android Keystore 加密保存在本机；删除服务商配置时会同时清理密钥和关联偏好。",12f,muted))
+   if(p.consoleUrl.isNotBlank()) buttonIn(this,"获取 API Key",accent) {
     try { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(p.consoleUrl))) }
     catch(_:Exception) { statusTextOrToast("无法打开浏览器") }
    }
-   buttonIn(this,"删除本机保存的密钥",panel) {
-    AiProviderStore.remove(this@MainActivity,p.id)
-    statusTextOrToast("已删除本机保存的密钥")
+  }
+  card {
+   addView(label("服务商配置管理",15f,primary,true))
+   addView(label("删除后会清理 API Key、Base URL、模型列表、思考强度偏好和模型目录缓存；不会影响其他服务商。",12f,muted))
+   buttonIn(this,"删除此服务商配置",panel) {
+    android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@MainActivity))
+     .setTitle("删除 "+p.name+"？")
+     .setMessage("此操作会移除该服务商的全部本机配置和密钥，不能撤销。")
+     .setNegativeButton("取消",null)
+     .setPositiveButton("删除服务商") { _, _ ->
+      val keys = prefs.all.keys.filter { it == p.id || it.startsWith(p.id+"_") }
+      val removed = prefs.edit().also { editor -> keys.forEach { editor.remove(it) } }.commit()
+      if (!removed) {
+       statusTextOrToast("服务商配置删除失败，原配置保留。")
+      } else {
+       AiProviderStore.remove(this@MainActivity,p.id)
+       val chatPrefs = getSharedPreferences("faar_ai_chat_preferences",Context.MODE_PRIVATE)
+       val chatEdit = chatPrefs.edit()
+       chatPrefs.all.keys.filter { it.startsWith("effort_"+p.id+"_") }.forEach { chatEdit.remove(it) }
+       if (chatPrefs.getString("selected_provider_id",null) == p.id) {
+        chatEdit.remove("selected_provider_id").remove("selected_model_id")
+       }
+       chatEdit.apply()
+       ProviderModelCatalog.clearCachedData(this@MainActivity)
+       statusTextOrToast("已删除 "+p.name+" 的全部本机配置。")
+       if (intent.getBooleanExtra("open_ai_center",false)) {
+        setResult(RESULT_OK,Intent().putExtra("provider_deleted_id",p.id))
+        finish()
+       } else buildAiCenter()
+      }
+     }.create().also { FaarAppearance.showReadableDialog(it) }
    }
   }
   button("返回 AI 接入中心",accent) { buildAiCenter() }
