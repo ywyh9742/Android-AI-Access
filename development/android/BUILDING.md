@@ -22,7 +22,7 @@ Expected APK:
 
 ## Active CI
 
-The active 0.0.20 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.20-validation.yml). It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and runs one validation at a time. The strict sequence is CI bridge/JVM tests, Lint and APK build; canonical APK/SHA-256/exact-source archive in this repository; then sequential Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 emulator diagnostics; finally the emulator result is written back to the version record. A failed emulator matrix is recorded separately and is not described as successful physical-device acceptance.
+The active 0.0.20 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.20-validation.yml). It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and runs one validation at a time. The strict sequence is CI bridge/JVM tests, Lint and APK build; canonical APK/SHA-256/exact-source archive in this repository; then optional, non-blocking Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 emulator diagnostics. Emulator results are retained as diagnostic evidence but are not a prerequisite for APK/source archiving or version archive completion; they do not replace physical-device acceptance.
 
 ## What CI does not prove
 
