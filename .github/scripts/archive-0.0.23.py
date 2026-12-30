@@ -106,7 +106,7 @@ group = {
     },
     "test_status": status,
     "notes": (
-        f"0.0.23 基于 0.0.22 功能基线，新增跨供应商联网搜索工具和默认关闭的联网搜索开关；"
+        f"0.0.23 基于 0.0.22，新增统一 AI 接入管理总面板，汇总服务商、模型与默认模型选择；"
         f"Run {run_id}: bridge {bridge}; JVM tests/failures/errors/skipped={counts}; "
         "Lint and Debug APK build passed. Instrumentation APK compiled but not run; "
         "emulator matrix not run; Redmi K80 / Android 16 pending."
