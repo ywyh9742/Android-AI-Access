@@ -7,7 +7,7 @@
 - [产品愿景](PRODUCT_VISION.md)
 - [系统地图](ANDROID_AI_ACCESS_SYSTEM_MAP.md)
 - [实现状态](IMPLEMENTATION_STATUS.md)
-- [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md)
+- [仓库组织规范](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/history/docs/REPOSITORY-ORGANIZATION.md)
 - [AI 工作规则](AGENTS.md)
 - [人工工作指南](WORKING-GUIDE.md)
 
@@ -15,9 +15,9 @@
 
 | 分类 | 入口 |
 |---|---|
-| 配置指南与清单 | [配置说明](configuration/README.md) · [配置总索引](history/docs/CONFIGURATION-INDEX.md) |
+| 配置指南与清单 | [配置说明](configuration/README.md) · [配置总索引](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/history/docs/CONFIGURATION-INDEX.md) |
 | 架构研究与技术调研 | [研发资料导航](research/README.md) |
-| 版本编号与溯源规范 | [版本编号规范](standards/VERSIONING.md) · [版本溯源规范](standards/TRACEABILITY.md) |
+| 版本编号与溯源规范 | [版本编号规范](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/standards/VERSIONING.md) · [版本溯源规范](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/standards/TRACEABILITY.md) |
 | 版本资料归档说明 | [版本归档指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/RELEASES.md) |
 | APK 备份说明 | [APK 备份指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/INSURANCE.md) |
 | 缺陷、修复与实测导航 | [修复记录导航](maintenance/FIXES.md) |
@@ -50,7 +50,7 @@
 - [按任务快速查找](QUICK-FIND.md)
 - [完整文件目录](FILE-CATALOG.md)
 - [当前远端分支事实清单](BRANCH-TREE.md)
-- [历史工作日志](history/work-logs/WORK-LOG-2026.md)
+- [历史工作日志](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/history/work-logs/WORK-LOG-2026.md)
 - [持续工作日志](../WORK-LOG.md)
 
 ## 使用方式

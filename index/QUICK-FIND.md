@@ -8,7 +8,7 @@
 |---|---|
 | 项目介绍与使用警告 | [根目录 README](../README.md) |
 | 项目文档总入口 | [文档总入口](README.md) |
-| 仓库组织与维护约定 | [仓库组织规范](history/docs/REPOSITORY-ORGANIZATION.md) |
+| 仓库组织与维护约定 | [仓库组织规范](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/history/docs/REPOSITORY-ORGANIZATION.md) |
 | AI 工作规则 | [AI 工作规则](AGENTS.md) |
 | 人工工作指南 | [工作指南](WORKING-GUIDE.md) |
 | 持续工作记录 | [工作日志](../WORK-LOG.md) |
@@ -30,12 +30,12 @@
 | 内容 | 入口 |
 |---|---|
 | 仓库级构建配置说明 | [配置指南](configuration/README.md) |
-| 配置完整清单 | [配置总索引](history/docs/CONFIGURATION-INDEX.md) |
+| 配置完整清单 | [配置总索引](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/history/docs/CONFIGURATION-INDEX.md) |
 | 软件版本与实测状态 | [版本总表](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md) |
 | 机器可读版本数据 | [版本 manifest](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/manifest.json) |
 | APK 与 SHA-256 备份 | [保险归档指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/INSURANCE.md) |
 | 不可变源码快照 | [源码快照导航](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/README.md) |
-| 版本编号与溯源规范 | [版本编号](standards/VERSIONING.md) · [版本溯源](standards/TRACEABILITY.md) |
+| 版本编号与溯源规范 | [版本编号](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/standards/VERSIONING.md) · [版本溯源](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/standards/TRACEABILITY.md) |
 | 版本资料归档说明 | [版本归档指南](https://github.com/ywyh9742/Android-AI-Access/tree/integration/repository-cleanup-2026-12-26/index/archives/RELEASES.md) |
 
 ## 缺陷、修复与历史记录
@@ -44,7 +44,7 @@
 |---|---|
 | 缺陷调查、修复方案和版本实测 | [修复记录导航](maintenance/FIXES.md) |
 | 版本级实测摘要（归档工作区） | [版本总表](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/INDEX.md) |
-| 较早工作日志 | [2026 年历史工作日志](history/work-logs/WORK-LOG-2026.md) |
+| 较早工作日志 | [2026 年历史工作日志](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/history/work-logs/WORK-LOG-2026.md) |
 
 ## 查找原则
 
