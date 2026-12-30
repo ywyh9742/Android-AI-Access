@@ -13,7 +13,7 @@ android {
         minSdk = 29
         targetSdk = 35
         versionCode = 17
-        versionName = "0.3.0"
+        versionName = "0.3.0" // internal formal validation; not a public release
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

@@ -121,6 +121,13 @@ manifest["version_tracks"] = {
 }
 manifest["versioning"] = manifest.get("versioning", {})
 manifest["versioning"].update({"internal_test":"0.0.x","internal_formal_validation":"0.x.0","external_public_release":"vX.Y.Z","external_release_only_when":"actually distributed to end users"})
+manifest["version_tracks"] = {
+ "test": {"pattern":"0.0.x","purpose":"internal iteration, fixes and test builds"},
+ "official": {"pattern":"0.x.0","purpose":"internal formal validation and functional freeze; not public distribution"},
+ "public_release": {"pattern":"vX.Y.Z","purpose":"actual public distribution only"}
+}
+manifest["versioning"] = manifest.get("versioning", {})
+manifest["versioning"].update({"internal_test":"0.0.x","internal_formal_validation":"0.x.0","external_public_release":"vX.Y.Z","external_release_only_when":"actually distributed to end users"})
 mp.write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 
 (snapshot / "README.md").write_text(
@@ -169,7 +176,17 @@ else:
     text = text.rstrip()+"\n"+row+"\n"
 ins.write_text(text,encoding="utf-8")
 
-fr = ROOT / "fixes/README.md"\nft = fr.read_text(encoding="utf-8")\nif "0.3.0_TEST_RECORD.md" not in ft:\n    fr.write_text(ft.rstrip()+"\\n\\n## 内部正式验证版本\\n\\n- [0.3.0 开发记录](0.3.0_DEVELOPMENT_RECORD.md)\\n- [0.3.0 验证记录](0.3.0_TEST_RECORD.md)\\n",encoding="utf-8")\n\nfc = ROOT / "index/FILE-CATALOG.md"\nfct = fc.read_text(encoding="utf-8")\nif "0.3.0_TEST_RECORD.md" not in fct:\n    fc.write_text(fct.rstrip()+"\\n\\n## 内部正式验证版本\\n\\n- `fixes/0.3.0_DEVELOPMENT_RECORD.md`：0.3.0 开发来源与晋升范围。\\n- `fixes/0.3.0_TEST_RECORD.md`：0.3.0 CI、模拟器与实机验收。\\n- `release/source-code/formal-validation/0.3.0/`：不可变源码快照。\\n- `insurance/Android-AI-Access-0.3.0-internal.apk`：唯一内部正式验证 APK。\\n",encoding="utf-8")\n\ntp = ROOT / "fixes/0.3.0_TEST_RECORD.md"
+fr = ROOT / "fixes/README.md"
+ft = fr.read_text(encoding="utf-8")
+if "0.3.0_TEST_RECORD.md" not in ft:
+    fr.write_text(ft.rstrip()+"\n\n## 内部正式验证版本\n\n- [0.3.0 开发记录](0.3.0_DEVELOPMENT_RECORD.md)\n- [0.3.0 验证记录](0.3.0_TEST_RECORD.md)\n",encoding="utf-8")
+
+fc = ROOT / "index/FILE-CATALOG.md"
+fct = fc.read_text(encoding="utf-8")
+if "0.3.0_TEST_RECORD.md" not in fct:
+    fc.write_text(fct.rstrip()+"\n\n## 内部正式验证版本\n\n- `fixes/0.3.0_DEVELOPMENT_RECORD.md`：0.3.0 开发来源与晋升范围。\n- `fixes/0.3.0_TEST_RECORD.md`：0.3.0 CI、模拟器与实机验收。\n- `release/source-code/formal-validation/0.3.0/`：不可变源码快照。\n- `insurance/Android-AI-Access-0.3.0-internal.apk`：唯一内部正式验证 APK。\n",encoding="utf-8")
+
+tp = ROOT / "fixes/0.3.0_TEST_RECORD.md"
 t = tp.read_text(encoding="utf-8")
 t = t.replace("- [ ] 桥接工具测试通过。","- [x] 桥接工具测试通过。")
 t = t.replace("- [ ] Android JVM 单元测试全部通过。","- [x] Android JVM 单元测试全部通过。")

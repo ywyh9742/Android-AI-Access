@@ -6,7 +6,7 @@ on:
       - integration/repository-cleanup-2026-12-26
     paths:
       - development/android/**
-      - .github/workflows/android-0.3.0-validation.yml
+      - .github/workflows/android-0.0.21-validation.yml
   workflow_dispatch:
 
 permissions:
@@ -69,14 +69,14 @@ jobs:
           python3 - "$META" <<'PY'
           import json, sys
           item = json.load(open(sys.argv[1], encoding="utf-8"))["elements"][0]
-          assert item["versionCode"] == 16, item
+          assert item["versionCode"] == 17, item
           assert item["versionName"] == "0.3.0", item
           assert item["outputFile"] == "app-debug.apk", item
           PY
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='16'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='17'"
           printf '%s\n' "$BADGING" | grep -F "versionName='0.3.0'"
           TEST_COUNTS="$(python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
@@ -102,7 +102,7 @@ jobs:
           ANDROID_FILE_COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
           {
             echo "app_version=0.3.0"
-            echo "version_code=16"
+            echo "version_code=17"
             echo "package_name=dev.feiyu.faar"
             echo "test_counts=$TEST_COUNTS"
             echo "bridge_tests=$BRIDGE_TESTS"
