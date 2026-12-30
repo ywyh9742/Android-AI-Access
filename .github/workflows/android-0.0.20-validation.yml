@@ -403,21 +403,24 @@ jobs:
           source_nav = root / "release/source-code/README.md"
           text = source_nav.read_text(encoding="utf-8")
           source_row = f"| 0.0.20 | {env['SOURCE_COMMIT']} | {tree} | {count} |"
-          if re.search(r"^\| 0\.0\.20 \|.*$", text, re.M):
-              raise SystemExit("0.0.20 source navigation row already exists.")
-          anchor = re.search(r"^\| 0\.0\.19 \|.*$", text, re.M)
-          if not anchor:
-              raise SystemExit("0.0.19 source navigation row is missing.")
-          text = text[:anchor.end()] + "\n" + source_row + text[anchor.end():]
+          existing = re.search(r"^\\| 0\\.0\\.20 \\|.*$", text, re.M)
+          if existing:
+              text = text[:existing.start()] + source_row + text[existing.end():]
+          else:
+              anchor = re.search(r"^\\| 0\\.0\\.19 \\|.*$", text, re.M)
+              if not anchor:
+                  raise SystemExit("0.0.19 source navigation row is missing.")
+              text = text[:anchor.end()] + "\\n" + source_row + text[anchor.end():]
           source_nav.write_text(text, encoding="utf-8")
           insurance = root / "insurance/README.md"
           text = insurance.read_text(encoding="utf-8")
           text = text.replace("0.0.20 当前仅在开发中，尚无 APK 归档。", "0.0.20 已完成 APK、SHA-256 与源码快照归档。")
           latest = f"- 0.0.20：{size:,} bytes；SHA-256 {sha}。"
-          if "- 0.0.20：" not in text:
-              text += "\n" + latest + "\n"
+          existing = re.search(r"^- 0\\.0\\.20：.*$", text, re.M)
+          if existing:
+              text = text[:existing.start()] + latest + text[existing.end():]
           else:
-              text = re.sub(r"^- 0\.0\.19：.*$", lambda _: latest, text, count=1, flags=re.M)
+              text = text.rstrip() + "\\n" + latest + "\\n"
           insurance.write_text(text, encoding="utf-8")
           fixes_index = root / "fixes/README.md"
           text = fixes_index.read_text(encoding="utf-8")
@@ -431,10 +434,9 @@ jobs:
           replacement = (
               "## Active CI\n\n"
               "The active 0.0.20 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.20-validation.yml). "
-              "It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and runs only by manual workflow dispatch. "
-              "A concurrency group prevents overlapping 0.0.20 runs. The workflow runs Android analysis bridge tests, JVM unit tests, Lint, instrumentation-test APK compilation and Debug APK build; "
-              "it then checks APK package/version identity and SHA-256, runs Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 emulator diagnostics sequentially, and archives the exact APK, sidecar and Android source snapshot in this repository when the build succeeds. "
-              "A failed emulator matrix is recorded as a failure and is not described as successful physical-device acceptance.\n\n"
+              "It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and runs one validation at a time. "
+              "The strict sequence is CI bridge/JVM tests, Lint and APK build; canonical APK/SHA-256/exact-source archive in this repository; then sequential Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 emulator diagnostics; finally the emulator result is written back to the version record. "
+              "A failed emulator matrix is recorded separately and is not described as successful physical-device acceptance.\\n\\n"
           )
           text, changed = re.subn(r"## Active CI\n.*?(?=## What CI does not prove)", replacement, text, count=1, flags=re.S)
           if changed != 1:
@@ -456,7 +458,7 @@ jobs:
           work_log = root / "WORK-LOG.md"
           text = work_log.read_text(encoding="utf-8")
           entry = (
-              f"- **2026-12-29｜构建并归档 Android-AI-Access 0.0.20** — GitHub Actions Run {run_id}；桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 Debug APK 构建通过；模拟器矩阵 {emulator}；APK/SHA-256/精确源码快照已归档并核验路径、tree SHA、文件数与二进制大小；Redmi K80 实机待测。"
+              f"- **2026-12-30｜构建并归档 Android-AI-Access 0.0.20** — GitHub Actions Run {run_id}；桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 Debug APK 构建通过；模拟器矩阵 {emulator}；APK/SHA-256/精确源码快照已归档并核验路径、tree SHA、文件数与二进制大小；Redmi K80 实机待测。"
           )
           if "构建并归档 Android-AI-Access 0.0.20" not in text:
               marker = "## 最近记录"
@@ -477,10 +479,6 @@ jobs:
               lines = [line for i, line in enumerate(lines) if i not in remove]
           work_log.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
           PY
-          SNAP_TREE="$(git rev-parse "HEAD:$SNAP_REL/development/android")"
-          test "$SNAP_TREE" = "$TREE_SHA"
-          SNAP_COUNT="$(git ls-tree -r --name-only HEAD "$SNAP_REL/development/android" | wc -l | tr -d ' ')"
-          test "$SNAP_COUNT" = "$FILE_COUNT"
           test "$(stat -c '%s' "$ROOT/insurance/$APK_NAME")" = "$APK_SIZE"
           test "$(cut -d ' ' -f 1 "$ROOT/insurance/$SHA_NAME")" = "$APK_SHA"
           test -s "$ROOT/$SNAP_REL/README.md"
@@ -492,6 +490,11 @@ jobs:
             fixes/0.0.20_TEST_RECORD.md fixes/README.md \
             development/android/BUILDING.md index/FILE-CATALOG.md \
             WORK-LOG.md index/history/work-logs/WORK-LOG-2026.md
+          INDEX_TREE="$(git write-tree)"
+          SNAP_TREE="$(git rev-parse "$INDEX_TREE:$SNAP_REL/development/android")"
+          test "$SNAP_TREE" = "$TREE_SHA"
+          SNAP_COUNT="$(git ls-tree -r --name-only "$INDEX_TREE" "$SNAP_REL/development/android" | wc -l | tr -d ' ')"
+          test "$SNAP_COUNT" = "$FILE_COUNT"
           git diff --cached --check -- . ':!release/source-code/test-version/0.0.20/**'
           git commit -m "Archive Android-AI-Access 0.0.20 APK and source"
           COMMITTED_TREE="$(git rev-parse "HEAD:$SNAP_REL/development/android")"
