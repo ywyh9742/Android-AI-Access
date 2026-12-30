@@ -46,13 +46,16 @@ class FrameSnapshotBridge(
     private val clientSockets = ConcurrentHashMap.newKeySet<Socket>()
     private val imageThread = HandlerThread("FAAR-Frame-Snapshot")
     private var imageReader: ImageReader? = null
-    val captureSurface: Surface? get() = imageReader?.surface
+    @Volatile private var directCaptureReader: ImageReader? = null
+    private val directReaderLock = Any()
+    val captureSurface: Surface? get() = directCaptureReader?.surface
     private var decoder: MediaCodec? = null
     private var sourceFormat: MediaFormat? = null
     private var lastConfigureAttemptMs: Long = 0L
     private var server: ServerSocket? = null
     @Volatile private var latestFrame: Snapshot? = null
     @Volatile private var lastEncodedAtMs: Long = 0
+    @Volatile private var lastDirectEncodedAtMs: Long = 0
     @Volatile var lastError: String? = null
         private set
     @Volatile var decoderReady: Boolean = false
@@ -80,32 +83,7 @@ class FrameSnapshotBridge(
         try {
             imageThread.start()
             val handler = Handler(imageThread.looper)
-            imageReader = ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3).apply {
-                setOnImageAvailableListener({ reader ->
-                    val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
-                    if (image != null) {
-                        image.use {
-                            val now = System.currentTimeMillis()
-                            if (now - lastEncodedAtMs >= 200) {
-                                lastEncodedAtMs = now
-                                try {
-                                    val nv21 = toNv21(it)
-                                    val output = ByteArrayOutputStream()
-                                    val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
-                                        .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
-                                    if (encoded && output.size() <= MAX_JPEG_BYTES) {
-                                        latestFrame = Snapshot(output.toByteArray(), now)
-                                        lastError = null
-                                        onFreshFrame?.invoke()
-                                    }
-                                } catch (error: Exception) {
-                                    lastError = error.message ?: error.javaClass.simpleName
-                                }
-                            }
-                        }
-                    }
-                }, handler)
-            }
+            imageReader = createFrameReader(handler, direct = false)
             startSnapshotServer()
         } catch (error: Exception) {
             running.set(false)
@@ -113,12 +91,66 @@ class FrameSnapshotBridge(
             server = null
             try { imageReader?.close() } catch (_: Exception) { }
             imageReader = null
+            synchronized(directReaderLock) {
+                try { directCaptureReader?.close() } catch (_: Exception) { }
+                directCaptureReader = null
+            }
             try { imageThread.quitSafely() } catch (_: Exception) { }
             throw error
         }
     }
 
-    @Synchronized
+    /**
+     * Creates a second ImageReader for direct MediaProjection output.
+     *
+     * The primary reader's Surface is already owned by the H.264 decoder.
+     * Reusing that same Surface as the VirtualDisplay target would connect two
+     * producers to one BufferQueue on affected Android/OEM implementations.
+     * A separate reader keeps JPEG fallback independent of both codec paths.
+     */
+    fun startDirectCapture(): Surface {
+        check(running.get()) { "Frame snapshot bridge is not running." }
+        directCaptureReader?.let { return it.surface }
+        synchronized(directReaderLock) {
+            check(running.get()) { "Frame snapshot bridge stopped before direct capture started." }
+            directCaptureReader?.let { return it.surface }
+            val handler = Handler(imageThread.looper)
+            val reader = createFrameReader(handler, direct = true)
+            directCaptureReader = reader
+            return reader.surface
+        }
+    }
+
+    private fun createFrameReader(handler: Handler, direct: Boolean): ImageReader {
+        return ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3).apply {
+            setOnImageAvailableListener({ reader ->
+                val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
+                if (image != null) {
+                    image.use {
+                        val now = System.currentTimeMillis()
+                        val previous = if (direct) lastDirectEncodedAtMs else lastEncodedAtMs
+                        if (now - previous >= 200) {
+                            if (direct) lastDirectEncodedAtMs = now else lastEncodedAtMs = now
+                            try {
+                                val nv21 = toNv21(it)
+                                val output = ByteArrayOutputStream()
+                                val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
+                                    .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
+                                if (encoded && output.size() <= MAX_JPEG_BYTES) {
+                                    latestFrame = Snapshot(output.toByteArray(), now)
+                                    lastError = null
+                                    onFreshFrame?.invoke()
+                                }
+                            } catch (error: Exception) {
+                                lastError = error.message ?: error.javaClass.simpleName
+                            }
+                        }
+                    }
+                }
+            }, handler)
+        }
+    }
+
     fun configure(format: MediaFormat) {
         if (!running.get() || decoder != null) return
         sourceFormat = format
@@ -378,6 +410,10 @@ class FrameSnapshotBridge(
         decoderReady = false
         try { imageReader?.close() } catch (_: Exception) { }
         imageReader = null
+        synchronized(directReaderLock) {
+            try { directCaptureReader?.close() } catch (_: Exception) { }
+            directCaptureReader = null
+        }
         try { imageThread.quitSafely() } catch (_: Exception) { }
         latestFrame = null
     }
