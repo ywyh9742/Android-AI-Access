@@ -175,7 +175,8 @@ sp.write_text(text,encoding="utf-8")
 ins = ROOT / "insurance/README.md"
 text = ins.read_text(encoding="utf-8")
 text = text.replace("- 内部测试 APK：`Android-AI-Access-<版本>-test.apk`。","- 内部测试 APK：`Android-AI-Access-<版本>-test.apk`。\\n- 内部正式验证 APK：`Android-AI-Access-<版本>-internal.apk`；不代表公开发行。")
-text = text.replace("- 所有内部版本均为测试版；`0.1.0`、`0.2.0` 只是保留的历史测试编号槽。","- 内部测试版与内部正式验证版分开管理；`0.1.0`、`0.2.0` 保留为历史占位。")
+text = text.replace("- 所有内部版本均为测试版；`0.1.0`、`0.2.0` 只是保留的历史测试编号槽。","- 内部测试版与内部正式验证版分开管理；`0.1.0` 为首个内部正式验证版，`0.2.0` 仍为空位标记。")
+text = text.replace("- `0.1.0`、`0.2.0` 无 APK，保留占位，不代表归档完成。","- `0.1.0`：本轮正式验证版已归档；`0.2.0` 仍为空位标记。")
 row = f"- 0.1.0：{size:,} bytes；SHA-256 {digest}。"
 if re.search(r"^- 0\.0\.21：.*$",text,re.M):
     text = re.sub(r"^- 0\.0\.21：.*$",row,text,flags=re.M)
