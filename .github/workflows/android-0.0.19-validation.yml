@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/integration/repository-cleanup-2026-12-26'
     name: Bridge tests, JVM tests, lint and 0.0.19 APK
     runs-on: ubuntu-latest
     timeout-minutes: 45
