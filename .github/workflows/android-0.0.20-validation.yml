@@ -461,12 +461,10 @@ jobs:
               f"- **2026-12-30｜构建并归档 Android-AI-Access 0.0.20** — GitHub Actions Run {run_id}；桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 Debug APK 构建通过；模拟器矩阵 {emulator}；APK/SHA-256/精确源码快照已归档并核验路径、tree SHA、文件数与二进制大小；Redmi K80 实机待测。"
           )
           if "构建并归档 Android-AI-Access 0.0.20" not in text:
-              marker = "## 最近记录"
-              if marker not in text:
-                  text += "\n" + entry + "\n"
-              else:
-                  pos = text.index(marker) + len(marker)
-                  text = text[:pos] + "\n\n" + entry + text[pos:]
+              lines = text.splitlines()
+              insert_at = 1 if lines and lines[0].startswith(">") else 0
+              lines.insert(insert_at, entry)
+              text = "\\n".join(lines) + "\\n"
           lines = text.splitlines()
           record_indexes = [i for i, line in enumerate(lines) if line.startswith("- **")]
           if len(record_indexes) > 20:
