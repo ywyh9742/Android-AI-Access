@@ -587,3 +587,12 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt` — 热状态回调与 MediaCodec 操作解耦、无锁编码输出读取、独立帧看门狗、直接 JPEG 降级及 Surface 自恢复。
 - `development/android/app/src/test/java/dev/feiyu/faar/ScreenTextRecognitionTest.kt` — 帧变陈旧时降级策略回归测试。
 - `fixes/0.0.20_DEVELOPMENT_RECORD.md`、`fixes/0.0.20_TEST_RECORD.md` — 本版修复范围、验证清单和未验证边界。
+
+
+### 0.0.20 canonical archive and validation
+
+- .github/workflows/android-0.0.20-validation.yml — 0.0.20 GitHub Actions build, JVM/Lint checks, sequential multi-API emulator diagnostics and version-scoped archive workflow.
+- insurance/Android-AI-Access-0.0.20-test.apk — 0.0.20 唯一测试 APK（67790588 bytes；SHA-256 331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a）。
+- insurance/Android-AI-Access-0.0.20-test.sha256 — 对应 APK 的 SHA-256 sidecar。
+- release/source-code/test-version/0.0.20/ — 对应来源 commit 的精确 Android 源码快照；tree SHA e008448bc0a34bad6e48d61b75d7e940760b8436。
+- fixes/0.0.20_DEVELOPMENT_RECORD.md、fixes/0.0.20_TEST_RECORD.md — 版本开发与 CI/模拟器/实机状态记录。

@@ -993,29 +993,83 @@
     {
       "id": "app-version-0.0.20",
       "app_version": "0.0.20",
-      "path": null,
-      "label": "内部测试版｜开发中；屏幕采集独立看门狗与 JPEG 降级修复待验证",
-      "archive_status": "development-in-progress;apk-and-source-not-yet-archived",
+      "path": "release/source-code/test-version/0.0.20/",
+      "label": "内部测试版｜APK、SHA-256 与精确源码快照已归档；多机型模拟器矩阵待执行；实机待测",
+      "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-integration-workspace",
       "classification": "test",
       "promotion_status": "not-promoted",
       "source": {
+        "platform": "GitHub Actions",
         "source_branch": "integration/repository-cleanup-2026-12-26",
-        "source_commit": null,
-        "version_name_from_source": "0.0.20",
-        "version_code_from_source": 15,
-        "android_file_count": null,
-        "android_tree_sha": null
+        "source_commit": "c60dc9454f2f02ef2c47e3d47f313bafb8fdc6d7",
+        "build_run_id": 52654526530,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52654526530",
+        "version_name_from_apk": "0.0.20",
+        "version_code_from_apk": 15,
+        "android_tree_sha": "e008448bc0a34bad6e48d61b75d7e940760b8436",
+        "android_file_count": 120
       },
-      "test_status": "development-in-progress;automated-validation-not-run;physical-device-pending",
-      "notes": "基于 0.0.19 屏幕采集故障证据修复：热状态回调不再等待 codecLock；编码器 drain 的 dequeueOutputBuffer 不再持锁；独立看门狗在无新鲜帧时切换到独立 JPEG ImageReader Surface（不与 H.264 解码器共用 BufferQueue），并屏蔽迟到解码帧、执行一次 Surface 重新绑定恢复。所有测试、构建、模拟器和 Redmi K80 实机结果待实际执行。",
-      "repository_archive_status": "not-archived",
+      "test_status": "bridge-9-passed;jvm-178-passed;lint-passed;debug-apk-built;emulator-matrix-pending;physical-device-pending",
+      "notes": "GitHub Actions Run 52654526530：桥接工具 9 项测试；JVM tests/failures/errors/skipped=178,0,0,0；Lint、Instrumentation APK 编译与 Debug APK 构建通过。Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 顺序模拟器矩阵：pending；详细诊断见该 Run 的 diagnostics artifacts。Redmi K80 / Android 16 实机复测待完成。",
+      "repository_archive_status": "verified-in-integration-workspace",
       "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
       "test_record": "fixes/0.0.20_TEST_RECORD.md",
-      "repository_apk_path": null,
-      "sha256": null,
-      "sha256_sidecar": null,
-      "source_snapshot_path": null,
-      "files": []
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.20-test.apk",
+      "sha256": "331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.20-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.20/",
+      "files": [
+        {
+          "id": "app-0.0.20-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.20-test.apk",
+          "filename": "Android-AI-Access-0.0.20-test.apk",
+          "size_bytes": 67790588,
+          "sha256": "331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a"
+        },
+        {
+          "id": "app-0.0.20-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.20-test.sha256",
+          "filename": "Android-AI-Access-0.0.20-test.sha256",
+          "sha256": "331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a"
+        }
+      ],
+      "latest_validation": {
+        "platform": "GitHub Actions",
+        "run_id": 52654526530,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52654526530",
+        "source_commit": "c60dc9454f2f02ef2c47e3d47f313bafb8fdc6d7",
+        "bridge_tests": {
+          "passed": 9,
+          "failed": 0
+        },
+        "android_unit_tests": {
+          "passed": 178,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "instrumentation_tests": "test APK compiled; not executed by instrumentation runner",
+        "lint": {
+          "errors": 0,
+          "status": "passed"
+        },
+        "debug_apk": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.0.20",
+          "version_code": 15,
+          "size_bytes": 67790588,
+          "sha256": "331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a",
+          "archive_role": "canonical"
+        },
+        "emulator_matrix": {
+          "status": "pending-after-archive",
+          "profiles": [
+            "Pixel 2 / API 29",
+            "Pixel 6 / API 34",
+            "Pixel 8 / API 36"
+          ]
+        }
+      }
     }
   ],
   "global_rules": {
@@ -1560,15 +1614,25 @@
     {
       "app_version": "0.0.20",
       "track": "test",
-      "label": "内部测试版｜屏幕识别可靠性修复开发中，验证待执行",
-      "status": "development-in-progress;not-built;not-archived",
+      "label": "内部测试版｜唯一 APK、SHA-256 与源码快照已归档；模拟器矩阵待执行；实机待测",
+      "status": "canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-pending;physical-device-pending",
       "version_code_from_source": 15,
       "test_record": "fixes/0.0.20_TEST_RECORD.md",
       "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
       "source_branch": "integration/repository-cleanup-2026-12-26",
       "apk_version_name": "0.0.20",
       "apk_version_code": 15,
-      "apk_binary_metadata_verified": false
+      "apk_binary_metadata_verified": true,
+      "source_commit": "c60dc9454f2f02ef2c47e3d47f313bafb8fdc6d7",
+      "android_tree_sha": "e008448bc0a34bad6e48d61b75d7e940760b8436",
+      "source_archive": "release/source-code/test-version/0.0.20/",
+      "source_file_count": 120,
+      "apk_sha256": "331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a",
+      "apk_size_bytes": 67790588,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.20-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.20-test.sha256",
+      "emulator_matrix_status": "pending",
+      "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
   ],
   "version_tracks": {
@@ -1659,6 +1723,17 @@
       "archive_run_id": 52629603046,
       "archive_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52629603046",
       "archive_completed_at": "2026-12-29T22:41:46Z"
+    },
+    "0.0.20": {
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
+      "run_id": 52654526530,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52654526530",
+      "apk_sha256": "331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a",
+      "apk_size_bytes": 67790588,
+      "android_tree_sha": "e008448bc0a34bad6e48d61b75d7e940760b8436",
+      "android_file_count": 120,
+      "emulator_matrix_status": "pending",
+      "physical_device_retest": "pending"
     }
   },
   "versioning": {
