@@ -9,21 +9,27 @@ object AiThinkingStrengthPolicy {
     fun supports(choice: AiModelChoice): Boolean {
         val model = normalized(choice.modelId)
         return when (choice.providerId) {
-            "openai" -> model.matches(Regex("^(o[134]|gpt-5)([-.]|$).*"))
+            "openai" -> model.matches(Regex("^(o[134]|gpt-[56])([-.]|$).*"))
             "deepseek" -> model.contains("reasoner") || model.contains("flash") || model.contains("v4")
             "qwen" -> model.contains("qwen3") || model.contains("qwen4")
-            "anthropic" -> model.contains("claude-3-7") || model.contains("claude-sonnet-4") ||
-                model.contains("claude-opus-4") || model.contains("claude-haiku-4-5")
-            "gemini" -> model.contains("2.5") || model.contains("gemini-3") || model.startsWith("3")
+            "anthropic" -> model.contains("claude-3-7") ||
+                Regex("claude-(opus|sonnet|haiku)-4").containsMatchIn(model) ||
+                Regex("claude-(opus|sonnet|haiku|fable|mythos)-5").containsMatchIn(model) ||
+                model.contains("claude-mythos-preview")
+            "gemini" -> (model.contains("2.5") || model.contains("gemini-3") || model.startsWith("3")) &&
+                !model.contains("gemini-3-pro-image")
             else -> false
         }
     }
 
-    fun availableEfforts(choice: AiModelChoice): List<String> =
-        if (choice.providerId == "gemini" && normalized(choice.modelId).contains("gemini-3") &&
-            (normalized(choice.modelId).contains("pro") || normalized(choice.modelId).contains("lite-image")))
-            listOf("standard", "deep")
-        else listOf("standard", "enhanced", "deep")
+    fun availableEfforts(choice: AiModelChoice): List<String> {
+        val model = normalized(choice.modelId)
+        if (choice.providerId == "gemini" && model.contains("gemini-3") &&
+            (model.contains("flash-image") || model.contains("flash-lite-image"))) {
+            return listOf("standard", "deep")
+        }
+        return if (supports(choice)) listOf("standard", "enhanced", "deep") else emptyList()
+    }
 
     fun effortLabels(choice: AiModelChoice): List<String> =
         availableEfforts(choice).map { when (it) {
@@ -71,7 +77,8 @@ object AiThinkingStrengthPolicy {
             }
             "anthropic" -> {
                 val adaptive = model.contains("claude-opus-4-6") || model.contains("claude-sonnet-4-6") ||
-                    model.contains("claude-opus-4-7") || model.contains("claude-sonnet-4-7")
+                    model.contains("claude-mythos-preview") ||
+                    Regex("claude-(opus|sonnet|haiku|fable|mythos)-(4-[7-9]|[5-9])").containsMatchIn(model)
                 if (adaptive) {
                     body.put("thinking", JSONObject().put("type", "adaptive"))
                     body.put("output_config", JSONObject().put("effort", when (strength) {
@@ -90,9 +97,10 @@ object AiThinkingStrengthPolicy {
                 if (model.contains("2.5")) {
                     config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
                 } else {
+                    val imageTiered = model.contains("flash-image") || model.contains("flash-lite-image")
                     val level = when (strength) {
-                        "standard" -> "LOW"
-                        "enhanced" -> if (model.contains("pro") || model.contains("lite-image")) "HIGH" else "MEDIUM"
+                        "standard" -> if (imageTiered) "MINIMAL" else "LOW"
+                        "enhanced" -> if (imageTiered) "HIGH" else "MEDIUM"
                         else -> "HIGH"
                     }
                     config.put("thinkingConfig", JSONObject().put("thinkingLevel", level))
