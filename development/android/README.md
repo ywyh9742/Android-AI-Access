@@ -1,6 +1,6 @@
 # Android AI Access
 
-> 0.0.19 内部测试源码：基于 0.0.18 精确源码快照，精简大厅/原生状态、修复全屏开关可见性，并增加屏幕识别直接 JPEG 首帧降级与系统进程退出原因诊断。APK 尚未构建，验证待执行。
+> 0.0.20 内部测试源码：基于 0.0.19 精确源码快照，修复 MediaCodec 锁竞争；增加独立帧看门狗、优先切换 JPEG ImageReader、异步编码器清理与 JPEG Surface 自恢复。APK 尚未构建，自动化和 Redmi K80 实机验证待执行。
 
 工程目录结构与源码/测试分类见 [STRUCTURE.md](STRUCTURE.md)。
 
@@ -14,7 +14,7 @@ Independent Android application that exposes selected Android-native capabilitie
 - User-approved MediaProjection capture with MediaCodec AVC/H.264 encoding.
 - Pairing-token-authenticated H.264 access units over loopback TCP `127.0.0.1:18765`.
 - Android MediaCodec decodes the same H.264 stream and exposes the newest pairing-token-authenticated JPEG frame on `127.0.0.1:18767` for compatible external AI clients that explicitly pair with Android AI Access.
-- In-app screen recognition: after MediaProjection is active, AI chat can run one-shot ML Kit Chinese OCR on the newest fresh frame locally; each read requires confirmation and only bounded text—not the screenshot image—is returned to the selected model. Editable/password regions are excluded when Accessibility exposes their bounds; physical display coordinates are scaled to the actual decoded frame dimensions before overlap filtering.
+- In-app screen recognition: after MediaProjection is active, AI chat can run one-shot ML Kit Chinese OCR on the newest fresh frame locally; each read requires confirmation and only bounded text—not the screenshot image—is returned to the selected model. The normal H.264 frame path is monitored independently; if frames are missing or stale, the VirtualDisplay is redirected to the JPEG ImageReader without waiting for codec teardown. Editable/password regions are excluded when Accessibility exposes their bounds; physical display coordinates are scaled to the actual frame dimensions before overlap filtering.
 - Authenticated JSON-lines command bridge at `127.0.0.1:18766`, supporting `status`, `tap`, `swipe`, `speak`, `stopSpeech`, `voiceStatus`, and an opt-in, read-only `bluetoothSnapshot` export.
 - Per-install random 192-bit pairing token shown in the dashboard and encrypted at rest with Android Keystore AES-GCM; legacy plaintext tokens are migrated in place, and explicit token import can recover from an unusable old Keystore entry.
 - Accessibility gestures require explicit Android Settings authorization. The app distinguishes the system-enabled component from a live service binding, checks window-content/gesture service flags, bounds gestures using real display pixels, and redacts editable/password node text from UI snapshots.
