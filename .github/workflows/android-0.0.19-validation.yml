@@ -1,13 +1,6 @@
 name: Android AI Access 0.0.19 validation
 
 on:
-  push:
-    branches:
-      - integration/repository-cleanup-2026-12-26
-    paths:
-      - "development/android/**"
-      - "tools/android-analysis/**"
-      - "fixes/0.0.19_*.md"
   workflow_dispatch:
 
 permissions:
