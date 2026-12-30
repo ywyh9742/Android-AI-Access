@@ -989,6 +989,33 @@
       "archive_status": "placeholder-no-apk-or-source-snapshot",
       "test_status": "historical-record-slot-preserved; original-source-evidence-not-yet-recovered",
       "notes": "按用户决定撤销内部正式验证版属性，统一转为历史测试版。保留原软件版本编号与索引位置；当前仓库未找到可核验的 APK、源码快照及完整来源证据，不得将此占位记录视为已归档版本。"
+    },
+    {
+      "id": "app-version-0.0.20",
+      "app_version": "0.0.20",
+      "path": "release/source-code/test-version/0.0.20/",
+      "label": "内部测试版｜开发中；屏幕采集独立看门狗与 JPEG 降级修复待验证",
+      "archive_status": "development-in-progress;apk-and-source-not-yet-archived",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "source_commit": null,
+        "version_name_from_source": "0.0.20",
+        "version_code_from_source": 15,
+        "android_file_count": null,
+        "android_tree_sha": null
+      },
+      "test_status": "development-in-progress;automated-validation-not-run;physical-device-pending",
+      "notes": "基于 0.0.19 屏幕采集故障证据修复：热状态回调不再等待 codecLock；编码器 drain 的 dequeueOutputBuffer 不再持锁；独立看门狗在无新鲜帧时切换到 JPEG ImageReader，并对 JPEG Surface 执行一次重新绑定恢复。所有测试、构建、模拟器和 Redmi K80 实机结果待实际执行。",
+      "repository_archive_status": "not-archived",
+      "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
+      "test_record": "fixes/0.0.20_TEST_RECORD.md",
+      "repository_apk_path": null,
+      "sha256": null,
+      "sha256_sidecar": null,
+      "source_snapshot_path": null,
+      "files": []
     }
   ],
   "global_rules": {
@@ -1529,6 +1556,19 @@
       "apk_binary_metadata_verified": true,
       "archive_run_id": 52629603046,
       "archive_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52629603046"
+    },
+    {
+      "app_version": "0.0.20",
+      "track": "test",
+      "label": "内部测试版｜屏幕识别可靠性修复开发中，验证待执行",
+      "status": "development-in-progress;not-built;not-archived",
+      "version_code_from_source": 15,
+      "test_record": "fixes/0.0.20_TEST_RECORD.md",
+      "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
+      "source_branch": "integration/repository-cleanup-2026-12-26",
+      "apk_version_name": "0.0.20",
+      "apk_version_code": 15,
+      "apk_binary_metadata_verified": false
     }
   ],
   "version_tracks": {
@@ -1651,9 +1691,10 @@
         "0.0.16",
         "0.0.17",
         "0.0.18",
-        "0.0.19"
+        "0.0.19",
+        "0.0.20"
       ],
-      "display_order": "历史 0.2.1–0.2.10 在前，其后为新测试序列 0.0.11–0.0.19；历史占位 0.1.0 与 0.2.0 单独列出。",
+      "display_order": "历史 0.2.1–0.2.10 在前，其后为新测试序列 0.0.11–0.0.20；历史占位 0.1.0 与 0.2.0 单独列出。",
       "note": "All internal versions are test versions. The new test sequence uses 0.0.x; former formal-validation slots 0.1.0 and 0.2.0 remain in the index and manifest as historical test placeholders."
     },
     "historical_formal_slots": [
