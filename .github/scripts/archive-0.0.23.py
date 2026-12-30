@@ -231,7 +231,7 @@ update_row("release/source-code/README.md", f"| {V} |",
 
 insurance = ROOT / "insurance/README.md"
 text = insurance.read_text(encoding="utf-8")
-text = text.replace("0.0.22 均已归档唯一 APK", "0.0.22、0.0.23 均已归档唯一 APK")
+text = text.replace("`0.0.22` 均已归档唯一 APK", "`0.0.22`、`0.0.23` 均已归档唯一 APK")
 if f"- {V}：" not in text:
     text = text.rstrip() + f"\n- {V}：{size:,} bytes；SHA-256 {digest}。\n"
 insurance.write_text(text, encoding="utf-8")
