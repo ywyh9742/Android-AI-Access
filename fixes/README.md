@@ -19,6 +19,7 @@
 | 0.0.17 开发与实测 | [测试记录](0.0.17_TEST_RECORD.md) · [开发记录](0.0.17_DEVELOPMENT_RECORD.md) |
 | 0.0.18 开发与实测 | [测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md) |
 | 0.0.19 开发、构建、归档与实测状态 | [测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md) |
+| 0.0.20 屏幕识别可靠性修复 | [测试记录](0.0.20_TEST_RECORD.md) · [开发记录](0.0.20_DEVELOPMENT_RECORD.md) |
 
 
 ## 记录规则
@@ -35,3 +36,4 @@
 - [0.0.17 测试记录](0.0.17_TEST_RECORD.md) · [开发记录](0.0.17_DEVELOPMENT_RECORD.md)。
 - [0.0.18 测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md)。
 - [0.0.19 测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md)：APK、SHA-256 sidecar 与精确源码快照已归档；桥接/JVM/Lint/构建通过；模拟器诊断失败，Redmi K80 实机待测。
+- [0.0.20 测试记录](0.0.20_TEST_RECORD.md) · [开发记录](0.0.20_DEVELOPMENT_RECORD.md)：针对 MediaCodec 锁竞争与帧通道失效增加独立 JPEG 看门狗和 Surface 自恢复；验证待执行。
