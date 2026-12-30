@@ -70,6 +70,7 @@ object AiThinkingStrengthPolicy {
                     "enhanced" -> "high"
                     else -> "max"
                 })
+                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 2048))
             }
             "qwen" -> {
                 // The current chat transport is non-streaming. Use reasoning_effort
@@ -81,6 +82,7 @@ object AiThinkingStrengthPolicy {
                     when (strength) { "standard" -> "low"; "enhanced" -> "medium"; else -> "xhigh" }
                 }
                 body.put("reasoning_effort", effort)
+                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 2048))
             }
             "anthropic" -> {
                 val adaptive = model.contains("claude-opus-4-6") || model.contains("claude-sonnet-4-6") ||

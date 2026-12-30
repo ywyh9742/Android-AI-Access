@@ -10,12 +10,14 @@ class AiThinkingStrengthPolicyTest {
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("deepseek", "deepseek-flash"), "deep")
         assertEquals("enabled", body.getJSONObject("thinking").getString("type"))
         assertEquals("max", body.getString("reasoning_effort"))
+        assertTrue(body.getInt("max_tokens") >= 10240)
     }
 
     @Test fun qwenEnablesThinkingAndSetsBudget() {
         val body = JSONObject()
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("qwen", "qwen4-max"), "enhanced")
         assertEquals("high", body.getString("reasoning_effort"))
+        assertTrue(body.getInt("max_tokens") >= 6144)
         assertFalse(body.has("enable_thinking"))
         assertFalse(body.has("thinking_budget"))
     }
