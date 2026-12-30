@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-ai-access-internal-validation
+  group: android-ai-access-0.3.0-validation
   cancel-in-progress: true
 
 jobs:
