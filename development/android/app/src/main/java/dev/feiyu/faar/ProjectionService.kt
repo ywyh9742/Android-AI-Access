@@ -86,6 +86,7 @@ class ProjectionService:Service() {
  @Volatile private var frameWatchdogThread:Thread?=null
  private var decoderFailureSinceMs=0L
  private var encoderStartedAtMs=0L
+ @Volatile private var snapshotOnlyStartedAtMs=0L
  private var encoderRecoveryAttempts=0
  private var encoderTransientRetries=0
  private val firstFrameRecorded=AtomicBoolean(false)
@@ -231,6 +232,7 @@ class ProjectionService:Service() {
   val snapshotBridge=try {
    FrameSnapshotBridge(width,height,PairingStore.token(this)) {
     frameSnapshotAvailable=true
+    frameSnapshotError=null
     if(firstFrameRecorded.compareAndSet(false,true)) {
      DeviceDiagnostics.record(this,"INFO","屏幕采集帧","首帧已生成；本机 OCR 可读取新鲜画面")
     }
@@ -282,11 +284,17 @@ class ProjectionService:Service() {
    if(projectionStopRequested.get() || destroying.get()) throw error
    try { display?.release() } catch(_:Exception) {}
    display=null
-   try { encoder.stop() } catch(_:Exception) {}
-   try { encoderSurface?.release() } catch(_:Exception) {}
+   val failedSurface=encoderSurface
    encoderSurface=null
-   try { encoder.release() } catch(_:Exception) {}
    codec=null
+   Thread({
+    try { encoder.stop() } catch(_:Exception) {}
+    try { encoder.release() } catch(_:Exception) {}
+    try { failedSurface?.release() } catch(_:Exception) {}
+   },"FAAR-Codec-Startup-Teardown").apply {
+    isDaemon=true
+    start()
+   }
    try {
     startSnapshotOnlyCapture(
      "H.264 编码启动失败，已切换为本机 JPEG 识别：${error.message ?: error.javaClass.simpleName}"
@@ -352,6 +360,7 @@ class ProjectionService:Service() {
   }
   videoStreamAvailable=false
   encoderStartedAtMs=0L
+  snapshotOnlyStartedAtMs=System.currentTimeMillis()
   frameBridge?.resetDecoderForEncoderRestart()
   var previousCodec:MediaCodec?=null
   var previousSurface:Surface?=null
@@ -395,15 +404,44 @@ class ProjectionService:Service() {
  private fun startFrameWatchdog() {
   frameWatchdogThread?.interrupt()
   val watcher=Thread({
-   while(running.get() && !snapshotOnlyMode.get() && !destroying.get()) {
+   var jpegFailureReported=false
+   var jpegSurfaceRetryCount=0
+   while(running.get() && !destroying.get()) {
+    val now=System.currentTimeMillis()
     val fresh=frameBridge?.hasFreshFrame==true
-    if(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(
-      encoderStartedAtMs,System.currentTimeMillis(),fresh,snapshotOnlyMode.get()
+    if(!snapshotOnlyMode.get() && ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(
+      encoderStartedAtMs,now,fresh,false
     )) {
      val reason=frameBridge?.lastError
       ?: "独立帧看门狗检测到 H.264 路径未持续产生新鲜帧，切换直接 JPEG"
      switchToSnapshotOnlyMode(reason)
-     break
+    } else if(snapshotOnlyMode.get()) {
+     if(fresh) {
+      jpegFailureReported=false
+      frameSnapshotError=null
+     } else if(snapshotOnlyStartedAtMs>0L && now-snapshotOnlyStartedAtMs>=5_000L) {
+      if(!jpegFailureReported) {
+       frameSnapshotError="直接 JPEG 采集已启动，但 5 秒内没有生成新鲜画面帧。请检查 MediaProjection 会话和 ImageReader。"
+       DeviceDiagnostics.record(this,"ERROR","屏幕采集帧",frameSnapshotError!!)
+       jpegFailureReported=true
+      }
+      if(jpegSurfaceRetryCount<1) {
+       jpegSurfaceRetryCount++
+       try {
+        val target=frameBridge?.captureSurface
+         ?: throw IllegalStateException("JPEG ImageReader Surface 已释放")
+        display?.setSurface(null)
+        Thread.sleep(120L)
+        display?.setSurface(target)
+        snapshotOnlyStartedAtMs=System.currentTimeMillis()
+        jpegFailureReported=false
+        DeviceDiagnostics.record(this,"WARN","屏幕采集帧","已执行一次 JPEG Surface 重新绑定")
+       } catch(error:Exception) {
+        frameSnapshotError="JPEG Surface 重新绑定失败：" + (error.message ?: error.javaClass.simpleName)
+        DeviceDiagnostics.record(this,"ERROR","屏幕采集帧",frameSnapshotError!!)
+       }
+      }
+     }
     }
     try { Thread.sleep(400L) } catch(_:InterruptedException) {
      Thread.currentThread().interrupt()
