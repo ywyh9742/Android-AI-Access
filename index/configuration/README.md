@@ -1,6 +1,6 @@
 # 仓库配置说明
 
-本页说明仓库内保留的配置文件，不是独立文档入口。统一导航见[项目文档总入口](../README.md)，配置项历史清单见[配置总索引](../history/docs/CONFIGURATION-INDEX.md)。
+本页说明仓库内保留的配置文件，不是独立文档入口。统一导航见[项目文档总入口](../README.md)，配置项历史清单见[配置总索引](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/index/history/docs/CONFIGURATION-INDEX.md)。
 
 ## 实际目录内容
 
@@ -15,7 +15,7 @@
 
 - config/ 只放仓库级配置，不存放 Android 应用完整工程或应用源码。
 - config/platform/github/ 保存迁移归档的平台配置副本；由于不在平台要求的根目录 .github/ 下，不代表当前生效配置。
-- Android 应用完整源码按软件版本保存在[不可变源码快照](../../release/source-code/README.md)。
+- Android 应用完整源码按软件版本保存在[不可变源码快照](https://github.com/ywyh9742/Android-AI-Access/blob/integration/repository-cleanup-2026-12-26/release/source-code/README.md)。
 - 独立开发测试工具位于 [experiments/development-and-testing](../../experiments/development-and-testing/)。
 
 ## 验证流程边界
