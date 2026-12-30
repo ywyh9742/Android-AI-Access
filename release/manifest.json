@@ -1725,7 +1725,7 @@
       "archive_completed_at": "2026-12-29T22:41:46Z"
     },
     "0.0.20": {
-      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived; bridge-jvm-lint-build-passed; emulator-matrix-failed; physical-device-tested-with-remaining-ui-optimization-issues",
       "run_id": 52680098560,
       "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52680098560",
       "apk_sha256": "72275fcc006029d843c6d66d4984d33ebc15d774d1fce2246f340d7b6e7e148a",
@@ -1733,7 +1733,7 @@
       "android_tree_sha": "3b1557cd3f0c4e98a908ecc8f2ecdf6cbcd051c6",
       "android_file_count": 120,
       "emulator_matrix_status": "failure",
-      "physical_device_retest": "pending"
+      "physical_device_retest": "Redmi K80 / Android 16 user-tested; user reports remaining UI optimization issues; detailed items not specified"
     }
   },
   "versioning": {
