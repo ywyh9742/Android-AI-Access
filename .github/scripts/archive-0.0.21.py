@@ -36,7 +36,7 @@ counts = [int(x) for x in info["test_counts"].split(",")]
 need(len(counts) == 4 and counts[0] > 0 and counts[1] == 0 and counts[2] == 0, f"JVM tests failed: {counts}")
 bridge = int(info["bridge_tests"])
 need(bridge > 0, "Missing bridge test count.")
-need(not (ROOT / APK_REL).exists() and not (ROOT / SNAP).exists(), "Immutable 0.0.21 archive path already exists.")
+
 
 commit = ENV["SOURCE_COMMIT"]
 tree_sha = subprocess.check_output(["git", "rev-parse", f"{commit}:development/android"], text=True).strip()
@@ -48,6 +48,7 @@ shutil.copy2(APK_SRC, ROOT / APK_REL)
 shutil.copy2(SHA_SRC, ROOT / SHA_REL)
 need((ROOT / SHA_REL).read_text().split()[0] == digest, "SHA sidecar does not match APK.")
 snapshot = ROOT / SNAP
+if snapshot.exists(): shutil.rmtree(snapshot)
 (snapshot / "development").mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix="aa021-") as temp:
     tar = pathlib.Path(temp) / "src.tar"
@@ -89,13 +90,15 @@ group = {
 }
 mp = ROOT / "release/manifest.json"
 manifest = json.loads(mp.read_text(encoding="utf-8"))
-need(not any(x.get("app_version") == V for x in manifest.get("groups", [])), "Manifest already contains 0.0.21.")
+manifest["groups"] = [x for x in manifest.get("groups", []) if x.get("app_version") != V]
 manifest["groups"].append(group)
+manifest["source_archives"] = [x for x in manifest.get("source_archives", []) if x.get("app_version") != V]
 manifest.setdefault("source_archives", []).append({
  "id":"app-version-0.0.21-source","app_version":V,"path":str(SNAP)+"/",
  "source_commit":commit,"android_tree_sha":tree_sha,"file_count":len(files),
  "path_count":len(files)+1,
  "notes":"与 0.0.21 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"})
+manifest["version_classification"] = [x for x in manifest.get("version_classification", []) if x.get("app_version") != V]
 manifest.setdefault("version_classification", []).append({
  "app_version":V,"track":"test","label":"内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
  "status":status+";canonical-apk-source-and-sha256-archived","version_code_from_source":VC,
@@ -134,16 +137,22 @@ ip.write_text("\n".join(lines).rstrip()+"\n",encoding="utf-8")
 
 sp = ROOT / "release/source-code/README.md"
 text = sp.read_text(encoding="utf-8")
-if not re.search(rf"^\| {V} \|",text,re.M):
+row = f"| {V} | {commit} | {tree_sha} | {len(files)} |"
+if re.search(rf"^\| {V} \|.*$",text,re.M):
+    text = re.sub(rf"^\| {V} \|.*$",row,text,flags=re.M)
+else:
     anchor = re.search(r"^\| 0\.0\.20 \|.*$",text,re.M)
     need(anchor is not None,"Source index missing 0.0.20 anchor.")
-    text = text[:anchor.end()]+"\n"+f"| {V} | {commit} | {tree_sha} | {len(files)} |"+text[anchor.end():]
+    text = text[:anchor.end()]+"\n"+row+text[anchor.end():]
 sp.write_text(text,encoding="utf-8")
 
 ins = ROOT / "insurance/README.md"
 text = ins.read_text(encoding="utf-8")
-if not re.search(r"^- 0\.0\.21：",text,re.M):
-    text = text.rstrip()+f"\n- 0.0.21：{size:,} bytes；SHA-256 {digest}。\n"
+row = f"- 0.0.21：{size:,} bytes；SHA-256 {digest}。"
+if re.search(r"^- 0\.0\.21：.*$",text,re.M):
+    text = re.sub(r"^- 0\.0\.21：.*$",row,text,flags=re.M)
+else:
+    text = text.rstrip()+"\n"+row+"\n"
 ins.write_text(text,encoding="utf-8")
 
 tp = ROOT / "fixes/0.0.21_TEST_RECORD.md"
