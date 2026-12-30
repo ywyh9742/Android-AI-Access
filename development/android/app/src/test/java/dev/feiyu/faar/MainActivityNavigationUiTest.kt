@@ -198,8 +198,8 @@ class ControlCenterNavigationUiTest {
             ?: throw AssertionError("Fullscreen state button should be visible")
         assertEquals("沉浸式全屏开关", fullscreenButton.contentDescription.toString())
         assertTrue(fullscreenButton.isClickable && fullscreenButton.isFocusable)
-        assertTrue(fullscreenButton.minimumWidth >= dp(92))
-        assertTrue(fullscreenButton.minimumHeight >= dp(42))
+        assertTrue(fullscreenButton.layoutParams.width >= dp(92))
+        assertTrue(fullscreenButton.layoutParams.height >= dp(42))
         settings.finish()
     }
 
