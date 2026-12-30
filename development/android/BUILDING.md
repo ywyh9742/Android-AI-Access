@@ -22,7 +22,7 @@ Expected APK:
 
 ## Active CI
 
-The active 0.0.22 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.22-validation.yml). It runs only on the existing integration/repository-cleanup-2026-12-26 work branch. The sequence is bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK build; after successful identity and checksum verification, the workflow archives the single 0.0.22 APK, SHA-256 sidecar and exact Android source snapshot, then updates the version manifest and records. CI results do not replace emulator or Redmi K80 / Android 16 physical-device acceptance.
+The active 0.0.22 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.22-validation.yml). This version covers the native panel closed state, immersive toggle redesign, settings-panel resume recovery and direct Android app-details navigation. It runs only on the existing integration/repository-cleanup-2026-12-26 work branch. The sequence is bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK build; after successful identity and checksum verification, the workflow archives the single 0.0.22 APK, SHA-256 sidecar and exact Android source snapshot, then updates the version manifest and records. CI results do not replace emulator or Redmi K80 / Android 16 physical-device acceptance.
 
 ## What CI does not prove
 
