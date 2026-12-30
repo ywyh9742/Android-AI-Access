@@ -131,6 +131,30 @@ class ControlCenterNavigationUiTest {
     }
 
     @Test
+    fun externalSettingsReturnRestoresCurrentSettingsSubpanel() {
+        val pages = listOf(
+            "settings" to "显示与体验",
+            "permissions" to "设备授权",
+            "ai_permissions" to "AI 权限"
+        )
+        pages.forEach { (page, expected) ->
+            val context = context()
+            context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
+                .putString("accepted_version", "4.3.0").commit()
+            val controller = Robolectric.buildActivity(
+                FaarControlCenterActivity::class.java,
+                Intent(context, FaarControlCenterActivity::class.java).putExtra("page", page)
+            )
+            val activity = controller.setup().get()
+            activity.setContentView(TextView(activity).apply { text = "temporary external settings view" })
+            controller.pause().resume()
+            assertTrue("$page should restore its UI after external panel return",
+                containsText(activity.findViewById(android.R.id.content), expected))
+            activity.finish()
+        }
+    }
+
+    @Test
     fun chatPageShowsOnlyOrdinaryChatWithoutMultiAiLabEntry() {
         val activity = launch("chat")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
