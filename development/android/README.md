@@ -1,6 +1,6 @@
 # Android AI Access
 
-> 0.0.20 内部测试源码：基于 0.0.19 精确源码快照，修复 MediaCodec 锁竞争；增加独立帧看门狗、优先切换 JPEG ImageReader、异步编码器清理与 JPEG Surface 自恢复。APK 尚未构建，自动化和 Redmi K80 实机验证待执行。
+> 0.0.20 内部测试源码：基于 0.0.19 精确源码快照，解除 MediaCodec 锁竞争；H.264 解码快照与 MediaProjection 直接 JPEG 采集使用独立 ImageReader/Surface，帧看门狗负责自动降级和 JPEG Surface 自恢复，并屏蔽迟到解码帧。CI 构建与 Redmi K80 实机验证待执行。
 
 工程目录结构与源码/测试分类见 [STRUCTURE.md](STRUCTURE.md)。
 
