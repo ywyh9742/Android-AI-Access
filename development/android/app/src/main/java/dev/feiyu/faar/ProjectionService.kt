@@ -675,13 +675,32 @@ class ProjectionService:Service() {
     setInteger(MediaFormat.KEY_I_FRAME_INTERVAL,2)
    }
    current.stop()
+   if(snapshotOnlyMode.get() || !running.get()) return false
    current.configure(format,null,null,MediaCodec.CONFIGURE_FLAG_ENCODE)
    replacementSurface=current.createInputSurface()
    val activeDisplay=display ?: throw IllegalStateException("屏幕虚拟显示已释放，无法恢复编码器")
+   if(snapshotOnlyMode.get() || !running.get()) {
+    try { replacementSurface?.release() } catch(_:Exception) {}
+    replacementSurface=null
+    return false
+   }
    activeDisplay.setSurface(replacementSurface)
+   if(snapshotOnlyMode.get() || !running.get()) {
+    try { activeDisplay.setSurface(frameBridge?.captureSurface) } catch(_:Exception) {}
+    try { replacementSurface?.release() } catch(_:Exception) {}
+    replacementSurface=null
+    return false
+   }
    current.start()
    encoderSurface=replacementSurface
    replacementSurface=null
+   if(snapshotOnlyMode.get() || !running.get()) {
+    val abandonedSurface=encoderSurface
+    encoderSurface=null
+    try { activeDisplay.setSurface(frameBridge?.captureSurface) } catch(_:Exception) {}
+    try { abandonedSurface?.release() } catch(_:Exception) {}
+    return false
+   }
    try { oldSurface?.release() } catch(_:Exception) {}
    frameBridge?.resetDecoderForEncoderRestart()
    frameSnapshotAvailable=false
