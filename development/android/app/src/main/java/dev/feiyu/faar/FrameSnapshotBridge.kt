@@ -24,9 +24,9 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Decodes the same H.264 access units that FAAR streams, then exposes the
- * newest decoded video frame as a bounded JPEG snapshot for compatible external
- * clients and in-app local OCR. The primary H.264 stream remains the continuous video source.
+ * Exposes fresh JPEG snapshots for compatible external clients and in-app local OCR.
+ * The H.264 decoder uses its own ImageReader; direct MediaProjection fallback uses
+ * a separate ImageReader Surface so the two producers never share one BufferQueue.
  */
 class FrameSnapshotBridge(
     private val width: Int,
@@ -384,8 +384,8 @@ class FrameSnapshotBridge(
 
     /**
      * Drop the decoder state when the upstream H.264 encoder is recreated.
-     * Keep the JPEG listener/server alive; the next output format configures a
-     * fresh decoder without reopening the MediaProjection session.
+     * Keep both ImageReader listeners/server alive; the next output format configures
+     * a fresh decoder without reopening the MediaProjection session.
      */
     @Synchronized
     fun resetDecoderForEncoderRestart() {
