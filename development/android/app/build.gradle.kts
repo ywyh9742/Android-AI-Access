@@ -12,8 +12,8 @@ android {
         applicationId = "dev.feiyu.faar"
         minSdk = 29
         targetSdk = 35
-        versionCode = 14
-        versionName = "0.0.19"
+        versionCode = 15
+        versionName = "0.0.20"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
