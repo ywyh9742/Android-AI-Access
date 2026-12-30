@@ -20,7 +20,12 @@
 | 0.0.18 开发与实测 | [测试记录](0.0.18_TEST_RECORD.md) · [开发记录](0.0.18_DEVELOPMENT_RECORD.md) |
 | 0.0.19 开发、构建、归档与实测状态 | [测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md) |
 | 0.0.20 屏幕识别可靠性修复 | [测试记录](0.0.20_TEST_RECORD.md) · [开发记录](0.0.20_DEVELOPMENT_RECORD.md) |
+| 0.0.21 大厅、模型思考强度、AI 配置删除与设置导航 | [测试记录](0.0.21_TEST_RECORD.md) · [开发记录](0.0.21_DEVELOPMENT_RECORD.md) |
 
+
+## 0.0.21 开发与实测
+
+- [0.0.21 开发记录](0.0.21_DEVELOPMENT_RECORD.md) · [测试记录](0.0.21_TEST_RECORD.md)：第21版功能实现与自动化/实机验证状态。
 
 ## 记录规则
 
@@ -38,4 +43,3 @@
 - [0.0.19 测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md)：APK、SHA-256 sidecar 与精确源码快照已归档；桥接/JVM/Lint/构建通过；模拟器诊断失败，Redmi K80 实机待测。
 - [0.0.20 测试记录](0.0.20_TEST_RECORD.md) · [开发记录](0.0.20_DEVELOPMENT_RECORD.md)：APK/SHA-256/源码快照已归档；CI 通过、模拟器矩阵失败；Redmi K80 实测反馈界面仍有一些优化问题（具体项待补充）。
 
-| 0.0.21 | 大厅模型选择、原生状态分类、AI 配置删除与设置导航修复 | fixes/0.0.21_DEVELOPMENT_RECORD.md | fixes/0.0.21_TEST_RECORD.md |

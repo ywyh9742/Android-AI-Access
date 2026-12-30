@@ -601,5 +601,10 @@
 
 - fixes/0.0.21_DEVELOPMENT_RECORD.md：第21版基线、实现范围与 CI/实机验收边界。
 - fixes/0.0.21_TEST_RECORD.md：第21版回归清单与验证证据。
+- development/android/app/src/main/java/dev/feiyu/faar/AiThinkingStrengthPolicy.kt：按服务商与模型 ID 生成真实可用的思考强度请求参数。
+- development/android/app/src/test/java/dev/feiyu/faar/AiThinkingStrengthPolicyTest.kt：OpenAI、Anthropic、DeepSeek、Qwen 与 Gemini 思考参数回归测试。
+- development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt：大厅模型选择、三段原生状态、运行状态与设置导航修复。
+- development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt：聊天模型选择持久化及请求强度应用。
+- development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt：模型/服务商删除及配置清理。
 - .github/workflows/android-0.0.21-validation.yml：第21版专用 CI、APK 构建与归档流程。
 - .github/scripts/archive-0.0.21.py：第21版 APK、SHA-256、精确源码快照和索引归档脚本。
