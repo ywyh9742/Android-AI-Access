@@ -227,6 +227,10 @@ class AiChatActivity : Activity() {
             }
         }
         configureThinkingStrength(ids.getOrNull(providerSelect.selectedItemPosition))
+        ids.getOrNull(providerSelect.selectedItemPosition)?.let { selected ->
+            chatPreferences.edit().putString("selected_provider_id", selected.providerId)
+                .putString("selected_model_id", selected.modelId).apply()
+        }
         root.addView(modelCard, LinearLayout.LayoutParams(-1, -2).apply {
             leftMargin = gutter; rightMargin = gutter; bottomMargin = dp(5)
         })
@@ -594,7 +598,12 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         } else -1
         val selected = if (preferred >= 0) preferred else previous?.let { ids.indexOf(it) } ?: 0
         if (selected >= 0) providerSelect.setSelection(selected)
-        configureThinkingStrength(ids.getOrNull(providerSelect.selectedItemPosition))
+        val activeChoice = ids.getOrNull(providerSelect.selectedItemPosition)
+        configureThinkingStrength(activeChoice)
+        activeChoice?.let { choice ->
+            chatPreferences.edit().putString("selected_provider_id", choice.providerId)
+                .putString("selected_model_id", choice.modelId).apply()
+        }
     }
 
     private fun openFilePicker() {

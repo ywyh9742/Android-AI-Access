@@ -603,6 +603,10 @@ override fun onSaveInstanceState(outState: Bundle) {
         val savedModel = chatPrefs.getString("selected_model_id", null)
         val savedIndex = choices.indexOfFirst { it.providerId == savedProvider && it.modelId == savedModel }
         if (savedIndex >= 0) modelSelect.setSelection(savedIndex)
+        choices.getOrNull(modelSelect.selectedItemPosition)?.let { selected ->
+            chatPrefs.edit().putString("selected_provider_id", selected.providerId)
+                .putString("selected_model_id", selected.modelId).apply()
+        }
         val effortSelect = android.widget.Spinner(this).apply {
             if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
         }
