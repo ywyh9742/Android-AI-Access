@@ -198,7 +198,7 @@ if V not in current:
     current.append(V)
 sequence["display_order"] = (
     "历史 APK 0.2.1–0.2.10 保留原编号；新测试序列 0.0.11–0.0.23；"
-    "0.0.22 与 0.1.0 为同一功能版本的测试/正式验证阶段编号；0.2.0 仍为空位标记。"
+    "0.0.21 与 0.1.0 为同一功能版本的测试/正式验证阶段编号；0.2.0 仍为空位标记。"
 )
 manifest["unconfirmed_version_candidates"] = [
     item for item in manifest.get("unconfirmed_version_candidates", [])
