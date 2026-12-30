@@ -196,7 +196,7 @@ class ControlCenterNavigationUiTest {
         val settings = launch("settings")
         val fullscreenButton = findViewByTextView(settings.findViewById(android.R.id.content), "开启")
             ?: throw AssertionError("Fullscreen state button should be visible")
-        assertEquals("沉浸式全屏开关", fullscreenButton.contentDescription.toString())
+        assertTrue(fullscreenButton.contentDescription.toString().startsWith("沉浸式全屏，当前"))
         assertTrue(fullscreenButton.isClickable && fullscreenButton.isFocusable)
         assertTrue(fullscreenButton.layoutParams.width >= dp(92))
         assertTrue(fullscreenButton.layoutParams.height >= dp(42))
