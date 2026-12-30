@@ -191,8 +191,15 @@ class ControlCenterNavigationUiTest {
             .commit()
         val activity = launch()
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertTrue(containsText(root, "qwen3.5-plus"))
-        assertTrue(containsText(root, "当前模型不支持调节"))
+        val spinners = mutableListOf<Spinner>()
+        fun collect(view: View) {
+            if (view is Spinner) spinners.add(view)
+            if (view is ViewGroup) for (index in 0 until view.childCount) collect(view.getChildAt(index))
+        }
+        collect(root)
+        assertEquals(2, spinners.size)
+        assertTrue(spinners[0].selectedItem.toString().contains("qwen3.5-plus"))
+        assertEquals("当前模型不支持调节", spinners[1].selectedItem.toString())
         assertFalse(containsText(root, "完整聊天"))
         activity.finish()
     }
