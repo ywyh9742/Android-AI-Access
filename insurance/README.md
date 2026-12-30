@@ -45,4 +45,3 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 - 0.0.20：67,806,972 bytes；SHA-256 72275fcc006029d843c6d66d4984d33ebc15d774d1fce2246f340d7b6e7e148a。
 - 0.1.0：67,823,352 bytes；SHA-256 bbe7512623e90c0401f5a96ccdbcdff8e7d64e68a17d9ce923e29fc44d0b66c9。
 - `0.0.22`：[唯一测试 APK](Android-AI-Access-0.0.22-test.apk)；67,839,740 bytes；SHA-256 `b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6`。
-- 0.0.23：67,839,736 bytes；SHA-256 6d6df126f9a474038599b9abcda0bbe5d4857a4ed296dc1552462b16282fff72。

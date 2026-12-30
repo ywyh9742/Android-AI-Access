@@ -1,9 +1,9 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-30 (0.0.22 corrected build; CI pending)
+Last reviewed: 2026-12-30 (0.0.22 corrected build; CI passed (GitHub Actions Run 52772616107))
 Branch: integration/repository-cleanup-2026-12-26
 
-## 0.0.22 status (corrected build; CI pending)
+## 0.0.22 status (corrected build; CI passed (GitHub Actions Run 52772616107))
 
 - Version: 0.0.22 / versionCode 18. This is the only current test-version identity for the unified AI connection center and web-search integration.
 - The AI connection center presents one unified management panel for all providers and their configured/usable models.
