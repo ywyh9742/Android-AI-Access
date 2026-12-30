@@ -74,7 +74,7 @@ jobs:
           python3 - "$META" <<'PY'
           import json, sys
           item = json.load(open(sys.argv[1], encoding="utf-8"))["elements"][0]
-          assert item["versionCode"] == 18, item
+          assert item["versionCode"] == 19, item
           assert item["versionName"] == "0.0.23", item
           assert item["outputFile"] == "app-debug.apk", item
           PY
@@ -107,7 +107,7 @@ jobs:
           ANDROID_FILE_COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
           {
             echo "app_version=0.0.23"
-            echo "version_code=18"
+            echo "version_code=19"
             echo "package_name=dev.feiyu.faar"
             echo "test_counts=$TEST_COUNTS"
             echo "bridge_tests=$BRIDGE_TESTS"
