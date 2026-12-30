@@ -1100,7 +1100,8 @@ override fun onSaveInstanceState(outState: Bundle) {
         val configurableStates = states.filter { state ->
             val capability = state.capability
             (capability.permissionRequirements.isNotEmpty() || capability.access != CapabilityAccess.READ) &&
-                capability.category !in setOf(CapabilityCategory.ACCESSIBILITY, CapabilityCategory.SCREEN_CAPTURE)
+                capability.category !in setOf(CapabilityCategory.ACCESSIBILITY, CapabilityCategory.SCREEN_CAPTURE) &&
+                capability.permissionRequirements.none { it.kind == PermissionKind.OPTIONAL_PRIVILEGED }
         }
         if (configurableStates.isEmpty()) {
             hint("当前没有需要额外配置的原生能力。")
