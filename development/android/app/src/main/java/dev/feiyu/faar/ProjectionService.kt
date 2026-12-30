@@ -167,13 +167,11 @@ class ProjectionService:Service() {
    projection=activeProjection
    activeProjection.registerCallback(object:MediaProjection.Callback() {
     override fun onStop() {
-     synchronized(codecLock) {
-      if(destroying.get()) return
-      projectionStopRequested.set(true)
-      running.set(false)
-      isRunning=false
-      frameSnapshotAvailable=false
-     }
+     if(destroying.get()) return
+     projectionStopRequested.set(true)
+     running.set(false)
+     isRunning=false
+     frameSnapshotAvailable=false
      recordStopReason("Android 已结束屏幕共享会话","STOPPED_BY_SYSTEM",
       "可能是用户撤销授权、系统策略结束或屏幕共享被系统停止；需结合设备日志进一步区分。")
      DeviceDiagnostics.record(this@ProjectionService,"WARN","屏幕采集会话","MediaProjection 回调报告系统已结束授权会话")
@@ -705,10 +703,21 @@ class ProjectionService:Service() {
   videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}; server=null
   try { display?.release() } catch(_:Exception) {}; display=null
   try { projection?.stop() } catch(_:Exception) {}; projection=null
+  var codecToRelease:MediaCodec?=null
+  var surfaceToRelease:Surface?=null
   synchronized(codecLock) {
-   try { codec?.stop() } catch(_:Exception) {}
-   try { encoderSurface?.release() } catch(_:Exception) {}; encoderSurface=null
-   try { codec?.release() } catch(_:Exception) {}; codec=null
+   codecToRelease=codec
+   codec=null
+   surfaceToRelease=encoderSurface
+   encoderSurface=null
+  }
+  Thread({
+   try { codecToRelease?.stop() } catch(_:Exception) {}
+   try { codecToRelease?.release() } catch(_:Exception) {}
+   try { surfaceToRelease?.release() } catch(_:Exception) {}
+  },"FAAR-Codec-Final-Teardown").apply {
+   isDaemon=true
+   start()
   }
   try { stopForeground(STOP_FOREGROUND_REMOVE) } catch(_:Exception) {}
   super.onDestroy()
