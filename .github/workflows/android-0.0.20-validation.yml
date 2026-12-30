@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: android-ai-access-0.0.20-validation
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -395,7 +395,7 @@ jobs:
               f"- SHA-256 sidecar：{sha_rel}；构建归档前后校验通过。\n"
               f"- 精确源码快照：{snapshot_rel}；来源 commit {env['SOURCE_COMMIT']}；Android tree SHA {tree}；{count} 个文件。\n"
               f"- GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 Debug APK 构建通过；Instrumentation APK 已编译、未由 instrumentation runner 执行。\n"
-              f"- 多机型模拟器矩阵：{emulator}；Redmi K80 / Android 16 实机复测待执行。\n"
+              "- 多机型模拟器矩阵：待归档后执行；Redmi K80 / Android 16 实机复测待执行。\n"
           )
           if "### 0.0.20 构建与归档状态" not in text:
               text += section
@@ -522,9 +522,9 @@ jobs:
           ref: integration/repository-cleanup-2026-12-26
       - name: Update 0.0.20 test evidence after archive
         env:
-          EMULATOR_RESULT: \${{ needs.emulator.result }}
-          RUN_ID: \${{ github.run_id }}
-          RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
+          EMULATOR_RESULT: ${{ needs.emulator.result }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -541,7 +541,9 @@ jobs:
               "status": result,
               "profiles": ["Pixel 2 / API 29", "Pixel 6 / API 34", "Pixel 8 / API 36"]
           }
-          group.setdefault("archive_verification", {})
+          classification = next(x for x in manifest["version_classification"] if x.get("app_version") == "0.0.20")
+          classification["label"] = f"内部测试版｜APK、SHA-256 与源码快照已归档；模拟器矩阵{label}；实机待测"
+          classification["status"] = f"canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-{result};physical-device-pending"
           manifest.setdefault("archive_verification", {}).setdefault("0.0.20", {})["emulator_matrix_status"] = result
           manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           test_record = root / "fixes/0.0.20_TEST_RECORD.md"
@@ -555,7 +557,7 @@ jobs:
           release_index = root / "release/INDEX.md"
           text = release_index.read_text(encoding="utf-8")
           text = re.sub(r"API 29/34/36 模拟器矩阵待归档后执行", f"API 29/34/36 模拟器矩阵{label}", text)
-          text = text.replace("多机型模拟器矩阵：APK 归档后执行", f"多机型模拟器矩阵：{label}")
+          text = text.replace("多机型模拟器矩阵：待归档后执行", f"多机型模拟器矩阵：{label}")
           release_index.write_text(text, encoding="utf-8")
           PY
           git config user.name "github-actions[bot]"
