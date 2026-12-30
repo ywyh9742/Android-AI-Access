@@ -579,3 +579,11 @@
 - insurance/Android-AI-Access-0.0.19-test.apk 与 insurance/Android-AI-Access-0.0.19-test.sha256 — 唯一测试 APK 与 SHA-256 sidecar。
 - release/source-code/test-version/0.0.19/ — 来源 commit b17e7f18f8ac2fac596744a32a49e09bcaed8515 的精确 Android 源码快照（tree 1e8f0871ed62b8b25444a91b407aa692e5232aca，120 文件）。
 - fixes/0.0.19_DEVELOPMENT_RECORD.md 与 fixes/0.0.19_TEST_RECORD.md — 开发、构建、归档及验证记录。
+
+
+### 0.0.20 屏幕识别可靠性修复
+
+- `.github/workflows/android-0.0.20-validation.yml` — 0.0.20 手动触发的桥接/JVM/Lint/构建、顺序模拟器诊断与版本归档流程；代码审查完成前不触发。
+- `development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt` — 热状态回调与 MediaCodec 操作解耦、无锁编码输出读取、独立帧看门狗、直接 JPEG 降级及 Surface 自恢复。
+- `development/android/app/src/test/java/dev/feiyu/faar/ScreenTextRecognitionTest.kt` — 帧变陈旧时降级策略回归测试。
+- `fixes/0.0.20_DEVELOPMENT_RECORD.md`、`fixes/0.0.20_TEST_RECORD.md` — 本版修复范围、验证清单和未验证边界。
