@@ -382,6 +382,24 @@ class ControlCenterNavigationUiTest {
     }
 
     @Test
+    fun aiConnectionCenterShowsOneUnifiedProviderAndModelManagementPanel() {
+        val context = context()
+        context.getSharedPreferences("faar_legal", Context.MODE_PRIVATE).edit()
+            .putString("accepted_version", "4.3.0").commit()
+        val activity = Robolectric.buildActivity(
+            MainActivity::class.java,
+            Intent(context, MainActivity::class.java).putExtra("open_ai_center", true)
+        ).setup().get()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "AI 接入管理"))
+        assertTrue(containsText(root, "全部 AI 服务商与模型"))
+        assertTrue(containsText(root, "DeepSeek"))
+        assertTrue(containsText(root, "自定义接入"))
+        assertTrue(containsText(root, "当前默认模型"))
+        activity.finish()
+    }
+
+    @Test
     fun standaloneAiChatKeepsModelAndThinkingControlsOutsideTheHall() {
         val activity = Robolectric.buildActivity(AiChatActivity::class.java).setup().get()
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
