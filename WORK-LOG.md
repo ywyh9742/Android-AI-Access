@@ -1,4 +1,5 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-30｜完成 Android-AI-Access 0.0.23 CI 与归档** — Run 52765197537；桥接 9 项、JVM 203 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
 - **2026-12-30｜修复 0.0.23 首轮 CI 编译错误并继续验证** — Run 52761956017 定位到 AI 接入总面板的服务商按钮调用缺少必需颜色参数；已按既有 buttonIn 签名补齐强调色，并去除自定义服务商重复卡片。修正提交 `5d375027a841fde278986ee1de1e8ea2aafbc255`、`4e07047a34e3bb6da2f95fc99963134e99be58d9`；Run 52763136088 正在重新执行桥接/JVM/Lint/Instrumentation 编译与 APK 构建，尚未归档。
 - **2026-12-30｜完成 Android-AI-Access 0.0.22 CI 与归档** — Run 52757839764；桥接 9 项、JVM 202 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
 - **2026-12-30｜开始 Android-AI-Access 0.0.22 开发** — 基于 0.0.21 功能基线，在现有 integration 工作区增加跨服务商联网搜索工具、默认关闭的联网搜索开关、有限网页读取、来源链接与安全回归测试；CI 尚未运行，未覆盖 0.0.21/0.1.0 归档。
@@ -22,6 +23,3 @@
 - **2026-12-29｜归档 Android-AI-Access 0.0.17** — APK、SHA-256 与精确源码快照已归档；JVM tests 171,0,0,0、Lint 与构建通过；多机型模拟器矩阵 failure（Pixel 2 / Android 10 API 29; Pixel 6 / Android 14 API 34; Pixel 8 / Android 16 API 36）；Redmi K80 实机复测待执行。Run 52469294764。
 
 - **2026-12-29｜修正 0.0.17 模拟器 CI 环境** — 首轮 Pixel 2 模拟器因 GitHub Linux runner 无硬件加速、且未启用 TCG 软件 CPU 仿真而无法启动；未进入 APK 安装和应用测试。已在模拟器任务设置 `ANDROID_I_WANT_MY_TCG=yes`、延长启动等待时间，并启用同一验证组的新任务自动取消旧任务，避免并行消耗。
-
-- **2026-12-29｜修正 0.0.17 首轮测试编译错误** — 首轮构建确认应用主源码已完成 Kotlin 编译；唯一错误为新增测试直接调用 Activity 的 protected onActivityResult。已将回归测试改为反射触发回调，不改应用运行逻辑；等待下一轮构建验证。
-

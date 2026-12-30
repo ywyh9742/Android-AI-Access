@@ -1309,6 +1309,89 @@
           "device": "Redmi K80 / Android 16"
         }
       }
+    },
+    {
+      "id": "app-version-0.0.23",
+      "app_version": "0.0.23",
+      "path": "release/source-code/test-version/0.0.23/",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
+      "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-git-repository",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "platform": "GitHub Actions",
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "source_commit": "746be56c3d2976804f4413bbc47113075a10c9f3",
+        "build_run_id": 52765197537,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52765197537",
+        "version_name_from_apk": "0.0.23",
+        "version_code_from_apk": 19,
+        "android_tree_sha": "51b4529caf51140221df8bf05423f6ed18c2c926",
+        "android_file_count": 124
+      },
+      "test_status": "bridge-9-passed;jvm-203-passed;lint-passed;debug-apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending;canonical-apk-source-and-sha256-archived",
+      "notes": "0.0.23 基于 0.0.22，新增统一 AI 接入管理总面板，汇总服务商、模型与默认模型选择；Run 52765197537: bridge 9; JVM tests/failures/errors/skipped=[203, 0, 0, 0]; Lint and Debug APK build passed. Instrumentation APK compiled but not run; emulator matrix not run; Redmi K80 / Android 16 pending.",
+      "repository_archive_status": "verified-in-repository-git-tree",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.23-test.apk",
+      "sha256": "6d6df126f9a474038599b9abcda0bbe5d4857a4ed296dc1552462b16282fff72",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.23-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.23/",
+      "files": [
+        {
+          "id": "app-0.0.23-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.23-test.apk",
+          "filename": "Android-AI-Access-0.0.23-test.apk",
+          "size_bytes": 67839736,
+          "sha256": "6d6df126f9a474038599b9abcda0bbe5d4857a4ed296dc1552462b16282fff72"
+        },
+        {
+          "id": "app-0.0.23-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.23-test.sha256",
+          "filename": "Android-AI-Access-0.0.23-test.sha256",
+          "sha256": "6d6df126f9a474038599b9abcda0bbe5d4857a4ed296dc1552462b16282fff72"
+        }
+      ],
+      "latest_validation": {
+        "platform": "GitHub Actions",
+        "run_id": 52765197537,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52765197537",
+        "source_commit": "746be56c3d2976804f4413bbc47113075a10c9f3",
+        "bridge_tests": {
+          "passed": 9,
+          "failed": 0
+        },
+        "android_unit_tests": {
+          "passed": 203,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "instrumentation_tests": "test APK compiled; not executed by instrumentation runner",
+        "lint": {
+          "errors": 0,
+          "status": "passed"
+        },
+        "debug_apk": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.0.23",
+          "version_code": 19,
+          "size_bytes": 67839736,
+          "sha256": "6d6df126f9a474038599b9abcda0bbe5d4857a4ed296dc1552462b16282fff72",
+          "archive_role": "canonical"
+        },
+        "emulator_matrix": {
+          "status": "not-run",
+          "profiles": [
+            "Pixel 2 / API 29",
+            "Pixel 6 / API 34",
+            "Pixel 8 / API 36"
+          ]
+        },
+        "physical_device": {
+          "status": "pending",
+          "device": "Redmi K80 / Android 16"
+        }
+      }
     }
   ],
   "global_rules": {
@@ -1658,6 +1741,16 @@
       "file_count": 124,
       "path_count": 125,
       "notes": "与 0.0.22 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"
+    },
+    {
+      "id": "app-version-0.0.23-source",
+      "app_version": "0.0.23",
+      "path": "release/source-code/test-version/0.0.23/",
+      "source_commit": "746be56c3d2976804f4413bbc47113075a10c9f3",
+      "android_tree_sha": "51b4529caf51140221df8bf05423f6ed18c2c926",
+      "file_count": 124,
+      "path_count": 125,
+      "notes": "与 0.0.23 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"
     }
   ],
   "version_classification": [
@@ -1964,6 +2057,29 @@
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.22-test.sha256",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "Redmi K80 / Android 16 pending"
+    },
+    {
+      "app_version": "0.0.23",
+      "track": "test",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
+      "status": "bridge-9-passed;jvm-203-passed;lint-passed;debug-apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending;canonical-apk-source-and-sha256-archived",
+      "version_code_from_source": 19,
+      "test_record": "fixes/0.0.23_TEST_RECORD.md",
+      "development_record": "fixes/0.0.23_DEVELOPMENT_RECORD.md",
+      "source_branch": "integration/repository-cleanup-2026-12-26",
+      "apk_version_name": "0.0.23",
+      "apk_version_code": 19,
+      "apk_binary_metadata_verified": true,
+      "source_commit": "746be56c3d2976804f4413bbc47113075a10c9f3",
+      "android_tree_sha": "51b4529caf51140221df8bf05423f6ed18c2c926",
+      "source_archive": "release/source-code/test-version/0.0.23/",
+      "source_file_count": 124,
+      "apk_sha256": "6d6df126f9a474038599b9abcda0bbe5d4857a4ed296dc1552462b16282fff72",
+      "apk_size_bytes": 67839736,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.23-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.23-test.sha256",
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
   ],
   "version_tracks": {
@@ -2096,6 +2212,17 @@
       "android_file_count": 124,
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "pending"
+    },
+    "0.0.23": {
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
+      "run_id": 52765197537,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52765197537",
+      "apk_sha256": "6d6df126f9a474038599b9abcda0bbe5d4857a4ed296dc1552462b16282fff72",
+      "apk_size_bytes": 67839736,
+      "android_tree_sha": "51b4529caf51140221df8bf05423f6ed18c2c926",
+      "android_file_count": 124,
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "pending"
     }
   },
   "versioning": {
@@ -2131,9 +2258,10 @@
         "0.0.19",
         "0.0.20",
         "0.0.21",
-        "0.0.22"
+        "0.0.22",
+        "0.0.23"
       ],
-      "display_order": "历史 APK 0.2.1–0.2.10 保留原编号；新测试序列 0.0.11–0.0.22；0.0.21 与 0.1.0 为同一功能版本的测试/正式验证阶段编号；0.2.0 仍为空位标记。",
+      "display_order": "历史 APK 0.2.1–0.2.10 保留原编号；新测试序列 0.0.11–0.0.23；0.0.21 与 0.1.0 为同一功能版本的测试/正式验证阶段编号；0.2.0 仍为空位标记。",
       "note": "0.1.0 is assigned as the internal formal-validation identity of the same functional version as test version 0.0.21. 0.2.0 remains an unassigned placeholder."
     },
     "historical_formal_slots": [
