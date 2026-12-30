@@ -76,6 +76,16 @@ class ControlCenterNavigationUiTest {
 
     private fun dp(value: Int): Int = (value * context().resources.displayMetrics.density).toInt()
 
+    private fun findViewByTextView(root: View, expected: String): TextView? {
+        if (root is TextView && root.text?.toString() == expected) return root
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) {
+                findViewByTextView(root.getChildAt(index), expected)?.let { return it }
+            }
+        }
+        return null
+    }
+
     @Test
     fun defaultLaunchShowsDirectHallChatComposerWithoutMultiAiPanel() {
         val activity = launch()
@@ -134,14 +144,13 @@ class ControlCenterNavigationUiTest {
         val activity = launch("native")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
         assertTrue(containsText(root, "原生数据状态"))
-        assertTrue(containsText(root, "可配置项状态"))
-        assertTrue(containsText(root, "AI 权限状态"))
-        assertTrue(containsTextContaining(root, "运行总开关尚未开启，设备数据读取与原生能力暂停"))
-        assertTrue(containsTextContaining(root, "Android 已授予的系统权限仍会保留"))
-        assertTrue(containsText(root, "无障碍服务"))
-        assertTrue(containsText(root, "屏幕采集与识别"))
-        assertTrue(containsText(root, "蓝牙 BLE 设备与 GATT 数据"))
-        assertTrue(containsText(root, "AI 高权限模式"))
+        assertTrue(containsTextContaining(root, "运行总开关尚未开启，设备数据读取与原生能力暂停；Android 已授予的系统权限仍会保留。"))
+        assertFalse(containsText(root, "可配置项状态"))
+        assertFalse(containsText(root, "AI 权限状态"))
+        assertFalse(containsText(root, "无障碍服务"))
+        assertFalse(containsText(root, "屏幕采集与识别"))
+        assertFalse(containsText(root, "蓝牙 BLE 设备与 GATT 数据"))
+        assertFalse(containsText(root, "AI 高权限模式"))
         assertFalse(containsText(root, "设备状态"))
         assertEquals(0, switches(root).size)
         activity.finish()
@@ -161,24 +170,24 @@ class ControlCenterNavigationUiTest {
         permissions.finish()
 
         val settings = launch("settings")
-        val fullscreenSwitches = switches(settings.findViewById(android.R.id.content))
-        assertEquals(1, fullscreenSwitches.size)
-        assertTrue(fullscreenSwitches.single().visibility == View.VISIBLE)
-        assertEquals("沉浸式全屏开关", fullscreenSwitches.single().contentDescription.toString())
-        assertTrue(fullscreenSwitches.single().isClickable && fullscreenSwitches.single().isFocusable)
-        assertTrue(fullscreenSwitches.single().minimumWidth >= dp(104))
-        assertTrue(fullscreenSwitches.single().minimumHeight >= dp(56))
-        assertEquals(dp(116), fullscreenSwitches.single().layoutParams.width)
+        val fullscreenButton = findViewByTextView(settings.findViewById(android.R.id.content), "● 已开启")
+            ?: throw AssertionError("Fullscreen state button should be visible")
+        assertEquals("沉浸式全屏开关", fullscreenButton.contentDescription.toString())
+        assertTrue(fullscreenButton.isClickable && fullscreenButton.isFocusable)
+        assertTrue(fullscreenButton.minimumWidth >= dp(92))
+        assertTrue(fullscreenButton.minimumHeight >= dp(42))
         settings.finish()
     }
 
     @Test
-    fun appInfoOpensAsAnInternalSettingsPage() {
-        val activity = launch("about")
+    fun appInfoEntryOpensAndroidSystemApplicationDetails() {
+        val activity = launch("settings")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertTrue(containsText(root, "应用信息"))
-        assertTrue(containsText(root, "应用包名"))
-        assertTrue(containsText(root, "版本代码"))
+        findClickableParent(root, "应用信息")?.performClick()
+            ?: throw AssertionError("App info settings card is not clickable")
+        val launched = Shadows.shadowOf(activity).nextStartedActivity
+        assertEquals(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, launched.action)
+        assertEquals("package:" + activity.packageName, launched.data.toString())
         activity.finish()
     }
 
