@@ -1,0 +1,91 @@
+package dev.feiyu.faar
+
+import org.json.JSONObject
+
+/** Provider/model-specific thinking controls shared by the lobby and chat composer. */
+object AiThinkingStrengthPolicy {
+    private fun normalized(value: String): String = value.lowercase().replace('_', '-')
+
+    fun supports(choice: AiModelChoice): Boolean {
+        val model = normalized(choice.modelId)
+        return when (choice.providerId) {
+            "openai" -> model.matches(Regex("^(o[134]|gpt-5)([-.]|$).*"))
+            "deepseek" -> model.contains("reasoner") || model.contains("flash") || model.contains("v4")
+            "qwen" -> model.contains("qwen3") || model.contains("qwen4")
+            "anthropic" -> model.contains("claude-3-7") || model.contains("claude-sonnet-4") ||
+                model.contains("claude-opus-4") || model.contains("claude-haiku-4-5")
+            "gemini" -> model.contains("2.5") || model.contains("gemini-3") || model.startsWith("3")
+            else -> false
+        }
+    }
+
+    fun effortAt(position: Int): String = when (position) {
+        1 -> "enhanced"
+        2 -> "deep"
+        else -> "standard"
+    }
+
+    fun apply(body: JSONObject, choice: AiModelChoice, strength: String) {
+        if (!supports(choice)) return
+        val model = normalized(choice.modelId)
+        val budget = when (strength) {
+            "standard" -> 1024
+            "enhanced" -> 4096
+            "deep" -> 8192
+            else -> return
+        }
+        when (choice.providerId) {
+            "openai" -> {
+                body.remove("max_tokens")
+                body.put("max_completion_tokens", maxOf(body.optInt("max_completion_tokens", 4096), budget + 1024))
+                body.put("reasoning_effort", when (strength) {
+                    "standard" -> "low"
+                    "enhanced" -> "medium"
+                    else -> "high"
+                })
+            }
+            "deepseek" -> {
+                body.put("thinking", JSONObject().put("type", "enabled"))
+                body.put("reasoning_effort", when (strength) {
+                    "standard" -> "low"
+                    "enhanced" -> "high"
+                    else -> "max"
+                })
+            }
+            "qwen" -> {
+                body.put("enable_thinking", true)
+                body.put("thinking_budget", budget)
+            }
+            "anthropic" -> {
+                val adaptive = model.contains("claude-opus-4-6") || model.contains("claude-sonnet-4-6") ||
+                    model.contains("claude-opus-4-7") || model.contains("claude-sonnet-4-7")
+                if (adaptive) {
+                    body.put("thinking", JSONObject().put("type", "adaptive"))
+                    body.put("output_config", JSONObject().put("effort", when (strength) {
+                        "standard" -> "low"
+                        "enhanced" -> "medium"
+                        else -> "high"
+                    }))
+                    body.put("max_tokens", maxOf(body.optInt("max_tokens", 8192), 8192))
+                } else if (strength != "standard") {
+                    body.put("thinking", JSONObject().put("type", "enabled").put("budget_tokens", budget))
+                    body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 1024))
+                }
+            }
+            "gemini" -> {
+                val config = body.optJSONObject("generationConfig") ?: JSONObject()
+                if (model.contains("2.5")) {
+                    config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
+                } else {
+                    config.put("thinkingConfig", JSONObject().put("thinkingLevel", when (strength) {
+                        "standard" -> "LOW"
+                        "enhanced" -> "MEDIUM"
+                        else -> "HIGH"
+                    }))
+                }
+                config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
+                body.put("generationConfig", config)
+            }
+        }
+    }
+}

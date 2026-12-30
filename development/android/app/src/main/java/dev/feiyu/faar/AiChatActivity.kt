@@ -204,8 +204,11 @@ class AiChatActivity : Activity() {
             }
         }
         modelCard.addView(effortSelect)
+        val chatPreferences = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
         val preferredProvider = intent.getStringExtra("preferred_provider_id")
+            ?: chatPreferences.getString("selected_provider_id", null)
         val preferredModel = intent.getStringExtra("preferred_model_id")
+            ?: chatPreferences.getString("selected_model_id", null)
         val preferredIndex = ids.indexOfFirst { choice ->
             (preferredProvider == null || choice.providerId == preferredProvider) &&
                 (preferredModel == null || choice.modelId == preferredModel)
@@ -215,7 +218,12 @@ class AiChatActivity : Activity() {
         providerSelect.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                configureThinkingStrength(ids.getOrNull(position))
+                val choice = ids.getOrNull(position) ?: return
+                chatPreferences.edit()
+                    .putString("selected_provider_id", choice.providerId)
+                    .putString("selected_model_id", choice.modelId)
+                    .apply()
+                configureThinkingStrength(choice)
             }
         }
         configureThinkingStrength(ids.getOrNull(providerSelect.selectedItemPosition))
@@ -572,13 +580,16 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 "${names[choice.providerId] ?: choice.providerId} · ${choice.modelId}"
             }
         )
-        val preferred = if (preferredProviderId != null || preferredModelId != null) {
+        val chatPreferences = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
+        val savedProviderId = preferredProviderId ?: chatPreferences.getString("selected_provider_id", null)
+        val savedModelId = preferredModelId ?: chatPreferences.getString("selected_model_id", null)
+        val preferred = if (savedProviderId != null || savedModelId != null) {
             ids.indexOfFirst { choice ->
-                (preferredProviderId == null || choice.providerId == preferredProviderId) &&
-                    (preferredModelId == null || choice.modelId == preferredModelId)
+                (savedProviderId == null || choice.providerId == savedProviderId) &&
+                    (savedModelId == null || choice.modelId == savedModelId)
             }
         } else -1
-        val selected = if (preferred >= 0) preferred else previous?.let { ids.indexOf(it) } ?: -1
+        val selected = if (preferred >= 0) preferred else previous?.let { ids.indexOf(it) } ?: 0
         if (selected >= 0) providerSelect.setSelection(selected)
         configureThinkingStrength(ids.getOrNull(providerSelect.selectedItemPosition))
     }
@@ -936,7 +947,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                         }
                     }
             }
-            applyThinkingStrength(body, providerId, model, anthropic, gemini, reasoningEffort)
+            AiThinkingStrengthPolicy.apply(body, AiModelChoice(providerId, model), reasoningEffort)
             val response = try {
                 providerHttpClient.post(endpoint, key, body, anthropic, gemini, remainingRequestMs)
             } catch (error: IllegalStateException) {
@@ -1055,102 +1066,6 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         }
     }
 
-
-private fun supportsThinkingStrength(choice: AiModelChoice): Boolean = when (choice.providerId) {
-        "openai" -> choice.modelId.matches(Regex("(?i)^(o[134]|gpt-5).*"))
-        "deepseek" -> choice.modelId.contains("reasoner", true) ||
-            choice.modelId.contains("flash", true) || choice.modelId.contains("v4", true)
-        "qwen" -> choice.modelId.contains("qwen3.5-plus", true) || choice.modelId.contains("qwen3.6-plus", true) ||
-            choice.modelId.contains("qwen3.7-plus", true) || choice.modelId.contains("qwen3.7-max", true) ||
-            choice.modelId.contains("qwen4-max", true)
-        "anthropic" -> choice.modelId.contains("claude-3-7", true) ||
-            choice.modelId.contains("claude-sonnet-4", true) || choice.modelId.contains("claude-opus-4", true) || choice.modelId.contains("claude-haiku-4-5", true)
-        "gemini" -> choice.modelId.contains("2.5", true) || choice.modelId.contains("3", true)
-        else -> false
-    }
-
-private fun configureThinkingStrength(choice: AiModelChoice?) {
-        val supported = choice != null && supportsThinkingStrength(choice)
-        val options = if (supported) listOf("标准", "增强", "深度") else listOf("标准（当前模型固定）")
-        effortSelect.adapter = styledSpinnerAdapter(options)
-        effortSelect.isEnabled = supported
-        effortSelect.alpha = if (supported) 1f else 0.62f
-        if (supported && choice != null) {
-            val prefs = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
-            val saved = preferredEffortOverride ?: prefs.getString("effort_${choice.providerId}_${choice.modelId}", "standard")
-            preferredEffortOverride = null
-            effortSelect.setSelection(when (saved) { "enhanced" -> 1; "deep" -> 2; else -> 0 })
-            effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
-                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
-                override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                    val value = when (position) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
-                    prefs.edit().putString("effort_${choice.providerId}_${choice.modelId}", value).apply()
-                }
-            }
-        } else {
-            effortSelect.onItemSelectedListener = null
-        }
-    }
-
-private fun selectedThinkingStrength(): String {
-        if (!effortSelect.isEnabled) return "standard"
-        return when (effortSelect.selectedItemPosition) { 1 -> "enhanced"; 2 -> "deep"; else -> "standard" }
-    }
-
-private fun applyThinkingStrength(
-        body: JSONObject,
-        providerId: String,
-        model: String,
-        anthropic: Boolean,
-        gemini: Boolean,
-        strength: String
-    ) {
-        val budget = when (strength) { "standard" -> 1024; "enhanced" -> 4096; "deep" -> 8192; else -> return }
-        when {
-            anthropic && (model.contains("claude-opus-4-6", true) || model.contains("claude-sonnet-4-6", true) ||
-                model.contains("claude-opus-4-7", true) || model.contains("claude-sonnet-4-7", true)) -> {
-                body.put("thinking", JSONObject().put("type", "adaptive"))
-                body.put("output_config", JSONObject().put("effort", when (strength) {
-                    "standard" -> "low"; "enhanced" -> "medium"; else -> "high"
-                }))
-                body.put("max_tokens", maxOf(body.optInt("max_tokens", 8192), 8192))
-            }
-            anthropic && strength != "standard" && (model.contains("claude-3-7", true) ||
-                model.contains("claude-sonnet-4", true) || model.contains("claude-opus-4", true) || model.contains("claude-haiku-4-5", true)) -> {
-                body.put("thinking", JSONObject().put("type", "enabled").put("budget_tokens", budget))
-                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 1024))
-            }
-            providerId == "deepseek" && (model.contains("reasoner", true) ||
-                model.contains("flash", true) || model.contains("v4", true)) -> {
-                body.put("thinking", JSONObject().put("type", "enabled"))
-                body.put("reasoning_effort", when (strength) {
-                    "standard" -> "low"; "enhanced" -> "high"; else -> "max"
-                })
-            }
-            providerId == "qwen" && (model.contains("qwen3.5-plus", true) ||
-                model.contains("qwen3.6-plus", true) || model.contains("qwen3.7-plus", true) ||
-                model.contains("qwen3.7-max", true) || model.contains("qwen4-max", true)) -> {
-                // These mixed/deep-thinking DashScope models default to thinking mode;
-                // thinking_budget is the documented non-streaming-compatible control.
-                body.put("thinking_budget", budget)
-            }
-            gemini && (model.contains("2.5", true) || model.contains("3", true)) -> {
-                val config = body.optJSONObject("generationConfig") ?: JSONObject()
-                config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
-                config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
-                body.put("generationConfig", config)
-            }
-            providerId == "openai" && model.matches(Regex("(?i)^(o[134]|gpt-5).*")) -> {
-                body.remove("max_tokens")
-                body.put("max_completion_tokens", maxOf(body.optInt("max_completion_tokens", 4096), budget + 1024))
-                body.put("reasoning_effort", when (strength) {
-                    "standard" -> "low"
-                    "enhanced" -> "medium"
-                    else -> "high"
-                })
-            }
-        }
-    }
 
     private fun executeToolInvocation(call: AiPendingToolCall): JSONObject {
         val external = McpConnectorStore.findTarget(this, call.name) ?: return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->

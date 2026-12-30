@@ -195,6 +195,13 @@ object ProviderModelCatalog {
         return sha256(identity)
     }
 
+    /** Clear ephemeral model catalogs when a provider configuration is removed. */
+    fun clearCachedData(context: Context) {
+        cache.clear()
+        context.getSharedPreferences(PERSISTENT_CACHE_STORE, Context.MODE_PRIVATE)
+            .edit().clear().apply()
+    }
+
     internal fun clearMemoryCacheForTests() {
         cache.clear()
     }
