@@ -43,3 +43,7 @@
 - [0.0.19 测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md)：APK、SHA-256 sidecar 与精确源码快照已归档；桥接/JVM/Lint/构建通过；模拟器诊断失败，Redmi K80 实机待测。
 - [0.0.20 测试记录](0.0.20_TEST_RECORD.md) · [开发记录](0.0.20_DEVELOPMENT_RECORD.md)：APK/SHA-256/源码快照已归档；CI 通过、模拟器矩阵失败；Redmi K80 实测反馈界面仍有一些优化问题（具体项待补充）。
 
+## 内部正式验证版本
+
+- [0.1.0 开发记录](0.1.0_DEVELOPMENT_RECORD.md)
+- [0.1.0 验证记录](0.1.0_TEST_RECORD.md)

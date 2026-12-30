@@ -4,7 +4,7 @@
 
 ## 命名与规则
 
-- 内部测试 APK：`Android-AI-Access-<版本>-test.apk`。
+- 内部测试 APK：`Android-AI-Access-<版本>-test.apk`。\n- 内部正式验证 APK：`Android-AI-Access-<版本>-internal.apk`；不代表公开发行。
 - 每个 APK 配套同版本 `.sha256` sidecar。
 - 同一软件版本只保留一个唯一 APK，不按 CI Build 重复存包。
 - 内部测试版与内部正式验证版分开管理。
@@ -16,7 +16,7 @@
 
 - 历史测试版：`0.2.1–0.2.10`（其中 0.2.1 仍为候选包，APK 内部版本身份待独立核验）。
 - 新测试序列：`0.0.11`、`0.0.12`、`0.0.13`、`0.0.14`、`0.0.15`、`0.0.16`、`0.0.17`、`0.0.18`、`0.0.19` 均已归档唯一 APK 与 SHA-256 sidecar。
-- `0.1.0`、`0.2.0` 无 APK，保留占位，不代表归档完成。
+- `0.1.0`：本轮正式验证版已归档；`0.2.0` 仍为空位标记。
 
 ## 校验
 
@@ -41,4 +41,4 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 
 - 0.0.19 唯一 APK：67790588 bytes；SHA-256 0b303b9bf2539c9822d9e6e80098b82be8dfb831dbf74c91765e2c0f33a273dd。
 - 0.0.20：67,806,972 bytes；SHA-256 72275fcc006029d843c6d66d4984d33ebc15d774d1fce2246f340d7b6e7e148a。
-- 0.0.21：67,823,356 bytes；SHA-256 9f9b23cb973223ee412e23ea2fdca359d991c8d269d76b87d21608f89d147745。
+- 0.1.0：67,823,352 bytes；SHA-256 bbe7512623e90c0401f5a96ccdbcdff8e7d64e68a17d9ce923e29fc44d0b66c9。

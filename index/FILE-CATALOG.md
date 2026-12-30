@@ -608,3 +608,10 @@
 - development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt：模型/服务商删除及配置清理。
 - .github/workflows/android-0.0.21-validation.yml：第21版专用 CI、APK 构建与归档流程。
 - .github/scripts/archive-0.0.21.py：第21版 APK、SHA-256、精确源码快照和索引归档脚本。
+
+## 内部正式验证版本
+
+- `fixes/0.1.0_DEVELOPMENT_RECORD.md`：0.1.0 开发来源与晋升范围。
+- `fixes/0.1.0_TEST_RECORD.md`：0.1.0 CI、模拟器与实机验收。
+- `release/source-code/formal-validation/0.1.0/`：不可变源码快照。
+- `insurance/Android-AI-Access-0.1.0-internal.apk`：唯一内部正式验证 APK。
