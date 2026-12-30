@@ -10,6 +10,7 @@ import org.robolectric.shadows.ShadowAlertDialog
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Switch
+import android.widget.Spinner
 import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -179,6 +180,50 @@ class ControlCenterNavigationUiTest {
         assertTrue(containsText(root, "应用包名"))
         assertTrue(containsText(root, "版本代码"))
         activity.finish()
+    }
+
+    @Test
+    fun lobbyShowsConfiguredModelAndKeepsUnsupportedEffortControlsDisabled() {
+        context().getSharedPreferences("faar_ai_provider_config", Context.MODE_PRIVATE).edit()
+            .putString("custom_base", "http://127.0.0.1:11434/v1")
+            .putString("custom_models", AiModelSelectionStore.encode(listOf("qwen3.5-plus")))
+            .putString("custom_model", "qwen3.5-plus")
+            .commit()
+        val activity = launch()
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "qwen3.5-plus"))
+        assertTrue(containsText(root, "当前模型不支持调节"))
+        assertFalse(containsText(root, "完整聊天"))
+        activity.finish()
+    }
+
+    @Test
+    fun settingsLegalAndDiagnosticsEntriesLaunchTheirActivitiesAndFeedbackStaysInPlace() {
+        val legal = launch("settings")
+        val legalRoot = legal.findViewById<ViewGroup>(android.R.id.content)
+        findClickableParent(legalRoot, "用户协议与隐私")?.performClick()
+            ?: throw AssertionError("Legal settings card is not clickable")
+        assertEquals(FaarLegalActivity::class.java.name,
+            Shadows.shadowOf(legal).nextStartedActivity.component?.className)
+        legal.finish()
+
+        val feedback = launch("settings")
+        val feedbackRoot = feedback.findViewById<ViewGroup>(android.R.id.content)
+        findClickableParent(feedbackRoot, "反馈与问题报告")?.performClick()
+            ?: throw AssertionError("Feedback settings card is not clickable")
+        assertTrue(ShadowAlertDialog.getLatestAlertDialog().isShowing)
+        ShadowAlertDialog.getLatestAlertDialog().dismiss()
+        Shadows.shadowOf(Looper.getMainLooper()).idle()
+        assertTrue(containsText(feedback.findViewById(android.R.id.content), "反馈与问题报告"))
+        feedback.finish()
+
+        val diagnostics = launch("settings")
+        val diagnosticsRoot = diagnostics.findViewById<ViewGroup>(android.R.id.content)
+        findClickableParent(diagnosticsRoot, "设备诊断")?.performClick()
+            ?: throw AssertionError("Diagnostics settings card is not clickable")
+        assertEquals(DeviceDiagnosticsActivity::class.java.name,
+            Shadows.shadowOf(diagnostics).nextStartedActivity.component?.className)
+        diagnostics.finish()
     }
 
     @Test
