@@ -132,3 +132,7 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 - Every audible speak/stop operation obtains a fresh NativeCapabilityBus approval after a one-time user confirmation. Speech text is limited to 2,000 characters and is not stored in the audit log.
 - Playback follows Android's current system audio route (speaker, headset or Bluetooth audio device). Android AI Access does not force-route audio or take over call audio. Paired Agent speech remains separately controlled by the existing paired-voice consent switch.
 - The system TTS engine is initialized on demand; language and voice quality depend on installed Android TTS engines and Chinese voice data.
+
+## 0.0.20 archive replacement validation
+
+A successful same-version corrective rebuild updates the existing canonical 0.0.20 APK, SHA-256 sidecar and exact Android source snapshot in place. The archive workflow verifies the prior canonical files and the unchanged 0.0.19 archive first; it replaces only the 0.0.20 snapshot subtree and then refreshes the version index, manifest and test/development records. CI success alone is not Redmi K80 / Android 16 physical-device acceptance.
