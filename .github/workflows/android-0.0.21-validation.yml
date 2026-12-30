@@ -123,9 +123,11 @@ jobs:
           retention-days: 14
 
   archive:
-    name: Preserve existing canonical 0.0.21 archive
+    name: Replace canonical 0.0.21 archive
     needs: [build]
-    if: false
+    if: success()
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
