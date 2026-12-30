@@ -32,7 +32,7 @@
 | **0.0.17** | [唯一归档 APK](../insurance/Android-AI-Access-0.0.17-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.17-test.sha256)（67,757,816 bytes；a599b49c…） | [精确源码快照](source-code/test-version/0.0.17/README.md) | Run 52489435086：171 项 JVM 测试、Lint 与 APK 构建通过；模拟器矩阵未执行；Redmi K80 / Android 16 用户实测未通过：屏幕识别无法打开，诊断/复制/反馈/状态面板存在问题。详见 [测试记录](../fixes/0.0.17_TEST_RECORD.md)。 |
 | **0.0.18** | [唯一 APK](../insurance/Android-AI-Access-0.0.18-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.18-test.sha256)（67,790,588 bytes；3e23beeb…） | [精确源码快照](source-code/test-version/0.0.18/README.md) | Run 52502313052：桥接 9 项、JVM 176 项、Lint 与 APK 构建通过；模拟器矩阵失败；Redmi K80 / Android 16 实测反馈界面仍有错误、屏幕识别不可用。详见 [测试记录](../fixes/0.0.18_TEST_RECORD.md)。 |
 | **0.0.19** | [唯一 APK](../insurance/Android-AI-Access-0.0.19-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.19-test.sha256)（67790588 bytes；0b303b9bf253…） | [精确源码快照](source-code/test-version/0.0.19/README.md) | Run 52528902665：桥接 9 项、JVM 177 项、Lint 与 APK 构建通过；模拟器诊断失败（uiautomator dump 超时）；Redmi K80 实机待测。详见 [测试记录](../fixes/0.0.19_TEST_RECORD.md)。 |
-| **0.0.20** | [唯一 APK](../insurance/Android-AI-Access-0.0.20-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.20-test.sha256)（67790588 bytes；331c531ba8ef…） | [精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run 52654526530：桥接工具 9 项、JVM 178 项测试通过，Lint 与 APK 构建通过；API 29/34/36 模拟器矩阵待归档后执行；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |
+| **0.0.20** | [唯一 APK](../insurance/Android-AI-Access-0.0.20-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.20-test.sha256)（67790588 bytes；331c531ba8ef…） | [精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run 52654526530：桥接工具 9 项、JVM 178 项测试通过，Lint 与 APK 构建通过；API 29/34/36 模拟器仅作非阻断诊断（API 29/34 失败，API 36 尚在运行）；不影响 APK/源码归档；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |
 
 
 ### 0.0.19 构建与归档状态（2026-12-30）
@@ -118,4 +118,4 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 - SHA-256 sidecar：insurance/Android-AI-Access-0.0.20-test.sha256；构建归档前后校验通过。
 - 精确源码快照：release/source-code/test-version/0.0.20/；来源 commit c60dc9454f2f02ef2c47e3d47f313bafb8fdc6d7；Android tree SHA e008448bc0a34bad6e48d61b75d7e940760b8436；120 个文件。
 - GitHub Actions Run 52654526530：桥接工具 9 项、JVM 178 项测试通过，Lint 与 Debug APK 构建通过；Instrumentation APK 已编译、未由 instrumentation runner 执行。
-- 多机型模拟器矩阵：待归档后执行；Redmi K80 / Android 16 实机复测待执行。
+- 多机型模拟器矩阵为非阻断诊断，不作为 APK/源码归档前置条件；Redmi K80 / Android 16 实机复测待执行。
