@@ -114,13 +114,9 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 
 ### 0.0.20 构建与归档状态（更新于 2026-12-30）
 
-- 唯一 APK：insurance/Android-AI-Access-0.0.20-test.apk；67790588 bytes；SHA-256 331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a。
-- SHA-256 sidecar：insurance/Android-AI-Access-0.0.20-test.sha256；构建归档前后校验通过。
-- 精确源码快照：release/source-code/test-version/0.0.20/；来源 commit c60dc9454f2f02ef2c47e3d47f313bafb8fdc6d7；Android tree SHA e008448bc0a34bad6e48d61b75d7e940760b8436；120 个文件。
-- GitHub Actions Run 52654526530：桥接工具 9 项、JVM 178 项测试通过，Lint 与 Debug APK 构建通过；Instrumentation APK 已编译、未由 instrumentation runner 执行。
-- 多机型模拟器矩阵为非阻断诊断，不作为 APK/源码归档前置条件；Redmi K80 / Android 16 实机复测待执行。
-
-
-### 0.0.20 实机反馈补录（2026-12-30）
-
-Redmi K80 用户实测反馈界面仍有一些优化问题；本次未提供具体页面或复现步骤，按原意记录，不推断其他功能结论。详见 [0.0.20 测试记录](../fixes/0.0.20_TEST_RECORD.md)。
+- 唯一 APK：`insurance/Android-AI-Access-0.0.20-test.apk`；67,806,972 bytes；SHA-256 `72275fcc006029d843c6d66d4984d33ebc15d774d1fce2246f340d7b6e7e148a`。
+- SHA-256 sidecar：`insurance/Android-AI-Access-0.0.20-test.sha256`。
+- 精确源码快照：`release/source-code/test-version/0.0.20/`；来源 commit `936e60d7f86ae32c25cd929f66f42b85b22b0774`；Android tree SHA `3b1557cd3f0c4e98a908ecc8f2ecdf6cbcd051c6`；120 个文件。
+- GitHub Actions Run 52680098560：桥接工具 9 项、JVM 182 项测试通过，Lint 与 Debug APK 构建通过；Instrumentation APK 已编译、未由 instrumentation runner 执行。
+- Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 模拟器矩阵失败；模拟器诊断不替代实机验收。
+- Redmi K80 / Android 16 用户实测反馈：界面仍有一些需要优化的问题；具体页面和复现步骤尚未提供，不推断其他功能结论。详见 [0.0.20 测试记录](../fixes/0.0.20_TEST_RECORD.md)。
