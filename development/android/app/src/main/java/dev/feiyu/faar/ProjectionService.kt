@@ -755,11 +755,12 @@ class ProjectionService:Service() {
   videoStreamError=null; snapshotOnlyMode.set(false); encoderStartedAtMs=0L; running.set(false)
   val snapshotBridge=frameBridge
   if(activeFrameBridge===snapshotBridge) activeFrameBridge=null
-  snapshotBridge?.stop()
   frameBridge=null
   videoPeer?.close(); videoPeer=null; codecConfigPackets=emptyList(); try { server?.close() } catch(_:Exception) {}; server=null
-  try { display?.release() } catch(_:Exception) {}; display=null
-  try { projection?.stop() } catch(_:Exception) {}; projection=null
+  val displayToRelease=display
+  display=null
+  val projectionToStop=projection
+  projection=null
   var codecToRelease:MediaCodec?=null
   var surfaceToRelease:Surface?=null
   synchronized(codecLock) {
@@ -768,11 +769,16 @@ class ProjectionService:Service() {
    surfaceToRelease=encoderSurface
    encoderSurface=null
   }
+  // ImageReader/decoder and projection teardown may enter vendor code too.
+  // Keep the service destruction callback short and release every capture resource off-main.
   Thread({
+   try { snapshotBridge?.stop() } catch(_:Exception) {}
+   try { displayToRelease?.release() } catch(_:Exception) {}
+   try { projectionToStop?.stop() } catch(_:Exception) {}
    try { codecToRelease?.stop() } catch(_:Exception) {}
    try { codecToRelease?.release() } catch(_:Exception) {}
    try { surfaceToRelease?.release() } catch(_:Exception) {}
-  },"FAAR-Codec-Final-Teardown").apply {
+  },"FAAR-Capture-Final-Teardown").apply {
    isDaemon=true
    start()
   }
