@@ -1,6 +1,6 @@
 # Android AI Access
 
-> 0.0.20 内部测试源码：基于 0.0.19 精确源码快照，解除 MediaCodec 锁竞争；H.264 解码快照与 MediaProjection 直接 JPEG 采集使用独立 ImageReader/Surface，帧看门狗负责自动降级和 JPEG Surface 自恢复，并屏蔽迟到解码帧。验证顺序固定为 CI 构建 → 仓库内 APK/SHA-256/精确源码快照归档 → API 29/34/36 模拟器测试；模拟器滚动定位已按真实 ScrollView 视口修正；源码快照校验在暂存树上完成后再提交归档；版本索引和保险目录说明按原条目更新，不覆盖 0.0.19；Redmi K80 实机验收待执行。
+> 0.0.20 内部测试源码：基于 0.0.19 精确源码快照，解除 MediaCodec 锁竞争；H.264 解码快照与 MediaProjection 直接 JPEG 采集使用独立 ImageReader/Surface，帧看门狗负责自动降级和 JPEG Surface 自恢复，并屏蔽迟到解码帧。验证顺序固定为 CI 构建 → 仓库内 APK/SHA-256/精确源码快照归档 → API 29/34/36 模拟器测试；模拟器滚动定位已按真实 ScrollView 视口修正；源码快照校验在暂存树上完成后再提交归档；版本索引和保险目录说明按原条目更新，不覆盖 0.0.19；归档校验在提交前使用暂存源码树，日志始终保留最近 20 条；Redmi K80 实机验收待执行。
 
 工程目录结构与源码/测试分类见 [STRUCTURE.md](STRUCTURE.md)。
 
