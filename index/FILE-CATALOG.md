@@ -596,3 +596,10 @@
 - insurance/Android-AI-Access-0.0.20-test.sha256 — 对应 APK 的 SHA-256 sidecar。
 - release/source-code/test-version/0.0.20/ — 对应来源 commit 的精确 Android 源码快照；tree SHA e008448bc0a34bad6e48d61b75d7e940760b8436。
 - fixes/0.0.20_DEVELOPMENT_RECORD.md、fixes/0.0.20_TEST_RECORD.md — 版本开发与 CI/模拟器/实机状态记录。
+
+## Android-AI-Access 0.0.21
+
+- fixes/0.0.21_DEVELOPMENT_RECORD.md：第21版基线、实现范围与 CI/实机验收边界。
+- fixes/0.0.21_TEST_RECORD.md：第21版回归清单与验证证据。
+- .github/workflows/android-0.0.21-validation.yml：第21版专用 CI、APK 构建与归档流程。
+- .github/scripts/archive-0.0.21.py：第21版 APK、SHA-256、精确源码快照和索引归档脚本。
