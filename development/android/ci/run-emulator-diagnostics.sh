@@ -51,23 +51,35 @@ def tap(labels, timeout=18):
         time.sleep(.8)
     return False
 
-def tap_scrolling(labels, attempts=8):
-    # Derive swipe coordinates from the actual emulator profile.
-    size_text=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True,timeout=5).stdout
-    match=re.search(r"(\d+)x(\d+)",size_text)
-    width,height=(map(int,match.groups()) if match else (1080,1920))
-    x=width//2
-    y1=int(height*.82)
-    y2=int(height*.30)
+def tap_scrolling(labels, attempts=12):
+    # Swipe inside the actual ScrollView viewport, not at a percentage of the
+    # whole display (which can land on the fixed bottom navigation on short screens).
     for _ in range(attempts):
-        if tap(labels, 2):
+        if tap(labels, 1):
             return True
+        root=hierarchy()
+        scroll=next((n for n in root.iter("node")
+            if n.attrib.get("scrollable")=="true"),None) if root is not None else None
+        bounds=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",
+            scroll.attrib.get("bounds","")) if scroll is not None else None
+        if bounds:
+            left,top,right,bottom=map(int,bounds.groups())
+            x=(left+right)//2
+            y1=top+int((bottom-top)*.82)
+            y2=top+int((bottom-top)*.22)
+        else:
+            size_text=subprocess.run(["adb","shell","wm","size"],capture_output=True,text=True,timeout=5).stdout
+            match=re.search(r"(\d+)x(\d+)",size_text)
+            width,height=(map(int,match.groups()) if match else (1080,1920))
+            x=width//2
+            y1=int(height*.70)
+            y2=int(height*.30)
         subprocess.run(
             ["adb", "shell", "input", "swipe", str(x), str(y1), str(x), str(y2), "450"],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10
         )
         time.sleep(.7)
-    return False
+    return tap(labels, 3)
 
 steps=[]
 # Dismiss Android's one-time immersive-mode education overlay if present.
