@@ -127,7 +127,7 @@ jobs:
 
   emulator:
     name: Emulator regression · ${{ matrix.device }}
-    needs: [build]
+    needs: [archive]
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -175,8 +175,8 @@ jobs:
 
   archive:
     name: Archive exact 0.0.20 APK and source snapshot
-    needs: [build, emulator]
-    if: always() && needs.build.result == 'success'
+    needs: [build]
+    if: needs.build.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -188,7 +188,7 @@ jobs:
       - name: Stage, verify and archive the one canonical 0.0.20 package
         env:
           BUILD_RESULT: ${{ needs.build.result }}
-          EMULATOR_RESULT: ${{ needs.emulator.result }}
+          EMULATOR_RESULT: pending
         shell: bash
         run: |
           set -euo pipefail
@@ -251,7 +251,7 @@ jobs:
           assert len(tests) == 4 and tests[0] > 0 and tests[1] == 0 and tests[2] == 0
           bridge_tests = int(build["bridge_tests"])
           emulator = env["EMULATOR_RESULT"]
-          emulator_label = "通过" if emulator == "success" else f"未全部通过（{emulator}）"
+          emulator_label = "待执行" if emulator == "pending" else ("通过" if emulator == "success" else f"未全部通过（{emulator}）")
           apk_rel = f"insurance/{env['APK_NAME']}"
           sha_rel = f"insurance/{env['SHA_NAME']}"
           snapshot_rel = "release/source-code/test-version/0.0.20/"
@@ -304,7 +304,7 @@ jobs:
                   "instrumentation_tests": "test APK compiled; not executed by instrumentation runner",
                   "lint": {"errors": 0, "status": "passed"},
                   "debug_apk": {"package": build["package_name"], "version_name": version, "version_code": version_code, "size_bytes": size, "sha256": sha, "archive_role": "canonical"},
-                  "emulator_matrix": {"status": emulator, "profiles": ["Pixel 2 / API 29", "Pixel 6 / API 34", "Pixel 8 / API 36"]}
+                  "emulator_matrix": {"status": "pending-after-archive", "profiles": ["Pixel 2 / API 29", "Pixel 6 / API 34", "Pixel 8 / API 36"]}
               }
           })
           classification = next((x for x in manifest.get("version_classification", []) if x.get("app_version") == version), None)
@@ -313,7 +313,7 @@ jobs:
           classification.update({
               "track": "test",
               "label": f"内部测试版｜唯一 APK、SHA-256 与源码快照已归档；模拟器矩阵{emulator_label}；实机待测",
-              "status": f"canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-{emulator};physical-device-pending",
+              "status": f"canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-pending;physical-device-pending",
               "source_commit": env["SOURCE_COMMIT"],
               "source_branch": env["SOURCE_BRANCH"],
               "android_tree_sha": tree,
@@ -328,7 +328,7 @@ jobs:
               "test_record": "fixes/0.0.20_TEST_RECORD.md",
               "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
               "apk_binary_metadata_verified": True,
-              "emulator_matrix_status": emulator,
+              "emulator_matrix_status": "pending",
               "physical_device_retest": "Redmi K80 / Android 16 pending"
           })
           manifest.setdefault("archive_verification", {})[version] = {
@@ -349,7 +349,7 @@ jobs:
               f"Android tree SHA：{tree}（{count} 个文件）\n\n"
               f"APK：{apk_rel}（{size} bytes）\n\nSHA-256：{sha}\n\n"
               f"GitHub Actions Run {run_id}：{run_url}\n\n"
-              f"模拟器矩阵：{emulator}；Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36。\n\n"
+              "模拟器矩阵：APK 归档后执行；Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36。\n\n"
               "Redmi K80 / Android 16 实机复测待执行。\n",
               encoding="utf-8"
           )
@@ -362,7 +362,7 @@ jobs:
                   f"- Debug APK 二进制核验：包名 {build['package_name']}，versionName {version}，versionCode {version_code}。\n"
                   f"- APK 路径：{apk_rel}，{size} bytes；SHA-256：{sha}；sidecar：{sha_rel}。\n"
                   f"- 精确源码快照：{snapshot_rel}；来源 commit {env['SOURCE_COMMIT']}；Android tree SHA {tree}；{count} 个文件。\n"
-                  f"- Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 顺序模拟器矩阵：{emulator}；逐机诊断详情保留在该 Run 的 diagnostics artifacts。\n"
+                  "- Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 模拟器矩阵将在 APK 归档后执行。\n"
                   "- Redmi K80 / Android 16 实机复测尚未执行；CI/模拟器结果不替代实机验收。\n"
               )
           with (root / "fixes/0.0.20_DEVELOPMENT_RECORD.md").open("a", encoding="utf-8") as f:
@@ -371,7 +371,7 @@ jobs:
                   f"- GitHub Actions Run {run_id}：{run_url}。\n"
                   f"- Debug APK 已核验为 {version} / versionCode {version_code}；SHA-256 {sha}；大小 {size} bytes。\n"
                   f"- 精确 Android 源码快照 {snapshot_rel}；来源 commit {env['SOURCE_COMMIT']}；Android tree SHA {tree}；{count} 个文件。\n"
-                  f"- 桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过；Lint 与构建通过；模拟器矩阵状态 {emulator}。\n"
+                  f"- 桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过；Lint 与构建通过；模拟器矩阵待归档后执行。\n"
                   "- Redmi K80 / Android 16 实机测试待执行。\n"
               )
           release_index = root / "release/INDEX.md"
@@ -379,7 +379,7 @@ jobs:
           row = (
               f"| **0.0.20** | [唯一 APK](../{apk_rel}) · [SHA-256](../{sha_rel})（{size} bytes；{sha[:12]}…） | "
               f"[精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 APK 构建通过；"
-              f"API 29/34/36 模拟器矩阵 {emulator}；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |"
+              "API 29/34/36 模拟器矩阵待归档后执行；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |
           )
           existing = re.search(r"^\| \*\*0\.0\.20\*\* \|.*$", text, re.M)
           if existing:
@@ -507,4 +507,60 @@ jobs:
           echo "0.0.20 canonical APK, SHA-256 sidecar and exact Android source snapshot were committed and pushed." >> "$GITHUB_STEP_SUMMARY"
           echo "APK path: insurance/$APK_NAME ($APK_SIZE bytes; SHA-256 $APK_SHA)" >> "$GITHUB_STEP_SUMMARY"
           echo "Source path: $SNAP_REL/development/android (tree $TREE_SHA; $FILE_COUNT files)" >> "$GITHUB_STEP_SUMMARY"
-          echo "Emulator matrix result: $EMULATOR_RESULT; physical device remains pending." >> "$GITHUB_STEP_SUMMARY"
+          echo "Emulator matrix: pending; emulator diagnostics run only after this archive job." >> "$GITHUB_STEP_SUMMARY"
+
+
+  record-emulator:
+    name: Record post-archive emulator results
+    needs: [archive, emulator]
+    if: always() && needs.archive.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/repository-cleanup-2026-12-26
+      - name: Update 0.0.20 test evidence after archive
+        env:
+          EMULATOR_RESULT: \${{ needs.emulator.result }}
+          RUN_ID: \${{ github.run_id }}
+          RUN_URL: \${{ github.server_url }}/\${{ github.repository }}/actions/runs/\${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, os
+          root = pathlib.Path(".")
+          result = os.environ["EMULATOR_RESULT"]
+          label = "通过" if result == "success" else f"未全部通过（{result}）"
+          manifest_path = root / "release/manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          group = next(x for x in manifest["groups"] if x.get("app_version") == "0.0.20")
+          group["label"] = f"内部测试版｜APK、SHA-256 与精确源码快照已归档；多机型模拟器矩阵{label}；实机待测"
+          group["test_status"] = f"bridge-passed;jvm-passed;lint-passed;debug-apk-built;emulator-matrix-{result};physical-device-pending"
+          group.setdefault("latest_validation", {})["emulator_matrix"] = {
+              "status": result,
+              "profiles": ["Pixel 2 / API 29", "Pixel 6 / API 34", "Pixel 8 / API 36"]
+          }
+          group.setdefault("archive_verification", {})
+          manifest.setdefault("archive_verification", {}).setdefault("0.0.20", {})["emulator_matrix_status"] = result
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          test_record = root / "fixes/0.0.20_TEST_RECORD.md"
+          with test_record.open("a", encoding="utf-8") as f:
+              f.write(
+                  f"\n\n## 归档后的多机型模拟器测试（Run {os.environ['RUN_ID']}）\n\n"
+                  f"- 测试在 APK、SHA-256 与精确源码快照归档完成后启动；Run：{os.environ['RUN_URL']}。\n"
+                  f"- Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 顺序模拟器矩阵：{result}。\n"
+                  "- 各机型诊断日志保留在对应 Run 的 diagnostics artifacts；Redmi K80 / Android 16 实机测试仍待执行。\n"
+              )
+          release_index = root / "release/INDEX.md"
+          text = release_index.read_text(encoding="utf-8")
+          text = re.sub(r"API 29/34/36 模拟器矩阵待归档后执行", f"API 29/34/36 模拟器矩阵{label}", text)
+          text = text.replace("多机型模拟器矩阵：APK 归档后执行", f"多机型模拟器矩阵：{label}")
+          release_index.write_text(text, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/manifest.json release/INDEX.md fixes/0.0.20_TEST_RECORD.md
+          git diff --cached --check
+          git commit -m "Record post-archive emulator results for 0.0.20"
+          git push origin HEAD:integration/repository-cleanup-2026-12-26
