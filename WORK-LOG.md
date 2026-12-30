@@ -34,4 +34,4 @@
 
 
 
-- **2026-12-30｜按 Redmi K80 / Android 16 原生崩溃堆栈修正 0.0.20 帧读取路径** — tombstone_28 定位到 `ImageReader$SurfaceImage.getPlanes → FrameSnapshotBridge.toNv21` 的 JNI SIGABRT；两个 YUV_420_888 Reader 改为 RGBA_8888 单平面读取，新增 stride/容量边界单测，并同步 0.0.20 开发与测试记录。尚未运行 JVM/Lint/构建、模拟器或实机验证；既有 0.0.20 APK 与不可变源码快照未覆盖，未触发 CI。
+- **2026-12-30｜按 Redmi K80 / Android 16 原生崩溃堆栈修正 0.0.20 帧读取路径** — tombstone_28 定位到 `ImageReader$SurfaceImage.getPlanes → FrameSnapshotBridge.toNv21` 的 JNI SIGABRT；两个 YUV_420_888 Reader 改为 RGBA_8888 单平面读取，新增 stride/容量边界单测，并将 ImageReader 读取与释放串行化；同步 0.0.20 开发与测试记录。尚未运行 JVM/Lint/构建、模拟器或实机验证；既有 0.0.20 APK 与不可变源码快照未覆盖，未触发 CI。
