@@ -33,7 +33,7 @@
 | **0.0.18** | [唯一 APK](../insurance/Android-AI-Access-0.0.18-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.18-test.sha256)（67,790,588 bytes；3e23beeb…） | [精确源码快照](source-code/test-version/0.0.18/README.md) | Run 52502313052：桥接 9 项、JVM 176 项、Lint 与 APK 构建通过；模拟器矩阵失败；Redmi K80 / Android 16 实测反馈界面仍有错误、屏幕识别不可用。详见 [测试记录](../fixes/0.0.18_TEST_RECORD.md)。 |
 | **0.0.19** | [唯一 APK](../insurance/Android-AI-Access-0.0.19-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.19-test.sha256)（67790588 bytes；0b303b9bf253…） | [精确源码快照](source-code/test-version/0.0.19/README.md) | Run 52528902665：桥接 9 项、JVM 177 项、Lint 与 APK 构建通过；模拟器诊断失败（uiautomator dump 超时）；Redmi K80 实机待测。详见 [测试记录](../fixes/0.0.19_TEST_RECORD.md)。 |
 | **0.0.20** | [唯一 APK](../insurance/Android-AI-Access-0.0.20-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.20-test.sha256)（67,806,972 bytes；72275fcc0060…） | [精确源码快照](source-code/test-version/0.0.20/README.md) | Run 52680098560：桥接 9 项、JVM 182 项、Lint 与 APK 构建通过；API 29/34/36 模拟器矩阵失败；Redmi K80 / Android 16 用户实测反馈界面仍有一些优化问题（具体项待补充）。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |
-| **0.0.21** | CI 构建中，APK 待归档 | 源码开发中 | 第21版开发与自动化验证进行中；尚未形成可安装归档包。 |
+| **0.0.21** | [唯一 APK](../insurance/Android-AI-Access-0.0.21-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.21-test.sha256)（67,823,356 bytes） | [精确源码快照](source-code/test-version/0.0.21/README.md) | Run 52723469199：桥接 9 项、JVM 196 项、Lint 与 Debug APK 构建通过；Instrumentation/模拟器/实机状态见 [测试记录](../fixes/0.0.21_TEST_RECORD.md)。 |
 
 
 ### 0.0.19 构建与归档状态（2026-12-30）

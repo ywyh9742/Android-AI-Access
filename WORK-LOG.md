@@ -1,4 +1,5 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-30｜完成 Android-AI-Access 0.0.21 CI 与归档** — Run 52723469199；桥接 9 项、JVM 196 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
 - **2026-12-30｜整理仓库剩余文档与日志** — main 与现有工作分支的 `WORK-LOG.md` 均整理为最近 20 条，较早记录原文迁入 2026 年历史日志；按工作分支当前源码更新 main 的 `index/IMPLEMENTATION_STATUS.md`，明确 0.0.20 已归档 APK/源码快照与当前 RGBA 修正源码不一致，屏幕识别修复仍未实测确认；在 `index/AGENTS.md` 与 `AI-START-HERE.md` 增加已归档版本不可覆盖、重建必须提升 versionName/versionCode 的规则。补记提交：`b4e3a88b2759ad3783532a9eb7bbcb63b98b7bb2`（修复文档死链）、`c08fb8bd6410c1cee58da169ade6c84defefedb0`（更新快速查找与文件目录）、`ad2c0b24108ec9c62b60e400e97f8f9f00270670`（合并 0.0.20 开发记录）、`dd76b4b7c421883b4540d6ddf10840bd7fa9beae`（main 移出重复版本索引）、`7176c50c47287db9b78288618ad158fc930a29d9`（main 移出已合并开发记录）、`010e446d22e08ee0da262e60e74c18e6b632f09f`（main 移出测试记录）、`71cd821afd8134833d87aac217cf2861fb27f3b3`（同步文件目录）。未修改应用源码、APK、源码快照或分支结构；未运行测试、未触发构建/CI。
 
 - **2026-12-30｜补录 0.0.20 Redmi K80 实机界面反馈** — 用户反馈界面仍有一些优化问题；因未提供具体页面/复现步骤，仅按原意记录。同步测试记录、版本总表、manifest 与缺陷索引；既有 APK、SHA-256 和精确源码快照保持不变，未触发构建。
@@ -30,5 +31,3 @@
 - **2026-12-26｜整理测试构建遗留** — 修正版本索引表格格式及 0.0.11/0.0.12 实测摘要口径；确认两版本的用户实测记录存在，未错误标记为“未测试”。核对 18 个远端分支：`archive/0.0.12-buildkite-recovery` 与 `fixes/build-015-gradient-drawable-startup-crash` 已完全落后于 main、无独有提交；两条 0.0.11 测试分支彼此分叉，各有 4 个独有提交，暂保留；两个 recovery 分支彼此分叉，暂保留；0.2.10 测试分支包含 0.2.9 分支的全部提交并多 13 个提交；0.2.11/0.2.12 仅保留为历史分支，不列为版本归档。停用已完成归档的 0.0.11、0.2.9/0.2.10 手动恢复 workflow；将批量恢复说明改为暂停状态（Buildkite #1550 曾遇 401），明确只剩 0.0.12 APK 待处理。未删除分支、APK、源码或测试证据；未触发 CI。相关整理提交：`011ebf81e5860de88cb605dce211af495c0158e4`。
 
 - **2026-12-26｜完成 0.0.12 APK 仓库归档** — 从 Buildkite #1497 精确 Artifact 恢复唯一 APK，核对 SHA-256 与 SHA256SUMS 一致，并验证 APK versionName=0.0.12、versionCode=7；确认源码快照 tree SHA 与来源一致。APK、sidecar、manifest、版本索引、保险目录说明及文件目录同步提交 main。
-
-- **2026-12-30｜按 Redmi K80 / Android 16 原生崩溃堆栈修正 0.0.20 帧读取路径** — tombstone_28 定位到 `ImageReader$SurfaceImage.getPlanes → FrameSnapshotBridge.toNv21` 的 JNI SIGABRT；两个 YUV_420_888 Reader 改为 RGBA_8888 单平面读取，新增 stride/容量边界单测，并将 ImageReader 读取与释放串行化；同步 0.0.20 开发与测试记录。尚未运行 JVM/Lint/构建、模拟器或实机验证；既有 0.0.20 APK 与不可变源码快照未覆盖，未触发 CI。
