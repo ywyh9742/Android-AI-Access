@@ -509,27 +509,91 @@ class MainActivity:Activity() {
   }
   private fun buildAiCenter() {
   newRoot()
-  root.addView(label("AI 接入中心",25f,primary,true))
-  root.addView(label("FAAR 不绑定任何单一模型厂商。你可以选择下方服务商，也可以填写兼容 API、自建网关或本地模型端点。",13f,muted))
-   root.addView(label("可配置托管 API、自建网关或本地模型端点。托管服务的费用由对应服务商决定；本地模型则由你自行提供算力。",12f,muted))
+  root.addView(label("AI 接入管理",25f,primary,true))
+  root.addView(label("在同一个面板查看和管理全部服务商、模型与当前使用模型。选择服务商后可编辑连接信息和模型；不再拆分提供商管理与模型管理。",13f,muted))
+  val prefs=getSharedPreferences("faar_ai_provider_config",Context.MODE_PRIVATE)
+  val chatPrefs=getSharedPreferences("faar_ai_chat_preferences",Context.MODE_PRIVATE)
+  val choices=aiProviders.flatMap { provider ->
+   val base=prefs.getString(provider.id+"_base",provider.baseUrl).orEmpty()
+   val key=AiProviderStore.get(this,provider.id)
+   AiModelSelectionStore.read(prefs.getString(provider.id+"_models",null),prefs.getString(provider.id+"_model",""))
+    .filter { AiProviderPolicy.isChatReady(provider.id,base,it,key) }
+    .map { AiModelChoice(provider.id,it) }
+  }
   card {
-   addView(label("中国大陆 · 优先",17f,primary,true))
-   aiProviders.filter { it.region=="中国大陆" }.forEach { p ->
-    buttonIn(this,p.name+"  ·  "+p.protocol,accent) { buildProviderConfig(p) }
+   addView(label("当前默认模型",16f,primary,true))
+   addView(label(if(choices.isEmpty()) "尚未配置可用模型" else "已接入 ${choices.size} 个可用模型",12f,muted))
+   val modelPicker=android.widget.Spinner(this@MainActivity).apply {
+    if(Build.VERSION.SDK_INT>=16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(panel))
+    adapter=android.widget.ArrayAdapter(this@MainActivity,android.R.layout.simple_spinner_item,
+     if(choices.isEmpty()) listOf("先添加服务商和模型") else choices.map {
+      "${AiProviderCatalog.names[it.providerId] ?: it.providerId} · ${it.modelId}"
+     }).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+    isEnabled=choices.isNotEmpty()
+   }
+   addView(modelPicker,LinearLayout.LayoutParams(-1,-2))
+   val selectedProvider=chatPrefs.getString("selected_provider_id",null)
+   val selectedModel=chatPrefs.getString("selected_model_id",null)
+   val selectedIndex=choices.indexOfFirst { it.providerId==selectedProvider && it.modelId==selectedModel }
+   if(selectedIndex>=0) modelPicker.setSelection(selectedIndex)
+   modelPicker.onItemSelectedListener=object:android.widget.AdapterView.OnItemSelectedListener {
+    override fun onNothingSelected(parent:android.widget.AdapterView<*>?)=Unit
+    override fun onItemSelected(parent:android.widget.AdapterView<*>?,view:android.view.View?,position:Int,id:Long) {
+     choices.getOrNull(position)?.let { choice ->
+      chatPrefs.edit().putString("selected_provider_id",choice.providerId)
+       .putString("selected_model_id",choice.modelId).apply()
+     }
+    }
+   }
+   addView(label("此处选择的模型会作为大厅聊天的默认模型；聊天中仍可临时切换。",11f,muted))
+  }
+  card {
+   addView(label("全部 AI 服务商与模型",17f,primary,true))
+   aiProviders.forEach { provider ->
+    val base=prefs.getString(provider.id+"_base",provider.baseUrl).orEmpty()
+    val key=AiProviderStore.get(this@MainActivity,provider.id)
+    val models=AiModelSelectionStore.read(prefs.getString(provider.id+"_models",null),
+     prefs.getString(provider.id+"_model",""))
+    val ready=models.filter { AiProviderPolicy.isChatReady(provider.id,base,it,key) }
+    val savedBase=prefs.getString(provider.id+"_base",null)
+    val configured=savedBase!=null || models.isNotEmpty() || key.isNotBlank()
+    val row=LinearLayout(this@MainActivity).apply {
+     orientation=LinearLayout.VERTICAL
+     setPadding(dp(10),dp(9),dp(10),dp(9))
+     background=FaarAppearance.artSurface(this@MainActivity,panel,12,accent)
+     clipToOutline=Build.VERSION.SDK_INT>=21
+     clipChildren=true
+     clipToPadding=true
+    }
+    val heading=LinearLayout(this@MainActivity).apply {
+     orientation=LinearLayout.HORIZONTAL
+     gravity=android.view.Gravity.CENTER_VERTICAL
+    }
+    heading.addView(label(provider.name,14f,primary,true),LinearLayout.LayoutParams(0,-2,1f))
+    heading.addView(label(if(ready.isNotEmpty()) "可用 · ${ready.size} 个模型" else if(configured) "待完善" else "未配置",
+     11f,if(ready.isNotEmpty()) Color.rgb(35,170,112) else muted,true))
+    row.addView(heading)
+    row.addView(label(
+     if(models.isEmpty()) "尚未添加模型" else models.joinToString("、"),
+     11f,muted
+    ))
+    row.addView(label(provider.protocol+" · "+provider.region,10f,muted))
+    buttonIn(row,if(configured) "管理服务商与模型" else "配置服务商") {
+     buildProviderConfig(provider)
+    }
+    root.addView(row,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
    }
   }
   card {
-   addView(label("国际服务 · 需自行确认网络可达",17f,primary,true))
-   aiProviders.filter { it.region=="国际服务" }.forEach { p ->
-    buttonIn(this,p.name,accent) { buildProviderConfig(p) }
-   }
+   addView(label("自定义接入",16f,primary,true))
+   addView(label("接入企业网关、自建服务或本机 Ollama 等 OpenAI 兼容模型。",12f,muted))
+   buttonIn(this,"添加自定义服务",accent) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
   }
   card {
-   addView(label("自定义与本地模型",17f,primary,true))
-   buttonIn(this,"自定义 OpenAI 兼容接口",accent) { buildProviderConfig(aiProviders.first { it.id=="custom" }) }
-   addView(label("本机 Ollama 等 OpenAI 兼容服务可使用 http://127.0.0.1:11434/v1，localhost 自定义端点可不填 API Key；远程服务必须使用 HTTPS 并配置密钥。请勿将无认证的本地推理端口暴露到公网。",12f,muted))
+   addView(label("连接安全",15f,primary,true))
+   addView(label("API Key 使用 Android Keystore 加密保存在本机；页面不回显密钥。远程 API 必须使用 HTTPS，本机 localhost 服务按现有安全策略处理。删除服务商会清理其模型与关联偏好。",12f,muted))
   }
-  button("返回上一页",accent) { finish() }
+  button("返回控制中心",accent) { finish() }
  }
  private fun buildProviderConfig(p:AiProviderDefinition) {
   newRoot()
