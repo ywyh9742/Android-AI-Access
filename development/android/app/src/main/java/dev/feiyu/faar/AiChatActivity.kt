@@ -356,16 +356,19 @@ class AiChatActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == providerConfigRequestCode && resultCode == RESULT_OK) {
+            val providerDeleted = data?.getStringExtra("provider_deleted_id")
+            val modelRemoved = data?.getStringExtra("model_removed_id")
             val providerId = data?.getStringExtra("configured_provider_id")
             val modelId = data?.getStringExtra("configured_model_id")
             refreshProviders(providerId, modelId)
             val visible = providerId != null && ids.any { it.providerId == providerId }
-            Toast.makeText(
-                this,
-                if (visible) "模型已加入聊天列表：${providerId?.let { names[it] ?: it } ?: "模型"}"
-                else "配置已返回，但未通过聊天可用性检查。请确认 API Key、Base URL 和模型 ID。",
-                Toast.LENGTH_LONG
-            ).show()
+            val message = when {
+                providerDeleted != null -> "服务商配置已删除，聊天列表已刷新。"
+                modelRemoved != null -> "模型配置已删除，聊天列表已刷新。"
+                visible -> "模型已加入聊天列表：${providerId?.let { names[it] ?: it } ?: "模型"}"
+                else -> "配置已返回，但未通过聊天可用性检查。请确认 API Key、Base URL 和模型 ID。"
+            }
+            Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         }
         if (requestCode == filePickerRequestCode && resultCode == RESULT_OK) {
             val uris = mutableListOf<Uri>()
@@ -1066,6 +1069,42 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         }
     }
 
+
+
+    private fun configureThinkingStrength(choice: AiModelChoice?) {
+        val supported = choice != null && AiThinkingStrengthPolicy.supports(choice)
+        val options = if (supported && choice != null) AiThinkingStrengthPolicy.effortLabels(choice)
+            else listOf("当前模型不支持调节")
+        effortSelect.adapter = styledSpinnerAdapter(options)
+        effortSelect.isEnabled = supported
+        effortSelect.alpha = if (supported) 1f else 0.62f
+        if (supported && choice != null) {
+            val prefs = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
+            val saved = preferredEffortOverride ?: prefs.getString(
+                "effort_${choice.providerId}_${choice.modelId}", "standard"
+            )
+            preferredEffortOverride = null
+            effortSelect.setSelection(AiThinkingStrengthPolicy.effortPosition(choice, saved ?: "standard"))
+            effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
+                override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    prefs.edit().putString(
+                        "effort_${choice.providerId}_${choice.modelId}",
+                        AiThinkingStrengthPolicy.effortAt(choice, position)
+                    ).apply()
+                }
+            }
+        } else {
+            preferredEffortOverride = null
+            effortSelect.onItemSelectedListener = null
+        }
+    }
+
+    private fun selectedThinkingStrength(): String {
+        val choice = ids.getOrNull(providerSelect.selectedItemPosition) ?: return "standard"
+        if (!effortSelect.isEnabled) return "standard"
+        return AiThinkingStrengthPolicy.effortAt(choice, effortSelect.selectedItemPosition)
+    }
 
     private fun executeToolInvocation(call: AiPendingToolCall): JSONObject {
         val external = McpConnectorStore.findTarget(this, call.name) ?: return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->

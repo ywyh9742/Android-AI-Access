@@ -27,6 +27,15 @@ class AiThinkingStrengthPolicyTest {
         assertFalse(config.has("thinkingBudget"))
     }
 
+    @Test fun geminiThreeProOffersOnlyDocumentedLowAndHighLevels() {
+        val choice = AiModelChoice("gemini", "gemini-3-pro-preview")
+        assertEquals(listOf("standard", "deep"), AiThinkingStrengthPolicy.availableEfforts(choice))
+        val body = JSONObject()
+        AiThinkingStrengthPolicy.apply(body, choice, "deep")
+        assertEquals("HIGH", body.getJSONObject("generationConfig")
+            .getJSONObject("thinkingConfig").getString("thinkingLevel"))
+    }
+
     @Test fun geminiTwentyFiveUsesThinkingBudget() {
         val body = JSONObject()
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("gemini", "gemini-2.5-pro"), "standard")

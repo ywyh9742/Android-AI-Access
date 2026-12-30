@@ -19,11 +19,23 @@ object AiThinkingStrengthPolicy {
         }
     }
 
-    fun effortAt(position: Int): String = when (position) {
-        1 -> "enhanced"
-        2 -> "deep"
-        else -> "standard"
-    }
+    fun availableEfforts(choice: AiModelChoice): List<String> =
+        if (choice.providerId == "gemini" && normalized(choice.modelId).contains("gemini-3") &&
+            normalized(choice.modelId).contains("pro")) listOf("standard", "deep")
+        else listOf("standard", "enhanced", "deep")
+
+    fun effortLabels(choice: AiModelChoice): List<String> =
+        availableEfforts(choice).map { when (it) {
+            "enhanced" -> "增强"
+            "deep" -> "深度"
+            else -> "标准"
+        } }
+
+    fun effortAt(choice: AiModelChoice, position: Int): String =
+        availableEfforts(choice).getOrElse(position) { "standard" }
+
+    fun effortPosition(choice: AiModelChoice, value: String): Int =
+        availableEfforts(choice).indexOf(value).takeIf { it >= 0 } ?: 0
 
     fun apply(body: JSONObject, choice: AiModelChoice, strength: String) {
         if (!supports(choice)) return
@@ -77,11 +89,12 @@ object AiThinkingStrengthPolicy {
                 if (model.contains("2.5")) {
                     config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
                 } else {
-                    config.put("thinkingConfig", JSONObject().put("thinkingLevel", when (strength) {
+                    val level = when (strength) {
                         "standard" -> "LOW"
-                        "enhanced" -> "MEDIUM"
+                        "enhanced" -> if (model.contains("pro")) "HIGH" else "MEDIUM"
                         else -> "HIGH"
-                    }))
+                    }
+                    config.put("thinkingConfig", JSONObject().put("thinkingLevel", level))
                 }
                 config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
                 body.put("generationConfig", config)

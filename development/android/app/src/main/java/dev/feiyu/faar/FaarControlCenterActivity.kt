@@ -609,7 +609,7 @@ override fun onSaveInstanceState(outState: Bundle) {
         fun configureLobbyEffort(index: Int) {
             val choice = choices.getOrNull(index)
             val supported = choice != null && AiThinkingStrengthPolicy.supports(choice)
-            val options = if (supported) listOf("标准", "增强", "深度") else listOf("当前模型不支持调节")
+            val options = if (supported && choice != null) AiThinkingStrengthPolicy.effortLabels(choice) else listOf("当前模型不支持调节")
             effortSelect.adapter = android.widget.ArrayAdapter(this@FaarControlCenterActivity,
                 android.R.layout.simple_spinner_item, options
             ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
@@ -622,7 +622,7 @@ override fun onSaveInstanceState(outState: Bundle) {
                     override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                     override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                         chatPrefs.edit().putString("effort_${choice.providerId}_${choice.modelId}",
-                            AiThinkingStrengthPolicy.effortAt(position)).apply()
+                            AiThinkingStrengthPolicy.effortAt(choice, position)).apply()
                     }
                 }
             } else effortSelect.onItemSelectedListener = null
@@ -655,7 +655,11 @@ override fun onSaveInstanceState(outState: Bundle) {
                 if (message.isBlank()) toast("先输入一条消息。")
                 else if (choice == null) { page = "ai"; render() }
                 else {
-                    val strength = if (effortSelect.isEnabled) AiThinkingStrengthPolicy.effortAt(effortSelect.selectedItemPosition) else "standard"
+                    val strength = if (effortSelect.isEnabled) {
+                        choices.getOrNull(modelSelect.selectedItemPosition)?.let {
+                            AiThinkingStrengthPolicy.effortAt(it, effortSelect.selectedItemPosition)
+                        } ?: "standard"
+                    } else "standard"
                     try {
                         startActivity(Intent(this@FaarControlCenterActivity, AiChatActivity::class.java)
                             .putExtra("draft_prompt", message).putExtra("auto_send", true)
