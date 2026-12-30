@@ -346,8 +346,8 @@ class ProjectionService:Service() {
 
  private fun startSnapshotOnlyCapture(reason:String) {
   if(!snapshotOnlyMode.compareAndSet(false,true)) return
-  val target=frameBridge?.captureSurface
-   ?: throw IllegalStateException("JPEG 图像读取器不可用，无法启动本机识别降级")
+  val target=frameBridge?.startDirectCapture()
+   ?: throw IllegalStateException("独立 JPEG 图像读取器不可用，无法启动本机识别降级")
   // Switch the VirtualDisplay first. The JPEG reader must start receiving frames
   // before any potentially slow vendor MediaCodec teardown is attempted.
   val activeDisplay=display
