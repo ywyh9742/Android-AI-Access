@@ -1,6 +1,11 @@
 name: Android AI Access 0.0.20 validation
 
 on:
+  push:
+    branches:
+      - integration/repository-cleanup-2026-12-26
+    paths:
+      - development/android/README.md
   workflow_dispatch:
 
 permissions:
