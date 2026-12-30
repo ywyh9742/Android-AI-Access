@@ -1,16 +1,15 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-29 (0.0.18 source updates; build and device verification pending)  
+Last reviewed: 2026-12-30 (0.0.22 implementation; CI pending)  
 Branch: existing integration work area
 
-## 0.0.18 development status (not build-verified)
+## 0.0.22 development status (CI pending)
 
-- Version source configuration is 0.0.18 / versionCode 13. The 0.0.17 archived APK, checksum and source snapshot remain unchanged.
-- The 0.0.17 Redmi K80 / Android 16 physical-use feedback is recorded in [the 0.0.17 test record](../fixes/0.0.17_TEST_RECORD.md); reported acceptance failed.
-- Source changes address the screen-session entry being hidden when the master switch is off, present an overall runtime dashboard and device environment in diagnostics, protect selected log text from periodic refresh, clarify master-switch colors, restore the feedback entry after Cancel, improve Home status layout, and list configurable native capabilities while paused.
-- Regression tests and emulator checks were added/updated. They have not been run. No compile, lint, APK, emulator or physical-device pass is claimed.
-- The screen-recognition execution path (MediaProjection consent, first-frame acquisition and Chinese OCR) still requires Android 16 physical-device verification. A visible entry or a successful source build does not prove OCR works.
-
+- Version source configuration is 0.0.22 / versionCode 18. The 0.0.21 and 0.1.0 APKs, checksums and source snapshots remain unchanged.
+- Existing provider-specific tool-call adapters remain in place for OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent.
+- Added an app-side provider-neutral web_search tool. Search is exposed only when the user enables the new chat toggle; the toggle defaults off. Search results and bounded page text are returned to the model with source URLs.
+- Search page reads are HTTPS-only, reject private/local IP targets, and apply bounded response sizes, result counts, content length and request deadlines.
+- Added parser, URL-policy, schema and native-permission-isolation tests. CI, APK, archive and physical-device validation are pending; no pass is claimed.
 
 Last reviewed: 2026-12-23 (MediaProjection default-display flow and centralized AI provider catalog)  
 Branch: unified repository integration line (default-branch transition pending)

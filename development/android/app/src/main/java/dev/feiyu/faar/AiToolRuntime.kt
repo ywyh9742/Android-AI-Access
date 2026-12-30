@@ -12,8 +12,13 @@ data class AiPendingToolCall(val id: String, val name: String, val arguments: JS
  * No model-provided code, shell commands, arbitrary intents or BLE writes run here.
  */
 object AiToolRuntime {
-    fun openAiTools(context: Context): JSONArray {
+    fun openAiTools(context: Context, includeWebSearch: Boolean = false): JSONArray {
         val tools = JSONArray()
+        if (includeWebSearch) {
+            AiToolSchemas.addOpenAiTool(tools, "web_search",
+                "Search the public web for current information. Use only when web search is enabled and the question needs current or externally verifiable facts. Return sources with URLs; never invent citations.",
+                AiToolSchemas.webSearchSchema())
+        }
         if (runtimeMasterEnabled(context)) {
         AiToolSchemas.addOpenAiTool(tools, "device_get_snapshot",
             "Read a fresh, read-only snapshot of battery, thermal, memory, storage and network state.",
@@ -82,8 +87,8 @@ object AiToolRuntime {
         return tools
     }
 
-    fun anthropicTools(context: Context): JSONArray {
-        val openAi = openAiTools(context)
+    fun anthropicTools(context: Context, includeWebSearch: Boolean = false): JSONArray {
+        val openAi = openAiTools(context, includeWebSearch)
         val tools = JSONArray()
         for (index in 0 until openAi.length()) {
             val fn = openAi.getJSONObject(index).getJSONObject("function")
@@ -156,6 +161,26 @@ object AiToolRuntime {
         }
         return try {
             when (name) {
+                "web_search" -> {
+                    val query = arguments.optString("query", "").trim()
+                    val enabled = context.applicationContext
+                        .getSharedPreferences("faar_ai_chat_preferences", Context.MODE_PRIVATE)
+                        .getBoolean("web_search_enabled", false)
+                    when {
+                        !enabled -> resultJson("NOT_STARTED", "Web search is disabled in chat settings.", JSONObject(), "WEB_SEARCH_DISABLED")
+                        query.isBlank() || query.length > 300 ->
+                            resultJson("NOT_STARTED", "Search query must contain 1-300 characters.", JSONObject(), "INVALID_INVOCATION")
+                        else -> {
+                            val result = AiWebSearch.search(query)
+                            try {
+                                val sourceCount = result.optJSONObject("output")?.optJSONArray("sources")?.length() ?: 0
+                                AuditLog.record(context, "联网搜索", "web_search", result.optString("status", "UNKNOWN"),
+                                    "query_length=" + query.length + "; sources=" + sourceCount)
+                            } catch (_: Exception) { }
+                            result
+                        }
+                    }
+                }
                 "voice_get_status" -> {
                     if (!VoiceOutputEngine.isReady()) VoiceOutputEngine.initialize(context)
                     val status = NativeCapabilityRuntime.initialize(context).invoke(

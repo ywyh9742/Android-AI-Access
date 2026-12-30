@@ -17,7 +17,7 @@
 
 ## App 模块
 
-- `app/src/main/java/dev/feiyu/faar/`：正式 Kotlin 应用实现，包含 Activity、服务、AI Provider、工具运行时、原生能力、BLE、配对、桥接、文件读取和审计等代码。
+- `app/src/main/java/dev/feiyu/faar/`：正式 Kotlin 应用实现，包含 Activity、服务、AI Provider、跨服务商联网搜索适配器、工具运行时、原生能力、BLE、配对、桥接、文件读取和审计等代码。
 - `app/src/main/res/`：Android drawable、mipmap、values、xml 等应用资源。
 - `app/src/main/AndroidManifest.xml`：应用组件、权限和系统集成声明。
 
@@ -25,7 +25,7 @@
 
 | 路径 | 类型 | 说明 |
 |---|---|---|
-| `app/src/test/` | JVM 单元测试 | 不需要 Android 设备的策略、协议、分析器和纯逻辑测试 |
+| `app/src/test/` | JVM 单元测试 | 不需要 Android 设备的策略、协议、分析器和纯逻辑测试；包括联网搜索结果解析、网页正文清理与 URL 安全策略测试 |
 | `app/src/androidTest/` | Android instrumentation tests | 需要 Android 测试运行环境的 UI、服务生命周期、存储和平台集成测试 |
 
 测试源集必须留在 App 模块内，不能归入仓库级 `experiments/development-and-testing/`。
@@ -35,7 +35,7 @@
 - `ci/run-local-validation.sh`：从仓库根目录运行 Python 分析工具测试、Android JVM 测试、Lint 和 Debug APK 构建。
 - `ci/run-emulator-smoke.sh`：模拟器 Smoke Test 入口。
 
-这些脚本直接服务于本 Android 工程，留在 `experiments/android/ci/`。当前仓库级 CI 工作流由 [Bitrise 项目](https://app.bitrise.io/app/27f62bf5-43b3-4eb0-990a-cea5a58f0001) 管理；`config/` 中保留的历史构建容器资料不代表当前工作流。
+这些脚本直接服务于本 Android 工程，留在 development/android/ci/。当前活动验证流程为 GitHub Actions 的 android-0.0.22-validation.yml；旧 Buildkite/Bitrise 与历史版本 workflow 不作为本轮活动构建入口。
 
 ## 独立工具边界
 

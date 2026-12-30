@@ -53,6 +53,8 @@
 - `.github/dependabot.yml` — GitHub Dependabot 实际生效配置，管理依赖更新。
 - `.github/workflows/archive-0.0.11.yml` — 已停用的历史归档 workflow；0.0.11 APK 已在保险目录，原流程引用的恢复脚本不存在。
 - `.github/workflows/archive-recovery.yml` — 已停用的旧 0.2.9/0.2.10 恢复 workflow；对应 APK 已归档。
+- `.github/workflows/android-0.0.22-validation.yml` — 0.0.22 桥接/JVM/Lint/Instrumentation 编译/Debug APK 验证及唯一版本归档。
+- `.github/scripts/archive-0.0.22.py` — 0.0.22 APK、SHA-256、精确源码快照、manifest 和版本记录归档脚本。
 
 ### 仓库根目录
 
@@ -116,6 +118,7 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/AiRequestFailureClassifier.kt` — AI 请求失败分类；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiRuntimeContext.kt` — AI 运行时上下文与可见能力元数据；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt` — 模型可调用的受控 Android 工具运行时；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt` — Provider-neutral 联网搜索、网页正文读取和公网 URL 安全策略；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolSchemas.kt` — AI 工具参数 Schema；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt` — Android 设备状态适配；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AndroidInteractionAdapter.kt` — Android 交互能力适配；所属主应用源码模块。
@@ -180,6 +183,8 @@
 - `development/android/app/src/main/res/xml/network_security_config.xml` — Android 应用资源：network_security_config.xml；供界面、图标、主题或系统配置引用。
 
 ### development/android/app/src/test/java/dev/feiyu/faar
+
+- development/android/app/src/test/java/dev/feiyu/faar/AiWebSearchTest.kt — 联网搜索结果解析、网页正文清理与 HTTPS URL 策略单元测试。
 
 - `development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — JVM 单元测试：AiImagePayloadBuilder；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — JVM 单元测试：AiProviderHttpClient；验证对应逻辑与策略。

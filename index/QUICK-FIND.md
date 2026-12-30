@@ -40,7 +40,8 @@
 |---|---|
 | 构建、单测、Lint、Debug APK | [构建与验证](../development/android/BUILDING.md) |
 | Android JVM / instrumentation 测试 | [工程结构与测试分类](../development/android/STRUCTURE.md) |
-| Buildkite Pipeline 与 Docker 环境 | [CI 配置索引](../config/README.md) |
+| 当前 GitHub Actions 验证 workflow | [0.0.22 validation](../.github/workflows/android-0.0.22-validation.yml) |
+| 历史 Buildkite/Docker 配置 | [CI 配置索引](../config/README.md) |
 | APK 静态分析工具 | [工具索引](../tools/README.md) |
 | 实验、技术研究和未落地方案 | [实验索引](../experiments/README.md) |
 

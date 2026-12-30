@@ -1,12 +1,6 @@
 name: Android AI Access 0.1.0 validation # internal formal validation; not a public release
 
 on:
-  push:
-    branches:
-      - integration/repository-cleanup-2026-12-26
-    paths:
-      - development/android/**
-      - .github/workflows/android-0.0.21-validation.yml
   workflow_dispatch:
 
 permissions:

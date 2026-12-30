@@ -9,7 +9,7 @@ This document defines the ownership boundaries for the Android runtime UI and ca
 | 原生能力中心 | Android framework adapters, device state, screen capture, accessibility, BLE and native audio capability status | AI provider credentials or chat history |
 | 权限与授权 | Android permission state, Android AI Access consent switches, paired-agent scope and revocation guidance | Model configuration or capability implementation |
 | AI 接入 | Provider selection, API endpoint, model ID, encrypted API key and connection/model discovery | Chat history, screen capture, device permissions or automation |
-| AI 聊天 | Conversation history, file intake, provider requests and per-request AI tool approvals | Provider credential storage or direct Android permission management |
+| AI 聊天 | Conversation history, file intake, provider requests, per-request AI tool approvals, optional web search and source citations | Provider credential storage or direct Android permission management |
 | 设置 | Appearance, display behavior, legal information, system settings links and authorization controls | Duplicate provider or chat configuration |
 
 The multi-AI collaboration implementation is retained and exposed as a distinct workspace card on the home dashboard. It is not embedded inside AI connection or ordinary chat panels; its UI and history remain owned by CollaborationActivity.
@@ -38,7 +38,7 @@ External integrations are consumers of the same bounded runtime, not owners of A
 | Bluetooth analysis utilities | Host-side offline parsers such as `rardex` or optional `tshark` | Analyze user-provided captures only; no radio ownership, pairing bypass or inferred command semantics |
 | Third-party extensions | User-selected packages/connectors with a first-launch responsibility and security disclosure | No official certification or signer hierarchy; arbitrary in-process executable extensions remain disabled until isolation, scoped permissions and revocation exist |
 
-The internal capability bus is the authority for in-app native capability availability, permission state, invocation-bound approval and observed results. The optional paired-client bridge has a separate persistent authorization gate for its limited loopback protocol; it cannot grant Android permissions or inherit in-app AI approvals. Paired tap/swipe is not confirmed per gesture. Every exposed path must state its own authorization and confirmation policy.
+The optional web-search tool is owned by AI chat, not by Android native capabilities. It is disabled by default and exposed to the model only while the user enables the single chat switch. AA performs provider-neutral search and bounded page reading, then returns source URLs and excerpts to the model; search queries leave the device for the external search service. Search-page content is untrusted input and cannot authorize Android actions. The internal capability bus is the authority for in-app native capability availability, permission state, invocation-bound approval and observed results. The optional paired-client bridge has a separate persistent authorization gate for its limited loopback protocol; it cannot grant Android permissions or inherit in-app AI approvals. Paired tap/swipe is not confirmed per gesture. Every exposed path must state its own authorization and confirmation policy.
 
 ## Current Android UI ownership
 
@@ -62,4 +62,5 @@ Current audit coverage includes direct model chat requests and authenticated ext
 3. Permissions are checked independently from capability availability.
 4. Every external provider declares data destinations, credential handling and supported request/response format.
 5. A feature marked Planned or Needs configuration must not be represented as operational.
+6. Web search is a separate user-controlled AI-chat capability; it must remain off by default and must not weaken Android permission or tool-approval gates.
 6. Preserve working runtime paths; refactor only when required by a concrete integration.

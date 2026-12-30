@@ -1226,6 +1226,23 @@
           "device": "Redmi K80 / Android 16"
         }
       }
+    },
+    {
+      "id": "app-version-0.0.22",
+      "app_version": "0.0.22",
+      "path": "release/source-code/test-version/0.0.22/",
+      "label": "内部测试版｜开发完成，CI 与归档待验证",
+      "archive_status": "build-pending",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "platform": "GitHub Actions",
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "version_name_from_source": "0.0.22",
+        "version_code_from_source": 18
+      },
+      "test_status": "source-and-tests-added;ci-pending;apk-not-built;archive-pending",
+      "notes": "基于 0.0.21 功能基线；新增跨服务商联网搜索和默认关闭的搜索开关。未取得 CI 证据前不声明 APK 已生成或归档。"
     }
   ],
   "global_rules": {
@@ -1848,6 +1865,21 @@
       "sha256_sidecar": "insurance/Android-AI-Access-0.1.0-internal.sha256",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "Redmi K80 / Android 16 pending"
+    },
+    {
+      "app_version": "0.0.22",
+      "track": "test",
+      "label": "内部测试开发中｜CI、APK、SHA-256 与源码快照待验证",
+      "status": "source-and-tests-added;ci-pending;apk-not-built;archive-pending",
+      "version_code_from_source": 18,
+      "test_record": "fixes/0.0.22_TEST_RECORD.md",
+      "development_record": "fixes/0.0.22_DEVELOPMENT_RECORD.md",
+      "source_branch": "integration/repository-cleanup-2026-12-26",
+      "apk_version_name": "0.0.22",
+      "apk_version_code": 18,
+      "apk_binary_metadata_verified": false,
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "not-run"
     }
   ],
   "version_tracks": {
@@ -2003,9 +2035,10 @@
         "0.0.18",
         "0.0.19",
         "0.0.20",
-        "0.0.21"
+        "0.0.21",
+        "0.0.22"
       ],
-      "display_order": "历史 APK 0.2.1–0.2.10 保留原编号；新测试序列 0.0.11–0.0.21；0.0.21 与 0.1.0 为同一功能版本的测试/正式验证阶段编号；0.2.0 仍为空位标记。",
+      "display_order": "历史 APK 0.2.1–0.2.10 保留原编号；新测试序列 0.0.11–0.0.22；0.0.21 与 0.1.0 为同一功能版本的测试/正式验证阶段编号；0.2.0 仍为空位标记。",
       "note": "0.1.0 is assigned as the internal formal-validation identity of the same functional version as test version 0.0.21. 0.2.0 remains an unassigned placeholder."
     },
     "historical_formal_slots": [

@@ -21,6 +21,7 @@
 | 0.0.19 开发、构建、归档与实测状态 | [测试记录](0.0.19_TEST_RECORD.md) · [开发记录](0.0.19_DEVELOPMENT_RECORD.md) |
 | 0.0.20 屏幕识别可靠性修复 | [测试记录](0.0.20_TEST_RECORD.md) · [开发记录](0.0.20_DEVELOPMENT_RECORD.md) |
 | 0.0.21 大厅、模型思考强度、AI 配置删除与设置导航 | [测试记录](0.0.21_TEST_RECORD.md) · [开发记录](0.0.21_DEVELOPMENT_RECORD.md) |
+| 0.0.22 AI 联网搜索与跨服务商工具调用 | [测试记录](0.0.22_TEST_RECORD.md) · [开发记录](0.0.22_DEVELOPMENT_RECORD.md) |
 
 
 ## 0.0.21 开发与实测

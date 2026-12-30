@@ -22,7 +22,7 @@ Expected APK:
 
 ## Active CI
 
-The active 0.0.21 validation workflow is [GitHub Actions](../../.github/workflows/android-0.0.21-validation.yml). This repair keeps versionName=0.0.21 and versionCode=16. It runs bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK build, then uploads a temporary CI artifact for device testing. The archive job is intentionally disabled: the existing canonical 0.0.21 APK, SHA-256 sidecar and exact source snapshot remain immutable and are not replaced by this validation build. CI results do not replace emulator or Redmi K80 / Android 16 physical-device acceptance.
+The active 0.0.22 validation workflow is [GitHub Actions](../../.github/workflows/android-0.0.22-validation.yml). It validates versionName=0.0.22 and versionCode=18, runs bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK build, then archives the single 0.0.22 test APK, SHA-256 sidecar and exact source snapshot only after all build checks pass. CI results do not replace emulator or Redmi K80 / Android 16 physical-device acceptance.
 
 ## What CI does not prove
 

@@ -78,6 +78,14 @@ object AiToolSchemas {
         .put("required", JSONArray().put("text"))
         .put("additionalProperties", false)
 
+    fun webSearchSchema() = JSONObject()
+        .put("type", "object")
+        .put("properties", JSONObject().put("query", JSONObject()
+            .put("type", "string")
+            .put("description", "A concise web search query. Search is performed only when the user enabled web search.")))
+        .put("required", JSONArray().put("query"))
+        .put("additionalProperties", false)
+
     fun emptyObjectSchema() = JSONObject()
         .put("type", "object")
         .put("properties", JSONObject())

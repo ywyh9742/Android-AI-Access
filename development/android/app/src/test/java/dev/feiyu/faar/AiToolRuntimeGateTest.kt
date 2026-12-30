@@ -13,6 +13,32 @@ import org.robolectric.RuntimeEnvironment
 @RunWith(RobolectricTestRunner::class)
 class AiToolRuntimeGateTest {
     @Test
+    fun webSearchIsAdvertisedOnlyWhenTheUserEnabledItAndDoesNotDependOnNativeRuntime() {
+        val context = RuntimeEnvironment.getApplication()
+        context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()
+            .putBoolean("runtime_master_enabled", false).commit()
+        context.getSharedPreferences("faar_ai_chat_preferences", Context.MODE_PRIVATE).edit()
+            .putBoolean("web_search_enabled", false).commit()
+
+        val disabled = AiToolRuntime.openAiTools(context, includeWebSearch = false)
+        val enabled = AiToolRuntime.openAiTools(context, includeWebSearch = true)
+        val anthropicEnabled = AiToolRuntime.anthropicTools(context, includeWebSearch = true)
+        fun names(tools: org.json.JSONArray) = (0 until tools.length()).map { index ->
+            tools.getJSONObject(index).getJSONObject("function").getString("name")
+        }
+
+        assertFalse("web search must be hidden by default", "web_search" in names(disabled))
+        assertTrue("web search is independent of Android native permissions", "web_search" in names(enabled))
+        assertTrue("Anthropic receives the same web search tool", (0 until anthropicEnabled.length()).any {
+            anthropicEnabled.getJSONObject(it).optString("name") == "web_search"
+        })
+        assertFalse("native tools remain hidden while runtime is off", "device_get_snapshot" in names(enabled))
+        val blocked = AiToolRuntime.execute(context, "web_search", JSONObject().put("query", "test")) { _, _ -> true }
+        assertEquals("NOT_STARTED", blocked.getString("status"))
+        assertEquals("WEB_SEARCH_DISABLED", blocked.getString("errorCode"))
+    }
+
+    @Test
     fun nativeToolsAreNotAdvertisedWhenRuntimeMasterIsOff() {
         val context = RuntimeEnvironment.getApplication()
         context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE).edit()

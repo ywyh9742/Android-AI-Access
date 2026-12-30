@@ -240,3 +240,6 @@
 - **2026-12-26｜完成 0.0.12 APK 仓库归档** — 从 Buildkite #1497 精确 Artifact 恢复唯一 APK，核对 SHA-256 与 SHA256SUMS 一致，并验证 APK versionName=0.0.12、versionCode=7；确认源码快照 tree SHA 与来源一致。APK、sidecar、manifest、版本索引、保险目录说明及文件目录同步提交 main。
 - **2026-12-29｜修复 0.0.16 构建中的两处测试编译错误** — 按 CI #52408542105 日志定位：Android 公共 SDK 不提供测试引用的 `AccessibilityServiceInfo.FLAG_DEFAULT`，测试改为验证 XML `flagDefault` 对应的 `0x1` 标志位；导航 UI 测试不再直接调用受保护的 `Activity.onResume()`，改由 Robolectric ActivityController 的 pause/resume 生命周期触发。仅修改两项 JVM 测试与本工作日志；未改应用运行源码、main 或目录结构。修复后 JVM/Lint/APK 构建待 CI 验证。
 - **2026-12-30｜校正内部正式验证版本编号** — 将误设的 0.3.0 更正为 0.1.0；0.1.0 空位由本轮正式填入，0.2.0 继续保留为空位标记；不对外发行。
+- **2026-12-29｜完成历史归档迁移与索引校正** — 将 main 独有的 0.0.14/0.0.15 APK、SHA-256、完整源码快照、测试记录、归档指南和版本规范迁入现有工作区；补齐 0.0.14–0.0.16 版本总表、manifest、保险说明、源码导航与测试索引。0.0.16 快照清除 1,562 个 Gradle/build 生成文件，保留 118 个源码文件。归档资料已在目标工作区核对后，再清理 main 中对应归档内容；未触发 CI，未修改 Android 活动源码。
+- **2026-12-30｜明确 0.0.21 与 0.1.0 的同版本关系** — 保留 0.0.21 原始 APK、源码和完整测试记录；说明 0.1.0 是同一功能版本的内部正式验证编号，仅调整 versionName/versionCode；同步版本规范、总表、两份测试记录及归档脚本。
+- **2026-12-30｜版本关系复核** — 对照 0.0.21 与 0.1.0 的 Android Git tree，确认唯一源码文件差异为 `app/build.gradle.kts` 的 versionName/versionCode；两套 APK、SHA、源码快照与原始测试记录均分别保留。对应文档提交：`64ad8b214da9445e96a950ec64dc01c8b66b34c1`、`51fc5f319fb266dbd0f5faa542e6b0886f73fc32`。

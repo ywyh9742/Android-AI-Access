@@ -28,6 +28,7 @@ class AiToolSchemasTest {
     fun allToolArgumentSchemasRejectUnexpectedProperties() {
         val schemas = listOf(
             AiToolSchemas.emptyObjectSchema(),
+            AiToolSchemas.webSearchSchema(),
             AiToolSchemas.nativeReadSchema(),
             AiToolSchemas.speechSchema(),
             AiToolSchemas.coordinateSchema("x", "y"),
