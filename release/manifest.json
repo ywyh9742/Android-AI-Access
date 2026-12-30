@@ -1007,7 +1007,7 @@
         "android_tree_sha": null
       },
       "test_status": "development-in-progress;automated-validation-not-run;physical-device-pending",
-      "notes": "基于 0.0.19 屏幕采集故障证据修复：热状态回调不再等待 codecLock；编码器 drain 的 dequeueOutputBuffer 不再持锁；独立看门狗在无新鲜帧时切换到 JPEG ImageReader，并对 JPEG Surface 执行一次重新绑定恢复。所有测试、构建、模拟器和 Redmi K80 实机结果待实际执行。",
+      "notes": "基于 0.0.19 屏幕采集故障证据修复：热状态回调不再等待 codecLock；编码器 drain 的 dequeueOutputBuffer 不再持锁；独立看门狗在无新鲜帧时切换到独立 JPEG ImageReader Surface（不与 H.264 解码器共用 BufferQueue），并屏蔽迟到解码帧、执行一次 Surface 重新绑定恢复。所有测试、构建、模拟器和 Redmi K80 实机结果待实际执行。",
       "repository_archive_status": "not-archived",
       "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
       "test_record": "fixes/0.0.20_TEST_RECORD.md",
