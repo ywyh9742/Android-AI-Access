@@ -44,6 +44,25 @@ class FrameSnapshotBridgeTest {
         )
     }
 
+    @Test
+    fun rgbaPlaneConversionHonorsNonZeroBufferPosition() {
+        val buffer = ByteBuffer.allocateDirect(8)
+        buffer.put(byteArrayOf(0x11, 0x22, 0x33, 0x44))
+        buffer.put(byteArrayOf(0x0a, 0x14, 0x1e, 0x28))
+        buffer.flip()
+        buffer.position(4)
+
+        val pixels = RgbaFrameConverter.toArgbPixels(
+            buffer = buffer,
+            width = 1,
+            height = 1,
+            rowStride = 4,
+            pixelStride = 4
+        )
+
+        assertArrayEquals(intArrayOf(0x280a141e), pixels)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun rgbaPlaneConversionRejectsTruncatedPlane() {
         RgbaFrameConverter.toArgbPixels(
