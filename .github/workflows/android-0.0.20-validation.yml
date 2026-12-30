@@ -464,7 +464,7 @@ jobs:
               lines = text.splitlines()
               insert_at = 1 if lines and lines[0].startswith(">") else 0
               lines.insert(insert_at, entry)
-              text = "\\n".join(lines) + "\\n"
+              text = "\n".join(lines) + "\n"
           lines = text.splitlines()
           record_indexes = [i for i, line in enumerate(lines) if line.startswith("- **")]
           if len(record_indexes) > 20:
