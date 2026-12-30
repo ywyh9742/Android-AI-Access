@@ -1,6 +1,6 @@
 # 源码版本归档
 
-本目录保存按软件版本组织的不可变源码快照。Android 活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。需要继续开发时，应在该开发工作区进行，不得直接修改本目录中的版本快照。快照只用于版本还原和追溯。版本规则见 [版本编号规范](../../index/standards/VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
+本目录保存按软件版本组织的不可变源码快照。内部正式验证序列当前从 `0.1.0` 开始；`0.2.0` 为空位标记。Android 活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。需要继续开发时，应在该开发工作区进行，不得直接修改本目录中的版本快照。快照只用于版本还原和追溯。版本规则见 [版本编号规范](../../index/standards/VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
 
 ## 已归档快照
 

@@ -1,4 +1,4 @@
-name: Android AI Access 0.3.0 validation
+name: Android AI Access 0.1.0 validation
 
 on:
   push:
@@ -13,13 +13,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-ai-access-0.3.0-validation
+  group: android-ai-access-0.1.0-validation
   cancel-in-progress: false
 
 jobs:
   build:
     if: github.ref == 'refs/heads/integration/repository-cleanup-2026-12-26'
-    name: Bridge, JVM, Lint and 0.3.0 APK
+    name: Bridge, JVM, Lint and 0.1.0 APK
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           grep -F 'versionCode = 17' app/build.gradle.kts
-          grep -F 'versionName = "0.3.0"' app/build.gradle.kts
+          grep -F 'versionName = "0.1.0"' app/build.gradle.kts
       - name: Run JVM tests, lint, instrumentation compile and debug APK build
         working-directory: development/android
         run: |
@@ -70,14 +70,14 @@ jobs:
           import json, sys
           item = json.load(open(sys.argv[1], encoding="utf-8"))["elements"][0]
           assert item["versionCode"] == 17, item
-          assert item["versionName"] == "0.3.0", item
+          assert item["versionName"] == "0.1.0", item
           assert item["outputFile"] == "app-debug.apk", item
           PY
           AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
           printf '%s\n' "$BADGING" | grep -F "versionCode='17'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='0.3.0'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='0.1.0'"
           TEST_COUNTS="$(python3 - <<'PY'
           import pathlib, xml.etree.ElementTree as ET
           files = list(pathlib.Path("development/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
@@ -92,16 +92,16 @@ jobs:
           PY
           )"
           BRIDGE_TESTS="$(cat "$RUNNER_TEMP/bridge-test-count.txt")"
-          OUT="$RUNNER_TEMP/android-ai-access-0.3.0"
+          OUT="$RUNNER_TEMP/android-ai-access-0.1.0"
           mkdir -p "$OUT"
-          cp "$APK" "$OUT/Android-AI-Access-0.3.0-internal.apk"
-          (cd "$OUT" && sha256sum Android-AI-Access-0.3.0-internal.apk > Android-AI-Access-0.3.0-internal.sha256)
-          APK_SHA="$(cut -d ' ' -f 1 "$OUT/Android-AI-Access-0.3.0-internal.sha256")"
-          APK_SIZE="$(stat -c '%s' "$OUT/Android-AI-Access-0.3.0-internal.apk")"
+          cp "$APK" "$OUT/Android-AI-Access-0.1.0-internal.apk"
+          (cd "$OUT" && sha256sum Android-AI-Access-0.1.0-internal.apk > Android-AI-Access-0.1.0-internal.sha256)
+          APK_SHA="$(cut -d ' ' -f 1 "$OUT/Android-AI-Access-0.1.0-internal.sha256")"
+          APK_SIZE="$(stat -c '%s' "$OUT/Android-AI-Access-0.1.0-internal.apk")"
           ANDROID_TREE_SHA="$(git rev-parse "$GITHUB_SHA:development/android")"
           ANDROID_FILE_COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
           {
-            echo "app_version=0.3.0"
+            echo "app_version=0.1.0"
             echo "version_code=17"
             echo "package_name=dev.feiyu.faar"
             echo "test_counts=$TEST_COUNTS"
@@ -114,16 +114,16 @@ jobs:
           } > "$OUT/BUILD-INFO.txt"
       - uses: actions/upload-artifact@v4
         with:
-          name: android-ai-access-0.3.0-build
+          name: android-ai-access-0.1.0-build
           path: |
-            ${{ runner.temp }}/android-ai-access-0.3.0/Android-AI-Access-0.3.0-internal.apk
-            ${{ runner.temp }}/android-ai-access-0.3.0/Android-AI-Access-0.3.0-internal.sha256
-            ${{ runner.temp }}/android-ai-access-0.3.0/BUILD-INFO.txt
+            ${{ runner.temp }}/android-ai-access-0.1.0/Android-AI-Access-0.1.0-internal.apk
+            ${{ runner.temp }}/android-ai-access-0.1.0/Android-AI-Access-0.1.0-internal.sha256
+            ${{ runner.temp }}/android-ai-access-0.1.0/BUILD-INFO.txt
           if-no-files-found: error
           retention-days: 14
 
   archive:
-    name: Archive internal formal-validation 0.3.0
+    name: Archive internal formal-validation 0.1.0
     needs: [build]
     if: success()
     permissions:
@@ -136,21 +136,21 @@ jobs:
           ref: ${{ github.ref_name }}
       - uses: actions/download-artifact@v4
         with:
-          name: android-ai-access-0.3.0-build
-          path: ${{ runner.temp }}/android-ai-access-0.3.0
+          name: android-ai-access-0.1.0-build
+          path: ${{ runner.temp }}/android-ai-access-0.1.0
       - name: Archive APK, checksum, source snapshot and version records
         env:
           SOURCE_COMMIT: ${{ github.sha }}
           SOURCE_BRANCH: ${{ github.ref_name }}
           RUN_ID: ${{ github.run_id }}
           RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ARTIFACT_DIR: ${{ runner.temp }}/android-ai-access-0.3.0
+          ARTIFACT_DIR: ${{ runner.temp }}/android-ai-access-0.1.0
         run: |
           set -euo pipefail
           python3 .github/scripts/archive-0.0.21.py
           git status --short
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add AI-START-HERE.md insurance/Android-AI-Access-0.3.0-internal.apk insurance/Android-AI-Access-0.3.0-internal.sha256 insurance/README.md release/manifest.json release/INDEX.md release/source-code/README.md release/source-code/formal-validation/0.3.0 fixes/0.3.0_DEVELOPMENT_RECORD.md fixes/0.3.0_TEST_RECORD.md fixes/README.md index/FILE-CATALOG.md WORK-LOG.md index/history/work-logs/WORK-LOG-2026.md
-          git commit -m "Archive Android AI Access 0.3.0 CI build"
+          git add AI-START-HERE.md insurance/Android-AI-Access-0.1.0-internal.apk insurance/Android-AI-Access-0.1.0-internal.sha256 insurance/README.md release/manifest.json release/INDEX.md release/source-code/README.md release/source-code/formal-validation/0.1.0 fixes/0.1.0_DEVELOPMENT_RECORD.md fixes/0.1.0_TEST_RECORD.md fixes/README.md index/FILE-CATALOG.md WORK-LOG.md index/history/work-logs/WORK-LOG-2026.md
+          git commit -m "Archive Android AI Access 0.1.0 CI build"
           git push origin "HEAD:$GITHUB_REF_NAME"
