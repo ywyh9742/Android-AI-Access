@@ -1,15 +1,16 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-30 (0.0.22 implementation; CI passed (GitHub Actions Run 52757839764))  
+Last reviewed: 2026-12-30 (0.0.22 CI passed; emulator and physical-device validation pending)  
 Branch: existing integration work area
 
-## 0.0.22 development status (CI pending)
+## 0.0.22 status (CI passed; device validation pending)
 
-- Version source configuration is 0.0.22 / versionCode 18. The 0.0.21 and 0.1.0 APKs, checksums and source snapshots remain unchanged.
-- Existing provider-specific tool-call adapters remain in place for OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent.
-- Added an app-side provider-neutral web_search tool. Search is exposed only when the user enables the new chat toggle; the toggle defaults off. Search results and bounded page text are returned to the model with source URLs.
-- Search page reads are HTTPS-only, reject private/local IP targets, and apply bounded response sizes, result counts, content length and request deadlines.
-- Added parser, URL-policy, schema and native-permission-isolation tests. CI, APK, archive and physical-device validation are pending; no pass is claimed.
+- Version: 0.0.22 / versionCode 18. The 0.0.21 and 0.1.0 APKs, checksums and source snapshots remain unchanged.
+- Provider-neutral web_search is wired through the existing OpenAI-compatible Chat Completions, Anthropic Messages and Gemini generateContent tool-call adapters.
+- The chat switch is the only new user-facing control and defaults off. When enabled, the model may call web_search; AA performs bounded search/page reading and returns source URLs. Search queries are sent to DuckDuckGo; results are untrusted input.
+- Bridge tests: 9 passed. Android JVM tests: 202 passed, 0 failures/errors/skips. Lint passed. Instrumentation APK compiled and Debug APK built.
+- APK, SHA-256 and exact 124-file source snapshot are archived. CI Run 52757839764: https://github.com/ywyh9742/Android-AI-Access/actions/runs/52757839764.
+- Instrumentation runner and API 29/34/36 emulator matrix were not run. Redmi K80 / Android 16 physical-device validation and live search-service end-to-end verification remain pending.
 
 Last reviewed: 2026-12-23 (MediaProjection default-display flow and centralized AI provider catalog)  
 Branch: unified repository integration line (default-branch transition pending)
