@@ -1,8 +1,7 @@
 package dev.feiyu.faar
 
-import android.graphics.ImageFormat
-import android.graphics.Rect
-import android.graphics.YuvImage
+import android.graphics.Bitmap
+import android.graphics.PixelFormat
 import android.media.Image
 import android.media.ImageReader
 import android.media.MediaCodec
@@ -22,6 +21,44 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Converts one RGBA_8888 plane into Android ARGB pixel integers.
+ * Row and pixel strides are validated before any indexed buffer access.
+ */
+internal object RgbaFrameConverter {
+    fun toArgbPixels(
+        buffer: ByteBuffer,
+        width: Int,
+        height: Int,
+        rowStride: Int,
+        pixelStride: Int
+    ): IntArray {
+        require(width > 0 && height > 0) { "RGBA dimensions must be positive." }
+        require(pixelStride >= 4) { "RGBA pixel stride must be at least four bytes." }
+        val minimumRowBytes = (width - 1L) * pixelStride + 4L
+        require(rowStride.toLong() >= minimumRowBytes) { "RGBA row stride is too short." }
+        val base = buffer.position().toLong()
+        val lastExclusive = base + (height - 1L) * rowStride + minimumRowBytes
+        require(lastExclusive <= buffer.limit().toLong()) {
+            "RGBA plane buffer is shorter than its declared strides."
+        }
+        val pixels = IntArray(Math.multiplyExact(width, height))
+        var output = 0
+        for (row in 0 until height) {
+            val rowStart = base + row.toLong() * rowStride
+            for (column in 0 until width) {
+                val offset = (rowStart + column.toLong() * pixelStride).toInt()
+                val red = buffer.get(offset).toInt() and 0xff
+                val green = buffer.get(offset + 1).toInt() and 0xff
+                val blue = buffer.get(offset + 2).toInt() and 0xff
+                val alpha = buffer.get(offset + 3).toInt() and 0xff
+                pixels[output++] = (alpha shl 24) or (red shl 16) or (green shl 8) or blue
+            }
+        }
+        return pixels
+    }
+}
 
 /**
  * Exposes fresh JPEG snapshots for compatible external clients and in-app local OCR.
@@ -90,11 +127,21 @@ class FrameSnapshotBridge(
             running.set(false)
             try { server?.close() } catch (_: Exception) { }
             server = null
-            try { imageReader?.close() } catch (_: Exception) { }
+            imageReader?.let { reader ->
+                synchronized(reader) {
+                    try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                    try { reader.close() } catch (_: Exception) { }
+                }
+            }
             imageReader = null
             synchronized(directReaderLock) {
                 directCaptureActive.set(false)
-                try { directCaptureReader?.close() } catch (_: Exception) { }
+                directCaptureReader?.let { reader ->
+                    synchronized(reader) {
+                        try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                        try { reader.close() } catch (_: Exception) { }
+                    }
+                }
                 directCaptureReader = null
             }
             try { imageThread.quitSafely() } catch (_: Exception) { }
@@ -125,30 +172,34 @@ class FrameSnapshotBridge(
     }
 
     private fun createFrameReader(handler: Handler, direct: Boolean): ImageReader {
-        return ImageReader.newInstance(width, height, ImageFormat.YUV_420_888, 3).apply {
+        return ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3).apply {
             setOnImageAvailableListener({ reader ->
-                val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
-                if (image != null) {
-                    image.use {
-                        // Once direct capture is selected, ignore delayed frames from
-                        // the old decoder so they cannot overwrite a newer live JPEG frame.
-                        if (direct != directCaptureActive.get()) return@use
-                        val now = System.currentTimeMillis()
-                        val previous = if (direct) lastDirectEncodedAtMs else lastEncodedAtMs
-                        if (now - previous >= 200) {
-                            if (direct) lastDirectEncodedAtMs = now else lastEncodedAtMs = now
-                            try {
-                                val nv21 = toNv21(it)
-                                val output = ByteArrayOutputStream()
-                                val encoded = YuvImage(nv21, ImageFormat.NV21, it.width, it.height, null)
-                                    .compressToJpeg(Rect(0, 0, it.width, it.height), 72, output)
-                                if (encoded && output.size() <= MAX_JPEG_BYTES) {
-                                    latestFrame = Snapshot(output.toByteArray(), now)
-                                    lastError = null
-                                    onFreshFrame?.invoke()
+                // Serialize acquire/plane access against ImageReader.close(). Some OEM
+                // implementations can invalidate native plane storage during teardown.
+                synchronized(reader) {
+                    if (!running.get()) return@synchronized
+                    val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
+                    if (image != null) {
+                        image.use {
+                            // Once direct capture is selected, ignore delayed frames from
+                            // the old decoder so they cannot overwrite a newer live JPEG frame.
+                            if (direct != directCaptureActive.get()) return@use
+                            val now = System.currentTimeMillis()
+                            val previous = if (direct) lastDirectEncodedAtMs else lastEncodedAtMs
+                            if (now - previous >= 200) {
+                                if (direct) lastDirectEncodedAtMs = now else lastEncodedAtMs = now
+                                try {
+                                    val jpeg = toJpeg(it)
+                                    if (jpeg.size <= MAX_JPEG_BYTES) {
+                                        latestFrame = Snapshot(jpeg, now)
+                                        lastError = null
+                                        onFreshFrame?.invoke()
+                                    } else {
+                                        lastError = "RGBA snapshot JPEG exceeds the configured size limit."
+                                    }
+                                } catch (error: Exception) {
+                                    lastError = error.message ?: error.javaClass.simpleName
                                 }
-                            } catch (error: Exception) {
-                                lastError = error.message ?: error.javaClass.simpleName
                             }
                         }
                     }
@@ -333,53 +384,28 @@ class FrameSnapshotBridge(
         }
     }
 
-    private fun toNv21(image: Image): ByteArray {
+    private fun toJpeg(image: Image): ByteArray {
         val w = image.width
         val h = image.height
-        require(w > 0 && h > 0 && w % 2 == 0 && h % 2 == 0) {
-            "YUV snapshot dimensions must be positive and even."
+        require(w > 0 && h > 0) { "RGBA snapshot dimensions must be positive." }
+        require(image.format == PixelFormat.RGBA_8888) {
+            "Unexpected snapshot format: ${image.format}; expected RGBA_8888."
         }
-        val out = ByteArray(Math.multiplyExact(w, h) * 3 / 2)
-        val planes = image.planes
-        require(planes.size >= 3) { "YUV snapshot must contain three planes." }
-        val yPlane = planes[0]
-        val yBuffer = yPlane.buffer
-        val yBase = yBuffer.position()
-        val yLast = yBase.toLong() + (h - 1L) * yPlane.rowStride +
-            (w - 1L) * yPlane.pixelStride
-        require(yLast < yBuffer.limit()) { "Y plane buffer is shorter than its declared strides." }
-        var offset = 0
-        for (row in 0 until h) {
-            val rowStart = yBase + row * yPlane.rowStride
-            for (col in 0 until w) {
-                out[offset++] = yBuffer.get(rowStart + col * yPlane.pixelStride)
+        val plane = image.planes.singleOrNull()
+            ?: throw IllegalArgumentException("RGBA snapshot must contain exactly one plane.")
+        val pixels = RgbaFrameConverter.toArgbPixels(
+            plane.buffer, w, h, plane.rowStride, plane.pixelStride
+        )
+        val bitmap = Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
+        try {
+            val output = ByteArrayOutputStream()
+            check(bitmap.compress(Bitmap.CompressFormat.JPEG, 72, output)) {
+                "Android could not encode the RGBA snapshot as JPEG."
             }
+            return output.toByteArray()
+        } finally {
+            bitmap.recycle()
         }
-        val uPlane = planes[1]
-        val vPlane = planes[2]
-        val uBuffer = uPlane.buffer
-        val vBuffer = vPlane.buffer
-        val uBase = uBuffer.position()
-        val vBase = vBuffer.position()
-        val chromaWidth = w / 2
-        val chromaHeight = h / 2
-        val uLast = uBase.toLong() + (chromaHeight - 1L) * uPlane.rowStride +
-            (chromaWidth - 1L) * uPlane.pixelStride
-        val vLast = vBase.toLong() + (chromaHeight - 1L) * vPlane.rowStride +
-            (chromaWidth - 1L) * vPlane.pixelStride
-        require(uLast < uBuffer.limit() && vLast < vBuffer.limit()) {
-            "Chroma plane buffer is shorter than its declared strides."
-        }
-        for (row in 0 until chromaHeight) {
-            val uRow = uBase + row * uPlane.rowStride
-            val vRow = vBase + row * vPlane.rowStride
-            for (col in 0 until chromaWidth) {
-                out[offset++] = vBuffer.get(vRow + col * vPlane.pixelStride)
-                out[offset++] = uBuffer.get(uRow + col * uPlane.pixelStride)
-            }
-        }
-        check(offset == out.size) { "Unexpected YUV-to-NV21 output size." }
-        return out
     }
 
     /**
@@ -414,11 +440,21 @@ class FrameSnapshotBridge(
         sourceFormat = null
         lastConfigureAttemptMs = 0L
         decoderReady = false
-        try { imageReader?.close() } catch (_: Exception) { }
+        imageReader?.let { reader ->
+            synchronized(reader) {
+                try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                try { reader.close() } catch (_: Exception) { }
+            }
+        }
         imageReader = null
         synchronized(directReaderLock) {
             directCaptureActive.set(false)
-            try { directCaptureReader?.close() } catch (_: Exception) { }
+            directCaptureReader?.let { reader ->
+                synchronized(reader) {
+                    try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                    try { reader.close() } catch (_: Exception) { }
+                }
+            }
             directCaptureReader = null
         }
         try { imageThread.quitSafely() } catch (_: Exception) { }

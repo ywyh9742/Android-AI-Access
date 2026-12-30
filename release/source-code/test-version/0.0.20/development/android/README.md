@@ -1,6 +1,6 @@
 # Android AI Access
 
-> 0.0.20 内部测试源码：基于 0.0.19 精确源码快照，解除 MediaCodec 锁竞争；H.264 解码快照与 MediaProjection 直接 JPEG 采集使用独立 ImageReader/Surface，帧看门狗负责自动降级和 JPEG Surface 自恢复，并屏蔽迟到解码帧。验证顺序固定为 CI 构建 → 仓库内 APK/SHA-256/精确源码快照归档 → API 29/34/36 模拟器测试；模拟器滚动定位已按真实 ScrollView 视口修正；源码快照校验在暂存树上完成后再提交归档；版本索引和保险目录说明按原条目更新，不覆盖 0.0.19；归档校验在提交前使用暂存源码树，日志始终保留最近 20 条；Redmi K80 实机验收待执行。
+> 0.0.20 内部测试源码：基于 0.0.19 精确源码快照，解除 MediaCodec 锁竞争；H.264 解码快照与 MediaProjection 直接 JPEG 采集使用独立 ImageReader/Surface，帧看门狗负责自动降级和 JPEG Surface 自恢复，并屏蔽迟到解码帧。依据 Redmi K80 / Android 16 tombstone_28 的 JNI SIGABRT（ImageReader.getPlanes → toNv21），帧快照 Reader 改用 RGBA_8888 单平面并移除 YUV/NV21 读取，同时将 ImageReader 回调与释放串行化，新增 stride、buffer offset/size 回归测试。验证顺序固定为 CI 构建 → 仓库内 APK/SHA-256/精确源码快照归档 → API 29/34/36 模拟器测试；模拟器滚动定位已按真实 ScrollView 视口修正；源码快照校验在暂存树上完成后再提交归档；版本索引和保险目录说明按原条目更新，不覆盖 0.0.19；归档校验在提交前使用暂存源码树，日志始终保留最近 20 条；Redmi K80 实机验收待执行。
 
 工程目录结构与源码/测试分类见 [STRUCTURE.md](STRUCTURE.md)。
 
@@ -132,3 +132,7 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 - Every audible speak/stop operation obtains a fresh NativeCapabilityBus approval after a one-time user confirmation. Speech text is limited to 2,000 characters and is not stored in the audit log.
 - Playback follows Android's current system audio route (speaker, headset or Bluetooth audio device). Android AI Access does not force-route audio or take over call audio. Paired Agent speech remains separately controlled by the existing paired-voice consent switch.
 - The system TTS engine is initialized on demand; language and voice quality depend on installed Android TTS engines and Chinese voice data.
+
+## 0.0.20 archive replacement validation
+
+A successful same-version corrective rebuild updates the existing canonical 0.0.20 APK, SHA-256 sidecar and exact Android source snapshot in place. The archive workflow verifies the prior canonical files and the unchanged 0.0.19 archive first; it replaces only the 0.0.20 snapshot subtree and then refreshes the version index, manifest and test/development records. CI success alone is not Redmi K80 / Android 16 physical-device acceptance.

@@ -2,15 +2,15 @@
 
 来源工作区：integration/repository-cleanup-2026-12-26
 
-来源 commit：c60dc9454f2f02ef2c47e3d47f313bafb8fdc6d7
+来源 commit：936e60d7f86ae32c25cd929f66f42b85b22b0774
 
-Android tree SHA：e008448bc0a34bad6e48d61b75d7e940760b8436（120 个文件）
+Android tree SHA：3b1557cd3f0c4e98a908ecc8f2ecdf6cbcd051c6（120 个文件）
 
-APK：insurance/Android-AI-Access-0.0.20-test.apk（67790588 bytes）
+APK：insurance/Android-AI-Access-0.0.20-test.apk（67806972 bytes）
 
-SHA-256：331c531ba8efae439976be213583f6957ceef5059d25a4390a7f00593c80c76a
+SHA-256：72275fcc006029d843c6d66d4984d33ebc15d774d1fce2246f340d7b6e7e148a
 
-GitHub Actions Run 52654526530：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52654526530
+GitHub Actions Run 52680098560：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52680098560
 
 模拟器矩阵：APK 归档后执行；Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36。
 
