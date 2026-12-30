@@ -48,6 +48,7 @@ class FrameSnapshotBridge(
     private var imageReader: ImageReader? = null
     @Volatile private var directCaptureReader: ImageReader? = null
     private val directReaderLock = Any()
+    private val directCaptureActive = AtomicBoolean(false)
     val captureSurface: Surface? get() = directCaptureReader?.surface
     private var decoder: MediaCodec? = null
     private var sourceFormat: MediaFormat? = null
@@ -92,6 +93,7 @@ class FrameSnapshotBridge(
             try { imageReader?.close() } catch (_: Exception) { }
             imageReader = null
             synchronized(directReaderLock) {
+                directCaptureActive.set(false)
                 try { directCaptureReader?.close() } catch (_: Exception) { }
                 directCaptureReader = null
             }
@@ -114,6 +116,7 @@ class FrameSnapshotBridge(
         synchronized(directReaderLock) {
             check(running.get()) { "Frame snapshot bridge stopped before direct capture started." }
             directCaptureReader?.let { return it.surface }
+            directCaptureActive.set(true)
             val handler = Handler(imageThread.looper)
             val reader = createFrameReader(handler, direct = true)
             directCaptureReader = reader
@@ -127,6 +130,9 @@ class FrameSnapshotBridge(
                 val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
                 if (image != null) {
                     image.use {
+                        // Once direct capture is selected, ignore delayed frames from
+                        // the old decoder so they cannot overwrite a newer live JPEG frame.
+                        if (direct != directCaptureActive.get()) return@use
                         val now = System.currentTimeMillis()
                         val previous = if (direct) lastDirectEncodedAtMs else lastEncodedAtMs
                         if (now - previous >= 200) {
@@ -411,6 +417,7 @@ class FrameSnapshotBridge(
         try { imageReader?.close() } catch (_: Exception) { }
         imageReader = null
         synchronized(directReaderLock) {
+            directCaptureActive.set(false)
             try { directCaptureReader?.close() } catch (_: Exception) { }
             directCaptureReader = null
         }
