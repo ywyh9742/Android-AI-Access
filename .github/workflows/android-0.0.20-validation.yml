@@ -379,7 +379,7 @@ jobs:
           row = (
               f"| **0.0.20** | [唯一 APK](../{apk_rel}) · [SHA-256](../{sha_rel})（{size} bytes；{sha[:12]}…） | "
               f"[精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 APK 构建通过；"
-              "API 29/34/36 模拟器矩阵待归档后执行；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |
+              f"API 29/34/36 模拟器矩阵待归档后执行；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |"
           )
           existing = re.search(r"^\| \*\*0\.0\.20\*\* \|.*$", text, re.M)
           if existing:
