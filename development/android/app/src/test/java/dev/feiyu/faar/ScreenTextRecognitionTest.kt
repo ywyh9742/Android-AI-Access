@@ -22,6 +22,22 @@ class ScreenTextRecognitionTest {
     }
 
     @Test
+    fun watchdogFallsBackWhenThePreviouslyFreshFrameBecomesStale() {
+        assertTrue(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(
+            encoderStartedAtMs = 1_000L,
+            nowMs = 9_000L,
+            hasFreshFrame = false,
+            snapshotOnly = false
+        ))
+        assertFalse(ScreenFrameFallbackPolicy.shouldSwitchToDirectJpeg(
+            encoderStartedAtMs = 1_000L,
+            nowMs = 9_000L,
+            hasFreshFrame = true,
+            snapshotOnly = false
+        ))
+    }
+
+    @Test
     fun accessibilityBoundsAreScaledIntoDecodedFrameCoordinates() {
         val scaled = ScreenTextRecognition.scaleBoundsToFrame(
             Rect(1600, 720, 2400, 1080),
