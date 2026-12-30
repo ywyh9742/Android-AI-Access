@@ -202,10 +202,17 @@ jobs:
           test -s "$OUT/$SHA_NAME"
           test -s "$OUT/BUILD-INFO.txt"
           (cd "$OUT" && sha256sum -c "$SHA_NAME")
-          if [ -e "$ROOT/insurance/$APK_NAME" ] || [ -e "$ROOT/insurance/$SHA_NAME" ] || [ -e "$ROOT/$SNAP_REL" ]; then
-            echo "Canonical 0.0.20 archive target already exists; refusing to overwrite it." >&2
-            exit 1
-          fi
+          # 0.0.20 is the already-established canonical slot. Replace only this
+          # version's APK, checksum and exact source snapshot after build evidence
+          # passes; do not create a second copy or touch other version archives.
+          test -s "$ROOT/insurance/$APK_NAME"
+          test -s "$ROOT/insurance/$SHA_NAME"
+          test -s "$ROOT/$SNAP_REL/README.md"
+          test -s "$ROOT/$SNAP_REL/development/android/app/build.gradle.kts"
+          (cd "$ROOT/insurance" && sha256sum -c "$SHA_NAME")
+          test -s "$ROOT/insurance/Android-AI-Access-0.0.19-test.apk"
+          test -s "$ROOT/insurance/Android-AI-Access-0.0.19-test.sha256"
+          (cd "$ROOT/insurance" && sha256sum -c Android-AI-Access-0.0.19-test.sha256)
           TREE_SHA="$(git rev-parse "$GITHUB_SHA:development/android")"
           FILE_COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
           test "$FILE_COUNT" -ge 100
@@ -215,6 +222,9 @@ jobs:
           git archive "$GITHUB_SHA" development/android | tar -x -C "$STAGE/source"
           test -s "$STAGE/source/development/android/app/build.gradle.kts"
           mkdir -p "$ROOT/insurance" "$ROOT/$SNAP_REL/development"
+          # Replace the precise prior snapshot subtree, avoiding nested
+          # development/android/android copies when the archive already exists.
+          rm -rf "$ROOT/$SNAP_REL/development/android"
           cp "$OUT/$APK_NAME" "$ROOT/insurance/$APK_NAME"
           cp "$OUT/$SHA_NAME" "$ROOT/insurance/$SHA_NAME"
           cp -a "$STAGE/source/development/android" "$ROOT/$SNAP_REL/development/android"
