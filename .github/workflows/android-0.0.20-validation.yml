@@ -376,12 +376,14 @@ jobs:
               f"[精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 APK 构建通过；"
               f"API 29/34/36 模拟器矩阵 {emulator}；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |"
           )
-          if re.search(r"^\| \*\*0\.0\.20\*\* \|.*$", text, re.M):
-              raise SystemExit("0.0.20 row already exists; refusing to duplicate the version.")
-          anchor = re.search(r"^\| \*\*0\.0\.19\*\* \|.*$", text, re.M)
-          if not anchor:
-              raise SystemExit("Could not locate the 0.0.19 row in release/INDEX.md.")
-          text = text[:anchor.end()] + "\n" + row + text[anchor.end():]
+          existing = re.search(r"^\\| \\*\\*0\\.0\\.20\\*\\* \\|.*$", text, re.M)
+          if existing:
+              text = text[:existing.start()] + row + text[existing.end():]
+          else:
+              anchor = re.search(r"^\\| \\*\\*0\\.0\\.19\\*\\* \\|.*$", text, re.M)
+              if not anchor:
+                  raise SystemExit("Could not locate the 0.0.19 row in release/INDEX.md.")
+              text = text[:anchor.end()] + "\\n" + row + text[anchor.end():]
           section = (
               f"\n\n### 0.0.20 构建与归档状态（更新于 2026-12-30）\n\n"
               f"- 唯一 APK：{apk_rel}；{size} bytes；SHA-256 {sha}。\n"
@@ -424,7 +426,7 @@ jobs:
           replacement = (
               "## Active CI\n\n"
               "The active 0.0.20 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.20-validation.yml). "
-              "It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and can run from matching source/workflow pushes or manual workflow dispatch. "
+              "It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and runs only by manual workflow dispatch. "
               "A concurrency group prevents overlapping 0.0.20 runs. The workflow runs Android analysis bridge tests, JVM unit tests, Lint, instrumentation-test APK compilation and Debug APK build; "
               "it then checks APK package/version identity and SHA-256, runs Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 emulator diagnostics sequentially, and archives the exact APK, sidecar and Android source snapshot in this repository when the build succeeds. "
               "A failed emulator matrix is recorded as a failure and is not described as successful physical-device acceptance.\n\n"
