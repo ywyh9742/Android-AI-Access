@@ -1148,7 +1148,7 @@
       "id": "app-version-0.1.0",
       "app_version": "0.1.0",
       "path": "release/source-code/formal-validation/0.1.0/",
-      "label": "内部正式验证版（非公开发行）｜APK、SHA-256 与精确源码快照已归档；CI 通过；设备验收待完成",
+      "label": "内部正式验证版（非公开发行；与 0.0.21 同一功能版本）｜APK、SHA-256 与精确源码快照已归档；CI 通过；设备验收待完成",
       "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-git-repository",
       "classification": "official",
       "promotion_status": "internal-formal-validation",
@@ -1164,7 +1164,7 @@
         "android_file_count": 122
       },
       "test_status": "bridge-9-passed;jvm-197-passed;lint-passed;debug-apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending",
-      "notes": "Run 52745252544: bridge 9; JVM tests/failures/errors/skipped=[197, 0, 0, 0]; Lint and Debug APK build passed. Instrumentation APK compiled but not run; emulator matrix not run; Redmi K80 / Android 16 pending.",
+      "notes": "与 0.0.21 为同一功能版本；仅 versionName/versionCode 从 0.0.21/16 调整为 0.1.0/17。Run 52745252544: bridge 9; JVM tests/failures/errors/skipped=[197, 0, 0, 0]; Lint and Debug APK build passed. Instrumentation APK compiled but not run; emulator matrix not run; Redmi K80 / Android 16 pending.",
       "repository_archive_status": "verified-in-repository-git-tree",
       "repository_apk_path": "insurance/Android-AI-Access-0.1.0-internal.apk",
       "sha256": "bbe7512623e90c0401f5a96ccdbcdff8e7d64e68a17d9ce923e29fc44d0b66c9",
@@ -1564,7 +1564,7 @@
       "android_tree_sha": "1337970f593503bbe1ebc8811b1bc93b728c8ad2",
       "file_count": 122,
       "path_count": 123,
-      "notes": "与 0.1.0 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"
+      "notes": "与 0.1.0 唯一归档 APK 对应的精确源码快照；0.1.0 与 0.0.21 属于同一功能版本，仅版本元数据不同；CI 构建通过，模拟器与实机待测。"
     }
   ],
   "version_classification": [
@@ -1829,7 +1829,7 @@
     {
       "app_version": "0.1.0",
       "track": "official",
-      "label": "内部正式验证版（非公开发行）｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
+      "label": "内部正式验证版（非公开发行；与 0.0.21 同一功能版本）｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
       "status": "bridge-9-passed;jvm-197-passed;lint-passed;debug-apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending;canonical-apk-source-and-sha256-archived",
       "version_code_from_source": 17,
       "test_record": "fixes/0.1.0_TEST_RECORD.md",
@@ -1988,7 +1988,7 @@
       "source_snapshot_path",
       "release_date"
     ],
-    "historical_versions_policy": "Keep all historical APK identities and paths unchanged. Preserve former formal-validation slots 0.1.0 and 0.2.0 as test placeholders; do not imply missing APK/source archives exist.",
+    "historical_versions_policy": "历史 APK 身份和路径保持不变；0.0.21 与 0.1.0 是同一功能版本的测试/内部正式验证阶段编号，分别保留其 APK、源码快照和记录；0.2.0 保留为空位标记。",
     "sequence_change": {
       "status": "implemented-and-in-use",
       "historical_versions": "0.2.1–0.2.10 retain original identities and archive names",
@@ -2002,18 +2002,19 @@
         "0.0.17",
         "0.0.18",
         "0.0.19",
-        "0.0.20"
+        "0.0.20",
+        "0.0.21"
       ],
-      "display_order": "Historical APKs 0.2.1–0.2.10 retain original identities; test sequence 0.0.x; internal formal validation begins at 0.1.0; 0.2.0 remains an unassigned placeholder.",
-      "note": "0.1.0 is assigned to the first internal formal-validation build. 0.2.0 remains an unassigned placeholder."
+      "display_order": "历史 APK 0.2.1–0.2.10 保留原编号；新测试序列 0.0.11–0.0.21；0.0.21 与 0.1.0 为同一功能版本的测试/正式验证阶段编号；0.2.0 仍为空位标记。",
+      "note": "0.1.0 is assigned as the internal formal-validation identity of the same functional version as test version 0.0.21. 0.2.0 remains an unassigned placeholder."
     },
     "historical_formal_slots": [
       "0.2.0"
     ],
-    "former_formal_track_status": "0.1.0 assigned; 0.2.0 remains an unassigned placeholder"
+    "former_formal_track_status": "0.1.0 assigned; 0.2.0 remains an unassigned placeholder; 0.0.21 and 0.1.0 are the same functional version under test and internal formal-validation labels"
   },
   "historical_formal_slots": [
     "0.2.0"
   ],
-  "former_formal_track_status": "0.1.0 assigned; 0.2.0 remains an unassigned placeholder"
+  "former_formal_track_status": "0.1.0 assigned; 0.2.0 remains an unassigned placeholder; 0.0.21 and 0.1.0 are the same functional version under test and internal formal-validation labels"
 }
