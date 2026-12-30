@@ -82,15 +82,19 @@ class ControlCenterNavigationUiTest {
         assertTrue(containsText(root, "运行状态"))
         assertTrue(containsText(root, "AI 聊天"))
         assertTrue(containsText(root, "发送"))
-        assertTrue(containsText(root, "完整聊天") || containsText(root, "配置模型"))
+        assertFalse(containsText(root, "完整聊天"))
+        assertTrue(containsText(root, "当前模型"))
+        assertTrue(containsText(root, "思考强度"))
+        assertTrue(containsText(root, "配置模型") || containsText(root, "管理模型"))
         assertEquals(1, editTexts(root).size)
         assertFalse(containsText(root, "多 AI 协作实验"))
         assertEquals(1, switches(root).size)
         assertFalse(containsText(root, "运行总开关"))
         assertFalse(containsText(root, "应用进程"))
-        assertFalse(containsText(root, "本机命令桥"))
-        assertFalse(containsText(root, "Android 原生语音"))
-        assertFalse(containsText(root, "蓝牙 BLE"))
+        assertTrue(containsText(root, "本机命令桥"))
+        assertTrue(containsText(root, "原生语音引擎"))
+        assertTrue(containsText(root, "蓝牙 BLE"))
+        assertTrue(containsText(root, "运行记录"))
         activity.finish()
     }
 
@@ -128,14 +132,15 @@ class ControlCenterNavigationUiTest {
     fun nativePageExplainsPausedStateWithoutStartingNativeAdaptersWhenMasterIsOff() {
         val activity = launch("native")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertFalse(containsText(root, "原生数据状态"))
-        assertFalse(containsText(root, "可配置项状态"))
-        assertTrue(containsTextContaining(root, "运行总开关尚未开启，原生能力暂不运行"))
+        assertTrue(containsText(root, "原生数据状态"))
+        assertTrue(containsText(root, "可配置项状态"))
+        assertTrue(containsText(root, "AI 权限状态"))
+        assertTrue(containsTextContaining(root, "运行总开关尚未开启，设备数据读取与原生能力暂停"))
         assertTrue(containsTextContaining(root, "Android 已授予的系统权限仍会保留"))
-        assertFalse(containsText(root, "无障碍服务"))
-        assertFalse(containsText(root, "屏幕采集与识别"))
-        assertFalse(containsText(root, "蓝牙 BLE 设备与 GATT 数据"))
-        assertFalse(containsText(root, "AI 高权限模式"))
+        assertTrue(containsText(root, "无障碍服务"))
+        assertTrue(containsText(root, "屏幕采集与识别"))
+        assertTrue(containsText(root, "蓝牙 BLE 设备与 GATT 数据"))
+        assertTrue(containsText(root, "AI 高权限模式"))
         assertFalse(containsText(root, "设备状态"))
         assertEquals(0, switches(root).size)
         activity.finish()
@@ -162,8 +167,18 @@ class ControlCenterNavigationUiTest {
         assertTrue(fullscreenSwitches.single().isClickable && fullscreenSwitches.single().isFocusable)
         assertTrue(fullscreenSwitches.single().minimumWidth >= dp(104))
         assertTrue(fullscreenSwitches.single().minimumHeight >= dp(56))
-        assertEquals(dp(104), fullscreenSwitches.single().layoutParams.width)
+        assertEquals(dp(116), fullscreenSwitches.single().layoutParams.width)
         settings.finish()
+    }
+
+    @Test
+    fun appInfoOpensAsAnInternalSettingsPage() {
+        val activity = launch("about")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "应用信息"))
+        assertTrue(containsText(root, "应用包名"))
+        assertTrue(containsText(root, "版本代码"))
+        activity.finish()
     }
 
     @Test

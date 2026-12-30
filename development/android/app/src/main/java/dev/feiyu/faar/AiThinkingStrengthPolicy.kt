@@ -21,7 +21,8 @@ object AiThinkingStrengthPolicy {
 
     fun availableEfforts(choice: AiModelChoice): List<String> =
         if (choice.providerId == "gemini" && normalized(choice.modelId).contains("gemini-3") &&
-            normalized(choice.modelId).contains("pro")) listOf("standard", "deep")
+            (normalized(choice.modelId).contains("pro") || normalized(choice.modelId).contains("lite-image")))
+            listOf("standard", "deep")
         else listOf("standard", "enhanced", "deep")
 
     fun effortLabels(choice: AiModelChoice): List<String> =
@@ -91,7 +92,7 @@ object AiThinkingStrengthPolicy {
                 } else {
                     val level = when (strength) {
                         "standard" -> "LOW"
-                        "enhanced" -> if (model.contains("pro")) "HIGH" else "MEDIUM"
+                        "enhanced" -> if (model.contains("pro") || model.contains("lite-image")) "HIGH" else "MEDIUM"
                         else -> "HIGH"
                     }
                     config.put("thinkingConfig", JSONObject().put("thinkingLevel", level))
