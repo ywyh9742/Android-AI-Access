@@ -549,7 +549,7 @@ class MainActivity:Activity() {
   }
   card {
    addView(label("全部 AI 服务商与模型",17f,primary,true))
-   aiProviders.forEach { provider ->
+   aiProviders.filter { it.id != "custom" }.forEach { provider ->
     val base=prefs.getString(provider.id+"_base",provider.baseUrl).orEmpty()
     val key=AiProviderStore.get(this@MainActivity,provider.id)
     val models=AiModelSelectionStore.read(prefs.getString(provider.id+"_models",null),
