@@ -376,14 +376,14 @@ jobs:
               f"[精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 APK 构建通过；"
               f"API 29/34/36 模拟器矩阵 {emulator}；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |"
           )
-          existing = re.search(r"^\\| \\*\\*0\\.0\\.20\\*\\* \\|.*$", text, re.M)
+          existing = re.search(r"^\| \*\*0\.0\.20\*\* \|.*$", text, re.M)
           if existing:
               text = text[:existing.start()] + row + text[existing.end():]
           else:
-              anchor = re.search(r"^\\| \\*\\*0\\.0\\.19\\*\\* \\|.*$", text, re.M)
+              anchor = re.search(r"^\| \*\*0\.0\.19\*\* \|.*$", text, re.M)
               if not anchor:
                   raise SystemExit("Could not locate the 0.0.19 row in release/INDEX.md.")
-              text = text[:anchor.end()] + "\\n" + row + text[anchor.end():]
+              text = text[:anchor.end()] + "\n" + row + text[anchor.end():]
           section = (
               f"\n\n### 0.0.20 构建与归档状态（更新于 2026-12-30）\n\n"
               f"- 唯一 APK：{apk_rel}；{size} bytes；SHA-256 {sha}。\n"
