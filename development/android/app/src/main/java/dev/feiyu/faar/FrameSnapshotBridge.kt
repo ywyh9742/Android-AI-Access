@@ -127,11 +127,21 @@ class FrameSnapshotBridge(
             running.set(false)
             try { server?.close() } catch (_: Exception) { }
             server = null
-            try { imageReader?.close() } catch (_: Exception) { }
+            imageReader?.let { reader ->
+                synchronized(reader) {
+                    try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                    try { reader.close() } catch (_: Exception) { }
+                }
+            }
             imageReader = null
             synchronized(directReaderLock) {
                 directCaptureActive.set(false)
-                try { directCaptureReader?.close() } catch (_: Exception) { }
+                directCaptureReader?.let { reader ->
+                    synchronized(reader) {
+                        try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                        try { reader.close() } catch (_: Exception) { }
+                    }
+                }
                 directCaptureReader = null
             }
             try { imageThread.quitSafely() } catch (_: Exception) { }
@@ -164,27 +174,32 @@ class FrameSnapshotBridge(
     private fun createFrameReader(handler: Handler, direct: Boolean): ImageReader {
         return ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3).apply {
             setOnImageAvailableListener({ reader ->
-                val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
-                if (image != null) {
-                    image.use {
-                        // Once direct capture is selected, ignore delayed frames from
-                        // the old decoder so they cannot overwrite a newer live JPEG frame.
-                        if (direct != directCaptureActive.get()) return@use
-                        val now = System.currentTimeMillis()
-                        val previous = if (direct) lastDirectEncodedAtMs else lastEncodedAtMs
-                        if (now - previous >= 200) {
-                            if (direct) lastDirectEncodedAtMs = now else lastEncodedAtMs = now
-                            try {
-                                val jpeg = toJpeg(it)
-                                if (jpeg.size <= MAX_JPEG_BYTES) {
-                                    latestFrame = Snapshot(jpeg, now)
-                                    lastError = null
-                                    onFreshFrame?.invoke()
-                                } else {
-                                    lastError = "RGBA snapshot JPEG exceeds the configured size limit."
+                // Serialize acquire/plane access against ImageReader.close(). Some OEM
+                // implementations can invalidate native plane storage during teardown.
+                synchronized(reader) {
+                    if (!running.get()) return@synchronized
+                    val image = try { reader.acquireLatestImage() } catch (_: Exception) { null }
+                    if (image != null) {
+                        image.use {
+                            // Once direct capture is selected, ignore delayed frames from
+                            // the old decoder so they cannot overwrite a newer live JPEG frame.
+                            if (direct != directCaptureActive.get()) return@use
+                            val now = System.currentTimeMillis()
+                            val previous = if (direct) lastDirectEncodedAtMs else lastEncodedAtMs
+                            if (now - previous >= 200) {
+                                if (direct) lastDirectEncodedAtMs = now else lastEncodedAtMs = now
+                                try {
+                                    val jpeg = toJpeg(it)
+                                    if (jpeg.size <= MAX_JPEG_BYTES) {
+                                        latestFrame = Snapshot(jpeg, now)
+                                        lastError = null
+                                        onFreshFrame?.invoke()
+                                    } else {
+                                        lastError = "RGBA snapshot JPEG exceeds the configured size limit."
+                                    }
+                                } catch (error: Exception) {
+                                    lastError = error.message ?: error.javaClass.simpleName
                                 }
-                            } catch (error: Exception) {
-                                lastError = error.message ?: error.javaClass.simpleName
                             }
                         }
                     }
@@ -425,11 +440,21 @@ class FrameSnapshotBridge(
         sourceFormat = null
         lastConfigureAttemptMs = 0L
         decoderReady = false
-        try { imageReader?.close() } catch (_: Exception) { }
+        imageReader?.let { reader ->
+            synchronized(reader) {
+                try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                try { reader.close() } catch (_: Exception) { }
+            }
+        }
         imageReader = null
         synchronized(directReaderLock) {
             directCaptureActive.set(false)
-            try { directCaptureReader?.close() } catch (_: Exception) { }
+            directCaptureReader?.let { reader ->
+                synchronized(reader) {
+                    try { reader.setOnImageAvailableListener(null, null) } catch (_: Exception) { }
+                    try { reader.close() } catch (_: Exception) { }
+                }
+            }
             directCaptureReader = null
         }
         try { imageThread.quitSafely() } catch (_: Exception) { }
