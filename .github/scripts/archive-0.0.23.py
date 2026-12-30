@@ -258,6 +258,14 @@ status_text = status_file.read_text(encoding="utf-8")
 status_text = status_text.replace("CI pending", f"CI passed (GitHub Actions Run {run_id})", 1)
 status_file.write_text(status_text, encoding="utf-8")
 
+start_here = ROOT / "AI-START-HERE.md"
+start_text = start_here.read_text(encoding="utf-8")
+start_text = start_text.replace(
+    "**当前 0.0.23 开发：** 在同一 integration 工作区将服务商与模型汇总为单一 AI 接入管理总面板；CI 与归档待执行。",
+    f"**0.0.23 测试版：** 单一 AI 接入管理总面板已完成；GitHub Actions Run {run_id} 通过并完成 APK、SHA-256 与精确源码快照仓库内归档。模拟器与 Redmi K80 / Android 16 实机验证待测。"
+)
+start_here.write_text(start_text, encoding="utf-8")
+
 work_log = ROOT / "WORK-LOG.md"
 lines = work_log.read_text(encoding="utf-8").splitlines()
 entry = (
