@@ -15,13 +15,13 @@
 
 | 路径 | 实际用途 | main 上的内容 |
 |---|---|---|
-| config/ | 仓库级配置及历史配置 | 历史流水线定义、构建容器文件、平台配置副本；不代表当前活动验证入口 |
-| experiments/ | 独立分析工具 | development-and-testing/androguard-mcp-bridge/（APK/DEX 与蓝牙抓包分析） |
-| fixes/ | 归档目录占位 | .gitkeep |
+| config/ | 仓库级配置目录 | 仅保留目录占位；活动构建与平台配置位于开发区 |
+| experiments/ | 实验与独立分析工具目录 | 仅保留目录占位；独立 APK/DEX 分析工具位于开发区 `tools/android-analysis/` |
+| fixes/ | 修复记录目录 | .gitkeep |
 | index/ | 项目文档中心 | 产品与架构说明、实现状态、工作规则、配置指南、研究资料、维护导航、文件索引 |
-| insurance/ | 归档目录占位 | .gitkeep |
-| release/ | 归档目录占位 | .gitkeep |
-| trash/ | 预留的废弃/临时内容区 | 仅占位文件 |
+| insurance/ | 重要产物备份目录 | .gitkeep |
+| release/ | 版本归档目录 | .gitkeep |
+| trash/ | 废弃/临时内容区 | 仅占位文件 |
 
 七个业务目录的名称、数量和位置固定。
 
@@ -29,13 +29,15 @@
 
 - 开发分支：`integration/repository-cleanup-2026-12-26`。
 - 工程路径：`development/android/`（仅存在于该分支）。
-- `main` 不保存 APK、版本源码快照、版本台账或测试/修复归档。
+- `main` 不保存 Android 应用源码、构建配置副本、APK、版本源码快照、版本台账或测试/修复归档。
 
-## 仓库平台配置
+## 开发区配置与工具位置
 
-- `config/platform/github/workflows/android-validation.yml`：历史 Android 验证工作流；GitHub Actions 不会从该路径识别。
-- `config/platform/github/dependabot.yml`：历史依赖更新配置；Dependabot 不会从该路径识别。
-- `config/.buildkite/`：历史流水线和容器配置，不作为当前验证入口。
+- `config/.buildkite/`：活动 Buildkite 流水线与构建容器配置，位于开发分支。
+- `.github/dependabot.yml`：活动 Dependabot 配置，位于开发分支。
+- `.github/workflows/`：版本验证工作流，位于开发分支。
+- `tools/android-analysis/androguard-mcp-bridge/`：独立 APK/DEX 与蓝牙抓包分析工具，位于开发分支。
+- main 曾保留的旧配置副本已清理；旧 Android 验证工作流引用不存在的工程路径，不迁入活动工作流。
 
 ## index/ 文档分类
 

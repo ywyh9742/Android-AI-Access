@@ -1,2 +1,0 @@
-androguard==4.1.4
-rardex @ git+https://github.com/orbitratechnology/rardex.git@e976664755c7c85c6382b2ed0388d74c427f2a54
