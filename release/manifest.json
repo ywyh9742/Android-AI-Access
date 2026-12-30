@@ -1231,18 +1231,84 @@
       "id": "app-version-0.0.22",
       "app_version": "0.0.22",
       "path": "release/source-code/test-version/0.0.22/",
-      "label": "内部测试版｜开发完成，CI 与归档待验证",
-      "archive_status": "build-pending",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
+      "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-git-repository",
       "classification": "test",
       "promotion_status": "not-promoted",
       "source": {
         "platform": "GitHub Actions",
         "source_branch": "integration/repository-cleanup-2026-12-26",
-        "version_name_from_source": "0.0.22",
-        "version_code_from_source": 18
+        "source_commit": "72e9528ea2bdc154bfc539987e21475b3a8e217f",
+        "build_run_id": 52757839764,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52757839764",
+        "version_name_from_apk": "0.0.22",
+        "version_code_from_apk": 18,
+        "android_tree_sha": "cd512f024adfe164b7d9c8ee2c3824de70ca18e7",
+        "android_file_count": 124
       },
-      "test_status": "source-and-tests-added;ci-pending;apk-not-built;archive-pending",
-      "notes": "基于 0.0.21 功能基线；新增跨服务商联网搜索和默认关闭的搜索开关。未取得 CI 证据前不声明 APK 已生成或归档。"
+      "test_status": "bridge-9-passed;jvm-202-passed;lint-passed;debug-apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending;canonical-apk-source-and-sha256-archived",
+      "notes": "0.0.22 基于 0.0.21 功能基线，新增跨供应商联网搜索工具和默认关闭的联网搜索开关；Run 52757839764: bridge 9; JVM tests/failures/errors/skipped=[202, 0, 0, 0]; Lint and Debug APK build passed. Instrumentation APK compiled but not run; emulator matrix not run; Redmi K80 / Android 16 pending.",
+      "repository_archive_status": "verified-in-repository-git-tree",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.22-test.apk",
+      "sha256": "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.22-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.22/",
+      "files": [
+        {
+          "id": "app-0.0.22-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.22-test.apk",
+          "filename": "Android-AI-Access-0.0.22-test.apk",
+          "size_bytes": 67839740,
+          "sha256": "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6"
+        },
+        {
+          "id": "app-0.0.22-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.22-test.sha256",
+          "filename": "Android-AI-Access-0.0.22-test.sha256",
+          "sha256": "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6"
+        }
+      ],
+      "latest_validation": {
+        "platform": "GitHub Actions",
+        "run_id": 52757839764,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52757839764",
+        "source_commit": "72e9528ea2bdc154bfc539987e21475b3a8e217f",
+        "bridge_tests": {
+          "passed": 9,
+          "failed": 0
+        },
+        "android_unit_tests": {
+          "passed": 202,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "instrumentation_tests": "test APK compiled; not executed by instrumentation runner",
+        "lint": {
+          "errors": 0,
+          "status": "passed"
+        },
+        "debug_apk": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.0.22",
+          "version_code": 18,
+          "size_bytes": 67839740,
+          "sha256": "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6",
+          "archive_role": "canonical"
+        },
+        "emulator_matrix": {
+          "status": "not-run",
+          "profiles": [
+            "Pixel 2 / API 29",
+            "Pixel 6 / API 34",
+            "Pixel 8 / API 36"
+          ]
+        },
+        "physical_device": {
+          "status": "pending",
+          "device": "Redmi K80 / Android 16"
+        }
+      }
     }
   ],
   "global_rules": {
@@ -1582,6 +1648,16 @@
       "file_count": 122,
       "path_count": 123,
       "notes": "与 0.1.0 唯一归档 APK 对应的精确源码快照；0.1.0 与 0.0.21 属于同一功能版本，仅版本元数据不同；CI 构建通过，模拟器与实机待测。"
+    },
+    {
+      "id": "app-version-0.0.22-source",
+      "app_version": "0.0.22",
+      "path": "release/source-code/test-version/0.0.22/",
+      "source_commit": "72e9528ea2bdc154bfc539987e21475b3a8e217f",
+      "android_tree_sha": "cd512f024adfe164b7d9c8ee2c3824de70ca18e7",
+      "file_count": 124,
+      "path_count": 125,
+      "notes": "与 0.0.22 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"
     }
   ],
   "version_classification": [
@@ -1869,17 +1945,25 @@
     {
       "app_version": "0.0.22",
       "track": "test",
-      "label": "内部测试开发中｜CI、APK、SHA-256 与源码快照待验证",
-      "status": "source-and-tests-added;ci-pending;apk-not-built;archive-pending",
+      "label": "内部测试版｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
+      "status": "bridge-9-passed;jvm-202-passed;lint-passed;debug-apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending;canonical-apk-source-and-sha256-archived",
       "version_code_from_source": 18,
       "test_record": "fixes/0.0.22_TEST_RECORD.md",
       "development_record": "fixes/0.0.22_DEVELOPMENT_RECORD.md",
       "source_branch": "integration/repository-cleanup-2026-12-26",
       "apk_version_name": "0.0.22",
       "apk_version_code": 18,
-      "apk_binary_metadata_verified": false,
+      "apk_binary_metadata_verified": true,
+      "source_commit": "72e9528ea2bdc154bfc539987e21475b3a8e217f",
+      "android_tree_sha": "cd512f024adfe164b7d9c8ee2c3824de70ca18e7",
+      "source_archive": "release/source-code/test-version/0.0.22/",
+      "source_file_count": 124,
+      "apk_sha256": "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6",
+      "apk_size_bytes": 67839740,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.22-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.22-test.sha256",
       "emulator_matrix_status": "not-run",
-      "physical_device_retest": "not-run"
+      "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
   ],
   "version_tracks": {
@@ -1999,6 +2083,17 @@
       "apk_size_bytes": 67823352,
       "android_tree_sha": "1337970f593503bbe1ebc8811b1bc93b728c8ad2",
       "android_file_count": 122,
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "pending"
+    },
+    "0.0.22": {
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
+      "run_id": 52757839764,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52757839764",
+      "apk_sha256": "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6",
+      "apk_size_bytes": 67839740,
+      "android_tree_sha": "cd512f024adfe164b7d9c8ee2c3824de70ca18e7",
+      "android_file_count": 124,
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "pending"
     }
