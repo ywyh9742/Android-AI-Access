@@ -17,10 +17,10 @@
 |---|---|---|
 | config/ | 仓库级配置及历史配置 | 历史流水线定义、构建容器文件、平台配置副本；不代表当前活动验证入口 |
 | experiments/ | 独立分析工具 | development-and-testing/androguard-mcp-bridge/（APK/DEX 与蓝牙抓包分析） |
-| fixes/ | 归档目录占位 | .gitkeep；另有 0.0.20 开发与测试记录（与占位规则不符，待维护者确认处理） |
+| fixes/ | 归档目录占位 | .gitkeep |
 | index/ | 项目文档中心 | 产品与架构说明、实现状态、工作规则、配置指南、研究资料、维护导航、文件索引 |
 | insurance/ | 归档目录占位 | .gitkeep |
-| release/ | 归档目录占位 | .gitkeep；另有 INDEX.md（与占位规则不符，待维护者确认处理） |
+| release/ | 归档目录占位 | .gitkeep |
 | trash/ | 预留的废弃/临时内容区 | 仅占位文件 |
 
 七个业务目录的名称、数量和位置固定。
