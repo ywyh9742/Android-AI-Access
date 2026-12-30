@@ -375,9 +375,12 @@ jobs:
               f"[精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 APK 构建通过；"
               f"API 29/34/36 模拟器矩阵 {emulator}；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |"
           )
-          text, changed = re.subn(r"^\| \*\*0\.0\.19\*\* \|.*$", lambda _: row, text, count=1, flags=re.M)
-          if changed != 1:
-              raise SystemExit("Could not locate the single 0.0.20 row in release/INDEX.md.")
+          if re.search(r"^\| \*\*0\.0\.20\*\* \|.*$", text, re.M):
+              raise SystemExit("0.0.20 row already exists; refusing to duplicate the version.")
+          anchor = re.search(r"^\| \*\*0\.0\.19\*\* \|.*$", text, re.M)
+          if not anchor:
+              raise SystemExit("Could not locate the 0.0.19 row in release/INDEX.md.")
+          text = text[:anchor.end()] + "\n" + row + text[anchor.end():]
           section = (
               f"\n\n### 0.0.20 构建与归档状态（更新于 2026-12-30）\n\n"
               f"- 唯一 APK：{apk_rel}；{size} bytes；SHA-256 {sha}。\n"
@@ -392,13 +395,12 @@ jobs:
           source_nav = root / "release/source-code/README.md"
           text = source_nav.read_text(encoding="utf-8")
           source_row = f"| 0.0.20 | {env['SOURCE_COMMIT']} | {tree} | {count} |"
-          if re.search(r"^\| 0\.0\.19 \|.*$", text, re.M):
-              text = re.sub(r"^\| 0\.0\.18 \|.*$", lambda _: source_row, text, count=1, flags=re.M)
-          else:
-              anchor = re.search(r"^\| 0\.0\.18 \|.*$", text, re.M)
-              if not anchor:
-                  raise SystemExit("0.0.17 source navigation row is missing.")
-              text = text[:anchor.end()] + "\n" + source_row + text[anchor.end():]
+          if re.search(r"^\| 0\.0\.20 \|.*$", text, re.M):
+              raise SystemExit("0.0.20 source navigation row already exists.")
+          anchor = re.search(r"^\| 0\.0\.19 \|.*$", text, re.M)
+          if not anchor:
+              raise SystemExit("0.0.19 source navigation row is missing.")
+          text = text[:anchor.end()] + "\n" + source_row + text[anchor.end():]
           source_nav.write_text(text, encoding="utf-8")
           insurance = root / "insurance/README.md"
           text = insurance.read_text(encoding="utf-8")
@@ -407,7 +409,7 @@ jobs:
           if "- 0.0.20：" not in text:
               text += "\n" + latest + "\n"
           else:
-              text = re.sub(r"^- 0\.0\.18：.*$", lambda _: latest, text, count=1, flags=re.M)
+              text = re.sub(r"^- 0\.0\.19：.*$", lambda _: latest, text, count=1, flags=re.M)
           insurance.write_text(text, encoding="utf-8")
           fixes_index = root / "fixes/README.md"
           text = fixes_index.read_text(encoding="utf-8")
