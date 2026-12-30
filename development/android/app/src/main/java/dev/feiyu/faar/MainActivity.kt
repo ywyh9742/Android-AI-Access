@@ -578,7 +578,7 @@ class MainActivity:Activity() {
      11f,muted
     ))
     row.addView(label(provider.protocol+" · "+provider.region,10f,muted))
-    buttonIn(row,if(configured) "管理服务商与模型" else "配置服务商") {
+    buttonIn(row,if(configured) "管理服务商与模型" else "配置服务商",accent) {
      buildProviderConfig(provider)
     }
     root.addView(row,LinearLayout.LayoutParams(-1,-2).apply { bottomMargin=dp(8) })
