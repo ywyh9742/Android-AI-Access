@@ -3,7 +3,7 @@ import hashlib, json, os, pathlib, re, shutil, subprocess, tempfile
 
 ROOT = pathlib.Path.cwd()
 ENV = os.environ
-V = "0.3.0"
+V = "0.1.0"
 VC = 17
 APK = f"Android-AI-Access-{V}-internal.apk"
 SHA = f"Android-AI-Access-{V}-internal.sha256"
@@ -68,9 +68,9 @@ branch = ENV["SOURCE_BRANCH"]
 passed = counts[0] - counts[1] - counts[2] - counts[3]
 status = f"bridge-{bridge}-passed;jvm-{passed}-passed;lint-passed;debug-apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending"
 group = {
- "id": "app-version-0.3.0", "app_version": V, "path": str(SNAP) + "/",
+ "id": "app-version-0.1.0", "app_version": V, "path": str(SNAP) + "/",
  "label": "内部正式验证版（非公开发行）｜APK、SHA-256 与精确源码快照已归档；CI 通过；设备验收待完成",
- "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-integration-workspace",
+ "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-git-repository",
  "classification": "official", "promotion_status": "internal-formal-validation",
  "source": {"platform": "GitHub Actions", "source_branch": branch, "source_commit": commit,
   "build_run_id": run_id, "build_run_url": run_url, "version_name_from_apk": V,
@@ -79,8 +79,8 @@ group = {
  "notes": f"Run {run_id}: bridge {bridge}; JVM tests/failures/errors/skipped={counts}; Lint and Debug APK build passed. Instrumentation APK compiled but not run; emulator matrix not run; Redmi K80 / Android 16 pending.",
  "repository_archive_status": "verified-in-repository-git-tree", "repository_apk_path": APK_REL,
  "sha256": digest, "sha256_sidecar": SHA_REL, "source_snapshot_path": str(SNAP) + "/",
- "files": [{"id":"app-0.3.0-canonical-apk","path":APK_REL,"filename":APK,"size_bytes":size,"sha256":digest},
-           {"id":"app-0.3.0-apk-sha256","path":SHA_REL,"filename":SHA,"sha256":digest}],
+ "files": [{"id":"app-0.1.0-canonical-apk","path":APK_REL,"filename":APK,"size_bytes":size,"sha256":digest},
+           {"id":"app-0.1.0-apk-sha256","path":SHA_REL,"filename":SHA,"sha256":digest}],
  "latest_validation": {"platform":"GitHub Actions","run_id":run_id,"run_url":run_url,"source_commit":commit,
   "bridge_tests":{"passed":bridge,"failed":0},
   "android_unit_tests":{"passed":passed,"failed":counts[1],"errors":counts[2],"skipped":counts[3]},
@@ -96,15 +96,15 @@ manifest["groups"] = [x for x in manifest.get("groups", []) if x.get("app_versio
 manifest["groups"].append(group)
 manifest["source_archives"] = [x for x in manifest.get("source_archives", []) if x.get("app_version") != V]
 manifest.setdefault("source_archives", []).append({
- "id":"app-version-0.3.0-source","app_version":V,"path":str(SNAP)+"/",
+ "id":"app-version-0.1.0-source","app_version":V,"path":str(SNAP)+"/",
  "source_commit":commit,"android_tree_sha":tree_sha,"file_count":len(files),
  "path_count":len(files)+1,
- "notes":"与 0.3.0 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"})
+ "notes":"与 0.1.0 唯一归档 APK 对应的精确源码快照；CI 构建通过，模拟器与实机待测。"})
 manifest["version_classification"] = [x for x in manifest.get("version_classification", []) if x.get("app_version") != V]
 manifest.setdefault("version_classification", []).append({
  "app_version":V,"track":"official","label":"内部正式验证版（非公开发行）｜唯一 APK、SHA-256 与精确源码快照已归档；CI 通过；模拟器/实机待测",
  "status":status+";canonical-apk-source-and-sha256-archived","version_code_from_source":VC,
- "test_record":"fixes/0.3.0_TEST_RECORD.md","development_record":"fixes/0.3.0_DEVELOPMENT_RECORD.md",
+ "test_record":"fixes/0.1.0_TEST_RECORD.md","development_record":"fixes/0.1.0_DEVELOPMENT_RECORD.md",
  "source_branch":branch,"apk_version_name":V,"apk_version_code":VC,"apk_binary_metadata_verified":True,
  "source_commit":commit,"android_tree_sha":tree_sha,"source_archive":str(SNAP)+"/",
  "source_file_count":len(files),"apk_sha256":digest,"apk_size_bytes":size,
@@ -121,6 +121,13 @@ manifest["version_tracks"] = {
 }
 manifest["versioning"] = manifest.get("versioning", {})
 manifest["versioning"].update({"internal_test":"0.0.x","internal_formal_validation":"0.x.0","external_public_release":"vX.Y.Z","external_release_only_when":"actually distributed to end users"})
+manifest["historical_formal_slots"] = ["0.2.0"]
+manifest["former_formal_track_status"] = "0.1.0 assigned; 0.2.0 remains an unassigned placeholder"
+manifest["versioning"]["historical_formal_slots"] = ["0.2.0"]
+manifest["versioning"]["former_formal_track_status"] = "0.1.0 assigned; 0.2.0 remains an unassigned placeholder"
+if isinstance(manifest["versioning"].get("sequence_change"), dict):
+    manifest["versioning"]["sequence_change"]["display_order"] = "Historical APKs 0.2.1–0.2.10 retain original identities; test sequence 0.0.x; internal formal validation begins at 0.1.0; 0.2.0 remains an unassigned placeholder."
+    manifest["versioning"]["sequence_change"]["note"] = "0.1.0 is assigned to the first internal formal-validation build. 0.2.0 remains an unassigned placeholder."
 manifest["version_tracks"] = {
  "test": {"pattern":"0.0.x","purpose":"internal iteration, fixes and test builds"},
  "official": {"pattern":"0.x.0","purpose":"internal formal validation and functional freeze; not public distribution"},
@@ -142,7 +149,7 @@ text = text.replace("所有内部软件版本统一按**测试版**管理。新�
 row = (f"| **{V}** | [唯一 APK](../{APK_REL}) · [SHA-256](../{SHA_REL})（{size:,} bytes） | "
        f"[精确源码快照](source-code/formal-validation/{V}/README.md) | Run {run_id}：桥接 {bridge} 项、"
        f"JVM {passed} 项、Lint 与 Debug APK 构建通过；Instrumentation/模拟器/实机状态见 "
-       f"[测试记录](../fixes/0.3.0_TEST_RECORD.md)。 |")
+       f"[测试记录](../fixes/0.1.0_TEST_RECORD.md)。 |")
 lines = text.splitlines()
 found = next((i for i,x in enumerate(lines) if x.startswith(f"| **{V}** |")), None)
 if found is None:
@@ -169,7 +176,7 @@ ins = ROOT / "insurance/README.md"
 text = ins.read_text(encoding="utf-8")
 text = text.replace("- 内部测试 APK：`Android-AI-Access-<版本>-test.apk`。","- 内部测试 APK：`Android-AI-Access-<版本>-test.apk`。\\n- 内部正式验证 APK：`Android-AI-Access-<版本>-internal.apk`；不代表公开发行。")
 text = text.replace("- 所有内部版本均为测试版；`0.1.0`、`0.2.0` 只是保留的历史测试编号槽。","- 内部测试版与内部正式验证版分开管理；`0.1.0`、`0.2.0` 保留为历史占位。")
-row = f"- 0.3.0：{size:,} bytes；SHA-256 {digest}。"
+row = f"- 0.1.0：{size:,} bytes；SHA-256 {digest}。"
 if re.search(r"^- 0\.0\.21：.*$",text,re.M):
     text = re.sub(r"^- 0\.0\.21：.*$",row,text,flags=re.M)
 else:
@@ -178,15 +185,15 @@ ins.write_text(text,encoding="utf-8")
 
 fr = ROOT / "fixes/README.md"
 ft = fr.read_text(encoding="utf-8")
-if "0.3.0_TEST_RECORD.md" not in ft:
-    fr.write_text(ft.rstrip()+"\n\n## 内部正式验证版本\n\n- [0.3.0 开发记录](0.3.0_DEVELOPMENT_RECORD.md)\n- [0.3.0 验证记录](0.3.0_TEST_RECORD.md)\n",encoding="utf-8")
+if "0.1.0_TEST_RECORD.md" not in ft:
+    fr.write_text(ft.rstrip()+"\n\n## 内部正式验证版本\n\n- [0.1.0 开发记录](0.1.0_DEVELOPMENT_RECORD.md)\n- [0.1.0 验证记录](0.1.0_TEST_RECORD.md)\n",encoding="utf-8")
 
 fc = ROOT / "index/FILE-CATALOG.md"
 fct = fc.read_text(encoding="utf-8")
-if "0.3.0_TEST_RECORD.md" not in fct:
-    fc.write_text(fct.rstrip()+"\n\n## 内部正式验证版本\n\n- `fixes/0.3.0_DEVELOPMENT_RECORD.md`：0.3.0 开发来源与晋升范围。\n- `fixes/0.3.0_TEST_RECORD.md`：0.3.0 CI、模拟器与实机验收。\n- `release/source-code/formal-validation/0.3.0/`：不可变源码快照。\n- `insurance/Android-AI-Access-0.3.0-internal.apk`：唯一内部正式验证 APK。\n",encoding="utf-8")
+if "0.1.0_TEST_RECORD.md" not in fct:
+    fc.write_text(fct.rstrip()+"\n\n## 内部正式验证版本\n\n- `fixes/0.1.0_DEVELOPMENT_RECORD.md`：0.1.0 开发来源与晋升范围。\n- `fixes/0.1.0_TEST_RECORD.md`：0.1.0 CI、模拟器与实机验收。\n- `release/source-code/formal-validation/0.1.0/`：不可变源码快照。\n- `insurance/Android-AI-Access-0.1.0-internal.apk`：唯一内部正式验证 APK。\n",encoding="utf-8")
 
-tp = ROOT / "fixes/0.3.0_TEST_RECORD.md"
+tp = ROOT / "fixes/0.1.0_TEST_RECORD.md"
 t = tp.read_text(encoding="utf-8")
 t = t.replace("- [ ] 桥接工具测试通过。","- [x] 桥接工具测试通过。")
 t = t.replace("- [ ] Android JVM 单元测试全部通过。","- [x] Android JVM 单元测试全部通过。")
@@ -199,7 +206,7 @@ t += (f"\n\n## GitHub Actions 构建与归档（2026-12-30）\n\n- Run {run_id}�
       "- Instrumentation runner 未执行；API 29/34/36 模拟器矩阵未执行；Redmi K80 / Android 16 实机待测。\n")
 tp.write_text(t,encoding="utf-8")
 
-dp = ROOT / "fixes/0.3.0_DEVELOPMENT_RECORD.md"
+dp = ROOT / "fixes/0.1.0_DEVELOPMENT_RECORD.md"
 d = dp.read_text(encoding="utf-8")
 d += (f"\n\n## CI 构建与精确归档（2026-12-30）\n\n- Run {run_id}：{run_url}。\n"
       f"- 来源 commit {commit}；Android tree SHA {tree_sha}；{len(files)} 个文件。\n"
