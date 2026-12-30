@@ -1,25 +1,22 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-30 (0.0.23 source updated; CI passed (GitHub Actions Run 52765197537))  
+Last reviewed: 2026-12-30 (0.0.22 corrected build; CI pending)
 Branch: integration/repository-cleanup-2026-12-26
 
-## 0.0.23 status (CI pending)
+## 0.0.22 status (corrected build; CI pending)
 
-- Version: 0.0.23 / versionCode 19; based on 0.0.22. Previous APKs and source snapshots remain immutable.
-- The AI connection center now presents one unified management panel for all providers and their configured/usable models.
-- The panel displays provider readiness and model lists, and exposes the current default chat model selector in the same place.
-- Provider-specific endpoint, encrypted API key, model discovery, add/remove model and provider cleanup continue using the existing implementation.
+- Version: 0.0.22 / versionCode 18. This is the only current test-version identity for the unified AI connection center and web-search integration.
+- The AI connection center presents one unified management panel for all providers and their configured/usable models.
+- The same panel displays provider readiness and model lists, and exposes the current default chat model selector.
+- Provider-specific endpoint, encrypted API key, model discovery, add/remove model and provider cleanup reuse the existing implementation.
+- Provider-neutral web_search remains integrated with OpenAI-compatible Chat Completions, Anthropic Messages and Gemini generateContent; the chat search switch defaults off.
 - Added a Robolectric UI regression test for the unified AI connection panel.
-- GitHub Actions validation and canonical APK/source archive are pending. Emulator and Redmi K80 / Android 16 validation have not been run.
+- Corrected APK version metadata, replacement archive, SHA-256 and exact source snapshot are pending the new 0.0.22 GitHub Actions run. Emulator and Redmi K80 / Android 16 validation have not been run.
 
-## 0.0.22 status (CI passed; device validation pending)
+## Previous 0.0.22 validation
 
-- Version: 0.0.22 / versionCode 18. The 0.0.21 and 0.1.0 APKs, checksums and source snapshots remain unchanged.
-- Provider-neutral web_search is wired through the existing OpenAI-compatible Chat Completions, Anthropic Messages and Gemini generateContent tool-call adapters.
-- The chat switch is the only new user-facing control and defaults off. When enabled, the model may call web_search; AA performs bounded search/page reading and returns source URLs. Search queries are sent to DuckDuckGo; results are untrusted input.
-- Bridge tests: 9 passed. Android JVM tests: 202 passed, 0 failures/errors/skips. Lint passed. Instrumentation APK compiled and Debug APK built.
-- APK, SHA-256 and exact 124-file source snapshot are archived. CI Run 52757839764: https://github.com/ywyh9742/Android-AI-Access/actions/runs/52757839764.
-- Instrumentation runner and API 29/34/36 emulator matrix were not run. Redmi K80 / Android 16 physical-device validation and live search-service end-to-end verification remain pending.
+- The previous archived APK was versionName 0.0.22 / versionCode 18 and passed Run 52757839764 (bridge 9, JVM 202, Lint and Debug APK build).
+- Its APK and source snapshot are being replaced by the corrected build after explicit maintainer authorization; historical run evidence remains in the version record.
 
 ## Implemented in the Android app
 

@@ -26,9 +26,14 @@ def read_info(path):
     return values
 
 need(APK_SRC.is_file() and SHA_SRC.is_file() and INFO.is_file(), "Incomplete CI artifact.")
-need(not (ROOT / APK_REL).exists() and not (ROOT / SHA_REL).exists(),
-     "Refusing to overwrite an existing version APK or SHA-256.")
-need(not (ROOT / SNAP).exists(), "Refusing to overwrite an existing source snapshot.")
+expected_old_digest = "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6"
+need((ROOT / APK_REL).is_file() and (ROOT / SHA_REL).is_file(),
+     "Expected the existing 0.0.22 canonical APK and SHA-256 before corrective replacement.")
+need(hashlib.sha256((ROOT / APK_REL).read_bytes()).hexdigest() == expected_old_digest,
+     "Existing 0.0.22 APK does not match the authorized replacement baseline.")
+need((ROOT / SHA_REL).read_text(encoding="utf-8").split()[0] == expected_old_digest,
+     "Existing 0.0.22 sidecar does not match the authorized replacement baseline.")
+need((ROOT / SNAP).is_dir(), "Expected existing 0.0.22 source snapshot before corrective replacement.")
 info = read_info(INFO)
 need(info.get("app_version") == V and info.get("version_code") == str(VC), "Wrong APK version identity.")
 need(info.get("package_name") == "dev.feiyu.faar", "Wrong APK package.")
@@ -59,6 +64,8 @@ need((ROOT / SHA_REL).read_text(encoding="utf-8").split()[0] == digest,
      "SHA-256 sidecar does not match the APK.")
 
 snapshot = ROOT / SNAP
+if snapshot.exists():
+    shutil.rmtree(snapshot)
 (snapshot / "development").mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix="aa022-") as temporary:
     archive_path = pathlib.Path(temporary) / "android-source.tar"
@@ -106,7 +113,7 @@ group = {
     },
     "test_status": status,
     "notes": (
-        f"0.0.22 基于 0.0.21 功能基线，新增跨供应商联网搜索工具和默认关闭的联网搜索开关；"
+        f"0.0.22 基于 0.0.21 功能基线，包含跨供应商联网搜索与统一 AI 接入管理总面板（服务商、模型和默认模型集中管理）；"
         f"Run {run_id}: bridge {bridge}; JVM tests/failures/errors/skipped={counts}; "
         "Lint and Debug APK build passed. Instrumentation APK compiled but not run; "
         "emulator matrix not run; Redmi K80 / Android 16 pending."
@@ -146,7 +153,7 @@ group = {
 manifest_path = ROOT / "release/manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 for key in ("groups", "source_archives", "version_classification"):
-    manifest[key] = [item for item in manifest.get(key, []) if item.get("app_version") != V]
+    manifest[key] = [item for item in manifest.get(key, []) if item.get("app_version") not in {V, "0.0.23"}]
 manifest["groups"].append(group)
 manifest["source_archives"].append({
     "id": f"app-version-{V}-source",
@@ -181,7 +188,8 @@ manifest["version_classification"].append({
     "emulator_matrix_status": "not-run",
     "physical_device_retest": "Redmi K80 / Android 16 pending",
 })
-manifest.setdefault("archive_verification", {})[V] = {
+manifest.setdefault("archive_verification", {}).pop("0.0.23", None)
+manifest["archive_verification"][V] = {
     "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
     "run_id": run_id,
     "run_url": run_url,
@@ -194,6 +202,7 @@ manifest.setdefault("archive_verification", {})[V] = {
 }
 sequence = manifest.setdefault("versioning", {}).setdefault("sequence_change", {})
 current = sequence.setdefault("current_test_sequence", [])
+current[:] = [item for item in current if item != "0.0.23"]
 if V not in current:
     current.append(V)
 sequence["display_order"] = (
@@ -202,7 +211,7 @@ sequence["display_order"] = (
 )
 manifest["unconfirmed_version_candidates"] = [
     item for item in manifest.get("unconfirmed_version_candidates", [])
-    if item.get("app_version") != V
+    if item.get("app_version") not in {V, "0.0.23"}
 ]
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
@@ -232,17 +241,19 @@ update_row("release/source-code/README.md", f"| {V} |",
 insurance = ROOT / "insurance/README.md"
 text = insurance.read_text(encoding="utf-8")
 text = text.replace("0.0.21 均已归档唯一 APK", "0.0.21、0.0.22 均已归档唯一 APK")
-if f"- {V}：" not in text:
-    text = text.rstrip() + f"\n- {V}：{size:,} bytes；SHA-256 {digest}。\n"
+text = "\n".join(
+    (f"- {V}：{size:,} bytes；SHA-256 {digest}。" if line.startswith(f"- {V}：") else line)
+    for line in text.splitlines() if not line.startswith("- 0.0.23：")
+) + "\n"
 insurance.write_text(text, encoding="utf-8")
 
 for path, heading, body in [
-    ("fixes/0.0.22_DEVELOPMENT_RECORD.md", "## CI 构建与精确归档（2026-12-30）",
+    ("fixes/0.0.22_DEVELOPMENT_RECORD.md", "## 0.0.22 更正构建与精确归档（2026-12-30）",
      f"- Run {run_id}：{run_url}。\n- 来源 commit {commit}；Android tree SHA {tree_sha}；{len(files)} 个文件。\n"
      f"- APK {V} / versionCode {VC}；{size:,} bytes；SHA-256 {digest}。\n"
      "- 桥接测试、JVM 单元测试、Lint、Instrumentation APK 编译与 Debug APK 构建通过。\n"
      "- Instrumentation runner、模拟器矩阵和 Redmi K80 / Android 16 实机验收未执行。\n"),
-    ("fixes/0.0.22_TEST_RECORD.md", "## GitHub Actions 构建与归档（2026-12-30）",
+    ("fixes/0.0.22_TEST_RECORD.md", "## 0.0.22 更正构建与归档（2026-12-30）",
      f"- Run {run_id}：{run_url}。\n- 桥接测试 {bridge} 项通过；JVM tests/failures/errors/skipped={counts}。\n"
      f"- Lint、Instrumentation APK 编译与 Debug APK 构建通过。APK {size:,} bytes；SHA-256 {digest}。\n"
      f"- 源码 commit {commit}；Android tree SHA {tree_sha}；{len(files)} 个文件。\n"
@@ -255,11 +266,12 @@ for path, heading, body in [
 
 status_file = ROOT / "index/IMPLEMENTATION_STATUS.md"
 status_text = status_file.read_text(encoding="utf-8")
-status_text = status_text.replace("CI pending", f"CI passed (GitHub Actions Run {run_id})", 1)
+status_text = status_text.replace("CI pending", f"CI passed (GitHub Actions Run {run_id})")
 status_file.write_text(status_text, encoding="utf-8")
 
 work_log = ROOT / "WORK-LOG.md"
 lines = work_log.read_text(encoding="utf-8").splitlines()
+lines = [line for line in lines if "Android-AI-Access 0.0.23" not in line and "0.0.23 首轮 CI" not in line]
 entry = (
     f"- **2026-12-30｜完成 Android-AI-Access {V} CI 与归档** — Run {run_id}；桥接 {bridge} 项、"
     f"JVM {passed} 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。"
@@ -276,3 +288,38 @@ if len(entries) > 20:
     remove = set(overflow_indexes)
     lines = [line for i, line in enumerate(lines) if i not in remove]
 work_log.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+# Refresh the unique project entry with the corrected 0.0.22 result.
+start_file = ROOT / "AI-START-HERE.md"
+start_text = start_file.read_text(encoding="utf-8")
+start_text = start_text.replace(
+    "正在按 versionName=0.0.22 / versionCode=18 重新构建并替换原归档。",
+    f"GitHub Actions Run {run_id} 已按 versionName=0.0.22 / versionCode=18 构建并替换原归档；桥接 {bridge} 项、JVM {passed} 项、Lint 与 Debug APK 构建通过。"
+)
+start_file.write_text(start_text, encoding="utf-8")
+
+# Remove the accidentally numbered 0.0.23 duplicate; this work is the corrected 0.0.22 build.
+for accidental in (
+    ROOT / "insurance/Android-AI-Access-0.0.23-test.apk",
+    ROOT / "insurance/Android-AI-Access-0.0.23-test.sha256",
+):
+    if accidental.exists():
+        accidental.unlink()
+accidental_snapshot = ROOT / "release/source-code/test-version/0.0.23"
+if accidental_snapshot.exists():
+    shutil.rmtree(accidental_snapshot)
+
+for rel, prefix in (
+    ("release/INDEX.md", "| **0.0.23** |"),
+    ("release/source-code/README.md", "| 0.0.23 |"),
+    ("fixes/README.md", "| 0.0.23 "),
+):
+    target = ROOT / rel
+    rows = [line for line in target.read_text(encoding="utf-8").splitlines() if not line.startswith(prefix)]
+    target.write_text("\n".join(rows).rstrip() + "\n", encoding="utf-8")
+
+fixes_readme = ROOT / "fixes/README.md"
+fixes_text = fixes_readme.read_text(encoding="utf-8")
+fixes_text = fixes_text.replace("0.0.22 AI 联网搜索与跨服务商工具调用", "0.0.22 联网搜索与统一 AI 接入管理总面板")
+fixes_readme.write_text(fixes_text, encoding="utf-8")

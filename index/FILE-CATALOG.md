@@ -53,8 +53,8 @@
 - `.github/dependabot.yml` — GitHub Dependabot 实际生效配置，管理依赖更新。
 - `.github/workflows/archive-0.0.11.yml` — 已停用的历史归档 workflow；0.0.11 APK 已在保险目录，原流程引用的恢复脚本不存在。
 - `.github/workflows/archive-recovery.yml` — 已停用的旧 0.2.9/0.2.10 恢复 workflow；对应 APK 已归档。
-- `.github/workflows/android-0.0.22-validation.yml` — 0.0.22 桥接/JVM/Lint/Instrumentation 编译/Debug APK 验证及唯一版本归档。
-- `.github/scripts/archive-0.0.22.py` — 0.0.22 APK、SHA-256、精确源码快照、manifest 和版本记录归档脚本。
+- `.github/workflows/android-0.0.22-validation.yml` — 0.0.22 桥接/JVM/Lint/Instrumentation 编译/Debug APK 验证及纠正归档替换。
+- `.github/scripts/archive-0.0.22.py` — 0.0.22 APK、SHA-256、精确源码快照、manifest 和版本记录归档/授权替换脚本。
 
 ### 仓库根目录
 
@@ -622,11 +622,12 @@
 - `insurance/Android-AI-Access-0.1.0-internal.apk`：唯一内部正式验证 APK。
 
 
-## Android-AI-Access 0.0.23
 
 - `development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt` — 将 AI 接入中心改为单一总面板，统一展示服务商、模型列表、可用状态与默认模型选择；沿用现有服务商配置详情流程。
 - `development/android/app/src/test/java/dev/feiyu/faar/MainActivityNavigationUiTest.kt` — 新增统一 AI 接入管理面板的 UI 回归测试。
-- `development/android/app/build.gradle.kts` — 版本号 0.0.23 / versionCode 19。
-- `.github/workflows/android-0.0.23-validation.yml` — 0.0.23 GitHub Actions 验证与仓库内 APK/源码归档流程。
-- `.github/scripts/archive-0.0.23.py` — 校验并归档 0.0.23 APK、SHA-256、精确源码快照、Manifest 与版本索引。
-- `fixes/0.0.23_DEVELOPMENT_RECORD.md`、`fixes/0.0.23_TEST_RECORD.md` — 本版开发范围与 CI/模拟器/实机状态。
+
+
+## Android-AI-Access 0.0.22
+
+- `development/android/app/build.gradle.kts` — 当前 0.0.22 / versionCode 18 构建身份。
+- `fixes/0.0.22_DEVELOPMENT_RECORD.md`、`fixes/0.0.22_TEST_RECORD.md` — 联网搜索、统一 AI 接入管理总面板及 CI/实机状态。

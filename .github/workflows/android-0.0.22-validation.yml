@@ -139,6 +139,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref_name }}
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: android-ai-access-0.0.22-build
@@ -156,6 +157,6 @@ jobs:
           git status --short
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add insurance/Android-AI-Access-0.0.22-test.apk insurance/Android-AI-Access-0.0.22-test.sha256 insurance/README.md release/manifest.json release/INDEX.md release/source-code/README.md release/source-code/test-version/0.0.22 fixes/0.0.22_DEVELOPMENT_RECORD.md fixes/0.0.22_TEST_RECORD.md fixes/README.md index/FILE-CATALOG.md index/IMPLEMENTATION_STATUS.md WORK-LOG.md index/history/work-logs/WORK-LOG-2026.md
+          git add -A
           git commit -m "Archive Android AI Access 0.0.22 test build"
           git push origin "HEAD:$GITHUB_REF_NAME"
