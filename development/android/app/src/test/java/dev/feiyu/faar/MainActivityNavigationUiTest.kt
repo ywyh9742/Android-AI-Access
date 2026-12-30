@@ -167,7 +167,7 @@ class ControlCenterNavigationUiTest {
     fun nativePageExplainsPausedStateWithoutStartingNativeAdaptersWhenMasterIsOff() {
         val activity = launch("native")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
-        assertTrue(containsText(root, "原生数据状态"))
+        assertFalse(containsText(root, "原生数据状态"))
         assertTrue(containsTextContaining(root, "运行总开关尚未开启，设备数据读取与原生能力暂停；Android 已授予的系统权限仍会保留。"))
         assertFalse(containsText(root, "可配置项状态"))
         assertFalse(containsText(root, "AI 权限状态"))
@@ -194,7 +194,7 @@ class ControlCenterNavigationUiTest {
         permissions.finish()
 
         val settings = launch("settings")
-        val fullscreenButton = findViewByTextView(settings.findViewById(android.R.id.content), "● 已开启")
+        val fullscreenButton = findViewByTextView(settings.findViewById(android.R.id.content), "开启")
             ?: throw AssertionError("Fullscreen state button should be visible")
         assertEquals("沉浸式全屏开关", fullscreenButton.contentDescription.toString())
         assertTrue(fullscreenButton.isClickable && fullscreenButton.isFocusable)

@@ -861,12 +861,12 @@ override fun onSaveInstanceState(outState: Bundle) {
         val runtimeEnabled = getSharedPreferences("faar_settings", MODE_PRIVATE)
             .getBoolean("runtime_master_enabled", false)
 
-        subsection("原生数据状态")
         if (!runtimeEnabled) {
             hint("运行总开关尚未开启，设备数据读取与原生能力暂停；Android 已授予的系统权限仍会保留。")
             return
         }
 
+        subsection("原生数据状态")
         if (!NativeCapabilityRuntime.isInitialized()) {
             nativeInitializationError?.let { detail ->
                 hint("设备数据暂不可用：$detail")
@@ -1259,13 +1259,14 @@ override fun onSaveInstanceState(outState: Bundle) {
             contentDescription = "沉浸式全屏开关"
             isClickable = true
             isFocusable = true
-            setPadding(dp(13), dp(9), dp(13), dp(9))
+            elevation = 0f
+            setPadding(dp(12), dp(9), dp(12), dp(9))
             fun updateState(enabled: Boolean) {
-                text = if (enabled) "● 已开启" else "○ 已关闭"
+                text = if (enabled) "开启" else "关闭"
+                contentDescription = if (enabled) "沉浸式全屏，当前已开启，点击切换"
+                    else "沉浸式全屏，当前已关闭，点击切换"
                 setTextColor(if (enabled) FaarAppearance.contentColorFor(accent) else white)
-                background = FaarAppearance.artSurface(
-                    this@FaarControlCenterActivity, if (enabled) accent else surfaceAlt, 22, accent
-                )
+                background = rounded(if (enabled) accent else surfaceAlt, 18)
             }
             updateState(immersive)
             setOnClickListener {

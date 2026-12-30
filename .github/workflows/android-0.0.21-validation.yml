@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-ai-access-0.0.21-validation
@@ -123,9 +123,9 @@ jobs:
           retention-days: 14
 
   archive:
-    name: Archive exact 0.0.21 APK and source snapshot
+    name: Preserve existing canonical 0.0.21 archive
     needs: [build]
-    if: needs.build.result == 'success'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
