@@ -403,24 +403,24 @@ jobs:
           source_nav = root / "release/source-code/README.md"
           text = source_nav.read_text(encoding="utf-8")
           source_row = f"| 0.0.20 | {env['SOURCE_COMMIT']} | {tree} | {count} |"
-          existing = re.search(r"^\\| 0\\.0\\.20 \\|.*$", text, re.M)
+          existing = re.search(r"^\| 0\.0\.20 \|.*$", text, re.M)
           if existing:
               text = text[:existing.start()] + source_row + text[existing.end():]
           else:
-              anchor = re.search(r"^\\| 0\\.0\\.19 \\|.*$", text, re.M)
+              anchor = re.search(r"^\| 0\.0\.19 \|.*$", text, re.M)
               if not anchor:
                   raise SystemExit("0.0.19 source navigation row is missing.")
-              text = text[:anchor.end()] + "\\n" + source_row + text[anchor.end():]
+              text = text[:anchor.end()] + "\n" + source_row + text[anchor.end():]
           source_nav.write_text(text, encoding="utf-8")
           insurance = root / "insurance/README.md"
           text = insurance.read_text(encoding="utf-8")
           text = text.replace("0.0.20 当前仅在开发中，尚无 APK 归档。", "0.0.20 已完成 APK、SHA-256 与源码快照归档。")
           latest = f"- 0.0.20：{size:,} bytes；SHA-256 {sha}。"
-          existing = re.search(r"^- 0\\.0\\.20：.*$", text, re.M)
+          existing = re.search(r"^- 0\.0\.20：.*$", text, re.M)
           if existing:
               text = text[:existing.start()] + latest + text[existing.end():]
           else:
-              text = text.rstrip() + "\\n" + latest + "\\n"
+              text = text.rstrip() + "\n" + latest + "\n"
           insurance.write_text(text, encoding="utf-8")
           fixes_index = root / "fixes/README.md"
           text = fixes_index.read_text(encoding="utf-8")
@@ -436,7 +436,7 @@ jobs:
               "The active 0.0.20 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.20-validation.yml). "
               "It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and runs one validation at a time. "
               "The strict sequence is CI bridge/JVM tests, Lint and APK build; canonical APK/SHA-256/exact-source archive in this repository; then sequential Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 emulator diagnostics; finally the emulator result is written back to the version record. "
-              "A failed emulator matrix is recorded separately and is not described as successful physical-device acceptance.\\n\\n"
+              "A failed emulator matrix is recorded separately and is not described as successful physical-device acceptance.\n\n"
           )
           text, changed = re.subn(r"## Active CI\n.*?(?=## What CI does not prove)", replacement, text, count=1, flags=re.S)
           if changed != 1:
