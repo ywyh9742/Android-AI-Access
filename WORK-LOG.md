@@ -1,4 +1,6 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-30｜整理仓库剩余文档与日志** — main 与现有工作分支的 `WORK-LOG.md` 均整理为最近 20 条，较早记录原文迁入 2026 年历史日志；按工作分支当前源码更新 main 的 `index/IMPLEMENTATION_STATUS.md`，明确 0.0.20 已归档 APK/源码快照与当前 RGBA 修正源码不一致，屏幕识别修复仍未实测确认；在 `index/AGENTS.md` 与 `AI-START-HERE.md` 增加已归档版本不可覆盖、重建必须提升 versionName/versionCode 的规则。补记提交：`b4e3a88b2759ad3783532a9eb7bbcb63b98b7bb2`（修复文档死链）、`c08fb8bd6410c1cee58da169ade6c84defefedb0`（更新快速查找与文件目录）、`ad2c0b24108ec9c62b60e400e97f8f9f00270670`（合并 0.0.20 开发记录）、`dd76b4b7c421883b4540d6ddf10840bd7fa9beae`（main 移出重复版本索引）、`7176c50c47287db9b78288618ad158fc930a29d9`（main 移出已合并开发记录）、`010e446d22e08ee0da262e60e74c18e6b632f09f`（main 移出测试记录）、`71cd821afd8134833d87aac217cf2861fb27f3b3`（同步文件目录）。未修改应用源码、APK、源码快照或分支结构；未运行测试、未触发构建/CI。
+
 - **2026-12-30｜补录 0.0.20 Redmi K80 实机界面反馈** — 用户反馈界面仍有一些优化问题；因未提供具体页面/复现步骤，仅按原意记录。同步测试记录、版本总表、manifest 与缺陷索引；既有 APK、SHA-256 和精确源码快照保持不变，未触发构建。
 - **2026-12-30｜构建并归档 Android-AI-Access 0.0.20** — GitHub Actions Run 52654526530；桥接工具 9 项、JVM 178 项测试通过，Lint 与 Debug APK 构建通过；模拟器矩阵 pending；APK/SHA-256/精确源码快照已归档并核验路径、tree SHA、文件数与二进制大小；Redmi K80 实机待测。
 - **2026-12-30｜0.0.20 二次代码审查补强** — 修正 JPEG 降级与 H.264 解码器共用 ImageReader Surface 的潜在 BufferQueue 多生产者冲突；改为独立 ImageReader，并屏蔽旧解码迟到帧。修正归档流程对已存在 0.0.20 开发索引行的错误拒绝，确保成功构建后替换为正式归档信息；仍待 CI 与实机验证。
@@ -28,11 +30,5 @@
 - **2026-12-26｜整理测试构建遗留** — 修正版本索引表格格式及 0.0.11/0.0.12 实测摘要口径；确认两版本的用户实测记录存在，未错误标记为“未测试”。核对 18 个远端分支：`archive/0.0.12-buildkite-recovery` 与 `fixes/build-015-gradient-drawable-startup-crash` 已完全落后于 main、无独有提交；两条 0.0.11 测试分支彼此分叉，各有 4 个独有提交，暂保留；两个 recovery 分支彼此分叉，暂保留；0.2.10 测试分支包含 0.2.9 分支的全部提交并多 13 个提交；0.2.11/0.2.12 仅保留为历史分支，不列为版本归档。停用已完成归档的 0.0.11、0.2.9/0.2.10 手动恢复 workflow；将批量恢复说明改为暂停状态（Buildkite #1550 曾遇 401），明确只剩 0.0.12 APK 待处理。未删除分支、APK、源码或测试证据；未触发 CI。相关整理提交：`011ebf81e5860de88cb605dce211af495c0158e4`。
 
 - **2026-12-26｜完成 0.0.12 APK 仓库归档** — 从 Buildkite #1497 精确 Artifact 恢复唯一 APK，核对 SHA-256 与 SHA256SUMS 一致，并验证 APK versionName=0.0.12、versionCode=7；确认源码快照 tree SHA 与来源一致。APK、sidecar、manifest、版本索引、保险目录说明及文件目录同步提交 main。
-
-- **2026-12-26｜核对 0.0.12 APK 来源并收敛归档状态** — 直接核验 Buildkite #1497 Artifact 列表：唯一 APK Artifact `01a2ae3b-4b45-4b57-9e6c-8625d51e9bc1`、Job `01a2ae30-716e-4d8e-8908-621ee6d94b24`，页面显示 64.6 MB，来源 SHA-256 `4c41c930463388ce469c40f12a5427ed674173b2abfa5762e350c7228463d5e0`；来源分支/commit 与已入库 108 文件源码快照一致。同步 `release/INDEX.md`、`release/manifest.json`、`insurance/README.md`、`index/FILE-CATALOG.md`，把 Artifact 元数据记为来源证据，明确 APK 二进制仍未进入仓库，不伪造 sidecar 或已归档状态。尝试从当前执行环境直接取回 Buildkite 二进制失败；未改动 APK/源码/历史记录，未触发 CI。
-
-- **2026-12-26｜完成 0.0.12 归档后的仓库状态整理** — 以 main 当前文件树和总入口规则为准，统一 `release/INDEX.md`、`release/manifest.json`、`insurance/README.md` 对 0.0.12 的归档状态；明确 Buildkite #1595 只验证 APK SHA-256 与来源 SHA256SUMS 一致，未独立读取 APK 内 versionName/versionCode，避免将源码配置误写为二进制核验。修正 `index/FILE-CATALOG.md` 中不存在的单版本恢复脚本说明，并标明旧批量恢复脚本禁止执行。核对 main 递归 Git tree 共 1,816 项（未截断），根目录结构符合既定分类；核对 20 条分支（含 main；19 条非 main），其中 `archive/0.0.12-buildkite-recovery` 与 `fixes/build-015-gradient-drawable-startup-crash` 均无独有提交、仅落后于 main，列为待批准清理候选。按日志规则将最旧 3 条记录原文迁入年度历史日志，根日志保留最近 20 条。未删除文件、分支、APK 或历史证据；未触发 CI、未运行构建。
-
-
 
 - **2026-12-30｜按 Redmi K80 / Android 16 原生崩溃堆栈修正 0.0.20 帧读取路径** — tombstone_28 定位到 `ImageReader$SurfaceImage.getPlanes → FrameSnapshotBridge.toNv21` 的 JNI SIGABRT；两个 YUV_420_888 Reader 改为 RGBA_8888 单平面读取，新增 stride/容量边界单测，并将 ImageReader 读取与释放串行化；同步 0.0.20 开发与测试记录。尚未运行 JVM/Lint/构建、模拟器或实机验证；既有 0.0.20 APK 与不可变源码快照未覆盖，未触发 CI。
