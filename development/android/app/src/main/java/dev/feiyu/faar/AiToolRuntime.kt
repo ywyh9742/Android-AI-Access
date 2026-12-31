@@ -27,23 +27,23 @@ object AiToolRuntime {
             "List registered FAAR Android native capabilities with category, access level, risk, availability and supported operations. Metadata only; no device data is read.",
             AiToolSchemas.emptyObjectSchema())
         AiToolSchemas.addOpenAiTool(tools, "native_capability_invoke",
-            "Invoke a registered READ-only native capability after one-time user confirmation. CONTROL capabilities are rejected here and must use their dedicated approval-aware tools or android_execute_dag.",
+            "Invoke a registered READ-only native capability when the user has enabled the persistent AI native-read permission. CONTROL capabilities are rejected here and must use their dedicated permission-gated tools or android_execute_dag.",
             AiToolSchemas.nativeReadSchema())
         AiToolSchemas.addOpenAiTool(tools, "voice_get_status",
             "Read whether Android native text-to-speech is ready. If unavailable, initialize the shared system TTS engine and report its status.",
             AiToolSchemas.emptyObjectSchema())
         AiToolSchemas.addOpenAiTool(tools, "android_speak",
-            "Speak Chinese text using Android's native TextToSpeech engine and the current system audio route (speaker or paired Bluetooth audio). Only use when the user explicitly asks for spoken output. Each utterance requires user confirmation.",
+            "Speak Chinese text using Android native TextToSpeech only when explicitly requested and the persistent AI voice permission is enabled. Never read secrets or private content aloud.",
             AiToolSchemas.speechSchema())
         AiToolSchemas.addOpenAiTool(tools, "android_speak_stop",
-            "Stop current FAAR Android TTS playback. FAAR will request a one-time confirmation before stopping the audio.",
+            "Stop current FAAR Android TTS playback when the persistent AI voice permission is enabled.",
             AiToolSchemas.emptyObjectSchema())
         AiToolSchemas.addOpenAiTool(tools, "bluetooth_get_session_snapshot",
             "Read recent BLE services and observations already collected in FAAR, including bounded local protocol triage (standard UUID labels, access properties and unknown UUID counts). Local analysis runs before model interpretation. This does not scan, connect or write to a device.",
             AiToolSchemas.objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
         if (context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)) {
             AiToolSchemas.addOpenAiTool(tools, "bluetooth_open_native_explorer",
-                "Open FAAR's Android-native BLE explorer so the user can manually scan, choose a device, connect, inspect GATT and collect read/notify samples. This tool never starts a scan or connection by itself; the user performs each radio action in the native UI.",
+                "Open FAAR's Android-native BLE explorer when AI BLE permission is enabled. It never starts scan or connection itself; the user manually performs each radio action in the native UI.",
                 AiToolSchemas.emptyObjectSchema())
         }
         }
@@ -55,33 +55,33 @@ object AiToolRuntime {
             AiToolSchemas.emptyObjectSchema())
         if (canControlIntents(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_app_launch",
-                "Request launch of a user-specified Android package. Never guess a package name; ask the user if it was not provided.",
+                "Launch a user-specified Android package when persistent AI app-launch permission is enabled. Never guess a package name; ask if it was not provided.",
                 AiToolSchemas.objectSchema("packageName", "string", "Exact Android package name supplied by the user.", required = true))
             AiToolSchemas.addOpenAiTool(tools, "android_settings_open",
-                "Request opening a supported Android Settings page. The user must confirm each operation.",
+                "Open a supported Android Settings page when persistent AI intent permission is enabled.",
                 AiToolSchemas.enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
         }
         if (canReadScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_get_ui_snapshot",
-                "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
+                "Read a bounded snapshot of visible accessibility UI labels and controls when persistent AI screen-data permission is enabled. Editable and password fields are redacted; Android accessibility must be active.",
                 AiToolSchemas.emptyObjectSchema())
         }
         if (canRecognizeScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_recognize_text",
-                "Run on-device Chinese OCR on the newest user-authorized screen frame. Only recognized text is returned to the current AI provider after one-time confirmation; no screenshot image is sent. Editable/password regions are excluded when their accessibility bounds are available, but OCR may still contain private information.",
+                "Run on-device Chinese OCR on the newest user-authorized screen frame when persistent AI screen-data permission is enabled. Only recognized text is returned to the current AI provider; no screenshot image is sent. Editable/password regions are excluded when accessibility bounds are available, but OCR may still contain private information.",
                 AiToolSchemas.emptyObjectSchema())
         }
         if (canControlIntents(context) || canControlGestures(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_execute_dag",
-                "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, an allowed action, its exact arguments and optional dependsOn step IDs. FAAR validates the graph, previews the entire plan, then asks for approval before every step. Independent branches may proceed in separate dependency waves; failed prerequisites block only dependants. This is not permission to invent coordinates or bypass normal gates.",
+                "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, allowed action, exact arguments and optional dependsOn step IDs. FAAR validates graph, permissions, system access, arguments and dependencies; actions execute directly only when their persistent AI permission is already granted. Unapproved steps are blocked or require explicit approval. Independent branches may proceed in dependency waves; failed prerequisites block dependants. Never invent coordinates or bypass normal gates.",
                 AiToolSchemas.controlDagSchema(canControlIntents(context), canControlGestures(context)))
         }
         if (canControlGestures(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_tap",
-                "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
+                "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation and persistent AI gesture permission plus Android accessibility are active. Never infer coordinates.",
                 AiToolSchemas.coordinateSchema("x", "y"))
             AiToolSchemas.addOpenAiTool(tools, "android_swipe",
-                "Swipe between coordinates only when the user explicitly supplied the exact start and end coordinates. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
+                "Swipe between exact user-supplied coordinates only with persistent AI gesture permission and Android accessibility active. Never infer coordinates.",
                 AiToolSchemas.swipeSchema())
         }
         return tools
