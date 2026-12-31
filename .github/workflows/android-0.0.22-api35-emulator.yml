@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   api35-emulator:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    runs-on: macos-15-intel
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -33,6 +33,12 @@ jobs:
       - name: Install Android 35 emulator image
         run: |
           sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+      - name: Verify native emulator host
+        run: |
+          echo "host_arch=$(uname -m)"
+          echo "macos_version=$(sw_vers -productVersion)"
+          echo "hypervisor_support=$(sysctl -n kern.hv_support 2>/dev/null || echo unavailable)"
+          echo "emulator_version=$("$ANDROID_HOME/emulator/emulator" -version | head -n 1)"
       - uses: gradle/actions/setup-gradle@v4
       - name: Run instrumentation on Android 15 (API 35)
         uses: reactivecircus/android-emulator-runner@v2
