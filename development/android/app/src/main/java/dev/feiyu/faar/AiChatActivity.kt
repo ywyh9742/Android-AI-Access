@@ -206,28 +206,41 @@ class AiChatActivity : Activity() {
         }
         modelCard.addView(effortSelect)
         val chatPreferences = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
+        val webSearchRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(52)
+            setPadding(0, dp(2), 0, dp(2))
+        }
+        webSearchRow.addView(text("联网搜索", 14f, primary, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
         webSearchToggle = Switch(this).apply {
-            text = "联网搜索"
+            text = ""
             textSize = 14f
             setTextColor(primary)
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = dp(48)
-            setPadding(dp(2), dp(5), dp(2), dp(5))
+            visibility = View.VISIBLE
+            isEnabled = true
+            alpha = 1f
+            minimumWidth = dp(58)
+            minimumHeight = dp(48)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
             val switchStates = arrayOf(
                 intArrayOf(android.R.attr.state_checked),
                 intArrayOf()
             )
-            val accentTrack = Color.argb(112, Color.red(accent), Color.green(accent), Color.blue(accent))
-            val idleTrack = Color.argb(112, Color.red(muted), Color.green(muted), Color.blue(muted))
+            val accentTrack = Color.argb(220, Color.red(accent), Color.green(accent), Color.blue(accent))
+            val idleTrack = Color.argb(220, Color.red(muted), Color.green(muted), Color.blue(muted))
             thumbTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accent, primary))
             trackTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accentTrack, idleTrack))
             isChecked = chatPreferences.getBoolean("web_search_enabled", false)
-            contentDescription = "联网搜索；开启后搜索词会发送给外部搜索服务。默认关闭。"
+            contentDescription = "联网搜索开关"
             setOnCheckedChangeListener { _, enabled ->
-                chatPreferences.edit().putBoolean("web_search_enabled", enabled).apply()
+                chatPreferences.edit().putBoolean("web_search_enabled", enabled).commit()
             }
         }
-        modelCard.addView(webSearchToggle, LinearLayout.LayoutParams(-1, -2).apply {
+        webSearchRow.addView(webSearchToggle, LinearLayout.LayoutParams(dp(64), dp(48)))
+        modelCard.addView(webSearchRow, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(2)
         })
         val preferredProvider = intent.getStringExtra("preferred_provider_id")
