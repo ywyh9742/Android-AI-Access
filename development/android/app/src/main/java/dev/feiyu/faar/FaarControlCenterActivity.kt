@@ -622,13 +622,19 @@ override fun onSaveInstanceState(outState: Bundle) {
             effortSelect.isEnabled = supported
             effortSelect.alpha = if (supported) 1f else 0.62f
             if (choice != null) {
-                val saved = chatPrefs.getString("effort_${choice.providerId}_${choice.modelId}", AiThinkingStrengthPolicy.defaultEffort(choice))
-                effortSelect.setSelection(AiThinkingStrengthPolicy.effortPosition(choice, saved ?: "standard"))
+                val effortKey = "effort_${choice.providerId}_${choice.modelId}"
+                val saved = if (chatPrefs.getBoolean("effort_explicit_$effortKey", false)) {
+                    chatPrefs.getString(effortKey, AiThinkingStrengthPolicy.defaultEffort(choice))
+                } else {
+                    AiThinkingStrengthPolicy.defaultEffort(choice)
+                }
+                effortSelect.setSelection(AiThinkingStrengthPolicy.effortPosition(choice, saved ?: AiThinkingStrengthPolicy.defaultEffort(choice)))
                 effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                     override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                     override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                        chatPrefs.edit().putString("effort_${choice.providerId}_${choice.modelId}",
-                            AiThinkingStrengthPolicy.effortAt(choice, position)).apply()
+                        chatPrefs.edit().putString(effortKey,
+                            AiThinkingStrengthPolicy.effortAt(choice, position))
+                            .putBoolean("effort_explicit_$effortKey", true).apply()
                     }
                 }
             } else effortSelect.onItemSelectedListener = null
