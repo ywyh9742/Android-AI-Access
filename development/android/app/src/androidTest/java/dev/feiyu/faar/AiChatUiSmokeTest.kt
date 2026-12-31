@@ -32,21 +32,21 @@ class AiChatUiSmokeTest {
                 assertTrue("Composer should contain an EditText", containsView(content, EditText::class.java))
                 assertTrue("Composer should contain a send Button", containsView(content, Button::class.java))
                 assertTrue("Web search toggle label should be visible", containsText(content, "联网搜索"))
-                val toggle = findSwitch(content)
-                assertTrue("Web search must be an actual Android Switch", toggle != null)
-                assertTrue("Web search switch must be visible", toggle!!.isShown)
-                assertTrue("Web search switch must have laid-out dimensions", toggle.width > 0 && toggle.height > 0)
-                assertFalse("Web search must default to off", toggle.isChecked)
-                toggle.performClick()
-                assertTrue("Web search switch must respond to user input", toggle.isChecked)
+                val searchSwitch = findSwitch(content)
+                    ?: throw AssertionError("Web search must be an actual Android Switch")
+                assertTrue("Web search switch must be visible", searchSwitch.isShown)
+                assertTrue("Web search switch must have laid-out dimensions", searchSwitch.width > 0 && searchSwitch.height > 0)
+                assertFalse("Web search must default to off", searchSwitch.isChecked)
+                searchSwitch.performClick()
+                assertTrue("Web search switch must respond to user input", searchSwitch.isChecked)
                 assertTrue("Web search preference must persist", chatPreferences.getBoolean("web_search_enabled", false))
                 assertTrue("Empty-model guidance should be visible", containsText(content, "还没有可用模型"))
             }
         }
     }
 
-    private fun findSwitch(view: View): Switch? {
-        if (view is Switch) return view
+    private fun findSwitch(view: View): android.widget.Switch? {
+        if (view is android.widget.Switch) return view
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) {
                 findSwitch(view.getChildAt(index))?.let { return it }
