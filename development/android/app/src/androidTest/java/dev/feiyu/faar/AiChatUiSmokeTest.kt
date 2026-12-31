@@ -36,7 +36,7 @@ class AiChatUiSmokeTest {
                 assertTrue("Composer should contain an EditText", containsView(content, EditText::class.java))
                 assertTrue("Composer should contain a send Button", containsView(content, Button::class.java))
                 assertTrue("Web search toggle label should be visible", containsText(content, "联网搜索"))
-                val searchSwitch = findSwitch(content, "联网搜索")
+                val searchSwitch = findSwitch(content, "联网搜索开关")
                     ?: throw AssertionError("Web search must be an actual Android Switch")
                 assertVisibleInViewport(searchSwitch, "Chat web-search switch")
                 assertFalse("Web search must default to off", searchSwitch.isChecked)
@@ -103,7 +103,8 @@ class AiChatUiSmokeTest {
     }
 
     private fun findSwitch(view: View, expectedText: String): Switch? {
-        if (view is Switch && view.text?.toString()?.contains(expectedText) == true) return view
+        if (view is Switch && (view.contentDescription?.toString()?.contains(expectedText) == true ||
+            view.text?.toString()?.contains(expectedText) == true)) return view
         if (view is ViewGroup) {
             for (index in 0 until view.childCount) {
                 findSwitch(view.getChildAt(index), expectedText)?.let { return it }
