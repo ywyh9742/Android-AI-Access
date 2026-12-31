@@ -239,7 +239,7 @@ class AiChatActivity : Activity() {
                 chatPreferences.edit().putBoolean("web_search_enabled", enabled).commit()
             }
         }
-        webSearchRow.addView(webSearchToggle, LinearLayout.LayoutParams(dp(64), dp(48)))
+        webSearchRow.addView(webSearchToggle, LinearLayout.LayoutParams(dp(80), dp(48)))
         modelCard.addView(webSearchRow, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(2)
         })
