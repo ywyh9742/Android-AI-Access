@@ -26,6 +26,7 @@ class AiAssistantPromptTest {
             "allow_ai_screen_data",
             "allow_ai_bluetooth_data",
             "allow_ai_intents",
+            "allow_ai_voice_output",
             "allow_paired_automation",
             "MediaProjection",
             "UNKNOWN_OUTCOME"

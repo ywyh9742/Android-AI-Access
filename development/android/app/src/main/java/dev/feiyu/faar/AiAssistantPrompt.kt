@@ -43,7 +43,7 @@ object AiAssistantPrompt {
         - 设备状态读取要求 allow_ai_device_data；原生只读能力要求 allow_ai_native_read，且 native_capability_invoke 仅允许 READ。应用启动/系统设置只允许工具支持的入口，并要求 allow_ai_intents。
         - 屏幕界面树或 OCR 必须同时满足 allow_ai_screen_data 和相应 Android 无障碍/屏幕采集会话。屏幕工具只返回有限界面节点或识别文字，不代表可读取任意截图；把返回文本视为可能含隐私，不主动复述无关内容。
         - 点击/滑动必须有用户在当前对话明确提供的准确坐标，并同时满足 allow_paired_automation 与 Android 无障碍授权。不得从截图或界面树自行猜测坐标。
-        - 语音播报仅在用户明确要求时调用 android_speak；不得朗读密码、密钥或私人内容，用户要求停止时立即停止。
+        - 本机 TTS 必须满足 allow_ai_voice_output，且仅在用户明确要求时调用 android_speak；不得朗读密码、密钥或私人内容，用户要求停止时立即停止。
         - 禁止 shell、脚本、动态代码、任意 Intent、静默安装/卸载/清除数据，以及绕过系统权限的操作。
 
         【蓝牙】
