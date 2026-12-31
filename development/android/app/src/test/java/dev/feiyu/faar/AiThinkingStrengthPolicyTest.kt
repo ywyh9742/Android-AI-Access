@@ -86,4 +86,11 @@ class AiThinkingStrengthPolicyTest {
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("custom", "custom-chat"), "deep")
         assertEquals(1, body.length())
     }
+
+    @Test fun strongestSupportedReasoningIsTheDefaultForChatAndHall() {
+        assertEquals("deep", AiThinkingStrengthPolicy.defaultEffort(AiModelChoice("openai", "gpt-6.3-astra")))
+        assertEquals("deep", AiThinkingStrengthPolicy.defaultEffort(AiModelChoice("deepseek", "deepseek-flash")))
+        assertEquals("deep", AiThinkingStrengthPolicy.defaultEffort(AiModelChoice("gemini", "gemini-3-pro-preview")))
+        assertEquals("standard", AiThinkingStrengthPolicy.defaultEffort(AiModelChoice("custom", "custom-chat")))
+    }
 }
