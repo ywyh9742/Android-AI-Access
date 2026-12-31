@@ -10,7 +10,7 @@ class AiThinkingStrengthPolicyTest {
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("deepseek", "deepseek-flash"), "deep")
         assertEquals("enabled", body.getJSONObject("thinking").getString("type"))
         assertEquals("max", body.getString("reasoning_effort"))
-        assertTrue(body.getInt("max_tokens") >= 10240)
+        assertTrue(body.getInt("max_tokens") >= 32768)
     }
 
     @Test fun qwenEnablesThinkingAndSetsBudget() {
@@ -64,11 +64,34 @@ class AiThinkingStrengthPolicyTest {
         assertTrue(body.getInt("max_completion_tokens") >= 5120)
     }
 
+    @Test fun openAiGptSixDeepUsesHighestChatCompletionsEffort() {
+        val body = JSONObject()
+        AiThinkingStrengthPolicy.apply(body, AiModelChoice("openai", "gpt-6.3-astra"), "deep")
+        assertEquals("xhigh", body.getString("reasoning_effort"))
+        assertTrue(body.getInt("max_completion_tokens") >= 32768)
+    }
+
+    @Test fun claudeFourSixDeepUsesMaximumSupportedEffort() {
+        val body = JSONObject().put("max_tokens", 2048)
+        AiThinkingStrengthPolicy.apply(body, AiModelChoice("anthropic", "claude-opus-4-6"), "deep")
+        assertEquals("max", body.getJSONObject("output_config").getString("effort"))
+        assertTrue(body.getInt("max_tokens") >= 32768)
+    }
+
+    @Test fun geminiTwentyFiveProDeepUsesMaximumThinkingBudget() {
+        val body = JSONObject()
+        AiThinkingStrengthPolicy.apply(body, AiModelChoice("gemini", "gemini-2.5-pro"), "deep")
+        val config = body.getJSONObject("generationConfig")
+        assertEquals(32768, config.getJSONObject("thinkingConfig").getInt("thinkingBudget"))
+        assertTrue(config.getInt("maxOutputTokens") >= 34816)
+    }
+
     @Test fun claudeFourSevenUsesAdaptiveThinking() {
         val body = JSONObject().put("max_tokens", 2048)
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("anthropic", "claude-opus-4-7"), "deep")
         assertEquals("adaptive", body.getJSONObject("thinking").getString("type"))
-        assertEquals("high", body.getJSONObject("output_config").getString("effort"))
+        assertEquals("max", body.getJSONObject("output_config").getString("effort"))
+        assertTrue(body.getInt("max_tokens") >= 32768)
         assertFalse(body.getJSONObject("thinking").has("budget_tokens"))
     }
 
