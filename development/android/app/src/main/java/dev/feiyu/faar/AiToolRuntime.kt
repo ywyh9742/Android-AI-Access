@@ -145,6 +145,34 @@ object AiToolRuntime {
             prefs.getBoolean("allow_ai_intents", false)
     }
 
+    /** Persistent, user-visible AI permission grants replace per-call dialogs for approved local capabilities. */
+    fun isToolPreAuthorized(context: Context, name: String, arguments: JSONObject = JSONObject()): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("runtime_master_enabled", false) || !prefs.getBoolean("high_privilege_mode", false)) return false
+        fun granted(key: String) = prefs.getBoolean(key, false)
+        return when (name) {
+            "device_get_snapshot" -> granted("allow_ai_device_data")
+            "native_capability_invoke" -> granted("allow_ai_native_read")
+            "bluetooth_get_session_snapshot" -> granted("allow_ai_bluetooth_data")
+            "screen_recognize_text", "screen_get_ui_snapshot" -> granted("allow_ai_screen_data")
+            "android_app_launch", "android_settings_open" -> canControlIntents(context)
+            "android_tap", "android_swipe" -> canControlGestures(context)
+            "android_execute_dag" -> {
+                val steps = arguments.optJSONArray("steps") ?: return false
+                if (steps.length() == 0 || steps.length() > 6) return false
+                (0 until steps.length()).all { index ->
+                    when (steps.optJSONObject(index)?.optString("action")) {
+                        "android_app_launch", "android_settings_open" -> canControlIntents(context)
+                        "android_tap", "android_swipe" -> canControlGestures(context)
+                        else -> false
+                    }
+                }
+            }
+            "android_speak", "android_speak_stop" -> granted("allow_ai_voice_output")
+            else -> false
+        }
+    }
+
     fun execute(
         context: Context,
         name: String,
