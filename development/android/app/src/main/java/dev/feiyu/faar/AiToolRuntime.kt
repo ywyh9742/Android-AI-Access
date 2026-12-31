@@ -153,7 +153,7 @@ object AiToolRuntime {
         return when (name) {
             "device_get_snapshot" -> granted("allow_ai_device_data")
             "native_capability_invoke" -> granted("allow_ai_native_read")
-            "bluetooth_get_session_snapshot" -> granted("allow_ai_bluetooth_data")
+            "bluetooth_get_session_snapshot", "bluetooth_open_native_explorer" -> granted("allow_ai_bluetooth_data")
             "screen_recognize_text", "screen_get_ui_snapshot" -> granted("allow_ai_screen_data")
             "android_app_launch", "android_settings_open" -> canControlIntents(context)
             "android_tap", "android_swipe" -> canControlGestures(context)
