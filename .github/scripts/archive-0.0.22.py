@@ -26,7 +26,7 @@ def read_info(path):
     return values
 
 need(APK_SRC.is_file() and SHA_SRC.is_file() and INFO.is_file(), "Incomplete CI artifact.")
-expected_old_digest = "b7fa6bb229357f1d211d28812a659416385b2f9911a4b1d396cc147b829e4ab6"
+expected_old_digest = "a8f039df68569461bb813fea39746034ccd373cb3ab8908f485364582c2cb763"
 need((ROOT / APK_REL).is_file() and (ROOT / SHA_REL).is_file(),
      "Expected the existing 0.0.22 canonical APK and SHA-256 before corrective replacement.")
 need(hashlib.sha256((ROOT / APK_REL).read_bytes()).hexdigest() == expected_old_digest,

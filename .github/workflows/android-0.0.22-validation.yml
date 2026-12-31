@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-ai-access-0.0.22-validation
@@ -117,6 +117,39 @@ jobs:
             echo "android_tree_sha=$ANDROID_TREE_SHA"
             echo "android_file_count=$ANDROID_FILE_COUNT"
           } > "$OUT/BUILD-INFO.txt"
+      - name: Replace the authorized 0.0.22 canonical archive
+        env:
+          ARTIFACT_DIR: ${{ runner.temp }}/android-ai-access-0.0.22
+          SOURCE_COMMIT: ${{ github.sha }}
+          SOURCE_BRANCH: ${{ github.ref_name }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/archive-0.0.22.py
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path("WORK-LOG.md")
+          lines = path.read_text(encoding="utf-8").splitlines()
+          lines.append("")
+          lines.append("- **2026-12-31｜全仓审查并修复 0.0.22 联网搜索与验证/归档流程** — 增加 DuckDuckGo HTML/Lite 双入口回退、搜索解析和跨 OpenAI/Anthropic/Gemini 工具暴露测试；新增 API 35 真联网搜索 instrumentation；修正本地验证脚本指向已迁移的 Android 工程/分析桥路径；按维护者本轮授权替换唯一 0.0.22 APK、SHA-256 与源码快照。CI/模拟器与归档结果以本次 Run 和测试记录为准。")
+          entries = [i for i, line in enumerate(lines) if line.startswith("- **")]
+          if len(entries) > 20:
+              old_index = entries[-1]
+              old = lines[old_index]
+              history = Path("index/history/work-logs/WORK-LOG-2026.md")
+              history.parent.mkdir(parents=True, exist_ok=True)
+              with history.open("a", encoding="utf-8") as output:
+                  output.write("\n" + old + "\n")
+              del lines[old_index]
+          path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add insurance/Android-AI-Access-0.0.22-test.apk insurance/Android-AI-Access-0.0.22-test.sha256 insurance/README.md release/source-code/test-version/0.0.22 release/source-code/README.md release/manifest.json release/INDEX.md fixes/0.0.22_DEVELOPMENT_RECORD.md fixes/0.0.22_TEST_RECORD.md WORK-LOG.md index/history/work-logs/WORK-LOG-2026.md
+          git commit -m "Archive corrected Android AI Access 0.0.22 build"
+          git push origin "${{ github.ref_name }}"
+
       - uses: actions/upload-artifact@v4
         with:
           name: android-ai-access-0.0.22-build
@@ -127,5 +160,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# 0.0.22 already has an immutable canonical APK and source snapshot.
-# This workflow now validates and uploads a temporary candidate only; it never replaces that archive.
+# This workflow validates the corrective 0.0.22 build, then replaces the canonical APK/SHA/source snapshot under the maintainer's explicit request.
