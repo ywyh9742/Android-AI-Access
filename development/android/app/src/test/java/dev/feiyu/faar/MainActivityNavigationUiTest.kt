@@ -100,7 +100,8 @@ class ControlCenterNavigationUiTest {
         assertEquals(1, editTexts(root).size)
         assertFalse(containsText(root, "多 AI 协作实验"))
         assertEquals(2, switches(root).size)
-        val webSearch = switches(root).single { it.text?.toString() == "联网搜索" }
+        assertTrue("Hall web-search label is visible", containsText(root, "联网搜索"))
+        val webSearch = switches(root).single { it.contentDescription?.toString() == "联网搜索开关" }
         assertFalse("Hall web-search toggle defaults to off", webSearch.isChecked)
         assertTrue("Hall web-search toggle remains visible and clickable", webSearch.visibility == View.VISIBLE && webSearch.isClickable)
         assertFalse(containsText(root, "运行总开关"))
