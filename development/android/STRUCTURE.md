@@ -51,3 +51,10 @@
 3. 可独立运行、独立依赖管理的外部工具放在仓库级 `experiments/development-and-testing/`。
 4. 研究文档放在 `experiments/`；工程审计与修复记录放在 `fixes/`；重要二进制产物及完整性证据放在 `insurance/`。
 5. 不为目录整洁改变运行代码的包路径、Gradle source set 或运行行为。
+
+
+## Natural-language interaction additions
+
+- `app/src/main/java/dev/feiyu/faar/CoordinateConverter.kt`: normalized screen-region coordinate conversion.
+- `app/src/main/java/dev/feiyu/faar/SemanticActionPolicy.kt`: live UI label resolution, ambiguity rejection and scroll-path planning.
+- Matching JVM tests live beside the existing policy/schema tests under `app/src/test/java/dev/feiyu/faar/`.

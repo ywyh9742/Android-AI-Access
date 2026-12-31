@@ -25,6 +25,21 @@ class AiToolSchemasTest {
     }
 
     @Test
+    fun semanticUiToolsUseLabelsAndBoundedScrollVocabulary() {
+        val tap = AiToolSchemas.semanticTapSchema()
+        val tapTarget = tap.getJSONObject("properties").getJSONObject("target")
+        assertEquals(120, tapTarget.getInt("maxLength"))
+        assertTrue(tap.getJSONArray("required").getString(0) == "target")
+
+        val scroll = AiToolSchemas.semanticScrollSchema()
+        val properties = scroll.getJSONObject("properties")
+        assertEquals(4, properties.getJSONObject("direction").getJSONArray("enum").length())
+        assertEquals(3, properties.getJSONObject("amount").getJSONArray("enum").length())
+        assertFalse(scroll.getJSONArray("required").toString().contains("target"))
+        assertFalse(scroll.getBoolean("additionalProperties"))
+    }
+
+    @Test
     fun allToolArgumentSchemasRejectUnexpectedProperties() {
         val schemas = listOf(
             AiToolSchemas.emptyObjectSchema(),
@@ -33,6 +48,8 @@ class AiToolSchemasTest {
             AiToolSchemas.speechSchema(),
             AiToolSchemas.coordinateSchema("x", "y"),
             AiToolSchemas.swipeSchema(),
+            AiToolSchemas.semanticTapSchema(),
+            AiToolSchemas.semanticScrollSchema(),
             AiToolSchemas.objectSchema("packageName", "string", "Exact package", true),
             AiToolSchemas.enumObjectSchema("page", listOf("wifi"), "Settings page")
         )

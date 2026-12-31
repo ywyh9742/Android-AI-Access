@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-31 (0.0.22 follow-up candidate CI passed (GitHub Actions Run 52890814825); Android 15 UI smoke pending)
+Last reviewed: 2027-01-01 (0.0.22 natural-language UI action follow-up implemented in source; CI pending; canonical archive unchanged)
 Branch: integration/repository-cleanup-2026-12-26
 
 ## 0.0.22 status (corrected build; CI passed (GitHub Actions Run 52772616107))
@@ -21,17 +21,17 @@ Branch: integration/repository-cleanup-2026-12-26
 
 ## Implemented in the Android app
 
-**AI data-egress invariant:** the model context contains only the capability catalogue and permission/availability metadata. Device-state, BLE samples and screen-tree content are not included in the prompt context; the corresponding tool must obtain explicit per-invocation confirmation before releasing those data to the selected provider.
+**AI data-egress invariant:** the model context contains only the capability catalogue and permission/availability metadata. Device-state, BLE samples and screen-tree content are not automatically included; the corresponding tool requires an active persistent category grant or a one-time approval before releasing those data to the selected provider.
 
 | Area | Current verified scope | Boundary |
 |---|---|---|
 | First launch | Versioned legal agreement and explicit acceptance gate | Engineering/debug audience |
 | AI providers | Central provider registry for setup labels, protocol metadata and readiness status; stored profiles and Android Keystore-backed API key storage | Endpoint compatibility varies; provider model discovery is not proof of vision/tool support |
 | AI chat | OpenAI-compatible Chat Completions, Anthropic Messages and native Gemini generateContent; 180s overall request deadline; one-time file-content egress approval | Tool calling only when provider supports the matching protocol |
-| AI tool runtime | Fixed tools for device snapshot, BLE snapshot, screen-session/accessibility status, bounded UI-tree read, allowlisted app launch/Settings, gated tap/swipe; provider tool batches run sequentially and model-authored 1–6-step Android DAGs run through the dependency-aware planner | Device/BLE payloads require one-time outbound-data consent; no arbitrary code, shell or unrestricted Intent; model-authored DAG is limited to the fixed 1–6-step Android action schema |
+| AI tool runtime | Fixed tools for device/BLE snapshots, screen-session/accessibility status, bounded UI-tree read, semantic label-based tap/scroll, allowlisted app launch/Settings and exact-coordinate tap/swipe; local tools honor persistent category grants | Device/BLE payloads require their category grant or one-time approval; no arbitrary code, shell or unrestricted Intent; model-authored Android DAG remains limited to its fixed schema |
 | Device state | Battery, thermal, memory, app storage, network transport/validation and display rotation | No full sensor catalogue |
-| Accessibility | User-enabled service; bounded visible UI-tree snapshot; editable/password values redacted | Not a pixel screenshot; per-read confirmation required |
-| Gestures | Tap/swipe through AccessibilityService with FAAR gates | Local AI requires per-operation confirmation and user-supplied exact coordinates; paired external clients use a persistent session-wide consent switch, not per-gesture prompts |
+| Accessibility | User-enabled service; bounded visible UI-tree snapshot with display dimensions, rotation and foreground package; editable/password values redacted | UI-tree egress requires screen-data grant or one-time approval; not a pixel screenshot |
+| Gestures | `ui_tap` resolves a unique visible label/content description against a fresh Accessibility tree; `ui_scroll` derives a bounded swipe from the current scrollable region/display size; exact-coordinate `android_tap`/`android_swipe` remain available | Semantic targets are never guessed when ambiguous; all touch actions require FAAR gesture gates and Android Accessibility; stale bounds are not reused |
 | Screen video | User-authorized MediaProjection + H.264 loopback stream; decoded latest JPEG frame endpoint; API 34+ explicitly requests the default display | the optional local bridge can consume the video/frame endpoint; AI chat itself does not receive continuous video |
 | BLE explorer | User-driven scan, connect, GATT catalogue, READ characteristic and standard notification/indication observation; bounded to 100 discovered devices, 128 characteristics and 128 bytes per observation; 15s connect and 12s discovery/read/subscribe deadlines; one GATT operation in flight | Timeouts are audited locally and reset the connection; AI can open the native BLE explorer only after per-action confirmation; scan/connect/read/subscribe remain user-initiated in the Android-native UI; AI analyzes collected samples only after explicit data-sharing consent; no characteristic writes |
 | Voice | Android TextToSpeech through authenticated local bridge | Depends on installed Chinese TTS voice; no voice cloning or third-party TTS integration |

@@ -136,3 +136,12 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 ## 0.0.20 archive replacement validation
 
 A successful same-version corrective rebuild updates the existing canonical 0.0.20 APK, SHA-256 sidecar and exact Android source snapshot in place. The archive workflow verifies the prior canonical files and the unchanged 0.0.19 archive first; it replaces only the 0.0.20 snapshot subtree and then refreshes the version index, manifest and test/development records. CI success alone is not Redmi K80 / Android 16 physical-device acceptance.
+
+
+## Natural-language UI operation
+
+- The chat runtime exposes `ui_tap` and `ui_scroll` when Accessibility and FAAR gesture gates are available. The model describes a visible label or a content-movement direction; the device resolves the current Accessibility tree and derives the actual touch bounds.
+- Exact labels take priority over partial matches. Multiple distinct targets are rejected as ambiguous. Editable and password nodes are excluded from target matching. After each action, the model is instructed to observe the updated screen again rather than reuse old bounds.
+- `ui_scroll` accepts up/down/left/right and small/medium/large. It prefers the largest current scrollable region, accepts an optional target label, and uses a bounded center-content fallback only when no named target was requested and no scrollable node is exposed.
+- `CoordinateConverter.kt` adapts the normalized 0–999 to pixel conversion from [MobileAgent-Android](https://github.com/GiggleWang/MobileAgent-Android), Copyright (c) 2026 Yixiao Wang, MIT License. The source file retains the license notice; the conversion additionally validates bounds and clamps the final pixel inside the active region.
+- The wider Manager → Executor → Reflector pattern in MobileAgent-Android informed the observe/act/verify loop. AA keeps its existing NativeCapabilityBus, Android permission gates, provider adapters and audit path; the separate upstream agent framework is not imported.

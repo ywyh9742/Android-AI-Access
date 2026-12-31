@@ -66,6 +66,14 @@ object AiToolRuntime {
                 "Read a bounded snapshot of visible accessibility UI labels and controls when persistent AI screen-data permission is enabled. Editable and password fields are redacted; Android accessibility must be active.",
                 AiToolSchemas.emptyObjectSchema())
         }
+        if (canReadScreen(context) && canControlGestures(context)) {
+            AiToolSchemas.addOpenAiTool(tools, "ui_tap",
+                "Tap a visible UI control by its current text or content description. FAAR resolves the label against a fresh Accessibility tree and derives the tap point from live bounds; exact matches are preferred and ambiguous targets are never guessed. Requires screen-data and gesture authorization.",
+                AiToolSchemas.semanticTapSchema())
+            AiToolSchemas.addOpenAiTool(tools, "ui_scroll",
+                "Scroll the current or named visible scrollable region using its live bounds. direction describes page-content movement (down means reveal later content); amount is small, medium or large. If a named target is ambiguous or absent, no gesture is dispatched. Without a target, FAAR chooses the largest current scrollable region, or a bounded center-content fallback when none is exposed. Requires screen-data and gesture authorization.",
+                AiToolSchemas.semanticScrollSchema())
+        }
         if (canRecognizeScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_recognize_text",
                 "Run on-device Chinese OCR on the newest user-authorized screen frame when persistent AI screen-data permission is enabled. Only recognized text is returned to the current AI provider; no screenshot image is sent. Editable/password regions are excluded when accessibility bounds are available, but OCR may still contain private information.",
@@ -110,7 +118,7 @@ object AiToolRuntime {
         "bluetooth_open_native_explorer", "bluetooth_get_session_snapshot",
         "screen_recognize_text", "screen_get_ui_snapshot",
         "android_app_launch", "android_settings_open", "android_execute_dag",
-        "android_tap", "android_swipe"
+        "android_tap", "android_swipe", "ui_tap", "ui_scroll"
     )
 
     fun canReadScreen(context: Context): Boolean {
@@ -155,6 +163,7 @@ object AiToolRuntime {
             "native_capability_invoke" -> granted("allow_ai_native_read")
             "bluetooth_get_session_snapshot", "bluetooth_open_native_explorer" -> granted("allow_ai_bluetooth_data")
             "screen_recognize_text", "screen_get_ui_snapshot" -> granted("allow_ai_screen_data")
+            "ui_tap", "ui_scroll" -> granted("allow_ai_screen_data") && canControlGestures(context)
             "android_app_launch", "android_settings_open" -> canControlIntents(context)
             "android_tap", "android_swipe" -> canControlGestures(context)
             "android_execute_dag" -> {
@@ -441,6 +450,37 @@ object AiToolRuntime {
                             "启动指定应用",
                             "目标应用包名：$packageName",
                             confirm
+                        )
+                    }
+                }
+                "ui_tap" -> {
+                    val target = arguments.optString("target", "").trim()
+                    when {
+                        !canReadScreen(context) || !canControlGestures(context) ->
+                            resultJson("NOT_STARTED", "界面读取或手势授权当前不可用。", JSONObject(), "PERMISSION_REQUIRED")
+                        target.isBlank() || target.length > 120 ->
+                            resultJson("NOT_STARTED", "目标文字必须为 1-120 个字符。", JSONObject(), "INVALID_INVOCATION")
+                        else -> executeApprovedGesture(
+                            context, "tap_target", mapOf("target" to target),
+                            "按界面文字点击", "当前界面目标：$target", confirm
+                        )
+                    }
+                }
+                "ui_scroll" -> {
+                    val direction = arguments.optString("direction", "").trim().lowercase(java.util.Locale.ROOT)
+                    val amount = arguments.optString("amount", "").trim().lowercase(java.util.Locale.ROOT)
+                    val target = arguments.optString("target", "").trim()
+                    when {
+                        !canReadScreen(context) || !canControlGestures(context) ->
+                            resultJson("NOT_STARTED", "界面读取或手势授权当前不可用。", JSONObject(), "PERMISSION_REQUIRED")
+                        direction !in setOf("up", "down", "left", "right") ||
+                            amount !in setOf("small", "medium", "large") || target.length > 120 ->
+                            resultJson("NOT_STARTED", "滚动方向、幅度或目标无效。", JSONObject(), "INVALID_INVOCATION")
+                        else -> executeApprovedGesture(
+                            context, "scroll",
+                            mapOf("direction" to direction, "amount" to amount, "target" to target),
+                            "滚动当前界面", "内容方向：$direction；幅度：$amount" +
+                                if (target.isBlank()) "" else "；区域：$target", confirm
                         )
                     }
                 }

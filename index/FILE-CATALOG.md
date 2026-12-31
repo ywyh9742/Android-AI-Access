@@ -121,6 +121,8 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt` — 模型可调用的受控 Android 工具运行时；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt` — Provider-neutral 联网搜索、网页正文读取和公网 URL 安全策略；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolSchemas.kt` — AI 工具参数 Schema；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/CoordinateConverter.kt` — 归一化坐标到当前屏幕像素的安全换算；适配自 MobileAgent-Android MIT 代码。
+- `development/android/app/src/main/java/dev/feiyu/faar/SemanticActionPolicy.kt` — 无障碍控件目标消歧、滚动区域选择与相对手势路径规划。
 - `development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt` — Android 设备状态适配；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AndroidInteractionAdapter.kt` — Android 交互能力适配；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/ApkStaticAnalyzer.kt` — APK 静态分析能力；所属主应用源码模块。
@@ -193,6 +195,8 @@
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — JVM 单元测试：AiProviderPolicy；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiRequestFailureClassifierTest.kt` — JVM 单元测试：AiRequestFailureClassifier；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiToolSchemasTest.kt` — JVM 单元测试：AiToolSchemas；验证对应逻辑与策略。
+- `development/android/app/src/test/java/dev/feiyu/faar/CoordinateConverterTest.kt` — JVM 单元测试：归一化坐标转换与屏幕边界校验。
+- `development/android/app/src/test/java/dev/feiyu/faar/SemanticActionPolicyTest.kt` — JVM 单元测试：语义目标匹配、歧义拒绝与滚动路径规划。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderCatalogTest.kt` — JVM 单元测试：AiProviderCatalog；验证服务商 ID、名称目录一致性。
 - `development/android/app/src/test/java/dev/feiyu/faar/ApkStaticAnalyzerTest.kt` — JVM 单元测试：ApkStaticAnalyzer；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AuditLogTest.kt` — JVM 单元测试：AuditLog；验证对应逻辑与策略。

@@ -1162,8 +1162,9 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 AiToolRuntime.isToolPreAuthorized(this, call.name, call.arguments) || confirmToolInvocation(title, detail)
             }
         }
-        val external = McpConnectorStore.findTarget(this, call.name) ?: return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
-            confirmToolInvocation(title, detail)
+        val external = McpConnectorStore.findTarget(this, call.name)
+        if (external == null) return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
+            AiToolRuntime.isToolPreAuthorized(this, call.name, call.arguments) || confirmToolInvocation(title, detail)
         }
         val detail = McpConnectorStore.invocationDescription(this, external, call.arguments)
         if (!confirmToolInvocation("确认外部 MCP 工具调用", detail)) {
