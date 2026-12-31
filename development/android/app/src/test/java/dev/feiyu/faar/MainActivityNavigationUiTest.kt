@@ -99,7 +99,10 @@ class ControlCenterNavigationUiTest {
         assertTrue(containsText(root, "配置模型") || containsText(root, "管理模型"))
         assertEquals(1, editTexts(root).size)
         assertFalse(containsText(root, "多 AI 协作实验"))
-        assertEquals(1, switches(root).size)
+        assertEquals(2, switches(root).size)
+        val webSearch = switches(root).single { it.text?.toString() == "联网搜索" }
+        assertFalse("Hall web-search toggle defaults to off", webSearch.isChecked)
+        assertTrue("Hall web-search toggle remains touch-sized", webSearch.minimumHeight >= dp(48))
         assertFalse(containsText(root, "运行总开关"))
         assertFalse(containsText(root, "应用进程"))
         assertTrue(containsText(root, "本机命令桥"))
@@ -272,7 +275,9 @@ class ControlCenterNavigationUiTest {
         FaarAppearance.styles.forEach { style ->
             prefs.edit().putString("ui_style", style.id).putString("appearance", "dark").commit()
             val activity = launch("home")
-            val master = switches(activity.findViewById(android.R.id.content)).single()
+            val master = switches(activity.findViewById(android.R.id.content)).single {
+                it.contentDescription?.toString() == "FAAR 运行总开关"
+            }
             val track = master.trackTintList
                 ?: throw AssertionError("master switch track tint must exist for ${style.id}")
             val checked = track.getColorForState(intArrayOf(android.R.attr.state_checked), 0)

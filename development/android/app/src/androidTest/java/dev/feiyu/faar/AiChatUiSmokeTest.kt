@@ -93,13 +93,13 @@ class AiChatUiSmokeTest {
     }
 
     private fun assertVisibleInViewport(view: View, description: String) {
-        assertTrue("$"+"description must be attached and shown", view.isShown && view.alpha > 0f)
-        assertTrue("$"+"description must have laid-out dimensions", view.width > 0 && view.height > 0)
+        assertTrue("$description must be attached and shown", view.isShown && view.alpha > 0f)
+        assertTrue("$description must have laid-out dimensions", view.width > 0 && view.height > 0)
         val visible = Rect()
-        assertTrue("$"+"description must intersect the actual visible viewport", view.getGlobalVisibleRect(visible))
+        assertTrue("$description must intersect the actual visible viewport", view.getGlobalVisibleRect(visible))
         val minimumHeight = (40f * view.resources.displayMetrics.density).toInt()
-        assertTrue("$"+"description is clipped: visible height=${visible.height()}px", visible.height() >= minimumHeight)
-        assertTrue("$"+"description is clipped: visible width=${visible.width()}px", visible.width() >= (100f * view.resources.displayMetrics.density).toInt())
+        assertTrue("$description is clipped: visible height=${visible.height()}px", visible.height() >= minimumHeight)
+        assertTrue("$description is clipped: visible width=${visible.width()}px", visible.width() >= (100f * view.resources.displayMetrics.density).toInt())
     }
 
     private fun findSwitch(view: View, expectedText: String): Switch? {

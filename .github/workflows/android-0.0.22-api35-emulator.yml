@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   api35-emulator:
-    runs-on: macos-15-intel
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
@@ -34,13 +34,14 @@ jobs:
         run: |
           set -euo pipefail
           sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
-      - name: Verify emulator host
+      - name: Verify Linux emulator host and KVM
         run: |
+          set -euo pipefail
           echo "host_arch=$(uname -m)"
-          echo "macos_version=$(sw_vers -productVersion)"
-          echo "host_cpu_count=$(sysctl -n hw.ncpu 2>/dev/null || echo unavailable)"
-          echo "host_memory_bytes=$(sysctl -n hw.memsize 2>/dev/null || echo unavailable)"
-          echo "hypervisor_support=$(sysctl -n kern.hv_support 2>/dev/null || echo unavailable)"
+          uname -a
+          echo "host_cpu_count=$(nproc)"
+          grep -m 1 -E 'vmx|svm' /proc/cpuinfo || true
+          if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "/dev/kvm unavailable"; fi
           "$ANDROID_HOME/emulator/emulator" -version | head -n 1
       - uses: gradle/actions/setup-gradle@v4
       - name: Run UI and live web-search tests on Android 15 (API 35)
@@ -51,7 +52,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 600
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot-save -cores 4 -memory 4096 -gpu swiftshader_indirect -verbose -show-kernel
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 4096 -gpu swiftshader_indirect -verbose -show-kernel
           disable-animations: true
           script: |
             set -euo pipefail
