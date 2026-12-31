@@ -69,11 +69,18 @@ jobs:
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/api35-diagnostics"
-          adb logcat -d -v threadtime > "$RUNNER_TEMP/api35-diagnostics/logcat.txt" 2>&1 || true
-          adb shell getprop > "$RUNNER_TEMP/api35-diagnostics/device-properties.txt" 2>&1 || true
-          adb shell dumpsys activity activities > "$RUNNER_TEMP/api35-diagnostics/activities.txt" 2>&1 || true
-          adb shell uiautomator dump /sdcard/window.xml > "$RUNNER_TEMP/api35-diagnostics/uiautomator.txt" 2>&1 && adb pull /sdcard/window.xml "$RUNNER_TEMP/api35-diagnostics/window.xml" || true
-          find development/android/app/build -path '*androidTest*' -type f \( -name '*.xml' -o -name '*.html' -o -name '*.txt' \) -exec cp --parents {} "$RUNNER_TEMP/api35-diagnostics/" \; 2>/dev/null || true
+          adb devices -l > "$RUNNER_TEMP/api35-diagnostics/adb-devices.txt" 2>&1 || true
+          if timeout 10s adb -s emulator-5554 get-state > /dev/null 2>&1; then
+            timeout 15s adb -s emulator-5554 logcat -d -v threadtime > "$RUNNER_TEMP/api35-diagnostics/logcat.txt" 2>&1 || true
+            timeout 10s adb -s emulator-5554 shell getprop > "$RUNNER_TEMP/api35-diagnostics/device-properties.txt" 2>&1 || true
+            timeout 10s adb -s emulator-5554 shell dumpsys activity activities > "$RUNNER_TEMP/api35-diagnostics/activities.txt" 2>&1 || true
+            timeout 15s adb -s emulator-5554 shell uiautomator dump /sdcard/window.xml > "$RUNNER_TEMP/api35-diagnostics/uiautomator.txt" 2>&1 && adb -s emulator-5554 pull /sdcard/window.xml "$RUNNER_TEMP/api35-diagnostics/window.xml" || true
+          else
+            echo "Android 15 emulator was not available for diagnostics." > "$RUNNER_TEMP/api35-diagnostics/device-unavailable.txt"
+          fi
+          if [ -d development/android/app/build ]; then
+            timeout 20s find development/android/app/build -maxdepth 12 -path '*androidTest*' -type f \( -name '*.xml' -o -name '*.html' -o -name '*.txt' \) -exec cp --parents {} "$RUNNER_TEMP/api35-diagnostics/" \; 2>/dev/null || true
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
