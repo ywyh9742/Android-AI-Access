@@ -2150,12 +2150,12 @@ private fun runtimeStatusPanel() {
             "用于读取可访问界面结构和执行经授权的触控操作。")
         state("屏幕识别", overview.optString("screenCaptureSession"),
             overview.optString("screenCaptureDetail").ifBlank {
-                "需要 Android 单次授权；本机 OCR 在实时画面帧就绪后按次确认。"
+                "需要 Android 屏幕会话授权；AI 屏幕数据权限开启后，可直接使用就绪帧执行本机 OCR 并回传文字。"
             })
         state("AI 模型", overview.optString("aiProvider"), overview.optString("aiProviderDetail"))
         state("本机命令桥", overview.optString("commandBridge"), "仅在本机回环地址提供配对连接；不对局域网或公网开放。")
         state("蓝牙 BLE", overview.optString("bluetooth"), "扫描、连接和 GATT 采样均由用户主动发起。")
-        state("原生语音引擎", overview.optString("nativeVoice"), "由 Android TextToSpeech 提供；实际朗读仍受授权与确认流程约束。")
+        state("原生语音引擎", overview.optString("nativeVoice"), "由 Android TextToSpeech 提供；本机 AI 语音权限开启后可直接播报。")
         state("运行记录", "${overview.optInt("errorCount")} 个错误 · ${overview.optInt("warningCount")} 个警告",
             "来自应用运行日志与操作审计；可在设备诊断中心查看完整记录。")
         content.addView(panel, itemParams())
