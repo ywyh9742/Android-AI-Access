@@ -642,30 +642,41 @@ override fun onSaveInstanceState(outState: Bundle) {
         configureLobbyEffort(modelSelect.selectedItemPosition)
         // The Hall has its own quick-chat composer; expose the same persisted
         // web-search preference here instead of hiding it only in AiChatActivity.
+        val webSearchRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(56)
+            setPadding(dp(2), dp(3), dp(2), dp(3))
+        }
+        webSearchRow.addView(label("联网搜索", 14f, white, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
         val webSearchToggle = Switch(this).apply {
-            text = "联网搜索"
+            text = ""
             textSize = 14f
             setTextColor(white)
             gravity = Gravity.CENTER_VERTICAL
-            minHeight = dp(52)
-            setPadding(dp(2), dp(5), dp(2), dp(5))
+            visibility = View.VISIBLE
+            isEnabled = true
+            alpha = 1f
+            minimumWidth = dp(58)
+            minimumHeight = dp(48)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
             val switchStates = arrayOf(
                 intArrayOf(android.R.attr.state_checked),
                 intArrayOf()
             )
-            val accentTrack = Color.argb(168, Color.red(accent), Color.green(accent), Color.blue(accent))
-            val idleTrack = Color.argb(168, Color.red(muted), Color.green(muted), Color.blue(muted))
+            val accentTrack = Color.argb(220, Color.red(accent), Color.green(accent), Color.blue(accent))
+            val idleTrack = Color.argb(220, Color.red(muted), Color.green(muted), Color.blue(muted))
             thumbTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accent, white))
             trackTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accentTrack, idleTrack))
             isChecked = chatPrefs.getBoolean("web_search_enabled", false)
-            contentDescription = "联网搜索；开启后搜索词会发送给外部搜索服务。默认关闭。"
+            contentDescription = "联网搜索开关"
             setOnCheckedChangeListener { _, enabled ->
-                chatPrefs.edit().putBoolean("web_search_enabled", enabled).apply()
+                chatPrefs.edit().putBoolean("web_search_enabled", enabled).commit()
             }
         }
-        panel.addView(webSearchToggle, LinearLayout.LayoutParams(-1, dp(52)).apply {
-            topMargin = dp(5)
-        })
+        webSearchRow.addView(webSearchToggle, LinearLayout.LayoutParams(dp(64), dp(52)))
+        panel.addView(webSearchRow, itemParams().apply { topMargin = dp(5) })
         panel.addView(label("仅在需要最新信息或外部核验时使用；搜索词会发送给外部搜索服务。", 10f, muted))
         val draft = EditText(this).apply {
             hint = "输入消息…"; textSize = 14f; minLines = 2; maxLines = 4
