@@ -208,8 +208,19 @@ class AiChatActivity : Activity() {
         val chatPreferences = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
         webSearchToggle = Switch(this).apply {
             text = "联网搜索"
-            textSize = 13f
+            textSize = 14f
             setTextColor(primary)
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(48)
+            setPadding(dp(2), dp(5), dp(2), dp(5))
+            val switchStates = arrayOf(
+                intArrayOf(android.R.attr.state_checked),
+                intArrayOf()
+            )
+            val accentTrack = Color.argb(112, Color.red(accent), Color.green(accent), Color.blue(accent))
+            val idleTrack = Color.argb(112, Color.red(muted), Color.green(muted), Color.blue(muted))
+            thumbTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accent, primary))
+            trackTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accentTrack, idleTrack))
             isChecked = chatPreferences.getBoolean("web_search_enabled", false)
             contentDescription = "联网搜索；开启后搜索词会发送给外部搜索服务。默认关闭。"
             setOnCheckedChangeListener { _, enabled ->

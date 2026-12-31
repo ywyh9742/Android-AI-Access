@@ -22,6 +22,7 @@ import java.nio.charset.StandardCharsets
  */
 object AiWebSearch {
     private const val SEARCH_HOST = "html.duckduckgo.com"
+    private const val FALLBACK_SEARCH_HOST = "lite.duckduckgo.com"
     private const val MAX_QUERY_CHARS = 300
     private const val MAX_SEARCH_BYTES = 1024 * 1024
     private const val MAX_PAGE_BYTES = 512 * 1024
@@ -38,12 +39,32 @@ object AiWebSearch {
             "搜索词必须为 1–300 个字符。"
         }
         val deadline = SystemClock.elapsedRealtime() + REQUEST_BUDGET_MS
-        val searchUrl = URL("https://$SEARCH_HOST/html/?q=" + URLEncoder.encode(normalized, "UTF-8"))
-        val html = readUrl(searchUrl, MAX_SEARCH_BYTES, remaining(deadline, 10_000L), SEARCH_HOST)
-        val results = parseSearchResults(html).take(MAX_RESULTS)
+        val endpoints = listOf(
+            SEARCH_HOST to "html/",
+            FALLBACK_SEARCH_HOST to "lite/"
+        )
+        var results = emptyList<SearchResult>()
+        var provider = ""
+        var lastFailure: Exception? = null
+        for ((host, path) in endpoints) {
+            try {
+                val searchUrl = URL("https://$host/$path?q=" + URLEncoder.encode(normalized, "UTF-8"))
+                val html = readUrl(searchUrl, MAX_SEARCH_BYTES, remaining(deadline, 10_000L), host)
+                results = parseSearchResults(html).take(MAX_RESULTS)
+                if (results.isNotEmpty()) {
+                    provider = if (host == SEARCH_HOST) "DuckDuckGo HTML" else "DuckDuckGo Lite"
+                    break
+                }
+            } catch (error: Exception) {
+                lastFailure = error
+            }
+        }
         if (results.isEmpty()) {
-            return result("FAILED", "没有找到可用的网页搜索结果。", JSONObject()
-                .put("query", normalized).put("sources", JSONArray()), "SEARCH_NO_RESULTS")
+            val unavailable = lastFailure != null
+            return result("FAILED",
+                if (unavailable) "联网搜索服务暂时不可用，请稍后重试。" else "没有找到可用的网页搜索结果。",
+                JSONObject().put("query", normalized).put("sources", JSONArray()),
+                if (unavailable) "SEARCH_UNAVAILABLE" else "SEARCH_NO_RESULTS")
         }
 
         val sources = JSONArray()
@@ -66,22 +87,23 @@ object AiWebSearch {
         return result("COMPLETED", "已完成联网搜索，返回 " + sources.length() +
             " 条来源；网页正文可能因站点限制而不可用。", JSONObject()
             .put("query", normalized)
-            .put("searchProvider", "DuckDuckGo")
+            .put("searchProvider", provider)
             .put("sources", sources))
     }
 
     internal fun parseSearchResults(html: String): List<SearchResult> {
         val anchors = Regex("(?is)<a\\b([^>]*)>(.*?)</a>")
-        val snippets = Regex("(?is)<(?:a|div|span)\\b([^>]*)>(.*?)</(?:a|div|span)>")
+        val snippets = Regex("(?is)<(?:a|div|span|td)\\b([^>]*)>(.*?)</(?:a|div|span|td)>")
         val foundSnippets = snippets.findAll(html).mapNotNull { match ->
             val classes = attribute(match.groupValues[1], "class")
-            if (!classes.contains("result__snippet")) null
+            if (!classes.contains("result__snippet") && !classes.contains("result-snippet")) null
             else cleanHtml(match.groupValues[2]).take(600).takeIf { it.isNotBlank() }
         }.toList()
         val output = mutableListOf<SearchResult>()
         anchors.findAll(html).forEach { match ->
             val attributes = match.groupValues[1]
-            if (!attribute(attributes, "class").contains("result__a")) return@forEach
+            val resultClass = attribute(attributes, "class")
+            if (!resultClass.contains("result__a") && !resultClass.contains("result-link")) return@forEach
             val rawHref = decodeEntities(attribute(attributes, "href"))
             val target = unwrapRedirect(rawHref) ?: return@forEach
             if (!isAllowedHttpsUrl(target)) return@forEach

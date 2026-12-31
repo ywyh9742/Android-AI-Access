@@ -32,6 +32,14 @@ class AiToolRuntimeGateTest {
         assertTrue("Anthropic receives the same web search tool", (0 until anthropicEnabled.length()).any {
             anthropicEnabled.getJSONObject(it).optString("name") == "web_search"
         })
+        val geminiEnabled = GeminiApi.functionDeclarations(enabled)
+        val geminiDisabled = GeminiApi.functionDeclarations(disabled)
+        assertTrue("Gemini receives the same web search tool when enabled", (0 until geminiEnabled.length()).any {
+            geminiEnabled.getJSONObject(it).optString("name") == "web_search"
+        })
+        assertFalse("Gemini must not receive web search when disabled", (0 until geminiDisabled.length()).any {
+            geminiDisabled.getJSONObject(it).optString("name") == "web_search"
+        })
         assertFalse("native tools remain hidden while runtime is off", "device_get_snapshot" in names(enabled))
         val blocked = AiToolRuntime.execute(context, "web_search", JSONObject().put("query", "test")) { _, _ -> true }
         assertEquals("NOT_STARTED", blocked.getString("status"))

@@ -28,6 +28,23 @@ class AiWebSearchTest {
     }
 
     @Test
+    fun parsesDuckDuckGoLiteFallbackResultsAndUnwrapsDestinationUrls() {
+        val html = """
+            <table>
+              <tr><td><a class="result-link" href="https://duckduckgo.com/l/?uddg=https%3A%2F%2Fexample.org%2Fguide">Fallback Guide</a></td></tr>
+              <tr><td class="result-snippet">Lite engine <b>fallback</b> result.</td></tr>
+            </table>
+        """.trimIndent()
+
+        val results = AiWebSearch.parseSearchResults(html)
+
+        assertEquals(1, results.size)
+        assertEquals("Fallback Guide", results[0].title)
+        assertEquals("https://example.org/guide", results[0].url)
+        assertTrue(results[0].snippet.contains("fallback"))
+    }
+
+    @Test
     fun stripsScriptsNavigationAndMarkupFromFetchedPages() {
         val text = AiWebSearch.extractReadableText("""
             <html><body>
