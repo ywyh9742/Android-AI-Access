@@ -39,6 +39,17 @@ class AiAssistantPromptTest {
     }
 
     @Test
+    fun promptPrefersSemanticUiActionsAndFreshObservationOverGuessedCoordinates() {
+        val prompt = AiAssistantPrompt.build("{}", webSearchEnabled = false)
+        assertTrue(prompt.contains("screen_get_ui_snapshot"))
+        assertTrue(prompt.contains("ui_tap"))
+        assertTrue(prompt.contains("ui_scroll"))
+        assertTrue(prompt.contains("不要要求用户提供坐标"))
+        assertTrue(prompt.contains("多个同名目标会拒绝猜测"))
+        assertTrue(prompt.contains("重新读取界面验证变化"))
+    }
+
+    @Test
     fun searchStateAndRuntimeContextAreInjectedWithoutChangingOtherRules() {
         val disabled = AiAssistantPrompt.build("{\"runtime\":\"local\"}", webSearchEnabled = false)
         val enabled = AiAssistantPrompt.build("{\"runtime\":\"local\"}", webSearchEnabled = true)
