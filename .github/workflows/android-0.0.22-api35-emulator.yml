@@ -37,6 +37,8 @@ jobs:
         run: |
           echo "host_arch=$(uname -m)"
           echo "macos_version=$(sw_vers -productVersion)"
+          echo "host_cpu_count=$(sysctl -n hw.ncpu 2>/dev/null || echo unavailable)"
+          echo "host_memory_bytes=$(sysctl -n hw.memsize 2>/dev/null || echo unavailable)"
           echo "hypervisor_support=$(sysctl -n kern.hv_support 2>/dev/null || echo unavailable)"
           echo "emulator_version=$("$ANDROID_HOME/emulator/emulator" -version | head -n 1)"
       - uses: gradle/actions/setup-gradle@v4
@@ -47,8 +49,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          emulator-boot-timeout: 600
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -verbose -show-kernel
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -cores 4 -memory 4096 -gpu swiftshader_indirect -verbose -show-kernel
           disable-animations: true
           script: |
             set -euo pipefail
