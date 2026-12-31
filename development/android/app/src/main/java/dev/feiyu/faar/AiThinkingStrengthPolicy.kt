@@ -39,7 +39,11 @@ object AiThinkingStrengthPolicy {
         } }
 
     fun effortAt(choice: AiModelChoice, position: Int): String =
-        availableEfforts(choice).getOrElse(position) { "standard" }
+        availableEfforts(choice).getOrElse(position) { availableEfforts(choice).lastOrNull() ?: "standard" }
+
+    /** Deep reasoning is the default for models that explicitly advertise support. */
+    fun defaultEffort(choice: AiModelChoice): String =
+        availableEfforts(choice).lastOrNull() ?: "standard"
 
     fun effortPosition(choice: AiModelChoice, value: String): Int =
         availableEfforts(choice).indexOf(value).takeIf { it >= 0 } ?: 0
