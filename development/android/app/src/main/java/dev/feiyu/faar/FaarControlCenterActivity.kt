@@ -640,6 +640,33 @@ override fun onSaveInstanceState(outState: Bundle) {
             }
         }
         configureLobbyEffort(modelSelect.selectedItemPosition)
+        // The Hall has its own quick-chat composer; expose the same persisted
+        // web-search preference here instead of hiding it only in AiChatActivity.
+        val webSearchToggle = Switch(this).apply {
+            text = "联网搜索"
+            textSize = 14f
+            setTextColor(white)
+            gravity = Gravity.CENTER_VERTICAL
+            minHeight = dp(52)
+            setPadding(dp(2), dp(5), dp(2), dp(5))
+            val switchStates = arrayOf(
+                intArrayOf(android.R.attr.state_checked),
+                intArrayOf()
+            )
+            val accentTrack = Color.argb(168, Color.red(accent), Color.green(accent), Color.blue(accent))
+            val idleTrack = Color.argb(168, Color.red(muted), Color.green(muted), Color.blue(muted))
+            thumbTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accent, white))
+            trackTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accentTrack, idleTrack))
+            isChecked = chatPrefs.getBoolean("web_search_enabled", false)
+            contentDescription = "联网搜索；开启后搜索词会发送给外部搜索服务。默认关闭。"
+            setOnCheckedChangeListener { _, enabled ->
+                chatPrefs.edit().putBoolean("web_search_enabled", enabled).apply()
+            }
+        }
+        panel.addView(webSearchToggle, LinearLayout.LayoutParams(-1, dp(52)).apply {
+            topMargin = dp(5)
+        })
+        panel.addView(label("仅在需要最新信息或外部核验时使用；搜索词会发送给外部搜索服务。", 10f, muted))
         val draft = EditText(this).apply {
             hint = "输入消息…"; textSize = 14f; minLines = 2; maxLines = 4
             setTextColor(white); setHintTextColor(muted); setPadding(dp(11), dp(9), dp(11), dp(9))

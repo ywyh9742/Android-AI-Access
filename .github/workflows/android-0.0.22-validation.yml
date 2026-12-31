@@ -118,6 +118,7 @@ jobs:
             echo "android_file_count=$ANDROID_FILE_COUNT"
           } > "$OUT/BUILD-INFO.txt"
       - name: Replace the authorized 0.0.22 canonical archive
+        if: "!contains(github.event.head_commit.message, '[no-archive]')"
         env:
           ARTIFACT_DIR: ${{ runner.temp }}/android-ai-access-0.0.22
           SOURCE_COMMIT: ${{ github.sha }}
