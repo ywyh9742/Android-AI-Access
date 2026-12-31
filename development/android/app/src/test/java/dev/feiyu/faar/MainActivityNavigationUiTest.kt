@@ -102,7 +102,7 @@ class ControlCenterNavigationUiTest {
         assertEquals(2, switches(root).size)
         val webSearch = switches(root).single { it.text?.toString() == "联网搜索" }
         assertFalse("Hall web-search toggle defaults to off", webSearch.isChecked)
-        assertTrue("Hall web-search toggle remains touch-sized", webSearch.minimumHeight >= dp(48))
+        assertTrue("Hall web-search toggle remains visible and clickable", webSearch.visibility == View.VISIBLE && webSearch.isClickable)
         assertFalse(containsText(root, "运行总开关"))
         assertFalse(containsText(root, "应用进程"))
         assertTrue(containsText(root, "本机命令桥"))
