@@ -188,8 +188,8 @@ class ControlCenterNavigationUiTest {
     fun aiAuthorizationAndFullscreenSwitchesRemainVisibleAndAccessible() {
         val permissions = launch("ai_permissions")
         val permissionSwitches = switches(permissions.findViewById(android.R.id.content))
-        assertEquals(4, permissionSwitches.size)
-        assertEquals(4, permissionSwitches.map { it.contentDescription.toString() }.toSet().size)
+        assertEquals(9, permissionSwitches.size)
+        assertEquals(9, permissionSwitches.map { it.contentDescription.toString() }.toSet().size)
         assertTrue(permissionSwitches.all {
             it.visibility == View.VISIBLE && it.isEnabled && it.isClickable && it.isFocusable &&
                 it.contentDescription.toString().endsWith("开关") &&

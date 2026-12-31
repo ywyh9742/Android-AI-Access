@@ -1683,7 +1683,7 @@ override fun onSaveInstanceState(outState: Bundle) {
             labelFor = titleLabel.id
             text = if (allowed) "已允许" else "未允许"
             textSize = 14f
-            minimumHeight = dp(48)
+            minimumHeight = dp(52)
             setPadding(dp(4), dp(6), dp(4), dp(6))
             setTextColor(white)
             minimumWidth = dp(88)

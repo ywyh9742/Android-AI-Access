@@ -1027,7 +1027,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 val content = GeminiApi.candidateContent(response)
                 val calls = GeminiApi.functionCalls(content)
                 if (calls.isEmpty()) return GeminiApi.text(content)
-                if (toolRounds >= 8) return "已达到本轮工具调用安全上限（8 轮）。请缩小任务范围后继续。"
+                if (toolRounds >= AiAssistantPrompt.MAX_TOOL_ROUNDS) return "已达到本轮工具调用安全上限（8 轮）。请缩小任务范围后继续。"
                 geminiContents.put(content)
                 val pendingCalls = calls.mapIndexed { index, call ->
                     AiPendingToolCall(
@@ -1057,7 +1057,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                         }
                     }.ifBlank { "模型没有返回文本" }
                 }
-                if (toolRounds >= 3) return "已达到本轮工具调用次数上限。请缩小任务范围后继续。"
+                if (toolRounds >= AiAssistantPrompt.MAX_TOOL_ROUNDS) return "已达到本轮工具调用轮数上限（8 轮）。请缩小任务范围后继续。"
                 anthropicMessages.put(JSONObject().put("role", "assistant").put("content", blocks))
                 val pendingCalls = toolUses.mapIndexed { index, call ->
                     AiPendingToolCall(
@@ -1087,7 +1087,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 if (calls == null || calls.length() == 0) {
                     return message.optString("content", "模型没有返回文本").ifBlank { "模型没有返回文本" }
                 }
-                if (toolRounds >= 3) return "已达到本轮工具调用次数上限。请缩小任务范围后继续。"
+                if (toolRounds >= AiAssistantPrompt.MAX_TOOL_ROUNDS) return "已达到本轮工具调用轮数上限（8 轮）。请缩小任务范围后继续。"
                 chatMessages.put(JSONObject(message.toString()))
                 val pendingCalls = (0 until calls.length()).mapNotNull { index ->
                     val call = calls.optJSONObject(index) ?: return@mapNotNull null
@@ -1240,7 +1240,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 for (position in index until end) {
                     val current = calls[position]
                     val actionKey = controlActionKey(current)
-                    if (total >= 12) {
+                    if (total >= AiAssistantPrompt.MAX_CONTROL_STEPS_PER_REQUEST) {
                         total++
                         results[position] = JSONObject()
                             .put("status", "LIMIT_REACHED")
@@ -1282,7 +1282,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 }
                 index = end
             } else {
-                if (total >= 6) {
+                if (total >= AiAssistantPrompt.MAX_TOOL_CALLS_PER_REQUEST) {
                     results[index] = JSONObject()
                         .put("status", "LIMIT_REACHED")
                         .put("summary", "本轮最多允许 6 次工具调用。")

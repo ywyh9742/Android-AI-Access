@@ -110,6 +110,7 @@
 ### development/android/app/src/main/java/dev/feiyu/faar
 
 - `development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt` — AI 聊天界面、对话流程及模型工具调用入口；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiAssistantPrompt.kt` — 默认自然对话、任务执行与本机授权边界的统一提示词模板；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiProviderCatalog.kt` — AI 服务商、显示名称、协议元数据与配置就绪状态的统一目录；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiImagePayloadBuilder.kt` — 图片输入载荷构造；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiProviderHttpClient.kt` — AI Provider HTTP 请求传输；所属主应用源码模块。
@@ -187,6 +188,7 @@
 - development/android/app/src/test/java/dev/feiyu/faar/AiWebSearchTest.kt — 联网搜索结果解析、网页正文清理与 HTTPS URL 策略单元测试。
 
 - `development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — JVM 单元测试：AiImagePayloadBuilder；验证对应逻辑与策略。
+- `development/android/app/src/test/java/dev/feiyu/faar/AiAssistantPromptTest.kt` — 默认对话模板、权限边界、联网搜索状态与工具预算回归测试。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — JVM 单元测试：AiProviderHttpClient；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — JVM 单元测试：AiProviderPolicy；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiRequestFailureClassifierTest.kt` — JVM 单元测试：AiRequestFailureClassifier；验证对应逻辑与策略。
