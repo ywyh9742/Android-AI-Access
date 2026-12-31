@@ -28,6 +28,7 @@ class AiChatUiSmokeTest {
                 assertTrue("Model access entry should be visible", containsText(content, "模型接入"))
                 assertTrue("Composer should contain an EditText", containsView(content, EditText::class.java))
                 assertTrue("Composer should contain a send Button", containsView(content, Button::class.java))
+                assertTrue("Web search toggle should be visible in chat model panel", containsText(content, "联网搜索"))
                 assertTrue("Empty-model guidance should be visible", containsText(content, "还没有可用模型"))
             }
         }
