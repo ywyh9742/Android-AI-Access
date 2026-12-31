@@ -168,11 +168,11 @@ class AiToolRuntimePolicyTest {
             assertFalse(packet.has("deviceState"))
             assertFalse(packet.has("bluetooth"))
             assertEquals(
-                "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL",
+                "NOT_INCLUDED_REQUIRES_AI_CATEGORY_PERMISSION",
                 packet.getJSONObject("dataPolicy").getString("deviceState")
             )
             assertEquals(
-                "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL",
+                "NOT_INCLUDED_REQUIRES_AI_CATEGORY_PERMISSION",
                 packet.getJSONObject("dataPolicy").getString("bluetoothSamples")
             )
             assertFalse(packet.toString().contains("private-test-uuid"))
