@@ -251,3 +251,4 @@
 - **2026-12-29｜修正 0.0.17 模拟器诊断脚本调用** — TCG 已使 Pixel 2/API29、Pixel 6/API34、Pixel 8/API36 模拟器全部启动；三套任务均在安装 APK 前因 emulator-runner 逐行执行 script、误将 APK_PATH 行末反斜杠作为命令而 exit 127。已改为独立 export 与 bash 调用，并同步测试记录、开发记录、manifest、版本索引及保险目录说明；待重跑应用诊断。
 
 - **2026-12-31｜全仓审查并修复 0.0.22 联网搜索与验证/归档流程** — 增加 DuckDuckGo HTML/Lite 双入口回退、搜索解析和跨 OpenAI/Anthropic/Gemini 工具暴露测试；新增 API 35 真联网搜索 instrumentation；修正本地验证脚本指向已迁移的 Android 工程/分析桥路径；按维护者本轮授权替换唯一 0.0.22 APK、SHA-256 与源码快照。CI/模拟器与归档结果以本次 Run 和测试记录为准。
+- **2026-12-29｜修正 0.0.17 模拟器 APK 路径传递** — emulator-runner 将 script 多行按单独 shell 命令执行，先前 export 变量无法跨行继承；已改为 action step 级 APK_PATH 环境变量，诊断脚本只保留单行 bash 调用。

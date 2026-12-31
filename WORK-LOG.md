@@ -1,4 +1,5 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-31｜修复大厅快捷聊天联网搜索开关缺失并启动 Android 15 实测** — 定位到开关此前只存在于独立 AiChatActivity，大厅快捷聊天面板未创建该控件；已在大厅补入共享偏好 `web_search_enabled` 的 Switch，默认关闭，并补充两入口可见性/点击/状态同步 instrumentation。Run 52948437983：桥接 9 项、JVM 204 项、Lint、Instrumentation 编译与 Debug APK 构建通过；归档步骤按 `[no-archive]` 跳过，0.0.22 唯一归档不变。候选 APK SHA-256 `2ed5e05de2a8af23f2eede9870e9165a8c313f632fdadcd4c8f764f229aad57c`。Android 15 API 35 Run 52948716830 已通过宿主/KVM 检查，UI 与 live web-search instrumentation 仍在执行；未声称模拟器或实机验收通过。
 - **2026-12-30｜完成 Android-AI-Access 0.0.22 CI 与归档** — Run 52922958875；桥接 9 项、JVM 204 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
 - **2026-12-31｜修正 0.0.22 Android 15 模拟器 CI 启动环境** — Run 52890814865 在 Ubuntu 26.04.1 runner 启动模拟器失败，ADB 未发现 emulator-5554，600 秒后超时，Instrumentation 未执行；确认不是应用崩溃证据。工作流改用 Ubuntu 24.04、冷启动并启用 Emulator/QEMU verbose 日志；提交 `30a6e381fe1854294856e1734e7a49ca4fd370a6`，等待 API 35 smoke 复测。未修改应用源码、APK 或 0.0.22 归档。
 
@@ -36,4 +37,3 @@
 
 - **2026-12-29｜创建 Android-AI-Access 0.0.18 修复版本** — 根据 0.0.17 Redmi K80 实测反馈，修复屏幕会话入口在总开关关闭时被隐藏的问题；诊断窗口补充整体运行与设备状态、日志长按复制保护及刷新控制；调整大厅运行状态、总开关颜色、反馈取消返回和原生可配置项展示。版本配置更新为 0.0.18 / versionCode 13；新增 UI/诊断回归测试与模拟器检查。同步 0.0.17 实机失败反馈和 0.0.18 开发/测试记录。尚未执行构建、Lint、自动化、模拟器或实机验证，未生成 APK/SHA/源码快照。
 
-- **2026-12-29｜修正 0.0.17 模拟器 APK 路径传递** — emulator-runner 将 script 多行按单独 shell 命令执行，先前 export 变量无法跨行继承；已改为 action step 级 APK_PATH 环境变量，诊断脚本只保留单行 bash 调用。
