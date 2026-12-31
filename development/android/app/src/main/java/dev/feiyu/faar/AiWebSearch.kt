@@ -102,7 +102,8 @@ object AiWebSearch {
         val output = mutableListOf<SearchResult>()
         anchors.findAll(html).forEach { match ->
             val attributes = match.groupValues[1]
-            if (!attribute(attributes, "class").contains("result__a")) return@forEach
+            val resultClass = attribute(attributes, "class")
+            if (!resultClass.contains("result__a") && !resultClass.contains("result-link")) return@forEach
             val rawHref = decodeEntities(attribute(attributes, "href"))
             val target = unwrapRedirect(rawHref) ?: return@forEach
             if (!isAllowedHttpsUrl(target)) return@forEach
