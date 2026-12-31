@@ -53,15 +53,15 @@ jobs:
           emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -cores 4 -memory 4096 -gpu swiftshader_indirect -verbose -show-kernel
           disable-animations: true
           script: |
-            cd development/android && chmod +x ./gradlew && adb shell settings put global window_animation_scale 0 && adb shell settings put global transition_animation_scale 0 && adb shell settings put global animator_duration_scale 0 && timeout 8m ./gradlew --no-daemon --stacktrace --info -Pandroid.testInstrumentationRunnerArguments.class=dev.feiyu.faar.AiChatUiSmokeTest :app:connectedDebugAndroidTest
+            cd development/android && chmod +x ./gradlew && adb shell settings put global window_animation_scale 0 && adb shell settings put global transition_animation_scale 0 && adb shell settings put global animator_duration_scale 0 && ./gradlew --no-daemon --stacktrace --info -Pandroid.testInstrumentationRunnerArguments.class=dev.feiyu.faar.AiChatUiSmokeTest :app:connectedDebugAndroidTest
       - name: Collect emulator diagnostics
         if: always()
         run: |
           mkdir -p "$RUNNER_TEMP/api35-diagnostics"
-          timeout 20s adb logcat -d -v threadtime > "$RUNNER_TEMP/api35-diagnostics/logcat.txt" 2>&1 || true
-          timeout 10s adb shell getprop > "$RUNNER_TEMP/api35-diagnostics/device-properties.txt" 2>&1 || true
-          timeout 10s adb shell dumpsys activity activities > "$RUNNER_TEMP/api35-diagnostics/activities.txt" 2>&1 || true
-          timeout 15s adb shell uiautomator dump /sdcard/window.xml > "$RUNNER_TEMP/api35-diagnostics/uiautomator.txt" 2>&1 && timeout 10s adb pull /sdcard/window.xml "$RUNNER_TEMP/api35-diagnostics/window.xml" || true
+          adb logcat -d -v threadtime > "$RUNNER_TEMP/api35-diagnostics/logcat.txt" 2>&1 || true
+          adb shell getprop > "$RUNNER_TEMP/api35-diagnostics/device-properties.txt" 2>&1 || true
+          adb shell dumpsys activity activities > "$RUNNER_TEMP/api35-diagnostics/activities.txt" 2>&1 || true
+          adb shell uiautomator dump /sdcard/window.xml > "$RUNNER_TEMP/api35-diagnostics/uiautomator.txt" 2>&1 && adb pull /sdcard/window.xml "$RUNNER_TEMP/api35-diagnostics/window.xml" || true
           find development/android/app/build -path '*androidTest*' -type f \( -name '*.xml' -o -name '*.html' -o -name '*.txt' \) -exec cp --parents {} "$RUNNER_TEMP/api35-diagnostics/" \; 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: always()
