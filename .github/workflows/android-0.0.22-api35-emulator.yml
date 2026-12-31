@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-ai-access-0.0.22-api35-emulator
+  group: android-ai-access-0.0.22-api35-emulator-v2
   cancel-in-progress: true
 
 jobs:
