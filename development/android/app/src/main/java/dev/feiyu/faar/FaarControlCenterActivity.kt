@@ -535,6 +535,11 @@ override fun onSaveInstanceState(outState: Bundle) {
                             .putBoolean("allow_paired_voice", false)
                             .putBoolean("allow_paired_ble_export", false)
                             .putBoolean("allow_ai_intents", false)
+                            .putBoolean("allow_ai_device_data", false)
+                            .putBoolean("allow_ai_native_read", false)
+                            .putBoolean("allow_ai_screen_data", false)
+                            .putBoolean("allow_ai_bluetooth_data", false)
+                            .putBoolean("allow_ai_voice_output", false)
                             .putBoolean("high_privilege_mode", false).apply()
                         VoiceOutputEngine.stop()
                     }
@@ -1184,7 +1189,7 @@ override fun onSaveInstanceState(outState: Bundle) {
         addPanelDataRow(
             content, "Android 原生语音引擎",
             if (VoiceOutputEngine.isReady()) "引擎就绪" else "待初始化",
-            VoiceOutputEngine.error() ?: "通过 Android TextToSpeech 提供本机语音；播放仍受 AI 权限和确认流程约束。",
+            VoiceOutputEngine.error() ?: "通过 Android TextToSpeech 提供本机语音；已授权的 AI 语音可直接播放。",
             VoiceOutputEngine.isReady(), { page = "ai_permissions"; render() }
         )
     }
@@ -1199,12 +1204,12 @@ override fun onSaveInstanceState(outState: Bundle) {
             else -> "未授权"
         }
         fun gateDetail(title: String) =
-            "$title；需要运行总开关、高权限模式和对应单项授权同时满足。具体操作仍受各自确认流程约束。"
+            "$title；需要运行总开关、高权限模式和对应单项授权同时满足。已授权能力直接执行，不再逐次弹窗；Android 系统权限仍由系统控制。"
         addPanelDataRow(content, "AI 高权限模式", if (highPrivilege) "已解锁" else "已锁定",
             "解锁本身不会自动授予任何操作；各项 AI 权限仍需单独授权。",
             highPrivilege, { page = "ai_permissions"; render() })
         addPanelDataRow(content, "本机 AI 启动应用与打开系统设置", gateValue("allow_ai_intents"),
-            gateDetail("仅允许调用受支持的应用与系统设置入口；每次执行仍需确认。"),
+            gateDetail("仅允许调用受支持的应用与系统设置入口；授权后不再逐次确认。"),
             masterEnabled && highPrivilege && prefs.getBoolean("allow_ai_intents", false),
             { page = "ai_permissions"; render() })
         addPanelDataRow(content, "配对 Agent 点击与滑动", gateValue("allow_paired_automation"),
@@ -1556,6 +1561,11 @@ override fun onSaveInstanceState(outState: Bundle) {
                                     prefs.edit()
                                         .putBoolean("high_privilege_mode", true)
                                         .putBoolean("allow_ai_intents", false)
+                                        .putBoolean("allow_ai_device_data", false)
+                                        .putBoolean("allow_ai_native_read", false)
+                                        .putBoolean("allow_ai_screen_data", false)
+                                        .putBoolean("allow_ai_bluetooth_data", false)
+                                        .putBoolean("allow_ai_voice_output", false)
                                         .putBoolean("allow_paired_automation", false)
                                         .putBoolean("allow_paired_voice", false)
                                         .putBoolean("allow_paired_ble_export", false)
@@ -1604,6 +1614,11 @@ override fun onSaveInstanceState(outState: Bundle) {
                             .putBoolean("allow_paired_voice", false)
                             .putBoolean("allow_paired_ble_export", false)
                             .putBoolean("allow_ai_intents", false)
+                            .putBoolean("allow_ai_device_data", false)
+                            .putBoolean("allow_ai_native_read", false)
+                            .putBoolean("allow_ai_screen_data", false)
+                            .putBoolean("allow_ai_bluetooth_data", false)
+                            .putBoolean("allow_ai_voice_output", false)
                             .apply()
                         VoiceOutputEngine.stop()
                     }
