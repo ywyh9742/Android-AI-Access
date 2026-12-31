@@ -1,0 +1,61 @@
+name: Android AI Access 0.0.22 Android 15 emulator smoke
+
+on:
+  push:
+    branches:
+      - integration/repository-cleanup-2026-12-26
+    paths:
+      - development/android/**
+      - .github/workflows/android-0.0.22-api35-emulator.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ai-access-0.0.22-api35-emulator
+  cancel-in-progress: true
+
+jobs:
+  api35-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android 35 emulator image
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run instrumentation on Android 15 (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            cd development/android
+            chmod +x ./gradlew
+            ./gradlew --no-daemon --stacktrace :app:connectedDebugAndroidTest
+      - name: Collect emulator diagnostics
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/api35-diagnostics"
+          adb logcat -d -v threadtime > "$RUNNER_TEMP/api35-diagnostics/logcat.txt" || true
+          adb shell getprop > "$RUNNER_TEMP/api35-diagnostics/device-properties.txt" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-ai-access-0.0.22-api35-emulator-diagnostics
+          path: ${{ runner.temp }}/api35-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14
