@@ -86,6 +86,14 @@ class AiThinkingStrengthPolicyTest {
         assertTrue(config.getInt("maxOutputTokens") >= 34816)
     }
 
+    @Test fun claudeFourFiveDeepUsesMaximumLegacyThinkingBudget() {
+        val body = JSONObject().put("max_tokens", 2048)
+        AiThinkingStrengthPolicy.apply(body, AiModelChoice("anthropic", "claude-opus-4-5"), "deep")
+        assertEquals("enabled", body.getJSONObject("thinking").getString("type"))
+        assertEquals(32768, body.getJSONObject("thinking").getInt("budget_tokens"))
+        assertTrue(body.getInt("max_tokens") >= 33792)
+    }
+
     @Test fun claudeFourSevenUsesAdaptiveThinking() {
         val body = JSONObject().put("max_tokens", 2048)
         AiThinkingStrengthPolicy.apply(body, AiModelChoice("anthropic", "claude-opus-4-7"), "deep")

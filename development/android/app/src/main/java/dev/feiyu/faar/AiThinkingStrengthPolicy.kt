@@ -54,7 +54,7 @@ object AiThinkingStrengthPolicy {
         val budget = when (strength) {
             "standard" -> 1024
             "enhanced" -> 4096
-            "deep" -> 8192
+            "deep" -> 32768
             else -> return
         }
         when (choice.providerId) {
