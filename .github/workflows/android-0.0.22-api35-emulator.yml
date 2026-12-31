@@ -32,7 +32,7 @@ jobs:
           packages: platform-tools
       - name: Install Android 35 emulator image
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;default;x86_64"
       - name: Verify native emulator host
         run: |
           echo "host_arch=$(uname -m)"
@@ -46,11 +46,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_6
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -wipe-data -cores 4 -memory 4096 -gpu swiftshader_indirect -verbose -show-kernel
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 4096 -gpu swiftshader_indirect
           disable-animations: true
           script: |
             cd development/android && chmod +x ./gradlew && adb shell settings put global window_animation_scale 0 && adb shell settings put global transition_animation_scale 0 && adb shell settings put global animator_duration_scale 0 && ./gradlew --no-daemon --stacktrace --info -Pandroid.testInstrumentationRunnerArguments.class=dev.feiyu.faar.AiChatUiSmokeTest :app:connectedDebugAndroidTest
