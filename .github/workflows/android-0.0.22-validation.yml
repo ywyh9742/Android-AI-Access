@@ -8,6 +8,9 @@ on:
       - development/android/**
       - .github/workflows/android-0.0.22-validation.yml
       - .github/scripts/archive-0.0.22.py
+      - fixes/0.0.22_DEVELOPMENT_RECORD.md
+      - fixes/0.0.22_TEST_RECORD.md
+      - WORK-LOG.md
   workflow_dispatch:
 
 permissions:
