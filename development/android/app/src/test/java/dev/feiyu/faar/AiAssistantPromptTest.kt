@@ -7,16 +7,16 @@ import org.junit.Test
 
 class AiAssistantPromptTest {
     @Test
-    fun defaultPromptUsesNaturalConversationInsteadOfRigidReportFormatting() {
+    fun promptUsesConversationExamplesAndHistoryAsStyleGuide() {
         val prompt = AiAssistantPrompt.build("{}", webSearchEnabled = false)
 
-        assertTrue(prompt.contains("而不是客服、工单系统、搜索结果播报器或报告生成器"))
-        assertTrue(prompt.contains("日常闲聊通常用一小段自然口语回应"))
-        assertTrue(prompt.contains("不主动加标题、编号、总结"))
-        assertTrue(prompt.contains("不要每轮都追问"))
-        assertTrue(prompt.contains("不假装拥有真实的人类经历"))
-        assertTrue(prompt.contains("不自然："))
-        assertTrue(prompt.contains("自然："))
+        assertTrue(prompt.contains("把最新消息看作一段对话中的下一句"))
+        assertTrue(prompt.contains("把最近的对话记录同时当作上下文和表达风格参考"))
+        assertTrue(prompt.contains("【对话示例】"))
+        assertTrue(prompt.contains("用户：今天有点烦。"))
+        assertTrue(prompt.contains("助手：好，那先放一放。想讲的时候再讲。"))
+        assertTrue(prompt.contains("形式由内容决定"))
+        assertFalse(prompt.contains("常态是一到三句"))
         assertFalse(prompt.contains("最终答复先给结论"))
     }
 
