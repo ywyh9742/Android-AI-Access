@@ -11,7 +11,8 @@ class AiAssistantPromptTest {
         val prompt = AiAssistantPrompt.build("{}", webSearchEnabled = false)
 
         assertTrue(prompt.contains("把最新消息看作一段对话中的下一句"))
-        assertTrue(prompt.contains("把最近的对话记录同时当作上下文和表达风格参考"))
+        assertTrue(prompt.contains("参考用户自己的用词、语气和聊天节奏"))
+        assertTrue(prompt.contains("当前交流原则和示例优先于旧助手回复的表达风格"))
         assertTrue(prompt.contains("【对话示例】"))
         assertTrue(prompt.contains("用户：今天有点烦。"))
         assertTrue(prompt.contains("助手：好，那先放一放。想讲的时候再讲。"))
