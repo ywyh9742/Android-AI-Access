@@ -127,36 +127,5 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  archive:
-    name: Archive test version 0.0.22
-    needs: [build]
-    if: success()
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.ref_name }}
-          fetch-depth: 0
-      - uses: actions/download-artifact@v4
-        with:
-          name: android-ai-access-0.0.22-build
-          path: ${{ runner.temp }}/android-ai-access-0.0.22
-      - name: Archive APK, checksum, source snapshot and version records
-        env:
-          SOURCE_COMMIT: ${{ github.sha }}
-          SOURCE_BRANCH: ${{ github.ref_name }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          ARTIFACT_DIR: ${{ runner.temp }}/android-ai-access-0.0.22
-        run: |
-          set -euo pipefail
-          python3 .github/scripts/archive-0.0.22.py
-          git status --short
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Archive Android AI Access 0.0.22 test build"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+# 0.0.22 already has an immutable canonical APK and source snapshot.
+# This workflow now validates and uploads a temporary candidate only; it never replaces that archive.

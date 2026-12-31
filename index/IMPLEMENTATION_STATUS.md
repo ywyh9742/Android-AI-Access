@@ -11,12 +11,12 @@ Branch: integration/repository-cleanup-2026-12-26
 - Provider-specific endpoint, encrypted API key, model discovery, add/remove model and provider cleanup reuse the existing implementation.
 - Provider-neutral web_search remains integrated with OpenAI-compatible Chat Completions, Anthropic Messages and Gemini generateContent; the chat search switch defaults off.
 - Added a Robolectric UI regression test for the unified AI connection panel.
-- Corrected APK version metadata, replacement archive, SHA-256 and exact source snapshot are pending the new 0.0.22 GitHub Actions run. Emulator and Redmi K80 / Android 16 validation have not been run.
+- Canonical APK/SHA-256 and the 124-file source snapshot are already archived from Run 52772616107 (APK SHA-256 `a8f039df68569461bb813fea39746034ccd373cb3ab8908f485364582c2cb763`, source commit `68ddb93cecd5ffdfd89b64753145dc8014096b26`). Follow-up UI visibility/tint work remains in the active development workspace and is not part of that immutable archive; its candidate build is not a replacement archive.
 
 ## Previous 0.0.22 validation
 
 - The previous archived APK was versionName 0.0.22 / versionCode 18 and passed Run 52757839764 (bridge 9, JVM 202, Lint and Debug APK build).
-- Its APK and source snapshot are being replaced by the corrected build after explicit maintainer authorization; historical run evidence remains in the version record.
+- The canonical APK and source snapshot remain immutable. Later test-only or UI-verification commits must not silently replace them; a candidate build is validation evidence, not a new canonical archive.
 
 ## Implemented in the Android app
 

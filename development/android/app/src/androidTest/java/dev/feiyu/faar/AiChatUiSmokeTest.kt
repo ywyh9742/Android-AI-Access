@@ -20,18 +20,39 @@ class AiChatUiSmokeTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         context.getSharedPreferences("faar_ai_provider_config", Context.MODE_PRIVATE)
             .edit().clear().commit()
+        val chatPreferences = context.getSharedPreferences("faar_ai_chat_preferences", Context.MODE_PRIVATE)
+        chatPreferences.edit().clear().commit()
 
         ActivityScenario.launch(AiChatActivity::class.java).use { scenario ->
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             scenario.onActivity { activity ->
                 val content = activity.findViewById<ViewGroup>(android.R.id.content)
                 assertTrue("Chat title should be visible", containsText(content, "FAAR 智能助手"))
                 assertTrue("Model access entry should be visible", containsText(content, "模型接入"))
                 assertTrue("Composer should contain an EditText", containsView(content, EditText::class.java))
                 assertTrue("Composer should contain a send Button", containsView(content, Button::class.java))
-                assertTrue("Web search toggle should be visible in chat model panel", containsText(content, "联网搜索"))
+                assertTrue("Web search toggle label should be visible", containsText(content, "联网搜索"))
+                val toggle = findSwitch(content)
+                assertTrue("Web search must be an actual Android Switch", toggle != null)
+                assertTrue("Web search switch must be visible", toggle!!.isShown)
+                assertTrue("Web search switch must have laid-out dimensions", toggle.width > 0 && toggle.height > 0)
+                assertFalse("Web search must default to off", toggle.isChecked)
+                toggle.performClick()
+                assertTrue("Web search switch must respond to user input", toggle.isChecked)
+                assertTrue("Web search preference must persist", chatPreferences.getBoolean("web_search_enabled", false))
                 assertTrue("Empty-model guidance should be visible", containsText(content, "还没有可用模型"))
             }
         }
+    }
+
+    private fun findSwitch(view: View): Switch? {
+        if (view is Switch) return view
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) {
+                findSwitch(view.getChildAt(index))?.let { return it }
+            }
+        }
+        return null
     }
 
     private fun containsText(view: View, expected: String): Boolean {
