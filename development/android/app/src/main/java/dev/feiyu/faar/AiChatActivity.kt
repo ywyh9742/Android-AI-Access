@@ -369,7 +369,7 @@ class AiChatActivity : Activity() {
         val interruptedPrompt = history.optJSONObject(history.length() - 1)
             ?.takeIf { it.optString("role") == "user" }?.optString("content")
         if (ids.isEmpty()) addMessage("FAAR", "还没有可用模型。点击右上角「模型接入」，配置服务商、模型 ID 和 API Key。")
-        else if (history.length() == 0) addMessage("FAAR", "已就绪。当前模型：${currentModelLabel()}。我可以读取设备快照与已采集的 BLE 数据；启动应用或打开系统设置需在控制中心开启授权，并在每次操作前确认。")
+        else if (history.length() == 0) addMessage("FAAR", "我在。想聊点什么，或者直接把要处理的事发给我。")
         else addMessage("FAAR", "已恢复本机加密保存的最近对话。")
         setContentView(root)
         FaarAppearance.animatePageEntrance(root)
@@ -460,7 +460,7 @@ private fun confirmNewConversation() {
                 stagedFileAtElapsedMs = 0L
                 fileEgressApproved = false
                 updateComposerGlyph()
-                addMessage("FAAR", if (ids.isEmpty()) "请先从「模型接入」配置一个模型。" else "新对话已创建。当前模型：${currentModelLabel()}。")
+                addMessage("FAAR", if (ids.isEmpty()) "先接入一个模型，我们就能开始聊了。" else "好，换个话题吧。")
                 saveActiveHistory()
             }.create().also { FaarAppearance.showReadableDialog(it) }
     }

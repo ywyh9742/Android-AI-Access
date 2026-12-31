@@ -10,9 +10,13 @@ class AiAssistantPromptTest {
     fun defaultPromptUsesNaturalConversationInsteadOfRigidReportFormatting() {
         val prompt = AiAssistantPrompt.build("{}", webSearchEnabled = false)
 
-        assertTrue(prompt.contains("闲聊时先回应用户真正表达的意思和情绪"))
-        assertTrue(prompt.contains("不要每次都套用"))
-        assertTrue(prompt.contains("避免固定开场白"))
+        assertTrue(prompt.contains("而不是客服、工单系统、搜索结果播报器或报告生成器"))
+        assertTrue(prompt.contains("日常闲聊通常用一小段自然口语回应"))
+        assertTrue(prompt.contains("不主动加标题、编号、总结"))
+        assertTrue(prompt.contains("不要每轮都追问"))
+        assertTrue(prompt.contains("不假装拥有真实的人类经历"))
+        assertTrue(prompt.contains("不自然："))
+        assertTrue(prompt.contains("自然："))
         assertFalse(prompt.contains("最终答复先给结论"))
     }
 
