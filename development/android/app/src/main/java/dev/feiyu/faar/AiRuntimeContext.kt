@@ -7,7 +7,7 @@ import org.json.JSONObject
 /**
  * Builds a minimal capability catalogue for the selected AI.
  * Device state, BLE observations and screen content are never embedded here:
- * those data leave the device only through explicit, per-invocation tool consent.
+ * those data leave the device only through a user-granted category permission and an authorized tool call.
  */
 object AiRuntimeContext {
     fun build(context: Context): String {
@@ -17,7 +17,7 @@ object AiRuntimeContext {
             .put("purpose", "Android device capability context for user-directed AI assistance")
             .put("contextSchemaVersion", 1)
             .put("dataPolicy", JSONObject()
-                .put("deviceState", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
+                .put("deviceState", "NOT_INCLUDED_REQUIRES_AI_CATEGORY_PERMISSION")
                 .put("bluetoothSamples", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
                 .put("screenContent", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
                 .put("filesNotificationsClipboard", "NOT_INCLUDED"))
