@@ -1135,18 +1135,21 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         effortSelect.alpha = if (supported) 1f else 0.62f
         if (supported && choice != null) {
             val prefs = getSharedPreferences("faar_ai_chat_preferences", MODE_PRIVATE)
-            val saved = preferredEffortOverride ?: prefs.getString(
-                "effort_${choice.providerId}_${choice.modelId}", AiThinkingStrengthPolicy.defaultEffort(choice)
-            )
+            val effortKey = "effort_${choice.providerId}_${choice.modelId}"
+            val saved = preferredEffortOverride ?: if (prefs.getBoolean("effort_explicit_$effortKey", false)) {
+                prefs.getString(effortKey, AiThinkingStrengthPolicy.defaultEffort(choice))
+            } else {
+                AiThinkingStrengthPolicy.defaultEffort(choice)
+            }
             preferredEffortOverride = null
             effortSelect.setSelection(AiThinkingStrengthPolicy.effortPosition(choice, saved ?: "standard"))
             effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                 override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                 override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
                     prefs.edit().putString(
-                        "effort_${choice.providerId}_${choice.modelId}",
+                        effortKey,
                         AiThinkingStrengthPolicy.effortAt(choice, position)
-                    ).apply()
+                    ).putBoolean("effort_explicit_$effortKey", true).apply()
                 }
             }
         } else {
