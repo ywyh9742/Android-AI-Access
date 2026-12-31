@@ -1277,7 +1277,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                 if (total >= AiAssistantPrompt.MAX_TOOL_CALLS_PER_REQUEST) {
                     results[index] = JSONObject()
                         .put("status", "LIMIT_REACHED")
-                        .put("summary", "本轮最多允许 6 次工具调用。")
+                        .put("summary", "本轮最多允许 12 次工具调用。")
                         .put("errorCode", "TOOL_CALL_LIMIT")
                     total++
                 } else {
