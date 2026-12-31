@@ -1342,8 +1342,10 @@
         },
         "android_15_ui_smoke": {
           "run_id": 52890814865,
-          "status": "in_progress",
-          "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52890814865"
+          "status": "failure",
+          "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52890814865",
+          "failure_stage": "emulator_boot",
+          "failure_summary": "Ubuntu 26.04.1 runner: ADB never registered emulator-5554; emulator boot timed out after 600 seconds; instrumentation did not start."
         }
       }
     }
