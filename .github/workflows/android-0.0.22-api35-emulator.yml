@@ -30,30 +30,39 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
-      - name: Install Android 35 emulator image
+      - name: Install Android 15 emulator image
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;default;x86_64"
-      - name: Verify native emulator host
+          set -euo pipefail
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+      - name: Verify emulator host
         run: |
           echo "host_arch=$(uname -m)"
           echo "macos_version=$(sw_vers -productVersion)"
           echo "host_cpu_count=$(sysctl -n hw.ncpu 2>/dev/null || echo unavailable)"
           echo "host_memory_bytes=$(sysctl -n hw.memsize 2>/dev/null || echo unavailable)"
           echo "hypervisor_support=$(sysctl -n kern.hv_support 2>/dev/null || echo unavailable)"
-          echo "emulator_version=$("$ANDROID_HOME/emulator/emulator" -version | head -n 1)"
+          "$ANDROID_HOME/emulator/emulator" -version | head -n 1
       - uses: gradle/actions/setup-gradle@v4
-      - name: Run instrumentation on Android 15 (API 35)
+      - name: Run UI and live web-search tests on Android 15 (API 35)
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: default
+          target: google_apis
           arch: x86_64
           profile: pixel_6
           emulator-boot-timeout: 600
-          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 4096 -gpu swiftshader_indirect
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot-save -cores 4 -memory 4096 -gpu swiftshader_indirect -verbose -show-kernel
           disable-animations: true
           script: |
-            cd development/android && chmod +x ./gradlew && adb shell settings put global window_animation_scale 0 && adb shell settings put global transition_animation_scale 0 && adb shell settings put global animator_duration_scale 0 && ./gradlew --no-daemon --stacktrace --info -Pandroid.testInstrumentationRunnerArguments.class=dev.feiyu.faar.AiChatUiSmokeTest,dev.feiyu.faar.AiWebSearchLiveSmokeTest :app:connectedDebugAndroidTest
+            set -euo pipefail
+            cd development/android
+            chmod +x ./gradlew
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            timeout 8m ./gradlew --no-daemon --stacktrace --info \
+              -Pandroid.testInstrumentationRunnerArguments.class=dev.feiyu.faar.AiChatUiSmokeTest,dev.feiyu.faar.AiWebSearchLiveSmokeTest \
+              :app:connectedDebugAndroidTest
       - name: Collect emulator diagnostics
         if: always()
         run: |
