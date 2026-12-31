@@ -1308,6 +1308,43 @@
           "status": "pending",
           "device": "Redmi K80 / Android 16"
         }
+      },
+      "latest_candidate_validation": {
+        "platform": "GitHub Actions",
+        "run_id": 52890814825,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52890814825",
+        "source_commit": "a806eebc56acf9809d965f8f4ce4d68108d867c7",
+        "android_tree_sha": "4dd5c6262f5dd6da125b421d6ce4551298422c87",
+        "android_file_count": 124,
+        "bridge_tests": {
+          "passed": 9,
+          "failed": 0
+        },
+        "android_unit_tests": {
+          "passed": 203,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "lint": {
+          "errors": 0,
+          "status": "passed"
+        },
+        "instrumentation_apk": "compiled",
+        "debug_apk_candidate": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.0.22",
+          "version_code": 18,
+          "size_bytes": 67839740,
+          "sha256": "00bca4d4229db727c963517421a180c82b40df1b3e9360bbbed2d5496bd25f48",
+          "artifact_id": 18298443813,
+          "archive_role": "temporary-validation-candidate-not-canonical"
+        },
+        "android_15_ui_smoke": {
+          "run_id": 52890814865,
+          "status": "in_progress",
+          "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/52890814865"
+        }
       }
     }
   ],

@@ -1,6 +1,6 @@
 # FAAR implementation status
 
-Last reviewed: 2026-12-30 (0.0.22 corrected build; CI passed (GitHub Actions Run 52772616107))
+Last reviewed: 2026-12-31 (0.0.22 follow-up candidate CI passed (GitHub Actions Run 52890814825); Android 15 UI smoke pending)
 Branch: integration/repository-cleanup-2026-12-26
 
 ## 0.0.22 status (corrected build; CI passed (GitHub Actions Run 52772616107))
@@ -16,7 +16,7 @@ Branch: integration/repository-cleanup-2026-12-26
 ## Previous 0.0.22 validation
 
 - The previous archived APK was versionName 0.0.22 / versionCode 18 and passed Run 52757839764 (bridge 9, JVM 202, Lint and Debug APK build).
-- The canonical APK and source snapshot remain immutable. Later test-only or UI-verification commits must not silently replace them; a candidate build is validation evidence, not a new canonical archive.
+- The canonical APK and source snapshot remain immutable. Follow-up UI visibility/tint candidate from commit a806eebc56acf9809d965f8f4ce4d68108d867c7 passed Run 52890814825 (bridge 9, JVM 203, Lint, instrumentation APK compile and Debug APK). Candidate SHA-256 00bca4d4229db727c963517421a180c82b40df1b3e9360bbbed2d5496bd25f48; Android 15 UI smoke Run 52890814865 is still in progress. This candidate is not a replacement archive.
 
 ## Implemented in the Android app
 
