@@ -1165,7 +1165,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         if (call.name == "web_search") {
             updateProgress("正在联网搜索…")
             return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
-                confirmToolInvocation(title, detail)
+                AiToolRuntime.isToolPreAuthorized(this, call.name, call.arguments) || confirmToolInvocation(title, detail)
             }
         }
         val external = McpConnectorStore.findTarget(this, call.name) ?: return AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
@@ -1224,8 +1224,8 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                         total += stepCount
                         controlCallsSeen.addAll(stepKeys)
                         results[index] = AiToolRuntime.execute(this, call.name, call.arguments) { title, detail ->
-                            updateProgress("AI 提交了依赖计划，正在等待整体审核…")
-                            confirmToolInvocation(title, detail)
+                            updateProgress("AI 提交了依赖计划，正在检查已授权权限…")
+                            AiToolRuntime.isToolPreAuthorized(this, call.name, call.arguments) || confirmToolInvocation(title, detail)
                         }
                     }
                 }
@@ -1260,8 +1260,12 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
                     val planResults = AiToolRuntime.executeControlPlan(
                         this,
                         allowed,
-                        confirmPlan = { title, detail -> confirmToolInvocation(title, detail) },
-                        confirmStep = { title, detail -> confirmToolInvocation(title, detail) }
+                        confirmPlan = { title, detail ->
+                            allowed.all { AiToolRuntime.isToolPreAuthorized(this, it.name, it.arguments) } || confirmToolInvocation(title, detail)
+                        },
+                        confirmStep = { title, detail ->
+                            allowed.all { AiToolRuntime.isToolPreAuthorized(this, it.name, it.arguments) } || confirmToolInvocation(title, detail)
+                        }
                     )
                     allowed.forEach { planned ->
                         val resultIndex = calls.indexOfFirst { it.id == planned.id }
