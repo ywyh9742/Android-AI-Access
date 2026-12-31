@@ -135,6 +135,7 @@ class AiToolRuntimeGateTest {
             assertFalse(AiToolRuntime.isToolPreAuthorized(context, "screen_recognize_text"))
             assertFalse(AiToolRuntime.isToolPreAuthorized(context, "screen_get_ui_snapshot"))
             assertTrue(AiToolRuntime.isToolPreAuthorized(context, "bluetooth_get_session_snapshot"))
+            assertTrue(AiToolRuntime.isToolPreAuthorized(context, "bluetooth_open_native_explorer"))
             assertTrue(AiToolRuntime.isToolPreAuthorized(context, "android_app_launch"))
             assertFalse(AiToolRuntime.isToolPreAuthorized(context, "mcp_external_send"))
             prefs.edit().putBoolean("runtime_master_enabled", false).commit()
