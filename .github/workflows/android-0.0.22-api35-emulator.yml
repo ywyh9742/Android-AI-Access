@@ -42,7 +42,8 @@ jobs:
           echo "host_cpu_count=$(nproc)"
           grep -m 1 -E 'vmx|svm' /proc/cpuinfo || true
           if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "/dev/kvm unavailable"; fi
-          "$ANDROID_HOME/emulator/emulator" -version | head -n 1
+          "$ANDROID_HOME/emulator/emulator" -version > "$RUNNER_TEMP/emulator-version.txt" 2>&1 || true
+          sed -n '1p' "$RUNNER_TEMP/emulator-version.txt"
       - uses: gradle/actions/setup-gradle@v4
       - name: Run UI and live web-search tests on Android 15 (API 35)
         uses: reactivecircus/android-emulator-runner@v2
