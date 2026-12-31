@@ -1,12 +1,7 @@
 name: Android AI Access 0.0.22 Android 15 emulator smoke
 
+# Android 15 emulator runs are manual only; the maintainer requested direct device testing.
 on:
-  push:
-    branches:
-      - integration/repository-cleanup-2026-12-26
-    paths:
-      - development/android/**
-      - .github/workflows/android-0.0.22-api35-emulator.yml
   workflow_dispatch:
 
 permissions:
