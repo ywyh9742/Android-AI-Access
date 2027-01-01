@@ -11,9 +11,7 @@
 - 内部测试版与内部正式验证版分开管理。
 - `0.1.0`：首个内部正式验证版；与 0.0.21 属于同一功能版本，仅版本标识不同。两套 APK/SHA/源码快照分别保留，不互相覆盖。
 - `0.2.0`：内部正式验证版，对应测试版 0.0.22；同一功能版本，仅版本标识不同。APK 已归档，67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`。
-- 外部发行包使用 `vX.Y.Z`；公开 APK 的 Android `versionName` 使用数字版本号（例如 `1.0.0`）。
-- `v1.0.0` 是 `0.0.22`、`0.2.0` 同一功能版本的公开阶段归档别名，不新增功能、不覆盖旧包。
-- `v1.0.0` APK 已归档于本目录：`Android-AI-Access-1.0.0-public.apk` 及对应 `.sha256`。它是 0.2.0 APK 逐字节复制件，内部身份仍为 `versionName=0.2.0` / `versionCode=19`；未重新构建、未公开分发，不得称为已正式发行。
+- 外部发行包使用 `vX.Y.Z`；公开 APK 的 Android `versionName` 使用数字版本号（例如 `1.0.0`）。公开发行 APK 仅在真实构建、正式签名和验证完成后归档；当前没有公开发行 APK。
 
 ## 当前已归档 APK
 
@@ -21,7 +19,6 @@
 - 新测试序列：`0.0.11`、`0.0.12`、`0.0.13`、`0.0.14`、`0.0.15`、`0.0.16`、`0.0.17`、`0.0.18`、`0.0.19`、`0.0.20`、`0.0.21`、`0.0.22` 均已归档唯一 APK 与 SHA-256 sidecar。0.0.21/0.1.0 与 0.0.22/0.2.0 分别是同一功能版本的测试/正式验证阶段编号。
 - `0.1.0`：内部正式验证版已归档，对应测试版 0.0.21。
 - `0.2.0`：[内部正式验证 APK](Android-AI-Access-0.2.0-internal.apk)；67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`。
-- `v1.0.0`：[公开阶段归档副本](Android-AI-Access-1.0.0-public.apk) 与 [SHA-256](Android-AI-Access-1.0.0-public.sha256)；逐字节复制自 0.2.0，未重新构建、未公开分发。
 
 
 ## 校验
@@ -51,4 +48,3 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 - `0.0.22`：[唯一测试 APK](Android-AI-Access-0.0.22-test.apk)；67,954,428 bytes；SHA-256 `d91a5a3e0855a63b4ef98b1955b75d475b462c93f11d300d1fcfbc07ad19c7b3`。
 
 
-- `v1.0.0` 公开阶段归档副本：[APK](Android-AI-Access-1.0.0-public.apk)；[SHA-256](Android-AI-Access-1.0.0-public.sha256)。它是 0.2.0 APK 的逐字节复制件（67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`），APK 内仍为 0.2.0/versionCode 19；未重新构建、未公开分发。源码复用 `release/source-code/formal-validation/0.2.0/`。
