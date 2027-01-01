@@ -269,7 +269,7 @@ status_text = status_file.read_text(encoding="utf-8")
 import re
 status_text = re.sub(
     r"\n## 0\.0\.23 status\n[\s\S]*$",
-    f"\n## 0.0.22 应用检修状态\\n\\n设置页新增紧凑应用检修入口；15 项本地只读功能检查，覆盖 AI/思考参数/联网/工具/原生能力/无障碍/屏幕/BLE/TTS/本机桥/MCP/文件与协作/权限/稳定性。Run {run_id}：桥接 {bridge}、JVM {passed}、Lint 与 Debug APK 通过；Instrumentation 仅编译，模拟器未运行，Redmi K80 / Android 16 待测。APK SHA-256：{digest}。\\n",
+    f"\n## 0.0.22 应用检修状态\n\n设置页新增紧凑应用检修入口；15 项本地只读功能检查，覆盖 AI/思考参数/联网/工具/原生能力/无障碍/屏幕/BLE/TTS/本机桥/MCP/文件与协作/权限/稳定性。Run {run_id}：桥接 {bridge}、JVM {passed}、Lint 与 Debug APK 通过；Instrumentation 仅编译，模拟器未运行，Redmi K80 / Android 16 待测。APK SHA-256：{digest}。\n",
     status_text
 )
 status_file.write_text(status_text, encoding="utf-8")
@@ -298,10 +298,10 @@ catalog = ROOT / "index/FILE-CATALOG.md"
 catalog_text = catalog.read_text(encoding="utf-8")
 if "AppInspection.kt" not in catalog_text:
     catalog_text = catalog_text.rstrip() + (
-        "\\n\\n### 0.0.22 应用检修面板\\n\\n"
-        "- `development/android/app/src/main/java/dev/feiyu/faar/AppInspection.kt` — 15 项应用功能只读检修。\\n"
-        "- `development/android/app/src/test/java/dev/feiyu/faar/AppInspectionTest.kt` — 检修项与状态映射回归测试。\\n"
-        "- `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 设置内检修入口、检查结果与报告导出。\\n"
+        "\n\n### 0.0.22 应用检修面板\n\n"
+        "- `development/android/app/src/main/java/dev/feiyu/faar/AppInspection.kt` — 15 项应用功能只读检修。\n"
+        "- `development/android/app/src/test/java/dev/feiyu/faar/AppInspectionTest.kt` — 检修项与状态映射回归测试。\n"
+        "- `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 设置内检修入口、检查结果与报告导出。\n"
     )
     catalog.write_text(catalog_text, encoding="utf-8")
 
