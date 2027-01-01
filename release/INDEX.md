@@ -44,9 +44,9 @@
 | **0.0.19** | [唯一 APK](../insurance/Android-AI-Access-0.0.19-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.19-test.sha256)（67790588 bytes；0b303b9bf253…） | [精确源码快照](source-code/test-version/0.0.19/README.md) | Run 52528902665：桥接 9 项、JVM 177 项、Lint 与 APK 构建通过；模拟器诊断失败（uiautomator dump 超时）；Redmi K80 实机待测。详见 [测试记录](../fixes/0.0.19_TEST_RECORD.md)。 |
 | **0.0.20** | [唯一 APK](../insurance/Android-AI-Access-0.0.20-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.20-test.sha256)（67,806,972 bytes；72275fcc0060…） | [精确源码快照](source-code/test-version/0.0.20/README.md) | Run 52680098560：桥接 9 项、JVM 182 项、Lint 与 APK 构建通过；API 29/34/36 模拟器矩阵失败；Redmi K80 / Android 16 用户实测反馈界面仍有一些优化问题（具体项待补充）。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |
 | **0.0.21** | [原始测试 APK](../insurance/Android-AI-Access-0.0.21-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.21-test.sha256)（67,823,356 bytes） | [原始源码快照](source-code/test-version/0.0.21/README.md) | 与 0.1.0 为同一功能版本；本行保留原始测试阶段编号、构建和反馈证据。详见 [0.0.21 测试记录](../fixes/0.0.21_TEST_RECORD.md)。 |
+| **0.1.0** | [内部正式验证 APK](../insurance/Android-AI-Access-0.1.0-internal.apk) · [SHA-256](../insurance/Android-AI-Access-0.1.0-internal.sha256)（67,823,352 bytes；SHA-256 `bbe7512623e90c04…`） | [正式验证源码快照](source-code/formal-validation/0.1.0/README.md) | 与 0.0.21 是同一功能版本，仅版本标识由 `0.0.21`/16 转为 `0.1.0`/17；不是独立功能迭代。正式验证结果见 [0.1.0 测试记录](../fixes/0.1.0_TEST_RECORD.md)，原始测试证据见 [0.0.21 测试记录](../fixes/0.0.21_TEST_RECORD.md)。 |
 | **0.0.22** | [唯一 APK](../insurance/Android-AI-Access-0.0.22-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.22-test.sha256)（67,954,428 bytes） | [精确源码快照](source-code/test-version/0.0.22/README.md) | Run 53075628620：桥接 9 项、JVM 236 项、Lint 与 Debug APK 构建通过；Instrumentation/模拟器/实机状态见 [测试记录](../fixes/0.0.22_TEST_RECORD.md)。 |
 | **0.2.0** | [内部正式验证 APK](../insurance/Android-AI-Access-0.2.0-internal.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.0-internal.sha256)（67,954,424 bytes；SHA-256 9c70e59489b8c4f3…） | [正式验证源码快照](source-code/formal-validation/0.2.0/README.md) | 与 0.0.22 同一功能版本，仅版本标识由 0.0.22/18 转为 0.2.0/19；仅构建并校验 APK，其他测试未执行，设备待测。详见 [0.2.0 验证记录](../fixes/0.2.0_TEST_RECORD.md)。 |
-| **0.1.0** | [内部正式验证 APK](../insurance/Android-AI-Access-0.1.0-internal.apk) · [SHA-256](../insurance/Android-AI-Access-0.1.0-internal.sha256)（67,823,352 bytes；SHA-256 `bbe7512623e90c04…`） | [正式验证源码快照](source-code/formal-validation/0.1.0/README.md) | 与 0.0.21 是同一功能版本，仅版本标识由 `0.0.21`/16 转为 `0.1.0`/17；不是独立功能迭代。正式验证结果见 [0.1.0 测试记录](../fixes/0.1.0_TEST_RECORD.md)，原始测试证据见 [0.0.21 测试记录](../fixes/0.0.21_TEST_RECORD.md)。 |
 
 
 ### 0.0.19 构建与归档状态（2026-12-30）
@@ -71,7 +71,7 @@
 
 - 每个软件版本只保留一个 APK；APK、SHA-256 sidecar、完整源码快照和测试记录均须在本仓库中可查。
 - 同版本重复构建不新增 APK 或源码副本；Build/Job/Artifact 只作为来源字段。
-- APK 备份不等于公开发行；目前没有已确认的外部发行版。
+- APK 备份不等于公开发行；`v1.0.0` 目前只是已登记的发行目标，尚无已确认的实际公开发行版。
 - 版本来源和机器可读状态以 [manifest.json](manifest.json) 为准；源码目录以 [源码快照导航](source-code/README.md) 为准；具体反馈以对应 `fixes/*_TEST_RECORD.md` 为准。
 
 ### 0.0.14 归档与最新验证状态（更新于 2026-12-28）
