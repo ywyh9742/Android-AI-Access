@@ -10,7 +10,7 @@
 | 内部正式验证 | `0.2.0` | 与 0.0.22 同一功能基线，仅版本元数据不同 | APK、SHA-256、138 文件源码快照及验证记录已归档；CI 仅完成构建与版本身份检查，其他测试未执行 |
 | 公开阶段归档 | `v1.0.0` | 与前两者同一功能基线，不增加新功能 | 已复制归档 0.2.0 原 APK（67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`）；APK 内仍为 0.2.0/versionCode 19；源码复用 138 文件快照；未重新构建、未公开分发 |
 
-本次公开发行准备不得混入下一阶段功能开发。三份版本记录独立保留，不覆盖旧 APK 或历史测试结论。公开 APK 的 `versionName` 采用 `1.0.0`，外部 Release/Tag 展示名采用 `v1.0.0`；`versionCode` 必须从 Gradle/历史版本配置核实后再确定。
+本次公开发行准备不得混入下一阶段功能开发。三份版本记录独立保留，不覆盖旧 APK 或历史测试结论。只有真正重新构建的公开发行 APK 才将 `versionName` 设为 `1.0.0`；本次 v1.0.0 归档副本仍保留原 APK 的 `versionName=0.2.0`、`versionCode=19`。本次未创建 Release/Tag，也未公开分发。
 
 ## 实测记录口径
 
@@ -47,6 +47,7 @@
 | **0.1.0** | [内部正式验证 APK](../insurance/Android-AI-Access-0.1.0-internal.apk) · [SHA-256](../insurance/Android-AI-Access-0.1.0-internal.sha256)（67,823,352 bytes；SHA-256 `bbe7512623e90c04…`） | [正式验证源码快照](source-code/formal-validation/0.1.0/README.md) | 与 0.0.21 是同一功能版本，仅版本标识由 `0.0.21`/16 转为 `0.1.0`/17；不是独立功能迭代。正式验证结果见 [0.1.0 测试记录](../fixes/0.1.0_TEST_RECORD.md)，原始测试证据见 [0.0.21 测试记录](../fixes/0.0.21_TEST_RECORD.md)。 |
 | **0.0.22** | [唯一 APK](../insurance/Android-AI-Access-0.0.22-test.apk) · [SHA-256](../insurance/Android-AI-Access-0.0.22-test.sha256)（67,954,428 bytes） | [精确源码快照](source-code/test-version/0.0.22/README.md) | Run 53075628620：桥接 9 项、JVM 236 项、Lint 与 Debug APK 构建通过；Instrumentation/模拟器/实机状态见 [测试记录](../fixes/0.0.22_TEST_RECORD.md)。 |
 | **0.2.0** | [内部正式验证 APK](../insurance/Android-AI-Access-0.2.0-internal.apk) · [SHA-256](../insurance/Android-AI-Access-0.2.0-internal.sha256)（67,954,424 bytes；SHA-256 9c70e59489b8c4f3…） | [正式验证源码快照](source-code/formal-validation/0.2.0/README.md) | 与 0.0.22 同一功能版本，仅版本标识由 0.0.22/18 转为 0.2.0/19；仅构建并校验 APK，其他测试未执行，设备待测。详见 [0.2.0 验证记录](../fixes/0.2.0_TEST_RECORD.md)。 |
+| **v1.0.0** | [公开阶段归档副本](../insurance/Android-AI-Access-1.0.0-public.apk) · [SHA-256](../insurance/Android-AI-Access-1.0.0-public.sha256)（67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`） | [复用 0.2.0 源码快照](source-code/formal-validation/0.2.0/README.md) | 0.2.0 APK 逐字节复制件；APK 内仍为 versionName=0.2.0/versionCode=19；未重新构建、未公开分发。 |
 
 
 ### 0.0.19 构建与归档状态（2026-12-30）
