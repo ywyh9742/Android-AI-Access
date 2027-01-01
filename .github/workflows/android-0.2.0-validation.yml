@@ -57,9 +57,9 @@ jobs:
           python -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p 'test_*.py' 2>&1 | tee "$RUNNER_TEMP/bridge.log"
           grep -Eo 'Ran [0-9]+ tests?' "$RUNNER_TEMP/bridge.log" | tail -n 1 | awk '{print $2}' > "$RUNNER_TEMP/bridge-count"
       - name: Build and test
-        working-directory: ${{ runner.temp }}/aa020/development/android
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/aa020/development/android"
           chmod +x ./gradlew
           ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:assembleDebug
       - name: Verify and prepare artifact
