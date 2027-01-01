@@ -1,4 +1,5 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2027-01-01｜撤销未实际构建的 v1.0.0 占位归档** — 删除 `insurance/` 中由 0.2.0 APK 逐字节复制的 v1.0.0 APK 与 SHA-256 sidecar，移除 `main` 首页下载入口，并同步清理版本索引、manifest、保险归档说明和文件目录。保留 0.2.0 原始 APK、SHA-256 与源码快照；v1.0.0 仅作为未来公开发行目标，须经真实 Release 构建、正式签名和验证后才能登记。未触发 CI、未构建、未创建 Release/Tag。
 - **2027-01-01｜校正 v1.0.0 归档说明与历史版本边界** — 按仓库既有路径保留 APK 于 `insurance/`，源码复用 `release/source-code/formal-validation/0.2.0/`；修正保险归档说明、release 入口、版本规范、溯源规范、源码导航和 manifest 中与复制归档事实冲突的旧状态。0.0.22 与 0.2.0 原始 APK、源码、测试记录不改；未移动/删除 APK、未构建、未运行 CI、未创建 Release/Tag、未公开分发。
 - **2027-01-01｜v1.0.0 公开阶段复制归档** — 按用户要求将 0.2.0 APK 逐字节复制为独立 v1.0.0 路径；SHA-256 相同，源码快照复用同一 tree；未重新构建、未运行 CI、未创建 Release/Tag、未公开分发。
 - **2027-01-01｜整理 0.0.22 / 0.2.0 / v1.0.0 版本说明** — 明确三者为同一功能版本的测试、内部正式验证与公开发行阶段身份；修正 0.2.0 占位旧说明；同步版本规范、溯源规范、版本索引、APK 归档说明、源码快照导航和机器可读 manifest。v1.0.0 发行 APK、versionCode、SHA-256、源码快照及实际公开分发仍待后续构建核验，未标记为已发布。
@@ -18,4 +19,3 @@
 - **2026-12-31｜修正 0.0.22 Android 15 模拟器 CI 启动环境** — Run 52890814865 在 Ubuntu 26.04.1 runner 启动模拟器失败，ADB 未发现 emulator-5554，600 秒后超时，Instrumentation 未执行；确认不是应用崩溃证据。工作流改用 Ubuntu 24.04、冷启动并启用 Emulator/QEMU verbose 日志；提交 `30a6e381fe1854294856e1734e7a49ca4fd370a6`，等待 API 35 smoke 复测。未修改应用源码、APK 或 0.0.22 归档。
 - **2026-12-31｜修正 0.0.22 联网搜索开关可见性并完成候选构建** — 在聊天模型面板为开关显式设置主题色、轨道色和 48dp 触控高度；扩展 Android instrumentation 回归测试，验证 Switch 可见、默认关闭、点击与偏好保存。Run 52890814825：桥接 9 项、JVM 203 项、Lint、Instrumentation APK 编译与 Debug APK 构建通过；候选 APK SHA-256 00bca4d4229db727c963517421a180c82b40df1b3e9360bbbed2d5496bd25f48，未替换不可变 0.0.22 归档。Android 15 UI smoke Run 52890814865 仍在运行；未创建 0.0.23。
 - **2026-12-30｜完成 Android-AI-Access 0.0.22 CI 与归档** — Run 52772616107；桥接 9 项、JVM 203 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
-- **2027-01-01｜配置公开发行签名入口** — 在现有 `integration/repository-cleanup-2026-12-26` 工作分支为 Gradle `release` 构建接入 GitHub Actions Secrets，并新增仅由 `v[1-9]*` 标签触发的签名构建工作流；内部 Debug 构建与既有归档流程不使用正式密钥。工作流只上传短期 Actions Artifact，不创建 Release、不公开分发、不改写任何版本归档。配置提交跳过 CI；未执行构建、未触发 CI、未发布 APK。
