@@ -16,7 +16,7 @@ need(not (R/AR).exists() and not (R/SR).exists() and not (R/SN).exists(),"0.2.0 
 base=R/"insurance/Android-AI-Access-0.0.22-test.apk"
 side=R/"insurance/Android-AI-Access-0.0.22-test.sha256"
 d0=hashlib.sha256(base.read_bytes()).hexdigest()
-need(d0=="3a80c82c886f80cf8a811da83430b0f3ea5d1190" and side.read_text().split()[0]==d0,"0.0.22 archive mismatch")
+need(d0=="d91a5a3e0855a63b4ef98b1955b75d475b462c93f11d300d1fcfbc07ad19c7b3" and side.read_text().split()[0]==d0,"0.0.22 archive mismatch")
 changed=cmd(["git","diff","--name-only",BASE,E["SOURCE_COMMIT"],"--","development/android"]).splitlines()
 changed=[p for p in changed if "/build/" not in p and "/.gradle/" not in p]
 need(changed==["development/android/app/build.gradle.kts"],"unexpected Android source diff: "+str(changed))
