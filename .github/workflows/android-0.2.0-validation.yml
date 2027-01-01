@@ -11,7 +11,6 @@ permissions:
   contents: write
 jobs:
   build:
-    if: github.ref == 'refs/heads/integration/repository-cleanup-2026-12-26'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -75,8 +74,7 @@ jobs:
           assert x["versionName"]=="0.2.0" and x["versionCode"]==19
           PY
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
-          printf '%s
-' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
+          printf '%s\\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
           printf '%s
 ' "$BADGING" | grep -F "versionCode='19'"
           printf '%s
