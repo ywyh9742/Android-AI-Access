@@ -26,7 +26,7 @@ def read_info(path):
     return values
 
 need(APK_SRC.is_file() and SHA_SRC.is_file() and INFO.is_file(), "Incomplete CI artifact.")
-expected_old_digest = "1f5ae1826e2f5e0f438f6794426b508dd75078032141b9e53ddb71096050e3f0"
+expected_old_digest = "be92dd31eff4b4e54078a55480db2495dd48f3f02be9e227fe4fe9fdbc101dd0"
 need((ROOT / APK_REL).is_file() and (ROOT / SHA_REL).is_file(),
      "Expected the existing 0.0.22 canonical APK and SHA-256 before corrective replacement.")
 need(hashlib.sha256((ROOT / APK_REL).read_bytes()).hexdigest() == expected_old_digest,
@@ -242,18 +242,18 @@ insurance = ROOT / "insurance/README.md"
 text = insurance.read_text(encoding="utf-8")
 text = text.replace("0.0.21 均已归档唯一 APK", "0.0.21、0.0.22 均已归档唯一 APK")
 text = "\n".join(
-    (f"- {V}：{size:,} bytes；SHA-256 {digest}。" if line.startswith(f"- {V}：") else line)
+    (f"- `{V}`：[唯一测试 APK]({APK})；{size:,} bytes；SHA-256 `{digest}`。" if line.startswith(f"- `{V}`") else line)
     for line in text.splitlines() if not line.startswith("- 0.0.23：")
 ) + "\n"
 insurance.write_text(text, encoding="utf-8")
 
 for path, heading, body in [
-    ("fixes/0.0.22_DEVELOPMENT_RECORD.md", "## 0.0.22 更正构建与精确归档（2026-12-30）",
+    ("fixes/0.0.22_DEVELOPMENT_RECORD.md", "## 2027-01-01 应用检修版实现与归档",
      f"- Run {run_id}：{run_url}。\n- 来源 commit {commit}；Android tree SHA {tree_sha}；{len(files)} 个文件。\n"
      f"- APK {V} / versionCode {VC}；{size:,} bytes；SHA-256 {digest}。\n"
      "- 桥接测试、JVM 单元测试、Lint、Instrumentation APK 编译与 Debug APK 构建通过。\n"
      "- Instrumentation runner、模拟器矩阵和 Redmi K80 / Android 16 实机验收未执行。\n"),
-    ("fixes/0.0.22_TEST_RECORD.md", "## 0.0.22 更正构建与归档（2026-12-30）",
+    ("fixes/0.0.22_TEST_RECORD.md", "## 2027-01-01 应用检修版构建与归档",
      f"- Run {run_id}：{run_url}。\n- 桥接测试 {bridge} 项通过；JVM tests/failures/errors/skipped={counts}。\n"
      f"- Lint、Instrumentation APK 编译与 Debug APK 构建通过。APK {size:,} bytes；SHA-256 {digest}。\n"
      f"- 源码 commit {commit}；Android tree SHA {tree_sha}；{len(files)} 个文件。\n"
@@ -266,15 +266,20 @@ for path, heading, body in [
 
 status_file = ROOT / "index/IMPLEMENTATION_STATUS.md"
 status_text = status_file.read_text(encoding="utf-8")
-status_text = status_text.replace("CI pending", f"CI passed (GitHub Actions Run {run_id})")
+import re
+status_text = re.sub(
+    r"\n## 0\.0\.23 status\n[\s\S]*$",
+    f"\n## 0.0.22 应用检修状态\\n\\n设置页新增紧凑应用检修入口；15 项本地只读功能检查，覆盖 AI/思考参数/联网/工具/原生能力/无障碍/屏幕/BLE/TTS/本机桥/MCP/文件与协作/权限/稳定性。Run {run_id}：桥接 {bridge}、JVM {passed}、Lint 与 Debug APK 通过；Instrumentation 仅编译，模拟器未运行，Redmi K80 / Android 16 待测。APK SHA-256：{digest}。\\n",
+    status_text
+)
 status_file.write_text(status_text, encoding="utf-8")
 
 work_log = ROOT / "WORK-LOG.md"
 lines = work_log.read_text(encoding="utf-8").splitlines()
 lines = [line for line in lines if "Android-AI-Access 0.0.23" not in line and "0.0.23 首轮 CI" not in line]
 entry = (
-    f"- **2026-12-30｜完成 Android-AI-Access {V} CI 与归档** — Run {run_id}；桥接 {bridge} 项、"
-    f"JVM {passed} 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。"
+    f"- **2027-01-01｜完成 Android-AI-Access {V} 应用检修版 CI 与归档** — Run {run_id}；桥接 {bridge} 项、"
+    f"JVM {passed} 项、Lint 与 APK 构建通过；按用户要求替换 0.0.22 唯一 APK/SHA-256/精确源码快照；模拟器与实机待测。"
 )
 if entry not in lines:
     lines.insert(1, entry)
@@ -289,13 +294,25 @@ if len(entries) > 20:
     lines = [line for i, line in enumerate(lines) if i not in remove]
 work_log.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
+catalog = ROOT / "index/FILE-CATALOG.md"
+catalog_text = catalog.read_text(encoding="utf-8")
+if "AppInspection.kt" not in catalog_text:
+    catalog_text = catalog_text.rstrip() + (
+        "\\n\\n### 0.0.22 应用检修面板\\n\\n"
+        "- `development/android/app/src/main/java/dev/feiyu/faar/AppInspection.kt` — 15 项应用功能只读检修。\\n"
+        "- `development/android/app/src/test/java/dev/feiyu/faar/AppInspectionTest.kt` — 检修项与状态映射回归测试。\\n"
+        "- `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 设置内检修入口、检查结果与报告导出。\\n"
+    )
+    catalog.write_text(catalog_text, encoding="utf-8")
+
 
 # Refresh the unique project entry with the corrected 0.0.22 result.
 start_file = ROOT / "AI-START-HERE.md"
 start_text = start_file.read_text(encoding="utf-8")
-start_text = start_text.replace(
-    "正在按 versionName=0.0.22 / versionCode=18 重新构建并替换原归档。",
-    f"GitHub Actions Run {run_id} 已按 versionName=0.0.22 / versionCode=18 构建并替换原归档；桥接 {bridge} 项、JVM {passed} 项、Lint 与 Debug APK 构建通过。"
+start_text = re.sub(
+    r"^- \*\*当前 0\.0\.22 测试版：\*\*.*$",
+    f"- **当前 0.0.22 测试版：** 本轮在原 0.0.22 / versionCode 18 上加入设置内紧凑应用检修中心；GitHub Actions Run {run_id} 已通过，桥接 {bridge} 项、JVM {passed} 项、Lint 与 Debug APK 构建通过，APK/SHA-256/精确源码快照已替换归档。Instrumentation 仅编译、模拟器未运行，Redmi K80 / Android 16 待测。详见 [0.0.22 测试记录](fixes/0.0.22_TEST_RECORD.md)。",
+    start_text, flags=re.MULTILINE
 )
 start_file.write_text(start_text, encoding="utf-8")
 
