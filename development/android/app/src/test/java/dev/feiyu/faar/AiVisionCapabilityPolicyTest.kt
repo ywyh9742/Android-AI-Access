@@ -8,6 +8,8 @@ class AiVisionCapabilityPolicyTest {
     @Test fun mainstreamVisionModelsAreRecognized() {
         assertTrue(AiVisionCapabilityPolicy.supports(AiModelChoice("openai", "gpt-6")))
         assertTrue(AiVisionCapabilityPolicy.supports(AiModelChoice("anthropic", "claude-sonnet-4-5")))
+        assertTrue(AiVisionCapabilityPolicy.supports(AiModelChoice("anthropic", "claude-opus-4-5")))
+        assertTrue(AiVisionCapabilityPolicy.supports(AiModelChoice("anthropic", "claude-haiku-4-5"))
         assertTrue(AiVisionCapabilityPolicy.supports(AiModelChoice("gemini", "gemini-2.5-pro")))
         assertTrue(AiVisionCapabilityPolicy.supports(AiModelChoice("qwen", "qwen2.5-vl-72b")))
     }

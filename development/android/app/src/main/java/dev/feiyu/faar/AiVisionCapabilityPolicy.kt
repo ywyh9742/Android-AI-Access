@@ -9,7 +9,9 @@ object AiVisionCapabilityPolicy {
                 model.startsWith("gpt-5") || model.startsWith("gpt-6") ||
                 model.startsWith("o3") || model.startsWith("o4")
             "anthropic" -> model.startsWith("claude-3") ||
-                model.startsWith("claude-4") || model.startsWith("claude-5")
+                model.startsWith("claude-4") || model.startsWith("claude-5") ||
+                model.startsWith("claude-sonnet-4") || model.startsWith("claude-opus-4") ||
+                model.startsWith("claude-haiku-4")
             "gemini" -> model.startsWith("gemini-1.5") || model.startsWith("gemini-2") ||
                 model.startsWith("gemini-3")
             "qwen" -> model.contains("qwen-vl") || model.contains("qwen2-vl") ||

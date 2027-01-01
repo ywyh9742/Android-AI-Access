@@ -266,3 +266,4 @@
 - **2026-12-31｜对话口吻专项修正** — 参考 Claude、ChatGPT Friendly/Candid/Efficient、Droy Companion Chat 的表达设计，重点减少客服腔、报告腔、复述、无必要列表和机械追问；加入中文正反例测试，调整新聊天开场。只改表达，不改推理、权限或工具预算；CI 待验证，0.0.22 归档不动。
 
 - **2026-12-30｜0.0.20 二次代码审查补强** — 修正 JPEG 降级与 H.264 解码器共用 ImageReader Surface 的潜在 BufferQueue 多生产者冲突；改为独立 ImageReader，并屏蔽旧解码迟到帧。修正归档流程对已存在 0.0.20 开发索引行的错误拒绝，确保成功构建后替换为正式归档信息；仍待 CI 与实机验证。
+- **2026-12-30｜构建并归档 Android-AI-Access 0.0.20** — GitHub Actions Run 52654526530；桥接工具 9 项、JVM 178 项测试通过，Lint 与 Debug APK 构建通过；模拟器矩阵 pending；APK/SHA-256/精确源码快照已归档并核验路径、tree SHA、文件数与二进制大小；Redmi K80 实机待测。
