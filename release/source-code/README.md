@@ -1,6 +1,6 @@
 # 源码版本归档
 
-本目录保存按软件版本组织的不可变源码快照，分别区分 `test-version/` 与 `formal-validation/`。内部正式验证序列当前从 `0.1.0` 开始；`0.2.0` 为空位标记。Android 活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。需要继续开发时，应在该开发工作区进行，不得直接修改本目录中的版本快照。快照只用于版本还原和追溯。版本规则见 [版本编号规范](../../index/standards/VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
+本目录保存按软件版本组织的不可变源码快照，分别区分 `test-version/` 与 `formal-validation/`。内部正式验证版 `0.1.0` 对应测试版 `0.0.21`，`0.2.0` 对应测试版 `0.0.22`；两组均独立保留测试与正式验证源码快照。Android 活动开发工作区固定在现有分支 `integration/repository-cleanup-2026-12-26` 的 `development/android/`；禁止在 `main` 上进行应用源码开发。需要继续开发时，应在该开发工作区进行，不得直接修改本目录中的版本快照。快照只用于版本还原和追溯。版本规则见 [版本编号规范](../../index/standards/VERSIONING.md)，完整版本状态见 [版本总表](../INDEX.md)。
 
 ## 已归档快照
 
@@ -43,3 +43,4 @@
 | 0.0.21 | 27f651dfdb2482adf4b57b5b55fe668b8d2542e2 | c9526c987af9ad88b9904343e54a85e098b5f1c4 | 122 |
 | 0.0.22 | 99f8b0430805072ccec95a7e36eeb1c9e84a4d2a | 5bd66031c2721bcd7816a9b11c18447a99c7e855 | 138 |
 | 0.1.0 | 1c77262ee093a1fc3685ba0ce18d6b42277bb5d9 | 1337970f593503bbe1ebc8811b1bc93b728c8ad2 | 122 |
+| 0.2.0 | 99f8b0430805072ccec95a7e36eeb1c9e84a4d2a（0.0.22 功能基线；仅 Gradle 版本元数据提升） | 构建时计算 | 138（待 CI 核验） |

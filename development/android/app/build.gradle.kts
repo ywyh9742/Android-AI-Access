@@ -12,8 +12,8 @@ android {
         applicationId = "dev.feiyu.faar"
         minSdk = 29
         targetSdk = 35
-        versionCode = 18
-        versionName = "0.0.22" // internal test version
+        versionCode = 19
+        versionName = "0.2.0" // internal formal validation version
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
