@@ -41,14 +41,17 @@ jobs:
       - name: Decode official release keystore
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
         run: |
           set -euo pipefail
           test -n "${RELEASE_KEYSTORE_BASE64:-}" || { echo 'Missing RELEASE_KEYSTORE_BASE64'; exit 1; }
+          test -n "${RELEASE_STORE_PASSWORD:-}" || { echo 'Missing RELEASE_STORE_PASSWORD'; exit 1; }
           umask 077
           KEYSTORE_PATH="$RUNNER_TEMP/aa-release.jks"
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -cd 'A-Za-z0-9+/=' | base64 --decode > "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$RELEASE_STORE_PASSWORD" -alias aa-release >/dev/null
           echo "RELEASE_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
       - name: Prepare exact 0.0.22 source snapshot
         env:
@@ -97,7 +100,7 @@ jobs:
           python3 .github/scripts/public-release-1.0.0.py archive
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add insurance/Android-AI-Access-1.0.0-public.apk insurance/Android-AI-Access-1.0.0-public.apk.sha256
+          git add insurance/Android-AI-Access-1.0.0-public.apk insurance/Android-AI-Access-1.0.0-public.sha256
           git add release/source-code/public-release/1.0.0
           git commit -m "Archive signed Android AI Access v1.0.0 public release"
           git push origin integration/repository-cleanup-2026-12-26
