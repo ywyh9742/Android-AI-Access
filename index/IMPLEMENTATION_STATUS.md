@@ -350,3 +350,8 @@ Reuse decisions:
 - Vision-assisted screenshot observation and bounded visual tap implementation is present on the active integration branch; do not treat it as validated yet.
 - Run 53060599969 failed during Kotlin test-source compilation because the Claude Haiku 4.5 assertion in `AiVisionCapabilityPolicyTest.kt` lacked a closing parenthesis. The source syntax has been corrected; next unified CI is pending.
 - The canonical 0.0.22 APK/SHA-256/source snapshot remains unchanged. Emulator tests were not run; Redmi K80 / Android 16 real-device verification remains pending.
+
+
+## 0.0.23 status
+
+设置页新增紧凑应用检修入口；15 项本地只读功能检查与脱敏报告导出。Run 53068963020：桥接 9、JVM 236、Lint/Debug APK 通过；Instrumentation 仅编译，模拟器未运行，实机待测。APK SHA-256：5a049f6f33cc6fa7dce478015df2a43ab2a5512913146b586972a1069ea72481。
