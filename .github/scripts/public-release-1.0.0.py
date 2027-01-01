@@ -8,7 +8,7 @@ ARCH=pathlib.Path(E["RUNNER_TEMP"])/"aa100-archive/development/android"
 SN=R/"release/source-code/public-release/1.0.0"
 NAME="Android-AI-Access-1.0.0-public.apk"
 APK=R/"insurance"/NAME
-SHA=R/"insurance"/(NAME+".sha256")
+SHA=R/"insurance"/"Android-AI-Access-1.0.0-public.sha256"
 def prepare():
     if not SRC.is_dir(): raise SystemExit("0.0.22 source snapshot missing")
     if SN.exists() or APK.exists() or SHA.exists(): raise SystemExit("1.0.0 archive already exists")
@@ -41,6 +41,7 @@ val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").o
     }
 ''',1)
     gp.write_text(s)
+    ARCH.parent.mkdir(parents=True,exist_ok=True)
     shutil.copytree(WORK,ARCH)
 def archive():
     if E.get("SOURCE_BRANCH")!="integration/repository-cleanup-2026-12-26": raise SystemExit("unexpected branch")
