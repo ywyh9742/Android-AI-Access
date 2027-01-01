@@ -640,7 +640,7 @@
 
 ## Android-AI-Access 0.0.22
 
-- `development/android/app/build.gradle.kts` — 当前 0.0.22 / versionCode 18 构建身份。
+- `development/android/app/build.gradle.kts` — 当前 0.2.0 / versionCode 19 构建身份；对应 0.0.22 功能源码基线，仅版本元数据不同。
 - `fixes/0.0.22_DEVELOPMENT_RECORD.md`、`fixes/0.0.22_TEST_RECORD.md` — 联网搜索、统一 AI 接入管理总面板及 CI/实机状态。
 
 ### 0.0.22 应用检修面板
