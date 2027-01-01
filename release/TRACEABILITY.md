@@ -12,7 +12,7 @@
 
 ## 内外版本映射要求
 
-每个外部发行版本必须关联内部测试来源和正式验证来源，并记录外部 `vX.Y.Z`、内部测试版本、内部正式验证版本、源码 commit/Android tree SHA、发行 APK 的 `versionName/versionCode`、SHA-256、仓库内 APK/源码路径及发行日期。当前映射：`0.0.22` → `0.2.0` → `v1.0.0`，三者同属一个功能版本；前两者的归档已存在，`v1.0.0` 的发行 APK、校验值、源码快照、versionCode 与发行日期待真实构建/核验后补齐。所有内部包使用内部编号且不加 `v`；公开 APK 的 `versionName` 使用数字 `1.0.0`，外部 Release/Tag 标识使用 `v1.0.0`。Android `versionCode` 仍须单调递增，必须读取仓库配置并核验，不得猜测。
+每个外部发行版本必须关联内部测试来源和正式验证来源，并记录外部 `vX.Y.Z`、内部测试版本、内部正式验证版本、源码 commit/Android tree SHA、发行 APK 的 `versionName/versionCode`、SHA-256、仓库内 APK/源码路径及发行日期。当前映射：`0.0.22` → `0.2.0` → `v1.0.0`，三者同属一个功能版本；前两者的归档已存在，`v1.0.0` 已按用户要求直接复制 0.2.0 APK 并归档；APK 内 versionName/versionCode 仍为 0.2.0/19，SHA-256 相同；源码复用相同 tree 的唯一快照，未重新构建或公开分发。所有内部包使用内部编号且不加 `v`；公开 APK 的 `versionName` 使用数字 `1.0.0`，外部 Release/Tag 标识使用 `v1.0.0`。Android `versionCode` 仍须单调递增，必须读取仓库配置并核验，不得猜测。
 
 ## 实测记录原则
 

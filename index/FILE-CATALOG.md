@@ -653,3 +653,9 @@
 - .github/scripts/archive-0.2.0.py — 校验版本对应关系并归档 APK、SHA-256、精确源码快照及索引。
 - insurance/Android-AI-Access-0.2.0-internal.apk 与对应 SHA-256 — 正式验证 APK。
 - release/source-code/formal-validation/0.2.0/ — 0.2.0 精确源码快照。
+
+### v1.0.0 公开阶段复制归档
+
+- `insurance/Android-AI-Access-1.0.0-public.apk` — 0.2.0 APK 的逐字节复制件，APK 内版本身份仍为 0.2.0/versionCode 19。
+- `insurance/Android-AI-Access-1.0.0-public.sha256` — 上述副本的 SHA-256 sidecar。
+- 源码快照复用 `release/source-code/formal-validation/0.2.0/`（相同 Android tree，不重复存储）。
