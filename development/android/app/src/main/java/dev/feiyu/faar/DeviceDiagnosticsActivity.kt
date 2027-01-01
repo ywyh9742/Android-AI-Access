@@ -488,11 +488,11 @@ class DeviceDiagnosticsActivity : Activity() {
                     val attention = checks.size - normal
                     inspectionSummaryView?.text = "检查完成：$normal 项本地正常 · $attention 项需要配置、授权、启动或实测（共 ${checks.size} 项）"
                     inspectionDetailsView?.text = AppInspection.format(checks)
-                    DeviceDiagnostics.record(applicationContext, "INFO", "应用检修", "全面检查完成", "${checks.size} 项；本地正常 $normal 项；需关注 $attention 项")
+                    DeviceDiagnostics.record(applicationContext, "INFO", "应用检修", "全面检查完成：${checks.size} 项；本地正常 $normal 项；需关注 $attention 项")
                 }.onFailure { error ->
                     inspectionSummaryView?.text = "检查未完成"
                     inspectionDetailsView?.text = DeviceDiagnostics.sanitize(error.message ?: error.javaClass.simpleName)
-                    DeviceDiagnostics.record(applicationContext, "ERROR", "应用检修", "全面检查失败", error.message ?: error.javaClass.simpleName)
+                    DeviceDiagnostics.record(applicationContext, "ERROR", "应用检修", "全面检查失败：" + (error.message ?: error.javaClass.simpleName))
                 }
             }
         }, "AA-App-Inspection").start()

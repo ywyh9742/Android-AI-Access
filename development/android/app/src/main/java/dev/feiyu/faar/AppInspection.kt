@@ -237,7 +237,7 @@ object AppInspection {
             "日志记录 ${events.size} 条，错误 $errors 条，警告 $warnings 条；${if (crash != "No retained crash report.") "存在崩溃报告" else "没有保留的崩溃报告"}。"
         )
 
-        checks
+        return checks
     }
 
     fun toJson(checks: List<Check>): JSONObject {
