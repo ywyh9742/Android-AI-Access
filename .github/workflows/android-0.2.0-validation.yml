@@ -75,9 +75,9 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail
-          python3 .github/scripts/archive-0.2.0.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 .github/scripts/archive-0.2.0.py
           git add -A
           git commit -m "Archive Android AI Access 0.2.0 metadata promotion"
           git push origin "${{ github.ref_name }}"
