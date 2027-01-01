@@ -3,7 +3,7 @@
   "project": "Android-AI-Access",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "内部测试版使用 0.0.x；内部正式验证版使用 0.x.0。0.0.21/0.1.0 与 0.0.22/0.2.0 分别是同一功能版本的测试/正式验证阶段身份；0.0.22/0.2.0/v1.0.0 属于同一功能版本的测试、内部正式验证与公开发行阶段。v1.0.0 当前仅登记为发行目标，发行 APK 与实际公开分发尚未完成。",
+  "description": "内部测试版使用 0.0.x；内部正式验证版使用 0.x.0。0.0.21/0.1.0 与 0.0.22/0.2.0 分别是同一功能版本的测试/正式验证阶段身份；0.0.22/0.2.0/v1.0.0 属于同一功能版本的测试、内部正式验证与公开阶段归档身份。v1.0.0 已在 insurance/ 保存 0.2.0 APK 的逐字节复制件；未重新构建、未公开分发。",
   "groups": [
     {
       "id": "app-version-0.2.1",
@@ -1622,7 +1622,7 @@
     "version_groups": 16,
     "independent_build_records": 0,
     "canonical_apk_policy": "one entry per software version",
-    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 has no verified installable APK or immutable source snapshot in the repository; Bitrise Build #2 skipped signing and the downloaded APK produced an Android package-parse error. 0.1.0 and 0.2.0 are intentional historical test placeholders without verified APK/source archives."
+    "unresolved": "0.2.1 APK binary version identity remains unverified. 0.0.14 has no verified installable APK or immutable source snapshot in the repository; Bitrise Build #2 skipped signing and the downloaded APK produced an Android package-parse error. v1.0.0 is an archive alias containing a byte-identical copy of the 0.2.0 APK; it is not a separately built 1.0.0 binary and has not been publicly distributed."
   },
   "source_archives": [
     {
@@ -2338,7 +2338,7 @@
   "public_releases": [
     {
       "external_version": "v1.0.0",
-      "app_version_name": "1.0.0",
+      "app_version_name": "0.2.0",
       "status": "archived-as-byte-identical-copy-of-0.2.0;not-rebuilt;not-publicly-distributed",
       "functional_version_identity": [
         "0.0.22",
@@ -2356,7 +2356,7 @@
       "repository_apk_path": "insurance/Android-AI-Access-1.0.0-public.apk",
       "source_snapshot_path": "release/source-code/formal-validation/0.2.0/ (shared exact source snapshot)",
       "release_date": null,
-      "notes": "按用户要求直接复制 0.2.0 APK，不重新构建。APK 内 versionName/versionCode 仍为 0.2.0/19；这是同一功能版本的 v1.0.0 阶段归档副本，不代表 versionName=1.0.0 或已公开发行。源码复用相同 Android tree 的唯一快照。",
+      "notes": "按用户要求直接复制 0.2.0 APK，不重新构建。APK 内 versionName/versionCode 仍为 0.2.0/19；这是 v1.0.0 公开阶段归档别名，不是 versionName=1.0.0 的新构建，也不代表已公开发行。源码复用相同 Android tree 的唯一快照。",
       "binary_identity": {
         "package_name": "dev.feiyu.faar",
         "version_name": "0.2.0",
