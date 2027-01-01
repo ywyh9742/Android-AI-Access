@@ -1,0 +1,12 @@
+Android-AI-Access 1.0.0 public release
+Functional source baseline: 0.0.22
+Source commit: 99f8b0430805072ccec95a7e36eb1c9e84a4d2a
+Android tree SHA: 5bd66031c2721bcd7816a9b11c18447a99c7e855
+Package: dev.feiyu.faar
+versionName: 1.0.0
+versionCode: 20
+Signing alias: aa-release
+APK size: 65088595
+SHA-256: 86c15110e644df44d9969bda1b7e5e5a38d66b340a408bb86bd81ef007a0502f
+Source files: 138
+CI: https://github.com/ywyh9742/Android-AI-Access/actions/runs/53110611234
