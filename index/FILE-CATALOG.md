@@ -648,3 +648,8 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/AppInspection.kt` — 15 项应用功能只读检修。
 - `development/android/app/src/test/java/dev/feiyu/faar/AppInspectionTest.kt` — 检修项与状态映射回归测试。
 - `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 设置内检修入口、检查结果与报告导出。
+
+- .github/workflows/android-0.2.0-validation.yml — 0.2.0 独立正式验证构建与归档。
+- .github/scripts/archive-0.2.0.py — 校验版本对应关系并归档 APK、SHA-256、精确源码快照及索引。
+- insurance/Android-AI-Access-0.2.0-internal.apk 与对应 SHA-256 — 正式验证 APK。
+- release/source-code/formal-validation/0.2.0/ — 0.2.0 精确源码快照。

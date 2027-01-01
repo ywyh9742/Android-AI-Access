@@ -1,3 +1,10 @@
+## 0.2.0 internal formal validation (paired with 0.0.22)
+
+- 0.2.0/versionCode 19 与 0.0.22/versionCode 18 是同一功能版本，仅版本元数据不同。
+- Run 53086411786: Debug APK build and identity verification completed; tests not run; APK SHA-256 9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888.
+- APK、SHA-256 与精确源码快照独立归档；0.0.22 原归档未修改。
+- Instrumentation runner/emulator not run; Redmi K80 / Android 16 pending.
+
 # FAAR implementation status
 
 Last reviewed: 2027-01-01 (0.0.22 visual interaction candidate CI passed and canonical APK/source archive replaced; emulator and physical-device validation pending)
