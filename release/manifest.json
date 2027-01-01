@@ -1372,6 +1372,58 @@
           "device": "Redmi K80 / Android 16"
         }
       }
+    },
+    {
+      "id": "app-version-v1.0.0",
+      "app_version": "v1.0.0",
+      "path": "release/source-code/formal-validation/0.2.0/",
+      "label": "公开阶段归档副本｜逐字节复制 0.2.0 APK",
+      "archive_status": "apk-byte-identical-copy-and-shared-exact-source-snapshot-in-repository;not-publicly-distributed",
+      "classification": "public-release-stage-archive-alias",
+      "promotion_status": "copied-from-0.2.0-without-rebuild",
+      "source": {
+        "source_commit": "99f8b0430805072ccec95a7e36eb1c9e84a4d2a",
+        "android_tree_sha": "57335f4fbcebfb02083c19a55c6a4a6ff92c4080",
+        "android_file_count": 138,
+        "paired_test_version": "0.0.22",
+        "paired_internal_formal_version": "0.2.0"
+      },
+      "test_status": "inherits-0.2.0-validation-only;no-new-tests;not-publicly-distributed",
+      "notes": "按用户要求直接复制 0.2.0 APK；APK 内真实身份仍为 0.2.0/versionCode 19。源码复用同一 138 文件快照。",
+      "repository_archive_status": "verified-in-repository-git-tree",
+      "repository_apk_path": "insurance/Android-AI-Access-1.0.0-public.apk",
+      "sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888",
+      "sha256_sidecar": "insurance/Android-AI-Access-1.0.0-public.sha256",
+      "source_snapshot_path": "release/source-code/formal-validation/0.2.0/",
+      "files": [
+        {
+          "id": "v1.0.0-copy-apk",
+          "path": "insurance/Android-AI-Access-1.0.0-public.apk",
+          "filename": "Android-AI-Access-1.0.0-public.apk",
+          "size_bytes": 67954424,
+          "sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888",
+          "byte_identical_to": "insurance/Android-AI-Access-0.2.0-internal.apk"
+        },
+        {
+          "id": "v1.0.0-copy-sha",
+          "path": "insurance/Android-AI-Access-1.0.0-public.sha256",
+          "filename": "Android-AI-Access-1.0.0-public.sha256",
+          "sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888"
+        }
+      ],
+      "latest_validation": {
+        "inherited_from": "0.2.0",
+        "run_id": 53086411786,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53086411786",
+        "new_validation": "not-run;direct-copy",
+        "debug_apk": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.2.0",
+          "version_code": 19,
+          "size_bytes": 67954424,
+          "sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888"
+        }
+      }
     }
   ],
   "global_rules": {
@@ -1732,6 +1784,16 @@
       "file_count": 138,
       "path_count": 139,
       "paired_test_version": "0.0.22"
+    },
+    {
+      "id": "app-version-v1.0.0-source-reference",
+      "app_version": "v1.0.0",
+      "path": "release/source-code/formal-validation/0.2.0/",
+      "source_commit": "99f8b0430805072ccec95a7e36eb1c9e84a4d2a",
+      "android_tree_sha": "57335f4fbcebfb02083c19a55c6a4a6ff92c4080",
+      "file_count": 138,
+      "path_count": 139,
+      "reuse_of": "app-version-0.2.0-source"
     }
   ],
   "version_classification": [
@@ -2056,6 +2118,24 @@
       "paired_test_version": "0.0.22",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "Redmi K80 / Android 16 pending"
+    },
+    {
+      "app_version": "v1.0.0",
+      "track": "public-stage-archive-alias",
+      "status": "byte-identical-copy;not-rebuilt;not-publicly-distributed",
+      "apk_version_name": "0.2.0",
+      "apk_version_code": 19,
+      "apk_binary_metadata_verified": true,
+      "source_commit": "99f8b0430805072ccec95a7e36eb1c9e84a4d2a",
+      "android_tree_sha": "57335f4fbcebfb02083c19a55c6a4a6ff92c4080",
+      "source_archive": "release/source-code/formal-validation/0.2.0/",
+      "source_file_count": 138,
+      "apk_sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888",
+      "apk_size_bytes": 67954424,
+      "apk_repository_path": "insurance/Android-AI-Access-1.0.0-public.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-1.0.0-public.sha256",
+      "paired_test_version": "0.0.22",
+      "paired_internal_formal_version": "0.2.0"
     }
   ],
   "version_tracks": {
@@ -2200,6 +2280,16 @@
       "paired_test_version": "0.0.22",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "pending"
+    },
+    "v1.0.0": {
+      "result": "apk-byte-identical-copy-of-0.2.0-and-shared-source-snapshot-archived;not-rebuilt;not-publicly-distributed",
+      "apk_sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888",
+      "apk_size_bytes": 67954424,
+      "apk_version_name": "0.2.0",
+      "apk_version_code": 19,
+      "android_tree_sha": "57335f4fbcebfb02083c19a55c6a4a6ff92c4080",
+      "android_file_count": 138,
+      "source_snapshot_path": "release/source-code/formal-validation/0.2.0/"
     }
   },
   "versioning": {
@@ -2249,7 +2339,7 @@
     {
       "external_version": "v1.0.0",
       "app_version_name": "1.0.0",
-      "status": "planned-not-yet-built-or-publicly-distributed",
+      "status": "archived-as-byte-identical-copy-of-0.2.0;not-rebuilt;not-publicly-distributed",
       "functional_version_identity": [
         "0.0.22",
         "0.2.0",
@@ -2261,12 +2351,19 @@
       "internal_test_android_tree_sha": "5bd66031c2721bcd7816a9b11c18447a99c7e855",
       "internal_formal_android_tree_sha": "57335f4fbcebfb02083c19a55c6a4a6ff92c4080",
       "functional_scope": "Same functional baseline as 0.0.22 and 0.2.0; no next-phase features included.",
-      "release_apk_version_code": null,
-      "release_apk_sha256": null,
-      "repository_apk_path": null,
-      "source_snapshot_path": null,
+      "release_apk_version_code": 19,
+      "release_apk_sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888",
+      "repository_apk_path": "insurance/Android-AI-Access-1.0.0-public.apk",
+      "source_snapshot_path": "release/source-code/formal-validation/0.2.0/ (shared exact source snapshot)",
       "release_date": null,
-      "notes": "Do not infer or preassign versionCode. Build from the same functional source baseline with only release version metadata changed; verify APK metadata and source diff before marking released."
+      "notes": "按用户要求直接复制 0.2.0 APK，不重新构建。APK 内 versionName/versionCode 仍为 0.2.0/19；这是同一功能版本的 v1.0.0 阶段归档副本，不代表 versionName=1.0.0 或已公开发行。源码复用相同 Android tree 的唯一快照。",
+      "binary_identity": {
+        "package_name": "dev.feiyu.faar",
+        "version_name": "0.2.0",
+        "version_code": 19,
+        "size_bytes": 67954424,
+        "sha256": "9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888"
+      }
     }
   ]
 }

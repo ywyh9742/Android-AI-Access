@@ -1,6 +1,6 @@
 # 软件版本归档索引
 
-> 本目录保存软件版本台账、机器可读 manifest 和不可变源码快照；APK 备份位于 `insurance/`，不代表对外发行。内部测试版使用 `0.0.x`，内部正式验证版使用 `0.x.0`，公开发行版使用 `vX.Y.Z`。`0.0.22`、`0.2.0` 与 `v1.0.0` 是同一功能版本的三个阶段身份：测试、内部正式验证、公开发行。`v1.0.0` 当前仅登记为发行目标，发行 APK 与实际公开分发尚未完成。详见 [版本编号规范](VERSIONING.md)。
+> 本目录保存软件版本台账、机器可读 manifest 和不可变源码快照；APK 备份位于 `insurance/`，不代表对外发行。内部测试版使用 `0.0.x`，内部正式验证版使用 `0.x.0`，公开发行版使用 `vX.Y.Z`。`0.0.22`、`0.2.0` 与 `v1.0.0` 是同一功能版本的三个阶段身份：测试、内部正式验证、公开发行。`v1.0.0` 已归档为 0.2.0 APK 的逐字节复制件；APK 内仍为 0.2.0/versionCode 19，未重新构建或公开分发。详见 [版本编号规范](VERSIONING.md)。
 
 ## 版本身份关系与发行状态
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 内部测试 | `0.0.22` | 同一功能基线 | APK、SHA-256、138 文件源码快照及测试记录已归档 |
 | 内部正式验证 | `0.2.0` | 与 0.0.22 同一功能基线，仅版本元数据不同 | APK、SHA-256、138 文件源码快照及验证记录已归档；CI 仅完成构建与版本身份检查，其他测试未执行 |
-| 公开发行 | `v1.0.0` | 与前两者同一功能基线，不增加新功能 | 发行目标已登记；发行 APK、versionCode、SHA-256、公开源码快照及发行日期待构建核验；尚未实际公开发布 |
+| 公开阶段归档 | `v1.0.0` | 与前两者同一功能基线，不增加新功能 | 已复制归档 0.2.0 原 APK（67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`）；APK 内仍为 0.2.0/versionCode 19；源码复用 138 文件快照；未重新构建、未公开分发 |
 
 本次公开发行准备不得混入下一阶段功能开发。三份版本记录独立保留，不覆盖旧 APK 或历史测试结论。公开 APK 的 `versionName` 采用 `1.0.0`，外部 Release/Tag 展示名采用 `v1.0.0`；`versionCode` 必须从 Gradle/历史版本配置核实后再确定。
 
@@ -134,3 +134,10 @@ GitHub Actions [Run #3](https://github.com/ywyh9742/Android-AI-Access/actions/ru
 - GitHub Actions Run 52680098560：桥接工具 9 项、JVM 182 项测试通过，Lint 与 Debug APK 构建通过；Instrumentation APK 已编译、未由 instrumentation runner 执行。
 - Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 模拟器矩阵失败；模拟器诊断不替代实机验收。
 - Redmi K80 / Android 16 用户实测反馈：界面仍有一些需要优化的问题；具体页面和复现步骤尚未提供，不推断其他功能结论。详见 [0.0.20 测试记录](../fixes/0.0.20_TEST_RECORD.md)。
+
+## v1.0.0 复制归档说明
+
+- [APK](../insurance/Android-AI-Access-1.0.0-public.apk) · [SHA-256](../insurance/Android-AI-Access-1.0.0-public.sha256)。
+- 此 APK 是 0.2.0 原 APK 逐字节复制件，67,954,424 bytes，SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`；真实 APK 身份仍为 `dev.feiyu.faar` / `versionName=0.2.0` / `versionCode=19`。
+- 源码复用 [0.2.0 完整快照](source-code/formal-validation/0.2.0/README.md)，Android tree SHA `57335f4fbcebfb02083c19a55c6a4a6ff92c4080`，138 个文件。
+- 仅复制归档，不重新构建、不运行 CI、不创建 Release/Tag；不代表 APK 内版本号为 1.0.0 或已对外发布。

@@ -50,3 +50,5 @@ sha256sum -c insurance/Android-AI-Access-<版本>-test.sha256
 - 0.1.0：67,823,352 bytes；SHA-256 bbe7512623e90c0401f5a96ccdbcdff8e7d64e68a17d9ce923e29fc44d0b66c9。
 - `0.0.22`：[唯一测试 APK](Android-AI-Access-0.0.22-test.apk)；67,954,428 bytes；SHA-256 `d91a5a3e0855a63b4ef98b1955b75d475b462c93f11d300d1fcfbc07ad19c7b3`。
 
+
+- `v1.0.0` 公开阶段归档副本：[APK](Android-AI-Access-1.0.0-public.apk)；[SHA-256](Android-AI-Access-1.0.0-public.sha256)。它是 0.2.0 APK 的逐字节复制件（67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`），APK 内仍为 0.2.0/versionCode 19；未重新构建、未公开分发。源码复用 `release/source-code/formal-validation/0.2.0/`。
