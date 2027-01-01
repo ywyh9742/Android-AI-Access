@@ -85,9 +85,9 @@ if entry not in lines: lines.insert(1,entry)
 positions=[i for i,x in enumerate(lines) if x.startswith("- **")]
 if len(positions)>20:
     old=lines.pop(positions[-1])
-    hist=R/"index/history/work-logs/WORK-LOG-2027.md"
-    hist.write_text(hist.read_text().rstrip()+"\\n"+old+"\\n" if hist.exists() else "# 2027 年历史工作日志\\n\\n"+old+"\\n")
-wl.write_text("\\n".join(lines).rstrip()+"\\n")
+    hist=R/"index/history/work-logs/WORK-LOG-2026.md"
+    hist.write_text(hist.read_text().rstrip()+"\n"+old+"\n")
+wl.write_text("\n".join(lines).rstrip()+"\n")
 subprocess.run(["git","add","--",str(AR),str(SR),str(SN),"release/manifest.json","release/INDEX.md","release/source-code/README.md","insurance/README.md","fixes/README.md","fixes/0.2.0_TEST_RECORD.md","fixes/0.2.0_DEVELOPMENT_RECORD.md","index/IMPLEMENTATION_STATUS.md","WORK-LOG.md","index/history/work-logs/WORK-LOG-2027.md","index/FILE-CATALOG.md"],check=True)
 subprocess.run(["git","commit","-m","Archive Android AI Access 0.2.0 formal validation"],check=True)
 subprocess.run(["git","push","origin",E["SOURCE_BRANCH"]],check=True)
