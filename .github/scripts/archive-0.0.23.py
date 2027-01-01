@@ -33,8 +33,19 @@ size=apk.stat().st_size; passed=counts[0]-counts[1]-counts[2]-counts[3]
 manifest_path=R/"release/manifest.json"; m=json.loads(manifest_path.read_text(encoding="utf-8"))
 status=f"bridge-{bridge}-passed;jvm-{passed}-passed;lint-passed;apk-built;instrumentation-compiled-not-run;emulator-not-run;physical-device-pending;archived"
 group={"id":f"app-version-{V}","app_version":V,"path":str(SNAP)+"/","label":"内部测试版｜应用检修中心；CI 通过；设备待测","archive_status":"apk-sha256-and-exact-source-snapshot-archived-in-git-repository","classification":"test","promotion_status":"not-promoted","source":{"platform":"GitHub Actions","source_branch":branch,"source_commit":commit,"build_run_id":run,"build_run_url":url,"version_name_from_apk":V,"version_code_from_apk":VC,"android_tree_sha":tree,"android_file_count":len(files)},"test_status":status,"notes":f"15 项本地只读功能检查；Run {run}: bridge {bridge}; JVM {counts}; Lint/Debug APK passed. Instrumentation compiled but not run; emulator not run; Redmi K80 pending.","repository_archive_status":"verified-in-repository-git-tree","repository_apk_path":AP,"sha256":digest,"sha256_sidecar":SP,"source_snapshot_path":str(SNAP)+"/","files":[{"id":f"app-{V}-apk","path":AP,"filename":A,"size_bytes":size,"sha256":digest},{"id":f"app-{V}-sha","path":SP,"filename":S,"sha256":digest}],"latest_validation":{"platform":"GitHub Actions","run_id":run,"run_url":url,"source_commit":commit,"bridge_tests":{"passed":bridge,"failed":0},"android_unit_tests":{"passed":passed,"failed":counts[1],"errors":counts[2],"skipped":counts[3]},"instrumentation_tests":"compiled-not-run","lint":{"status":"passed","errors":0},"debug_apk":{"package":"dev.feiyu.faar","version_name":V,"version_code":VC,"size_bytes":size,"sha256":digest},"emulator_matrix":{"status":"not-run"},"physical_device":{"status":"pending","device":"Redmi K80 / Android 16"}}}
-for key in ("groups","source_archives","version_classification"): m.setdefault(key,[]).append({"app_version":V,"path":str(SNAP)+"/","source_commit":commit,"android_tree_sha":tree,"file_count":len(files),"notes":status})
-m.setdefault("groups",[])[-1]=group
+m.setdefault("groups",[]).append(group)
+m.setdefault("source_archives",[]).append({"id":f"app-version-{V}-source","app_version":V,
+    "path":str(SNAP)+"/","source_commit":commit,"android_tree_sha":tree,
+    "file_count":len(files),"path_count":len(files)+1,"notes":"0.0.23 对应的精确 Android 源码快照。"})
+m.setdefault("version_classification",[]).append({"app_version":V,"track":"test",
+    "label":"内部测试版｜应用检修中心；CI 通过；设备待测","status":status,
+    "version_code_from_source":VC,"test_record":f"fixes/{V}_TEST_RECORD.md",
+    "development_record":f"fixes/{V}_DEVELOPMENT_RECORD.md","source_branch":branch,
+    "apk_version_name":V,"apk_version_code":VC,"apk_binary_metadata_verified":True,
+    "source_commit":commit,"android_tree_sha":tree,"source_archive":str(SNAP)+"/",
+    "source_file_count":len(files),"apk_sha256":digest,"apk_size_bytes":size,
+    "apk_repository_path":AP,"sha256_sidecar":SP,
+    "emulator_matrix_status":"not-run","physical_device_retest":"Redmi K80 / Android 16 pending"})
 m.setdefault("archive_verification",{})[V]={"result":"archived","run_id":run,"run_url":url,"apk_sha256":digest,"apk_size_bytes":size,"android_tree_sha":tree,"android_file_count":len(files),"emulator_matrix_status":"not-run","physical_device_retest":"pending"}
 seq=m.setdefault("versioning",{}).setdefault("sequence_change",{}); current=seq.setdefault("current_test_sequence",[])
 if V not in current: current.append(V)
