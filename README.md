@@ -15,15 +15,6 @@
 >
 > 本项目尚未完成开发，当前版本无法启动和正常运行，尚不具备实际使用条件。是否获取或尝试使用，请自行判断。
 
-## 安装包下载
-
-**[下载 v1.0.0 公开阶段安装包（APK）](https://raw.githubusercontent.com/ywyh9742/Android-AI-Access/7a11aa9724153325c1b4800246b699297ac5df0e/insurance/Android-AI-Access-1.0.0-public.apk)**
-
-- 文件：`Android-AI-Access-1.0.0-public.apk`（约 64.8 MiB）
-- SHA-256：`9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`
-- **版本身份说明：** 此 APK 是内部正式验证版 0.2.0 的逐字节复制件，APK 内 `versionName=0.2.0`、`versionCode=19`，并非重新构建的 `versionName=1.0.0` 安装包。
-- 下载前请务必阅读上方使用警告；当前没有证据证明此包已能在实际设备正常运行。
-
 ---
 
 ## 支持项目持续维护
