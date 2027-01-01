@@ -12,7 +12,7 @@ data class AiPendingToolCall(val id: String, val name: String, val arguments: JS
  * No model-provided code, shell commands, arbitrary intents or BLE writes run here.
  */
 object AiToolRuntime {
-    fun openAiTools(context: Context, includeWebSearch: Boolean = false): JSONArray {
+    fun openAiTools(context: Context, includeWebSearch: Boolean = false, includeVisualScreen: Boolean = false): JSONArray {
         val tools = JSONArray()
         if (includeWebSearch) {
             AiToolSchemas.addOpenAiTool(tools, "web_search",
@@ -74,6 +74,11 @@ object AiToolRuntime {
                 "Scroll the current or named visible scrollable region using its live bounds. direction describes page-content movement (down means reveal later content); amount is small, medium or large. If a named target is ambiguous or absent, no gesture is dispatched. Without a target, FAAR chooses the largest current scrollable region, or a bounded center-content fallback when none is exposed. Requires screen-data and gesture authorization.",
                 AiToolSchemas.semanticScrollSchema())
         }
+        if (includeVisualScreen && canCaptureVisualScreen(context)) {
+            AiToolSchemas.addOpenAiTool(tools, "screen_get_visual_snapshot",
+                "Return the newest fresh Android screen image to a vision-capable model. FAAR redacts editable/password regions locally and refuses truncated or unavailable accessibility trees; the redacted image is sent to the selected provider for this task only.",
+                AiToolSchemas.emptyObjectSchema())
+        }
         if (canRecognizeScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_recognize_text",
                 "Run on-device Chinese OCR on the newest user-authorized screen frame when persistent AI screen-data permission is enabled. Only recognized text is returned to the current AI provider; no screenshot image is sent. Editable/password regions are excluded when accessibility bounds are available, but OCR may still contain private information.",
@@ -95,8 +100,8 @@ object AiToolRuntime {
         return tools
     }
 
-    fun anthropicTools(context: Context, includeWebSearch: Boolean = false): JSONArray {
-        val openAi = openAiTools(context, includeWebSearch)
+    fun anthropicTools(context: Context, includeWebSearch: Boolean = false, includeVisualScreen: Boolean = false): JSONArray {
+        val openAi = openAiTools(context, includeWebSearch, includeVisualScreen)
         val tools = JSONArray()
         for (index in 0 until openAi.length()) {
             val fn = openAi.getJSONObject(index).getJSONObject("function")
@@ -116,7 +121,7 @@ object AiToolRuntime {
         "device_get_snapshot", "native_capability_catalog", "native_capability_invoke",
         "voice_get_status", "android_speak", "android_speak_stop",
         "bluetooth_open_native_explorer", "bluetooth_get_session_snapshot",
-        "screen_recognize_text", "screen_get_ui_snapshot",
+        "screen_recognize_text", "screen_get_ui_snapshot", "screen_get_visual_snapshot",
         "android_app_launch", "android_settings_open", "android_execute_dag",
         "android_tap", "android_swipe", "ui_tap", "ui_scroll"
     )
@@ -127,6 +132,9 @@ object AiToolRuntime {
             FaarAccessibilityService.isConnected() &&
             FaarAccessibilityService.canRetrieveWindowContent()
     }
+
+    fun canCaptureVisualScreen(context: Context): Boolean =
+        canReadScreen(context) && canRecognizeScreen(context)
 
     fun canRecognizeScreen(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
@@ -162,7 +170,7 @@ object AiToolRuntime {
             "device_get_snapshot" -> granted("allow_ai_device_data")
             "native_capability_invoke" -> granted("allow_ai_native_read")
             "bluetooth_get_session_snapshot", "bluetooth_open_native_explorer" -> granted("allow_ai_bluetooth_data")
-            "screen_recognize_text", "screen_get_ui_snapshot" -> granted("allow_ai_screen_data")
+            "screen_recognize_text", "screen_get_ui_snapshot", "screen_get_visual_snapshot" -> granted("allow_ai_screen_data")
             "ui_tap", "ui_scroll" -> granted("allow_ai_screen_data") && canControlGestures(context)
             "android_app_launch", "android_settings_open" -> canControlIntents(context)
             "android_tap", "android_swipe" -> canControlGestures(context)
@@ -367,6 +375,24 @@ object AiToolRuntime {
                         .put("active", ProjectionService.isRunning)
                         .put("frameSnapshotAvailable", ProjectionService.hasFreshFrame())
                         .put("frameSnapshotError", ProjectionService.frameSnapshotError.orEmpty()))
+                "screen_get_visual_snapshot" -> {
+                    if (!canCaptureVisualScreen(context)) {
+                        resultJson("NOT_STARTED", "Fresh screen capture and Accessibility are both required for a safely redacted visual snapshot.", JSONObject(), "VISUAL_SCREEN_UNAVAILABLE")
+                    } else if (!confirm("向 AI 提供当前屏幕画面", "FAAR 会在本机遮盖可访问性树中识别到的密码框和可编辑区域，然后把最近一帧截图发送给当前 AI 服务商。若界面结构不完整或无法确认隐私区域，会拒绝发送。画面其他可见内容仍可能包含私人信息。是否仅为本次任务授权？")) {
+                        try { AuditLog.record(context, "本机 AI", "screen_get_visual_snapshot", "DENIED", "用户拒绝屏幕图像外发") } catch (_: Exception) { }
+                        resultJson("NOT_STARTED", "The user denied sending a redacted screen image to the selected provider.", JSONObject(), "USER_DENIED")
+                    } else {
+                        val visual = ScreenVisualSnapshot.captureLatest()
+                        val available = visual.optBoolean("available")
+                        try { AuditLog.record(context, "本机 AI", "screen_get_visual_snapshot", if (available) "COMPLETED" else "FAILED", visual.optString("reason", "redacted visual snapshot")) } catch (_: Exception) { }
+                        resultJson(
+                            if (available) "COMPLETED" else "FAILED",
+                            if (available) "Returned a locally redacted fresh screen image to the current vision-capable model." else "Visual screen capture failed safely: " + visual.optString("detail", visual.optString("reason", "VISUAL_SCREEN_FAILED")),
+                            visual,
+                            if (available) null else visual.optString("reason", "VISUAL_SCREEN_FAILED")
+                        )
+                    }
+                }
                 "screen_recognize_text" -> {
                     if (!canRecognizeScreen(context)) {
                         resultJson("NOT_STARTED", "Start the user-authorized screen capture session first.", JSONObject(), "SCREEN_CAPTURE_REQUIRED")
@@ -455,15 +481,30 @@ object AiToolRuntime {
                 }
                 "ui_tap" -> {
                     val target = arguments.optString("target", "").trim()
+                    val hasVisual = arguments.has("x") || arguments.has("y") ||
+                        arguments.has("frameTimestampMs") || arguments.has("screenWidthPx") || arguments.has("screenHeightPx")
                     when {
                         !canReadScreen(context) || !canControlGestures(context) ->
                             resultJson("NOT_STARTED", "界面读取或手势授权当前不可用。", JSONObject(), "PERMISSION_REQUIRED")
-                        target.isBlank() || target.length > 120 ->
-                            resultJson("NOT_STARTED", "目标文字必须为 1-120 个字符。", JSONObject(), "INVALID_INVOCATION")
-                        else -> executeApprovedGesture(
-                            context, "tap_target", mapOf("target" to target),
-                            "按界面文字点击", "当前界面目标：$target", confirm
-                        )
+                        target.isNotBlank() && !hasVisual && target.length <= 120 ->
+                            executeApprovedGesture(context, "tap_target", mapOf("target" to target),
+                                "按界面文字点击", "当前界面目标：$target", confirm)
+                        target.isBlank() && hasVisual -> {
+                            val x = arguments.opt("x")?.let { (it as? Number)?.toInt() }
+                            val y = arguments.opt("y")?.let { (it as? Number)?.toInt() }
+                            val timestamp = arguments.opt("frameTimestampMs")?.let { (it as? Number)?.toLong() }
+                            val width = arguments.opt("screenWidthPx")?.let { (it as? Number)?.toInt() }
+                            val height = arguments.opt("screenHeightPx")?.let { (it as? Number)?.toInt() }
+                            if (x == null || y == null || timestamp == null || width == null || height == null ||
+                                x !in 0..999 || y !in 0..999 || timestamp <= 0L || width <= 0 || height <= 0) {
+                                resultJson("NOT_STARTED", "视觉点击需要 0-999 归一化坐标、截图时间戳和原始屏幕尺寸。", JSONObject(), "INVALID_VISUAL_TARGET")
+                            } else executeApprovedGesture(context, "tap_visual",
+                                mapOf("x" to x.toString(), "y" to y.toString(),
+                                    "frameTimestampMs" to timestamp.toString(),
+                                    "screenWidthPx" to width.toString(), "screenHeightPx" to height.toString()),
+                                "按截图位置点击", "截图归一化坐标：($x, $y)，截图时间：$timestamp", confirm)
+                        }
+                        else -> resultJson("NOT_STARTED", "ui_tap 必须提供唯一文字目标，或提供完整的视觉坐标和截图上下文。", JSONObject(), "INVALID_INVOCATION")
                     }
                 }
                 "ui_scroll" -> {

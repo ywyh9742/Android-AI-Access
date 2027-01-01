@@ -29,7 +29,9 @@ class AiToolSchemasTest {
         val tap = AiToolSchemas.semanticTapSchema()
         val tapTarget = tap.getJSONObject("properties").getJSONObject("target")
         assertEquals(120, tapTarget.getInt("maxLength"))
-        assertTrue(tap.getJSONArray("required").getString(0) == "target")
+        assertFalse(tap.getJSONArray("required").toString().contains("target"))
+        assertTrue(tap.getJSONObject("properties").has("frameTimestampMs"))
+        assertTrue(tap.getJSONObject("properties").has("screenWidthPx"))
 
         val scroll = AiToolSchemas.semanticScrollSchema()
         val properties = scroll.getJSONObject("properties")

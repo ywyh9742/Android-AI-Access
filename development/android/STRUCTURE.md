@@ -58,3 +58,11 @@
 - `app/src/main/java/dev/feiyu/faar/CoordinateConverter.kt`: normalized screen-region coordinate conversion.
 - `app/src/main/java/dev/feiyu/faar/SemanticActionPolicy.kt`: live UI label resolution, ambiguity rejection and scroll-path planning.
 - Matching JVM tests live beside the existing policy/schema tests under `app/src/test/java/dev/feiyu/faar/`.
+
+
+## Vision and visual-action additions
+
+- `app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt`: fresh MediaProjection frame capture, local sensitive-input redaction, bounded JPEG encoding.
+- `app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt`: provider/model vision capability allow-list.
+- `app/src/main/java/dev/feiyu/faar/AiToolVisualPayload.kt`: ephemeral image extraction from tool results.
+- `app/src/test/java/dev/feiyu/faar/AiVisionCapabilityPolicyTest.kt` and `AiToolVisualPayloadTest.kt`: model eligibility and image-payload safety tests.

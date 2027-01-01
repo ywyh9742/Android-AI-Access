@@ -122,7 +122,7 @@ class FaarAccessibilityService:AccessibilityService() {
      else {
       val foregroundPackage=root.packageName?.toString().orEmpty()
       val nodes=JSONArray()
-      val nodeLimit=maxNodes.coerceIn(1,80)
+      val nodeLimit=maxNodes.coerceIn(1,160)
       queue.add(Triple(root,-1,0))
       var visited=0
       var truncated=false
@@ -218,6 +218,58 @@ class FaarAccessibilityService:AccessibilityService() {
    * Resolve a visible label against a fresh Accessibility snapshot, then tap its live bounds.
    * Coordinates are derived on-device; the model never has to guess pixel positions.
    */
+  fun performVisualTapOutcome(
+   normalizedX:Int, normalizedY:Int, frameTimestampMs:Long,
+   expectedScreenWidth:Int, expectedScreenHeight:Int
+  ):AccessibilityActionResult {
+   if(normalizedX !in 0..999 || normalizedY !in 0..999 || frameTimestampMs<=0L) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"视觉点击坐标或截图时间戳无效。",errorCode="INVALID_VISUAL_TARGET")
+   }
+   val now=System.currentTimeMillis()
+   if(now-frameTimestampMs !in 0L..5_000L) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"截图已超过 5 秒，拒绝使用过期视觉坐标。",errorCode="STALE_VISUAL_TARGET")
+   }
+   val latest=ProjectionService.latestFrameSnapshot()
+    ?: return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"当前没有新鲜屏幕帧。",errorCode="SCREEN_FRAME_NOT_READY")
+   if(latest.timestampMs<frameTimestampMs) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"当前屏幕帧早于模型观察到的截图。",errorCode="STALE_VISUAL_TARGET")
+   }
+   val display=currentDisplayBounds()
+    ?: return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"无法读取当前屏幕尺寸。",errorCode="DISPLAY_BOUNDS_UNAVAILABLE")
+   if(display.width()!=expectedScreenWidth || display.height()!=expectedScreenHeight) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"屏幕方向或尺寸已变化，请重新观察屏幕。",errorCode="SCREEN_GEOMETRY_CHANGED")
+   }
+   val point=CoordinateConverter.normalizedToAbsolute(normalizedX,normalizedY,display.width(),display.height())
+   val snapshot=snapshotUi(160)
+   if(!snapshot.optBoolean("available") || snapshot.optBoolean("truncated")) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"当前界面结构不可完整读取，拒绝视觉坐标点击。",errorCode="UI_SNAPSHOT_UNAVAILABLE")
+   }
+   return when(val resolution=SemanticActionPolicy.resolveTapAt(
+    SemanticActionPolicy.parseNodes(snapshot.optJSONArray("nodes") ?: JSONArray()),point.first,point.second
+   )) {
+    is SemanticActionPolicy.Resolution.Found -> {
+     val x=(resolution.bounds.left+resolution.bounds.right)/2f
+     val y=(resolution.bounds.top+resolution.bounds.bottom)/2f
+     when(val outcome=performTapOutcome(x,y)) {
+      GestureDispatchOutcome.COMPLETED -> AccessibilityActionResult(
+       ExecutionStatus.COMPLETED,"已点击截图坐标对应的唯一可访问性控件。",
+       mapOf("target" to resolution.label,"x" to x.toString(),"y" to y.toString()))
+      GestureDispatchOutcome.NOT_DISPATCHED -> AccessibilityActionResult(
+       ExecutionStatus.FAILED,"Android 未接受本次视觉控件点击。",errorCode="GESTURE_NOT_DISPATCHED")
+      GestureDispatchOutcome.UNKNOWN -> AccessibilityActionResult(
+       ExecutionStatus.TIMED_OUT,"点击结果未知；请重新观察界面，不能盲目重试。",
+       mapOf("retrySafe" to "false"),"GESTURE_OUTCOME_UNKNOWN")
+     }
+    }
+    is SemanticActionPolicy.Resolution.Ambiguous -> AccessibilityActionResult(
+     ExecutionStatus.NOT_STARTED,"截图坐标命中多个同面积可点击控件，拒绝猜测。",
+     mapOf("candidates" to resolution.labels.joinToString("、")),"AMBIGUOUS_VISUAL_TARGET")
+    SemanticActionPolicy.Resolution.NotFound -> AccessibilityActionResult(
+     ExecutionStatus.NOT_STARTED,"截图坐标没有命中可访问性标记的可点击控件。",
+     errorCode="VISUAL_TARGET_NOT_CLICKABLE")
+   }
+  }
+
   fun performSemanticTapOutcome(target:String):AccessibilityActionResult {
    val query=target.trim()
    if(query.isBlank() || query.length>120) return AccessibilityActionResult(

@@ -47,6 +47,9 @@ class AiAssistantPromptTest {
         assertTrue(prompt.contains("不要要求用户提供坐标"))
         assertTrue(prompt.contains("多个同名目标会拒绝猜测"))
         assertTrue(prompt.contains("重新读取界面验证变化"))
+        assertTrue(prompt.contains("screen_get_visual_snapshot"))
+        assertTrue(prompt.contains("frameTimestampMs"))
+        assertTrue(prompt.contains("screenWidthPx"))
     }
 
     @Test

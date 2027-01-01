@@ -10,6 +10,7 @@ object SemanticActionPolicy {
         val height: Int get() = bottom - top
         val area: Long get() = width.toLong().coerceAtLeast(0L) * height.toLong().coerceAtLeast(0L)
         val isUsable: Boolean get() = width > 8 && height > 8
+        fun contains(x: Int, y: Int): Boolean = x >= left && x < right && y >= top && y < bottom
     }
 
     data class Node(
@@ -67,6 +68,19 @@ object SemanticActionPolicy {
         val targets = if (exactTargets.isNotEmpty()) exactTargets
             else clickableAncestors(candidates.filter { matchesPartially(it, normalizedQuery) }, byId)
         return collapse(targets)
+    }
+
+    /** Resolve a model-selected normalized screenshot point to one unique clickable node. */
+    fun resolveTapAt(nodes: List<Node>, x: Int, y: Int): Resolution {
+        val byId = nodes.associateBy { it.id }
+        val hitNodes = nodes.filter {
+            it.visible && it.enabled && !it.editable && !it.password && it.bounds.isUsable &&
+                it.bounds.contains(x, y)
+        }
+        val targets = clickableAncestors(hitNodes, byId).distinctBy { it.id }
+        if (targets.isEmpty()) return Resolution.NotFound
+        val smallestArea = targets.minOf { it.bounds.area }
+        return collapse(targets.filter { it.bounds.area == smallestArea })
     }
 
     fun resolveScroll(nodes: List<Node>, target: String = ""): Resolution {

@@ -119,10 +119,13 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/AiRequestFailureClassifier.kt` — AI 请求失败分类；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiRuntimeContext.kt` — AI 运行时上下文与可见能力元数据；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt` — 模型可调用的受控 Android 工具运行时；所属主应用源码模块。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt` — 按服务商/模型 ID 判断是否开放原生图像输入工具。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiToolVisualPayload.kt` — 将临时视觉工具图像从文本工具结果中剥离，避免 Base64 混入聊天记录。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt` — Provider-neutral 联网搜索、网页正文读取和公网 URL 安全策略；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolSchemas.kt` — AI 工具参数 Schema；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/CoordinateConverter.kt` — 归一化坐标到当前屏幕像素的安全换算；适配自 MobileAgent-Android MIT 代码。
-- `development/android/app/src/main/java/dev/feiyu/faar/SemanticActionPolicy.kt` — 无障碍控件目标消歧、滚动区域选择与相对手势路径规划。
+- `development/android/app/src/main/java/dev/feiyu/faar/SemanticActionPolicy.kt` — 无障碍控件目标消歧、滚动区域选择、截图点位命中与相对手势路径规划。
+- `development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt` — MediaProjection 最新帧截图、本机密码/输入框遮盖、图像压缩与隐私失败关闭。
 - `development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt` — Android 设备状态适配；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AndroidInteractionAdapter.kt` — Android 交互能力适配；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/ApkStaticAnalyzer.kt` — APK 静态分析能力；所属主应用源码模块。
@@ -190,6 +193,8 @@
 - development/android/app/src/test/java/dev/feiyu/faar/AiWebSearchTest.kt — 联网搜索结果解析、网页正文清理与 HTTPS URL 策略单元测试。
 
 - `development/android/app/src/test/java/dev/feiyu/faar/AiImagePayloadBuilderTest.kt` — JVM 单元测试：AiImagePayloadBuilder；验证对应逻辑与策略。
+- `development/android/app/src/test/java/dev/feiyu/faar/AiVisionCapabilityPolicyTest.kt` — JVM 单元测试：视觉模型白名单与文本模型隔离。
+- `development/android/app/src/test/java/dev/feiyu/faar/AiToolVisualPayloadTest.kt` — JVM 单元测试：临时图像载荷提取、Base64 剥离和大小/类型边界。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiAssistantPromptTest.kt` — 默认对话模板、权限边界、联网搜索状态与工具预算回归测试。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderHttpClientTest.kt` — JVM 单元测试：AiProviderHttpClient；验证对应逻辑与策略。
 - `development/android/app/src/test/java/dev/feiyu/faar/AiProviderPolicyTest.kt` — JVM 单元测试：AiProviderPolicy；验证对应逻辑与策略。

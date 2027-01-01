@@ -40,6 +40,24 @@ class SemanticActionPolicyTest {
         assertSame(SemanticActionPolicy.Resolution.NotFound, SemanticActionPolicy.resolveTap(nodes, "验证码"))
     }
 
+    @Test fun screenshotPointResolvesToUniqueClickableNodeAndRejectsAmbiguity() {
+        val nodes = listOf(
+            node(0, text = "图标", clickable = true,
+                bounds = SemanticActionPolicy.Bounds(10, 10, 80, 80)),
+            node(1, text = "另一个图标", clickable = true,
+                bounds = SemanticActionPolicy.Bounds(90, 10, 160, 80))
+        )
+        assertTrue(SemanticActionPolicy.resolveTapAt(nodes, 30, 30) is SemanticActionPolicy.Resolution.Found)
+        assertSame(SemanticActionPolicy.Resolution.NotFound,
+            SemanticActionPolicy.resolveTapAt(nodes, 180, 30))
+        val overlap = listOf(
+            node(0, text = "父按钮", clickable = true, bounds = SemanticActionPolicy.Bounds(0, 0, 100, 100)),
+            node(1, text = "子按钮", clickable = true, bounds = SemanticActionPolicy.Bounds(20, 20, 80, 80))
+        )
+        val selected = SemanticActionPolicy.resolveTapAt(overlap, 50, 50) as SemanticActionPolicy.Resolution.Found
+        assertEquals(1, selected.nodeId)
+    }
+
     @Test fun targetScrollResolvesToNearestScrollableAncestor() {
         val nodes = listOf(
             node(0, parent = 1, text = "消息列表"),
