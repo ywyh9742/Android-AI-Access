@@ -1,9 +1,9 @@
 # FAAR implementation status
 
-Last reviewed: 2027-01-01 (0.0.22 semantic and vision-assisted UI action follow-up implemented in source; CI pending; canonical archive unchanged)
+Last reviewed: 2027-01-01 (vision-assisted UI action source follow-up; latest CI failed at test-source compilation and syntax fix is pending validation; canonical archive unchanged)
 Branch: integration/repository-cleanup-2026-12-26
 
-## 0.0.22 status (corrected build; CI passed (GitHub Actions Run 52772616107))
+## 0.0.22 status (canonical build archived; follow-up source candidate not yet CI-verified)
 
 - Version: 0.0.22 / versionCode 18. This is the only current test-version identity for the unified AI connection center and web-search integration.
 - The AI connection center presents one unified management panel for all providers and their configured/usable models.
@@ -343,3 +343,10 @@ Reuse decisions:
 - 支持实时刷新、搜索、级别筛选、完整报告复制和 ZIP 导出。
 - Android 系统其他进程的私有日志不在普通应用可读取范围内；不可将其标记为已采集。
 - 实现状态：源码已写入，等待 CI 构建与自动化验证；实机行为待测。
+
+
+### 2027-01-01 vision-assisted UI follow-up validation
+
+- Vision-assisted screenshot observation and bounded visual tap implementation is present on the active integration branch; do not treat it as validated yet.
+- Run 53060599969 failed during Kotlin test-source compilation because the Claude Haiku 4.5 assertion in `AiVisionCapabilityPolicyTest.kt` lacked a closing parenthesis. The source syntax has been corrected; next unified CI is pending.
+- The canonical 0.0.22 APK/SHA-256/source snapshot remains unchanged. Emulator tests were not run; Redmi K80 / Android 16 real-device verification remains pending.
