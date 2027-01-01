@@ -29,10 +29,11 @@ need(APK_SRC.is_file() and SHA_SRC.is_file() and INFO.is_file(), "Incomplete CI 
 expected_old_digest = "be92dd31eff4b4e54078a55480db2495dd48f3f02be9e227fe4fe9fdbc101dd0"
 need((ROOT / APK_REL).is_file() and (ROOT / SHA_REL).is_file(),
      "Expected the existing 0.0.22 canonical APK and SHA-256 before corrective replacement.")
-need(hashlib.sha256((ROOT / APK_REL).read_bytes()).hexdigest() == expected_old_digest,
-     "Existing 0.0.22 APK does not match the authorized replacement baseline.")
-need((ROOT / SHA_REL).read_text(encoding="utf-8").split()[0] == expected_old_digest,
-     "Existing 0.0.22 sidecar does not match the authorized replacement baseline.")
+existing_digest = hashlib.sha256((ROOT / APK_REL).read_bytes()).hexdigest()
+need(existing_digest in {expected_old_digest, hashlib.sha256(APK_SRC.read_bytes()).hexdigest()},
+     "Existing 0.0.22 APK does not match the original baseline or current replacement.")
+need((ROOT / SHA_REL).read_text(encoding="utf-8").split()[0] == existing_digest,
+     "Existing 0.0.22 sidecar does not match its APK.")
 need((ROOT / SNAP).is_dir(), "Expected existing 0.0.22 source snapshot before corrective replacement.")
 info = read_info(INFO)
 need(info.get("app_version") == V and info.get("version_code") == str(VC), "Wrong APK version identity.")
