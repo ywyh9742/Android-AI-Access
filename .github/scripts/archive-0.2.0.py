@@ -88,6 +88,6 @@ if len(positions)>20:
     hist=R/"index/history/work-logs/WORK-LOG-2026.md"
     hist.write_text(hist.read_text().rstrip()+"\n"+old+"\n")
 wl.write_text("\n".join(lines).rstrip()+"\n")
-subprocess.run(["git","add","--",str(AR),str(SR),str(SN),"release/manifest.json","release/INDEX.md","release/source-code/README.md","insurance/README.md","fixes/README.md","fixes/0.2.0_TEST_RECORD.md","fixes/0.2.0_DEVELOPMENT_RECORD.md","index/IMPLEMENTATION_STATUS.md","WORK-LOG.md","index/history/work-logs/WORK-LOG-2027.md","index/FILE-CATALOG.md"],check=True)
+subprocess.run(["git","add","--",str(AR),str(SR),str(SN),"release/manifest.json","release/INDEX.md","release/source-code/README.md","insurance/README.md","fixes/README.md","fixes/0.2.0_TEST_RECORD.md","fixes/0.2.0_DEVELOPMENT_RECORD.md","index/IMPLEMENTATION_STATUS.md","WORK-LOG.md","index/history/work-logs/WORK-LOG-2026.md","index/FILE-CATALOG.md"],check=True)
 subprocess.run(["git","commit","-m","Archive Android AI Access 0.2.0 formal validation"],check=True)
 subprocess.run(["git","push","origin",E["SOURCE_BRANCH"]],check=True)
