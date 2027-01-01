@@ -1,9 +1,9 @@
 # FAAR implementation status
 
-Last reviewed: 2027-01-01 (vision-assisted UI action source follow-up; latest CI failed at test-source compilation and syntax fix is pending validation; canonical archive unchanged)
+Last reviewed: 2027-01-01 (0.0.22 visual interaction candidate CI passed and canonical APK/source archive replaced; emulator and physical-device validation pending)
 Branch: integration/repository-cleanup-2026-12-26
 
-## 0.0.22 status (canonical build archived; follow-up source candidate not yet CI-verified)
+## 0.0.22 status (canonical build archived; automated validation passed; device validation pending)
 
 - Version: 0.0.22 / versionCode 18. This is the only current test-version identity for the unified AI connection center and web-search integration.
 - The AI connection center presents one unified management panel for all providers and their configured/usable models.
@@ -12,7 +12,7 @@ Branch: integration/repository-cleanup-2026-12-26
 - Provider-neutral web_search remains integrated with OpenAI-compatible Chat Completions, Anthropic Messages and Gemini generateContent; the chat search switch defaults off.
 - AI chat uses a shared natural-conversation/agent-execution prompt template; ordinary conversation no longer forces report-style conclusions or repetitive openings. Tool-loop limits are consistent across provider protocols: up to 8 rounds and 12 tool calls/steps per request, still bounded by the 180-second deadline and runtime permissions. The Deep effort option now maps to each supported provider's actual top tier (OpenAI GPT-6 Chat Completions xhigh, Claude max where supported, DeepSeek max, Qwen xhigh, Gemini 2.5 maximum budget/Gemini 3 high) and raises output ceilings so reasoning is not prematurely truncated.
 - Added a Robolectric UI regression test for the unified AI connection panel.
-- Canonical APK/SHA-256 and the 124-file source snapshot are already archived from Run 52772616107 (APK SHA-256 `a8f039df68569461bb813fea39746034ccd373cb3ab8908f485364582c2cb763`, source commit `68ddb93cecd5ffdfd89b64753145dc8014096b26`). Follow-up UI visibility/tint work remains in the active development workspace and is not part of that immutable archive; its candidate build is not a replacement archive.
+- Current canonical APK/SHA-256 and exact source snapshot were replaced by Run 53064729702. APK 67,921,660 bytes; SHA-256 `be92dd31eff4b4e54078a55480db2495dd48f3f02be9e227fe4fe9fdbc101dd0`; source commit `f28c1f09270c57131ac5eca09fd533efde09f83a`; Android tree SHA `7a310bece7dba5750c74be177fea7b45fa54ff34` (136 files). Archive commit: `02cc317f69c616ccc20f344f18e6bd6e4f4f5113`.
 
 ## Previous 0.0.22 validation
 
