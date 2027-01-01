@@ -17,11 +17,19 @@ base=R/"insurance/Android-AI-Access-0.0.22-test.apk"
 side=R/"insurance/Android-AI-Access-0.0.22-test.sha256"
 d0=hashlib.sha256(base.read_bytes()).hexdigest()
 need(d0=="d91a5a3e0855a63b4ef98b1955b75d475b462c93f11d300d1fcfbc07ad19c7b3" and side.read_text().split()[0]==d0,"0.0.22 archive mismatch")
-changed=cmd(["git","diff","--name-only",BASE,E["SOURCE_COMMIT"],"--","development/android"]).splitlines()
-changed=[p for p in changed if "/build/" not in p and "/.gradle/" not in p]
-need(changed==["development/android/app/build.gradle.kts"],"unexpected Android source diff: "+str(changed))
-old=cmd(["git","show",BASE+":development/android/app/build.gradle.kts"])
-new=cmd(["git","show",E["SOURCE_COMMIT"]+":development/android/app/build.gradle.kts"])
+BASE_SNAPSHOT=R/"release/source-code/test-version/0.0.22/development/android"
+CURRENT=R/"development/android"
+need(BASE_SNAPSHOT.is_dir(),"missing canonical 0.0.22 source snapshot")
+def source_files(root):
+    return {p.relative_to(root).as_posix():p for p in root.rglob("*") if p.is_file()}
+base_files=source_files(BASE_SNAPSHOT)
+current_files={k:v for k,v in source_files(CURRENT).items() if not any(part in {".gradle","build"} for part in pathlib.PurePosixPath(k).parts)}
+need(set(base_files)==set(current_files),"Android source file set differs from canonical 0.0.22 snapshot")
+for rel in sorted(base_files):
+    if rel!="app/build.gradle.kts":
+        need(base_files[rel].read_bytes()==current_files[rel].read_bytes(),"unexpected functional source change: "+rel)
+old=base_files["app/build.gradle.kts"].read_text()
+new=current_files["app/build.gradle.kts"].read_text()
 old=old.replace("versionCode = 18","versionCode = X").replace('versionName = "0.0.22" // internal test version',"versionName = X")
 new=new.replace("versionCode = 19","versionCode = X").replace('versionName = "0.2.0" // internal formal validation version',"versionName = X")
 need(old==new,"source differs beyond version metadata")
@@ -34,12 +42,7 @@ need(digest==info.get("apk_sha256") and digest==S.read_text().split()[0] and siz
 counts=[0,0,0,0]
 bridge=0
 (SN/"development").mkdir(parents=True)
-with tempfile.TemporaryDirectory() as td:
-    tar=pathlib.Path(td)/"src.tar"
-    with tar.open("wb") as out: subprocess.run(["git","archive",BASE,"development/android"],check=True,stdout=out)
-    stage=pathlib.Path(td)/"stage"; stage.mkdir()
-    subprocess.run(["tar","-xf",str(tar),"-C",str(stage)],check=True)
-    shutil.copytree(stage/"development/android",SN/"development/android")
+shutil.copytree(BASE_SNAPSHOT,SN/"development/android")
 gp=SN/"development/android/app/build.gradle.kts"; g=gp.read_text()
 g=g.replace("versionCode = 18","versionCode = 19").replace('versionName = "0.0.22" // internal test version','versionName = "0.2.0" // internal formal validation version')
 need("versionCode = 19" in g and 'versionName = "0.2.0"' in g,"snapshot patch failed"); gp.write_text(g)
