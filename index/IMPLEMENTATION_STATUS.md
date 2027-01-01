@@ -352,6 +352,6 @@ Reuse decisions:
 - The canonical 0.0.22 APK/SHA-256/source snapshot remains unchanged. Emulator tests were not run; Redmi K80 / Android 16 real-device verification remains pending.
 
 
-## 0.0.23 status
+## 0.0.22 应用检修状态
 
-设置页新增紧凑应用检修入口；15 项本地只读功能检查与脱敏报告导出。Run 53068963020：桥接 9、JVM 236、Lint/Debug APK 通过；Instrumentation 仅编译，模拟器未运行，实机待测。APK SHA-256：5a049f6f33cc6fa7dce478015df2a43ab2a5512913146b586972a1069ea72481。
+设置页新增紧凑应用检修入口；15 项本地只读功能检查，覆盖 AI/思考参数/联网/工具/原生能力/无障碍/屏幕/BLE/TTS/本机桥/MCP/文件与协作/权限/稳定性。Run 53075628620：桥接 9、JVM 236、Lint 与 Debug APK 通过；Instrumentation 仅编译，模拟器未运行，Redmi K80 / Android 16 待测。APK SHA-256：d91a5a3e0855a63b4ef98b1955b75d475b462c93f11d300d1fcfbc07ad19c7b3。

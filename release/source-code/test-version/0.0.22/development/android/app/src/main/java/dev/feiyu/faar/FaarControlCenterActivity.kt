@@ -1357,9 +1357,9 @@ override fun onSaveInstanceState(outState: Bundle) {
         card("应用信息", "直接打开 Android 系统应用信息页，管理权限、通知与存储。") {
             openAppSettings()
         }
-        card("设备诊断", "查看运行日志、操作记录、权限、服务状态与设备状态；支持筛选、复制和完整报告导出。") {
-            DeviceDiagnostics.record(this, "INFO", "设置", "打开设备诊断中心")
-            launchActivitySafely("设备诊断", Intent(this, DeviceDiagnosticsActivity::class.java))
+        card("应用检修", "全面检查 AI、思考参数、联网搜索、工具、屏幕、无障碍、蓝牙、语音、连接器与应用运行状态；支持日志和诊断报告导出。") {
+            DeviceDiagnostics.record(this, "INFO", "设置", "打开应用检修中心")
+            launchActivitySafely("应用检修", Intent(this, DeviceDiagnosticsActivity::class.java))
         }
     }
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.feiyu.faar.CapabilityTaskEngineTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2027-01-01T02:28:28" hostname="ip-10-0-134-161" time="1.265">
+  <properties/>
+  <testcase name="approvalProviderFailureIsNotReportedAsUserDecline" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.001"/>
+  <testcase name="timesOutAStepRecordsItAndDoesNotDispatchLaterSteps" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.251"/>
+  <testcase name="rejectsDuplicateStepIdsAndUnboundedPlans" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.001"/>
+  <testcase name="stopsWhenOutcomeCannotBeVerified" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.001"/>
+  <testcase name="snapshotsMutableTaskPlanBeforeApprovalAndExecution" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.002"/>
+  <testcase name="batchStopsAfterAnUnknownSideEffectOutcome" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.501"/>
+  <testcase name="adapterReportedUnknownOutcomeStopsTheEntireBatch" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.002"/>
+  <testcase name="rejectsStepTimeoutOutsideSafeBounds" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.0"/>
+  <testcase name="runsStepsInOrderAndVerifiesRequestedPostconditions" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.001"/>
+  <testcase name="cancellationPreventsAnyFurtherDispatch" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.0"/>
+  <testcase name="doesNotRetryAnOperationWhenApprovalIsMissing" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.001"/>
+  <testcase name="approvalWaitIsBoundedByTheStepTimeout" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.5"/>
+  <testcase name="batchRejectsDuplicateTaskIds" classname="dev.feiyu.faar.CapabilityTaskEngineTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

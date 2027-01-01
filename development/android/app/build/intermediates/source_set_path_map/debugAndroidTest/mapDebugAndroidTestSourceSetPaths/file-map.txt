@@ -1,0 +1,5 @@
+dev.feiyu.faar.test.app-core-1.6.1-0 /home/runner/.gradle/caches/8.11.1/transforms/12286cab07934be1c720b39e373759a3/transformed/core-1.6.1/res
+dev.feiyu.faar.test.app-androidTest-1 /home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build/generated/res/resValues/androidTest/debug
+dev.feiyu.faar.test.app-mergeDebugAndroidTestResources-2 /home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/merged.dir
+dev.feiyu.faar.test.app-mergeDebugAndroidTestResources-3 /home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build/intermediates/incremental/debugAndroidTest/mergeDebugAndroidTestResources/stripped.dir
+dev.feiyu.faar.test.app-debugAndroidTest-4 /home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build/intermediates/merged_res/debugAndroidTest/mergeDebugAndroidTestResources

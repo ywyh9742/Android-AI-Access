@@ -208,6 +208,16 @@ class ControlCenterNavigationUiTest {
     }
 
     @Test
+    fun settingsExposeOneCompactApplicationInspectionEntry() {
+        val activity = launch("settings")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "应用检修"))
+        assertTrue(containsTextContaining(root, "全面检查 AI、思考参数、联网搜索"))
+        assertFalse(containsText(root, "设备诊断"))
+        activity.finish()
+    }
+
+    @Test
     fun appInfoEntryOpensAndroidSystemApplicationDetails() {
         val activity = launch("settings")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
@@ -263,8 +273,8 @@ class ControlCenterNavigationUiTest {
 
         val diagnostics = launch("settings")
         val diagnosticsRoot = diagnostics.findViewById<ViewGroup>(android.R.id.content)
-        findClickableParent(diagnosticsRoot, "设备诊断")?.performClick()
-            ?: throw AssertionError("Diagnostics settings card is not clickable")
+        findClickableParent(diagnosticsRoot, "应用检修")?.performClick()
+            ?: throw AssertionError("Application inspection settings card is not clickable")
         assertEquals(DeviceDiagnosticsActivity::class.java.name,
             Shadows.shadowOf(diagnostics).nextStartedActivity.component?.className)
         diagnostics.finish()

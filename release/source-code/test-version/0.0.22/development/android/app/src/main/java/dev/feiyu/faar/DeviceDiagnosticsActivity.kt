@@ -314,7 +314,9 @@ object DeviceDiagnostics {
         out.append("=== CHRONOLOGICAL RECORDS ===\n")
         entries.forEach { out.append("[").append(time(it.time)).append("] [").append(it.level).append("] [")
             .append(it.source).append("] ").append(it.message).append("\n") }
-        out.append("\n=== CRASH REPORT ===\n").append(crash(c))
+        out.append("\n=== APPLICATION FUNCTION INSPECTION ===\n")
+            .append(AppInspection.toJson(AppInspection.inspect(c)).toString(2)).append("\n\n")
+        out.append("=== CRASH REPORT ===\n").append(crash(c))
         return out.toString()
     }
 
@@ -346,6 +348,9 @@ class DeviceDiagnosticsActivity : Activity() {
     private var lastRenderedLogText = ""
     private var refreshToggleButton: Button? = null
     private var logHint: TextView? = null
+    private var inspectionSummaryView: TextView? = null
+    private var inspectionDetailsView: TextView? = null
+    @Volatile private var inspectionInProgress = false
     private val ticker = object : Runnable {
         override fun run() { if (!isFinishing && !isDestroyed) { refresh(); handler.postDelayed(this, 2000L) } }
     }
@@ -355,8 +360,8 @@ class DeviceDiagnosticsActivity : Activity() {
         DeviceDiagnostics.record(this, "INFO", "诊断中心", "打开全面运行检查窗口")
         val fg = Color.rgb(225, 235, 245); val muted = Color.rgb(145, 160, 178); val accent = Color.rgb(100, 190, 255)
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(18, 22, 18, 12); setBackgroundColor(Color.rgb(9, 13, 19)) }
-        root.addView(TextView(this).apply { text = "DEVICE DIAGNOSTICS"; textSize = 18f; setTextColor(accent) })
-        root.addView(TextView(this).apply { text = "全面运行检查 · 实时日志 / 操作记录 / 设备状态"; textSize = 12f; setTextColor(muted); setPadding(0, 5, 0, 12) })
+        root.addView(TextView(this).apply { text = "APPLICATION INSPECTION"; textSize = 18f; setTextColor(accent) })
+        root.addView(TextView(this).apply { text = "应用检修 · 功能检查 / 运行日志 / 操作记录 / 设备状态"; textSize = 12f; setTextColor(muted); setPadding(0, 5, 0, 12) })
         summary = TextView(this).apply { textSize = 12f; setTextColor(fg); setPadding(12, 12, 12, 12); setBackgroundColor(Color.rgb(18, 25, 35)) }
         root.addView(summary, LinearLayout.LayoutParams(-1, -2))
         val runtimeStatus = TextView(this).apply {
@@ -367,6 +372,30 @@ class DeviceDiagnosticsActivity : Activity() {
         }
         root.addView(runtimeStatus, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
         runtimeStatusView = runtimeStatus
+        val inspectionCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(12, 12, 12, 12)
+            setBackgroundColor(Color.rgb(18, 25, 35))
+        }
+        inspectionCard.addView(TextView(this).apply {
+            text = "应用功能检修"; textSize = 14f; setTextColor(fg)
+            typeface = android.graphics.Typeface.DEFAULT_BOLD
+        })
+        inspectionCard.addView(TextView(this).apply {
+            text = "本地只读检查，不会擅自联网、扫描蓝牙、启动屏幕采集或执行设备操作。"
+            textSize = 10f; setTextColor(muted); setPadding(0, 4, 0, 6)
+        })
+        inspectionSummaryView = TextView(this).apply {
+            text = "正在检查应用功能…"; textSize = 11f; setTextColor(fg); setPadding(0, 4, 0, 6)
+        }
+        inspectionCard.addView(inspectionSummaryView)
+        inspectionDetailsView = TextView(this).apply {
+            text = "等待检查结果"; textSize = 10f; setTextColor(muted); setPadding(0, 4, 0, 6)
+            setTextIsSelectable(true)
+        }
+        inspectionCard.addView(inspectionDetailsView)
+        inspectionCard.addView(makeButton("重新检查全部功能", accent) { runInspection() })
+        root.addView(inspectionCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = 6 })
         val environment = TextView(this).apply {
             textSize = 11f
             setTextColor(muted)
@@ -435,7 +464,7 @@ class DeviceDiagnosticsActivity : Activity() {
         }, LinearLayout.LayoutParams(0, 48, 1f).apply { setMargins(4, 8, 2, 2) })
         root.addView(actions)
         root.addView(TextView(this).apply { text = "仅收集 AA 自身运行记录、操作审计及 Android 允许访问的设备状态；不会绕过系统权限读取其他应用私有日志。"; textSize = 10f; setTextColor(muted); setPadding(2, 8, 2, 0) })
-        setContentView(root); refresh(); handler.postDelayed(ticker, 2000L)
+        setContentView(root); refresh(); runInspection(); handler.postDelayed(ticker, 2000L)
     }
 
     private var runtimeStatusView: TextView? = null
@@ -443,6 +472,31 @@ class DeviceDiagnosticsActivity : Activity() {
 
     private fun makeButton(title: String, color: Int, action: () -> Unit) =
         Button(this).apply { text = title; isAllCaps = false; textSize = 11f; setTextColor(color); setBackgroundColor(Color.rgb(18, 25, 35)); setOnClickListener { action() } }
+
+    private fun runInspection() {
+        if (inspectionInProgress || isFinishing || isDestroyed) return
+        inspectionInProgress = true
+        inspectionSummaryView?.text = "正在检查本地组件、权限门控与能力状态…"
+        inspectionDetailsView?.text = "不会发送模型请求或执行设备操作。"
+        Thread({
+            val result = runCatching { AppInspection.inspect(applicationContext) }
+            runOnUiThread {
+                inspectionInProgress = false
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.onSuccess { checks ->
+                    val normal = checks.count { it.state in setOf("正常", "本地检查通过", "工具注册正常", "注册正常", "服务已连接", "画面帧就绪", "基础条件正常", "引擎就绪", "监听中", "组件可加载", "已读取") }
+                    val attention = checks.size - normal
+                    inspectionSummaryView?.text = "检查完成：$normal 项本地正常 · $attention 项需要配置、授权、启动或实测（共 ${checks.size} 项）"
+                    inspectionDetailsView?.text = AppInspection.format(checks)
+                    DeviceDiagnostics.record(applicationContext, "INFO", "应用检修", "全面检查完成：${checks.size} 项；本地正常 $normal 项；需关注 $attention 项")
+                }.onFailure { error ->
+                    inspectionSummaryView?.text = "检查未完成"
+                    inspectionDetailsView?.text = DeviceDiagnostics.sanitize(error.message ?: error.javaClass.simpleName)
+                    DeviceDiagnostics.record(applicationContext, "ERROR", "应用检修", "全面检查失败：" + (error.message ?: error.javaClass.simpleName))
+                }
+            }
+        }, "AA-App-Inspection").start()
+    }
 
     private fun refresh(forceLogUpdate: Boolean = false) {
         val all = DeviceDiagnostics.read(this)
@@ -566,6 +620,7 @@ class DeviceDiagnosticsActivity : Activity() {
                         add("complete-diagnostic-report.txt", DeviceDiagnostics.report(this))
                         add("device-state.json", DeviceDiagnostics.snapshot(this).toString(2))
                         add("activity-audit.json", DeviceDiagnostics.audit(this))
+                        add("application-inspection.json", AppInspection.toJson(AppInspection.inspect(this)).toString(2))
                         add("last-crash.txt", DeviceDiagnostics.crash(this))
                         add("README.txt", "包含应用运行日志、操作审计和可访问设备状态。Android 沙盒不允许普通应用读取其他应用完整私有日志。")
                     }

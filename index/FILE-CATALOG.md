@@ -642,3 +642,9 @@
 
 - `development/android/app/build.gradle.kts` — 当前 0.0.22 / versionCode 18 构建身份。
 - `fixes/0.0.22_DEVELOPMENT_RECORD.md`、`fixes/0.0.22_TEST_RECORD.md` — 联网搜索、统一 AI 接入管理总面板及 CI/实机状态。
+
+### 0.0.22 应用检修面板
+
+- `development/android/app/src/main/java/dev/feiyu/faar/AppInspection.kt` — 15 项应用功能只读检修。
+- `development/android/app/src/test/java/dev/feiyu/faar/AppInspectionTest.kt` — 检修项与状态映射回归测试。
+- `development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt` — 设置内检修入口、检查结果与报告导出。
