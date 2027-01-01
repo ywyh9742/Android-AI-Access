@@ -208,6 +208,16 @@ class ControlCenterNavigationUiTest {
     }
 
     @Test
+    fun settingsExposeOneCompactApplicationInspectionEntry() {
+        val activity = launch("settings")
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        assertTrue(containsText(root, "应用检修"))
+        assertTrue(containsTextContaining(root, "全面检查 AI、思考参数、联网搜索"))
+        assertFalse(containsText(root, "设备诊断"))
+        activity.finish()
+    }
+
+    @Test
     fun appInfoEntryOpensAndroidSystemApplicationDetails() {
         val activity = launch("settings")
         val root = activity.findViewById<ViewGroup>(android.R.id.content)
