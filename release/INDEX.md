@@ -1,15 +1,26 @@
 # 软件版本归档索引
 
-> 本目录保存软件版本台账、机器可读 manifest 和不可变源码快照；APK 备份位于 `insurance/`，不代表对外发行。内部测试版使用 `0.0.x`，内部正式验证版使用 `0.x.0`，公开发行版使用 `vX.Y.Z`。`0.0.22` 与 `0.2.0` 是同一功能版本的测试和内部正式验证阶段身份。公开发行版本必须实际构建、使用正式签名并完成验证后才能登记；目前没有已归档的公开发行 APK。详见 [版本编号规范](VERSIONING.md)。
+> 本目录保存软件版本台账、机器可读 manifest 和不可变源码快照；APK 本体位于 `insurance/`。内部测试版使用 `0.0.x`，内部正式验证版使用 `0.x.0`，公开发行版使用 `vX.Y.Z`。`0.0.22`、`0.2.0` 与 `v1.0.0` 是同一功能版本的测试、内部正式验证和公开发行阶段身份。v1.0.0 已完成正式签名 Release 构建，APK、SHA-256 和精确源码快照已在本仓库归档；GitHub Releases 页面状态以实际 Release/Tag 为准。详见 [版本编号规范](VERSIONING.md)。
 
 ## 版本身份关系与发行状态
 
 | 阶段 | 版本标识 | 功能关系 | 当前归档/发行状态 |
 |---|---|---|---|
 | 内部测试 | `0.0.22` | 同一功能基线 | APK、SHA-256、138 文件源码快照及测试记录已归档 |
-| 内部正式验证 | `0.2.0` | 与 0.0.22 同一功能基线，仅版本元数据不同 | APK、SHA-256、138 文件源码快照及验证记录已归档；CI 仅完成构建与版本身份检查，其他测试未执行 |
+| 内部正式验证 | `0.2.0` | 与 0.0.22 同一功能基线 | APK、SHA-256、138 文件源码快照已归档；仅构建并核验 APK 身份，其他测试未执行 |
+| 公开发行 | `v1.0.0` | 与 0.0.22 / 0.2.0 同一功能基线 | 正式签名 Release APK 已构建并归档；CI 与签名验证通过；Instrumentation runner、模拟器和实机未执行；GitHub Release/Tag 待创建 |
 
 0.0.22 与 0.2.0 的内部阶段记录独立保留，不覆盖旧 APK 或历史测试结论。未来公开发行必须重新构建，使用正式发行签名，并将 APK 内 `versionName` 设置为对应公开版本号；不得将内部 APK 复制改名作为公开发行包。目前尚未创建公开发行 Release/Tag，也未公开分发。
+
+### v1.0.0 公开发行归档
+
+- APK：[`Android-AI-Access-1.0.0-public.apk`](../insurance/Android-AI-Access-1.0.0-public.apk)；65,088,595 bytes。
+- SHA-256：`86c15110e644df44d9969bda1b7e5e5a38d66b340a408bb86bd81ef007a0502f`；[sidecar](../insurance/Android-AI-Access-1.0.0-public.sha256)。
+- APK 身份：package `dev.feiyu.faar`；versionName `1.0.0`；versionCode `20`。
+- 签名：alias `aa-release`；RSA 3072；APK Signature Scheme v2 验证通过；证书 SHA-256 `08edb82047684e2e20052b4445f8a442bb4be638ee386ffcadabb3f9629670cd`。
+- 源码：[`public-release/1.0.0/`](source-code/public-release/1.0.0/README.md)；138 文件；功能基线 commit `99f8b0430805072ccec95a7e36eeb1c9e84a4d2a`，基线 Android tree SHA `5bd66031c2721bcd7816a9b11c18447a99c7e855`；发行快照 Android tree SHA `4547811602d56e05fb2e93792143a78bfeaf2fb4`。
+- CI：[Run 53110611234](https://github.com/ywyh9742/Android-AI-Access/actions/runs/53110611234)，Attempt 4；Release 构建、JVM 单测、Release Lint、Instrumentation APK 编译及签名验证通过。Instrumentation runner、模拟器和 Redmi K80 / Android 16 实机未执行。
+- 仓库归档提交：`922cdfc8ca900a1fc1f324d40fa5d5eb8fb533fb`。GitHub Release/Tag 仍待创建；不得将仓库归档误写为 Releases 已发布。
 
 ## 实测记录口径
 
@@ -70,7 +81,7 @@
 
 - 每个软件版本只保留一个 APK；APK、SHA-256 sidecar、完整源码快照和测试记录均须在本仓库中可查。
 - 同版本重复构建不新增 APK 或源码副本；Build/Job/Artifact 只作为来源字段。
-- APK 备份不等于公开发行；目前没有已归档的公开发行 APK。`v1.0.0` 仅为未来公开发行目标，必须在真实构建、正式签名和验证完成后才能登记为发行版本。
+- 仓库内归档与 GitHub Releases 发布是两个独立状态。v1.0.0 的正式签名 APK、SHA-256 和源码快照已在仓库内归档；只有创建并核实 `v1.0.0` GitHub Release/Tag 后，才标记为 Releases 已发布。
 - 版本来源和机器可读状态以 [manifest.json](manifest.json) 为准；源码目录以 [源码快照导航](source-code/README.md) 为准；具体反馈以对应 `fixes/*_TEST_RECORD.md` 为准。
 
 ### 0.0.14 归档与最新验证状态（更新于 2026-12-28）

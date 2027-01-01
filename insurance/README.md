@@ -1,6 +1,6 @@
 # APK 保险归档
 
-> 本目录是仓库内唯一 APK 备份区，用于离线取回、还原和 SHA-256 校验；不代表公开发行。
+> 本目录是仓库内唯一 APK 归档区，用于离线取回、还原和 SHA-256 校验。内部 APK 归档不代表公开发行；公开发行 APK 需满足真实构建、正式签名和身份验证。
 
 ## 命名与规则
 
@@ -11,7 +11,7 @@
 - 内部测试版与内部正式验证版分开管理。
 - `0.1.0`：首个内部正式验证版；与 0.0.21 属于同一功能版本，仅版本标识不同。两套 APK/SHA/源码快照分别保留，不互相覆盖。
 - `0.2.0`：内部正式验证版，对应测试版 0.0.22；同一功能版本，仅版本标识不同。APK 已归档，67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`。
-- 外部发行包使用 `vX.Y.Z`；公开 APK 的 Android `versionName` 使用数字版本号（例如 `1.0.0`）。公开发行 APK 仅在真实构建、正式签名和验证完成后归档；当前没有公开发行 APK。
+- 外部发行包使用 `vX.Y.Z`；公开 APK 的 Android `versionName` 使用数字版本号。v1.0.0 已真实构建并使用正式密钥签名，APK 身份及签名验证通过；APK 与 SHA-256 sidecar 已归档。GitHub Releases 页面仍须单独创建并核实。
 
 ## 当前已归档 APK
 
@@ -20,6 +20,8 @@
 - `0.1.0`：内部正式验证版已归档，对应测试版 0.0.21。
 - `0.2.0`：[内部正式验证 APK](Android-AI-Access-0.2.0-internal.apk)；67,954,424 bytes；SHA-256 `9c70e59489b8c4f32304472ec11917c9412b338e7bec06d8c69612ba7ceac888`。
 
+
+- `v1.0.0`：[正式签名公开发行 APK](Android-AI-Access-1.0.0-public.apk)；65,088,595 bytes；SHA-256 `86c15110e644df44d9969bda1b7e5e5a38d66b340a408bb86bd81ef007a0502f`；versionName/versionCode `1.0.0/20`；签名 alias `aa-release`，RSA 3072，APK v2 验证通过。对应源码快照：`release/source-code/public-release/1.0.0/`。CI Run 53110611234，Attempt 4。GitHub Release/Tag 待创建。
 
 ## 校验
 

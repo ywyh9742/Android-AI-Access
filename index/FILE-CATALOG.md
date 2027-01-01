@@ -313,6 +313,9 @@
 - `release/README.md` — Release 目录用途和记录约定。
 - `release/TRACEABILITY.md` — 软件版本身份、内外版本映射、Artifact 和来源追溯说明。
 - `release/manifest.json` — 发行/构建产物机器可读清单。
+- `release/source-code/public-release/1.0.0/README.md` — v1.0.0 正式发行源码快照入口、来源与 APK 对应关系。
+- `release/source-code/public-release/1.0.0/BUILD-INFO.txt` — v1.0.0 APK 身份、构建来源、SHA-256 与源码 tree 信息。
+- `release/source-code/public-release/1.0.0/SIGNATURE-VERIFICATION.txt` — v1.0.0 APK 签名验证报告。
 
 
 
@@ -654,5 +657,7 @@
 - .github/workflows/android-0.2.0-validation.yml — 0.2.0 独立正式验证构建与归档。
 - .github/scripts/archive-0.2.0.py — 校验版本对应关系并归档 APK、SHA-256、精确源码快照及索引。
 - insurance/Android-AI-Access-0.2.0-internal.apk 与对应 SHA-256 — 正式验证 APK。
+- insurance/Android-AI-Access-1.0.0-public.apk — v1.0.0 正式签名公开发行 APK；65,088,595 bytes，versionName=1.0.0、versionCode=20，APK v2 签名已验证。
+- insurance/Android-AI-Access-1.0.0-public.sha256 — v1.0.0 APK 的 SHA-256 sidecar。
 - release/source-code/formal-validation/0.2.0/ — 0.2.0 精确源码快照。
 
