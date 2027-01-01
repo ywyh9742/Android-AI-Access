@@ -7,7 +7,7 @@ import org.json.JSONObject
 /**
  * Builds a minimal capability catalogue for the selected AI.
  * Device state, BLE observations and screen content are never embedded here:
- * those data leave the device only through explicit, per-invocation tool consent.
+ * those data leave the device only through a user-granted category permission and an authorized tool call.
  */
 object AiRuntimeContext {
     fun build(context: Context): String {
@@ -17,12 +17,26 @@ object AiRuntimeContext {
             .put("purpose", "Android device capability context for user-directed AI assistance")
             .put("contextSchemaVersion", 1)
             .put("dataPolicy", JSONObject()
-                .put("deviceState", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
+                .put("deviceState", "NOT_INCLUDED_REQUIRES_AI_CATEGORY_PERMISSION")
                 .put("bluetoothSamples", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
                 .put("screenContent", "NOT_INCLUDED_REQUIRES_EXPLICIT_TOOL_APPROVAL")
                 .put("filesNotificationsClipboard", "NOT_INCLUDED"))
-        val runtimeEnabled = app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
-            .getBoolean("runtime_master_enabled", false)
+        val settings = app.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val runtimeEnabled = settings.getBoolean("runtime_master_enabled", false)
+        val highPrivilege = settings.getBoolean("high_privilege_mode", false)
+        packet.put("aiPermissions", JSONObject()
+            .put("runtimeMaster", runtimeEnabled)
+            .put("highPrivilegeMode", highPrivilege)
+            .put("deviceStateReadAndEgress", settings.getBoolean("allow_ai_device_data", false) && runtimeEnabled && highPrivilege)
+            .put("nativeReadAndEgress", settings.getBoolean("allow_ai_native_read", false) && runtimeEnabled && highPrivilege)
+            .put("screenTextAndUiReadAndEgress", settings.getBoolean("allow_ai_screen_data", false) && runtimeEnabled && highPrivilege)
+            .put("collectedBluetoothDataAndEgress", settings.getBoolean("allow_ai_bluetooth_data", false) && runtimeEnabled && highPrivilege)
+            .put("localAppLaunchAndSettings", settings.getBoolean("allow_ai_intents", false) && runtimeEnabled && highPrivilege)
+            .put("localGestureAutomation", settings.getBoolean("allow_paired_automation", false) && runtimeEnabled && highPrivilege && FaarAccessibilityService.isConnected())
+            .put("localVoiceOutput", settings.getBoolean("allow_ai_voice_output", false) && runtimeEnabled && highPrivilege)
+            .put("androidAccessibilityService", FaarAccessibilityService.isConnected())
+            .put("androidScreenCaptureSession", ProjectionService.isRunning)
+            .put("policy", "Enabled local AI grants permit direct tool use without per-call prompts. Android system permissions/session prompts remain authoritative; external MCP actions still require review."))
         if (!runtimeEnabled) {
             packet.put("nativeRuntime", "DISABLED_BY_MASTER_SWITCH")
                 .put("capabilities", JSONArray())

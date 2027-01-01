@@ -114,4 +114,88 @@ class AiToolRuntimeGateTest {
         BridgeServer.stop()
     }
 
+
+    @Test
+    fun persistentAiPermissionGrantSkipsRepeatApprovalOnlyForGrantedLocalToolCategories() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val original = prefs.all.toMap()
+        try {
+            prefs.edit().clear()
+                .putBoolean("runtime_master_enabled", true)
+                .putBoolean("high_privilege_mode", true)
+                .putBoolean("allow_ai_device_data", true)
+                .putBoolean("allow_ai_native_read", true)
+                .putBoolean("allow_ai_screen_data", false)
+                .putBoolean("allow_ai_bluetooth_data", true)
+                .putBoolean("allow_ai_intents", true)
+                .commit()
+            assertTrue(AiToolRuntime.isToolPreAuthorized(context, "device_get_snapshot"))
+            assertTrue(AiToolRuntime.isToolPreAuthorized(context, "native_capability_invoke"))
+            assertFalse(AiToolRuntime.isToolPreAuthorized(context, "screen_recognize_text"))
+            assertFalse(AiToolRuntime.isToolPreAuthorized(context, "screen_get_ui_snapshot"))
+            assertTrue(AiToolRuntime.isToolPreAuthorized(context, "bluetooth_get_session_snapshot"))
+            assertTrue(AiToolRuntime.isToolPreAuthorized(context, "bluetooth_open_native_explorer"))
+            assertTrue(AiToolRuntime.isToolPreAuthorized(context, "android_app_launch"))
+            assertFalse(AiToolRuntime.isToolPreAuthorized(context, "mcp_external_send"))
+            prefs.edit().putBoolean("runtime_master_enabled", false).commit()
+            assertFalse(AiToolRuntime.isToolPreAuthorized(context, "device_get_snapshot"))
+            assertFalse(AiToolRuntime.isToolPreAuthorized(context, "android_app_launch"))
+        } finally {
+            val editor = prefs.edit().clear()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is String -> editor.putString(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    else -> Unit
+                }
+            }
+            editor.commit()
+        }
+    }
+
+    @Test
+    fun runtimeContextAdvertisesPersistentAiPermissionsAndAndroidSessionState() {
+        val context = RuntimeEnvironment.getApplication()
+        val prefs = context.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        val original = prefs.all.toMap()
+        try {
+            prefs.edit().clear()
+                .putBoolean("runtime_master_enabled", true)
+                .putBoolean("high_privilege_mode", true)
+                .putBoolean("allow_ai_device_data", true)
+                .putBoolean("allow_ai_native_read", true)
+                .putBoolean("allow_ai_screen_data", true)
+                .putBoolean("allow_ai_bluetooth_data", true)
+                .putBoolean("allow_ai_intents", true)
+                .putBoolean("allow_ai_voice_output", true)
+                .commit()
+            val packet = JSONObject(AiRuntimeContext.build(context))
+            val grants = packet.getJSONObject("aiPermissions")
+            assertTrue(grants.getBoolean("deviceStateReadAndEgress"))
+            assertTrue(grants.getBoolean("nativeReadAndEgress"))
+            assertTrue(grants.getBoolean("screenTextAndUiReadAndEgress"))
+            assertTrue(grants.getBoolean("collectedBluetoothDataAndEgress"))
+            assertTrue(grants.getBoolean("localAppLaunchAndSettings"))
+            assertTrue(grants.getBoolean("localVoiceOutput"))
+            assertTrue(grants.has("androidAccessibilityService"))
+            assertTrue(grants.has("androidScreenCaptureSession"))
+        } finally {
+            val editor = prefs.edit().clear()
+            original.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is String -> editor.putString(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    else -> Unit
+                }
+            }
+            editor.commit()
+        }
+    }
 }

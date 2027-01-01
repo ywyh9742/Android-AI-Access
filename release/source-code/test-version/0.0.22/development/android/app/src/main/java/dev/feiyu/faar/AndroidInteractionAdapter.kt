@@ -116,7 +116,7 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
             ),
             availability = if (enabled) CapabilityAvailability.AVAILABLE else CapabilityAvailability.NEEDS_PERMISSION,
             availabilityReason = reason,
-            supportedInput = "tap: x,y; swipe: x1,y1,x2,y2,durationMs",
+            supportedInput = "tap: x,y; swipe: x1,y1,x2,y2,durationMs; tap_target: target; tap_visual: normalized x,y,frameTimestampMs,screenWidthPx,screenHeightPx; scroll: direction,amount,target",
             supportedOutput = "Gesture dispatch completion"
         )
     }
@@ -145,6 +145,33 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
                 else "FAAR 无障碍服务尚未在 Android 设置中启用。",
                 errorCode = if (enabledInSettings) "ACCESSIBILITY_SERVICE_NOT_BOUND" else "ACCESSIBILITY_NOT_ENABLED"
             )
+        }
+
+        if (invocation.operation == "tap_target") {
+            val target = invocation.input["target"]?.trim().orEmpty()
+            if (target.isBlank() || target.length > 120) return invalid("tap_target requires a target label of 1-120 characters.")
+            return semanticResult(FaarAccessibilityService.performSemanticTapOutcome(target))
+        }
+        if (invocation.operation == "tap_visual") {
+            val x = invocation.input["x"]?.toIntOrNull()
+            val y = invocation.input["y"]?.toIntOrNull()
+            val timestamp = invocation.input["frameTimestampMs"]?.toLongOrNull()
+            val width = invocation.input["screenWidthPx"]?.toIntOrNull()
+            val height = invocation.input["screenHeightPx"]?.toIntOrNull()
+            if (x == null || y == null || timestamp == null || width == null || height == null) {
+                return invalid("tap_visual requires normalized x/y, frame timestamp and original screen dimensions.")
+            }
+            return semanticResult(FaarAccessibilityService.performVisualTapOutcome(x, y, timestamp, width, height))
+        }
+        if (invocation.operation == "scroll") {
+            val direction = invocation.input["direction"]?.trim().orEmpty()
+            val amount = invocation.input["amount"]?.trim().orEmpty()
+            val target = invocation.input["target"]?.trim().orEmpty()
+            if (direction !in setOf("up", "down", "left", "right") ||
+                amount !in setOf("small", "medium", "large") || target.length > 120) {
+                return invalid("scroll requires direction up/down/left/right, amount small/medium/large, and an optional target.")
+            }
+            return semanticResult(FaarAccessibilityService.performSemanticScrollOutcome(direction, amount, target))
         }
 
         val outcome = when (invocation.operation) {
@@ -190,6 +217,13 @@ class AndroidInteractionAdapter(private val context: Context) : NativeCapability
             )
         }
     }
+
+    private fun semanticResult(outcome: AccessibilityActionResult) = CapabilityInvocationResult(
+        status = outcome.status,
+        summary = outcome.summary,
+        output = outcome.output,
+        errorCode = outcome.errorCode
+    )
 
     private fun Map<String, String>.floatValue(key: String): Float? =
         this[key]?.toFloatOrNull()?.takeIf { it.isFinite() }

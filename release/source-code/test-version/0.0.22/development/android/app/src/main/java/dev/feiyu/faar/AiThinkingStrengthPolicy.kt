@@ -39,7 +39,11 @@ object AiThinkingStrengthPolicy {
         } }
 
     fun effortAt(choice: AiModelChoice, position: Int): String =
-        availableEfforts(choice).getOrElse(position) { "standard" }
+        availableEfforts(choice).getOrElse(position) { availableEfforts(choice).lastOrNull() ?: "standard" }
+
+    /** Deep reasoning is the default for models that explicitly advertise support. */
+    fun defaultEffort(choice: AiModelChoice): String =
+        availableEfforts(choice).lastOrNull() ?: "standard"
 
     fun effortPosition(choice: AiModelChoice, value: String): Int =
         availableEfforts(choice).indexOf(value).takeIf { it >= 0 } ?: 0
@@ -50,17 +54,22 @@ object AiThinkingStrengthPolicy {
         val budget = when (strength) {
             "standard" -> 1024
             "enhanced" -> 4096
-            "deep" -> 8192
+            "deep" -> 32768
             else -> return
         }
         when (choice.providerId) {
             "openai" -> {
                 body.remove("max_tokens")
-                body.put("max_completion_tokens", maxOf(body.optInt("max_completion_tokens", 4096), budget + 1024))
+                val deepEffort = if (model.startsWith("gpt-6") ||
+                    Regex("^gpt-5\\.(4|5|6)([-.]|$)").containsMatchIn(model)) "xhigh" else "high"
+                body.put("max_completion_tokens", maxOf(
+                    body.optInt("max_completion_tokens", 4096),
+                    if (strength == "deep") 32768 else budget + 1024
+                ))
                 body.put("reasoning_effort", when (strength) {
                     "standard" -> "low"
                     "enhanced" -> "medium"
-                    else -> "high"
+                    else -> deepEffort
                 })
             }
             "deepseek" -> {
@@ -70,7 +79,7 @@ object AiThinkingStrengthPolicy {
                     "enhanced" -> "high"
                     else -> "max"
                 })
-                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 2048))
+                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), if (strength == "deep") 32768 else budget + 2048))
             }
             "qwen" -> {
                 // The current chat transport is non-streaming. Use reasoning_effort
@@ -82,7 +91,7 @@ object AiThinkingStrengthPolicy {
                     when (strength) { "standard" -> "low"; "enhanced" -> "medium"; else -> "xhigh" }
                 }
                 body.put("reasoning_effort", effort)
-                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 2048))
+                body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), if (strength == "deep") 32768 else budget + 2048))
             }
             "anthropic" -> {
                 val adaptive = model.contains("claude-opus-4-6") || model.contains("claude-sonnet-4-6") ||
@@ -90,12 +99,16 @@ object AiThinkingStrengthPolicy {
                     Regex("claude-(opus|sonnet|haiku|fable|mythos)-(4-[7-9]|[5-9])").containsMatchIn(model)
                 if (adaptive) {
                     body.put("thinking", JSONObject().put("type", "adaptive"))
+                    val maxEffortSupported = model.contains("claude-mythos-preview") ||
+                        model.contains("claude-opus-4-6") || model.contains("claude-sonnet-4-6") ||
+                        Regex("claude-(opus|sonnet|haiku|fable|mythos)-(4-(7|8|9)|[5-9])").containsMatchIn(model)
                     body.put("output_config", JSONObject().put("effort", when (strength) {
                         "standard" -> "low"
                         "enhanced" -> "medium"
-                        else -> "high"
+                        else -> if (maxEffortSupported) "max" else "high"
                     }))
-                    body.put("max_tokens", maxOf(body.optInt("max_tokens", 8192), 8192))
+                    body.put("max_tokens", maxOf(body.optInt("max_tokens", 8192),
+                        if (strength == "deep") 32768 else 8192))
                 } else if (strength != "standard") {
                     body.put("thinking", JSONObject().put("type", "enabled").put("budget_tokens", budget))
                     body.put("max_tokens", maxOf(body.optInt("max_tokens", 2048), budget + 1024))
@@ -104,7 +117,13 @@ object AiThinkingStrengthPolicy {
             "gemini" -> {
                 val config = body.optJSONObject("generationConfig") ?: JSONObject()
                 if (model.contains("2.5")) {
-                    config.put("thinkingConfig", JSONObject().put("thinkingBudget", budget))
+                    val maximumBudget = when {
+                        model.contains("pro") -> 32768
+                        model.contains("flash") -> 24576
+                        else -> 24576
+                    }
+                    val thinkingBudget = if (strength == "deep") maximumBudget else budget
+                    config.put("thinkingConfig", JSONObject().put("thinkingBudget", thinkingBudget))
                 } else {
                     val imageTiered = model.contains("flash-image") || model.contains("flash-lite-image")
                     val level = when (strength) {
@@ -114,7 +133,10 @@ object AiThinkingStrengthPolicy {
                     }
                     config.put("thinkingConfig", JSONObject().put("thinkingLevel", level))
                 }
-                config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), budget + 1024))
+                val outputCeiling = if (strength == "deep" && model.contains("2.5")) {
+                    (if (model.contains("pro")) 32768 else 24576) + 2048
+                } else if (strength == "deep") 32768 else budget + 1024
+                config.put("maxOutputTokens", maxOf(config.optInt("maxOutputTokens", 2048), outputCeiling))
                 body.put("generationConfig", config)
             }
         }

@@ -19,6 +19,13 @@ import java.util.concurrent.atomic.AtomicReference
 
 enum class GestureDispatchOutcome { COMPLETED, NOT_DISPATCHED, UNKNOWN }
 
+data class AccessibilityActionResult(
+    val status: ExecutionStatus,
+    val summary: String,
+    val output: Map<String, String> = emptyMap(),
+    val errorCode: String? = null
+)
+
 class FaarAccessibilityService:AccessibilityService() {
  companion object {
   @Volatile var active:FaarAccessibilityService?=null
@@ -113,8 +120,9 @@ class FaarAccessibilityService:AccessibilityService() {
      val root=service.rootInActiveWindow
      if(root==null) result.set(JSONObject().put("available",false).put("reason","NO_ACTIVE_WINDOW"))
      else {
+      val foregroundPackage=root.packageName?.toString().orEmpty()
       val nodes=JSONArray()
-      val nodeLimit=maxNodes.coerceIn(1,80)
+      val nodeLimit=maxNodes.coerceIn(1,160)
       queue.add(Triple(root,-1,0))
       var visited=0
       var truncated=false
@@ -137,7 +145,11 @@ class FaarAccessibilityService:AccessibilityService() {
          .put("className",node.className?.toString()?.take(100) ?: "")
          .put("packageName",node.packageName?.toString()?.take(120) ?: "")
          .put("bounds",JSONObject().put("left",bounds.left).put("top",bounds.top).put("right",bounds.right).put("bottom",bounds.bottom))
-         .put("clickable",node.isClickable).put("scrollable",node.isScrollable).put("enabled",node.isEnabled)
+         .put("clickable",node.isClickable || node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_CLICK })
+         .put("scrollable",node.isScrollable || node.actionList.any {
+          it.id == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD || it.id == AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD
+         })
+         .put("enabled",node.isEnabled).put("visible",node.isVisibleToUser)
          .put("editable",editable).put("password",password)
         if(!editable && !password) item.put("text",node.text?.toString()?.take(160) ?: "").put("contentDescription",node.contentDescription?.toString()?.take(160) ?: "")
         else item.put("text","[redacted]").put("contentDescription","[redacted]")
@@ -166,7 +178,21 @@ class FaarAccessibilityService:AccessibilityService() {
        @Suppress("DEPRECATION")
        try { queue.removeFirst().first.recycle() } catch (_:Exception) { }
       }
-      result.set(JSONObject().put("available",true).put("nodeCount",nodes.length()).put("truncated",truncated || pendingNodes).put("nodes",nodes))
+      val displayBounds=currentDisplayBounds()
+      val metrics=service.resources.displayMetrics
+      val rotation=try {
+       val manager=service.getSystemService(android.content.Context.WINDOW_SERVICE) as WindowManager
+       @Suppress("DEPRECATION")
+       manager.defaultDisplay.rotation
+      } catch(_:Exception) { 0 }
+      result.set(JSONObject().put("available",true).put("nodeCount",nodes.length())
+       .put("truncated",truncated || pendingNodes).put("nodes",nodes)
+       .put("screen",JSONObject()
+        .put("widthPx",displayBounds?.width() ?: 0)
+        .put("heightPx",displayBounds?.height() ?: 0)
+        .put("density",metrics.density.toDouble())
+        .put("rotation",rotation)
+        .put("foregroundPackage",foregroundPackage)))
      }
     } catch(error:Exception) {
      while(queue.isNotEmpty()) {
@@ -188,6 +214,150 @@ class FaarAccessibilityService:AccessibilityService() {
    }
    return result.get() ?: JSONObject().put("available",false).put("reason","UI_SNAPSHOT_UNAVAILABLE")
   }
+  /**
+   * Resolve a visible label against a fresh Accessibility snapshot, then tap its live bounds.
+   * Coordinates are derived on-device; the model never has to guess pixel positions.
+   */
+  fun performVisualTapOutcome(
+   normalizedX:Int, normalizedY:Int, frameTimestampMs:Long,
+   expectedScreenWidth:Int, expectedScreenHeight:Int
+  ):AccessibilityActionResult {
+   if(normalizedX !in 0..999 || normalizedY !in 0..999 || frameTimestampMs<=0L) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"视觉点击坐标或截图时间戳无效。",errorCode="INVALID_VISUAL_TARGET")
+   }
+   val now=System.currentTimeMillis()
+   if(now-frameTimestampMs !in 0L..5_000L) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"截图已超过 5 秒，拒绝使用过期视觉坐标。",errorCode="STALE_VISUAL_TARGET")
+   }
+   val latest=ProjectionService.latestFrameSnapshot()
+    ?: return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"当前没有新鲜屏幕帧。",errorCode="SCREEN_FRAME_NOT_READY")
+   if(latest.timestampMs<frameTimestampMs) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"当前屏幕帧早于模型观察到的截图。",errorCode="STALE_VISUAL_TARGET")
+   }
+   val display=currentDisplayBounds()
+    ?: return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"无法读取当前屏幕尺寸。",errorCode="DISPLAY_BOUNDS_UNAVAILABLE")
+   if(display.width()!=expectedScreenWidth || display.height()!=expectedScreenHeight) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"屏幕方向或尺寸已变化，请重新观察屏幕。",errorCode="SCREEN_GEOMETRY_CHANGED")
+   }
+   val point=CoordinateConverter.normalizedToAbsolute(normalizedX,normalizedY,display.width(),display.height())
+   val snapshot=snapshotUi(160)
+   if(!snapshot.optBoolean("available") || snapshot.optBoolean("truncated")) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"当前界面结构不可完整读取，拒绝视觉坐标点击。",errorCode="UI_SNAPSHOT_UNAVAILABLE")
+   }
+   return when(val resolution=SemanticActionPolicy.resolveTapAt(
+    SemanticActionPolicy.parseNodes(snapshot.optJSONArray("nodes") ?: JSONArray()),point.first,point.second
+   )) {
+    is SemanticActionPolicy.Resolution.Found -> {
+     val x=(resolution.bounds.left+resolution.bounds.right)/2f
+     val y=(resolution.bounds.top+resolution.bounds.bottom)/2f
+     when(val outcome=performTapOutcome(x,y)) {
+      GestureDispatchOutcome.COMPLETED -> AccessibilityActionResult(
+       ExecutionStatus.COMPLETED,"已点击截图坐标对应的唯一可访问性控件。",
+       mapOf("target" to resolution.label,"x" to x.toString(),"y" to y.toString()))
+      GestureDispatchOutcome.NOT_DISPATCHED -> AccessibilityActionResult(
+       ExecutionStatus.FAILED,"Android 未接受本次视觉控件点击。",errorCode="GESTURE_NOT_DISPATCHED")
+      GestureDispatchOutcome.UNKNOWN -> AccessibilityActionResult(
+       ExecutionStatus.TIMED_OUT,"点击结果未知；请重新观察界面，不能盲目重试。",
+       mapOf("retrySafe" to "false"),"GESTURE_OUTCOME_UNKNOWN")
+     }
+    }
+    is SemanticActionPolicy.Resolution.Ambiguous -> AccessibilityActionResult(
+     ExecutionStatus.NOT_STARTED,"截图坐标命中多个同面积可点击控件，拒绝猜测。",
+     mapOf("candidates" to resolution.labels.joinToString("、")),"AMBIGUOUS_VISUAL_TARGET")
+    SemanticActionPolicy.Resolution.NotFound -> AccessibilityActionResult(
+     ExecutionStatus.NOT_STARTED,"截图坐标没有命中可访问性标记的可点击控件。",
+     errorCode="VISUAL_TARGET_NOT_CLICKABLE")
+   }
+  }
+
+  fun performSemanticTapOutcome(target:String):AccessibilityActionResult {
+   val query=target.trim()
+   if(query.isBlank() || query.length>120) return AccessibilityActionResult(
+    ExecutionStatus.NOT_STARTED,"目标文字为空或超过 120 个字符。",errorCode="INVALID_TARGET")
+   val snapshot=snapshotUi(80)
+   if(!snapshot.optBoolean("available")) return AccessibilityActionResult(
+    ExecutionStatus.NOT_STARTED,"当前界面结构不可读取：${snapshot.optString("reason","UI_SNAPSHOT_UNAVAILABLE")}",
+    errorCode=snapshot.optString("reason","UI_SNAPSHOT_UNAVAILABLE"))
+   val nodes=SemanticActionPolicy.parseNodes(snapshot.optJSONArray("nodes") ?: JSONArray())
+   return when(val resolution=SemanticActionPolicy.resolveTap(nodes,query)) {
+    is SemanticActionPolicy.Resolution.Found -> {
+     val x=(resolution.bounds.left+resolution.bounds.right)/2f
+     val y=(resolution.bounds.top+resolution.bounds.bottom)/2f
+     when(val outcome=performTapOutcome(x,y)) {
+      GestureDispatchOutcome.COMPLETED -> AccessibilityActionResult(
+       ExecutionStatus.COMPLETED,"已按当前界面中的唯一匹配控件执行点击。",
+       mapOf("target" to resolution.label,"x" to x.toString(),"y" to y.toString()))
+      GestureDispatchOutcome.NOT_DISPATCHED -> AccessibilityActionResult(
+       ExecutionStatus.FAILED,"Android 未接受本次控件点击。",mapOf("target" to resolution.label),
+       "GESTURE_NOT_DISPATCHED")
+      GestureDispatchOutcome.UNKNOWN -> AccessibilityActionResult(
+       ExecutionStatus.TIMED_OUT,"点击结果未知；请重新读取当前界面后再决定下一步，不能盲目重试。",
+       mapOf("target" to resolution.label,"retrySafe" to "false"),"GESTURE_OUTCOME_UNKNOWN")
+     }
+    }
+    is SemanticActionPolicy.Resolution.Ambiguous -> AccessibilityActionResult(
+     ExecutionStatus.NOT_STARTED,"当前界面存在多个匹配控件，未执行点击。",
+     mapOf("candidates" to resolution.labels.joinToString("、")),"AMBIGUOUS_TARGET")
+    SemanticActionPolicy.Resolution.NotFound -> AccessibilityActionResult(
+     ExecutionStatus.NOT_STARTED,"当前界面没有找到可点击的唯一匹配控件。",
+     mapOf("target" to query),"TARGET_NOT_FOUND")
+   }
+  }
+
+  /**
+   * Scrolls the current or named scrollable region. If the UI exposes no scroll node,
+   * a bounded center-screen swipe is derived from the current display dimensions.
+   */
+  fun performSemanticScrollOutcome(direction:String,amount:String,target:String=""):AccessibilityActionResult {
+   val normalizedDirection=direction.trim().lowercase(java.util.Locale.ROOT)
+   val normalizedAmount=amount.trim().lowercase(java.util.Locale.ROOT)
+   if(normalizedDirection !in setOf("up","down","left","right") ||
+      normalizedAmount !in setOf("small","medium","large") || target.length>120) {
+    return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"滚动方向、幅度或目标无效。",
+     errorCode="INVALID_SCROLL_REQUEST")
+   }
+   val snapshot=snapshotUi(80)
+   if(!snapshot.optBoolean("available")) return AccessibilityActionResult(
+    ExecutionStatus.NOT_STARTED,"当前界面结构不可读取：${snapshot.optString("reason","UI_SNAPSHOT_UNAVAILABLE")}",
+    errorCode=snapshot.optString("reason","UI_SNAPSHOT_UNAVAILABLE"))
+   val nodes=SemanticActionPolicy.parseNodes(snapshot.optJSONArray("nodes") ?: JSONArray())
+   val resolution=SemanticActionPolicy.resolveScroll(nodes,target)
+   val bounds=when(resolution) {
+    is SemanticActionPolicy.Resolution.Found -> resolution.bounds
+    is SemanticActionPolicy.Resolution.Ambiguous -> return AccessibilityActionResult(
+     ExecutionStatus.NOT_STARTED,"当前界面存在多个可滚动目标，未执行滑动。",
+     mapOf("candidates" to resolution.labels.joinToString("、")),"AMBIGUOUS_TARGET")
+    SemanticActionPolicy.Resolution.NotFound -> {
+     if(target.isNotBlank()) return AccessibilityActionResult(
+      ExecutionStatus.NOT_STARTED,"没有找到指定目标所在的可滚动区域。",
+      mapOf("target" to target),"SCROLL_TARGET_NOT_FOUND")
+     val screen=snapshot.optJSONObject("screen") ?: JSONObject()
+     SemanticActionPolicy.fallbackContentBounds(screen.optInt("widthPx"),screen.optInt("heightPx"))
+      ?: return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,
+       "当前设备没有可用的屏幕区域信息。",errorCode="SCREEN_BOUNDS_UNAVAILABLE")
+    }
+   }
+   val path=SemanticActionPolicy.scrollPath(bounds,normalizedDirection,normalizedAmount)
+    ?: return AccessibilityActionResult(ExecutionStatus.NOT_STARTED,"无法根据当前区域计算安全滑动路径。",
+     errorCode="INVALID_SCROLL_REGION")
+   return when(val outcome=performSwipeOutcome(
+    path.x1.toFloat(),path.y1.toFloat(),path.x2.toFloat(),path.y2.toFloat(),350L
+   )) {
+    GestureDispatchOutcome.COMPLETED -> AccessibilityActionResult(
+     ExecutionStatus.COMPLETED,"已根据当前可滚动区域执行滑动。",
+     mapOf("direction" to normalizedDirection,"amount" to normalizedAmount,
+      "region" to "${bounds.left},${bounds.top},${bounds.right},${bounds.bottom}",
+      "x1" to path.x1.toString(),"y1" to path.y1.toString(),
+      "x2" to path.x2.toString(),"y2" to path.y2.toString()))
+    GestureDispatchOutcome.NOT_DISPATCHED -> AccessibilityActionResult(
+     ExecutionStatus.FAILED,"Android 未接受本次滑动。",
+     mapOf("direction" to normalizedDirection),"GESTURE_NOT_DISPATCHED")
+    GestureDispatchOutcome.UNKNOWN -> AccessibilityActionResult(
+     ExecutionStatus.TIMED_OUT,"滑动结果未知；请重新读取当前界面，不能盲目重试。",
+     mapOf("direction" to normalizedDirection,"retrySafe" to "false"),"GESTURE_OUTCOME_UNKNOWN")
+   }
+  }
+
   fun performTap(x:Float,y:Float,durationMs:Long=80):Boolean =
    performTapOutcome(x,y,durationMs)==GestureDispatchOutcome.COMPLETED
   fun performSwipe(x1:Float,y1:Float,x2:Float,y2:Float,durationMs:Long):Boolean =

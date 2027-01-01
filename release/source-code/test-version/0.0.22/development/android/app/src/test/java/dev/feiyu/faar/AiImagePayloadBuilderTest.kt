@@ -42,6 +42,22 @@ class AiImagePayloadBuilderTest {
     }
 
     @Test
+    fun screenVisualPayloadUsesProviderNativeImageFormats() {
+        val bytes = byteArrayOf(1, 2, 3)
+        val openAi = AiImagePayloadBuilder.openAiContent("Current screen", bytes, "image/jpeg")
+        assertEquals("image_url", openAi.getJSONObject(1).getString("type"))
+        assertTrue(openAi.getJSONObject(1).getJSONObject("image_url").getString("url").contains("AQID"))
+
+        val anthropic = AiImagePayloadBuilder.anthropicContent("Current screen", bytes, "image/jpeg")
+        assertEquals("image", anthropic.getJSONObject(1).getString("type"))
+        assertEquals("AQID", anthropic.getJSONObject(1).getJSONObject("source").getString("data"))
+
+        val gemini = GeminiApi.contentParts("Current screen", bytes, "image/jpeg")
+        assertEquals("inlineData", gemini.getJSONObject(1).keys().next())
+        assertEquals("AQID", gemini.getJSONObject(1).getJSONObject("inlineData").getString("data"))
+    }
+
+    @Test
     fun textOnlyRequestsDoNotCreateImageBlocks() {
         val content = AiImagePayloadBuilder.openAiContent("Only text", emptyList())
         assertEquals(1, content.length())

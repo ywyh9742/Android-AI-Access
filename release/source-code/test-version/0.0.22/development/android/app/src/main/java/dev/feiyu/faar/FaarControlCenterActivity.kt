@@ -535,6 +535,11 @@ override fun onSaveInstanceState(outState: Bundle) {
                             .putBoolean("allow_paired_voice", false)
                             .putBoolean("allow_paired_ble_export", false)
                             .putBoolean("allow_ai_intents", false)
+                            .putBoolean("allow_ai_device_data", false)
+                            .putBoolean("allow_ai_native_read", false)
+                            .putBoolean("allow_ai_screen_data", false)
+                            .putBoolean("allow_ai_bluetooth_data", false)
+                            .putBoolean("allow_ai_voice_output", false)
                             .putBoolean("high_privilege_mode", false).apply()
                         VoiceOutputEngine.stop()
                     }
@@ -617,13 +622,19 @@ override fun onSaveInstanceState(outState: Bundle) {
             effortSelect.isEnabled = supported
             effortSelect.alpha = if (supported) 1f else 0.62f
             if (choice != null) {
-                val saved = chatPrefs.getString("effort_${choice.providerId}_${choice.modelId}", "standard")
-                effortSelect.setSelection(AiThinkingStrengthPolicy.effortPosition(choice, saved ?: "standard"))
+                val effortKey = "effort_${choice.providerId}_${choice.modelId}"
+                val saved = if (chatPrefs.getBoolean("effort_explicit_$effortKey", false)) {
+                    chatPrefs.getString(effortKey, AiThinkingStrengthPolicy.defaultEffort(choice))
+                } else {
+                    AiThinkingStrengthPolicy.defaultEffort(choice)
+                }
+                effortSelect.setSelection(AiThinkingStrengthPolicy.effortPosition(choice, saved ?: AiThinkingStrengthPolicy.defaultEffort(choice)))
                 effortSelect.onItemSelectedListener = object : android.widget.AdapterView.OnItemSelectedListener {
                     override fun onNothingSelected(parent: android.widget.AdapterView<*>?) = Unit
                     override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
-                        chatPrefs.edit().putString("effort_${choice.providerId}_${choice.modelId}",
-                            AiThinkingStrengthPolicy.effortAt(choice, position)).apply()
+                        chatPrefs.edit().putString(effortKey,
+                            AiThinkingStrengthPolicy.effortAt(choice, position))
+                            .putBoolean("effort_explicit_$effortKey", true).apply()
                     }
                 }
             } else effortSelect.onItemSelectedListener = null
@@ -640,6 +651,44 @@ override fun onSaveInstanceState(outState: Bundle) {
             }
         }
         configureLobbyEffort(modelSelect.selectedItemPosition)
+        // The Hall has its own quick-chat composer; expose the same persisted
+        // web-search preference here instead of hiding it only in AiChatActivity.
+        val webSearchRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = dp(56)
+            setPadding(dp(2), dp(3), dp(2), dp(3))
+        }
+        webSearchRow.addView(label("联网搜索", 14f, white, true),
+            LinearLayout.LayoutParams(0, -2, 1f))
+        val webSearchToggle = Switch(this).apply {
+            text = ""
+            textSize = 14f
+            setTextColor(white)
+            gravity = Gravity.CENTER_VERTICAL
+            visibility = View.VISIBLE
+            isEnabled = true
+            alpha = 1f
+            minimumWidth = dp(58)
+            minimumHeight = dp(48)
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+            val switchStates = arrayOf(
+                intArrayOf(android.R.attr.state_checked),
+                intArrayOf()
+            )
+            val accentTrack = Color.argb(220, Color.red(accent), Color.green(accent), Color.blue(accent))
+            val idleTrack = Color.argb(220, Color.red(muted), Color.green(muted), Color.blue(muted))
+            thumbTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accent, white))
+            trackTintList = android.content.res.ColorStateList(switchStates, intArrayOf(accentTrack, idleTrack))
+            isChecked = chatPrefs.getBoolean("web_search_enabled", false)
+            contentDescription = "联网搜索开关"
+            setOnCheckedChangeListener { _, enabled ->
+                chatPrefs.edit().putBoolean("web_search_enabled", enabled).commit()
+            }
+        }
+        webSearchRow.addView(webSearchToggle, LinearLayout.LayoutParams(dp(80), dp(52)))
+        panel.addView(webSearchRow, itemParams().apply { topMargin = dp(5) })
+        panel.addView(label("仅在需要最新信息或外部核验时使用；搜索词会发送给外部搜索服务。", 10f, muted))
         val draft = EditText(this).apply {
             hint = "输入消息…"; textSize = 14f; minLines = 2; maxLines = 4
             setTextColor(white); setHintTextColor(muted); setPadding(dp(11), dp(9), dp(11), dp(9))
@@ -1146,7 +1195,7 @@ override fun onSaveInstanceState(outState: Bundle) {
         addPanelDataRow(
             content, "Android 原生语音引擎",
             if (VoiceOutputEngine.isReady()) "引擎就绪" else "待初始化",
-            VoiceOutputEngine.error() ?: "通过 Android TextToSpeech 提供本机语音；播放仍受 AI 权限和确认流程约束。",
+            VoiceOutputEngine.error() ?: "通过 Android TextToSpeech 提供本机语音；已授权的 AI 语音可直接播放。",
             VoiceOutputEngine.isReady(), { page = "ai_permissions"; render() }
         )
     }
@@ -1161,12 +1210,12 @@ override fun onSaveInstanceState(outState: Bundle) {
             else -> "未授权"
         }
         fun gateDetail(title: String) =
-            "$title；需要运行总开关、高权限模式和对应单项授权同时满足。具体操作仍受各自确认流程约束。"
+            "$title；需要运行总开关、高权限模式和对应单项授权同时满足。已授权能力直接执行，不再逐次弹窗；Android 系统权限仍由系统控制。"
         addPanelDataRow(content, "AI 高权限模式", if (highPrivilege) "已解锁" else "已锁定",
             "解锁本身不会自动授予任何操作；各项 AI 权限仍需单独授权。",
             highPrivilege, { page = "ai_permissions"; render() })
         addPanelDataRow(content, "本机 AI 启动应用与打开系统设置", gateValue("allow_ai_intents"),
-            gateDetail("仅允许调用受支持的应用与系统设置入口；每次执行仍需确认。"),
+            gateDetail("仅允许调用受支持的应用与系统设置入口；授权后不再逐次确认。"),
             masterEnabled && highPrivilege && prefs.getBoolean("allow_ai_intents", false),
             { page = "ai_permissions"; render() })
         addPanelDataRow(content, "配对 Agent 点击与滑动", gateValue("allow_paired_automation"),
@@ -1518,6 +1567,11 @@ override fun onSaveInstanceState(outState: Bundle) {
                                     prefs.edit()
                                         .putBoolean("high_privilege_mode", true)
                                         .putBoolean("allow_ai_intents", false)
+                                        .putBoolean("allow_ai_device_data", false)
+                                        .putBoolean("allow_ai_native_read", false)
+                                        .putBoolean("allow_ai_screen_data", false)
+                                        .putBoolean("allow_ai_bluetooth_data", false)
+                                        .putBoolean("allow_ai_voice_output", false)
                                         .putBoolean("allow_paired_automation", false)
                                         .putBoolean("allow_paired_voice", false)
                                         .putBoolean("allow_paired_ble_export", false)
@@ -1566,6 +1620,11 @@ override fun onSaveInstanceState(outState: Bundle) {
                             .putBoolean("allow_paired_voice", false)
                             .putBoolean("allow_paired_ble_export", false)
                             .putBoolean("allow_ai_intents", false)
+                            .putBoolean("allow_ai_device_data", false)
+                            .putBoolean("allow_ai_native_read", false)
+                            .putBoolean("allow_ai_screen_data", false)
+                            .putBoolean("allow_ai_bluetooth_data", false)
+                            .putBoolean("allow_ai_voice_output", false)
                             .apply()
                         VoiceOutputEngine.stop()
                     }
@@ -1624,7 +1683,7 @@ override fun onSaveInstanceState(outState: Bundle) {
             labelFor = titleLabel.id
             text = if (allowed) "已允许" else "未允许"
             textSize = 14f
-            minimumHeight = dp(48)
+            minimumHeight = dp(52)
             setPadding(dp(4), dp(6), dp(4), dp(6))
             setTextColor(white)
             minimumWidth = dp(88)
@@ -1641,7 +1700,8 @@ override fun onSaveInstanceState(outState: Bundle) {
                     val dialog = android.app.AlertDialog.Builder(FaarAppearance.dialogContext(this@FaarControlCenterActivity))
                         .setTitle("确认授权")
                         .setMessage(detail + when (key) {
-                            "allow_ai_intents" -> "\n\n仅供 FAAR 本机 AI 使用；每次实际操作仍需单独确认。"
+                            "allow_ai_intents" -> "\n\n持续授权：FAAR 本机 AI 可直接启动指定应用或打开系统设置，不再逐次确认；Android 系统限制仍有效。"
+                            "allow_ai_device_data", "allow_ai_native_read", "allow_ai_screen_data", "allow_ai_bluetooth_data", "allow_ai_voice_output" -> "\n\n持续授权：FAAR 本机 AI 可在授权期间直接使用该类别能力，不再逐次弹窗；可随时关闭撤销。"
                             "allow_paired_automation" -> "\n\n这是持续授权，不会逐次弹窗。授权期间，已配对客户端可直接点击和滑动；请勿对不可信客户端开启。"
                             else -> "\n\n只对已配对且可信的 Agent 生效。"
                         })
@@ -2035,16 +2095,19 @@ private fun aiPermissionsPanel() {
         section("AI 权限", "设备系统权限、运行总开关和 AI 操作授权彼此独立；关闭高权限模式会撤销依赖它的单项授权。")
         val prefs = getSharedPreferences("faar_settings", MODE_PRIVATE)
         highPrivilegeModeRow(prefs)
-        consentRow("允许本机 AI 启动应用与打开系统设置", "允许模型请求启动指定应用或打开受支持的设置页；需开启高权限模式，每次执行前仍会显示具体目标并等待你确认。", "allow_ai_intents", prefs)
+        consentRow("允许本机 AI 启动应用与打开系统设置", "授权期间本机 AI 可直接启动用户指定应用或打开受支持的系统设置，不再逐次弹窗。需要运行总开关与高权限模式；Android 自身限制仍有效。", "allow_ai_intents", prefs)
+        consentRow("允许 AI 读取设备状态并发送给当前模型", "授权后可直接读取有限设备状态（电量、温度、内存/存储、网络类型、屏幕方向）并提供给当前 AI 服务商，不再逐次确认；不包含 SSID、网络地址或文件内容。", "allow_ai_device_data", prefs)
+        consentRow("允许 AI 读取原生能力数据", "授权后 AI 可直接调用已注册的只读原生能力并将结果返回当前模型，不再逐次确认。仅限 READ 能力；CONTROL 操作仍走独立授权。", "allow_ai_native_read", prefs)
+        consentRow("允许 AI 读取屏幕与界面文字", "授权后 AI 可直接读取已授权屏幕会话的 OCR 文字或无障碍界面结构并发送给当前模型，不再逐次确认。仍要求 Android MediaProjection/无障碍自身授权；屏幕内容可能含隐私。", "allow_ai_screen_data", prefs)
+        consentRow("允许 AI 使用已采集的蓝牙数据", "授权后 AI 可直接读取 FAAR 原生蓝牙面板中用户主动采集的 GATT 元数据与有限样本并发送给当前模型，不再逐次确认；不自动扫描、连接、配对或写入。", "allow_ai_bluetooth_data", prefs)
+        consentRow("允许 AI 语音输出", "授权后本机 AI 可直接使用 Android TTS 播报与停止播放，不再逐次确认。不得擅自朗读密码、密钥或私人内容。", "allow_ai_voice_output", prefs)
         consentRow("允许配对 Agent 直接点击与滑动", "这是持续有效的操作授权：已配对且持有本机密钥的客户端可在授权期间直接执行屏幕点击与滑动，不会为每次点击弹出确认框。FAAR 无法仅凭坐标判断某次点击是否涉及支付、删除或发送。仅对你完全信任的客户端开启；进入敏感页面前请关闭。需要同时开启高权限模式和 Android 无障碍授权。", "allow_paired_automation", prefs)
         consentRow("允许 Agent 语音输出", "允许已配对客户端通过当前扬声器或蓝牙音频设备朗读文本。实际调用还要求 FAAR 总开关和高权限模式同时开启。", "allow_paired_voice", prefs)
         consentRow("允许配对 AI 客户端读取蓝牙观察数据", "允许已配对的 AI 客户端读取你在 FAAR 原生蓝牙面板主动采集的 GATT 服务、特征属性和有限读取/通知样本。仅提供已采集的数据，不允许客户端自行扫描、连接、配对或写入；需要开启高权限模式。", "allow_paired_ble_export", prefs)
-        subsection("按次确认的 AI 操作")
-        statusRow("读取设备与原生能力数据", true, "设备快照、能力目录与只读能力调用；涉及数据读取时按操作弹出确认。", "每次确认")
-        statusRow("读取屏幕与界面结构", true, "屏幕会话由 Android 单次授权；AI 可在本机对最新画面执行中文 OCR，或读取有限无障碍界面树。每次读取均需确认；OCR 会尽量排除可访问性节点标记的密码框和可编辑区域。", "每次确认")
-        statusRow("蓝牙观察数据外发", true, "仅可将 FAAR 已采集的 BLE 服务和有限观察样本交给当前 AI 服务商；每次外发均需确认。", "每次确认")
-        statusRow("原生控制与自动化计划", true, "启动应用、打开设置、点击、滑动和依赖计划均受运行总开关、高权限模式、无障碍状态及逐步确认约束。", "逐步确认")
-        statusRow("AI 语音输出与停止", true, "本机 TTS 每次朗读或停止均需确认；配对 Agent 另受独立语音授权开关控制。", "每次确认")
+        subsection("AI 持续授权与执行边界")
+        statusRow("本机 AI 已授权能力", true, "上述单项授权开启后，本机 AI 可直接使用对应数据或操作能力，不再为每次工具调用弹窗；关闭授权即撤销。", "持续授权")
+        statusRow("Android 系统权限", true, "系统权限、无障碍服务和 MediaProjection 会话仍由 Android 管理；FAAR 不绕过系统弹窗或 OEM 限制。", "系统控制")
+        statusRow("高影响操作", true, "已授权的本机控制能力可免逐次确认；删除、支付、发送消息等敏感结果仍建议用户监督。", "按授权执行")
         statusRow("MCP 外部工具调用", true, "连接器工具调用会展示服务器、工具名称和参数，并在执行前要求确认；连接器密钥单独加密保存。", "每次确认")
         statusRow("附件与内容发送", true, "聊天附件和外部模型数据发送按当前会话的明确授权流程处理；附件采用临时暂存并自动过期。", "按次确认")
     }
@@ -2087,12 +2150,12 @@ private fun runtimeStatusPanel() {
             "用于读取可访问界面结构和执行经授权的触控操作。")
         state("屏幕识别", overview.optString("screenCaptureSession"),
             overview.optString("screenCaptureDetail").ifBlank {
-                "需要 Android 单次授权；本机 OCR 在实时画面帧就绪后按次确认。"
+                "需要 Android 屏幕会话授权；AI 屏幕数据权限开启后，可直接使用就绪帧执行本机 OCR 并回传文字。"
             })
         state("AI 模型", overview.optString("aiProvider"), overview.optString("aiProviderDetail"))
         state("本机命令桥", overview.optString("commandBridge"), "仅在本机回环地址提供配对连接；不对局域网或公网开放。")
         state("蓝牙 BLE", overview.optString("bluetooth"), "扫描、连接和 GATT 采样均由用户主动发起。")
-        state("原生语音引擎", overview.optString("nativeVoice"), "由 Android TextToSpeech 提供；实际朗读仍受授权与确认流程约束。")
+        state("原生语音引擎", overview.optString("nativeVoice"), "由 Android TextToSpeech 提供；本机 AI 语音权限开启后可直接播报。")
         state("运行记录", "${overview.optInt("errorCount")} 个错误 · ${overview.optInt("warningCount")} 个警告",
             "来自应用运行日志与操作审计；可在设备诊断中心查看完整记录。")
         content.addView(panel, itemParams())

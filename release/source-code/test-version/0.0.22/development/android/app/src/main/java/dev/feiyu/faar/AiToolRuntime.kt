@@ -12,7 +12,7 @@ data class AiPendingToolCall(val id: String, val name: String, val arguments: JS
  * No model-provided code, shell commands, arbitrary intents or BLE writes run here.
  */
 object AiToolRuntime {
-    fun openAiTools(context: Context, includeWebSearch: Boolean = false): JSONArray {
+    fun openAiTools(context: Context, includeWebSearch: Boolean = false, includeVisualScreen: Boolean = false): JSONArray {
         val tools = JSONArray()
         if (includeWebSearch) {
             AiToolSchemas.addOpenAiTool(tools, "web_search",
@@ -27,23 +27,23 @@ object AiToolRuntime {
             "List registered FAAR Android native capabilities with category, access level, risk, availability and supported operations. Metadata only; no device data is read.",
             AiToolSchemas.emptyObjectSchema())
         AiToolSchemas.addOpenAiTool(tools, "native_capability_invoke",
-            "Invoke a registered READ-only native capability after one-time user confirmation. CONTROL capabilities are rejected here and must use their dedicated approval-aware tools or android_execute_dag.",
+            "Invoke a registered READ-only native capability when the user has enabled the persistent AI native-read permission. CONTROL capabilities are rejected here and must use their dedicated permission-gated tools or android_execute_dag.",
             AiToolSchemas.nativeReadSchema())
         AiToolSchemas.addOpenAiTool(tools, "voice_get_status",
             "Read whether Android native text-to-speech is ready. If unavailable, initialize the shared system TTS engine and report its status.",
             AiToolSchemas.emptyObjectSchema())
         AiToolSchemas.addOpenAiTool(tools, "android_speak",
-            "Speak Chinese text using Android's native TextToSpeech engine and the current system audio route (speaker or paired Bluetooth audio). Only use when the user explicitly asks for spoken output. Each utterance requires user confirmation.",
+            "Speak Chinese text using Android native TextToSpeech only when explicitly requested and the persistent AI voice permission is enabled. Never read secrets or private content aloud.",
             AiToolSchemas.speechSchema())
         AiToolSchemas.addOpenAiTool(tools, "android_speak_stop",
-            "Stop current FAAR Android TTS playback. FAAR will request a one-time confirmation before stopping the audio.",
+            "Stop current FAAR Android TTS playback when the persistent AI voice permission is enabled.",
             AiToolSchemas.emptyObjectSchema())
         AiToolSchemas.addOpenAiTool(tools, "bluetooth_get_session_snapshot",
             "Read recent BLE services and observations already collected in FAAR, including bounded local protocol triage (standard UUID labels, access properties and unknown UUID counts). Local analysis runs before model interpretation. This does not scan, connect or write to a device.",
             AiToolSchemas.objectSchema("maxObservations", "integer", "Maximum number of recent observations to return (1-20).", required = false))
         if (context.packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_BLUETOOTH_LE)) {
             AiToolSchemas.addOpenAiTool(tools, "bluetooth_open_native_explorer",
-                "Open FAAR's Android-native BLE explorer so the user can manually scan, choose a device, connect, inspect GATT and collect read/notify samples. This tool never starts a scan or connection by itself; the user performs each radio action in the native UI.",
+                "Open FAAR's Android-native BLE explorer when AI BLE permission is enabled. It never starts scan or connection itself; the user manually performs each radio action in the native UI.",
                 AiToolSchemas.emptyObjectSchema())
         }
         }
@@ -55,40 +55,53 @@ object AiToolRuntime {
             AiToolSchemas.emptyObjectSchema())
         if (canControlIntents(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_app_launch",
-                "Request launch of a user-specified Android package. Never guess a package name; ask the user if it was not provided.",
+                "Launch a user-specified Android package when persistent AI app-launch permission is enabled. Never guess a package name; ask if it was not provided.",
                 AiToolSchemas.objectSchema("packageName", "string", "Exact Android package name supplied by the user.", required = true))
             AiToolSchemas.addOpenAiTool(tools, "android_settings_open",
-                "Request opening a supported Android Settings page. The user must confirm each operation.",
+                "Open a supported Android Settings page when persistent AI intent permission is enabled.",
                 AiToolSchemas.enumObjectSchema("page", listOf("app", "wifi", "bluetooth", "display", "sound"), "Settings page to open."))
         }
         if (canReadScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_get_ui_snapshot",
-                "Read a bounded snapshot of visible accessibility UI labels and controls. Editable and password fields are redacted. Requires user confirmation for every capture.",
+                "Read a bounded snapshot of visible accessibility UI labels and controls when persistent AI screen-data permission is enabled. Editable and password fields are redacted; Android accessibility must be active.",
+                AiToolSchemas.emptyObjectSchema())
+        }
+        if (canReadScreen(context) && canControlGestures(context)) {
+            AiToolSchemas.addOpenAiTool(tools, "ui_tap",
+                "Tap a visible UI control by its current text or content description. FAAR resolves the label against a fresh Accessibility tree and derives the tap point from live bounds; exact matches are preferred and ambiguous targets are never guessed. Requires screen-data and gesture authorization.",
+                AiToolSchemas.semanticTapSchema())
+            AiToolSchemas.addOpenAiTool(tools, "ui_scroll",
+                "Scroll the current or named visible scrollable region using its live bounds. direction describes page-content movement (down means reveal later content); amount is small, medium or large. If a named target is ambiguous or absent, no gesture is dispatched. Without a target, FAAR chooses the largest current scrollable region, or a bounded center-content fallback when none is exposed. Requires screen-data and gesture authorization.",
+                AiToolSchemas.semanticScrollSchema())
+        }
+        if (includeVisualScreen && canCaptureVisualScreen(context)) {
+            AiToolSchemas.addOpenAiTool(tools, "screen_get_visual_snapshot",
+                "Return the newest fresh Android screen image to a vision-capable model. FAAR redacts editable/password regions locally and refuses truncated or unavailable accessibility trees; the redacted image is sent to the selected provider for this task only.",
                 AiToolSchemas.emptyObjectSchema())
         }
         if (canRecognizeScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_recognize_text",
-                "Run on-device Chinese OCR on the newest user-authorized screen frame. Only recognized text is returned to the current AI provider after one-time confirmation; no screenshot image is sent. Editable/password regions are excluded when their accessibility bounds are available, but OCR may still contain private information.",
+                "Run on-device Chinese OCR on the newest user-authorized screen frame when persistent AI screen-data permission is enabled. Only recognized text is returned to the current AI provider; no screenshot image is sent. Editable/password regions are excluded when accessibility bounds are available, but OCR may still contain private information.",
                 AiToolSchemas.emptyObjectSchema())
         }
         if (canControlIntents(context) || canControlGestures(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_execute_dag",
-                "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, an allowed action, its exact arguments and optional dependsOn step IDs. FAAR validates the graph, previews the entire plan, then asks for approval before every step. Independent branches may proceed in separate dependency waves; failed prerequisites block only dependants. This is not permission to invent coordinates or bypass normal gates.",
+                "Submit a bounded dependency-aware plan of up to six exact Android actions. Each step needs a unique id, allowed action, exact arguments and optional dependsOn step IDs. FAAR validates graph, permissions, system access, arguments and dependencies; actions execute directly only when their persistent AI permission is already granted. Unapproved steps are blocked or require explicit approval. Independent branches may proceed in dependency waves; failed prerequisites block dependants. Never invent coordinates or bypass normal gates.",
                 AiToolSchemas.controlDagSchema(canControlIntents(context), canControlGestures(context)))
         }
         if (canControlGestures(context)) {
             AiToolSchemas.addOpenAiTool(tools, "android_tap",
-                "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
+                "Tap a screen coordinate only when the user explicitly supplied that exact coordinate in the current conversation and persistent AI gesture permission plus Android accessibility are active. Never infer coordinates.",
                 AiToolSchemas.coordinateSchema("x", "y"))
             AiToolSchemas.addOpenAiTool(tools, "android_swipe",
-                "Swipe between coordinates only when the user explicitly supplied the exact start and end coordinates. FAAR does not provide a screenshot or UI tree; never infer coordinates.",
+                "Swipe between exact user-supplied coordinates only with persistent AI gesture permission and Android accessibility active. Never infer coordinates.",
                 AiToolSchemas.swipeSchema())
         }
         return tools
     }
 
-    fun anthropicTools(context: Context, includeWebSearch: Boolean = false): JSONArray {
-        val openAi = openAiTools(context, includeWebSearch)
+    fun anthropicTools(context: Context, includeWebSearch: Boolean = false, includeVisualScreen: Boolean = false): JSONArray {
+        val openAi = openAiTools(context, includeWebSearch, includeVisualScreen)
         val tools = JSONArray()
         for (index in 0 until openAi.length()) {
             val fn = openAi.getJSONObject(index).getJSONObject("function")
@@ -108,9 +121,9 @@ object AiToolRuntime {
         "device_get_snapshot", "native_capability_catalog", "native_capability_invoke",
         "voice_get_status", "android_speak", "android_speak_stop",
         "bluetooth_open_native_explorer", "bluetooth_get_session_snapshot",
-        "screen_recognize_text", "screen_get_ui_snapshot",
+        "screen_recognize_text", "screen_get_ui_snapshot", "screen_get_visual_snapshot",
         "android_app_launch", "android_settings_open", "android_execute_dag",
-        "android_tap", "android_swipe"
+        "android_tap", "android_swipe", "ui_tap", "ui_scroll"
     )
 
     fun canReadScreen(context: Context): Boolean {
@@ -119,6 +132,9 @@ object AiToolRuntime {
             FaarAccessibilityService.isConnected() &&
             FaarAccessibilityService.canRetrieveWindowContent()
     }
+
+    fun canCaptureVisualScreen(context: Context): Boolean =
+        canReadScreen(context) && canRecognizeScreen(context)
 
     fun canRecognizeScreen(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
@@ -143,6 +159,35 @@ object AiToolRuntime {
         return prefs.getBoolean("runtime_master_enabled", false) &&
             prefs.getBoolean("high_privilege_mode", false) &&
             prefs.getBoolean("allow_ai_intents", false)
+    }
+
+    /** Persistent, user-visible AI permission grants replace per-call dialogs for approved local capabilities. */
+    fun isToolPreAuthorized(context: Context, name: String, arguments: JSONObject = JSONObject()): Boolean {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("runtime_master_enabled", false) || !prefs.getBoolean("high_privilege_mode", false)) return false
+        fun granted(key: String) = prefs.getBoolean(key, false)
+        return when (name) {
+            "device_get_snapshot" -> granted("allow_ai_device_data")
+            "native_capability_invoke" -> granted("allow_ai_native_read")
+            "bluetooth_get_session_snapshot", "bluetooth_open_native_explorer" -> granted("allow_ai_bluetooth_data")
+            "screen_recognize_text", "screen_get_ui_snapshot", "screen_get_visual_snapshot" -> granted("allow_ai_screen_data")
+            "ui_tap", "ui_scroll" -> granted("allow_ai_screen_data") && canControlGestures(context)
+            "android_app_launch", "android_settings_open" -> canControlIntents(context)
+            "android_tap", "android_swipe" -> canControlGestures(context)
+            "android_execute_dag" -> {
+                val steps = arguments.optJSONArray("steps") ?: return false
+                if (steps.length() == 0 || steps.length() > 6) return false
+                (0 until steps.length()).all { index ->
+                    when (steps.optJSONObject(index)?.optString("action")) {
+                        "android_app_launch", "android_settings_open" -> canControlIntents(context)
+                        "android_tap", "android_swipe" -> canControlGestures(context)
+                        else -> false
+                    }
+                }
+            }
+            "android_speak", "android_speak_stop" -> granted("allow_ai_voice_output")
+            else -> false
+        }
     }
 
     fun execute(
@@ -330,6 +375,24 @@ object AiToolRuntime {
                         .put("active", ProjectionService.isRunning)
                         .put("frameSnapshotAvailable", ProjectionService.hasFreshFrame())
                         .put("frameSnapshotError", ProjectionService.frameSnapshotError.orEmpty()))
+                "screen_get_visual_snapshot" -> {
+                    if (!canCaptureVisualScreen(context)) {
+                        resultJson("NOT_STARTED", "Fresh screen capture and Accessibility are both required for a safely redacted visual snapshot.", JSONObject(), "VISUAL_SCREEN_UNAVAILABLE")
+                    } else if (!confirm("向 AI 提供当前屏幕画面", "FAAR 会在本机遮盖可访问性树中识别到的密码框和可编辑区域，然后把最近一帧截图发送给当前 AI 服务商。若界面结构不完整或无法确认隐私区域，会拒绝发送。画面其他可见内容仍可能包含私人信息。是否仅为本次任务授权？")) {
+                        try { AuditLog.record(context, "本机 AI", "screen_get_visual_snapshot", "DENIED", "用户拒绝屏幕图像外发") } catch (_: Exception) { }
+                        resultJson("NOT_STARTED", "The user denied sending a redacted screen image to the selected provider.", JSONObject(), "USER_DENIED")
+                    } else {
+                        val visual = ScreenVisualSnapshot.captureLatest()
+                        val available = visual.optBoolean("available")
+                        try { AuditLog.record(context, "本机 AI", "screen_get_visual_snapshot", if (available) "COMPLETED" else "FAILED", visual.optString("reason", "redacted visual snapshot")) } catch (_: Exception) { }
+                        resultJson(
+                            if (available) "COMPLETED" else "FAILED",
+                            if (available) "Returned a locally redacted fresh screen image to the current vision-capable model." else "Visual screen capture failed safely: " + visual.optString("detail", visual.optString("reason", "VISUAL_SCREEN_FAILED")),
+                            visual,
+                            if (available) null else visual.optString("reason", "VISUAL_SCREEN_FAILED")
+                        )
+                    }
+                }
                 "screen_recognize_text" -> {
                     if (!canRecognizeScreen(context)) {
                         resultJson("NOT_STARTED", "Start the user-authorized screen capture session first.", JSONObject(), "SCREEN_CAPTURE_REQUIRED")
@@ -413,6 +476,52 @@ object AiToolRuntime {
                             "启动指定应用",
                             "目标应用包名：$packageName",
                             confirm
+                        )
+                    }
+                }
+                "ui_tap" -> {
+                    val target = arguments.optString("target", "").trim()
+                    val hasVisual = arguments.has("x") || arguments.has("y") ||
+                        arguments.has("frameTimestampMs") || arguments.has("screenWidthPx") || arguments.has("screenHeightPx")
+                    when {
+                        !canReadScreen(context) || !canControlGestures(context) ->
+                            resultJson("NOT_STARTED", "界面读取或手势授权当前不可用。", JSONObject(), "PERMISSION_REQUIRED")
+                        target.isNotBlank() && !hasVisual && target.length <= 120 ->
+                            executeApprovedGesture(context, "tap_target", mapOf("target" to target),
+                                "按界面文字点击", "当前界面目标：$target", confirm)
+                        target.isBlank() && hasVisual -> {
+                            val x = arguments.opt("x")?.let { (it as? Number)?.toInt() }
+                            val y = arguments.opt("y")?.let { (it as? Number)?.toInt() }
+                            val timestamp = arguments.opt("frameTimestampMs")?.let { (it as? Number)?.toLong() }
+                            val width = arguments.opt("screenWidthPx")?.let { (it as? Number)?.toInt() }
+                            val height = arguments.opt("screenHeightPx")?.let { (it as? Number)?.toInt() }
+                            if (x == null || y == null || timestamp == null || width == null || height == null ||
+                                x !in 0..999 || y !in 0..999 || timestamp <= 0L || width <= 0 || height <= 0) {
+                                resultJson("NOT_STARTED", "视觉点击需要 0-999 归一化坐标、截图时间戳和原始屏幕尺寸。", JSONObject(), "INVALID_VISUAL_TARGET")
+                            } else executeApprovedGesture(context, "tap_visual",
+                                mapOf("x" to x.toString(), "y" to y.toString(),
+                                    "frameTimestampMs" to timestamp.toString(),
+                                    "screenWidthPx" to width.toString(), "screenHeightPx" to height.toString()),
+                                "按截图位置点击", "截图归一化坐标：($x, $y)，截图时间：$timestamp", confirm)
+                        }
+                        else -> resultJson("NOT_STARTED", "ui_tap 必须提供唯一文字目标，或提供完整的视觉坐标和截图上下文。", JSONObject(), "INVALID_INVOCATION")
+                    }
+                }
+                "ui_scroll" -> {
+                    val direction = arguments.optString("direction", "").trim().lowercase(java.util.Locale.ROOT)
+                    val amount = arguments.optString("amount", "").trim().lowercase(java.util.Locale.ROOT)
+                    val target = arguments.optString("target", "").trim()
+                    when {
+                        !canReadScreen(context) || !canControlGestures(context) ->
+                            resultJson("NOT_STARTED", "界面读取或手势授权当前不可用。", JSONObject(), "PERMISSION_REQUIRED")
+                        direction !in setOf("up", "down", "left", "right") ||
+                            amount !in setOf("small", "medium", "large") || target.length > 120 ->
+                            resultJson("NOT_STARTED", "滚动方向、幅度或目标无效。", JSONObject(), "INVALID_INVOCATION")
+                        else -> executeApprovedGesture(
+                            context, "scroll",
+                            mapOf("direction" to direction, "amount" to amount, "target" to target),
+                            "滚动当前界面", "内容方向：$direction；幅度：$amount" +
+                                if (target.isBlank()) "" else "；区域：$target", confirm
                         )
                     }
                 }

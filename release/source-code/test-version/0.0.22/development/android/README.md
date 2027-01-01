@@ -136,3 +136,21 @@ Do not infer support from capability categories or roadmap descriptions. Each it
 ## 0.0.20 archive replacement validation
 
 A successful same-version corrective rebuild updates the existing canonical 0.0.20 APK, SHA-256 sidecar and exact Android source snapshot in place. The archive workflow verifies the prior canonical files and the unchanged 0.0.19 archive first; it replaces only the 0.0.20 snapshot subtree and then refreshes the version index, manifest and test/development records. CI success alone is not Redmi K80 / Android 16 physical-device acceptance.
+
+
+## Natural-language UI operation
+
+- The chat runtime exposes `ui_tap` and `ui_scroll` when Accessibility and FAAR gesture gates are available. The model describes a visible label or a content-movement direction; the device resolves the current Accessibility tree and derives the actual touch bounds.
+- Exact labels take priority over partial matches. Multiple distinct targets are rejected as ambiguous. Editable and password nodes are excluded from target matching. After each action, the model is instructed to observe the updated screen again rather than reuse old bounds.
+- `ui_scroll` accepts up/down/left/right and small/medium/large. It prefers the largest current scrollable region, accepts an optional target label, and uses a bounded center-content fallback only when no named target was requested and no scrollable node is exposed.
+- `CoordinateConverter.kt` adapts the normalized 0–999 to pixel conversion from [MobileAgent-Android](https://github.com/GiggleWang/MobileAgent-Android), Copyright (c) 2026 Yixiao Wang, MIT License. The source file retains the license notice; the conversion additionally validates bounds and clamps the final pixel inside the active region.
+- The wider Manager → Executor → Reflector pattern in MobileAgent-Android informed the observe/act/verify loop. AA keeps its existing NativeCapabilityBus, Android permission gates, provider adapters and audit path; the separate upstream agent framework is not imported.
+
+
+## Vision-assisted Android interaction
+
+- Vision-capable models can request `screen_get_visual_snapshot` when a fresh MediaProjection frame and Accessibility service are available. The screenshot is encoded using the provider-native image format for OpenAI-compatible Chat Completions, Anthropic Messages, or Gemini generateContent.
+- Before egress, FAAR requires a complete bounded Accessibility tree and locally blacks out all detected editable/password bounds. If the tree is unavailable or truncated, screenshot egress fails closed. The rest of the visible screen can still contain private content; the existing AI screen-data grant or one-time confirmation governs egress.
+- For labeled controls, use semantic `ui_tap(target)`. For an unlabeled visual icon, the model may use `ui_tap(x,y,frameTimestampMs,screenWidthPx,screenHeightPx)` with 0–999 normalized coordinates from the exact screenshot. The device checks screenshot age, display geometry, and that the point maps to one unique clickable Accessibility node before dispatching a gesture.
+- Visual images are ephemeral tool payloads, stripped from textual tool results and local chat history. A request may send at most three visual snapshots.
+- This is a constrained screenshot/Accessibility hybrid, not a full OpenAI Responses computer-use implementation. Models without a recognized vision-capable model ID do not receive the visual tool.

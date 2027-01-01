@@ -26,6 +26,11 @@ object GeminiApi {
         return parts
     }
 
+    fun contentParts(text: String, imageBytes: ByteArray, imageMimeType: String): JSONArray =
+        JSONArray().put(JSONObject().put("text", text)).put(JSONObject().put("inlineData",
+            JSONObject().put("mimeType", imageMimeType)
+                .put("data", Base64.getEncoder().encodeToString(imageBytes))))
+
     private val supportedSchemaKeys = setOf("type", "description", "enum", "items", "properties", "required", "nullable", "format")
 
     private fun geminiSchema(source: JSONObject): JSONObject {

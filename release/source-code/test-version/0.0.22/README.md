@@ -2,14 +2,14 @@
 
 来源分支：integration/repository-cleanup-2026-12-26
 
-来源 commit：ecd7901db055b640b58e0bec5ac876b70051538f
+来源 commit：f28c1f09270c57131ac5eca09fd533efde09f83a
 
-Android tree SHA：7adab46e8548570cacca5fae68bb93b3d474297e（125 个文件）
+Android tree SHA：7a310bece7dba5750c74be177fea7b45fa54ff34（136 个文件）
 
-APK：insurance/Android-AI-Access-0.0.22-test.apk（67839740 bytes）
+APK：insurance/Android-AI-Access-0.0.22-test.apk（67921660 bytes）
 
-SHA-256：1f5ae1826e2f5e0f438f6794426b508dd75078032141b9e53ddb71096050e3f0
+SHA-256：be92dd31eff4b4e54078a55480db2495dd48f3f02be9e227fe4fe9fdbc101dd0
 
-GitHub Actions Run 52922958875：https://github.com/ywyh9742/Android-AI-Access/actions/runs/52922958875
+GitHub Actions Run 53064729702：https://github.com/ywyh9742/Android-AI-Access/actions/runs/53064729702
 
 该快照不可直接修改。

@@ -1,4 +1,5 @@
 > 较早工作记录已按时间原文迁入 [2026 年历史工作日志](index/history/work-logs/WORK-LOG-2026.md)；此文件仅保留最近 20 条。
+- **2026-12-30｜完成 Android-AI-Access 0.0.22 CI 与归档** — Run 53064729702；桥接 9 项、JVM 233 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
 - **2027-01-01｜0.0.22 视觉交互候选 CI 验证通过并执行归档替换** — Run 53062100733：桥接 9 项、JVM 233 项、Lint、Instrumentation APK 编译、Debug APK 构建和身份校验通过；维护者明确授权以新包替换旧 0.0.22 APK/SHA/源码快照，本次触发完整 CI 执行仓库内归档；模拟器与 Redmi K80 实机待测。
 - **2027-01-01｜修复视觉模型回归测试编译错误** — Run 53060599969 定位到 `AiVisionCapabilityPolicyTest.kt` 的 Claude Haiku 4.5 断言缺少右括号；已修正，并让统一 CI 在 Gradle 失败时上传完整日志。继续保持 `[no-archive]`，不覆盖 0.0.22 唯一归档；模拟器未运行，实机待测。
 - **2027-01-01｜修复视觉模型识别与 UI 操作提示词回归** — Run 53059229969 实际失败点为 claude-sonnet-4-5 未被视觉白名单识别，以及提示词测试仍断言旧版歧义措辞；补齐 Claude Sonnet/Opus/Haiku 4.x 型号识别并让测试匹配当前提示词语义。CI 增加 always() 上传 JVM XML/HTML 诊断报告；保留 no-archive，未触碰 0.0.22 唯一归档。基线提交 2d774a4c8c910e810a7193dc44241610284b8418。
@@ -18,5 +19,3 @@
 - **2026-12-30｜完成 Android-AI-Access 0.1.0 CI 与归档** — Run 52745252544；桥接 9 项、JVM 197 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
 - **2026-12-30｜完成 Android-AI-Access 0.0.21 CI 与归档** — Run 52732819302；桥接 9 项、JVM 197 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
 - **2026-12-30｜纠正版本编号并完成 0.0.21 同版本 UI 修复** — 按维护者要求保持 versionName=0.0.21 / versionCode 16；原生总开关关闭态仅显示提示文本、全屏按钮简化、外部设置返回恢复页面、应用信息直达系统应用详情。补充回归测试；CI 将仅产出临时 Artifact，禁用归档以保护既有 0.0.21 APK/SHA/源码快照。
-- **2026-12-30｜完成 Android-AI-Access 0.0.21 CI 与归档** — Run 52723469199；桥接 9 项、JVM 196 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
-- **2026-12-30｜整理仓库剩余文档与日志** — main 与现有工作分支的 `WORK-LOG.md` 均整理为最近 20 条，较早记录原文迁入 2026 年历史日志；按工作分支当前源码更新 main 的 `index/IMPLEMENTATION_STATUS.md`，明确 0.0.20 已归档 APK/源码快照与当前 RGBA 修正源码不一致，屏幕识别修复仍未实测确认；在 `index/AGENTS.md` 与 `AI-START-HERE.md` 增加已归档版本不可覆盖、重建必须提升 versionName/versionCode 的规则。补记提交：`b4e3a88b2759ad3783532a9eb7bbcb63b98b7bb2`（修复文档死链）、`c08fb8bd6410c1cee58da169ade6c84defefedb0`（更新快速查找与文件目录）、`ad2c0b24108ec9c62b60e400e97f8f9f00270670`（合并 0.0.20 开发记录）、`dd76b4b7c421883b4540d6ddf10840bd7fa9beae`（main 移出重复版本索引）、`7176c50c47287db9b78288618ad158fc930a29d9`（main 移出已合并开发记录）、`010e446d22e08ee0da262e60e74c18e6b632f09f`（main 移出测试记录）、`71cd821afd8134833d87aac217cf2861fb27f3b3`（同步文件目录）。未修改应用源码、APK、源码快照或分支结构；未运行测试、未触发构建/CI。
