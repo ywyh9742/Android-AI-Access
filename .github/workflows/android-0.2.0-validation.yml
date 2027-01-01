@@ -3,120 +3,115 @@ on:
   push:
     branches: [integration/repository-cleanup-2026-12-26]
     paths:
-      - development/android/app/build.gradle.kts
+      - development/android/**
       - .github/workflows/android-0.2.0-validation.yml
       - .github/scripts/archive-0.2.0.py
+      - fixes/0.2.0_*.md
+      - WORK-LOG.md
+      - .github/workflows/android-0.2.0-validation.yml
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: android-ai-access-0.2.0-validation
+  cancel-in-progress: true
 jobs:
   build:
+    if: github.ref == 'refs/heads/integration/repository-cleanup-2026-12-26'
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
+        with: { distribution: temurin, java-version: "17", cache: gradle }
       - uses: android-actions/setup-android@v3
-        with:
-          packages: platform-tools
+        with: { packages: platform-tools }
       - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Validate identity
+        with: { python-version: "3.12" }
+      - name: Validate archive metadata
         run: |
-          set -euo pipefail
-          grep -F 'versionCode = 19' development/android/app/build.gradle.kts
-          grep -F 'versionName = "0.2.0"' development/android/app/build.gradle.kts
-          test -s insurance/Android-AI-Access-0.0.22-test.apk
-          test ! -e insurance/Android-AI-Access-0.2.0-internal.apk
+          python3 -c "import ast, pathlib; ast.parse(pathlib.Path('.github/scripts/archive-0.2.0.py').read_text())"
+          python3 -m json.tool release/manifest.json >/dev/null
       - name: Install Android SDK
         run: sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Prepare exact 0.0.22 source
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/aa020"
-          git archive 99f8b0430805072ccec95a7e36eb1c9e84a4d2a development/android | tar -x -C "$RUNNER_TEMP/aa020"
-          python3 - "$RUNNER_TEMP/aa020/development/android/app/build.gradle.kts" <<'PY'
-          import pathlib,sys
-          p=pathlib.Path(sys.argv[1]); s=p.read_text()
-          assert 'versionCode = 18' in s
-          s=s.replace('versionCode = 18','versionCode = 19').replace('versionName = "0.0.22" // internal test version','versionName = "0.2.0" // internal formal validation version')
-          p.write_text(s)
-          PY
       - name: Test analysis bridge
         run: |
           set -euo pipefail
           python -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p 'test_*.py' 2>&1 | tee "$RUNNER_TEMP/bridge.log"
           grep -Eo 'Ran [0-9]+ tests?' "$RUNNER_TEMP/bridge.log" | tail -n 1 | awk '{print $2}' > "$RUNNER_TEMP/bridge-count"
-      - name: Build and test
+      - name: Build and test Android app
+        working-directory: development/android
         run: |
           set -euo pipefail
-          cd "$RUNNER_TEMP/aa020/development/android"
+          grep -F 'versionCode = 19' app/build.gradle.kts
+          grep -F 'versionName = "0.2.0"' app/build.gradle.kts
           chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:assembleDebug
-      - name: Verify and prepare artifact
+          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+      - name: Verify APK and prepare archive input
         run: |
           set -euo pipefail
-          APK="$RUNNER_TEMP/aa020/development/android/app/build/outputs/apk/debug/app-debug.apk"
-          TEST_APK="$RUNNER_TEMP/aa020/development/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
-          META="$RUNNER_TEMP/aa020/development/android/app/build/outputs/apk/debug/output-metadata.json"
+          APK=development/android/app/build/outputs/apk/debug/app-debug.apk
+          TEST_APK=development/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          META=development/android/app/build/outputs/apk/debug/output-metadata.json
           test -s "$APK" && test -s "$TEST_APK"
           python3 - "$META" <<'PY'
           import json,sys
-          x=json.load(open(sys.argv[1]))["elements"][0]
-          assert x["versionName"]=="0.2.0" and x["versionCode"]==19
+          item=json.load(open(sys.argv[1]))["elements"][0]
+          assert item["versionName"]=="0.2.0" and item["versionCode"]==18, item
           PY
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
-          printf '%s\\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
-          printf '%s
-' "$BADGING" | grep -F "versionCode='19'"
-          printf '%s
-' "$BADGING" | grep -F "versionName='0.2.0'"
-          mkdir -p "$RUNNER_TEMP/aa020-artifact"
-          cp "$APK" "$RUNNER_TEMP/aa020-artifact/Android-AI-Access-0.2.0-internal.apk"
-          (cd "$RUNNER_TEMP/aa020-artifact" && sha256sum Android-AI-Access-0.2.0-internal.apk > Android-AI-Access-0.2.0-internal.sha256)
-          COUNTS="$(python3 - "$RUNNER_TEMP/aa020" <<'PY'
-          import pathlib,sys,xml.etree.ElementTree as ET
-          fs=list((pathlib.Path(sys.argv[1])/"development/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
-          assert fs
-          n=[0,0,0,0]
-          for f in fs:
-            r=ET.parse(f).getroot()
-            for i,k in enumerate(("tests","failures","errors","skipped")): n[i]+=int(r.attrib.get(k,0))
-          assert n[0]>0 and n[1]==0 and n[2]==0,n
-          print(",".join(map(str,n)))
+          printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='18'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='0.2.0'"
+          COUNTS="$(python3 - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          files=list(pathlib.Path("development/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          assert files
+          totals=[0,0,0,0]
+          for f in files:
+              r=ET.parse(f).getroot()
+              for i,k in enumerate(("tests","failures","errors","skipped")): totals[i]+=int(r.attrib.get(k,0))
+          assert totals[0]>0 and totals[1]==0 and totals[2]==0,totals
+          print(",".join(map(str,totals)))
           PY
           )"
+          OUT="$RUNNER_TEMP/aa022"; mkdir -p "$OUT"
+          cp "$APK" "$OUT/Android-AI-Access-0.2.0-internal.apk"
+          (cd "$OUT" && sha256sum Android-AI-Access-0.2.0-internal.apk > Android-AI-Access-0.2.0-internal.sha256)
           {
             echo "app_version=0.2.0"
-            echo "version_code=19"
+            echo "version_code=18"
             echo "package_name=dev.feiyu.faar"
             echo "test_counts=$COUNTS"
             echo "bridge_tests=$(cat "$RUNNER_TEMP/bridge-count")"
-            echo "apk_sha256=$(cut -d ' ' -f1 "$RUNNER_TEMP/aa020-artifact/Android-AI-Access-0.2.0-internal.sha256")"
-            echo "apk_size_bytes=$(stat -c '%s' "$RUNNER_TEMP/aa020-artifact/Android-AI-Access-0.2.0-internal.apk")"
-          } > "$RUNNER_TEMP/aa020-artifact/BUILD-INFO.txt"
-      - name: Archive
+            echo "apk_sha256=$(cut -d ' ' -f1 "$OUT/Android-AI-Access-0.2.0-internal.sha256")"
+            echo "apk_size_bytes=$(stat -c '%s' "$OUT/Android-AI-Access-0.2.0-internal.apk")"
+            echo "source_commit=$GITHUB_SHA"
+            echo "android_tree_sha=$(git rev-parse "$GITHUB_SHA:development/android")"
+            echo "android_file_count=$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
+          } > "$OUT/BUILD-INFO.txt"
+      - name: Archive 0.2.0 APK and exact source snapshot
         env:
-          ARTIFACT_DIR: ${{ runner.temp }}/aa020-artifact
+          ARTIFACT_DIR: ${{ runner.temp }}/aa022
           SOURCE_COMMIT: ${{ github.sha }}
           SOURCE_BRANCH: ${{ github.ref_name }}
           RUN_ID: ${{ github.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 .github/scripts/archive-0.2.0.py
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/archive-0.2.0.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace Android AI Access 0.2.0 APK and source archive"
+          git push origin "${{ github.ref_name }}"
       - uses: actions/upload-artifact@v4
         with:
           name: android-ai-access-0.2.0-formal-validation
           path: |
-            ${{ runner.temp }}/aa020-artifact/Android-AI-Access-0.2.0-internal.apk
-            ${{ runner.temp }}/aa020-artifact/Android-AI-Access-0.2.0-internal.sha256
-            ${{ runner.temp }}/aa020-artifact/BUILD-INFO.txt
+            ${{ runner.temp }}/aa022/Android-AI-Access-0.2.0-internal.apk
+            ${{ runner.temp }}/aa022/Android-AI-Access-0.2.0-internal.sha256
+            ${{ runner.temp }}/aa022/BUILD-INFO.txt
           if-no-files-found: error
           retention-days: 14
