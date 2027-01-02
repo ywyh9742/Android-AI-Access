@@ -63,7 +63,11 @@ object AiWebSearch {
             val unavailable = lastFailure != null
             return result("FAILED",
                 if (unavailable) "联网搜索服务暂时不可用，请稍后重试。" else "没有找到可用的网页搜索结果。",
-                JSONObject().put("query", normalized).put("sources", JSONArray()),
+                JSONObject()
+                    .put("query", normalized)
+                    .put("sources", JSONArray())
+                    .put("failureType", lastFailure?.javaClass?.simpleName.orEmpty())
+                    .put("failureDetail", lastFailure?.message?.take(240).orEmpty()),
                 if (unavailable) "SEARCH_UNAVAILABLE" else "SEARCH_NO_RESULTS")
         }
 

@@ -37,6 +37,15 @@ class AccessibilityServiceSettingsStateTest {
     }
 
     @Test
+    fun recognizesAndroidShortFlattenedComponentNames() {
+        val expected = "dev.feiyu.faar/dev.feiyu.faar.FaarAccessibilityService"
+        assertTrue(FaarAccessibilityService.isComponentEnabledInSettings(
+            "com.example.other/com.example.other.AccessibilityService:dev.feiyu.faar/.FaarAccessibilityService",
+            expected
+        ))
+    }
+
+    @Test
     fun readsTheAndroidSecureSettingsServiceList() {
         val context = RuntimeEnvironment.getApplication()
         val component = ComponentName(context, FaarAccessibilityService::class.java).flattenToString()

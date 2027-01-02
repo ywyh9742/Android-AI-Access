@@ -154,6 +154,27 @@ object AiToolRuntime {
         )
     }
 
+    private fun gesturePermissionBlockReason(context: Context): String? {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return PairedAutomationPolicy.blockReason(
+            runtimeMasterEnabled = prefs.getBoolean("runtime_master_enabled", false),
+            highPrivilegeEnabled = prefs.getBoolean("high_privilege_mode", false),
+            consentEnabled = prefs.getBoolean("allow_paired_automation", false),
+            accessibilityServiceEnabled = FaarAccessibilityService.isConnected(),
+            accessibilityGesturesAvailable = FaarAccessibilityService.canPerformGestures()
+        )
+    }
+
+    private fun screenReadBlockReason(context: Context): String? {
+        val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
+        return when {
+            !prefs.getBoolean("runtime_master_enabled", false) -> PairedAutomationPolicy.RUNTIME_MASTER_DISABLED
+            !FaarAccessibilityService.isConnected() -> PairedAutomationPolicy.ACCESSIBILITY_NOT_ENABLED
+            !FaarAccessibilityService.canRetrieveWindowContent() -> "accessibility_window_content_unavailable"
+            else -> null
+        }
+    }
+
     fun canControlIntents(context: Context): Boolean {
         val prefs = context.applicationContext.getSharedPreferences("faar_settings", Context.MODE_PRIVATE)
         return prefs.getBoolean("runtime_master_enabled", false) &&
@@ -441,6 +462,7 @@ object AiToolRuntime {
                         masterEnabled, highPrivilegeEnabled, consentEnabled, serviceEnabled,
                         FaarAccessibilityService.canPerformGestures()
                     )
+                    val screenReadBlock = screenReadBlockReason(context)
                     JSONObject()
                         .put("status", "COMPLETED")
                         .put("summary", "Read current accessibility and FAAR operation gates.")
@@ -454,7 +476,9 @@ object AiToolRuntime {
                             .put("highPrivilegeEnabled", highPrivilegeEnabled)
                             .put("automationConsentEnabled", consentEnabled)
                             .put("automationAllowed", blockReason == null)
-                            .put("automationBlockReason", blockReason ?: ""))
+                            .put("automationBlockReason", blockReason ?: "")
+                            .put("screenReadAllowed", screenReadBlock == null)
+                            .put("screenReadBlockReason", screenReadBlock ?: ""))
                 }
                 "android_execute_dag" -> {
                     executeControlDag(
@@ -484,8 +508,13 @@ object AiToolRuntime {
                     val hasVisual = arguments.has("x") || arguments.has("y") ||
                         arguments.has("frameTimestampMs") || arguments.has("screenWidthPx") || arguments.has("screenHeightPx")
                     when {
-                        !canReadScreen(context) || !canControlGestures(context) ->
-                            resultJson("NOT_STARTED", "界面读取或手势授权当前不可用。", JSONObject(), "PERMISSION_REQUIRED")
+                        !canReadScreen(context) || !canControlGestures(context) -> {
+                            val blockReason = screenReadBlockReason(context)
+                                ?: gesturePermissionBlockReason(context)
+                                ?: "screen_or_gesture_permission_unavailable"
+                            resultJson("NOT_STARTED", "界面读取或手势授权当前不可用：$blockReason",
+                                JSONObject().put("blockReason", blockReason), "PERMISSION_REQUIRED")
+                        }
                         target.isNotBlank() && !hasVisual && target.length <= 120 ->
                             executeApprovedGesture(context, "tap_target", mapOf("target" to target),
                                 "按界面文字点击", "当前界面目标：$target", confirm)
@@ -904,8 +933,14 @@ object AiToolRuntime {
         detail: String,
         confirm: (String, String) -> Boolean
     ): JSONObject {
-        if (!canControlGestures(context)) {
-            return resultJson("NOT_STARTED", "Enable the FAAR master switch, high privilege mode, paired-agent automation permission and Android accessibility service first.", JSONObject(), "PERMISSION_REQUIRED")
+        val gestureBlockReason = gesturePermissionBlockReason(context)
+        if (gestureBlockReason != null) {
+            return resultJson(
+                "NOT_STARTED",
+                "手势操作未启动，权限门禁未满足：$gestureBlockReason",
+                JSONObject().put("blockReason", gestureBlockReason),
+                gestureBlockReason
+            )
         }
         if (!confirm(title, detail)) {
             try { AuditLog.record(context, "本机 AI", "android_$operation", "DENIED", "用户拒绝了单次操作确认") } catch (_: Exception) { }

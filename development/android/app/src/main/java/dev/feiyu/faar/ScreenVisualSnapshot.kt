@@ -44,13 +44,24 @@ object ScreenVisualSnapshot {
 
         var sample = 1
         while (max(bounds.outWidth / sample, bounds.outHeight / sample) > MAX_DECODE_DIMENSION) sample *= 2
-        val bitmap = BitmapFactory.decodeByteArray(
+        val decodedBitmap = BitmapFactory.decodeByteArray(
             frame.jpeg, 0, frame.jpeg.size,
             BitmapFactory.Options().apply {
                 inSampleSize = sample
                 inPreferredConfig = Bitmap.Config.ARGB_8888
             }
         ) ?: return unavailable("SCREEN_FRAME_INVALID")
+
+        // BitmapFactory returns an immutable bitmap on Android. Canvas(bitmap)
+        // requires a mutable target, otherwise redaction fails before any pixels
+        // reach the provider. Always create an owned mutable ARGB working copy.
+        val bitmap = mutableCopyForRedaction(decodedBitmap) ?: run {
+            try { decodedBitmap.recycle() } catch (_: Exception) { }
+            return unavailable("SCREEN_FRAME_MUTABLE_COPY_FAILED")
+        }
+        if (bitmap !== decodedBitmap) {
+            try { decodedBitmap.recycle() } catch (_: Exception) { }
+        }
 
         var outputBitmap: Bitmap = bitmap
         try {
@@ -125,6 +136,13 @@ object ScreenVisualSnapshot {
             }
             try { bitmap.recycle() } catch (_: Exception) { }
         }
+    }
+
+    internal fun mutableCopyForRedaction(source: Bitmap): Bitmap? = try {
+        if (source.isMutable && source.config == Bitmap.Config.ARGB_8888) source
+        else source.copy(Bitmap.Config.ARGB_8888, true)
+    } catch (_: Exception) {
+        null
     }
 
     private fun unavailable(reason: String, detail: String = "") = JSONObject()

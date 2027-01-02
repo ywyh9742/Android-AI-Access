@@ -46,7 +46,16 @@ class FaarAccessibilityService:AccessibilityService() {
   }
   internal fun isComponentEnabledInSettings(enabled:String?,expected:String):Boolean {
    if(enabled.isNullOrBlank() || expected.isBlank()) return false
-   return enabled.split(':').any { it.trim().equals(expected,true) }
+   val expectedComponent = android.content.ComponentName.unflattenFromString(expected.trim())
+   return enabled.split(':').any { entry ->
+    val value = entry.trim()
+    if(value.isBlank()) false
+    else {
+     val parsed = android.content.ComponentName.unflattenFromString(value)
+     if(expectedComponent != null && parsed != null) parsed == expectedComponent
+     else value.equals(expected.trim(),true)
+    }
+   }
   }
   private fun automationAllowed(service: FaarAccessibilityService): Boolean {
    val prefs = service.getSharedPreferences("faar_settings", android.content.Context.MODE_PRIVATE)
