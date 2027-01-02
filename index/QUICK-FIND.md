@@ -40,7 +40,7 @@
 |---|---|
 | 构建、单测、Lint、Debug APK | [构建与验证](../development/android/BUILDING.md) |
 | Android JVM / instrumentation 测试 | [工程结构与测试分类](../development/android/STRUCTURE.md) |
-| 当前 GitHub Actions 验证 workflow | [0.0.23 validation](../.github/workflows/android-0.0.23-validation.yml) |
+| 当前 GitHub Actions 验证 workflow | [0.0.24 validation](../.github/workflows/android-0.0.24-validation.yml) |
 | 正式发行签名构建 | [公开发行签名 workflow](../.github/workflows/android-public-release.yml) |
 | 历史 Buildkite/Docker 配置 | [CI 配置索引](../config/README.md) |
 | APK 静态分析工具 | [工具索引](../tools/README.md) |
@@ -60,7 +60,5 @@
 2. 需要精确路径或确认文件是否存在，查 [完整文件目录](FILE-CATALOG.md)。
 3. 当前状态以对应权威文档为准；日志只记录变更经过，不覆盖当前状态。
 4. 历史构建编号只用于版本来源追溯，不作为版本分类或查找主键。
-
-当前活动验证 workflow：[0.0.23 validation](../.github/workflows/android-0.0.23-validation.yml)。
 
 当前活动验证 workflow：[0.0.24 validation](../.github/workflows/android-0.0.24-validation.yml)。
