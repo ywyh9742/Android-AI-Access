@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.feiyu.faar.DeviceDiagnosticsUiTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:18" hostname="runnervmtxfie" time="0.668">
+  <properties/>
+  <testcase name="reportAndPanelShowOverallRuntimeInsteadOfTreatingScreenCaptureAsTheWholeApp" classname="dev.feiyu.faar.DeviceDiagnosticsUiTest" time="0.548"/>
+  <testcase name="periodicRefreshDoesNotReplaceSelectedLogText" classname="dev.feiyu.faar.DeviceDiagnosticsUiTest" time="0.12"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Invalid ID 0x00000000.
+Invalid ID 0x00000000.
+]]></system-err>
+</testsuite>

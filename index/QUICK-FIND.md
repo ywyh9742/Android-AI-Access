@@ -61,3 +61,4 @@
 3. 当前状态以对应权威文档为准；日志只记录变更经过，不覆盖当前状态。
 4. 历史构建编号只用于版本来源追溯，不作为版本分类或查找主键。
 
+当前活动验证 workflow：[0.0.23 validation](../.github/workflows/android-0.0.23-validation.yml)。

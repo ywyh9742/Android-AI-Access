@@ -1,0 +1,11 @@
+# Node / package managers
+node_modules/
+*.tgz
+
+# Logs and local secrets
+*.log
+.env
+.env.*
+
+# OS metadata
+.DS_Store

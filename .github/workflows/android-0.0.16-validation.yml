@@ -1,0 +1,12 @@
+name: Android AI Access 0.0.16 validation (retired)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  retired:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Historical workflow retired
+        run: echo "0.0.16 is archived; new development is validated by the 0.0.17 workflow."

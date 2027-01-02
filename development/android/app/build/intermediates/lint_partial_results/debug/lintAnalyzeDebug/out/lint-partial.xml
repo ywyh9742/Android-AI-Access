@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 8.10.1" type="partial_results">
+    <map id="UnsafeImplicitIntentLaunch">
+            <map id="actionsSent">
+                    <map id="android.intent.action.VIEW (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/BleExplorerActivity.kt"
+                            line="172"
+                            column="41"
+                            startOffset="8479"
+                            endLine="172"
+                            endColumn="160"
+                            endOffset="8598"/>
+                        <location id="1"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+                            line="738"
+                            column="25"
+                            startOffset="35097"
+                            endLine="738"
+                            endColumn="87"
+                            endOffset="35159"/>
+                    </map>
+                    <map id="android.settings.ACCESSIBILITY_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                            line="1091"
+                            column="29"
+                            startOffset="53873"
+                            endLine="1091"
+                            endColumn="75"
+                            endOffset="53919"/>
+                        <location id="1"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                            line="1179"
+                            column="38"
+                            startOffset="58381"
+                            endLine="1179"
+                            endColumn="84"
+                            endOffset="58427"/>
+                        <location id="2"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                            line="1972"
+                            column="39"
+                            startOffset="97738"
+                            endLine="1972"
+                            endColumn="85"
+                            endOffset="97784"/>
+                        <location id="3"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                            line="2006"
+                            column="27"
+                            startOffset="99386"
+                            endLine="2006"
+                            endColumn="73"
+                            endOffset="99432"/>
+                        <location id="4"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                            line="2054"
+                            column="50"
+                            startOffset="102779"
+                            endLine="2054"
+                            endColumn="96"
+                            endOffset="102825"/>
+                        <location id="5"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/MainActivity.kt"
+                            line="312"
+                            column="47"
+                            startOffset="13820"
+                            endLine="312"
+                            endColumn="93"
+                            endOffset="13866"/>
+                    </map>
+                    <map id="android.settings.APP_NOTIFICATION_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                            line="2012"
+                            column="60"
+                            startOffset="99937"
+                            endLine="2012"
+                            endColumn="109"
+                            endOffset="99986"/>
+                    </map>
+                    <map id="android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/FaarControlCenterActivity.kt"
+                            line="2019"
+                            column="27"
+                            startOffset="100502"
+                            endLine="2019"
+                            endColumn="87"
+                            endOffset="100562"/>
+                    </map>
+            </map>
+    </map>
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="dev.feiyu.faar.FaarControlCenterActivity"
+                    boolean="true"/>
+                <entry
+                    name="dev.feiyu.faar.ShareToAiActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <location id="R.drawable.faar_hero_art"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/drawable/faar_hero_art.xml"
+            line="2"
+            column="1"
+            startOffset="39"
+            endLine="17"
+            endColumn="10"
+            endOffset="1314"/>
+        <location id="R.string.app_name"
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/values/strings.xml"
+            line="2"
+            column="13"
+            startOffset="24"
+            endLine="2"
+            endColumn="28"
+            endOffset="39"/>
+        <entry
+            name="model"
+            string="color[faar_icon_background(U)],drawable[faar_hero_art(D),faar_icon_foreground(U),faar_icon_monochrome(U)],mipmap[ic_launcher(U)],string[app_name(D),accessibility_description(U)],style[Theme_FAAR(U),Theme_FAAR_Dialog_Dark(U),Theme_FAAR_Dialog_Light(U)],xml[data_extraction_rules(U),network_security_config(U),faar_accessibility_service(U)];4^0^2^3,c^6;;;"/>
+    </map>
+
+</incidents>

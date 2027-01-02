@@ -1,0 +1,44 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    ANDROID_HOME=/opt/android-sdk \
+    ANDROID_SDK_ROOT=/opt/android-sdk
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash binutils ca-certificates curl git openjdk-17-jdk python3 unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p "$ANDROID_HOME/cmdline-tools" \
+    && curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/android-tools.zip \
+    && unzip -q /tmp/android-tools.zip -d "$ANDROID_HOME/cmdline-tools" \
+    && mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest" \
+    && rm /tmp/android-tools.zip
+
+ENV PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"
+
+RUN yes | sdkmanager --licenses >/dev/null || true
+RUN sdkmanager "platform-tools" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0"
+
+WORKDIR /work
+
+# Google publishes Linux SDK native tools as x86-64. Replace the four
+# build-tools executables used by AGP with pinned AOSP-derived ARM64 builds.
+RUN set -eux; \
+    TOOL_DIR="$ANDROID_HOME/build-tools/36.0.0"; \
+    BASE="https://github.com/Commit451/android-arm-build-tools/releases/download/platform-tools-36.0.0"; \
+    install_arm64_tool() { \
+      name="$1"; expected="$2"; \
+      curl -fsSL "$BASE/$name" -o "$TOOL_DIR/$name.tmp"; \
+      echo "$expected  $TOOL_DIR/$name.tmp" | sha256sum -c -; \
+      chmod 0755 "$TOOL_DIR/$name.tmp"; \
+      mv "$TOOL_DIR/$name.tmp" "$TOOL_DIR/$name"; \
+    }; \
+    install_arm64_tool aapt2 7512ff7e381bea6fd310b6f6e347422c8fda21e07c6e3f0162742e95eb9d7f98; \
+    install_arm64_tool aidl 8c97356b8bba8f7aad44cfd408e3ee24c66a1258244b5d08af1c9249f50dd659; \
+    install_arm64_tool zipalign e8856fb24b10095eb6e940c577ce96d89ddbfc45aa0f7eeaef1597ef68f11a12; \
+    install_arm64_tool split-select fb7f0c3c87dbd4243d7e1277ba64ded2399389244058b6a4c969cc615360766c; \
+    readelf -h "$TOOL_DIR/aapt2" | grep -q 'AArch64'; \
+    readelf -h "$TOOL_DIR/aidl" | grep -q 'AArch64'; \
+    readelf -h "$TOOL_DIR/zipalign" | grep -q 'AArch64'; \
+    readelf -h "$TOOL_DIR/split-select" | grep -q 'AArch64'; \
+    "$TOOL_DIR/aapt2" version

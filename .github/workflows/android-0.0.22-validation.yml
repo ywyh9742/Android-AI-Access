@@ -1,0 +1,14 @@
+name: Android AI Access 0.0.22 validation (historical)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android-ai-access-0.0.22-validation
+  cancel-in-progress: true
+jobs:
+  build:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "0.0.22 is immutable; use its archived CI run and source snapshot."

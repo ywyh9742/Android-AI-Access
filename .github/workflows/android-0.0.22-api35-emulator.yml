@@ -1,0 +1,85 @@
+name: Android AI Access 0.0.22 Android 15 emulator smoke
+
+# Android 15 emulator runs are manual only; the maintainer requested direct device testing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ai-access-0.0.22-api35-emulator-v2
+  cancel-in-progress: true
+
+jobs:
+  api35-emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android 15 emulator image
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator" "system-images;android-35;google_apis;x86_64"
+      - name: Verify Linux emulator host and KVM
+        run: |
+          set -euo pipefail
+          echo "host_arch=$(uname -m)"
+          uname -a
+          echo "host_cpu_count=$(nproc)"
+          grep -m 1 -E 'vmx|svm' /proc/cpuinfo || true
+          if [ -e /dev/kvm ]; then ls -l /dev/kvm; else echo "/dev/kvm unavailable"; fi
+          "$ANDROID_HOME/emulator/emulator" -version > "$RUNNER_TEMP/emulator-version.txt" 2>&1 || true
+          sed -n '1p' "$RUNNER_TEMP/emulator-version.txt"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Run UI and live web-search tests on Android 15 (API 35)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -no-audio -no-boot-anim -no-snapshot -cores 4 -memory 4096 -gpu swiftshader_indirect -verbose -show-kernel
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            cd development/android
+            chmod +x ./gradlew
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            timeout 8m ./gradlew --no-daemon --stacktrace --info \
+              -Pandroid.testInstrumentationRunnerArguments.class=dev.feiyu.faar.AiChatUiSmokeTest,dev.feiyu.faar.AiWebSearchLiveSmokeTest \
+              :app:connectedDebugAndroidTest
+      - name: Collect emulator diagnostics
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/api35-diagnostics"
+          adb devices -l > "$RUNNER_TEMP/api35-diagnostics/adb-devices.txt" 2>&1 || true
+          if timeout 10s adb -s emulator-5554 get-state > /dev/null 2>&1; then
+            timeout 15s adb -s emulator-5554 logcat -d -v threadtime > "$RUNNER_TEMP/api35-diagnostics/logcat.txt" 2>&1 || true
+            timeout 10s adb -s emulator-5554 shell getprop > "$RUNNER_TEMP/api35-diagnostics/device-properties.txt" 2>&1 || true
+            timeout 10s adb -s emulator-5554 shell dumpsys activity activities > "$RUNNER_TEMP/api35-diagnostics/activities.txt" 2>&1 || true
+            timeout 15s adb -s emulator-5554 shell uiautomator dump /sdcard/window.xml > "$RUNNER_TEMP/api35-diagnostics/uiautomator.txt" 2>&1 && adb -s emulator-5554 pull /sdcard/window.xml "$RUNNER_TEMP/api35-diagnostics/window.xml" || true
+          else
+            echo "Android 15 emulator was not available for diagnostics." > "$RUNNER_TEMP/api35-diagnostics/device-unavailable.txt"
+          fi
+          if [ -d development/android/app/build ]; then
+            timeout 20s find development/android/app/build -maxdepth 12 -path '*androidTest*' -type f \( -name '*.xml' -o -name '*.html' -o -name '*.txt' \) -exec cp --parents {} "$RUNNER_TEMP/api35-diagnostics/" \; 2>/dev/null || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-ai-access-0.0.22-api35-emulator-diagnostics
+          path: ${{ runner.temp }}/api35-diagnostics/
+          if-no-files-found: warn
+          retention-days: 14

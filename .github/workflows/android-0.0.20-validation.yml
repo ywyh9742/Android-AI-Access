@@ -1,0 +1,574 @@
+name: Android AI Access 0.0.20 validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-ai-access-0.0.20-validation
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/integration/repository-cleanup-2026-12-26'
+    name: Bridge tests, JVM tests, lint and 0.0.20 APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - name: Install Android 36 SDK
+        run: |
+          set -euo pipefail
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test Android analysis bridge
+        run: |
+          set -euo pipefail
+          python -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p 'test_*.py' 2>&1 | tee "$RUNNER_TEMP/bridge-tests.log"
+          grep -Eo 'Ran [0-9]+ tests?' "$RUNNER_TEMP/bridge-tests.log" | tail -n 1 | awk '{print $2}' > "$RUNNER_TEMP/bridge-test-count.txt"
+      - name: Verify source version
+        working-directory: development/android
+        run: |
+          set -euo pipefail
+          grep -F 'versionCode = 15' app/build.gradle.kts
+          grep -F 'versionName = "0.0.20"' app/build.gradle.kts
+      - name: Run JVM tests, lint, instrumentation compile and debug APK build
+        working-directory: development/android
+        run: |
+          set -euo pipefail
+          chmod +x ./gradlew
+          ./gradlew --no-daemon --stacktrace \
+            :app:testDebugUnitTest \
+            :app:lintDebug \
+            :app:assembleDebugAndroidTest \
+            :app:assembleDebug
+      - name: Verify APK identity and prepare evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="development/android/app/build/outputs/apk/debug/app-debug.apk"
+          META="development/android/app/build/outputs/apk/debug/output-metadata.json"
+          TEST_APK="development/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk"
+          test -s "$APK"
+          test -s "$TEST_APK"
+          python3 - "$META" <<'PY'
+          import json, sys
+          item = json.load(open(sys.argv[1], encoding="utf-8"))["elements"][0]
+          assert item["versionCode"] == 15, item
+          assert item["versionName"] == "0.0.20", item
+          assert item["outputFile"] == "app-debug.apk", item
+          PY
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
+          printf '%s\n' "$BADGING" | grep -F "versionCode='15'"
+          printf '%s\n' "$BADGING" | grep -F "versionName='0.0.20'"
+          TEST_COUNTS="$(python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          files = list(pathlib.Path("development/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          assert files, "No JVM unit-test XML reports found"
+          total = [0, 0, 0, 0]
+          for file in files:
+              root = ET.parse(file).getroot()
+              for i, key in enumerate(("tests", "failures", "errors", "skipped")):
+                  total[i] += int(root.attrib.get(key, 0))
+          assert total[0] > 0 and total[1] == 0 and total[2] == 0, total
+          print(",".join(map(str, total)))
+          PY
+          )"
+          BRIDGE_TESTS="$(cat "$RUNNER_TEMP/bridge-test-count.txt")"
+          OUT="$RUNNER_TEMP/android-ai-access-0.0.20"
+          mkdir -p "$OUT"
+          cp "$APK" "$OUT/Android-AI-Access-0.0.20-test.apk"
+          (cd "$OUT" && sha256sum Android-AI-Access-0.0.20-test.apk > Android-AI-Access-0.0.20-test.sha256)
+          APK_SHA="$(cut -d ' ' -f 1 "$OUT/Android-AI-Access-0.0.20-test.sha256")"
+          APK_SIZE="$(stat -c '%s' "$OUT/Android-AI-Access-0.0.20-test.apk")"
+          ANDROID_TREE_SHA="$(git rev-parse "$GITHUB_SHA:development/android")"
+          ANDROID_FILE_COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
+          {
+            echo "app_version=0.0.20"
+            echo "version_code=15"
+            echo "package_name=dev.feiyu.faar"
+            echo "test_counts=$TEST_COUNTS"
+            echo "bridge_tests=$BRIDGE_TESTS"
+            echo "apk_size_bytes=$APK_SIZE"
+            echo "apk_sha256=$APK_SHA"
+            echo "source_commit=$GITHUB_SHA"
+            echo "android_tree_sha=$ANDROID_TREE_SHA"
+            echo "android_file_count=$ANDROID_FILE_COUNT"
+          } > "$OUT/BUILD-INFO.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-ai-access-0.0.20-build
+          path: |
+            ${{ runner.temp }}/android-ai-access-0.0.20/Android-AI-Access-0.0.20-test.apk
+            ${{ runner.temp }}/android-ai-access-0.0.20/Android-AI-Access-0.0.20-test.sha256
+            ${{ runner.temp }}/android-ai-access-0.0.20/BUILD-INFO.txt
+          if-no-files-found: error
+          retention-days: 14
+
+  emulator:
+    name: Emulator regression · ${{ matrix.device }}
+    needs: [archive]
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - api-level: 29
+            profile: pixel_2
+            device: Pixel 2 / Android 10 / API 29
+          - api-level: 34
+            profile: pixel_6
+            device: Pixel 6 / Android 14 / API 34
+          - api-level: 36
+            profile: pixel_8
+            device: Pixel 8 / Android 16 / API 36
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-ai-access-0.0.20-build
+          path: ${{ runner.temp }}/android-ai-access-0.0.20
+      - name: Run complete Android UI and screen-session diagnostics
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          APK_PATH: ${{ runner.temp }}/android-ai-access-0.0.20/Android-AI-Access-0.0.20-test.apk
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: default
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: bash development/android/ci/run-emulator-diagnostics.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-ai-access-0.0.20-${{ matrix.profile }}-diagnostics
+          path: experiments/android/diagnostics/**
+          if-no-files-found: warn
+          retention-days: 14
+
+  archive:
+    name: Archive exact 0.0.20 APK and source snapshot
+    needs: [build]
+    if: needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-ai-access-0.0.20-build
+          path: ${{ runner.temp }}/android-ai-access-0.0.20
+      - name: Stage, verify and archive the one canonical 0.0.20 package
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          EMULATOR_RESULT: pending
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$BUILD_RESULT" = "success"
+          ROOT="$GITHUB_WORKSPACE"
+          OUT="$RUNNER_TEMP/android-ai-access-0.0.20"
+          APK_NAME="Android-AI-Access-0.0.20-test.apk"
+          SHA_NAME="Android-AI-Access-0.0.20-test.sha256"
+          SNAP_REL="release/source-code/test-version/0.0.20"
+          test -s "$OUT/$APK_NAME"
+          test -s "$OUT/$SHA_NAME"
+          test -s "$OUT/BUILD-INFO.txt"
+          (cd "$OUT" && sha256sum -c "$SHA_NAME")
+          # 0.0.20 is the already-established canonical slot. Replace only this
+          # version's APK, checksum and exact source snapshot after build evidence
+          # passes; do not create a second copy or touch other version archives.
+          test -s "$ROOT/insurance/$APK_NAME"
+          test -s "$ROOT/insurance/$SHA_NAME"
+          test -s "$ROOT/$SNAP_REL/README.md"
+          test -s "$ROOT/$SNAP_REL/development/android/app/build.gradle.kts"
+          (cd "$ROOT/insurance" && sha256sum -c "$SHA_NAME")
+          test -s "$ROOT/insurance/Android-AI-Access-0.0.19-test.apk"
+          test -s "$ROOT/insurance/Android-AI-Access-0.0.19-test.sha256"
+          (cd "$ROOT/insurance" && sha256sum -c Android-AI-Access-0.0.19-test.sha256)
+          TREE_SHA="$(git rev-parse "$GITHUB_SHA:development/android")"
+          FILE_COUNT="$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
+          test "$FILE_COUNT" -ge 100
+          STAGE="$RUNNER_TEMP/android-ai-access-0.0.20-stage"
+          rm -rf "$STAGE"
+          mkdir -p "$STAGE/source"
+          git archive "$GITHUB_SHA" development/android | tar -x -C "$STAGE/source"
+          test -s "$STAGE/source/development/android/app/build.gradle.kts"
+          mkdir -p "$ROOT/insurance" "$ROOT/$SNAP_REL/development"
+          # Replace the precise prior snapshot subtree, avoiding nested
+          # development/android/android copies when the archive already exists.
+          rm -rf "$ROOT/$SNAP_REL/development/android"
+          cp "$OUT/$APK_NAME" "$ROOT/insurance/$APK_NAME"
+          cp "$OUT/$SHA_NAME" "$ROOT/insurance/$SHA_NAME"
+          cp -a "$STAGE/source/development/android" "$ROOT/$SNAP_REL/development/android"
+          APK_SHA="$(cut -d ' ' -f 1 "$ROOT/insurance/$SHA_NAME")"
+          APK_SIZE="$(stat -c '%s' "$ROOT/insurance/$APK_NAME")"
+          test "$APK_SIZE" -gt 60000000
+          (cd "$ROOT/insurance" && sha256sum -c "$SHA_NAME")
+          export APK_NAME SHA_NAME APK_SHA APK_SIZE TREE_SHA FILE_COUNT
+          export SOURCE_COMMIT="$GITHUB_SHA"
+          export SOURCE_BRANCH="$GITHUB_REF_NAME"
+          export RUN_ID="$GITHUB_RUN_ID"
+          export RUN_URL="https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          export BUILD_RESULT EMULATOR_RESULT
+          export BUILD_INFO="$OUT/BUILD-INFO.txt"
+          python3 - "$ROOT" <<'PY'
+          import json, os, pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          env = os.environ
+          def info_file(path):
+              result = {}
+              for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
+                  if "=" in line:
+                      key, value = line.split("=", 1)
+                      result[key] = value
+              return result
+          build = info_file(env["BUILD_INFO"])
+          version = "0.0.20"
+          version_code = int(build["version_code"])
+          assert build["app_version"] == version and version_code == 15
+          assert build["package_name"] == "dev.feiyu.faar"
+          assert build["apk_sha256"] == env["APK_SHA"]
+          assert int(build["apk_size_bytes"]) == int(env["APK_SIZE"])
+          tests = [int(x) for x in build["test_counts"].split(",")]
+          assert len(tests) == 4 and tests[0] > 0 and tests[1] == 0 and tests[2] == 0
+          bridge_tests = int(build["bridge_tests"])
+          emulator = env["EMULATOR_RESULT"]
+          emulator_label = "待执行" if emulator == "pending" else ("通过" if emulator == "success" else f"未全部通过（{emulator}）")
+          apk_rel = f"insurance/{env['APK_NAME']}"
+          sha_rel = f"insurance/{env['SHA_NAME']}"
+          snapshot_rel = "release/source-code/test-version/0.0.20/"
+          sha = env["APK_SHA"]
+          size = int(env["APK_SIZE"])
+          tree = env["TREE_SHA"]
+          count = int(env["FILE_COUNT"])
+          run_id = int(env["RUN_ID"])
+          run_url = env["RUN_URL"]
+          manifest_path = root / "release/manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          group = next((x for x in manifest["groups"] if x.get("app_version") == version), None)
+          if group is None:
+              raise SystemExit("0.0.20 manifest group is missing; refusing to create a parallel version row.")
+          group.update({
+              "path": snapshot_rel,
+              "label": f"内部测试版｜APK、SHA-256 与精确源码快照已归档；多机型模拟器矩阵{emulator_label}；实机待测",
+              "classification": "test",
+              "promotion_status": "not-promoted",
+              "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-integration-workspace",
+              "source": {
+                  "platform": "GitHub Actions",
+                  "source_branch": env["SOURCE_BRANCH"],
+                  "source_commit": env["SOURCE_COMMIT"],
+                  "build_run_id": run_id,
+                  "build_run_url": run_url,
+                  "version_name_from_apk": version,
+                  "version_code_from_apk": version_code,
+                  "android_tree_sha": tree,
+                  "android_file_count": count
+              },
+              "test_status": f"bridge-{bridge_tests}-passed;jvm-{tests[0]}-passed;lint-passed;debug-apk-built;emulator-matrix-{emulator};physical-device-pending",
+              "notes": f"GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项测试；JVM tests/failures/errors/skipped={','.join(map(str, tests))}；Lint、Instrumentation APK 编译与 Debug APK 构建通过。Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 顺序模拟器矩阵：{emulator}；详细诊断见该 Run 的 diagnostics artifacts。Redmi K80 / Android 16 实机复测待完成。",
+              "repository_archive_status": "verified-in-integration-workspace",
+              "repository_apk_path": apk_rel,
+              "sha256": sha,
+              "sha256_sidecar": sha_rel,
+              "source_snapshot_path": snapshot_rel,
+              "files": [
+                  {"id": "app-0.0.20-canonical-apk", "path": apk_rel, "filename": env["APK_NAME"], "size_bytes": size, "sha256": sha},
+                  {"id": "app-0.0.20-apk-sha256", "path": sha_rel, "filename": env["SHA_NAME"], "sha256": sha}
+              ],
+              "latest_validation": {
+                  "platform": "GitHub Actions",
+                  "run_id": run_id,
+                  "run_url": run_url,
+                  "source_commit": env["SOURCE_COMMIT"],
+                  "bridge_tests": {"passed": bridge_tests, "failed": 0},
+                  "android_unit_tests": {"passed": tests[0] - tests[1] - tests[2] - tests[3], "failed": tests[1], "errors": tests[2], "skipped": tests[3]},
+                  "instrumentation_tests": "test APK compiled; not executed by instrumentation runner",
+                  "lint": {"errors": 0, "status": "passed"},
+                  "debug_apk": {"package": build["package_name"], "version_name": version, "version_code": version_code, "size_bytes": size, "sha256": sha, "archive_role": "canonical"},
+                  "emulator_matrix": {"status": "pending-after-archive", "profiles": ["Pixel 2 / API 29", "Pixel 6 / API 34", "Pixel 8 / API 36"]}
+              }
+          })
+          classification = next((x for x in manifest.get("version_classification", []) if x.get("app_version") == version), None)
+          if classification is None:
+              raise SystemExit("0.0.20 version classification is missing; refusing to add an unindexed version.")
+          classification.update({
+              "track": "test",
+              "label": f"内部测试版｜唯一 APK、SHA-256 与源码快照已归档；模拟器矩阵{emulator_label}；实机待测",
+              "status": f"canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-pending;physical-device-pending",
+              "source_commit": env["SOURCE_COMMIT"],
+              "source_branch": env["SOURCE_BRANCH"],
+              "android_tree_sha": tree,
+              "source_archive": snapshot_rel,
+              "source_file_count": count,
+              "apk_version_name": version,
+              "apk_version_code": version_code,
+              "apk_sha256": sha,
+              "apk_size_bytes": size,
+              "apk_repository_path": apk_rel,
+              "sha256_sidecar": sha_rel,
+              "test_record": "fixes/0.0.20_TEST_RECORD.md",
+              "development_record": "fixes/0.0.20_DEVELOPMENT_RECORD.md",
+              "apk_binary_metadata_verified": True,
+              "emulator_matrix_status": "pending",
+              "physical_device_retest": "Redmi K80 / Android 16 pending"
+          })
+          manifest.setdefault("archive_verification", {})[version] = {
+              "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
+              "run_id": run_id,
+              "run_url": run_url,
+              "apk_sha256": sha,
+              "apk_size_bytes": size,
+              "android_tree_sha": tree,
+              "android_file_count": count,
+              "emulator_matrix_status": emulator,
+              "physical_device_retest": "pending"
+          }
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          (root / snapshot_rel / "README.md").write_text(
+              f"# Android-AI-Access 0.0.20 源码快照\n\n"
+              f"来源工作区：{env['SOURCE_BRANCH']}\n\n来源 commit：{env['SOURCE_COMMIT']}\n\n"
+              f"Android tree SHA：{tree}（{count} 个文件）\n\n"
+              f"APK：{apk_rel}（{size} bytes）\n\nSHA-256：{sha}\n\n"
+              f"GitHub Actions Run {run_id}：{run_url}\n\n"
+              "模拟器矩阵：APK 归档后执行；Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36。\n\n"
+              "Redmi K80 / Android 16 实机复测待执行。\n",
+              encoding="utf-8"
+          )
+          with (root / "fixes/0.0.20_TEST_RECORD.md").open("a", encoding="utf-8") as f:
+              f.write(
+                  f"\n\n## GitHub Actions 构建、自动化与归档结果（2026-12-29）\n\n"
+                  f"- Run {run_id}：{run_url}。\n"
+                  f"- 桥接工具测试：{bridge_tests} 项通过；Android JVM 测试：{tests[0]} 项，失败 {tests[1]}、错误 {tests[2]}、跳过 {tests[3]}。\n"
+                  f"- Android Lint 通过；Instrumentation 测试 APK 编译成功，但未由 instrumentation runner 执行。\n"
+                  f"- Debug APK 二进制核验：包名 {build['package_name']}，versionName {version}，versionCode {version_code}。\n"
+                  f"- APK 路径：{apk_rel}，{size} bytes；SHA-256：{sha}；sidecar：{sha_rel}。\n"
+                  f"- 精确源码快照：{snapshot_rel}；来源 commit {env['SOURCE_COMMIT']}；Android tree SHA {tree}；{count} 个文件。\n"
+                  "- Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 模拟器矩阵将在 APK 归档后执行。\n"
+                  "- Redmi K80 / Android 16 实机复测尚未执行；CI/模拟器结果不替代实机验收。\n"
+              )
+          with (root / "fixes/0.0.20_DEVELOPMENT_RECORD.md").open("a", encoding="utf-8") as f:
+              f.write(
+                  f"\n\n## 构建与源码归档（2026-12-29）\n\n"
+                  f"- GitHub Actions Run {run_id}：{run_url}。\n"
+                  f"- Debug APK 已核验为 {version} / versionCode {version_code}；SHA-256 {sha}；大小 {size} bytes。\n"
+                  f"- 精确 Android 源码快照 {snapshot_rel}；来源 commit {env['SOURCE_COMMIT']}；Android tree SHA {tree}；{count} 个文件。\n"
+                  f"- 桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过；Lint 与构建通过；模拟器矩阵待归档后执行。\n"
+                  "- Redmi K80 / Android 16 实机测试待执行。\n"
+              )
+          release_index = root / "release/INDEX.md"
+          text = release_index.read_text(encoding="utf-8")
+          row = (
+              f"| **0.0.20** | [唯一 APK](../{apk_rel}) · [SHA-256](../{sha_rel})（{size} bytes；{sha[:12]}…） | "
+              f"[精确源码快照](source-code/test-version/0.0.20/README.md) | GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 APK 构建通过；"
+              f"API 29/34/36 模拟器矩阵待归档后执行；Redmi K80 实机复测待执行。详见 [测试记录](../fixes/0.0.20_TEST_RECORD.md)。 |"
+          )
+          existing = re.search(r"^\| \*\*0\.0\.20\*\* \|.*$", text, re.M)
+          if existing:
+              text = text[:existing.start()] + row + text[existing.end():]
+          else:
+              anchor = re.search(r"^\| \*\*0\.0\.19\*\* \|.*$", text, re.M)
+              if not anchor:
+                  raise SystemExit("Could not locate the 0.0.19 row in release/INDEX.md.")
+              text = text[:anchor.end()] + "\n" + row + text[anchor.end():]
+          section = (
+              f"\n\n### 0.0.20 构建与归档状态（更新于 2026-12-30）\n\n"
+              f"- 唯一 APK：{apk_rel}；{size} bytes；SHA-256 {sha}。\n"
+              f"- SHA-256 sidecar：{sha_rel}；构建归档前后校验通过。\n"
+              f"- 精确源码快照：{snapshot_rel}；来源 commit {env['SOURCE_COMMIT']}；Android tree SHA {tree}；{count} 个文件。\n"
+              f"- GitHub Actions Run {run_id}：桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 Debug APK 构建通过；Instrumentation APK 已编译、未由 instrumentation runner 执行。\n"
+              "- 多机型模拟器矩阵：待归档后执行；Redmi K80 / Android 16 实机复测待执行。\n"
+          )
+          if "### 0.0.20 构建与归档状态" not in text:
+              text += section
+          release_index.write_text(text, encoding="utf-8")
+          source_nav = root / "release/source-code/README.md"
+          text = source_nav.read_text(encoding="utf-8")
+          source_row = f"| 0.0.20 | {env['SOURCE_COMMIT']} | {tree} | {count} |"
+          existing = re.search(r"^\| 0\.0\.20 \|.*$", text, re.M)
+          if existing:
+              text = text[:existing.start()] + source_row + text[existing.end():]
+          else:
+              anchor = re.search(r"^\| 0\.0\.19 \|.*$", text, re.M)
+              if not anchor:
+                  raise SystemExit("0.0.19 source navigation row is missing.")
+              text = text[:anchor.end()] + "\n" + source_row + text[anchor.end():]
+          source_nav.write_text(text, encoding="utf-8")
+          insurance = root / "insurance/README.md"
+          text = insurance.read_text(encoding="utf-8")
+          text = text.replace("0.0.20 当前仅在开发中，尚无 APK 归档。", "0.0.20 已完成 APK、SHA-256 与源码快照归档。")
+          latest = f"- 0.0.20：{size:,} bytes；SHA-256 {sha}。"
+          existing = re.search(r"^- 0\.0\.20：.*$", text, re.M)
+          if existing:
+              text = text[:existing.start()] + latest + text[existing.end():]
+          else:
+              text = text.rstrip() + "\n" + latest + "\n"
+          insurance.write_text(text, encoding="utf-8")
+          fixes_index = root / "fixes/README.md"
+          text = fixes_index.read_text(encoding="utf-8")
+          text = text.replace(
+              "（开发修改已写入，构建与验证待执行）。",
+              "（CI 构建与归档结果见版本总表和本版测试记录）。"
+          )
+          fixes_index.write_text(text, encoding="utf-8")
+          building = root / "development/android/BUILDING.md"
+          text = building.read_text(encoding="utf-8")
+          replacement = (
+              "## Active CI\n\n"
+              "The active 0.0.20 validation and APK workflow is [GitHub Actions](../../.github/workflows/android-0.0.20-validation.yml). "
+              "It is limited to the existing integration/repository-cleanup-2026-12-26 work branch and runs one validation at a time. "
+              "The strict sequence is CI bridge/JVM tests, Lint and APK build; canonical APK/SHA-256/exact-source archive in this repository; then sequential Pixel 2/API 29, Pixel 6/API 34 and Pixel 8/API 36 emulator diagnostics; finally the emulator result is written back to the version record. "
+              "A failed emulator matrix is recorded separately and is not described as successful physical-device acceptance.\n\n"
+          )
+          text, changed = re.subn(r"## Active CI\n.*?(?=## What CI does not prove)", replacement, text, count=1, flags=re.S)
+          if changed != 1:
+              raise SystemExit("Could not update the Active CI section in development/android/BUILDING.md.")
+          building.write_text(text, encoding="utf-8")
+          catalog = root / "index/FILE-CATALOG.md"
+          text = catalog.read_text(encoding="utf-8")
+          catalog_add = (
+              "\n\n### 0.0.20 canonical archive and validation\n\n"
+              "- .github/workflows/android-0.0.20-validation.yml — 0.0.20 GitHub Actions build, JVM/Lint checks, sequential multi-API emulator diagnostics and version-scoped archive workflow.\n"
+              f"- {apk_rel} — 0.0.20 唯一测试 APK（{size} bytes；SHA-256 {sha}）。\n"
+              f"- {sha_rel} — 对应 APK 的 SHA-256 sidecar。\n"
+              f"- {snapshot_rel} — 对应来源 commit 的精确 Android 源码快照；tree SHA {tree}。\n"
+              "- fixes/0.0.20_DEVELOPMENT_RECORD.md、fixes/0.0.20_TEST_RECORD.md — 版本开发与 CI/模拟器/实机状态记录。\n"
+          )
+          if "### 0.0.20 canonical archive and validation" not in text:
+              text += catalog_add
+          catalog.write_text(text, encoding="utf-8")
+          work_log = root / "WORK-LOG.md"
+          text = work_log.read_text(encoding="utf-8")
+          entry = (
+              f"- **2026-12-30｜构建并归档 Android-AI-Access 0.0.20** — GitHub Actions Run {run_id}；桥接工具 {bridge_tests} 项、JVM {tests[0]} 项测试通过，Lint 与 Debug APK 构建通过；模拟器矩阵 {emulator}；APK/SHA-256/精确源码快照已归档并核验路径、tree SHA、文件数与二进制大小；Redmi K80 实机待测。"
+          )
+          if "构建并归档 Android-AI-Access 0.0.20" not in text:
+              lines = text.splitlines()
+              insert_at = 1 if lines and lines[0].startswith(">") else 0
+              lines.insert(insert_at, entry)
+              text = "\n".join(lines) + "\n"
+          lines = text.splitlines()
+          record_indexes = [i for i, line in enumerate(lines) if line.startswith("- **")]
+          if len(record_indexes) > 20:
+              remove_indexes = record_indexes[20:]
+              archived = "\n\n".join(lines[i] for i in remove_indexes) + "\n"
+              history = root / "index/history/work-logs/WORK-LOG-2026.md"
+              with history.open("a", encoding="utf-8") as f:
+                  f.write("\n" + archived)
+              remove = set(remove_indexes)
+              lines = [line for i, line in enumerate(lines) if i not in remove]
+          work_log.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+          PY
+          test "$(stat -c '%s' "$ROOT/insurance/$APK_NAME")" = "$APK_SIZE"
+          test "$(cut -d ' ' -f 1 "$ROOT/insurance/$SHA_NAME")" = "$APK_SHA"
+          test -s "$ROOT/$SNAP_REL/README.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add insurance/"$APK_NAME" insurance/"$SHA_NAME" insurance/README.md \
+            "$SNAP_REL" release/manifest.json release/INDEX.md \
+            release/source-code/README.md fixes/0.0.20_DEVELOPMENT_RECORD.md \
+            fixes/0.0.20_TEST_RECORD.md fixes/README.md \
+            development/android/BUILDING.md index/FILE-CATALOG.md \
+            WORK-LOG.md index/history/work-logs/WORK-LOG-2026.md
+          INDEX_TREE="$(git write-tree)"
+          SNAP_TREE="$(git rev-parse "$INDEX_TREE:$SNAP_REL/development/android")"
+          test "$SNAP_TREE" = "$TREE_SHA"
+          SNAP_COUNT="$(git ls-tree -r --name-only "$INDEX_TREE" "$SNAP_REL/development/android" | wc -l | tr -d ' ')"
+          test "$SNAP_COUNT" = "$FILE_COUNT"
+          git diff --cached --check -- . ':!release/source-code/test-version/0.0.20/**'
+          git commit -m "Archive Android-AI-Access 0.0.20 APK and source"
+          COMMITTED_TREE="$(git rev-parse "HEAD:$SNAP_REL/development/android")"
+          test "$COMMITTED_TREE" = "$TREE_SHA"
+          test "$(git cat-file -s "HEAD:insurance/$APK_NAME")" = "$APK_SIZE"
+          test "$(git cat-file -s "HEAD:insurance/$SHA_NAME")" -gt 0
+          git ls-tree -r --name-only HEAD -- "insurance/$APK_NAME" "insurance/$SHA_NAME" "$SNAP_REL/README.md" "$SNAP_REL/development/android/app/build.gradle.kts" > "$RUNNER_TEMP/archive-path-check.txt"
+          grep -Fx "insurance/$APK_NAME" "$RUNNER_TEMP/archive-path-check.txt"
+          grep -Fx "insurance/$SHA_NAME" "$RUNNER_TEMP/archive-path-check.txt"
+          grep -Fx "$SNAP_REL/README.md" "$RUNNER_TEMP/archive-path-check.txt"
+          grep -Fx "$SNAP_REL/development/android/app/build.gradle.kts" "$RUNNER_TEMP/archive-path-check.txt"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo "0.0.20 canonical APK, SHA-256 sidecar and exact Android source snapshot were committed and pushed." >> "$GITHUB_STEP_SUMMARY"
+          echo "APK path: insurance/$APK_NAME ($APK_SIZE bytes; SHA-256 $APK_SHA)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Source path: $SNAP_REL/development/android (tree $TREE_SHA; $FILE_COUNT files)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Emulator matrix: pending; emulator diagnostics run only after this archive job." >> "$GITHUB_STEP_SUMMARY"
+
+
+  record-emulator:
+    name: Record post-archive emulator results
+    needs: [archive, emulator]
+    if: always() && needs.archive.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: integration/repository-cleanup-2026-12-26
+      - name: Update 0.0.20 test evidence after archive
+        env:
+          EMULATOR_RESULT: ${{ needs.emulator.result }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, re, os
+          root = pathlib.Path(".")
+          result = os.environ["EMULATOR_RESULT"]
+          label = "通过" if result == "success" else f"未全部通过（{result}）"
+          manifest_path = root / "release/manifest.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          group = next(x for x in manifest["groups"] if x.get("app_version") == "0.0.20")
+          group["label"] = f"内部测试版｜APK、SHA-256 与精确源码快照已归档；多机型模拟器矩阵{label}；实机待测"
+          group["test_status"] = f"bridge-passed;jvm-passed;lint-passed;debug-apk-built;emulator-matrix-{result};physical-device-pending"
+          group.setdefault("latest_validation", {})["emulator_matrix"] = {
+              "status": result,
+              "profiles": ["Pixel 2 / API 29", "Pixel 6 / API 34", "Pixel 8 / API 36"]
+          }
+          classification = next(x for x in manifest["version_classification"] if x.get("app_version") == "0.0.20")
+          classification["label"] = f"内部测试版｜APK、SHA-256 与源码快照已归档；模拟器矩阵{label}；实机待测"
+          classification["status"] = f"canonical-apk-source-and-sha256-archived;bridge-and-jvm-tests-passed;lint-passed;emulator-matrix-{result};physical-device-pending"
+          manifest.setdefault("archive_verification", {}).setdefault("0.0.20", {})["emulator_matrix_status"] = result
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          test_record = root / "fixes/0.0.20_TEST_RECORD.md"
+          with test_record.open("a", encoding="utf-8") as f:
+              f.write(
+                  f"\n\n## 归档后的多机型模拟器测试（Run {os.environ['RUN_ID']}）\n\n"
+                  f"- 测试在 APK、SHA-256 与精确源码快照归档完成后启动；Run：{os.environ['RUN_URL']}。\n"
+                  f"- Pixel 2/API 29、Pixel 6/API 34、Pixel 8/API 36 顺序模拟器矩阵：{result}。\n"
+                  "- 各机型诊断日志保留在对应 Run 的 diagnostics artifacts；Redmi K80 / Android 16 实机测试仍待执行。\n"
+              )
+          release_index = root / "release/INDEX.md"
+          text = release_index.read_text(encoding="utf-8")
+          text = re.sub(r"API 29/34/36 模拟器矩阵待归档后执行", f"API 29/34/36 模拟器矩阵{label}", text)
+          text = text.replace("多机型模拟器矩阵：待归档后执行", f"多机型模拟器矩阵：{label}")
+          release_index.write_text(text, encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/manifest.json release/INDEX.md fixes/0.0.20_TEST_RECORD.md
+          git diff --cached --check
+          git commit -m "Record post-archive emulator results for 0.0.20"
+          git push origin HEAD:integration/repository-cleanup-2026-12-26
