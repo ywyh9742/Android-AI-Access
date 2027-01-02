@@ -1,11 +1,5 @@
 name: Android AI Access 0.0.23 validation
 on:
-  push:
-    branches: [integration/repository-cleanup-2026-12-26]
-    paths:
-      - development/android/**
-      - .github/workflows/android-0.0.23-validation.yml
-      - .github/scripts/archive-0.0.23.py
   workflow_dispatch:
 permissions:
   contents: write

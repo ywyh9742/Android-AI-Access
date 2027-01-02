@@ -1,10 +1,5 @@
 name: Android AI Access 0.2.0 metadata promotion and archive
 on:
-  push:
-    branches: [integration/repository-cleanup-2026-12-26]
-    paths:
-      - development/android/app/build.gradle.kts
-      - .github/scripts/archive-0.2.0.py
   workflow_dispatch:
 permissions:
   contents: write
