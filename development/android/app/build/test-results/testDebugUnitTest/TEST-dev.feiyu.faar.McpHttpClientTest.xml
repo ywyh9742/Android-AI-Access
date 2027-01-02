@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.McpHttpClientTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:20" hostname="runnervmtxfie" time="0.01">
+<testsuite name="dev.feiyu.faar.McpHttpClientTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:17" hostname="runnervmtxfie" time="0.006">
   <properties/>
-  <testcase name="rejectsRemoteCleartextAndCredentialBearingUrls" classname="dev.feiyu.faar.McpHttpClientTest" time="0.002"/>
+  <testcase name="rejectsRemoteCleartextAndCredentialBearingUrls" classname="dev.feiyu.faar.McpHttpClientTest" time="0.001"/>
   <testcase name="acceptsHttpsAndLocalLoopbackOnly" classname="dev.feiyu.faar.McpHttpClientTest" time="0.0"/>
-  <testcase name="callsRemoteToolWithMcpNameAndPropagatesUnknownOutcome" classname="dev.feiyu.faar.McpHttpClientTest" time="0.004"/>
-  <testcase name="discoversToolsUsingCurrentStatelessMcpHeaders" classname="dev.feiyu.faar.McpHttpClientTest" time="0.004"/>
+  <testcase name="callsRemoteToolWithMcpNameAndPropagatesUnknownOutcome" classname="dev.feiyu.faar.McpHttpClientTest" time="0.002"/>
+  <testcase name="discoversToolsUsingCurrentStatelessMcpHeaders" classname="dev.feiyu.faar.McpHttpClientTest" time="0.003"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

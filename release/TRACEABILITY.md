@@ -12,7 +12,7 @@
 
 ## 新测试版本
 
-0.0.23 是基于 0.0.22 的独立内部测试迭代，versionCode 为 21；其 APK、SHA-256、精确源码快照和测试记录分别归档在 insurance/、release/source-code/test-version/0.0.23/ 与 fixes/。它不改变 0.0.22 → 0.2.0 → v1.0.0 的历史映射。
+0.0.23 是基于 0.0.22 的独立内部测试迭代，versionCode 为 21；其唯一 APK、SHA-256、精确源码快照和测试记录分别归档在 insurance/、release/source-code/test-version/0.0.23/ 与 fixes/。它不改变 0.0.22 → 0.2.0 → v1.0.0 的历史映射。
 
 ## 内外版本映射要求
 

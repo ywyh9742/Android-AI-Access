@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.SemanticActionPolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:22" hostname="runnervmtxfie" time="0.004">
+<testsuite name="dev.feiyu.faar.SemanticActionPolicyTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:19" hostname="runnervmtxfie" time="0.002">
   <properties/>
-  <testcase name="duplicateExactLabelsAreAmbiguousInsteadOfGuessing" classname="dev.feiyu.faar.SemanticActionPolicyTest" time="0.002"/>
+  <testcase name="duplicateExactLabelsAreAmbiguousInsteadOfGuessing" classname="dev.feiyu.faar.SemanticActionPolicyTest" time="0.001"/>
   <testcase name="exactLabelWinsOverPartialMatchesAndUsesClickableParent" classname="dev.feiyu.faar.SemanticActionPolicyTest" time="0.001"/>
   <testcase name="screenshotPointResolvesToUniqueClickableNodeAndRejectsAmbiguity" classname="dev.feiyu.faar.SemanticActionPolicyTest" time="0.0"/>
   <testcase name="downScrollMovesFingerUpAndAmountChangesTravelDistance" classname="dev.feiyu.faar.SemanticActionPolicyTest" time="0.0"/>

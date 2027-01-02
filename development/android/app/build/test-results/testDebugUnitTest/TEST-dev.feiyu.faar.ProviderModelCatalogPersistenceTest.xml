@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.ProviderModelCatalogPersistenceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:22" hostname="runnervmtxfie" time="0.032">
+<testsuite name="dev.feiyu.faar.ProviderModelCatalogPersistenceTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:19" hostname="runnervmtxfie" time="0.03">
   <properties/>
-  <testcase name="catalogIsPersistedWithoutCredentialsAndReusedAfterMemoryCacheReset" classname="dev.feiyu.faar.ProviderModelCatalogPersistenceTest" time="0.017"/>
-  <testcase name="refreshFailureFallsBackToPersistentLastKnownGoodCatalog" classname="dev.feiyu.faar.ProviderModelCatalogPersistenceTest" time="0.015"/>
+  <testcase name="catalogIsPersistedWithoutCredentialsAndReusedAfterMemoryCacheReset" classname="dev.feiyu.faar.ProviderModelCatalogPersistenceTest" time="0.012"/>
+  <testcase name="refreshFailureFallsBackToPersistentLastKnownGoodCatalog" classname="dev.feiyu.faar.ProviderModelCatalogPersistenceTest" time="0.018"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

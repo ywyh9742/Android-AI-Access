@@ -1479,20 +1479,20 @@
       "source": {
         "platform": "GitHub Actions",
         "source_branch": "integration/repository-cleanup-2026-12-26",
-        "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
-        "build_run_id": 53248183039,
-        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53248183039",
+        "source_commit": "9a37185f56dd78aedf28b1d21af002c79a528c98",
+        "build_run_id": 53256126213,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53256126213",
         "version_name_from_apk": "0.0.23",
         "version_code_from_apk": 21,
-        "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
-        "android_file_count": 138,
-        "test_signing_certificate_sha256": "3590d056daed92bc5410511ed018db770cc0768e21f62052470634fc25ab8705"
+        "android_tree_sha": "f8764f4b61197fd9dcdb04d4eb305d9176bd76f0",
+        "android_file_count": 1808,
+        "test_signing_certificate_sha256": "b1fa8c102e17d39595722524328fb345c7e05fb78ecdb986985b55b562e125f7"
       },
       "test_status": "bridge-jvm-lint-build-test-signature-passed;live-provider-image-request-not-run;emulator-not-run;physical-device-pending",
-      "notes": "Based on 0.0.22. Bridge 9; JVM tests/failures/errors/skipped=[237, 0, 0, 0]; lint, instrumentation APK compilation, Debug APK build and debug/test signature verification passed. Live provider image request, emulator and device tests not run.",
+      "notes": "Based on 0.0.22. Bridge 9; JVM tests/failures/errors/skipped=[239, 0, 0, 0]; lint, instrumentation APK compilation, Debug APK build and debug/test signature verification passed. Live provider image request, emulator and device tests not run.",
       "repository_archive_status": "verified-in-repository-git-tree",
       "repository_apk_path": "insurance/Android-AI-Access-0.0.23-test.apk",
-      "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+      "sha256": "deb929f6d8b6d7d24ac1d48a12ba2d7c03ed0fc124a83dd45e0e8ac9e86b63ca",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.23-test.sha256",
       "source_snapshot_path": "release/source-code/test-version/0.0.23/",
       "files": [
@@ -1501,26 +1501,26 @@
           "path": "insurance/Android-AI-Access-0.0.23-test.apk",
           "filename": "Android-AI-Access-0.0.23-test.apk",
           "size_bytes": 67954424,
-          "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd"
+          "sha256": "deb929f6d8b6d7d24ac1d48a12ba2d7c03ed0fc124a83dd45e0e8ac9e86b63ca"
         },
         {
           "id": "app-0.0.23-apk-sha256",
           "path": "insurance/Android-AI-Access-0.0.23-test.sha256",
           "filename": "Android-AI-Access-0.0.23-test.sha256",
-          "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd"
+          "sha256": "deb929f6d8b6d7d24ac1d48a12ba2d7c03ed0fc124a83dd45e0e8ac9e86b63ca"
         }
       ],
       "latest_validation": {
         "platform": "GitHub Actions",
-        "run_id": 53248183039,
-        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53248183039",
-        "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
+        "run_id": 53256126213,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53256126213",
+        "source_commit": "9a37185f56dd78aedf28b1d21af002c79a528c98",
         "bridge_tests": {
           "passed": 9,
           "failed": 0
         },
         "android_unit_tests": {
-          "passed": 237,
+          "passed": 239,
           "failed": 0,
           "errors": 0,
           "skipped": 0
@@ -1535,10 +1535,10 @@
           "version_name": "0.0.23",
           "version_code": 21,
           "size_bytes": 67954424,
-          "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+          "sha256": "deb929f6d8b6d7d24ac1d48a12ba2d7c03ed0fc124a83dd45e0e8ac9e86b63ca",
           "signing": "Android debug/test signature",
           "signature_verified": true,
-          "signing_certificate_sha256": "3590d056daed92bc5410511ed018db770cc0768e21f62052470634fc25ab8705"
+          "signing_certificate_sha256": "b1fa8c102e17d39595722524328fb345c7e05fb78ecdb986985b55b562e125f7"
         },
         "emulator_matrix": {
           "status": "not-run"
@@ -1913,10 +1913,10 @@
       "id": "app-version-0.0.23-source",
       "app_version": "0.0.23",
       "path": "release/source-code/test-version/0.0.23/",
-      "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
-      "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
-      "file_count": 138,
-      "path_count": 139
+      "source_commit": "9a37185f56dd78aedf28b1d21af002c79a528c98",
+      "android_tree_sha": "f8764f4b61197fd9dcdb04d4eb305d9176bd76f0",
+      "file_count": 1808,
+      "path_count": 1809
     }
   ],
   "version_classification": [
@@ -2254,11 +2254,11 @@
       "apk_version_name": "0.0.23",
       "apk_version_code": 21,
       "apk_binary_metadata_verified": true,
-      "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
-      "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
+      "source_commit": "9a37185f56dd78aedf28b1d21af002c79a528c98",
+      "android_tree_sha": "f8764f4b61197fd9dcdb04d4eb305d9176bd76f0",
       "source_archive": "release/source-code/test-version/0.0.23/",
-      "source_file_count": 138,
-      "apk_sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+      "source_file_count": 1808,
+      "apk_sha256": "deb929f6d8b6d7d24ac1d48a12ba2d7c03ed0fc124a83dd45e0e8ac9e86b63ca",
       "apk_size_bytes": 67954424,
       "apk_repository_path": "insurance/Android-AI-Access-0.0.23-test.apk",
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.23-test.sha256",
@@ -2411,14 +2411,14 @@
     },
     "0.0.23": {
       "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
-      "run_id": 53248183039,
-      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53248183039",
-      "apk_sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+      "run_id": 53256126213,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53256126213",
+      "apk_sha256": "deb929f6d8b6d7d24ac1d48a12ba2d7c03ed0fc124a83dd45e0e8ac9e86b63ca",
       "apk_size_bytes": 67954424,
-      "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
-      "android_file_count": 138,
+      "android_tree_sha": "f8764f4b61197fd9dcdb04d4eb305d9176bd76f0",
+      "android_file_count": 1808,
       "test_signature_verified": true,
-      "test_signing_certificate_sha256": "3590d056daed92bc5410511ed018db770cc0768e21f62052470634fc25ab8705",
+      "test_signing_certificate_sha256": "b1fa8c102e17d39595722524328fb345c7e05fb78ecdb986985b55b562e125f7",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "pending"
     }

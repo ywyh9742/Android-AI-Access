@@ -666,9 +666,11 @@
 ### 0.0.23 视觉通道资格修复与归档
 
 - .github/workflows/android-0.0.23-validation.yml — 0.0.23 统一 CI、Debug/Test 签名验证与归档。
-- .github/scripts/archive-0.0.23.py — 0.0.23 APK、SHA-256、精确源码快照和版本索引归档脚本。
-- development/android/app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt — 分离视觉工具申请权与模型名称能力提示；模型名称不作为工具开放门槛。
-- development/android/app/src/test/java/dev/feiyu/faar/AiVisionCapabilityPolicyTest.kt — 视觉工具申请权与模型能力提示分离、文本模型未被误标为视觉模型的回归。
+- .github/scripts/archive-0.0.23.py — 0.0.23 APK、SHA-256、精确源码快照和版本索引归档脚本（支持更新同版本最新验证产物）。
+- development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt — 可变 ARGB 图像副本与本机隐私遮挡。
+- development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt — 无障碍组件状态规范化。
+- development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt — 屏幕读取/手势门禁的具体阻断原因。
+- development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt — 联网搜索失败类型与详情诊断。
 - insurance/Android-AI-Access-0.0.23-test.apk 与 insurance/Android-AI-Access-0.0.23-test.sha256 — 0.0.23 唯一测试 APK 与 SHA-256。
 - release/source-code/test-version/0.0.23/README.md — 0.0.23 精确源码快照来源记录。
 - fixes/0.0.23_DEVELOPMENT_RECORD.md、fixes/0.0.23_TEST_RECORD.md — 0.0.23 开发与验证记录。

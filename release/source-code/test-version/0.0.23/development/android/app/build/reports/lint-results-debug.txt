@@ -1,0 +1,914 @@
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt:44: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            .edit().putString(providerId, Base64.encodeToString(packed, Base64.NO_WRAP)).commit()
+                                                                                         ~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt:69: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+            .edit().remove(providerId).commit()
+                                       ~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AuditLog.kt:27: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        val saved = if (durable) editor.commit() else { editor.apply(); true }
+                                        ~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ChatHistoryStore.kt:81: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+        preferences(context).edit().putString("payload", Base64.encodeToString(packed, Base64.NO_WRAP)).commit()
+                                                                                                        ~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1323: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                prefs.edit().putBoolean("immersive_console", enabled).commit()
+                                                                      ~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1422: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                                .putString("ui_style", style.id).commit()
+                                                                 ~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt:74: Warning: Consider using apply() instead; commit writes its data to persistent storage immediately, whereas apply will handle it in the background [ApplySharedPref]
+                .commit()
+                 ~~~~~~~~
+
+   Explanation for issues of type "ApplySharedPref":
+   Consider using apply() instead of commit on shared preferences. Whereas
+   commit blocks and writes its data to persistent storage immediately, apply
+   will handle it in the background.
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:76: Warning: The result of intersect is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened. [CheckResult]
+                frameRect.intersect(0, 0, bitmap.width, bitmap.height)
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "CheckResult":
+   Some methods have no side effects, and calling them without doing something
+   with the result is suspicious.
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:550: Warning: This argument is a new instance so stopService will not remove anything [ImplicitSamInstance]
+                    stopService(Intent(this@FaarControlCenterActivity, ProjectionService::class.java))
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:769: Warning: This argument is a new instance so stopService will not remove anything [ImplicitSamInstance]
+            stopService(Intent(this, ProjectionService::class.java))
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:291: Warning: This argument is a new instance so stopService will not remove anything [ImplicitSamInstance]
+    stopService(Intent(this@MainActivity,ProjectionService::class.java)); previewImage.setImageDrawable(null); previewText.text="屏幕采集已停止；无障碍服务与本机命令桥保持独立运行。"; refreshStatus()
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "ImplicitSamInstance":
+   Kotlin's support for SAM (single abstract method) interfaces lets you pass
+   a lambda to the interface. This will create a new instance on the fly even
+   though there is no explicit constructor call. If you pass one of these
+   lambdas or method references into a method which (for example) stores or
+   compares the object identity, unexpected results may happen.
+
+   In particular, passing a lambda variable in as a listener, and then later
+   attempting to remove the listener will not work because a different
+   instance is passed in.
+
+   https://kotlinlang.org/docs/fun-interfaces.html#sam-conversions
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build.gradle.kts:14: Warning: Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the android.os.Build.VERSION_CODES javadoc for details. [OldTargetApi]
+        targetSdk = 35
+        ~~~~~~~~~~~~~~
+
+   Explanation for issues of type "OldTargetApi":
+   When your application or sdk runs on a version of Android that is more
+   recent than your targetSdkVersion specifies that it has been tested with,
+   various compatibility modes kick in. This ensures that your application
+   continues to work, but it may look out of place. For example, if the
+   targetSdkVersion is less than 14, your app may get an option button in the
+   UI.
+
+   To fix this issue, set the targetSdkVersion to the highest available value.
+   Then test your app to make sure everything works correctly. You may want to
+   consult the compatibility notes to see what changes apply to each version
+   you are adding support for:
+   https://developer.android.com/reference/android/os/Build.VERSION_CODES.html
+   as well as follow this guide:
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.
+   html
+
+   https://developer.android.com/distribute/best-practices/develop/target-sdk.html
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/AndroidManifest.xml:7: Warning: Attribute usesPermissionFlags is only used in API level 31 and higher (current min is 29) [UnusedAttribute]
+<uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation"/>
+                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:61: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+    private lateinit var webSearchToggle: Switch
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:520: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        val masterToggle = Switch(this).apply {
+        ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:664: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        val webSearchToggle = Switch(this).apply {
+        ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1642: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+    private fun styleSwitchControl(control: Switch) {
+                                   ~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1681: Warning: Use SwitchCompat from AppCompat or SwitchMaterial from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        val toggle = Switch(this).apply {
+        ^
+
+   Explanation for issues of type "UseSwitchCompatOrMaterialCode":
+   Use SwitchCompat from AppCompat or SwitchMaterial from Material library
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/gradle/wrapper/gradle-wrapper.properties:3: Warning: A newer version of Gradle than 8.11.1 is available: 8.14.9 [AndroidGradlePluginVersion]
+distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "AndroidGradlePluginVersion":
+   This detector looks for usage of the Android Gradle Plugin where the
+   version you are using is not the current stable release. Using older
+   versions is fine, and there are cases where you deliberately want to stick
+   with an older version. However, you may simply not be aware that a more
+   recent version is available, and that is what this lint check helps find.
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build.gradle.kts:42: Warning: A newer version of androidx.test:runner than 1.6.2 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation("androidx.test:runner:1.6.2")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build.gradle.kts:43: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
+    androidTestImplementation("androidx.test:core:1.6.1")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/build.gradle.kts:44: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/home/runner/.gradle/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk15to18/1.72/32faf4d74dbc333fb3a7a6c80c30417cf888fc7a/bcpkix-jdk15to18-1.72.jar: Warning: checkClientTrusted is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers [TrustAllX509TrustManager]
+/home/runner/.gradle/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk15to18/1.72/32faf4d74dbc333fb3a7a6c80c30417cf888fc7a/bcpkix-jdk15to18-1.72.jar: Warning: checkClientTrusted is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers [TrustAllX509TrustManager]
+/home/runner/.gradle/caches/modules-2/files-2.1/org.bouncycastle/bcpkix-jdk15to18/1.72/32faf4d74dbc333fb3a7a6c80c30417cf888fc7a/bcpkix-jdk15to18-1.72.jar: Warning: checkServerTrusted is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers [TrustAllX509TrustManager]
+
+   Explanation for issues of type "TrustAllX509TrustManager":
+   This check looks for X509TrustManager implementations whose
+   checkServerTrusted or checkClientTrusted methods do nothing (thus trusting
+   any certificate chain) which could result in insecure network traffic
+   caused by trusting arbitrary TLS/SSL certificates presented by peers.
+
+   https://goo.gle/TrustAllX509TrustManager
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:184: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        modelCard.clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:184: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        modelCard.clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:189: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            if (android.os.Build.VERSION.SDK_INT >= 16) {
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:203: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            if (android.os.Build.VERSION.SDK_INT >= 16) {
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:292: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:292: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:304: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:304: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt:182: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        val thermal = if (Build.VERSION.SDK_INT >= 29 && power != null) {
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt:195: Warning: Unnecessary; SDK_INT is never < 29 [ObsoleteSdkInt]
+        } else if (Build.VERSION.SDK_INT < 29) "unsupported" else "unknown"
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AppInspection.kt:40: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+                "${info.versionName ?: "unknown"} / ${if (Build.VERSION.SDK_INT >= 28) info.longVersionCode else info.versionCode}；协议${if (accepted) "已确认" else "未确认"}。")
+                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:234: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        val thermal = if (Build.VERSION.SDK_INT >= 29) runCatching { (c.getSystemService(Context.POWER_SERVICE) as PowerManager).currentThermalStatus }.getOrDefault(-1) else -1
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:273: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+                .put("versionCode", if (Build.VERSION.SDK_INT >= 28) info?.longVersionCode ?: -1L else info?.versionCode ?: -1))
+                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt:348: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 21 && roundedBackground) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt:523: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 21) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt:573: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 23 && view.foreground == null) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt:608: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            val missingMotion = animationsEnabled() && Build.VERSION.SDK_INT >= 21 && view.stateListAnimator == null
+                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt:609: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            val missingRipple = Build.VERSION.SDK_INT >= 23 && view.foreground == null
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt:819: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 29) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarAppearance.kt:858: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= 28) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:342: Warning: Unnecessary; Build.VERSION.SDK_INT >= 28 is always true here (SDK_INT = 29) [ObsoleteSdkInt]
+                    maxOf(insets.systemWindowInsetLeft, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0),
+                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:343: Warning: Unnecessary; Build.VERSION.SDK_INT >= 28 is always true here (SDK_INT = 29) [ObsoleteSdkInt]
+                    maxOf(insets.systemWindowInsetTop, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetTop ?: 0 else 0),
+                                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:344: Warning: Unnecessary; Build.VERSION.SDK_INT >= 28 is always true here (SDK_INT = 29) [ObsoleteSdkInt]
+                    maxOf(insets.systemWindowInsetRight, if (Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0),
+                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:473: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:473: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:594: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:613: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1243: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1243: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1254: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1254: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1294: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1294: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1370: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        val versionCode = if (Build.VERSION.SDK_INT >= 28) info?.longVersionCode?.toString()
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1650: Warning: Unnecessary; SDK_INT is never < 29 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT < 21) return
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1743: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1743: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1766: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1766: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1802: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1802: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2012: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        ) { if (Build.VERSION.SDK_INT >= 26) startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2014: Warning: Unnecessary; SDK_INT is never < 29 [ObsoleteSdkInt]
+        val ignoresBattery = Build.VERSION.SDK_INT < 23 ||
+                             ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2120: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2120: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2174: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2174: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2193: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:2193: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            clipToOutline = Build.VERSION.SDK_INT >= 21
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt:280: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            val cutoutLeft = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetLeft ?: 0 else 0
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarLegalActivity.kt:281: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+            val cutoutRight = if (android.os.Build.VERSION.SDK_INT >= 28) insets.displayCutout?.safeInsetRight ?: 0 else 0
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:527: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+    if(Build.VERSION.SDK_INT>=16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(panel))
+       ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:564: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+     clipToOutline=Build.VERSION.SDK_INT>=21
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:564: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+     clipToOutline=Build.VERSION.SDK_INT>=21
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:908: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+   clipToOutline=Build.VERSION.SDK_INT>=21
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:908: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+   clipToOutline=Build.VERSION.SDK_INT>=21
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorManagerActivity.kt:294: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorManagerActivity.kt:294: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorManagerActivity.kt:307: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorManagerActivity.kt:307: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+        clipToOutline = android.os.Build.VERSION.SDK_INT >= 21
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt:123: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+  if(Build.VERSION.SDK_INT>=29) {
+     ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt:752: Warning: Unnecessary; SDK_INT is always >= 29 [ObsoleteSdkInt]
+  if(Build.VERSION.SDK_INT>=29) try { thermalManager?.removeThermalStatusListener(thermalListener) } catch(_:Exception) {}
+     ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 29. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/BridgeServer.kt:22: Warning: Do not place Android context classes in static fields (static reference to BridgeServer which has field context pointing to Context); this is a memory leak [StaticFieldLeak]
+        @Volatile private var instance: BridgeServer? = null
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "StaticFieldLeak":
+   A static field will leak contexts.
+
+   Non-static inner classes have an implicit reference to their outer class.
+   If that outer class is for example a Fragment or Activity, then this
+   reference means that the long-running handler/loader/task will hold a
+   reference to the activity which prevents it from getting garbage
+   collected.
+
+   Similarly, direct field references to activities and fragments from these
+   longer running instances can cause leaks.
+
+   ViewModel classes should never point to Views or non-application Contexts.
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/res/drawable/faar_hero_art.xml:2: Warning: The resource R.drawable.faar_hero_art appears to be unused [UnusedResources]
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/res/values/strings.xml:2: Warning: The resource R.string.app_name appears to be unused [UnusedResources]
+    <string name="app_name">Android AI Access</string>
+            ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+   Available options:
+
+   **skip-libraries** (default is true):
+   Whether the unused resource check should skip reporting unused resources in libraries.
+
+   Many libraries will declare resources that are part of the library surface; other modules depending on the library will also reference the resources. To avoid reporting all these resources as unused (in the context of a library), the unused resource check normally skips reporting unused resources in libraries. Instead, run the unused resource check on the consuming app module (along with `checkDependencies=true`).
+
+   However, there are cases where you want to check that all the resources declared in a library are used; in that case, you can disable the skip option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UnusedResources">
+           <option name="skip-libraries" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:190: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(
+                                           ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:204: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+                setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(panel))
+                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:239: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                chatPreferences.edit().putBoolean("web_search_enabled", enabled).commit()
+                ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:260: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                chatPreferences.edit()
+                ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:260: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                chatPreferences.edit()
+                ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:269: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            chatPreferences.edit().putString("selected_provider_id", selected.providerId)
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:641: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            chatPreferences.edit().putString("selected_provider_id", choice.providerId)
+            ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:1168: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                    prefs.edit().putString(
+                    ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:1168: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                    prefs.edit().putString(
+                    ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt:43: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt:68: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
+        ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt:143: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+        val uri = Uri.parse(candidate)
+                  ~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt:264: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            intent.data = android.net.Uri.parse("package:${context.packageName}")
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt:264: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            intent.data = android.net.Uri.parse("package:${context.packageName}")
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AuditLog.kt:69: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().remove(KEY_EVENTS).apply()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/BleExplorerActivity.kt:172: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+                    try { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/nphil/BlueShark"))) }
+                                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ChatHistoryStore.kt:81: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences(context).edit().putString("payload", Base64.encodeToString(packed, Base64.NO_WRAP)).commit()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ChatHistoryStore.kt:189: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        preferences(context).edit().remove("payload").commit()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:54: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            prefs.edit().putString(KEY, next.toString()).apply()
+            ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarApplication.kt:131: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                prefs.edit().putLong("last_process_exit_timestamp", lastRecorded).apply()
+                ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:534: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                        prefs.edit().putBoolean("allow_paired_automation", false)
+                        ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:594: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
+                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:609: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            chatPrefs.edit().putString("selected_provider_id", selected.providerId)
+            ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:613: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+            if (Build.VERSION.SDK_INT >= 16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(surface))
+                                                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:635: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                        chatPrefs.edit().putString(effortKey,
+                        ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:635: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                        chatPrefs.edit().putString(effortKey,
+                        ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:648: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                chatPrefs.edit().putString("selected_provider_id", choice.providerId)
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:648: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                chatPrefs.edit().putString("selected_provider_id", choice.providerId)
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:686: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                chatPrefs.edit().putBoolean("web_search_enabled", enabled).commit()
+                ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1323: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                prefs.edit().putBoolean("immersive_console", enabled).commit()
+                ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1421: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                            getSharedPreferences("faar_settings", MODE_PRIVATE).edit()
+                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1513: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                getSharedPreferences("faar_settings", MODE_PRIVATE).edit().putString("appearance", value).apply()
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1567: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                                    prefs.edit()
+                                    ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1617: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                        prefs.edit()
+                        ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1710: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                                prefs.edit().putBoolean(key, true).apply()
+                                ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1727: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+                        prefs.edit().putBoolean(key, false).apply()
+                        ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1937: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            android.net.Uri.parse("package:$packageName")))
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FileIntakeReader.kt:194: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+            Bitmap.createScaledBitmap(
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:243: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+  getSharedPreferences("faar_legal",Context.MODE_PRIVATE).edit()
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:527: Warning: Use the KTX extension function Int.toDrawable instead? [UseKtx]
+    if(Build.VERSION.SDK_INT>=16) setPopupBackgroundDrawable(android.graphics.drawable.ColorDrawable(panel))
+                                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:543: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+      chatPrefs.edit().putString("selected_provider_id",choice.providerId)
+      ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:543: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+      chatPrefs.edit().putString("selected_provider_id",choice.providerId)
+      ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:715: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+          val chatEdit = chatPrefs.edit().remove("effort_"+p.id+"_"+target)
+                         ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:738: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+    try { startActivity(Intent(Intent.ACTION_VIEW,android.net.Uri.parse(p.consoleUrl))) }
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:758: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+       val chatEdit = chatPrefs.edit()
+                      ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorStore.kt:72: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit()
+        ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorStore.kt:82: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/McpConnectorStore.kt:90: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().remove("${id}_name").remove("${id}_endpoint").remove("${id}_tools")
+        ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt:38: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            check(preferences.edit()
+                  ~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt:48: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        check(preferences.edit()
+              ~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/PairingStore.kt:71: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            preferences.edit()
+            ~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt:95: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+  getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
+  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ProjectionService.kt:148: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+   getSharedPreferences("faar_settings",MODE_PRIVATE).edit()
+   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt:180: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            context.getSharedPreferences(PERSISTENT_CACHE_STORE, Context.MODE_PRIVATE)
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt:201: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(PERSISTENT_CACHE_STORE, Context.MODE_PRIVATE)
+        ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:85: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+                Bitmap.createScaledBitmap(bitmap,
+                ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:95: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+                val reduced = Bitmap.createScaledBitmap(
+                              ^
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling
+
+   ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/BleExplorerActivity.kt:110: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text = "本地发现设备、枚举 GATT 服务与特征、读取公开可读数据并监听通知。不会自动写入设备。"
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/BleExplorerActivity.kt:115: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text = "扫描附近 BLE 设备"
+                    ~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/BleExplorerActivity.kt:123: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text = "打开 BlueShark 专业 BLE 采集器"
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:110: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    text="${names[id] ?: id} · $model"
+                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:144: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            text="开始多 AI 讨论"; isAllCaps=false
+                  ~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:195: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        rounds.text = "第一轮：各 AI 正在独立分析……\n已恢复 ${outputs.size}/${selected.size} 个已保存结果。"
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:195: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        rounds.text = "第一轮：各 AI 正在独立分析……\n已恢复 ${outputs.size}/${selected.size} 个已保存结果。"
+                       ~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:228: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                        rounds.text = "第一轮进度：${outputs.size}/${selected.size}\n" +
+                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:228: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                        rounds.text = "第一轮进度：${outputs.size}/${selected.size}\n" +
+                                      ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:253: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    rounds.text = "可用回答不足两个，无法进行交叉讨论。\n\n" + render(first)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:253: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    rounds.text = "可用回答不足两个，无法进行交叉讨论。\n\n" + render(first)
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:269: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                rounds.text = "第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n" + render(first) +
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:269: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                rounds.text = "第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n" + render(first) +
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:269: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                rounds.text = "第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n" + render(first) +
+                              ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:269: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                rounds.text = "第二轮：AI 正在阅读彼此观点、互相质疑并修订……\n\n" + render(first) +
+                               ~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:327: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                rounds.text = (if (hasIncomplete) "讨论结束 · 存在失败或结果未知的模型（未自动重放）" else "讨论完成") +
+                              ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:327: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                rounds.text = (if (hasIncomplete) "讨论结束 · 存在失败或结果未知的模型（未自动重放）" else "讨论完成") +
+                              ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:327: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                rounds.text = (if (hasIncomplete) "讨论结束 · 存在失败或结果未知的模型（未自动重放）" else "讨论完成") +
+                              ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:327: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                rounds.text = (if (hasIncomplete) "讨论结束 · 存在失败或结果未知的模型（未自动重放）" else "讨论完成") +
+                              ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:328: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    " · 第一轮独立观点\n\n" + render(first) +
+                    ~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:329: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    "\n\n第二轮 · 交叉质疑与修订\n\n" + render(reviewOutputs)
+                    ~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:389: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        rounds.text = (if (interruptedCalls) "检测到上次进程中断：未完成请求已标记为结果未知，不会自动重放。\n\n" else "") + "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\n\n第一轮\n" +
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:389: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        rounds.text = (if (interruptedCalls) "检测到上次进程中断：未完成请求已标记为结果未知，不会自动重放。\n\n" else "") + "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\n\n第一轮\n" +
+                      ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:389: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        rounds.text = (if (interruptedCalls) "检测到上次进程中断：未完成请求已标记为结果未知，不会自动重放。\n\n" else "") + "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\n\n第一轮\n" +
+                      ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/CollaborationActivity.kt:389: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        rounds.text = (if (interruptedCalls) "检测到上次进程中断：未完成请求已标记为结果未知，不会自动重放。\n\n" else "") + "已恢复本机加密协作检查点（约 ${ageMinutes} 分钟前）。\n\n第一轮\n" +
+                                                                                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:363: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        root.addView(TextView(this).apply { text = "APPLICATION INSPECTION"; textSize = 18f; setTextColor(accent) })
+                                                    ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:466: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        root.addView(TextView(this).apply { text = "仅收集 AA 自身运行记录、操作审计及 Android 允许访问的设备状态；不会绕过系统权限读取其他应用私有日志。"; textSize = 10f; setTextColor(muted); setPadding(2, 8, 2, 0) })
+                                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:489: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    inspectionSummaryView?.text = "检查完成：$normal 项本地正常 · $attention 项需要配置、授权、启动或实测（共 ${checks.size} 项）"
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+            ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+                                                                                   ~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:555: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "设备与系统：${device.optString("manufacturer")} ${device.optString("model")} · Android ${device.optString("android")} (API ${device.optInt("sdk", -1)})\n" +
+                                                                                                                            ~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:556: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "应用：${app.optString("package")} · ${app.optString("version")} (versionCode ${app.optString("versionCode")}) · ABI ${(device.optJSONArray("abis")?.let { array -> (0 until array.length()).joinToString(", ") { array.optString(it) } }).orEmpty()}\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:556: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "应用：${app.optString("package")} · ${app.optString("version")} (versionCode ${app.optString("versionCode")}) · ABI ${(device.optJSONArray("abis")?.let { array -> (0 until array.length()).joinToString(", ") { array.optString(it) } }).orEmpty()}\n" +
+                                                                         ~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:556: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "应用：${app.optString("package")} · ${app.optString("version")} (versionCode ${app.optString("versionCode")}) · ABI ${(device.optJSONArray("abis")?.let { array -> (0 until array.length()).joinToString(", ") { array.optString(it) } }).orEmpty()}\n" +
+                                                                                                                      ~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:557: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备资源：电量 $battery（${runtime.optString("batteryState", "未知")}，$batteryTemperatureLabel，$batteryVoltageLabel，${runtime.optString("batteryPluggedLabel", "电源未知")}）\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:558: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "内存：$memoryLabel · 应用堆：$heapLabel · CPU 逻辑核心：${runtime.optInt("cpuCores", -1)}\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:558: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "内存：$memoryLabel · 应用堆：$heapLabel · CPU 逻辑核心：${runtime.optInt("cpuCores", -1)}\n" +
+                                             ~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:559: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "应用数据分区：$storageLabel\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:560: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "设备状态：热状态 $thermalLabel · 网络 $networkLabel（已验证：${runtime.optBoolean("networkValidated", false)}）\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:561: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "权限概览：$grantedCount / $permissionCount 项已授予 · BLE 支持：${runtime.optBoolean("bluetoothLeSupported", false)}"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:561: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "权限概览：$grantedCount / $permissionCount 项已授予 · BLE 支持：${runtime.optBoolean("bluetoothLeSupported", false)}"
+                                                  ~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:562: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        summary?.text = "运行状态：${overview.optString("overallStatus")}\n" +
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:562: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        summary?.text = "运行状态：${overview.optString("overallStatus")}\n" +
+                        ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:563: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "记录 ${all.size} · 筛选 ${shown.size} · 错误 $errors · 警告 $warnings · 崩溃报告：${if (overview.optBoolean("crashReportPresent")) "存在" else "无"}"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:564: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        runtimeStatusView?.text = overview.optString("overallDetail") + "\n" +
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:564: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        runtimeStatusView?.text = overview.optString("overallDetail") + "\n" +
+                                  ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:564: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        runtimeStatusView?.text = overview.optString("overallDetail") + "\n" +
+                                  ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:564: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        runtimeStatusView?.text = overview.optString("overallDetail") + "\n" +
+                                  ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:565: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "原生能力：${overview.optString("nativeCapabilities")} · 无障碍：${overview.optString("accessibility")}\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:566: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "屏幕会话：${overview.optString("screenCaptureSession")} · 命令桥：${overview.optString("commandBridge")}\n" +
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:567: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            "AI 接入：${overview.optString("aiProvider")} · 蓝牙：${overview.optString("bluetooth")} · 原生语音：${overview.optString("nativeVoice")}"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/DeviceDiagnosticsActivity.kt:567: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            "AI 接入：${overview.optString("aiProvider")} · 蓝牙：${overview.optString("bluetooth")} · 原生语音：${overview.optString("nativeVoice")}"
+             ~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:97: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    text = "FAAR\n首次使用需要阅读并确认用户协议与隐私说明。"
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:97: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    text = "FAAR\n首次使用需要阅读并确认用户协议与隐私说明。"
+                            ~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:119: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                text = "FAAR 启动遇到界面初始化问题。请重新打开应用或查看启动诊断。"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:158: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                        screenStatusText?.text = "Android 已授权，正在启动屏幕采集并等待首帧…"
+                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:162: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                        screenStatusText?.text = "屏幕采集启动失败：$detail"
+                                                 ~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:815: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+            screenStatusText?.text = "无法打开 Android 屏幕授权：$detail"
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:815: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+            screenStatusText?.text = "无法打开 Android 屏幕授权：$detail"
+                                      ~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/FaarControlCenterActivity.kt:1431: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                        text = "Aa"
+                                ~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:67: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+         previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
+                          ~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:67: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+         previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:67: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+         previewText.text="实时画面 · "+bitmap.width+" × "+bitmap.height
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:358: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+     statusText.text="导入失败：请确认密钥为完整的 48 位十六进制字符，并检查 Android 安全存储是否可用。"
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:445: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+   previewText.text="屏幕识别不可用：请先完成 Android 屏幕共享授权。"
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:495: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+   if(::statusText.isInitialized) statusText.text="屏幕采集尚未启动：请先回到大厅开启 FAAR 总开关。当前页面不会自动退出。"
+                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:937: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+   statusText.text="屏幕采集未能保持运行：${reason ?: "启动失败"}" +
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:937: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+   statusText.text="屏幕采集未能保持运行：${reason ?: "启动失败"}" +
+                   ^
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:963: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+    if(::statusText.isInitialized) statusText.text="屏幕采集启动失败：$detail"
+                                                   ~~~~~~~~~~~~~~~~~~
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/MainActivity.kt:967: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+   if(::statusText.isInitialized) statusText.text="你未授予屏幕采集权限，FAAR 未读取屏幕。可返回控制中心后重新启动。"
+                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiChatActivity.kt:144: Warning: Use "Gravity.START" instead of "Gravity.LEFT" to ensure correct behavior in right-to-left locales [RtlHardcoded]
+            setOnClickListener { openConversationDrawer(Gravity.LEFT) }
+                                                                ~~~~
+
+   Explanation for issues of type "RtlHardcoded":
+   Using Gravity#LEFT and Gravity#RIGHT can lead to problems when a layout is
+   rendered in locales where text flows from right to left. Use Gravity#START
+   and Gravity#END instead. Similarly, in XML gravity and layout_gravity
+   attributes, use start rather than left.
+
+   For XML attributes such as paddingLeft and layout_marginLeft, use
+   paddingStart and layout_marginStart. NOTE: If your minSdkVersion is less
+   than 17, you should add both the older left/right attributes as well as the
+   new start/end attributes. On older platforms, where RTL is not supported
+   and the start/end attributes are unknown and therefore ignored, you need
+   the older left/right attributes. There is a separate lint check which
+   catches that type of error.
+
+   (Note: For Gravity#LEFT and Gravity#START, you can use these constants even
+   when targeting older platforms, because the start bitmask is a superset of
+   the left bitmask. Therefore, you can use gravity="start" rather than
+   gravity="left|start".)
+
+0 errors, 225 warnings

@@ -25,7 +25,7 @@
    commit blocks and writes its data to persistent storage immediately, apply
    will handle it in the background.
 
-/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:76: Warning: The result of intersect is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened. [CheckResult]
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:87: Warning: The result of intersect is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened. [CheckResult]
                 frameRect.intersect(0, 0, bitmap.width, bitmap.height)
                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -451,7 +451,7 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip
 /home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiProviderStore.kt:68: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
         ^
-/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt:143: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt:147: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
         val uri = Uri.parse(candidate)
                   ~~~~~~~~~~~~~~~~~~~~
 /home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt:264: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
@@ -583,10 +583,10 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip
 /home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ProviderModelCatalog.kt:201: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         context.getSharedPreferences(PERSISTENT_CACHE_STORE, Context.MODE_PRIVATE)
         ^
-/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:85: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:96: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
                 Bitmap.createScaledBitmap(bitmap,
                 ^
-/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:95: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt:106: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
                 val reduced = Bitmap.createScaledBitmap(
                               ^
 

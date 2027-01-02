@@ -125,7 +125,7 @@
         errorLine2="                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-            line="76"
+            line="87"
             column="17"/>
     </issue>
 
@@ -1643,7 +1643,7 @@
         errorLine2="                  ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt"
-            line="143"
+            line="147"
             column="19"/>
     </issue>
 
@@ -2347,7 +2347,7 @@
         errorLine2="                ^">
         <location
             file="/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-            line="85"
+            line="96"
             column="17"/>
     </issue>
 
@@ -2363,7 +2363,7 @@
         errorLine2="                              ^">
         <location
             file="/home/runner/work/Android-AI-Access/Android-AI-Access/development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-            line="95"
+            line="106"
             column="31"/>
     </issue>
 

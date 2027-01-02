@@ -179,7 +179,7 @@ document.getElementById(id).style.display = 'none';
     <div class="mdl-layout__header-row">
       <span class="mdl-layout-title">Lint Report: 225 warnings</span>
       <div class="mdl-layout-spacer"></div>
-      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Sat Jan 02 04:32:34 UTC 2027 by AGP (8.10.1)</nav>
+      <nav class="mdl-navigation mdl-layout--large-screen-only">Check performed at Sat Jan 02 05:51:05 UTC 2027 by AGP (8.10.1)</nav>
     </div>
   </header>
   <div class="mdl-layout__drawer">
@@ -395,14 +395,14 @@ Dismiss</button>            </div>
               <div class="mdl-card__supporting-text">
 <div class="issue">
 <div class="warningslist">
-<span class="location"><a href="../../src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt">../../src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt</a>:76</span>: <span class="message">The result of <code>intersect</code> is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened.</span><br /><pre class="errorlines">
-<span class="lineno">  73 </span>        screenRect, display.width(), display.height(), bitmap.width, bitmap.height
-<span class="lineno">  74 </span>    ) ?: <span class="keyword">continue</span>
-<span class="lineno">  75 </span>    frameRect.inset(-<span class="number">8</span>, -<span class="number">8</span>)
-<span class="caretline"><span class="lineno">  76 </span>    <span class="warning">frameRect.intersect(<span class="number">0</span>, <span class="number">0</span>, bitmap.width, bitmap.height)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno">  77 </span>    <span class="keyword">if</span> (!frameRect.isEmpty) {
-<span class="lineno">  78 </span>        canvas.drawRect(frameRect, redactionPaint)
-<span class="lineno">  79 </span>        redacted++
+<span class="location"><a href="../../src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt">../../src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt</a>:87</span>: <span class="message">The result of <code>intersect</code> is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened.</span><br /><pre class="errorlines">
+<span class="lineno">  84 </span>        screenRect, display.width(), display.height(), bitmap.width, bitmap.height
+<span class="lineno">  85 </span>    ) ?: <span class="keyword">continue</span>
+<span class="lineno">  86 </span>    frameRect.inset(-<span class="number">8</span>, -<span class="number">8</span>)
+<span class="caretline"><span class="lineno">  87 </span>    <span class="warning">frameRect.intersect(<span class="number">0</span>, <span class="number">0</span>, bitmap.width, bitmap.height)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno">  88 </span>    <span class="keyword">if</span> (!frameRect.isEmpty) {
+<span class="lineno">  89 </span>        canvas.drawRect(frameRect, redactionPaint)
+<span class="lineno">  90 </span>        redacted++
 </pre>
 
 </div>
@@ -1620,14 +1620,14 @@ Dismiss</button>            </div>
 <span class="lineno"> 71 </span>}
 </pre>
 
-<span class="location"><a href="../../src/main/java/dev/feiyu/faar/AiWebSearch.kt">../../src/main/java/dev/feiyu/faar/AiWebSearch.kt</a>:143</span>: <span class="message">Use the KTX extension function <code>String.toUri</code> instead?</span><br /><pre class="errorlines">
-<span class="lineno"> 140 </span>
-<span class="lineno"> 141 </span>  private <span class="keyword">fun</span> unwrapRedirect(value: String): String? = <span class="keyword">try</span> {
-<span class="lineno"> 142 </span>      <span class="keyword">val</span> candidate = <span class="keyword">if</span> (value.startsWith(<span class="string">"//"</span>)) <span class="string">"https:$value"</span> <span class="keyword">else</span> value
-<span class="caretline"><span class="lineno"> 143 </span>      <span class="keyword">val</span> uri = <span class="warning">Uri.parse(candidate)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
-<span class="lineno"> 144 </span>      <span class="keyword">val</span> isSearchRedirect = uri.host?.endsWith(<span class="string">"duckduckgo.com"</span>, ignoreCase = <span class="keyword">true</span>) == <span class="keyword">true</span> &amp;&amp;
-<span class="lineno"> 145 </span>          uri.path?.startsWith(<span class="string">"/l/"</span>) == <span class="keyword">true</span>
-<span class="lineno"> 146 </span>      <span class="keyword">val</span> destination = <span class="keyword">if</span> (isSearchRedirect) {
+<span class="location"><a href="../../src/main/java/dev/feiyu/faar/AiWebSearch.kt">../../src/main/java/dev/feiyu/faar/AiWebSearch.kt</a>:147</span>: <span class="message">Use the KTX extension function <code>String.toUri</code> instead?</span><br /><pre class="errorlines">
+<span class="lineno"> 144 </span>
+<span class="lineno"> 145 </span>  private <span class="keyword">fun</span> unwrapRedirect(value: String): String? = <span class="keyword">try</span> {
+<span class="lineno"> 146 </span>      <span class="keyword">val</span> candidate = <span class="keyword">if</span> (value.startsWith(<span class="string">"//"</span>)) <span class="string">"https:$value"</span> <span class="keyword">else</span> value
+<span class="caretline"><span class="lineno"> 147 </span>      <span class="keyword">val</span> uri = <span class="warning">Uri.parse(candidate)</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+<span class="lineno"> 148 </span>      <span class="keyword">val</span> isSearchRedirect = uri.host?.endsWith(<span class="string">"duckduckgo.com"</span>, ignoreCase = <span class="keyword">true</span>) == <span class="keyword">true</span> &amp;&amp;
+<span class="lineno"> 149 </span>          uri.path?.startsWith(<span class="string">"/l/"</span>) == <span class="keyword">true</span>
+<span class="lineno"> 150 </span>      <span class="keyword">val</span> destination = <span class="keyword">if</span> (isSearchRedirect) {
 </pre>
 
 <span class="location"><a href="../../src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt">../../src/main/java/dev/feiyu/faar/AndroidDeviceAdapter.kt</a>:264</span>: <span class="message">Use the KTX extension function <code>String.toUri</code> instead?</span><br /><pre class="errorlines">

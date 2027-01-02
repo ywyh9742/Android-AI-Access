@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="dev.feiyu.faar.AiImagePayloadBuilderTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:08" hostname="runnervmtxfie" time="0.091">
+  <properties/>
+  <testcase name="screenVisualPayloadUsesProviderNativeImageFormats" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.025"/>
+  <testcase name="openAiPayloadUsesDataUriAndKeepsTextFirst" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.015"/>
+  <testcase name="textOnlyRequestsDoNotCreateImageBlocks" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.02"/>
+  <testcase name="anthropicPayloadUsesBase64ImageBlock" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.015"/>
+  <testcase name="imageEgressBatchHasIndependentThreeMibBound" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.016"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -9,6 +9,8 @@ class AiVisionCapabilityPolicyTest {
         assertTrue(AiVisionCapabilityPolicy.canExposeVisualTool(AiModelChoice("deepseek", "deepseek-flash")))
         assertTrue(AiVisionCapabilityPolicy.canExposeVisualTool(AiModelChoice("deepseek", "deepseek-chat")))
         assertTrue(AiVisionCapabilityPolicy.canExposeVisualTool(AiModelChoice("custom", "vendor-arbitrary-model-id")))
+        assertTrue(AiVisionCapabilityPolicy.canExposeVisualTool(AiModelChoice("new-provider", "vision-latest-2027")))
+        assertTrue(AiVisionCapabilityPolicy.canExposeVisualTool(AiModelChoice("custom", "future-model-family-9")))
         assertFalse(AiVisionCapabilityPolicy.canExposeVisualTool(AiModelChoice("custom", "")))
     }
 

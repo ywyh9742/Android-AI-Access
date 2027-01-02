@@ -366,7 +366,8 @@ Reuse decisions:
 
 ## 0.0.23 视觉通道资格修复
 
-- 已实现：视觉截图工具申请权不再依赖模型名称；所有已配置模型均可获得申请入口，图片是否被当前 API 接受由实际请求响应确认。
-- 截图工具不再依赖模型名称白名单；图片发送是否成功由当前模型 API 响应确认。Android 屏幕采集、无障碍和用户授权门控保持不变。
-- CI Run 53248183039：桥接 9、JVM 237、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。
+- 已修复：BitmapFactory 不可变图像进入 Canvas 的异常；截图先复制为可变 ARGB 位图，再执行本机隐私遮挡。
+- 已修复：无障碍组件状态兼容完整/缩写 ComponentName；状态工具明确报告系统设置与服务连接不一致，并返回屏幕读取/手势权限的具体阻断原因。
+- 视觉截图工具申请权不依赖模型名称；所有已配置模型均可申请，实际图片兼容性由所选服务商 API 响应确认。
+- CI Run 53256126213：桥接 9、JVM 239、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。
 - 未验证：真实供应商图片请求、模拟器和 Redmi K80 / Android 16 实机。

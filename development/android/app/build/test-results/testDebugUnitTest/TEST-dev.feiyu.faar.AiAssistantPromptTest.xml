@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AiAssistantPromptTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:05" hostname="runnervmtxfie" time="0.033">
+<testsuite name="dev.feiyu.faar.AiAssistantPromptTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:06" hostname="runnervmtxfie" time="0.013">
   <properties/>
-  <testcase name="promptPrefersSemanticUiActionsAndFreshObservationOverGuessedCoordinates" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.007"/>
+  <testcase name="promptPrefersSemanticUiActionsAndFreshObservationOverGuessedCoordinates" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.003"/>
   <testcase name="toolBudgetsAreSharedAcrossProviderProtocols" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.0"/>
-  <testcase name="promptUsesConversationExamplesAndHistoryAsStyleGuide" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.002"/>
+  <testcase name="promptUsesConversationExamplesAndHistoryAsStyleGuide" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.0"/>
   <testcase name="searchStateAndRuntimeContextAreInjectedWithoutChangingOtherRules" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.001"/>
-  <testcase name="promptPreservesFaarAuthorizationAndSystemPermissionBoundaries" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.022"/>
+  <testcase name="promptPreservesFaarAuthorizationAndSystemPermissionBoundaries" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.008"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -140,12 +140,12 @@
         message="The result of `intersect` is not used. If the rectangles do not intersect, no change is made and the original rectangle is not modified. These methods return false to indicate that this has happened.">
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-            line="76"
+            line="87"
             column="17"
-            startOffset="3445"
-            endLine="76"
+            startOffset="4030"
+            endLine="87"
             endColumn="71"
-            endOffset="3499"/>
+            endOffset="4084"/>
     </incident>
 
     <incident
@@ -2135,17 +2135,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiWebSearch.kt"
-                startOffset="6305"
-                endOffset="6325"/>
+                startOffset="6518"
+                endOffset="6538"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/AiWebSearch.kt"
-            line="143"
+            line="147"
             column="19"
-            startOffset="6305"
-            endLine="143"
+            startOffset="6518"
+            endLine="147"
             endColumn="39"
-            endOffset="6325"/>
+            endOffset="6538"/>
     </incident>
 
     <incident
@@ -5477,17 +5477,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-                startOffset="3831"
-                endOffset="4009"/>
+                startOffset="4416"
+                endOffset="4594"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-            line="85"
+            line="96"
             column="17"
-            startOffset="3831"
-            endLine="87"
+            startOffset="4416"
+            endLine="98"
             endColumn="76"
-            endOffset="4009"/>
+            endOffset="4594"/>
     </incident>
 
     <incident
@@ -5506,17 +5506,17 @@
             priority="0">
             <range
                 file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-                startOffset="4340"
-                endOffset="4554"/>
+                startOffset="4925"
+                endOffset="5139"/>
         </fix-replace>
         <location
             file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/dev/feiyu/faar/ScreenVisualSnapshot.kt"
-            line="95"
+            line="106"
             column="31"
-            startOffset="4340"
-            endLine="98"
+            startOffset="4925"
+            endLine="109"
             endColumn="18"
-            endOffset="4554"/>
+            endOffset="5139"/>
     </incident>
 
     <incident
