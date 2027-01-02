@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AiProviderCatalogTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:09" hostname="runnervmtxfie" time="0.0">
+<testsuite name="dev.feiyu.faar.AiProviderCatalogTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:01" hostname="runnervmtxfie" time="0.001">
   <properties/>
   <testcase name="providerIdsAreUniqueAndLabelsCoverEveryProvider" classname="dev.feiyu.faar.AiProviderCatalogTest" time="0.0"/>
   <testcase name="qianfanIsIncludedInTheSameProviderRegistryAsChatAndStatus" classname="dev.feiyu.faar.AiProviderCatalogTest" time="0.0"/>

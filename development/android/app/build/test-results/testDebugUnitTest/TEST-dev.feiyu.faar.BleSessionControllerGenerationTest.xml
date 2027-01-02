@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.BleSessionControllerGenerationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:09" hostname="runnervmtxfie" time="0.043">
+<testsuite name="dev.feiyu.faar.BleSessionControllerGenerationTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:02" hostname="runnervmtxfie" time="0.055">
   <properties/>
-  <testcase name="staleGenerationCannotRestoreConnectionOrPublishServices" classname="dev.feiyu.faar.BleSessionControllerGenerationTest" time="0.023"/>
-  <testcase name="newSessionRejectsCallbacksFromPreviousGeneration" classname="dev.feiyu.faar.BleSessionControllerGenerationTest" time="0.02"/>
+  <testcase name="staleGenerationCannotRestoreConnectionOrPublishServices" classname="dev.feiyu.faar.BleSessionControllerGenerationTest" time="0.031"/>
+  <testcase name="newSessionRejectsCallbacksFromPreviousGeneration" classname="dev.feiyu.faar.BleSessionControllerGenerationTest" time="0.024"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

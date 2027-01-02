@@ -371,3 +371,12 @@ Reuse decisions:
 - 视觉截图工具申请权不依赖模型名称；所有已配置模型均可申请，实际图片兼容性由所选服务商 API 响应确认。
 - CI Run 53256126213：桥接 9、JVM 239、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。
 - 未验证：真实供应商图片请求、模拟器和 Redmi K80 / Android 16 实机。
+
+## 0.0.24 图像优先链路
+
+- 已修复：BitmapFactory 不可变图像进入 Canvas 的异常；截图先复制为可变 ARGB 位图，再执行本机隐私遮挡。
+- 已修复：无障碍组件状态兼容完整/缩写 ComponentName；状态工具明确报告系统设置与服务连接不一致，并返回屏幕读取/手势权限的具体阻断原因。
+- 屏幕理解任务优先调用 screen_get_visual_snapshot，通过服务商原生图片载荷发送截图；图像不可用或服务商拒绝时才回退 OCR/界面树。
+- CI Run 53279581605：桥接 9、JVM 240、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。
+- 任意已配置非空模型 ID 可申请视觉工具；ui_tap 权限失败读取 output.blockReason，区分高权限、配对授权和 Android 能力门槛。
+- 未验证：真实 DeepSeek 图片请求、模拟器和 Redmi K80 / Android 16 实机。

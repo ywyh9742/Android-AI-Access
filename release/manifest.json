@@ -3,7 +3,7 @@
   "project": "Android-AI-Access",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "0.0.23 is a new internal test iteration based on 0.0.22; it separates visual-tool request access from advisory model-name hints without changing the historical 0.0.22/0.2.0/v1.0.0 mapping.",
+  "description": "0.0.24 is a new internal test iteration based on 0.0.23; screen-understanding tasks prefer native image input and use OCR only as a fallback, without changing the historical 0.0.22/0.2.0/v1.0.0 mapping.",
   "groups": [
     {
       "id": "app-version-0.2.1",
@@ -1548,6 +1548,87 @@
           "device": "Redmi K80 / Android 16"
         }
       }
+    },
+    {
+      "id": "app-version-0.0.24",
+      "app_version": "0.0.24",
+      "path": "release/source-code/test-version/0.0.24/",
+      "label": "Internal test version; native screen image input is preferred; OCR is fallback; model-name allow-list is not a gate",
+      "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-git-repository",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "platform": "GitHub Actions",
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "source_commit": "9cbc3d727462abd9436d6b4027f61109d75b84b9",
+        "build_run_id": 53279581605,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53279581605",
+        "version_name_from_apk": "0.0.24",
+        "version_code_from_apk": 22,
+        "android_tree_sha": "d5ffac7abf9ba4225fc128dc0e7b0ec5d492d87f",
+        "android_file_count": 139,
+        "test_signing_certificate_sha256": "7949f985b34b3f12207bb52c5de775495cade7df1f4fdd93785848654a200f8c"
+      },
+      "test_status": "bridge-jvm-lint-build-test-signature-passed;live-provider-image-request-not-run;emulator-not-run;physical-device-pending",
+      "notes": "Based on 0.0.23. Bridge 9; JVM tests/failures/errors/skipped=[240, 0, 0, 0]; lint, instrumentation APK compilation, Debug APK build and debug/test signature verification passed. Live provider image request, emulator and device tests not run.",
+      "repository_archive_status": "verified-in-repository-git-tree",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.24-test.apk",
+      "sha256": "9036ffe75143a5b8445092fea21801ac8d74762b65cdfe69bea0ed1bffc107d6",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.24-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.24/",
+      "files": [
+        {
+          "id": "app-0.0.24-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.24-test.apk",
+          "filename": "Android-AI-Access-0.0.24-test.apk",
+          "size_bytes": 67954428,
+          "sha256": "9036ffe75143a5b8445092fea21801ac8d74762b65cdfe69bea0ed1bffc107d6"
+        },
+        {
+          "id": "app-0.0.24-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.24-test.sha256",
+          "filename": "Android-AI-Access-0.0.24-test.sha256",
+          "sha256": "9036ffe75143a5b8445092fea21801ac8d74762b65cdfe69bea0ed1bffc107d6"
+        }
+      ],
+      "latest_validation": {
+        "platform": "GitHub Actions",
+        "run_id": 53279581605,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53279581605",
+        "source_commit": "9cbc3d727462abd9436d6b4027f61109d75b84b9",
+        "bridge_tests": {
+          "passed": 9,
+          "failed": 0
+        },
+        "android_unit_tests": {
+          "passed": 240,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "instrumentation_tests": "test APK compiled; runner not executed",
+        "lint": {
+          "errors": 0,
+          "status": "passed"
+        },
+        "debug_apk": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.0.24",
+          "version_code": 22,
+          "size_bytes": 67954428,
+          "sha256": "9036ffe75143a5b8445092fea21801ac8d74762b65cdfe69bea0ed1bffc107d6",
+          "signing": "Android debug/test signature",
+          "signature_verified": true,
+          "signing_certificate_sha256": "7949f985b34b3f12207bb52c5de775495cade7df1f4fdd93785848654a200f8c"
+        },
+        "emulator_matrix": {
+          "status": "not-run"
+        },
+        "physical_device": {
+          "status": "pending",
+          "device": "Redmi K80 / Android 16"
+        }
+      }
     }
   ],
   "global_rules": {
@@ -1917,6 +1998,15 @@
       "android_tree_sha": "f8764f4b61197fd9dcdb04d4eb305d9176bd76f0",
       "file_count": 1808,
       "path_count": 1809
+    },
+    {
+      "id": "app-version-0.0.24-source",
+      "app_version": "0.0.24",
+      "path": "release/source-code/test-version/0.0.24/",
+      "source_commit": "9cbc3d727462abd9436d6b4027f61109d75b84b9",
+      "android_tree_sha": "d5ffac7abf9ba4225fc128dc0e7b0ec5d492d87f",
+      "file_count": 139,
+      "path_count": 140
     }
   ],
   "version_classification": [
@@ -2264,6 +2354,29 @@
       "sha256_sidecar": "insurance/Android-AI-Access-0.0.23-test.sha256",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "Redmi K80 / Android 16 pending"
+    },
+    {
+      "app_version": "0.0.24",
+      "track": "test",
+      "label": "Internal test; visual-tool request access separated from advisory model hints; CI and debug/test signature passed",
+      "status": "bridge-jvm-lint-build-test-signature-passed;live-provider-image-request-not-run;emulator-not-run;physical-device-pending",
+      "version_code_from_source": 22,
+      "test_record": "fixes/0.0.24_TEST_RECORD.md",
+      "development_record": "fixes/0.0.24_DEVELOPMENT_RECORD.md",
+      "source_branch": "integration/repository-cleanup-2026-12-26",
+      "apk_version_name": "0.0.24",
+      "apk_version_code": 22,
+      "apk_binary_metadata_verified": true,
+      "source_commit": "9cbc3d727462abd9436d6b4027f61109d75b84b9",
+      "android_tree_sha": "d5ffac7abf9ba4225fc128dc0e7b0ec5d492d87f",
+      "source_archive": "release/source-code/test-version/0.0.24/",
+      "source_file_count": 139,
+      "apk_sha256": "9036ffe75143a5b8445092fea21801ac8d74762b65cdfe69bea0ed1bffc107d6",
+      "apk_size_bytes": 67954428,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.24-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.24-test.sha256",
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
   ],
   "version_tracks": {
@@ -2421,6 +2534,19 @@
       "test_signing_certificate_sha256": "b1fa8c102e17d39595722524328fb345c7e05fb78ecdb986985b55b562e125f7",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "pending"
+    },
+    "0.0.24": {
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
+      "run_id": 53279581605,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53279581605",
+      "apk_sha256": "9036ffe75143a5b8445092fea21801ac8d74762b65cdfe69bea0ed1bffc107d6",
+      "apk_size_bytes": 67954428,
+      "android_tree_sha": "d5ffac7abf9ba4225fc128dc0e7b0ec5d492d87f",
+      "android_file_count": 139,
+      "test_signature_verified": true,
+      "test_signing_certificate_sha256": "7949f985b34b3f12207bb52c5de775495cade7df1f4fdd93785848654a200f8c",
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "pending"
     }
   },
   "versioning": {
@@ -2457,9 +2583,10 @@
         "0.0.20",
         "0.0.21",
         "0.0.22",
-        "0.0.23"
+        "0.0.23",
+        "0.0.24"
       ],
-      "display_order": "Internal test sequence 0.0.11-0.0.23; 0.0.21/0.1.0 and 0.0.22/0.2.0 remain paired stage identities; 0.0.23 is a new test iteration based on 0.0.22.",
+      "display_order": "Internal test sequence 0.0.11-0.0.24; 0.0.21/0.1.0 and 0.0.22/0.2.0 remain paired stage identities; 0.0.24 is a new test iteration based on 0.0.23.",
       "note": "0.1.0 pairs with test 0.0.21; 0.2.0 pairs with test 0.0.22; v1.0.0 is a future public-release target for the same functional baseline, not a currently archived app version. Do not create or register a public APK until a real Release build is signed and verified."
     },
     "historical_formal_slots": [],

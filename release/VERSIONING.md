@@ -65,3 +65,7 @@
 ## 6. 维护原则
 
 版本总表以 [release/INDEX.md](INDEX.md) 为准，机器清单以 [manifest.json](manifest.json) 为准，版本来源与归档规则见 [TRACEABILITY.md](TRACEABILITY.md)。任何新增版本、APK、源码快照或发行映射，都必须同时遵循本规则并更新对应索引；不得仅修改显示文字而改变历史二进制身份。
+
+## 1.4 0.0.24 测试迭代
+
+0.0.24 是基于 0.0.23 的独立内部测试迭代，不是 0.2.0 或 v1.0.0 的别名。它将屏幕理解任务改为优先使用原生截图图像输入，只有图像不可用或服务商拒绝时才回退 OCR/界面文字；ui_tap 权限失败会读取具体 blockReason。源码快照排除 Gradle 缓存与 build 输出。APK 使用 versionName 0.0.24、versionCode 22。0.0.23、0.2.0 和 v1.0.0 的历史 APK、源码快照与签名身份均保持不变。

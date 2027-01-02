@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AiThinkingStrengthPolicyTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:09" hostname="runnervmtxfie" time="0.004">
+<testsuite name="dev.feiyu.faar.AiThinkingStrengthPolicyTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:01" hostname="runnervmtxfie" time="0.004">
   <properties/>
-  <testcase name="qwenEnablesThinkingAndSetsBudget" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
+  <testcase name="qwenEnablesThinkingAndSetsBudget" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.001"/>
   <testcase name="geminiTwentyFiveProDeepUsesMaximumThinkingBudget" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
   <testcase name="qwenThreePointEightMapsThreeLevelsToSupportedEfforts" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
-  <testcase name="geminiTwentyFiveUsesThinkingBudget" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
+  <testcase name="geminiTwentyFiveUsesThinkingBudget" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.001"/>
   <testcase name="openAiGptSixUsesSupportedReasoningEffort" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
   <testcase name="deepSeekUsesDocumentedEffortValues" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
   <testcase name="geminiThreeUsesThinkingLevelInsteadOfBudget" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
@@ -16,7 +16,7 @@
   <testcase name="claudeFourSixDeepUsesMaximumSupportedEffort" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
   <testcase name="openAiGptSixDeepUsesHighestChatCompletionsEffort" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
   <testcase name="claudeFourFiveDeepUsesMaximumLegacyThinkingBudget" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
-  <testcase name="unsupportedModelsReceiveNoThinkingParameters" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.001"/>
+  <testcase name="unsupportedModelsReceiveNoThinkingParameters" classname="dev.feiyu.faar.AiThinkingStrengthPolicyTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

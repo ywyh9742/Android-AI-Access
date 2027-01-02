@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AuditLogTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:09" hostname="runnervmtxfie" time="0.045">
+<testsuite name="dev.feiyu.faar.AuditLogTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:02" hostname="runnervmtxfie" time="0.051">
   <properties/>
-  <testcase name="interruptedControlActionBecomesUnknownAndIsNotReconciledTwice" classname="dev.feiyu.faar.AuditLogTest" time="0.022"/>
-  <testcase name="completedControlActionIsNotChangedDuringRecovery" classname="dev.feiyu.faar.AuditLogTest" time="0.023"/>
+  <testcase name="interruptedControlActionBecomesUnknownAndIsNotReconciledTwice" classname="dev.feiyu.faar.AuditLogTest" time="0.032"/>
+  <testcase name="completedControlActionIsNotChangedDuringRecovery" classname="dev.feiyu.faar.AuditLogTest" time="0.019"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.GeminiApiTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:17" hostname="runnervmtxfie" time="0.035">
+<testsuite name="dev.feiyu.faar.GeminiApiTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:13" hostname="runnervmtxfie" time="0.05">
   <properties/>
-  <testcase name="endpointUsesNativeGenerateContentPath" classname="dev.feiyu.faar.GeminiApiTest" time="0.008"/>
-  <testcase name="parsesTextAndFunctionCallsFromCandidateParts" classname="dev.feiyu.faar.GeminiApiTest" time="0.007"/>
-  <testcase name="imagePartsUseGeminiInlineDataFormat" classname="dev.feiyu.faar.GeminiApiTest" time="0.008"/>
-  <testcase name="convertsOpenAiToolDefinitionsToGeminiDeclarations" classname="dev.feiyu.faar.GeminiApiTest" time="0.011"/>
+  <testcase name="endpointUsesNativeGenerateContentPath" classname="dev.feiyu.faar.GeminiApiTest" time="0.011"/>
+  <testcase name="parsesTextAndFunctionCallsFromCandidateParts" classname="dev.feiyu.faar.GeminiApiTest" time="0.012"/>
+  <testcase name="imagePartsUseGeminiInlineDataFormat" classname="dev.feiyu.faar.GeminiApiTest" time="0.013"/>
+  <testcase name="convertsOpenAiToolDefinitionsToGeminiDeclarations" classname="dev.feiyu.faar.GeminiApiTest" time="0.014"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

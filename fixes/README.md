@@ -23,6 +23,7 @@
 | 0.0.21 大厅、模型思考强度、AI 配置删除与设置导航 | [测试记录](0.0.21_TEST_RECORD.md) · [开发记录](0.0.21_DEVELOPMENT_RECORD.md) |
 | 0.0.22 联网搜索与统一 AI 接入管理总面板 | [测试记录](0.0.22_TEST_RECORD.md) · [开发记录](0.0.22_DEVELOPMENT_RECORD.md) |
 | 0.0.23 视觉通道资格修复 | [测试记录](0.0.23_TEST_RECORD.md) · [开发记录](0.0.23_DEVELOPMENT_RECORD.md) |
+| 0.0.24 图像优先链路 | [测试记录](0.0.24_TEST_RECORD.md) · [开发记录](0.0.24_DEVELOPMENT_RECORD.md) |
 | 0.2.0 内部正式验证（基于 0.0.22） | [验证记录](0.2.0_TEST_RECORD.md) · [开发记录](0.2.0_DEVELOPMENT_RECORD.md) |
 | 0.2.0 内部正式验证（基于 0.0.22） | [验证记录](0.2.0_TEST_RECORD.md) · [开发记录](0.2.0_DEVELOPMENT_RECORD.md) |
 

@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AiWebSearchTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:09" hostname="runnervmtxfie" time="0.136">
+<testsuite name="dev.feiyu.faar.AiWebSearchTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:02" hostname="runnervmtxfie" time="0.253">
   <properties/>
-  <testcase name="parsesDuckDuckGoLiteFallbackResultsAndUnwrapsDestinationUrls" classname="dev.feiyu.faar.AiWebSearchTest" time="0.084"/>
-  <testcase name="parsesDuckDuckGoResultsAndUnwrapsDestinationUrls" classname="dev.feiyu.faar.AiWebSearchTest" time="0.017"/>
-  <testcase name="onlyAcceptsHttpsUrlsWithoutCredentialsOrNonstandardPorts" classname="dev.feiyu.faar.AiWebSearchTest" time="0.013"/>
-  <testcase name="rejectsPrivateAndLocalAddressTargets" classname="dev.feiyu.faar.AiWebSearchTest" time="0.009"/>
-  <testcase name="stripsScriptsNavigationAndMarkupFromFetchedPages" classname="dev.feiyu.faar.AiWebSearchTest" time="0.013"/>
+  <testcase name="parsesDuckDuckGoLiteFallbackResultsAndUnwrapsDestinationUrls" classname="dev.feiyu.faar.AiWebSearchTest" time="0.164"/>
+  <testcase name="parsesDuckDuckGoResultsAndUnwrapsDestinationUrls" classname="dev.feiyu.faar.AiWebSearchTest" time="0.024"/>
+  <testcase name="onlyAcceptsHttpsUrlsWithoutCredentialsOrNonstandardPorts" classname="dev.feiyu.faar.AiWebSearchTest" time="0.021"/>
+  <testcase name="rejectsPrivateAndLocalAddressTargets" classname="dev.feiyu.faar.AiWebSearchTest" time="0.02"/>
+  <testcase name="stripsScriptsNavigationAndMarkupFromFetchedPages" classname="dev.feiyu.faar.AiWebSearchTest" time="0.022"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

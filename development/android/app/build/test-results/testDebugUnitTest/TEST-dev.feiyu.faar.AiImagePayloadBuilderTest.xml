@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AiImagePayloadBuilderTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:09" hostname="runnervmtxfie" time="0.059">
+<testsuite name="dev.feiyu.faar.AiImagePayloadBuilderTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:01" hostname="runnervmtxfie" time="0.133">
   <properties/>
-  <testcase name="screenVisualPayloadUsesProviderNativeImageFormats" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.014"/>
-  <testcase name="openAiPayloadUsesDataUriAndKeepsTextFirst" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.012"/>
-  <testcase name="textOnlyRequestsDoNotCreateImageBlocks" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.011"/>
-  <testcase name="anthropicPayloadUsesBase64ImageBlock" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.01"/>
-  <testcase name="imageEgressBatchHasIndependentThreeMibBound" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.012"/>
+  <testcase name="screenVisualPayloadUsesProviderNativeImageFormats" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.022"/>
+  <testcase name="openAiPayloadUsesDataUriAndKeepsTextFirst" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.021"/>
+  <testcase name="textOnlyRequestsDoNotCreateImageBlocks" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.04"/>
+  <testcase name="anthropicPayloadUsesBase64ImageBlock" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.022"/>
+  <testcase name="imageEgressBatchHasIndependentThreeMibBound" classname="dev.feiyu.faar.AiImagePayloadBuilderTest" time="0.027"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

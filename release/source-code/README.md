@@ -45,6 +45,7 @@
 | 0.0.21 | 27f651dfdb2482adf4b57b5b55fe668b8d2542e2 | c9526c987af9ad88b9904343e54a85e098b5f1c4 | 122 |
 | 0.0.22 | 99f8b0430805072ccec95a7e36eeb1c9e84a4d2a | 5bd66031c2721bcd7816a9b11c18447a99c7e855 | 138 |
 | 0.0.23 | 9a37185f56dd78aedf28b1d21af002c79a528c98 | f8764f4b61197fd9dcdb04d4eb305d9176bd76f0 | 1808 |
+| 0.0.24 | 9cbc3d727462abd9436d6b4027f61109d75b84b9 | d5ffac7abf9ba4225fc128dc0e7b0ec5d492d87f | 139 |
 | 0.1.0 | 1c77262ee093a1fc3685ba0ce18d6b42277bb5d9 | 1337970f593503bbe1ebc8811b1bc93b728c8ad2 | 122 |
 | 0.2.0 | 99f8b0430805072ccec95a7e36eb1c9e84a4d2a（仅版本元数据晋升） | 57335f4fbcebfb02083c19a55c6a4a6ff92c4080 | 138 |
 
@@ -52,3 +53,6 @@
 ## 未来公开发行源码关系
 
 公开发行快照必须与实际 Release APK 对应；记录来源功能基线 commit、发行快照 tree SHA、APK 身份、签名证书指纹和 SHA-256。发行快照不可原位修改；后续版本建立新目录。
+
+
+0.0.24 源码快照排除已跟踪的 Gradle 缓存与 build 输出，仅保留源码/工程文件；完整来源 commit、原始 Android tree SHA、排除规则与文件数记录在版本 README/manifest。

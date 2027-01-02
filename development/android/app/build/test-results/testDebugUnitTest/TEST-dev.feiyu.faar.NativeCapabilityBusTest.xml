@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.NativeCapabilityBusTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:17" hostname="runnervmtxfie" time="2.132">
+<testsuite name="dev.feiyu.faar.NativeCapabilityBusTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:13" hostname="runnervmtxfie" time="2.139">
   <properties/>
-  <testcase name="failedRefreshPreservesLastGoodSnapshotAndGeneration" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
-  <testcase name="slowRefreshDoesNotHoldTheGlobalRegistryLock" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
-  <testcase name="externalDataEgressRequiresExactApprovalEvenForReadCapability" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
-  <testcase name="failedRegistrationDoesNotLeavePartialState" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
-  <testcase name="permissionRevocationBlocksPreviouslyApprovedInvocation" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.0"/>
-  <testcase name="refusesThirdPartyAdaptersUntilIsolatedExecutionIsAvailable" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
+  <testcase name="failedRefreshPreservesLastGoodSnapshotAndGeneration" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.002"/>
+  <testcase name="slowRefreshDoesNotHoldTheGlobalRegistryLock" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.003"/>
+  <testcase name="externalDataEgressRequiresExactApprovalEvenForReadCapability" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.002"/>
+  <testcase name="failedRegistrationDoesNotLeavePartialState" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.0"/>
+  <testcase name="permissionRevocationBlocksPreviouslyApprovedInvocation" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.002"/>
+  <testcase name="refusesThirdPartyAdaptersUntilIsolatedExecutionIsAvailable" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.0"/>
   <testcase name="liveCapabilityIdentityMismatchBlocksExecution" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.0"/>
   <testcase name="registryDefensivelyCopiesNestedPermissionLists" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.003"/>
-  <testcase name="expiredApprovalCannotExecute" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.0"/>
-  <testcase name="invocationsForOneAdapterAreSerialized" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.121"/>
+  <testcase name="expiredApprovalCannotExecute" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
+  <testcase name="invocationsForOneAdapterAreSerialized" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.122"/>
   <testcase name="invocationReturnsBoundedBusyResultInsteadOfWaitingIndefinitely" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="2.002"/>
   <testcase name="inspectionExceptionIsReturnedInsteadOfEscapingCaller" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.0"/>
   <testcase name="approvalIsBoundToExactInvocationAndConsumedOnce" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
-  <testcase name="refreshInvalidatesPreviouslyIssuedApproval" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.0"/>
+  <testcase name="refreshInvalidatesPreviouslyIssuedApproval" classname="dev.feiyu.faar.NativeCapabilityBusTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AiAssistantPromptTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:06" hostname="runnervmtxfie" time="0.013">
+<testsuite name="dev.feiyu.faar.AiAssistantPromptTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:41:58" hostname="runnervmtxfie" time="0.03">
   <properties/>
-  <testcase name="promptPrefersSemanticUiActionsAndFreshObservationOverGuessedCoordinates" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.003"/>
-  <testcase name="toolBudgetsAreSharedAcrossProviderProtocols" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.0"/>
-  <testcase name="promptUsesConversationExamplesAndHistoryAsStyleGuide" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.0"/>
-  <testcase name="searchStateAndRuntimeContextAreInjectedWithoutChangingOtherRules" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.001"/>
-  <testcase name="promptPreservesFaarAuthorizationAndSystemPermissionBoundaries" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.008"/>
+  <testcase name="promptPrefersNativeVisualInputAndUsesTextOnlyAsFallback" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.005"/>
+  <testcase name="promptPrefersSemanticUiActionsAndFreshObservationOverGuessedCoordinates" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.002"/>
+  <testcase name="toolBudgetsAreSharedAcrossProviderProtocols" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.001"/>
+  <testcase name="promptUsesConversationExamplesAndHistoryAsStyleGuide" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.001"/>
+  <testcase name="searchStateAndRuntimeContextAreInjectedWithoutChangingOtherRules" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.003"/>
+  <testcase name="promptPreservesFaarAuthorizationAndSystemPermissionBoundaries" classname="dev.feiyu.faar.AiAssistantPromptTest" time="0.018"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

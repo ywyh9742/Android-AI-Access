@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.ProviderModelCatalogTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-02T05:50:19" hostname="runnervmtxfie" time="0.01">
+<testsuite name="dev.feiyu.faar.ProviderModelCatalogTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-02T09:42:15" hostname="runnervmtxfie" time="0.023">
   <properties/>
   <testcase name="buildsProviderSpecificModelEndpointsAndRequiresKeys" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.002"/>
   <testcase name="parsesAndDeduplicatesModelIds" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.0"/>
-  <testcase name="fetchesAllCursorPagesAndEncodesCursorSafely" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.004"/>
-  <testcase name="allowsHttpsAndLoopbackButRejectsCleartextRemoteAndCredentials" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.0"/>
-  <testcase name="stopsWhenProviderRepeatsPaginationCursor" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.003"/>
-  <testcase name="refreshFailurePreservesLastKnownGoodModelsWithoutPersistingCredentials" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.001"/>
-  <testcase name="rejectsOversizedOrMalformedCatalogs" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.0"/>
+  <testcase name="fetchesAllCursorPagesAndEncodesCursorSafely" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.005"/>
+  <testcase name="allowsHttpsAndLoopbackButRejectsCleartextRemoteAndCredentials" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.001"/>
+  <testcase name="stopsWhenProviderRepeatsPaginationCursor" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.002"/>
+  <testcase name="refreshFailurePreservesLastKnownGoodModelsWithoutPersistingCredentials" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.003"/>
+  <testcase name="rejectsOversizedOrMalformedCatalogs" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.01"/>
   <testcase name="parsesAnthropicAndGeminiNativeModelCatalogs" classname="dev.feiyu.faar.ProviderModelCatalogTest" time="0.0"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
