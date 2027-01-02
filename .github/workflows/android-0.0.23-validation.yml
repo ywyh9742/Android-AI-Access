@@ -1,5 +1,11 @@
 name: Android AI Access 0.0.23 validation
 on:
+  push:
+    branches: [integration/repository-cleanup-2026-12-26]
+    paths:
+      - development/android/**
+      - .github/workflows/android-0.0.23-validation.yml
+      - .github/scripts/archive-0.0.23.py
   workflow_dispatch:
 permissions:
   contents: write
@@ -49,7 +55,7 @@ jobs:
           python3 - "$META" <<'PY'
           import json,sys
           item=json.load(open(sys.argv[1]))["elements"][0]
-          assert item["versionName"]=="0.0.23" and item["versionCode"]==21, item
+          assert item["versionName"]=="0.0.23" and item["versionCode"]==22, item
           PY
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
@@ -101,6 +107,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -m "Archive Android AI Access 0.0.23 test build"
+          git pull --rebase origin "${{ github.ref_name }}"
           git push origin "${{ github.ref_name }}"
       - uses: actions/upload-artifact@v4
         with:
