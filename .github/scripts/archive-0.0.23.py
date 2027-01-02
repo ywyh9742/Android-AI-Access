@@ -226,8 +226,8 @@ sequence = manifest.setdefault("versioning", {}).setdefault("sequence_change", {
 current = sequence.setdefault("current_test_sequence", [])
 if V not in current:
     current.append(V)
-sequence["display_order"] = "Internal test sequence 0.0.11-0.0.23; 0.0.21/0.1.0 and 0.0.22/0.2.0 remain paired stage identities; 0.0.23 is a new test iteration based on 0.0.23."
-manifest["description"] = "0.0.23 is a new internal test iteration based on 0.0.23; screen-understanding tasks prefer native image input and use OCR only as a fallback, without changing the historical 0.0.22/0.2.0/v1.0.0 mapping."
+sequence["display_order"] = "Internal test sequence 0.0.11-0.0.23; 0.0.21/0.1.0 and 0.0.22/0.2.0 remain paired stage identities; 0.0.23 is the current internal test iteration based on the prior 0.0.22 code line."
+manifest["description"] = "0.0.23 is the current internal test iteration based on the prior 0.0.22 code line; screen-understanding tasks prefer native image input and use OCR only as a fallback, without changing the historical 0.0.22/0.2.0/v1.0.0 mapping."
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 upsert_after("release/INDEX.md", "| **0.0.23** |", "| **0.0.23** |",
