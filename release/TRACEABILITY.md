@@ -55,4 +55,4 @@
 
 ## 自动化流程边界
 
-当前 0.0.22 活动验证由 GitHub Actions 执行桥接测试、Android JVM 测试、Lint、Instrumentation APK 编译和 Debug APK 构建，并在通过后按软件版本归档 APK、SHA-256 与精确源码快照。Buildkite 配置保留为历史/备用资料，不代表当前活动 workflow。构建编号只用于来源追溯，不产生版本归档目录或单独构建记录。
+当前 0.0.23 活动验证由 GitHub Actions 执行桥接测试、Android JVM 测试、Lint、Instrumentation APK 编译和 Debug APK 构建，并在通过后按软件版本归档 APK、SHA-256 与精确源码快照。Buildkite 配置保留为历史/备用资料，不代表当前活动 workflow。构建编号只用于来源追溯，不产生版本归档目录或单独构建记录。

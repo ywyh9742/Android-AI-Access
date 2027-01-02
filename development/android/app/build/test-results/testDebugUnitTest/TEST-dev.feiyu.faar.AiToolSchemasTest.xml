@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AiToolSchemasTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:09" hostname="runnervmtxfie" time="0.008">
-  <properties/>
-  <testcase name="semanticUiToolsUseLabelsAndBoundedScrollVocabulary" classname="dev.feiyu.faar.AiToolSchemasTest" time="0.002"/>
-  <testcase name="allToolArgumentSchemasRejectUnexpectedProperties" classname="dev.feiyu.faar.AiToolSchemasTest" time="0.0"/>
-  <testcase name="controlDagSchemaOnlyAdvertisesCurrentlyAllowedActions" classname="dev.feiyu.faar.AiToolSchemasTest" time="0.004"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.AppInspectionTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2027-01-02T04:31:09" hostname="runnervmtxfie" time="0.147">
-  <properties/>
-  <testcase name="thinkingParameterInspectionUsesTheSamePolicyAsRealChatRequests" classname="dev.feiyu.faar.AppInspectionTest" time="0.017"/>
-  <testcase name="inspectionCoversEveryMajorSubsystemWithoutStartingExternalActions" classname="dev.feiyu.faar.AppInspectionTest" time="0.13"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
