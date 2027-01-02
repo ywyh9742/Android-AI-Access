@@ -85,8 +85,17 @@ branch = ENV["SOURCE_BRANCH"]
 run_id = int(ENV["RUN_ID"])
 run_url = ENV["RUN_URL"]
 tree_sha = subprocess.check_output(["git", "rev-parse", f"{commit}:development/android"], text=True).strip()
-files = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", commit, "development/android"], text=True).splitlines()
-need(len(files) >= 130, f"Unexpected Android source file count: {len(files)}")
+all_files = subprocess.check_output(["git", "ls-tree", "-r", "--name-only", commit, "development/android"], text=True).splitlines()
+generated_dirs = {".gradle", "build", ".kotlin", ".idea", "out"}
+files = [
+    path for path in all_files
+    if not any(part in generated_dirs for part in pathlib.PurePosixPath(path).parts)
+    and not path.endswith(".iml")
+    and not path.endswith("/local.properties")
+    and path != "development/android/local.properties"
+]
+excluded_generated_count = len(all_files) - len(files)
+need(len(files) >= 130, f"Unexpected Android source-only file count: {len(files)}")
 
 (ROOT / "insurance").mkdir(exist_ok=True)
 shutil.copy2(apk_src, ROOT / APK_REL)
@@ -98,7 +107,7 @@ if snapshot.exists():
 with tempfile.TemporaryDirectory(prefix="aa023-") as temp:
     archive_path = pathlib.Path(temp) / "source.tar"
     with archive_path.open("wb") as output:
-        subprocess.run(["git", "archive", commit, "development/android"], check=True, stdout=output)
+        subprocess.run(["git", "archive", commit, *files], check=True, stdout=output)
     stage = pathlib.Path(temp) / "stage"
     stage.mkdir()
     subprocess.run(["tar", "-xf", str(archive_path), "-C", str(stage)], check=True)
@@ -109,7 +118,9 @@ status = "bridge-jvm-lint-build-test-signature-passed;live-provider-image-reques
 (snapshot / "README.md").write_text(
     f"# Android-AI-Access {V} source snapshot\n\n"
     f"Source branch: {branch}\n\nSource commit: {commit}\n\n"
-    f"Android tree SHA: {tree_sha} ({len(files)} files)\n\n"
+    f"Android tree SHA (full committed tree): {tree_sha} ({len(all_files)} files)\n\n"
+    f"Source-only snapshot files: {len(files)}; excluded generated/cache files: {excluded_generated_count}.\n\n"
+    "Excluded generated path components: .gradle, build, .kotlin, .idea, out; also *.iml and local.properties.\n\n"
     f"APK: {APK_REL.as_posix()} ({size} bytes)\n\nSHA-256: {digest}\n\n"
     f"GitHub Actions Run {run_id}: {run_url}\n\n"
     f"Debug/test signing certificate SHA-256: {cert_sha}\n\nThis snapshot is immutable.\n",
@@ -128,13 +139,14 @@ status = "bridge-jvm-lint-build-test-signature-passed;live-provider-image-reques
 )
 (ROOT / "fixes/0.0.23_DEVELOPMENT_RECORD.md").write_text(
     f"# Android-AI-Access {V} development record\n\n"
-    "- Based on the immutable 0.0.22 source snapshot; 0.0.22, 0.2.0 and v1.0.0 archives remain untouched.\n"
-    "- Visual snapshot tool availability is no longer gated by model-name allow-lists: every configured non-empty model ID can receive the request tool. Model-name capability recognition is advisory only; the actual image-input capability is determined by the selected provider API response.\n"
-    "- Text-only model endpoints may also see the request tool; the model is instructed to call it only when its endpoint accepts image input. If the API rejects the image, the provider error is surfaced instead of claiming the image was analyzed. Android screen-capture, Accessibility and user-consent gates remain in force.\n"
+    "- Based on the 0.0.23 implementation snapshot; 0.0.23, 0.2.0 and v1.0.0 archives remain untouched.\n"
+    "- Screen-understanding tasks now prefer screen_get_visual_snapshot and send the locally redacted image through the provider-native image input format; OCR/UI text is only a fallback when image capture is unavailable or the endpoint rejects it.\n"
+    "- Any configured non-empty model ID may request the visual tool; model-name recognition is advisory, not a registration gate. The actual endpoint response determines image acceptance. Android screen-capture, Accessibility and user-consent gates remain in force.\n"
     "- Fixed screen redaction: decoded immutable frames are copied into mutable ARGB_8888 working bitmaps before constructing Canvas; a regression test covers the immutable decode path.\n"
     "- Normalized full and shortened Android ComponentName values in ENABLED_ACCESSIBILITY_SERVICES; accessibility status now reports settings/connection mismatch and precise screen-read/gesture gate reasons without bypassing permission checks.\n"
     "- Web-search failure results now retain a bounded failure type/detail for diagnosis while preserving HTTPS, redirect and public-host restrictions.\n"
-    "- Existing provider-native OpenAI-compatible, Anthropic and Gemini image payload construction remains in place; new non-empty provider/model IDs are not blocked by a model-name allow-list.\n\n"
+    "- Existing provider-native OpenAI-compatible, Anthropic and Gemini image payload construction remains in place.\n"
+    "- ui_tap permission failures expose output.blockReason; the assistant must distinguish FAAR high-privilege/paired-consent gates from Android Accessibility state and never bypass either.\n\n"
     f"Source branch: {branch}\n\nSource commit: {commit}\n\nAndroid tree SHA: {tree_sha}\n\n"
     f"CI Run {run_id}: {run_url}\n\nAPK SHA-256: {digest}\n\nDebug/test signature verified; certificate SHA-256: {cert_sha}\n",
     encoding="utf-8"
@@ -148,7 +160,7 @@ group = {
     "id": "app-version-0.0.23",
     "app_version": V,
     "path": "release/source-code/test-version/0.0.23/",
-    "label": "Internal test version; visual-tool request access no longer gated by model name; APK, SHA-256 and exact source archived",
+    "label": "Internal test version; native screen image input is preferred; OCR is fallback; model-name allow-list is not a gate",
     "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-git-repository",
     "classification": "test",
     "promotion_status": "not-promoted",
@@ -160,7 +172,7 @@ group = {
         "test_signing_certificate_sha256": cert_sha
     },
     "test_status": status,
-    "notes": f"Based on 0.0.22. Bridge {bridge}; JVM tests/failures/errors/skipped={counts}; lint, instrumentation APK compilation, Debug APK build and debug/test signature verification passed. Live provider image request, emulator and device tests not run.",
+    "notes": f"Based on 0.0.23. Bridge {bridge}; JVM tests/failures/errors/skipped={counts}; lint, instrumentation APK compilation, Debug APK build and debug/test signature verification passed. Live provider image request, emulator and device tests not run.",
     "repository_archive_status": "verified-in-repository-git-tree",
     "repository_apk_path": APK_REL.as_posix(), "sha256": digest, "sha256_sidecar": SHA_REL.as_posix(),
     "source_snapshot_path": "release/source-code/test-version/0.0.23/",
@@ -214,31 +226,37 @@ sequence = manifest.setdefault("versioning", {}).setdefault("sequence_change", {
 current = sequence.setdefault("current_test_sequence", [])
 if V not in current:
     current.append(V)
-sequence["display_order"] = "Internal test sequence 0.0.11-0.0.23; 0.0.21/0.1.0 and 0.0.22/0.2.0 remain paired stage identities; 0.0.23 is a new test iteration based on 0.0.22."
-manifest["description"] = "0.0.23 is a new internal test iteration based on 0.0.22; it separates visual-tool request access from advisory model-name hints without changing the historical 0.0.22/0.2.0/v1.0.0 mapping."
+sequence["display_order"] = "Internal test sequence 0.0.11-0.0.23; 0.0.21/0.1.0 and 0.0.22/0.2.0 remain paired stage identities; 0.0.23 is a new test iteration based on 0.0.23."
+manifest["description"] = "0.0.23 is a new internal test iteration based on 0.0.23; screen-understanding tasks prefer native image input and use OCR only as a fallback, without changing the historical 0.0.22/0.2.0/v1.0.0 mapping."
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-upsert_after("release/INDEX.md", "| **0.0.22** |", "| **0.0.23** |",
+upsert_after("release/INDEX.md", "| **0.0.23** |", "| **0.0.23** |",
     f"| **0.0.23** | [唯一 APK](../insurance/{APK}) · [SHA-256](../insurance/{SHA})（{size:,} bytes） | [精确源码快照](source-code/test-version/0.0.23/README.md) | Run {run_id}：桥接 {bridge} 项、JVM {passed} 项、Lint、Instrumentation APK 编译、Debug APK 构建与测试签名验证通过；真实模型图片请求/模拟器/实机未执行。详见 [测试记录](../fixes/0.0.23_TEST_RECORD.md)。 |")
-upsert_after("release/source-code/README.md", "| 0.0.22 |", "| 0.0.23 |", f"| 0.0.23 | {commit} | {tree_sha} | {len(files)} |")
-upsert_after("insurance/README.md", "- " + chr(96) + "0.0.22" + chr(96) + "：", "- 0.0.23：", f"- 0.0.23：[唯一测试 APK]({APK})；{size:,} bytes；SHA-256 {digest}。")
+upsert_after("release/source-code/README.md", "| 0.0.23 |", "| 0.0.23 |", f"| 0.0.23 | {commit} | {tree_sha} | {len(files)} |")
+upsert_after("insurance/README.md", "- 0.0.23：", "- 0.0.23：", f"- 0.0.23：[唯一测试 APK]({APK})；{size:,} bytes；SHA-256 {digest}。")
+p = ROOT / "release/source-code/README.md"
+txt = p.read_text(encoding="utf-8")
+if "0.0.23 源码快照" not in txt:
+    txt += "\n\n0.0.23 源码快照排除已跟踪的 Gradle 缓存与 build 输出，仅保留源码/工程文件；完整来源 commit、原始 Android tree SHA、排除规则与文件数记录在版本 README/manifest。\n"
+p.write_text(txt, encoding="utf-8")
+
 p = ROOT / "insurance/README.md"
 tick = chr(96)
-txt = p.read_text(encoding="utf-8").replace(tick + "0.0.22" + tick + " 均已归档唯一 APK", tick + "0.0.22" + tick + "、" + tick + "0.0.23" + tick + " 均已归档唯一 APK")
+txt = p.read_text(encoding="utf-8").replace(tick + "0.0.23" + tick + " 均已归档唯一 APK", tick + "0.0.23" + tick + "、" + tick + "0.0.23" + tick + " 均已归档唯一 APK")
 p.write_text(txt, encoding="utf-8")
-upsert_after("fixes/README.md", "| 0.0.22 联网搜索", "| 0.0.23 视觉通道资格修复 |", "| 0.0.23 视觉通道资格修复 | [测试记录](0.0.23_TEST_RECORD.md) · [开发记录](0.0.23_DEVELOPMENT_RECORD.md) |")
+upsert_after("fixes/README.md", "| 0.0.23 视觉通道资格修复", "| 0.0.23 图像优先链路 |", "| 0.0.23 图像优先链路 | [测试记录](0.0.23_TEST_RECORD.md) · [开发记录](0.0.23_DEVELOPMENT_RECORD.md) |")
 
 p = ROOT / "AI-START-HERE.md"
 txt = p.read_text(encoding="utf-8")
-old = [line for line in txt.splitlines() if line.startswith("- **当前 0.0.22 测试版：**") or line.startswith("- **当前 0.0.23 测试版：**")]
+old = [line for line in txt.splitlines() if line.startswith("- **当前 0.0.23 测试版：**") or line.startswith("- **当前 0.0.23 测试版：**")]
 need(len(old) == 1, "Could not locate the current 0.0.22/0.0.23 status in AI-START-HERE.md.")
-new = f"- **当前 0.0.23 测试版：** 基于 0.0.22 修复屏幕图像隐私遮挡 Bitmap 异常、无障碍状态诊断和权限阻断原因；视觉工具申请权不按模型名称限制。Run {run_id} 已通过桥接/JVM/Lint/Instrumentation APK 编译/Debug APK 构建和 Debug/Test 签名验证；真实模型图片请求、模拟器与 Redmi K80 实机未执行。详见 [测试记录](fixes/0.0.23_TEST_RECORD.md)。"
+new = f"- **当前 0.0.23 测试版：** 基于 0.0.23 优先走原生截图图像输入链路；图像不可用或服务商拒绝时才回退 OCR/界面文字。任意已配置非空模型 ID 均可申请视觉工具；权限失败会解释具体 blockReason。Run {run_id} 已通过桥接/JVM/Lint/Instrumentation APK 编译/Debug APK 构建和 Debug/Test 签名验证；真实模型图片请求、模拟器与 Redmi K80 实机未执行。详见 [测试记录](fixes/0.0.23_TEST_RECORD.md)。"
 p.write_text(txt.replace(old[0], new, 1), encoding="utf-8")
 
 p = ROOT / "README.md"
 txt = p.read_text(encoding="utf-8")
-old_home = "当前最新测试版为 0.0.23，视觉通道工具申请机制已完成 CI 构建与归档；真实模型图片请求、模拟器和实机验证仍待完成。状态以版本总表为准。"
-new_home = "当前最新测试版为 0.0.23，已修复屏幕图像隐私遮挡中的不可变 Bitmap 异常，并补充无障碍状态诊断和权限阻断原因；视觉工具申请权不按模型名称限制。CI 构建与归档不代表真实模型图片请求、模拟器和实机验证通过。状态以版本总表为准。"
+old_home = "当前最新测试版为 0.0.23，已修复屏幕图像隐私遮挡中的不可变 Bitmap 异常，并补充无障碍状态诊断和权限阻断原因；视觉工具申请权不按模型名称限制。CI 构建与归档不代表真实模型图片请求、模拟器和实机验证通过。状态以版本总表为准。"
+new_home = "当前最新测试版为 0.0.23，屏幕理解任务优先使用原生截图图像输入；仅在图像不可用或服务商拒绝时回退 OCR/界面文字。CI 构建与归档不代表真实模型图片请求、模拟器和实机验证通过。状态以版本总表为准。"
 need(old_home in txt or new_home in txt, "Could not locate the current 0.0.23 homepage status.")
 if old_home in txt:
     txt = txt.replace(old_home, new_home, 1)
@@ -247,26 +265,27 @@ p.write_text(txt, encoding="utf-8")
 impl_body = (
     "- 已修复：BitmapFactory 不可变图像进入 Canvas 的异常；截图先复制为可变 ARGB 位图，再执行本机隐私遮挡。\n"
     "- 已修复：无障碍组件状态兼容完整/缩写 ComponentName；状态工具明确报告系统设置与服务连接不一致，并返回屏幕读取/手势权限的具体阻断原因。\n"
-    "- 视觉截图工具申请权不依赖模型名称；所有已配置模型均可申请，实际图片兼容性由所选服务商 API 响应确认。\n"
+    "- 屏幕理解任务优先调用 screen_get_visual_snapshot，通过服务商原生图片载荷发送截图；图像不可用或服务商拒绝时才回退 OCR/界面树。\n"
     f"- CI Run {run_id}：桥接 {bridge}、JVM {passed}、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。\n"
-    "- 未验证：真实供应商图片请求、模拟器和 Redmi K80 / Android 16 实机。"
+    "- 任意已配置非空模型 ID 可申请视觉工具；ui_tap 权限失败读取 output.blockReason，区分高权限、配对授权和 Android 能力门槛。\n"
+    "- 未验证：真实 DeepSeek 图片请求、模拟器和 Redmi K80 / Android 16 实机。"
 )
 impl_path = ROOT / "index/IMPLEMENTATION_STATUS.md"
-impl_path.write_text(replace_section_text(impl_path.read_text(encoding="utf-8"), "## 0.0.23 视觉通道资格修复", impl_body), encoding="utf-8")
+impl_path.write_text(replace_section_text(impl_path.read_text(encoding="utf-8"), "## 0.0.23 图像优先链路", impl_body), encoding="utf-8")
 
 p = ROOT / "release/VERSIONING.md"
 txt = p.read_text(encoding="utf-8")
 versioning_body = (
-    "0.0.23 是基于 0.0.22 的独立内部测试迭代，不是 0.2.0 或 v1.0.0 的别名。它修复截图图像隐私遮挡 Bitmap 异常、无障碍状态诊断与权限阻断说明，并保持视觉工具申请权不依赖模型名称。APK 使用 versionName 0.0.23、versionCode 21。0.0.22、0.2.0 和 v1.0.0 的历史 APK、源码快照与签名身份均保持不变。"
+    "0.0.23 是基于 0.0.23 的独立内部测试迭代，不是 0.2.0 或 v1.0.0 的别名。它将屏幕理解任务改为优先使用原生截图图像输入，只有图像不可用或服务商拒绝时才回退 OCR/界面文字；ui_tap 权限失败会读取具体 blockReason。源码快照排除 Gradle 缓存与 build 输出。APK 使用 versionName 0.0.23、versionCode 22。0.0.23、0.2.0 和 v1.0.0 的历史 APK、源码快照与签名身份均保持不变。"
 )
-p.write_text(replace_section_text(txt, "## 1.3 0.0.23 测试迭代", versioning_body), encoding="utf-8")
+p.write_text(replace_section_text(txt, "## 1.4 0.0.23 测试迭代", versioning_body), encoding="utf-8")
 
 p = ROOT / "release/TRACEABILITY.md"
 txt = p.read_text(encoding="utf-8")
 traceability_body = (
-    "0.0.23 是基于 0.0.22 的独立内部测试迭代，versionCode 为 21；其唯一 APK、SHA-256、精确源码快照和测试记录分别归档在 insurance/、release/source-code/test-version/0.0.23/ 与 fixes/。它不改变 0.0.22 → 0.2.0 → v1.0.0 的历史映射。"
+    "0.0.23 是基于 0.0.23 的独立内部测试迭代，versionCode 为 22；其唯一 APK、SHA-256、源码快照和测试记录分别归档在 insurance/、release/source-code/test-version/0.0.23/ 与 fixes/。源码快照排除已跟踪的 Gradle 缓存与 build 输出。它不改变 0.0.22 → 0.2.0 → v1.0.0 的历史映射。"
 )
-p.write_text(replace_section_text(txt, "## 新测试版本", traceability_body), encoding="utf-8")
+p.write_text(replace_section_text(txt, "## 0.0.23 测试版本", traceability_body), encoding="utf-8")
 
 p = ROOT / "index/QUICK-FIND.md"
 txt = p.read_text(encoding="utf-8").rstrip()
@@ -286,7 +305,7 @@ catalog_body = (
     "- release/source-code/test-version/0.0.23/README.md — 0.0.23 精确源码快照来源记录。\n"
     "- fixes/0.0.23_DEVELOPMENT_RECORD.md、fixes/0.0.23_TEST_RECORD.md — 0.0.23 开发与验证记录。"
 )
-p.write_text(replace_section_text(p.read_text(encoding="utf-8"), "### 0.0.23 视觉通道资格修复与归档", catalog_body), encoding="utf-8")
+p.write_text(replace_section_text(p.read_text(encoding="utf-8"), "### 0.0.23 图像优先链路与源码快照", catalog_body), encoding="utf-8")
 
 p = ROOT / "WORK-LOG.md"
 rows = p.read_text(encoding="utf-8").splitlines()
@@ -295,4 +314,4 @@ if not any(f"Run {run_id}" in line for line in rows):
     rows.insert(0, work_entry)
 p.write_text("\n".join(rows).rstrip() + "\n", encoding="utf-8")
 
-print(f"Archived {V}: {APK_REL} ({size} bytes), SHA-256 {digest}; source {commit}, tree {tree_sha}.")
+print(f"Archived {V}: {APK_REL} ({size} bytes), SHA-256 {digest}; source {commit}, full tree {tree_sha}; source-only files {len(files)}; excluded generated files {excluded_generated_count}.")
