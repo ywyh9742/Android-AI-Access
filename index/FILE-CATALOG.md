@@ -53,10 +53,12 @@
 - `.github/dependabot.yml` — GitHub Dependabot 实际生效配置，管理依赖更新。
 - `.github/workflows/archive-0.0.11.yml` — 已停用的历史归档 workflow；0.0.11 APK 已在保险目录，原流程引用的恢复脚本不存在。
 - `.github/workflows/archive-recovery.yml` — 已停用的旧 0.2.9/0.2.10 恢复 workflow；对应 APK 已归档。
-- `.github/workflows/android-0.0.22-validation.yml` — 0.0.22 历史内部测试版桥接/JVM/Lint/Instrumentation 编译/Debug APK 验证及归档替换。
+- `.github/workflows/android-0.0.22-validation.yml` — 0.0.22 历史内部测试版验证与归档 workflow，非当前活动入口。
+- `.github/workflows/android-0.0.23-validation.yml` — 当前活动的 0.0.23 桥接/JVM/Lint/Instrumentation APK 编译/Debug APK 构建、签名验证与归档 workflow。
 - `.github/workflows/android-0.2.0-validation.yml` — 0.2.0 内部正式验证版 Debug APK 构建、身份核验与归档。
 - `.github/workflows/android-public-release.yml` — 仅由 `v[1-9]*` 公开版本标签触发的正式 JKS 签名 Release APK 构建；不自动公开发布或改写版本归档。
-- `.github/scripts/archive-0.0.22.py` — 0.0.22 APK、SHA-256、精确源码快照、manifest 和版本记录归档/授权替换脚本。
+- `.github/scripts/archive-0.0.22.py` — 0.0.22 历史 APK、SHA-256、精确源码快照、manifest 和版本记录归档/授权替换脚本。
+- `.github/scripts/archive-0.0.23.py` — 0.0.23 APK、SHA-256、精确源码快照、manifest 和版本记录归档脚本。
 
 ### 仓库根目录
 
