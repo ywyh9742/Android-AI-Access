@@ -283,3 +283,5 @@
 - **2026-12-30｜纠正 AA 版本身份** — 统一 AI 接入管理总面板归入 0.0.22（versionCode 18）；按维护者授权重新构建并替换原 0.0.22 APK、SHA-256 与源码快照，清除误标版本记录。
 
 - **2027-01-01｜配置公开发行签名入口** — 在现有 `integration/repository-cleanup-2026-12-26` 工作分支为 Gradle `release` 构建接入 GitHub Actions Secrets，并新增仅由 `v[1-9]*` 标签触发的签名构建工作流；内部 Debug 构建与既有归档流程不使用正式密钥。工作流只上传短期 Actions Artifact，不创建 Release、不公开分发、不改写任何版本归档。配置提交跳过 CI；未执行构建、未触发 CI、未发布 APK。
+
+- **2026-12-30｜完成 Android-AI-Access 0.0.22 CI 与归档** — Run 52922958875；桥接 9 项、JVM 204 项、Lint 与 APK 构建通过；APK/SHA-256/精确源码快照已归档；模拟器与实机待测。
