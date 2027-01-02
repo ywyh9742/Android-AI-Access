@@ -55,7 +55,7 @@ jobs:
           python3 - "$META" <<'PY'
           import json,sys
           item=json.load(open(sys.argv[1]))["elements"][0]
-          assert item["versionName"]=="0.0.24" and item["versionCode"]==21, item
+          assert item["versionName"]=="0.0.24" and item["versionCode"]==22, item
           PY
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
@@ -81,7 +81,7 @@ jobs:
           (cd "$OUT" && sha256sum Android-AI-Access-0.0.24-test.apk > Android-AI-Access-0.0.24-test.sha256)
           {
             echo "app_version=0.0.24"
-            echo "version_code=21"
+            echo "version_code=22"
             echo "package_name=dev.feiyu.faar"
             echo "test_counts=$COUNTS"
             echo "bridge_tests=$(cat "$RUNNER_TEMP/bridge-count")"
