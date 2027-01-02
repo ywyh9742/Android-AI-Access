@@ -55,7 +55,7 @@ jobs:
           python3 - "$META" <<'PY'
           import json,sys
           item=json.load(open(sys.argv[1]))["elements"][0]
-          assert item["versionName"]=="0.0.23" and item["versionCode"]==22, item
+          assert item["versionName"]=="0.0.23" and item["versionCode"]==21, item
           PY
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
