@@ -53,6 +53,16 @@ class AiAssistantPromptTest {
     }
 
     @Test
+    fun promptPrefersNativeVisualInputAndUsesTextOnlyAsFallback() {
+        val prompt = AiAssistantPrompt.build("{}", webSearchEnabled = false)
+        assertTrue(prompt.contains("优先调用它，把原始截图通过当前服务商的原生图片输入格式交给模型"))
+        assertTrue(prompt.contains("任何已配置的非空模型 ID 都可以申请截图"))
+        assertTrue(prompt.contains("不得把文字结果说成图像理解"))
+        assertTrue(prompt.contains("output.blockReason"))
+        assertTrue(prompt.contains("不得绕过系统授权"))
+    }
+
+    @Test
     fun searchStateAndRuntimeContextAreInjectedWithoutChangingOtherRules() {
         val disabled = AiAssistantPrompt.build("{\"runtime\":\"local\"}", webSearchEnabled = false)
         val enabled = AiAssistantPrompt.build("{\"runtime\":\"local\"}", webSearchEnabled = true)
