@@ -1,3 +1,0 @@
-dev.feiyu.faar.test
-style WhiteBackgroundDialogTheme
-style WhiteBackgroundTheme

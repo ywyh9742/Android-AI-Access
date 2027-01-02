@@ -76,7 +76,7 @@ object AiToolRuntime {
         }
         if (includeVisualScreen && canCaptureVisualScreen(context)) {
             AiToolSchemas.addOpenAiTool(tools, "screen_get_visual_snapshot",
-                "Return the newest fresh Android screen image to a vision-capable model. FAAR redacts editable/password regions locally and refuses truncated or unavailable accessibility trees; the redacted image is sent to the selected provider for this task only.",
+                "Request the newest fresh Android screen image. The image is sent to the currently selected provider as native image input; call only when the current model endpoint accepts image input. If the endpoint rejects images, report the API error rather than claiming the image was analyzed. FAAR redacts editable/password regions locally and refuses truncated or unavailable accessibility trees; the redacted image is sent to the selected provider for this task only.",
                 AiToolSchemas.emptyObjectSchema())
         }
         if (canRecognizeScreen(context)) {

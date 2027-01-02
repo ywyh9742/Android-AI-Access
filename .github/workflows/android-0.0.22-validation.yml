@@ -1,13 +1,5 @@
-name: Android AI Access 0.0.22 validation
+name: Android AI Access 0.0.22 validation (historical)
 on:
-  push:
-    branches: [integration/repository-cleanup-2026-12-26]
-    paths:
-      - development/android/**
-      - .github/workflows/android-0.0.22-validation.yml
-      - .github/scripts/archive-0.0.22.py
-      - fixes/0.0.22_*.md
-      - WORK-LOG.md
   workflow_dispatch:
 permissions:
   contents: write
@@ -16,101 +8,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    if: github.ref == 'refs/heads/integration/repository-cleanup-2026-12-26'
+    if: false
     runs-on: ubuntu-latest
-    timeout-minutes: 50
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: "17", cache: gradle }
-      - uses: android-actions/setup-android@v3
-        with: { packages: platform-tools }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - name: Validate archive metadata
-        run: |
-          python3 -c "import ast, pathlib; ast.parse(pathlib.Path('.github/scripts/archive-0.0.22.py').read_text())"
-          python3 -m json.tool release/manifest.json >/dev/null
-      - name: Install Android SDK
-        run: sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Test analysis bridge
-        run: |
-          set -euo pipefail
-          python -m unittest discover -v -s tools/android-analysis/androguard-mcp-bridge -p 'test_*.py' 2>&1 | tee "$RUNNER_TEMP/bridge.log"
-          grep -Eo 'Ran [0-9]+ tests?' "$RUNNER_TEMP/bridge.log" | tail -n 1 | awk '{print $2}' > "$RUNNER_TEMP/bridge-count"
-      - name: Build and test Android app
-        working-directory: development/android
-        run: |
-          set -euo pipefail
-          grep -F 'versionCode = 18' app/build.gradle.kts
-          grep -F 'versionName = "0.0.22"' app/build.gradle.kts
-          chmod +x ./gradlew
-          ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest :app:assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
-      - name: Verify APK and prepare archive input
-        run: |
-          set -euo pipefail
-          APK=development/android/app/build/outputs/apk/debug/app-debug.apk
-          TEST_APK=development/android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
-          META=development/android/app/build/outputs/apk/debug/output-metadata.json
-          test -s "$APK" && test -s "$TEST_APK"
-          python3 - "$META" <<'PY'
-          import json,sys
-          item=json.load(open(sys.argv[1]))["elements"][0]
-          assert item["versionName"]=="0.0.22" and item["versionCode"]==18, item
-          PY
-          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
-          printf '%s\n' "$BADGING" | grep -F "package: name='dev.feiyu.faar'"
-          printf '%s\n' "$BADGING" | grep -F "versionCode='18'"
-          printf '%s\n' "$BADGING" | grep -F "versionName='0.0.22'"
-          COUNTS="$(python3 - <<'PY'
-          import pathlib,xml.etree.ElementTree as ET
-          files=list(pathlib.Path("development/android/app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
-          assert files
-          totals=[0,0,0,0]
-          for f in files:
-              r=ET.parse(f).getroot()
-              for i,k in enumerate(("tests","failures","errors","skipped")): totals[i]+=int(r.attrib.get(k,0))
-          assert totals[0]>0 and totals[1]==0 and totals[2]==0,totals
-          print(",".join(map(str,totals)))
-          PY
-          )"
-          OUT="$RUNNER_TEMP/aa022"; mkdir -p "$OUT"
-          cp "$APK" "$OUT/Android-AI-Access-0.0.22-test.apk"
-          (cd "$OUT" && sha256sum Android-AI-Access-0.0.22-test.apk > Android-AI-Access-0.0.22-test.sha256)
-          {
-            echo "app_version=0.0.22"
-            echo "version_code=18"
-            echo "package_name=dev.feiyu.faar"
-            echo "test_counts=$COUNTS"
-            echo "bridge_tests=$(cat "$RUNNER_TEMP/bridge-count")"
-            echo "apk_sha256=$(cut -d ' ' -f1 "$OUT/Android-AI-Access-0.0.22-test.sha256")"
-            echo "apk_size_bytes=$(stat -c '%s' "$OUT/Android-AI-Access-0.0.22-test.apk")"
-            echo "source_commit=$GITHUB_SHA"
-            echo "android_tree_sha=$(git rev-parse "$GITHUB_SHA:development/android")"
-            echo "android_file_count=$(git ls-tree -r --name-only "$GITHUB_SHA" development/android | wc -l | tr -d ' ')"
-          } > "$OUT/BUILD-INFO.txt"
-      - name: Archive 0.0.22 APK and exact source snapshot
-        env:
-          ARTIFACT_DIR: ${{ runner.temp }}/aa022
-          SOURCE_COMMIT: ${{ github.sha }}
-          SOURCE_BRANCH: ${{ github.ref_name }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          set -euo pipefail
-          python3 .github/scripts/archive-0.0.22.py
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Replace Android AI Access 0.0.22 APK and source archive"
-          git push origin "${{ github.ref_name }}"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android-ai-access-0.0.22-build
-          path: |
-            ${{ runner.temp }}/aa022/Android-AI-Access-0.0.22-test.apk
-            ${{ runner.temp }}/aa022/Android-AI-Access-0.0.22-test.sha256
-            ${{ runner.temp }}/aa022/BUILD-INFO.txt
-          if-no-files-found: error
-          retention-days: 14
+      - run: echo "0.0.22 is immutable; use its archived CI run and source snapshot."

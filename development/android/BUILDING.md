@@ -22,7 +22,7 @@ Expected APK:
 
 ## Active CI
 
-The active 0.0.22 validation workflow is [GitHub Actions](../../.github/workflows/android-0.0.22-validation.yml). It validates versionName=0.0.22 and versionCode=18, runs bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK build, then archives the single 0.0.22 test APK, SHA-256 sidecar and exact source snapshot only after all build checks pass. CI results do not replace emulator or Redmi K80 / Android 16 physical-device acceptance.
+The active 0.0.23 validation workflow is [GitHub Actions](../../.github/workflows/android-0.0.23-validation.yml). It validates versionName=0.0.23 and versionCode=21, runs bridge tests, Android JVM tests, Lint, instrumentation-test APK compilation and Debug APK build, verifies the Android debug/test signature, then archives the single 0.0.23 test APK, SHA-256 sidecar and exact source snapshot only after all build checks pass. CI results do not replace emulator or Redmi K80 / Android 16 physical-device acceptance.
 
 ## What CI does not prove
 
@@ -36,12 +36,14 @@ A successful CI run proves only the steps actually executed in that run. It does
 - Do not create a public release, tag or additional archive entry merely because CI passed.
 - Keep CI, emulator, physical-device and user acceptance results separate in the version record.
 
+## Internal test signing
+
+Internal test (0.0.x) and internal formal-validation (0.x.0) builds use the normal Debug build and Android's debug signing key. They do not read the public release keystore.
+
 ## Public release signing
 
-Internal test (`0.0.x`) and internal formal-validation (`0.x.0`) builds continue to use the normal Debug build and Android's debug signing key. They do not read the public release keystore.
+Only a pushed public-version tag matching `v[1-9]*` starts `.github/workflows/android-public-release.yml`. Before creating such a tag, set the app's versionName to the tag version without the v prefix and increase versionCode beyond the previous release. The workflow checks both values, decodes the JKS from GitHub Actions Secrets into the ephemeral runner, runs :app:assembleRelease, and verifies the APK signature.
 
-Only a pushed public-version tag matching `v[1-9]*` starts `.github/workflows/android-public-release.yml`. Before creating such a tag, set the app's `versionName` to the tag version without the `v` prefix and increase `versionCode` beyond the previous release. The workflow checks both values, decodes the JKS from GitHub Actions Secrets into the ephemeral runner, runs `:app:assembleRelease`, and verifies the APK signature.
-
-Required repository Actions secrets: `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD`. The keystore itself is never committed to Git.
+Required repository Actions secrets: RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD. The keystore itself is never committed to Git.
 
 The workflow uploads a short-lived Actions artifact only. It does not create a GitHub Release, publish the APK, change version archives, or replace any existing APK; those steps require a separate release/archival decision.

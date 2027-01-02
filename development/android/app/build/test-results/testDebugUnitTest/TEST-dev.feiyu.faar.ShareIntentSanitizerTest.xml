@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="dev.feiyu.faar.ShareIntentSanitizerTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-01T02:28:37" hostname="ip-10-0-134-161" time="0.026">
-  <properties/>
-  <testcase name="forwardsUserSharedContentButDropsAppControlExtras" classname="dev.feiyu.faar.ShareIntentSanitizerTest" time="0.012"/>
-  <testcase name="capsMultipleSharedUrisAtOneAboveTheReaderLimit" classname="dev.feiyu.faar.ShareIntentSanitizerTest" time="0.008"/>
-  <testcase name="rejectsUnsupportedActionsAndNonContentUris" classname="dev.feiyu.faar.ShareIntentSanitizerTest" time="0.006"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

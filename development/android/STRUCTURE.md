@@ -35,7 +35,7 @@
 - `ci/run-local-validation.sh`：从仓库根目录运行 Python 分析工具测试、Android JVM 测试、Lint 和 Debug APK 构建。
 - `ci/run-emulator-smoke.sh`：模拟器 Smoke Test 入口。
 
-这些脚本直接服务于本 Android 工程，留在 development/android/ci/。当前活动验证流程为 GitHub Actions 的 android-0.0.22-validation.yml；旧 Buildkite/Bitrise 与历史版本 workflow 不作为本轮活动构建入口。
+这些脚本直接服务于本 Android 工程，留在 development/android/ci/。当前活动验证流程为 GitHub Actions 的 android-0.0.23-validation.yml；旧 Buildkite/Bitrise 与历史版本 workflow 不作为本轮活动构建入口。
 
 ## 独立工具边界
 
@@ -49,9 +49,8 @@
 1. Kotlin 源码、Android 资源、Manifest、Gradle、应用测试和工程内 CI 脚本共同组成完整 Android 开发工程。
 2. 工程内配置文件仍属于工程，不因文件内容是配置就整体移入 `config/`。
 3. 可独立运行、独立依赖管理的外部工具放在仓库级 `experiments/development-and-testing/`。
-4. 研究文档放在 `experiments/`；工程审计与修复记录放在 `fixes/`；重要二进制产物及完整性证据放在 `insurance/`。
+4. 纯研究方案、技术比较和未形成可运行工具的材料放在 `experiments/`。
 5. 不为目录整洁改变运行代码的包路径、Gradle source set 或运行行为。
-
 
 ## Natural-language interaction additions
 
@@ -59,10 +58,9 @@
 - `app/src/main/java/dev/feiyu/faar/SemanticActionPolicy.kt`: live UI label resolution, ambiguity rejection and scroll-path planning.
 - Matching JVM tests live beside the existing policy/schema tests under `app/src/test/java/dev/feiyu/faar/`.
 
-
 ## Vision and visual-action additions
 
 - `app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt`: fresh MediaProjection frame capture, local sensitive-input redaction, bounded JPEG encoding.
-- `app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt`: provider/model vision capability allow-list.
+- `app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt`: separates visual-tool request availability from advisory model-capability hints; model names do not gate tool registration.
 - `app/src/main/java/dev/feiyu/faar/AiToolVisualPayload.kt`: ephemeral image extraction from tool results.
 - `app/src/test/java/dev/feiyu/faar/AiVisionCapabilityPolicyTest.kt` and `AiToolVisualPayloadTest.kt`: model eligibility and image-payload safety tests.

@@ -914,7 +914,7 @@ private fun confirmDeleteConversation(id: String, title: String, popup: PopupWin
         }
         val runtimeContext = AiRuntimeContext.build(this)
         val systemPrompt = AiAssistantPrompt.build(runtimeContext, webSearchEnabled)
-        val visualScreenEnabled = AiVisionCapabilityPolicy.supports(AiModelChoice(providerId, model))
+        val visualScreenEnabled = AiVisionCapabilityPolicy.canExposeVisualTool(AiModelChoice(providerId, model))
         val openAiTools = AiToolRuntime.openAiTools(this, webSearchEnabled, visualScreenEnabled)
         val mcpTools = McpConnectorStore.openAiTools(this)
         for (index in 0 until mcpTools.length()) openAiTools.put(mcpTools.getJSONObject(index))
