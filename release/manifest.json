@@ -3,7 +3,7 @@
   "project": "Android-AI-Access",
   "repository": "ywyh9742/Android-AI-Access",
   "archive_root": "release/",
-  "description": "内部测试版使用 0.0.x；内部正式验证版使用 0.x.0。0.0.21/0.1.0 与 0.0.22/0.2.0 分别是同一功能版本的测试/正式验证阶段身份。v1.0.0 已由正式密钥重新构建为 versionName=1.0.0、versionCode=20，APK 签名验证通过，APK/SHA-256/源码快照已在仓库归档；GitHub Release/Tag 发布状态单独核验。",
+  "description": "0.0.23 is a new internal test iteration based on 0.0.22; it separates visual-tool request access from advisory model-name hints without changing the historical 0.0.22/0.2.0/v1.0.0 mapping.",
   "groups": [
     {
       "id": "app-version-0.2.1",
@@ -1467,6 +1467,87 @@
           "tag": "v1.0.0"
         }
       }
+    },
+    {
+      "id": "app-version-0.0.23",
+      "app_version": "0.0.23",
+      "path": "release/source-code/test-version/0.0.23/",
+      "label": "Internal test version; visual-tool request access no longer gated by model name; APK, SHA-256 and exact source archived",
+      "archive_status": "apk-sha256-and-exact-source-snapshot-archived-in-git-repository",
+      "classification": "test",
+      "promotion_status": "not-promoted",
+      "source": {
+        "platform": "GitHub Actions",
+        "source_branch": "integration/repository-cleanup-2026-12-26",
+        "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
+        "build_run_id": 53248183039,
+        "build_run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53248183039",
+        "version_name_from_apk": "0.0.23",
+        "version_code_from_apk": 21,
+        "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
+        "android_file_count": 138,
+        "test_signing_certificate_sha256": "3590d056daed92bc5410511ed018db770cc0768e21f62052470634fc25ab8705"
+      },
+      "test_status": "bridge-jvm-lint-build-test-signature-passed;live-provider-image-request-not-run;emulator-not-run;physical-device-pending",
+      "notes": "Based on 0.0.22. Bridge 9; JVM tests/failures/errors/skipped=[237, 0, 0, 0]; lint, instrumentation APK compilation, Debug APK build and debug/test signature verification passed. Live provider image request, emulator and device tests not run.",
+      "repository_archive_status": "verified-in-repository-git-tree",
+      "repository_apk_path": "insurance/Android-AI-Access-0.0.23-test.apk",
+      "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.23-test.sha256",
+      "source_snapshot_path": "release/source-code/test-version/0.0.23/",
+      "files": [
+        {
+          "id": "app-0.0.23-canonical-apk",
+          "path": "insurance/Android-AI-Access-0.0.23-test.apk",
+          "filename": "Android-AI-Access-0.0.23-test.apk",
+          "size_bytes": 67954424,
+          "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd"
+        },
+        {
+          "id": "app-0.0.23-apk-sha256",
+          "path": "insurance/Android-AI-Access-0.0.23-test.sha256",
+          "filename": "Android-AI-Access-0.0.23-test.sha256",
+          "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd"
+        }
+      ],
+      "latest_validation": {
+        "platform": "GitHub Actions",
+        "run_id": 53248183039,
+        "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53248183039",
+        "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
+        "bridge_tests": {
+          "passed": 9,
+          "failed": 0
+        },
+        "android_unit_tests": {
+          "passed": 237,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "instrumentation_tests": "test APK compiled; runner not executed",
+        "lint": {
+          "errors": 0,
+          "status": "passed"
+        },
+        "debug_apk": {
+          "package": "dev.feiyu.faar",
+          "version_name": "0.0.23",
+          "version_code": 21,
+          "size_bytes": 67954424,
+          "sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+          "signing": "Android debug/test signature",
+          "signature_verified": true,
+          "signing_certificate_sha256": "3590d056daed92bc5410511ed018db770cc0768e21f62052470634fc25ab8705"
+        },
+        "emulator_matrix": {
+          "status": "not-run"
+        },
+        "physical_device": {
+          "status": "pending",
+          "device": "Redmi K80 / Android 16"
+        }
+      }
     }
   ],
   "global_rules": {
@@ -1827,6 +1908,15 @@
       "file_count": 138,
       "path_count": 139,
       "paired_test_version": "0.0.22"
+    },
+    {
+      "id": "app-version-0.0.23-source",
+      "app_version": "0.0.23",
+      "path": "release/source-code/test-version/0.0.23/",
+      "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
+      "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
+      "file_count": 138,
+      "path_count": 139
     }
   ],
   "version_classification": [
@@ -2151,6 +2241,29 @@
       "paired_test_version": "0.0.22",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "Redmi K80 / Android 16 pending"
+    },
+    {
+      "app_version": "0.0.23",
+      "track": "test",
+      "label": "Internal test; visual-tool request access separated from advisory model hints; CI and debug/test signature passed",
+      "status": "bridge-jvm-lint-build-test-signature-passed;live-provider-image-request-not-run;emulator-not-run;physical-device-pending",
+      "version_code_from_source": 21,
+      "test_record": "fixes/0.0.23_TEST_RECORD.md",
+      "development_record": "fixes/0.0.23_DEVELOPMENT_RECORD.md",
+      "source_branch": "integration/repository-cleanup-2026-12-26",
+      "apk_version_name": "0.0.23",
+      "apk_version_code": 21,
+      "apk_binary_metadata_verified": true,
+      "source_commit": "c22e932d4726df327a35be871c1a337e53db6e6d",
+      "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
+      "source_archive": "release/source-code/test-version/0.0.23/",
+      "source_file_count": 138,
+      "apk_sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+      "apk_size_bytes": 67954424,
+      "apk_repository_path": "insurance/Android-AI-Access-0.0.23-test.apk",
+      "sha256_sidecar": "insurance/Android-AI-Access-0.0.23-test.sha256",
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "Redmi K80 / Android 16 pending"
     }
   ],
   "version_tracks": {
@@ -2295,6 +2408,19 @@
       "paired_test_version": "0.0.22",
       "emulator_matrix_status": "not-run",
       "physical_device_retest": "pending"
+    },
+    "0.0.23": {
+      "result": "canonical-apk-sha256-and-exact-source-snapshot-archived",
+      "run_id": 53248183039,
+      "run_url": "https://github.com/ywyh9742/Android-AI-Access/actions/runs/53248183039",
+      "apk_sha256": "e9d20267d1fc0ebc1cc4ea798a452b20fde800454e373aed1f0f4250defb2fbd",
+      "apk_size_bytes": 67954424,
+      "android_tree_sha": "3f7b1267a947d28e5b88fd98d66f96d561d15d2c",
+      "android_file_count": 138,
+      "test_signature_verified": true,
+      "test_signing_certificate_sha256": "3590d056daed92bc5410511ed018db770cc0768e21f62052470634fc25ab8705",
+      "emulator_matrix_status": "not-run",
+      "physical_device_retest": "pending"
     }
   },
   "versioning": {
@@ -2330,9 +2456,10 @@
         "0.0.19",
         "0.0.20",
         "0.0.21",
-        "0.0.22"
+        "0.0.22",
+        "0.0.23"
       ],
-      "display_order": "历史 APK 0.2.1–0.2.10 保留原编号；新测试序列 0.0.11–0.0.22；0.0.21/0.1.0 与 0.2.0/0.0.22 分别为同一功能版本的测试/内部正式验证阶段编号。公开发行阶段另行编号，仅在实际签名构建并完成验证后登记。",
+      "display_order": "Internal test sequence 0.0.11-0.0.23; 0.0.21/0.1.0 and 0.0.22/0.2.0 remain paired stage identities; 0.0.23 is a new test iteration based on 0.0.22.",
       "note": "0.1.0 pairs with test 0.0.21; 0.2.0 pairs with test 0.0.22; v1.0.0 is a future public-release target for the same functional baseline, not a currently archived app version. Do not create or register a public APK until a real Release build is signed and verified."
     },
     "historical_formal_slots": [],

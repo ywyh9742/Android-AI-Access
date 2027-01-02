@@ -10,6 +10,10 @@
 5. APK 内 `versionName/versionCode` 未经二进制核验时，明确说明“APK 内身份待核验”；源码 Gradle 值只能作为源码侧证据。
 6. CI、模拟器、实机状态属于软件版本测试结果，直接归入版本记录；不得将一次流水线执行另建为软件版本或长期归档文件。
 
+## 新测试版本
+
+0.0.23 是基于 0.0.22 的独立内部测试迭代，versionCode 为 21；其 APK、SHA-256、精确源码快照和测试记录分别归档在 insurance/、release/source-code/test-version/0.0.23/ 与 fixes/。它不改变 0.0.22 → 0.2.0 → v1.0.0 的历史映射。
+
 ## 内外版本映射要求
 
 每个外部发行版本必须关联内部测试来源和正式验证来源，并记录外部 `vX.Y.Z`、内部测试版本、内部正式验证版本、源码 commit/Android tree SHA、发行 APK 的 `versionName/versionCode`、SHA-256、仓库内 APK/源码路径及发行日期。当前映射：`0.0.22` → `0.2.0` → `v1.0.0`。公开发行 APK versionName/versionCode 为 `1.0.0/20`，大小 65,088,595 bytes，SHA-256 `86c15110e644df44d9969bda1b7e5e5a38d66b340a408bb86bd81ef007a0502f`；功能基线 commit `99f8b0430805072ccec95a7e36eeb1c9e84a4d2a`，基线 Android tree SHA `5bd66031c2721bcd7816a9b11c18447a99c7e855`；发行源码快照 Android tree SHA `4547811602d56e05fb2e93792143a78bfeaf2fb4`，138 个文件。CI Run 53110611234（Attempt 4）通过，签名证书 SHA-256 为 `08edb82047684e2e20052b4445f8a442bb4be638ee386ffcadabb3f9629670cd`。所有内部包使用内部编号且不加 `v`；公开 APK 使用数字 versionName，外部 Release/Tag 标识使用 `v1.0.0`。Android `versionCode` 必须从 APK 元数据实际读取。

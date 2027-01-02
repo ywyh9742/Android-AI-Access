@@ -121,7 +121,7 @@
 - `development/android/app/src/main/java/dev/feiyu/faar/AiRequestFailureClassifier.kt` — AI 请求失败分类；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiRuntimeContext.kt` — AI 运行时上下文与可见能力元数据；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt` — 模型可调用的受控 Android 工具运行时；所属主应用源码模块。
-- `development/android/app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt` — 按服务商/模型 ID 判断是否开放原生图像输入工具。
+- `development/android/app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt` — 分离视觉工具申请权与模型能力提示；模型名称不作为工具开放门槛。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolVisualPayload.kt` — 将临时视觉工具图像从文本工具结果中剥离，避免 Base64 混入聊天记录。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt` — Provider-neutral 联网搜索、网页正文读取和公网 URL 安全策略；所属主应用源码模块。
 - `development/android/app/src/main/java/dev/feiyu/faar/AiToolSchemas.kt` — AI 工具参数 Schema；所属主应用源码模块。
@@ -661,3 +661,12 @@
 - insurance/Android-AI-Access-1.0.0-public.sha256 — v1.0.0 APK 的 SHA-256 sidecar。
 - release/source-code/formal-validation/0.2.0/ — 0.2.0 精确源码快照。
 
+### 0.0.23 视觉通道资格修复与归档
+
+- .github/workflows/android-0.0.23-validation.yml — 0.0.23 统一 CI、Debug/Test 签名验证与归档。
+- .github/scripts/archive-0.0.23.py — 0.0.23 APK、SHA-256、精确源码快照和版本索引归档脚本。
+- development/android/app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt — 分离视觉工具申请权与模型名称能力提示；模型名称不作为工具开放门槛。
+- development/android/app/src/test/java/dev/feiyu/faar/AiVisionCapabilityPolicyTest.kt — 视觉工具申请权与模型能力提示分离、文本模型未被误标为视觉模型的回归。
+- insurance/Android-AI-Access-0.0.23-test.apk 与 insurance/Android-AI-Access-0.0.23-test.sha256 — 0.0.23 唯一测试 APK 与 SHA-256。
+- release/source-code/test-version/0.0.23/README.md — 0.0.23 精确源码快照来源记录。
+- fixes/0.0.23_DEVELOPMENT_RECORD.md、fixes/0.0.23_TEST_RECORD.md — 0.0.23 开发与验证记录。

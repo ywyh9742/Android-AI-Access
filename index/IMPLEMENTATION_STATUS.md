@@ -362,3 +362,11 @@ Reuse decisions:
 ## 0.0.22 应用检修状态
 
 设置页新增紧凑应用检修入口；15 项本地只读功能检查，覆盖 AI/思考参数/联网/工具/原生能力/无障碍/屏幕/BLE/TTS/本机桥/MCP/文件与协作/权限/稳定性。Run 53075628620：桥接 9、JVM 236、Lint 与 Debug APK 通过；Instrumentation 仅编译，模拟器未运行，Redmi K80 / Android 16 待测。APK SHA-256：d91a5a3e0855a63b4ef98b1955b75d475b462c93f11d300d1fcfbc07ad19c7b3。
+
+
+## 0.0.23 视觉通道资格修复
+
+- 已实现：视觉截图工具申请权不再依赖模型名称；所有已配置模型均可获得申请入口，图片是否被当前 API 接受由实际请求响应确认。
+- 截图工具不再依赖模型名称白名单；图片发送是否成功由当前模型 API 响应确认。Android 屏幕采集、无障碍和用户授权门控保持不变。
+- CI Run 53248183039：桥接 9、JVM 237、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。
+- 未验证：真实供应商图片请求、模拟器和 Redmi K80 / Android 16 实机。
