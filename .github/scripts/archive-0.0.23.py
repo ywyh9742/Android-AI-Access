@@ -131,7 +131,10 @@ status = "bridge-jvm-lint-build-test-signature-passed;live-provider-image-reques
     "- Based on the immutable 0.0.22 source snapshot; 0.0.22, 0.2.0 and v1.0.0 archives remain untouched.\n"
     "- Visual snapshot tool availability is no longer gated by model-name allow-lists: every configured non-empty model ID can receive the request tool. Model-name capability recognition is advisory only; the actual image-input capability is determined by the selected provider API response.\n"
     "- Text-only model endpoints may also see the request tool; the model is instructed to call it only when its endpoint accepts image input. If the API rejects the image, the provider error is surfaced instead of claiming the image was analyzed. Android screen-capture, Accessibility and user-consent gates remain in force.\n"
-    "- Existing provider-native image payload construction is unchanged.\n\n"
+    "- Fixed screen redaction: decoded immutable frames are copied into mutable ARGB_8888 working bitmaps before constructing Canvas; a regression test covers the immutable decode path.\n"
+    "- Normalized full and shortened Android ComponentName values in ENABLED_ACCESSIBILITY_SERVICES; accessibility status now reports settings/connection mismatch and precise screen-read/gesture gate reasons without bypassing permission checks.\n"
+    "- Web-search failure results now retain a bounded failure type/detail for diagnosis while preserving HTTPS, redirect and public-host restrictions.\n"
+    "- Existing provider-native OpenAI-compatible, Anthropic and Gemini image payload construction remains in place; new non-empty provider/model IDs are not blocked by a model-name allow-list.\n\n"
     f"Source branch: {branch}\n\nSource commit: {commit}\n\nAndroid tree SHA: {tree_sha}\n\n"
     f"CI Run {run_id}: {run_url}\n\nAPK SHA-256: {digest}\n\nDebug/test signature verified; certificate SHA-256: {cert_sha}\n",
     encoding="utf-8"
@@ -232,6 +235,15 @@ need(len(old) == 1, "Could not locate the current 0.0.22/0.0.23 status in AI-STA
 new = f"- **当前 0.0.23 测试版：** 基于 0.0.22 修复屏幕图像隐私遮挡 Bitmap 异常、无障碍状态诊断和权限阻断原因；视觉工具申请权不按模型名称限制。Run {run_id} 已通过桥接/JVM/Lint/Instrumentation APK 编译/Debug APK 构建和 Debug/Test 签名验证；真实模型图片请求、模拟器与 Redmi K80 实机未执行。详见 [测试记录](fixes/0.0.23_TEST_RECORD.md)。"
 p.write_text(txt.replace(old[0], new, 1), encoding="utf-8")
 
+p = ROOT / "README.md"
+txt = p.read_text(encoding="utf-8")
+old_home = "当前最新测试版为 0.0.23，视觉通道工具申请机制已完成 CI 构建与归档；真实模型图片请求、模拟器和实机验证仍待完成。状态以版本总表为准。"
+new_home = "当前最新测试版为 0.0.23，已修复屏幕图像隐私遮挡中的不可变 Bitmap 异常，并补充无障碍状态诊断和权限阻断原因；视觉工具申请权不按模型名称限制。CI 构建与归档不代表真实模型图片请求、模拟器和实机验证通过。状态以版本总表为准。"
+need(old_home in txt or new_home in txt, "Could not locate the current 0.0.23 homepage status.")
+if old_home in txt:
+    txt = txt.replace(old_home, new_home, 1)
+p.write_text(txt, encoding="utf-8")
+
 impl_body = (
     "- 已修复：BitmapFactory 不可变图像进入 Canvas 的异常；截图先复制为可变 ARGB 位图，再执行本机隐私遮挡。\n"
     "- 已修复：无障碍组件状态兼容完整/缩写 ComponentName；状态工具明确报告系统设置与服务连接不一致，并返回屏幕读取/手势权限的具体阻断原因。\n"
@@ -258,9 +270,8 @@ p.write_text(replace_section_text(txt, "## 新测试版本", traceability_body),
 
 p = ROOT / "index/QUICK-FIND.md"
 txt = p.read_text(encoding="utf-8").rstrip()
-link = "当前活动验证 workflow：[0.0.23 validation](../.github/workflows/android-0.0.23-validation.yml)。"
-if link not in txt:
-    txt += "\n\n" + link
+if "../.github/workflows/android-0.0.23-validation.yml" not in txt:
+    txt += "\n\n当前活动验证 workflow：[0.0.23 validation](../.github/workflows/android-0.0.23-validation.yml)。"
 p.write_text(txt + "\n", encoding="utf-8")
 
 p = ROOT / "index/FILE-CATALOG.md"
