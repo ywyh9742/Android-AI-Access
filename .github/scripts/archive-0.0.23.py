@@ -24,19 +24,45 @@ def read_info(path):
             values[key] = value
     return values
 
-def insert_after(path, prefix, new_line):
+def upsert_after(path, anchor_prefix, row_prefix, new_line):
     target = ROOT / path
     lines = target.read_text(encoding="utf-8").splitlines()
-    matches = [i for i, line in enumerate(lines) if line.startswith(prefix)]
-    need(len(matches) == 1, f"Expected one anchor in {path}, got {len(matches)}: {prefix}")
-    lines.insert(matches[0] + 1, new_line)
+    rows = [i for i, line in enumerate(lines) if line.startswith(row_prefix)]
+    need(len(rows) <= 1, f"Duplicate version rows in {path}: {row_prefix}")
+    if rows:
+        lines[rows[0]] = new_line
+    else:
+        anchors = [i for i, line in enumerate(lines) if line.startswith(anchor_prefix)]
+        need(len(anchors) == 1, f"Expected one anchor in {path}, got {len(anchors)}: {anchor_prefix}")
+        lines.insert(anchors[0] + 1, new_line)
     target.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+def upsert_version(items, value):
+    matches = [i for i, item in enumerate(items) if item.get("app_version") == V]
+    need(len(matches) <= 1, f"Duplicate {V} entries in manifest.")
+    if matches:
+        items[matches[0]] = value
+    else:
+        items.append(value)
+
+
+def replace_section_text(text, heading, body):
+    lines = text.splitlines()
+    matches = [i for i, line in enumerate(lines) if line.strip() == heading]
+    need(len(matches) <= 1, f"Duplicate section heading: {heading}")
+    if matches:
+        start = matches[0]
+        end = next((i for i in range(start + 1, len(lines)) if lines[i].startswith("## ")), len(lines))
+        lines[start:end] = [heading, "", body.rstrip(), ""]
+    else:
+        lines.extend(["", heading, "", body.rstrip(), ""])
+    return "\n".join(lines).rstrip() + "\n"
 
 apk_src, sha_src, info_src = ART / APK, ART / SHA, ART / "BUILD-INFO.txt"
 need(apk_src.is_file() and sha_src.is_file() and info_src.is_file(), "Incomplete CI artifact.")
-need(not (ROOT / APK_REL).exists(), "0.0.23 APK already exists; refusing overwrite.")
-need(not (ROOT / SHA_REL).exists(), "0.0.23 SHA sidecar already exists; refusing overwrite.")
-need(not (ROOT / SNAP).exists(), "0.0.23 source snapshot already exists; refusing overwrite.")
+# A newer validated test build replaces the canonical same-version APK and source snapshot.
+# The previous build is not kept as a second APK or a separate backup.
 
 info = read_info(info_src)
 need(info.get("app_version") == V and info.get("version_code") == str(VC), "Wrong APK version.")
@@ -66,6 +92,8 @@ need(len(files) >= 130, f"Unexpected Android source file count: {len(files)}")
 shutil.copy2(apk_src, ROOT / APK_REL)
 shutil.copy2(sha_src, ROOT / SHA_REL)
 snapshot = ROOT / SNAP
+if snapshot.exists():
+    shutil.rmtree(snapshot)
 (snapshot / "development").mkdir(parents=True, exist_ok=True)
 with tempfile.TemporaryDirectory(prefix="aa023-") as temp:
     archive_path = pathlib.Path(temp) / "source.tar"
@@ -112,8 +140,7 @@ status = "bridge-jvm-lint-build-test-signature-passed;live-provider-image-reques
 manifest_path = ROOT / "release/manifest.json"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 for key in ("groups", "source_archives", "version_classification"):
-    items = manifest.setdefault(key, [])
-    need(not any(item.get("app_version") == V for item in items), f"{V} already exists in manifest.{key}.")
+    manifest.setdefault(key, [])
 group = {
     "id": "app-version-0.0.23",
     "app_version": V,
@@ -153,14 +180,14 @@ group = {
         "physical_device": {"status": "pending", "device": "Redmi K80 / Android 16"}
     }
 }
-manifest["groups"].append(group)
-manifest["source_archives"].append({
+upsert_version(manifest["groups"], group)
+upsert_version(manifest["source_archives"], {
     "id": "app-version-0.0.23-source", "app_version": V,
     "path": "release/source-code/test-version/0.0.23/",
     "source_commit": commit, "android_tree_sha": tree_sha,
     "file_count": len(files), "path_count": len(files) + 1
 })
-manifest["version_classification"].append({
+upsert_version(manifest["version_classification"], {
     "app_version": V, "track": "test",
     "label": "Internal test; visual-tool request access separated from advisory model hints; CI and debug/test signature passed",
     "status": status, "version_code_from_source": VC,
@@ -188,70 +215,73 @@ sequence["display_order"] = "Internal test sequence 0.0.11-0.0.23; 0.0.21/0.1.0 
 manifest["description"] = "0.0.23 is a new internal test iteration based on 0.0.22; it separates visual-tool request access from advisory model-name hints without changing the historical 0.0.22/0.2.0/v1.0.0 mapping."
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-insert_after("release/INDEX.md", "| **0.0.22** |",
+upsert_after("release/INDEX.md", "| **0.0.22** |", "| **0.0.23** |",
     f"| **0.0.23** | [唯一 APK](../insurance/{APK}) · [SHA-256](../insurance/{SHA})（{size:,} bytes） | [精确源码快照](source-code/test-version/0.0.23/README.md) | Run {run_id}：桥接 {bridge} 项、JVM {passed} 项、Lint、Instrumentation APK 编译、Debug APK 构建与测试签名验证通过；真实模型图片请求/模拟器/实机未执行。详见 [测试记录](../fixes/0.0.23_TEST_RECORD.md)。 |")
-insert_after("release/source-code/README.md", "| 0.0.22 |", f"| 0.0.23 | {commit} | {tree_sha} | {len(files)} |")
-insert_after("insurance/README.md", "- " + chr(96) + "0.0.22" + chr(96) + "：", f"- 0.0.23：[唯一测试 APK]({APK})；{size:,} bytes；SHA-256 {digest}。")
+upsert_after("release/source-code/README.md", "| 0.0.22 |", "| 0.0.23 |", f"| 0.0.23 | {commit} | {tree_sha} | {len(files)} |")
+upsert_after("insurance/README.md", "- " + chr(96) + "0.0.22" + chr(96) + "：", "- 0.0.23：", f"- 0.0.23：[唯一测试 APK]({APK})；{size:,} bytes；SHA-256 {digest}。")
 p = ROOT / "insurance/README.md"
 tick = chr(96)
 txt = p.read_text(encoding="utf-8").replace(tick + "0.0.22" + tick + " 均已归档唯一 APK", tick + "0.0.22" + tick + "、" + tick + "0.0.23" + tick + " 均已归档唯一 APK")
 p.write_text(txt, encoding="utf-8")
-insert_after("fixes/README.md", "| 0.0.22 联网搜索", "| 0.0.23 视觉通道资格修复 | [测试记录](0.0.23_TEST_RECORD.md) · [开发记录](0.0.23_DEVELOPMENT_RECORD.md) |")
+upsert_after("fixes/README.md", "| 0.0.22 联网搜索", "| 0.0.23 视觉通道资格修复 |", "| 0.0.23 视觉通道资格修复 | [测试记录](0.0.23_TEST_RECORD.md) · [开发记录](0.0.23_DEVELOPMENT_RECORD.md) |")
 
 p = ROOT / "AI-START-HERE.md"
 txt = p.read_text(encoding="utf-8")
-old = [line for line in txt.splitlines() if line.startswith("- **当前 0.0.22 测试版：**")]
-need(len(old) == 1, "Could not locate current 0.0.22 status in AI-START-HERE.md.")
-new = f"- **当前 0.0.23 测试版：** 基于 0.0.22 调整截图工具开放机制：不再按模型名称隐藏工具；所有已配置模型均可申请，图片是否被接受由实际 API 响应决定。Run {run_id} 已通过桥接/JVM/Lint/Instrumentation APK 编译/Debug APK 构建和 Debug/Test 签名验证；真实模型图片请求、模拟器与 Redmi K80 实机未执行。详见 [测试记录](fixes/0.0.23_TEST_RECORD.md)。"
+old = [line for line in txt.splitlines() if line.startswith("- **当前 0.0.22 测试版：**") or line.startswith("- **当前 0.0.23 测试版：**")]
+need(len(old) == 1, "Could not locate the current 0.0.22/0.0.23 status in AI-START-HERE.md.")
+new = f"- **当前 0.0.23 测试版：** 基于 0.0.22 修复屏幕图像隐私遮挡 Bitmap 异常、无障碍状态诊断和权限阻断原因；视觉工具申请权不按模型名称限制。Run {run_id} 已通过桥接/JVM/Lint/Instrumentation APK 编译/Debug APK 构建和 Debug/Test 签名验证；真实模型图片请求、模拟器与 Redmi K80 实机未执行。详见 [测试记录](fixes/0.0.23_TEST_RECORD.md)。"
 p.write_text(txt.replace(old[0], new, 1), encoding="utf-8")
 
-with (ROOT / "index/IMPLEMENTATION_STATUS.md").open("a", encoding="utf-8") as out:
-    out.write(
-        "\n\n## 0.0.23 视觉通道资格修复\n\n"
-        "- 已实现：视觉截图工具申请权不再依赖模型名称；所有已配置模型均可获得申请入口，图片是否被当前 API 接受由实际请求响应确认。\n"
-        "- 截图工具不再依赖模型名称白名单；图片发送是否成功由当前模型 API 响应确认。Android 屏幕采集、无障碍和用户授权门控保持不变。\n"
-        f"- CI Run {run_id}：桥接 {bridge}、JVM {passed}、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。\n"
-        "- 未验证：真实供应商图片请求、模拟器和 Redmi K80 / Android 16 实机。\n"
-    )
+impl_body = (
+    "- 已修复：BitmapFactory 不可变图像进入 Canvas 的异常；截图先复制为可变 ARGB 位图，再执行本机隐私遮挡。\n"
+    "- 已修复：无障碍组件状态兼容完整/缩写 ComponentName；状态工具明确报告系统设置与服务连接不一致，并返回屏幕读取/手势权限的具体阻断原因。\n"
+    "- 视觉截图工具申请权不依赖模型名称；所有已配置模型均可申请，实际图片兼容性由所选服务商 API 响应确认。\n"
+    f"- CI Run {run_id}：桥接 {bridge}、JVM {passed}、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过。\n"
+    "- 未验证：真实供应商图片请求、模拟器和 Redmi K80 / Android 16 实机。"
+)
+impl_path = ROOT / "index/IMPLEMENTATION_STATUS.md"
+impl_path.write_text(replace_section_text(impl_path.read_text(encoding="utf-8"), "## 0.0.23 视觉通道资格修复", impl_body), encoding="utf-8")
 
 p = ROOT / "release/VERSIONING.md"
 txt = p.read_text(encoding="utf-8")
-anchor = "## 2. 外部发行版本号"
-need(txt.count(anchor) == 1, "Missing versioning insertion anchor.")
-txt = txt.replace(anchor,
-    "## 1.3 0.0.23 测试迭代\n\n"
-    "0.0.23 是基于 0.0.22 的独立内部测试迭代，不是 0.2.0 或 v1.0.0 的别名。它调整视觉工具开放机制，不再按模型名称隐藏工具；APK 使用 versionName 0.0.23、versionCode 21。0.0.22、0.2.0 和 v1.0.0 的历史 APK、源码快照与签名身份均保持不变。\n\n" + anchor, 1)
-p.write_text(txt, encoding="utf-8")
+versioning_body = (
+    "0.0.23 是基于 0.0.22 的独立内部测试迭代，不是 0.2.0 或 v1.0.0 的别名。它修复截图图像隐私遮挡 Bitmap 异常、无障碍状态诊断与权限阻断说明，并保持视觉工具申请权不依赖模型名称。APK 使用 versionName 0.0.23、versionCode 21。0.0.22、0.2.0 和 v1.0.0 的历史 APK、源码快照与签名身份均保持不变。"
+)
+p.write_text(replace_section_text(txt, "## 1.3 0.0.23 测试迭代", versioning_body), encoding="utf-8")
 
 p = ROOT / "release/TRACEABILITY.md"
 txt = p.read_text(encoding="utf-8")
-anchor = "## 内外版本映射要求"
-need(txt.count(anchor) == 1, "Missing traceability insertion anchor.")
-txt = txt.replace(anchor,
-    "## 新测试版本\n\n0.0.23 是基于 0.0.22 的独立内部测试迭代，versionCode 为 21；其 APK、SHA-256、精确源码快照和测试记录分别归档在 insurance/、release/source-code/test-version/0.0.23/ 与 fixes/。它不改变 0.0.22 → 0.2.0 → v1.0.0 的历史映射。\n\n" + anchor, 1)
-p.write_text(txt, encoding="utf-8")
+traceability_body = (
+    "0.0.23 是基于 0.0.22 的独立内部测试迭代，versionCode 为 21；其唯一 APK、SHA-256、精确源码快照和测试记录分别归档在 insurance/、release/source-code/test-version/0.0.23/ 与 fixes/。它不改变 0.0.22 → 0.2.0 → v1.0.0 的历史映射。"
+)
+p.write_text(replace_section_text(txt, "## 新测试版本", traceability_body), encoding="utf-8")
 
 p = ROOT / "index/QUICK-FIND.md"
 txt = p.read_text(encoding="utf-8").rstrip()
-p.write_text(txt + "\n\n当前活动验证 workflow：[0.0.23 validation](../.github/workflows/android-0.0.23-validation.yml)。\n", encoding="utf-8")
+link = "当前活动验证 workflow：[0.0.23 validation](../.github/workflows/android-0.0.23-validation.yml)。"
+if link not in txt:
+    txt += "\n\n" + link
+p.write_text(txt + "\n", encoding="utf-8")
 
 p = ROOT / "index/FILE-CATALOG.md"
-txt = p.read_text(encoding="utf-8").replace("按服务商/模型 ID 判断是否开放原生图像输入工具", "分离视觉工具申请权与模型能力提示；模型名称不作为工具开放门槛").rstrip()
-txt += (
-    "\n\n### 0.0.23 视觉通道资格修复与归档\n\n"
+catalog_body = (
     "- .github/workflows/android-0.0.23-validation.yml — 0.0.23 统一 CI、Debug/Test 签名验证与归档。\n"
-    "- .github/scripts/archive-0.0.23.py — 0.0.23 APK、SHA-256、精确源码快照和版本索引归档脚本。\n"
-    "- development/android/app/src/main/java/dev/feiyu/faar/AiVisionCapabilityPolicy.kt — 分离视觉工具申请权与模型名称能力提示；模型名称不作为工具开放门槛。\n"
-    "- development/android/app/src/test/java/dev/feiyu/faar/AiVisionCapabilityPolicyTest.kt — 视觉工具申请权与模型能力提示分离、文本模型未被误标为视觉模型的回归。\n"
+    "- .github/scripts/archive-0.0.23.py — 0.0.23 APK、SHA-256、精确源码快照和版本索引归档脚本（支持更新同版本最新验证产物）。\n"
+    "- development/android/app/src/main/java/dev/feiyu/faar/ScreenVisualSnapshot.kt — 可变 ARGB 图像副本与本机隐私遮挡。\n"
+    "- development/android/app/src/main/java/dev/feiyu/faar/FaarAccessibilityService.kt — 无障碍组件状态规范化。\n"
+    "- development/android/app/src/main/java/dev/feiyu/faar/AiToolRuntime.kt — 屏幕读取/手势门禁的具体阻断原因。\n"
+    "- development/android/app/src/main/java/dev/feiyu/faar/AiWebSearch.kt — 联网搜索失败类型与详情诊断。\n"
     f"- insurance/{APK} 与 insurance/{SHA} — 0.0.23 唯一测试 APK 与 SHA-256。\n"
     "- release/source-code/test-version/0.0.23/README.md — 0.0.23 精确源码快照来源记录。\n"
-    "- fixes/0.0.23_DEVELOPMENT_RECORD.md、fixes/0.0.23_TEST_RECORD.md — 0.0.23 开发与验证记录。\n"
+    "- fixes/0.0.23_DEVELOPMENT_RECORD.md、fixes/0.0.23_TEST_RECORD.md — 0.0.23 开发与验证记录。"
 )
-p.write_text(txt, encoding="utf-8")
+p.write_text(replace_section_text(p.read_text(encoding="utf-8"), "### 0.0.23 视觉通道资格修复与归档", catalog_body), encoding="utf-8")
 
 p = ROOT / "WORK-LOG.md"
 rows = p.read_text(encoding="utf-8").splitlines()
-rows.insert(0, f"- **2027-01-02｜完成 Android-AI-Access 0.0.23 视觉通道资格修复与 CI 归档** — Run {run_id}；桥接 {bridge} 项、JVM {passed} 项、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过；APK SHA-256 {digest}；源码 commit {commit}；实时模型图片请求、模拟器与实机未执行。")
+work_entry = f"- **2027-01-02｜完成 Android-AI-Access 0.0.23 视觉链路与无障碍修复归档** — Run {run_id}；桥接 {bridge} 项、JVM {passed} 项、Lint、Instrumentation APK 编译、Debug APK 构建与 Debug/Test 签名验证通过；APK SHA-256 {digest}；源码 commit {commit}；实时模型图片请求、模拟器与实机未执行。"
+if not any(f"Run {run_id}" in line for line in rows):
+    rows.insert(0, work_entry)
 p.write_text("\n".join(rows).rstrip() + "\n", encoding="utf-8")
 
 print(f"Archived {V}: {APK_REL} ({size} bytes), SHA-256 {digest}; source {commit}, tree {tree_sha}.")
